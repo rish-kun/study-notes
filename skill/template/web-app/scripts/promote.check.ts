@@ -97,6 +97,7 @@ try {
   ok('accept: every promoted file re-hashed against the manifest', done.length === 3 && done.every(([f, h]) => sha256File(f) === h));
   const log = r('ratings/promotions.jsonl').trim().split('\n').map((l) => JSON.parse(l));
   ok('accept: promotions.jsonl records the manifest hash', log.length === 1 && log[0].manifest === hash && log[0].part === 'part1');
+  ok('accept: the record holds paths relative to the ratings folder (it survives a move or a CI checkout)', !path.isAbsolute(log[0].packet) && Object.keys(log[0].files).every((f) => !path.isAbsolute(f)));
   ok('accept: no lock or temporary file left', !exists('web-content/diagrams/.index.lock') && !fs.readdirSync(path.join(layout.content, 'diagrams')).some((f) => f.endsWith('.tmp')));
 
   // refusals
@@ -125,6 +126,11 @@ try {
   {
     const acc = verifyAccepted(layout);
     ok('release: accepted files unchanged pass', acc.problems.length === 0 && acc.accepted.join() === 'part1' && acc.unaccepted.join() === 'part2', acc.problems.join('; '));
+    const moved = `${root}-moved`;
+    fs.cpSync(root, moved, { recursive: true });
+    const accMoved = verifyAccepted({ ...layout, content: path.join(moved, 'web-content'), tex: path.join(moved, 'tex'), ratings: path.join(moved, 'ratings') });
+    ok('release: the accepted packets still verify after the project folder moved', accMoved.problems.length === 0 && accMoved.accepted.join() === 'part1', accMoved.problems.join('; '));
+    fs.rmSync(moved, { recursive: true, force: true });
     const f = path.join(layout.content, 'part1.md');
     const keep = fs.readFileSync(f);
     fs.writeFileSync(f, String(keep).replace('New section', 'Newer section'));

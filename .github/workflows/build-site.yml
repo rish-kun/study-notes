@@ -1,0 +1,94 @@
+# Build site: an alternative to the local release. Push a subject's sources
+# (subjects/<slug>/: web-content, ratings with the accepted packets,
+# notes.config.ts, site.json, qa.sha256) and this workflow runs the same gates
+# as a local publish, builds the page, adds it to docs/ with site.ts and commits
+# docs/ back to main. Pages still deploys from main, /docs, so the local path
+# (publish.ts, site.ts add, commit, push) keeps working unchanged.
+# No secrets are needed: the commit uses the workflow's own GITHUB_TOKEN.
+name: Build site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "subjects/**"
+      - "skill/template/**"
+      - ".github/workflows/build-site.yml"
+  workflow_dispatch:
+    inputs:
+      subject:
+        description: "Folder under subjects/ to build, 'all' for every subject, or 'none' to only check the site"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # Node first, so pnpm 11 runs on Node 26 (the scripts run .ts files directly)
+      - name: Set up Node (version from .nvmrc)
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.18.0
+
+      - name: Install the app's packages (frozen lockfile)
+        working-directory: skill/template/web-app
+        run: pnpm install --frozen-lockfile
+
+      - name: Site script tests
+        run: node skill/scripts/site.check.ts
+
+      - name: Build subjects and update docs/
+        id: build
+        env:
+          SUBJECT: ${{ github.event.inputs.subject }}
+          BASE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "$SUBJECT" in
+              ""|all) node skill/scripts/site-build.ts --all ;;
+              none) node skill/scripts/site-build.ts --none ;;
+              *) node skill/scripts/site-build.ts --subject "$SUBJECT" ;;
+            esac
+          else
+            node skill/scripts/site-build.ts --changed "$BASE"
+          fi
+
+      - name: Commit docs/ to main
+        if: steps.build.outputs.built != ''
+        env:
+          BUILT: ${{ steps.build.outputs.built }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "docs/ unchanged: the built pages equal the published ones"
+            exit 0
+          fi
+          git commit -m "site: build ${BUILT} [ci]"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          echo "push failed three times" >&2
+          exit 1

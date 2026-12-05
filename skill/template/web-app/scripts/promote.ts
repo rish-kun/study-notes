@@ -299,9 +299,13 @@ export function applyAccept(layout: Layout, plan: Plan, packet: string): [string
     out.push([to, got]);
   }
   fs.mkdirSync(layout.ratings, { recursive: true });
+  // paths relative to the ratings folder, so the record still holds when the
+  // project is moved or checked out elsewhere (the Build site workflow); older
+  // records with absolute paths are read as they are
+  const rel = (f: string) => path.relative(path.resolve(layout.ratings), path.resolve(f)).split(path.sep).join('/');
   fs.appendFileSync(
     path.join(layout.ratings, 'promotions.jsonl'),
-    JSON.stringify({ time: new Date().toISOString(), part: plan.part, label: m.label, packet: path.resolve(packet), manifest: plan.manifestHash, archive: plan.archive.length ? plan.archiveDir : null, files: Object.fromEntries(out) }) + '\n',
+    JSON.stringify({ time: new Date().toISOString(), part: plan.part, label: m.label, packet: rel(packet), manifest: plan.manifestHash, archive: plan.archive.length ? rel(plan.archiveDir) : null, files: Object.fromEntries(out.map(([f, h]) => [rel(f), h])) }) + '\n',
   );
   return out;
 }
@@ -312,9 +316,9 @@ export interface PromotionRecord {
   time: string;
   part: string;
   label?: string;
-  packet: string;
+  packet: string; // relative to the ratings folder (absolute in records written before 2026-12-06)
   manifest: string;
-  files: Record<string, string>; // absolute promoted path -> sha256
+  files: Record<string, string>; // promoted path, relative to the ratings folder (or absolute) -> sha256
 }
 
 export function readPromotions(ratings: string): PromotionRecord[] {
@@ -352,7 +356,7 @@ export function verifyAccepted(layout: Layout): { problems: string[]; accepted: 
         return path.resolve(f);
       }
     };
-    const want = new Map(Object.entries(r.files || {}).map(([f, h]) => [real(f), h] as const));
+    const want = new Map(Object.entries(r.files || {}).map(([f, h]) => [real(path.resolve(layout.ratings, f)), h] as const));
     const live = [path.join(layout.content, `${part}.md`), path.join(layout.tex, 'parts', `${part}.tex`)].filter((f) => fs.existsSync(f));
     for (const [, e] of Object.entries(index)) if (e.part === part) live.push(path.join(layout.content, 'diagrams', e.file));
     for (const f of live) {
@@ -361,7 +365,7 @@ export function verifyAccepted(layout: Layout): { problems: string[]; accepted: 
       else if (!fs.existsSync(f) || sha256File(f) !== h) problems.push(`${part}: ${path.relative(path.dirname(layout.content), f)} changed after acceptance (sha256 ${fs.existsSync(f) ? sha256File(f).slice(0, 12) : 'missing'}, accepted ${h.slice(0, 12)})`);
     }
     for (const f of want.keys()) if (!fs.existsSync(f)) problems.push(`${part}: ${f} was accepted and is missing now`);
-    const mf = path.join(r.packet, 'MANIFEST.json');
+    const mf = path.join(path.resolve(layout.ratings, r.packet), 'MANIFEST.json');
     if (fs.existsSync(mf) && sha256File(mf) !== r.manifest) problems.push(`${part}: the accepted packet ${r.packet} changed after acceptance (MANIFEST.json sha256 differs)`);
   }
   const accepted = layout.parts.filter((p) => latest.has(p));

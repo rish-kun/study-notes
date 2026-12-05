@@ -19,6 +19,16 @@
 //        /tmp and empty apart from an earlier copy of the same file), then
 //        print its sha256, which must equal the build line's
 //
+//   node web-app/scripts/publish.ts --ci-out <dir>
+//        the build of the "Build site" GitHub workflow (only with GITHUB_ACTIONS=true,
+//        or NOTES_CI=1 to test the workflow's steps on a machine): every gate of a
+//        real publish, including the refusal of parts with no accepted packet
+//        (--allow-unjudged is refused here), then the copy to <dir>/<output.html>
+//        instead of paths.output. --expect is not needed: when the project has a
+//        qa.sha256 file (the hash browser QA passed), the build is compared with
+//        it and a mismatch is a WARN line (builds are deterministic, so it means
+//        the sources changed after QA). It prints "published ... sha256 <hex>".
+//
 //   node web-app/scripts/publish.ts --qa-facts
 //        build nothing; print what the browser checklist (UI_ACCEPTANCE.md)
 //        must use for THIS project: storage prefix and every key, deck sizes
@@ -81,11 +91,13 @@ const SERVE_DIR = SERVE_AT === -1 ? '' : path.resolve(process.argv[SERVE_AT + 1]
 const EXPECT_AT = process.argv.indexOf('--expect');
 const EXPECT = EXPECT_AT === -1 ? '' : (process.argv[EXPECT_AT + 1] || '').toLowerCase();
 const ALLOW_UNJUDGED = process.argv.includes('--allow-unjudged');
+const CI_AT = process.argv.indexOf('--ci-out');
+const CI_OUT = CI_AT === -1 ? '' : path.resolve(process.argv[CI_AT + 1] || '');
 let OUT_DIR = ''; // made at the build step (finding 11 of the 2026-12-06 review: one folder per run)
 const MAX_MB = project.maxHtmlMB ?? 8.0;
 const MAX_BYTES = MAX_MB * 1024 * 1024;
-const OUTPUT_DIR = ENV.outputDir;
-const target = ENV.outputFile;
+const OUTPUT_DIR = CI_OUT || ENV.outputDir;
+const target = CI_OUT ? path.join(CI_OUT, project.output.html) : ENV.outputFile;
 
 const fail = (msg: string): never => {
   console.log(`REFUSED ${msg}`);
@@ -108,6 +120,14 @@ const relRoot = (p: string) => {
 
 if (!/^[A-Za-z0-9._-]+\.html$/.test(project.output.html)) fail(`output.html must be a plain file name ending in .html, got "${project.output.html}"`);
 if (!/^[a-z0-9][a-z0-9-]*$/.test(project.tmpPrefix)) fail(`tmpPrefix must be lower case letters, digits and hyphens, got "${project.tmpPrefix}"`);
+if (CI_AT !== -1) {
+  const arg = process.argv[CI_AT + 1];
+  if (!arg || arg.startsWith('--')) fail('--ci-out needs a folder');
+  if (process.env.GITHUB_ACTIONS !== 'true' && process.env.NOTES_CI !== '1') fail('--ci-out is the GitHub workflow build (GITHUB_ACTIONS=true, or NOTES_CI=1 to test its steps); a local release uses --expect <QA sha256>');
+  if (DRY) fail('--ci-out is a release build; it does not combine with --dry-run');
+  if (ALLOW_UNJUDGED) fail('--allow-unjudged is refused with --ci-out: the workflow publishes judged, accepted parts only');
+  fs.mkdirSync(CI_OUT, { recursive: true });
+}
 if (path.dirname(target) !== OUTPUT_DIR) fail(`unexpected target ${target}`);
 if (!DRY && !fs.existsSync(OUTPUT_DIR)) fail(`the output folder ${OUTPUT_DIR} does not exist (config paths.output)`);
 if (SERVE_AT !== -1) {
@@ -119,7 +139,7 @@ if (SERVE_AT !== -1) {
 }
 if (EXPECT_AT !== -1 && !/^[0-9a-f]{64}$/.test(EXPECT)) fail('--expect needs the 64 hex sha256 of the QA build ("build ... sha256" line of the QA dry run)');
 const QA_FACTS = process.argv.includes('--qa-facts');
-if (!DRY && !QA_FACTS && !EXPECT) fail('a real publish needs --expect <sha256 of the QA build>: the published file must be the file the browser tester passed (SKILL.md step 10)');
+if (!DRY && !QA_FACTS && !EXPECT && !CI_OUT) fail('a real publish needs --expect <sha256 of the QA build>: the published file must be the file the browser tester passed (SKILL.md step 10)');
 const sha256 = (f: string) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 console.log(`note  project ${project.id} (${ENV.file}), target ${target}`);
 
@@ -366,6 +386,14 @@ if (EXPECT && EXPECT !== builtHash) {
   if (DRY) soft(msg);
   else fail(msg);
 } else if (EXPECT) console.log(`ok    build sha256 equals the expected QA build ${EXPECT}`);
+if (CI_OUT) {
+  const qaFile = path.join(ROOT, 'qa.sha256');
+  const qa = fs.existsSync(qaFile) ? (/\b[0-9a-f]{64}\b/.exec(fs.readFileSync(qaFile, 'utf8').toLowerCase())?.[0] ?? '') : '';
+  if (!fs.existsSync(qaFile)) console.log('note  no qa.sha256 in the project: this build was not compared with a browser QA hash');
+  else if (!qa) console.log(`WARN  ${relRoot(qaFile)} holds no 64 hex sha256`);
+  else if (qa === builtHash) console.log(`ok    build sha256 equals qa.sha256 (the build browser QA passed)`);
+  else console.log(`WARN  build sha256 ${builtHash} differs from qa.sha256 ${qa}: the sources changed after browser QA, so this page was not browser tested`);
+}
 
 // --serve-copy: the exact built file, alone in its folder, for browser QA.
 function serveCopy(): void {

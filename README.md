@@ -28,7 +28,7 @@ Ask an agent to use the `study-notes-site` skill on the course folder or syllabu
 1. `node skill/scripts/intake.ts inventory "<course folder>" --out /tmp/<course>-intake`, then a course plan the user approves (`intake.ts plan course-plan.json`).
 2. `node skill/scripts/new-project.ts --plan course-plan.json --page <id> --out subjects/<slug> --output-dir <output folder> --build-slides`. The project's `web-app/node_modules` is linked to the repo's install.
 3. Writers draft the parts, judges score them, the checks pass, the release build passes browser QA, and `publish.ts --expect <QA sha256>` writes the page.
-4. `node skill/scripts/site.ts add <slug> <published html> --title "<subject>" --subtitle "<units>" --expect <published sha256>`, then commit `docs/` and `subjects/<slug>/` (`notes: <subject> <what changed>`) and push.
+4. `node skill/scripts/site.ts add <slug> <published html> --title "<subject>" --subtitle "<units>" --expect <published sha256>`, then commit `docs/` and `subjects/<slug>/` (`notes: <subject> <what changed>`) and push. Or push the sources only and let the Build site workflow publish (next section).
 
 Course PDFs and other raw course files are never committed: `.gitignore` drops them, and the deck paths in each `notes.config.ts` point at the local course folder. Slide images inside the released pages do become public.
 
@@ -39,6 +39,15 @@ Course PDFs and other raw course files are never committed: `.gitignore` drops t
 - `node skill/scripts/site.ts check` verifies every manifest entry (file present, sha256 and size match), the home page, that nothing else sits in `docs/`, that no file is over GitHub's 100 MB limit (warns over 50 MB) and that no course file is tracked. `node skill/scripts/site.check.ts` tests `site.ts`.
 - The pages work offline: "Save for offline" on the home page downloads the single file, which opens in any browser without a connection.
 
+## Two ways to publish
+
+Both feed the same folder, `docs/` on `main`, which Pages serves.
+
+- **Local (default).** `publish.ts --expect <QA sha256>` builds and checks the page on this machine, `site.ts add` puts it in `docs/`, and the commit of `docs/` with `subjects/<slug>/` is pushed.
+- **On GitHub (the Build site workflow, `.github/workflows/build-site.yml`).** Commit only the subject's sources (`subjects/<slug>/`: `web-content/` with the slide WebP and diagram SVGs, `ratings/` with `promotions.jsonl` and the accepted packets, `notes.config.ts`, `site.json`, and `qa.sha256` holding the hash browser QA passed) and push. The workflow runs on a push to `main` that touches `subjects/**` or `skill/template/**` (a commit that only changes `docs/` never starts it), or by hand (Actions, Build site, Run workflow; `subject` is a folder name, `all`, or `none` to only check the site). It installs the app with `pnpm install --frozen-lockfile` on Node 26, runs every gate of a local publish (self-checks, `check-content --strict --slides`, the dash scan, accepted packets only; `--allow-unjudged` is refused), builds, prints the build sha256 and warns when it differs from `qa.sha256`, runs `site.ts add` and `site.ts check`, and commits `docs/` back to `main` as `github-actions[bot]` (`site: build <slug> [ci]`). It needs no deck PDFs, no LaTeX and no secrets: the commit uses the workflow's own token (`permissions: contents: write`), and one run at a time (`concurrency: build-site`).
+
+Browser QA always runs locally on the QA build, so the CI path is for publishing after QA recorded its hash, or for rebuilds after a template change. Pull before working locally after a workflow run, since it commits to `main`.
+
 ## One time: switch on GitHub Pages
 
 In the repository on GitHub: **Settings, Pages, Build and deployment, Source: Deploy from a branch, Branch: `main`, folder: `/docs`**, then Save. The site appears at https://rish-kun.github.io/study-notes/ a minute or two later. Nothing else needs configuring; `docs/.nojekyll` makes Pages serve the files as they are.
@@ -47,6 +56,7 @@ In the repository on GitHub: **Settings, Pages, Build and deployment, Source: De
 
 ```sh
 node skill/scripts/site.check.ts                    # the site script
+NOTES_CI=1 node skill/scripts/site-build.ts --all   # the workflow's build step, run on this machine
 node skill/scripts/intake.check.ts                  # intake, plan rules, scaffold
 cd skill/template/web-app && node scripts/explain-checks.check.ts && node scripts/promote.check.ts \
   && node scripts/slide-text.check.ts && node scripts/intake-rules.check.ts && node scripts/test-slide-markers.ts

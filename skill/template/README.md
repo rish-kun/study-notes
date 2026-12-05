@@ -32,6 +32,8 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
 The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
 
+The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every gate of a real publish including the accepted packets, `--allow-unjudged` refused, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs), `ratings/` and `notes.config.ts`. `promote.ts accept` writes `ratings/promotions.jsonl` with paths relative to the ratings folder, so the records hold in a checkout at another path (older absolute records still verify where they were made).
+
 ## Project config
 
 A `.ts` file whose default export follows `web-app/projects/types.ts`
@@ -82,6 +84,7 @@ node web-app/scripts/sync-sources.ts [--check]       # only for a config with me
 node web-app/scripts/publish.ts [--dry-run] [--serve-copy /tmp/<dir>]   # every check, a build in a new /tmp/<tmpPrefix>-build-publish-XXXXXX, its sha256, then the copy
 node web-app/scripts/publish.ts --expect <QA sha256> [--allow-unjudged]   # real publish: refuses a part with no accepted packet (also with no promotions.jsonl) unless the user decided --allow-unjudged
 node web-app/scripts/publish.ts --qa-facts           # the storage keys, decks and figures the browser checklist must use
+node web-app/scripts/publish.ts --ci-out <dir>       # the Build site workflow's release build (GITHUB_ACTIONS=true or NOTES_CI=1); judged parts only
 ```
 
 From the skill folder (course intake, `references/COURSE_INTAKE.md`):
