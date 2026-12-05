@@ -1,0 +1,504 @@
+# Content format for study notes (Markdown, slide markers, terms, TikZ diagrams)
+
+This is the complete syntax the template app parses and the checker enforces. It says nothing about how to write: **how every concept, numerical, question, figure note and slide point is explained is set only by `references/EXPLANATION_SPEC.md`**. Where this file and the spec both touch a point (for example where a slide marker goes), the spec decides the writing choice and this file says what is legal.
+
+Ground truth, checked line by line for this file:
+
+| File (under `template/`) | What it decides |
+| :- | :- |
+| `web-app/src/lib/parser.ts` | Every block and inline rule, slide marker parsing, terms table parsing |
+| `web-app/scripts/check-content.ts` | Errors and warnings for ids, links, references, directives, KaTeX, terms, figures, questions, dashes |
+| `web-app/scripts/slide-audit.ts` | Slide marker grammar and placement (rules S1 to S8), `notes.json` |
+| `web-app/src/lib/content.ts` | Chapters, sections, ids, question keys, the terms block leaving the document |
+| `web-app/src/components/Render.tsx`, `Figure.tsx`, `Revise.tsx` | What each block looks like and which blocks Revise collects |
+| `tex/extract_diagrams.py`, `tex/preamble.tex`, `tex/build-part.sh` | The diagrams-only TikZ part format and its colours |
+
+When this file and the code disagree, the code wins; report the difference so this file is fixed. Section 19 lists points where older briefs said something else.
+
+Examples use a made up economics lecture `L2` with the id prefix `p2-`. Replace both with your project's lecture ids and prefixes.
+
+## 1. Files
+
+| Path (in the project folder) | Owner | What it holds |
+| :- | :- | :- |
+| `web-content/partN.md` | one writer per file | The notes. Only the part files listed in `notes.config.ts` (`parts[].file`) are read, in that order; any other `part*.md` is ignored with a warning. |
+| `tex/parts/partN.tex` | the same writer | Diagrams only: one `diagram` environment per figure (section 16). No prose. |
+| `web-content/diagrams/<id>.svg`, `index.json` | generated | Written by `python3 -I tex/extract_diagrams.py partN`. Never edit by hand. |
+| `web-content/slides/index.json`, `*.webp` | generated | Written by `node web-app/scripts/build-slides.ts`. Decides which slide keys exist. |
+| `web-content/slides/notes.json` | orchestrator | Slides deliberately mapped nowhere (`skip`) and titles for slides with no text (`titles`). Section 8.6. |
+| `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`. |
+
+## 2. Document structure
+
+```md
+# Demand and Supply {slides:L2-1} {#p2-demand-supply}
+
+A plain opening paragraph about the topic of the chapter.
+
+## The Demand Curve {slides:L2-2..3} {#p2-demand-curve}
+
+Text of the section.
+
+### Reading a Demand Schedule {slides:L2-4} {#p2-demand-schedule}
+
+Text of the subsection.
+
+## Quick Revision: Demand and Supply {slides:none} {#p2-rev-demand}
+
+:::recap The law of demand {#p2-rev-law}
+- When the price rises, the quantity demanded ==falls==. [Demand curve](#p2-demand-curve)
+:::
+
+:::terms
+| Term | Also written as | Defined at | Card text |
+| :- | :- | :- | :- |
+| demand curve | demand curves | #p2-demand-curve | A line showing how much of a good buyers want at each price, other things held fixed. |
+:::
+```
+
+| Level | Becomes | Rules |
+| :- | :- | :- |
+| `#` | a chapter: a contents entry under its lecture, a Practice and Revise group | Carries a slide marker naming a slide of its own lecture (section 8.5) and an explicit id. Each part file starts with a `#` heading; content before the first `#` is put into an automatic chapter called "Notes", so never leave any. |
+| `##` | a section | Carries a slide marker and an explicit id. A `#` or `##` line also closes any directive left open above it. |
+| `###` | a subsection inside the section | Carries an explicit id; a slide marker is optional (it inherits the one above). |
+| `####` and deeper | parsed as level 3 | Not used. |
+
+Heading text is inline Markdown (math is allowed). Trailing `#` characters are dropped.
+
+Order inside a file: chapters in reading order; each chapter ends with its Quick Revision section (section 9); the file ends with exactly one `:::terms` block (section 10).
+
+## 3. Lines and blocks
+
+- Lines are split on newlines; trailing spaces and tabs are removed; a byte order mark is ignored.
+- Blank lines separate blocks. Consecutive non-blank lines form one paragraph and are joined with spaces (there are no hard line breaks).
+- These lines start a new block even without a blank line before them, so they also end a paragraph: a heading, a slide marker line, a code fence, any line starting with `:::`, a line starting with `$$`, a horizontal rule, a list item (`- `, `* `, `+ `, `1. `, `1) `), and a line starting with `|` whose next line is a table separator.
+- Trap: a wrapped paragraph line that happens to start with `3. ` or `- ` becomes a list. Rewrap the line.
+- Horizontal rules (`***`, `___`) parse but are not used; `---` is a dash error (section 15).
+- There are no images, no raw HTML, no footnotes, no strikethrough, no task lists. Every picture is a TikZ diagram.
+
+## 4. Inline syntax
+
+| Write | Gives | Rules |
+| :- | :- | :- |
+| `**key term**` | bold | Bold marks a term at its definition, a step label or a final result (spec section 7). The first bold use of a term in each lecture becomes an automatic hover card (section 10.3). |
+| `*word*` | italic | Only the star. Underscores never make emphasis, so `max_flow` is safe as text. The opening star must be followed by a non-space, the closing star preceded by one. |
+| `` `code` `` | inline code | Use double backticks to quote a backtick. One leading and one trailing space inside are trimmed. |
+| `$x^2$` | inline math | KaTeX (section 11). The opening `$` must not be followed by a space or `$`; the closing `$` must not follow a space. So `costs $5 and $10` stays text, but write a money sign as `\$` to be safe. |
+| `$$x^2$$` inside a sentence | display style math inside the line | Rare; display blocks (section 11) are the normal form. |
+| `[text](#target)` | internal link | Section 6. Link text may hold math, code and nested brackets. The target has no spaces and no parentheses. |
+| `[text](https://example.org)` | external link, opens in a new tab | The page is studied offline; avoid. |
+| `{{fig:p2-demand-shift}}` | "Figure 8", a link | Section 6.2. |
+| `{{q:p2-q-elasticity}}` | "Question 13", a link | Section 6.2. |
+| `==answer==` | a cloze (hidden by "Hide answers") | Only inside `:::recap` (section 9). |
+| `\*`, `\$`, `\[`, `\|`, `\{`, `\=`, `\#`, `\:`, `` \` ``, `\_`, `\\` | the literal character | A backslash before one of `` \ ` * _ $ [ ] | # : = { } `` prints that character. |
+
+A `{slides:...}` marker inside running text is removed from the page and never applies; the checker reports it (S1).
+
+## 5. Explicit ids `{#id}`
+
+- Grammar: `[a-z][a-z0-9-]*`, unique across all part files of the project.
+- Placement: once, at the very end of a heading line, of a directive opening line, or of the last line of a top level paragraph. On a heading with a slide marker the id comes last: `## Title {slides:L2-7} {#p2-elastic}`.
+- Not allowed (errors): on `:::diagram`, `:::explain`, `:::solution`, `:::terms`; inside any directive body; on a list item, a table row or a display math line; twice on one line; anywhere but the end of the line. An id on an earlier line of a paragraph is still taken but warned.
+- Prefix (rule P1): when the part has an `idPrefix` in the config, every explicit id, every diagram id and every question id in that file starts with it (`p2-`). This includes registry ids.
+- Every `#`, `##` and `###` heading carries an explicit id (rule P2). Automatic heading slugs exist but collide when projects are merged; a link to one is warned.
+- Registry (`checks.registry` in the config): ids that must exist in a named file (a warning, an error with `--strict`). The fixed first chapter id of each part is always in it. Only registry ids may be linked from another file.
+- A question's id is also its saved key: Practice grades are stored under the explicit id, else under `q-` plus the slug of the title. Give every question an explicit id, and never rename a published id (grades, pins and saved reading positions use them).
+
+## 6. Links and references
+
+### 6.1 Link targets
+
+| Target | Goes to | Checked |
+| :- | :- | :- |
+| `[text](#p2-demand-curve)` | the heading or block with that explicit id | Must exist. Across files only to registry ids (error otherwise). An automatic heading id is warned. |
+| `[text](#fig:p2-demand-shift)` | the figure with that diagram id | Any file. |
+| `[text](#q:p2-q-elasticity)` | the question whose opening line carries that id | Any file. |
+| `[Slide 7](#slide:L2-7)` | that slide in the side panel | The lecture must be in the project and the slide in `slides/index.json` (S4, an error in every phase). No zero padding. |
+| `[try it](#try:weighted-average?items=90:1,70:3&digits=2)` | the placed widget, with these presets loaded | Widget id and every key and value checked against the widget's preset table. `#try:weighted-average` with no `?` is allowed. Pairs are joined by `&`; lists inside a value use commas; no spaces. |
+
+### 6.2 Automatic references
+
+`{{fig:<diagram id>}}` and `{{q:<question id>}}` render the current number as a link ("Figure 8", "Question 13"). Never type a figure or question number by hand. The id after the colon is lower case `[a-z0-9][a-z0-9-]*`; an unknown id, a malformed `{{...}}` or a `{{` without `}}` is an error. They resolve across files.
+
+## 7. Directives
+
+### 7.1 General rules
+
+```md
+:::name optional title or arguments {#optional-id}
+body: ordinary Markdown (paragraphs, lists, tables, math, code)
+:::
+```
+
+- The opener is `:::` (or more colons) and a name at the start of a line (up to three spaces before it). The closer is a line holding only `:::`. Names are case insensitive.
+- **Never nested.** A body is parsed without directives, ids or slide markers. An opener inside a body closes the open block there and starts a new one; a `#` or `##` heading also closes it. A forgotten closer therefore swallows everything up to the next opener or section heading. Always close.
+- A code fence inside a body is safe: `:::` lines inside the fence do not close the block.
+- Aliases: `key`, `idea` = `keyidea`; `warning`, `trap` = `pitfall`; `q` = `question`; `answer`, `sol` = `solution`; `figure`, `fig` = `diagram`; `explanation` = `explain`. Write the full names.
+- An unknown name renders as a "Note" box and is warned. Names listed in `checks.forbiddenDirectives` are errors (P3).
+- A slide marker on an opener line is removed and is an error (S1).
+
+### 7.2 The directives
+
+| Directive | Opener arguments | Body | `{#id}` | Rendered as | Collected by |
+| :- | :- | :- | :- | :- | :- |
+| `:::keyidea` | optional title | Markdown | yes | box labelled "Key idea" | Revise (Key ideas filter, off by default) |
+| `:::formula` | title | Markdown, usually display math | yes | box labelled "Formula" | Revise (Formulas) |
+| `:::pitfall` | optional title | Markdown | yes | box labelled "Pitfall" | Revise (Exam traps) |
+| `:::example` | title | a worked example | yes | box labelled "Example" | |
+| `:::question` | short title | the question | yes, and give one (section 5) | numbered question card | Practice |
+| `:::solution` | none | the full solution | no | hidden behind "Show solution" | |
+| `:::diagram` | diagram id, then options | the caption | no | numbered figure | figure peek, pins, search |
+| `:::explain` | none | the figure note | no | "Reading the diagram" beside or under the figure | |
+| `:::steps` | title | optional lead, one ordered list, optional text after | yes | vertical stepper | |
+| `:::recap` | title | Markdown with `==cloze==` | yes | "Quick revision" card | Revise (Recaps) |
+| `:::widget` | widget id, then `key=value` presets | an optional short note | yes | the interactive widget | sidebar Playground |
+| `:::terms` | none | the terms table | no | nothing: feeds the hover cards | |
+| `:::overview`, `:::related` | | | | **not used**: parsed but render nothing; projects forbid them in `checks.forbiddenDirectives` | |
+
+### 7.3 Boxes: `:::keyidea`, `:::formula`, `:::pitfall`, `:::example`
+
+The rest of the opener line (inline Markdown) is the title. The body is any Markdown except directives. What goes in each box, and where each box sits, is set by the spec (sections 3 and 4).
+
+```md
+:::formula Price elasticity of demand {#p2-elasticity-formula}
+$$
+E_d = \frac{\%\ \text{change in quantity demanded}}{\%\ \text{change in price}}
+$$
+:::
+```
+
+### 7.4 `:::question` and `:::solution`
+
+```md
+:::question Elasticity from two price points {#p2-q-two-points}
+The price of a ticket rises from 10 to 12 and sales fall from 500 to 450. Find the price elasticity of demand by the midpoint method.
+:::
+
+:::solution
+**Given.** ...
+
+**Find.** ...
+
+**Method.** ...
+
+**Check.** ...
+
+**Answer.** ...
+:::
+```
+
+- `:::solution` must follow its `:::question` directly (blank lines between them are fine; a slide marker between them is an error, S5). A question without a solution, or a solution without a question, is an error.
+- The forms of a solution (worked, conceptual, lettered) and their bold labels are set by spec section 5.
+- Lettered parts: write them as the spec shows (`- **(a)** ...` items in the question, `**(a) Name of the part.**` paragraphs in the solution). The renderer also turns an ordered list whose items begin `(a) `, `(b) `, ... in order into a list that shows only the letters, but the spec forbids writing `1. (a)`.
+
+### 7.5 `:::diagram` and `:::explain`
+
+```md
+{{fig:p2-demand-shift}} shows the whole curve moving right when incomes rise.
+
+:::diagram p2-demand-shift
+The demand curve before (blue) and after (green) a rise in income.
+:::
+
+:::explain
+The figure note, written by spec section 9.
+:::
+```
+
+- The first token after `:::diagram` is the diagram id: it carries the file's prefix, matches a `\begin{diagram}{id}{...}` in `tex/parts/partN.tex`, and needs `web-content/diagrams/<id>.svg`.
+- Each diagram id is used exactly once, and every SVG in `web-content/diagrams/` is used by some `:::diagram` (both errors).
+- The body is the caption: its lines are joined into one line of inline Markdown. Keep it identical to the TikZ caption.
+- `:::explain` must follow directly (blank lines are fine; no marker between, S5). A figure without one is an error.
+- Option `layout=split` (figure beside its note) or `layout=stack` (figure across the card, note below). Without it the app chooses from the SVG's size. Set it only when browser QA asks. Any other option, or a token without `=`, is an error.
+- Figure notes name hues only (red, blue, green, amber, violet, grey, unshaded) and drawing words (solid, dashed, outlined, hatched). The checker warns on white, black, darker and lighter inside `:::explain`, because the dark theme remaps diagram colours by hue.
+
+### 7.6 `:::steps`
+
+```md
+:::steps Computing a midpoint elasticity {#p2-midpoint-steps}
+A lead paragraph is optional.
+
+1. **Find the percentage change in quantity.** Text of the step.
+   - A branch of the step, as a sub-bullet.
+2. **Find the percentage change in price.** Text of the step.
+3. **Divide.** Text of the step.
+:::
+```
+
+The first ordered list in the body becomes the stepper. A bold span at the very start of an item is shown as the step name; the rest of the item and its nested blocks form the step body. Blocks before the list are the lead; blocks after it are shown under the stepper. What makes a good steps card is spec section 3.
+
+### 7.7 `:::recap` and cloze
+
+See section 9.
+
+### 7.8 `:::widget`
+
+```md
+:::widget weighted-average items=80:2,65:3 digits=1
+One line saying what to try and what to watch.
+:::
+```
+
+- The first token is the widget id; the rest are `key=value` presets with no spaces inside a value (lists use commas). An unknown id, an unknown key, a value the preset table refuses, or a token without `=` is an error. The tables come from each widget pack's `keys.ts` and `checks.widgetKeys` in the config; the project brief lists them.
+- Widgets are built while the notes are written. Until a pack is in `widgetPacks`, every placement of its ids is an "unknown widget id" error; writers place the proposed ids from the brief anyway and list those errors in their report. They must be gone before step 7 of the procedure (checks) and before any publish.
+- The body is a short note shown with the widget (spec section 9). It may be empty.
+- A widget may be placed several times; place it right after the concept it exercises. Inline `#try:` links (section 6.1) open the placed instance with presets.
+
+### 7.9 `:::terms`
+
+See section 10.
+
+## 8. Slide markers
+
+A slide marker says which slides a passage explains, so the side panel shows the slide being read.
+
+### 8.1 Grammar (what the checker accepts)
+
+```text
+{slides:none}                 the passage is not on any slide
+{slides:L2-7}                 one slide
+{slides:L2-14,L2-15}          several slides; the first is shown first
+{slides:L2-14..16}            a range in one lecture, ascending
+{slides:L2-14..16,L2-20}      lists and ranges combined
+```
+
+- `KEY` is `<lecture id>-<n>`: the lecture id exactly as in the config (1 to 4 upper case letters and a number 0 to 99 with no leading zero: `L2`, `W12`, `CH4`, `M0` for a course that counts from Module 0), `n` from 1 with no zero padding. A page of an instructor notes document (`config.sources`) is a key too: `<source id>-<page>`, for example `N3-4` (section 8.7).
+- A range repeats only the number after `..` (`L2-14..16`, never `L2-14..L2-16`) and must strictly ascend.
+- No spaces inside the braces. `none` is never combined with keys. A key named twice is an error. Every key must exist in `web-content/slides/index.json`.
+- The parser forgives spaces, lower case and padding so the page never breaks, but the checker reports each of them as an S1 error.
+
+### 8.2 Placement
+
+1. **On a heading**: at the end of the line, after a space and before the id: `## Price Elasticity {slides:L2-7..8} {#p2-elasticity}`. At most one marker per heading.
+2. **On a line of its own**: the marker alone, starting at the first column, with a blank line before and after, between two top level blocks. It applies from the next block on.
+3. **Never** inside a directive body, on a directive opener, inside a list, a table, a paragraph, a code fence or display math (S1), and never between a `:::diagram` and its `:::explain` or a `:::question` and its `:::solution` (S5). A figure and its note, a question and its solution, always share one slide set: put the marker before the first of the pair.
+4. Where to put them is a writing choice set by spec section 6: markers go on the heading of the part that covers those slides (add a `###` heading where the slide changes inside a section); a marker on its own line is for a block that has no heading of its own, such as a question that returns to an earlier slide, and then sits directly above that block.
+
+### 8.3 Scope
+
+A marker is sticky: it applies to every following block until the next marker, across `###` headings. Two markers with nothing between them: the later one wins. A heading's own marker wins over a lone marker directly above it.
+
+### 8.4 Rules S1 to S9
+
+The rules are dormant while no part file contains `{slides:`; they are enforced once any marker exists, and always with `--slides`.
+
+| Rule | What | Level |
+| :- | :- | :- |
+| S1 | Marker grammar, placement, unknown slide | error |
+| S2 | A `#` or `##` heading without a marker | error with `--strict`, else warning |
+| S3 | A slide of a covered lecture mapped nowhere and not in `notes.json` skip; or a slide both mapped and skipped (always an error) | error with `--strict`, else warning |
+| S4 | `#slide:KEY` link to a slide that does not exist | error, in every phase |
+| S5 | A marker between a figure and its note, or a question and its solution | error |
+| S6 | A section in which every block is `{slides:none}` | warning (every Quick Revision section triggers it; expected) |
+| S7 | More than 12 blocks in a row with `{slides:none}` | warning |
+| S8 | A slide mapped in more than 3 places (a notes page: 8) | warning |
+| S9 | A page of a configured deck or shown source missing from `index.json`, a count that differs from the config, or a missing or empty WebP | error, whenever `index.json` exists |
+
+A lecture is checked for coverage (S3) once a part file whose default lecture it is exists; an instructor notes document with `cover: 'all'` once a part of its unit exists.
+
+### 8.5 Chapters and lectures
+
+The lecture a chapter belongs to is the lecture of the first key in its `#` heading's marker; with `{slides:none}` or no marker it is the part's default lecture from the config. So every `#` heading names a slide of its own lecture first. A deck's title slide maps to the chapter heading it opens.
+
+### 8.6 `web-content/slides/notes.json`
+
+Owned by the orchestrator (or the coverage reviewer). Writers never edit it; they list skips in their report. The orchestrator fills `titles` and the skips it already knows (sources-only slides, blank slides) while writing the brief (procedure step 3), and the writers' reported skips after each part lands (step 5); every skip is in before the checks of step 7.
+
+```json
+{
+  "skip": { "L2-1": "title slide, mapped by the chapter heading instead", "L2-31": "blank slide" },
+  "titles": { "L2-12": "Demand curve picture" }
+}
+```
+
+- `skip`: a slide deliberately mapped nowhere, with a non-empty reason. Only slides with no teachable content qualify (blank, closing, "Questions?", a list of sources or references, a repeated agenda). A skipped slide that is also mapped is an error.
+- A slide that repeats an earlier content slide (the same picture or text shown twice) is not skipped: it is mapped to the same section as the original (S8 allows a slide in up to 3 places), so the side panel shows it there too.
+- `titles`: a title for a slide whose own text is empty or useless (picture slides, charts whose only text is a source line), used in the side panel and search. No em or en dashes. Start from the "slides with under 40 characters of text" line that `build-slides.ts` prints, then look at the slides: a chart with a long source URL passes that test and still needs a title.
+- `node web-app/scripts/slide-audit.ts --suggest` writes a draft mapping (`<ratings>/slides/SUGGEST.md`); the markers in the part files stay the only source of truth. `node web-app/scripts/slide-audit.ts` writes the coverage audit.
+
+### 8.7 Instructor notes pages and the course plan files
+
+Projects scaffolded from a course plan (`references/COURSE_INTAKE.md`) cover more than the slides. Nothing here applies to a project without these files.
+
+- **Notes page keys.** Each instructor notes document has a deck id of its own (`N3` for the Module 3 notes) and its pages are keys like slides: `N3-4` is page 4. A marker that names a slide and notes pages lists the unit's slides first: `{slides:M3-12,N3-3}` (CP5: a marker that starts with a notes page, or names a notes page of another unit, is an error). A passage that exists only in the notes carries `{slides:N3-4}`; the side panel then shows the passage's nearest earlier slide, dimmed: notes pages never go in the panel.
+- **Source links.** `[Module 3 notes, page 3](#slide:N3-3)` opens the page in the large view. Use one only where the notes quote the document's wording, at a conflict or an erratum, and in the lead sentence of a code listing or figure taken from it. CP6 (warning) lists mapped notes pages that no link opens.
+- **Skips** of notes pages (cover page, contents page, reference list, a blank page) go in `notes.json` `skip` like slide skips.
+- **`web-content/topics.json`** (orchestrator): the topic matrix. `{ "t11": { "text": ..., "unit": "M3", "sections": ["m3-goto", "m3-structured"] }, "t38": { "text": ..., "unit": null, "out": "<reason>" } }`. CP1: every topic has a section id that exists in a part of its unit, or an `out` reason; "no section claims it yet" is an error with `--strict`.
+- **`web-content/practice.json`** (orchestrator, from the writers' ledgers): `{ "T4": { "label": "Tutorial 4", "unit": "M3", "source": "...", "problems": { "1": "m3-q-ticket-cascade", "5": { "drop": "<reason>" }, "6": "" } } }`. CP3: every problem has a question id that exists, or a drop reason; the question's text names the sheet's label ("From Tutorial 4, Question 3."); an empty entry is "no question yet", an error with `--strict`.
+- **`web-content/conflicts.json`** (orchestrator): `[{ "id": "c1", "section": "m3-case", "a": "M3-12", "b": "N3-3", "follows": "M3-12", "note": "..." }]`. CP4: the section exists and holds a `#slide:` link to each side that is a key (a side cited in words is not a key and needs no link), and `follows` is set.
+- **CP0.** A part that still holds the scaffold's "Unwritten scaffold stub" paragraph is unwritten: an error with `--strict`, whatever its slide coverage.
+
+## 9. Quick Revision sections
+
+- The last `##` of every chapter: `## Quick Revision: <topic> {slides:none} {#p2-rev-<topic>}`. The heading must start with the words "Quick Revision" (the slide audit treats such sections as notes only).
+- It holds `:::recap` cards: tables, short lists, ordered lists, math. A link back to where each point is explained, on every row or bullet.
+- `==answer==` marks what a student should recall; "Hide answers" in Revise hides it. A cloze may contain inline math. Rules: only inside `:::recap` (error elsewhere); the opening `==` is followed by a non-space; it never spans two lines (the checker requires an even number of `==` on each line, outside math and code).
+
+```md
+:::recap Elasticity at a glance {#p2-rev-elasticity}
+| Case | Value of $\lvert E_d \rvert$ | Revenue when price rises | Where |
+| :- | :-: | :- | :- |
+| elastic | ==greater than 1== | ==falls== | [Elasticity](#p2-elasticity) |
+| inelastic | ==less than 1== | ==rises== | [Elasticity](#p2-elasticity) |
+:::
+```
+
+## 10. The terms block
+
+### 10.1 Format
+
+```md
+:::terms
+| Term | Also written as | Defined at | Card text |
+| :- | :- | :- | :- |
+| price elasticity of demand | elasticity of demand; PED | #p2-elasticity | How strongly the quantity buyers want reacts to a price change: the percentage change in quantity divided by the percentage change in price. |
+| ceteris paribus | | | hide |
+:::
+```
+
+- At most one per file, and it is the last block of the file (nothing but blank lines after its closer). It is never rendered and leaves the document: no number, no search entry, no Practice or Revise entry. Do not put a slide marker directly before it.
+- The header row is exactly `| Term | Also written as | Defined at | Card text |`, followed by a separator row. Only table rows inside the block. Every row has exactly 4 cells.
+- **Term**: as it appears in running text. **Also written as**: variants separated by `;` (plurals, abbreviations, other spellings). **Defined at**: `#id` of the heading or block that defines the term, in any part file (an automatic heading id is warned).
+- **Card text**: one or two plain sentences. No links, no `{{...}}`, no URLs, in any cell. `$...$` math is allowed, balanced, and must render. More than 35 words is warned.
+- **Hide row**: Card text is the single word `hide`; Defined at may be empty. It removes the automatic card of a bold phrase that is not a term.
+- The same term or variant curated twice is warned. The brief sets how many rows to curate.
+
+### 10.2 What a curated row does
+
+It replaces the automatic card for that term and its variants. The app then marks the first mention of the term in each section, in paragraphs and list items only, once reading has left the chapter or section of its "Defined at" target (never inside it). When several lectures share a page, a card is marked only in the lectures of its own group.
+
+### 10.3 Automatic terms
+
+The first bold phrase in each lecture that reads like a term becomes a hover card automatically, with the sentence around it as the definition. Not counted: bold with math or digits, bold ending in `.`, `:`, `!` or `?` (step labels such as `**Given.**`), phrases over five words, phrases starting with words like "every", "only", "never", "not". So bold only real terms at their definition, and add a hide row for any bold phrase that still gets a card it should not.
+
+## 11. Math (KaTeX)
+
+- KaTeX 0.19 with no custom macros. The checker renders every inline and display formula, in the notes and in term cards, with errors fatal; one that fails is an error. (The page itself shows a failed formula as red source text instead of breaking.)
+- Write standard LaTeX math: `\frac`, `\times`, `\le`, `\ge`, `\approx`, `\sum`, `\text{...}`, `\mathbf{...}`, `\begin{aligned} ... \end{aligned}`, `\lvert x \rvert`. No project macros, no colour commands.
+- Display blocks:
+
+```md
+$$
+E_d = \frac{-10\%}{20\%} = -0.5
+$$
+```
+
+  A one-line form `$$ ... $$` also works. A multi-line block runs from the line starting with `$$` to the next line ending with `$$`. No id and no slide marker on or inside it.
+- Inside a table cell or a link text, a `|` or `]` inside `$...$` or a code span is safe.
+
+## 12. Code blocks
+
+````md
+```c
+int x = count--;   /* "--" is fine inside code */
+```
+````
+
+- Fences of three or more backticks or tildes, with an optional language word (`c`, `python`, `sql`, `text`). The block ends at the next line starting with the same three characters. Common indentation is removed; trailing spaces are dropped.
+- Shown as a plain monospace block with no syntax colouring. `--` and `---` are allowed inside code fences and inline code; em and en dashes never are.
+- How code is explained is spec section 3 ("Code: the line-by-line walkthrough").
+
+## 13. Tables
+
+```md
+| Price | Quantity | Revenue |
+| -: | -: | -: |
+| 10 | 500 | $10 \times 500 = 5000$ |
+```
+
+- The first line starts with `|`; the next line is the separator; the table runs while lines start with `|`. Rows with fewer cells are padded.
+- **Separator cells use single hyphens**: `-`, `:-`, `-:`, `:-:`. `---`, `--`, `:--` and `|---|` are dash errors (section 15).
+- Cells are inline Markdown. `\|` is a literal pipe. Cells of up to 18 characters never wrap.
+- No `{#id}` on a table; link to the heading above it.
+- Trace marks: a cell written `**F**:5` or `**H**:5` is tinted red or green. The legend printed under any table with a mark is fixed text from the OS notes ("Page fault (page loaded into this frame)"), so do not use these marks until the template makes that legend configurable.
+
+## 14. Lists
+
+- Bullets `-`, `*` or `+`; ordered `1.` or `1)` (the first number sets the start). Nest with two or more spaces of extra indent. A change between ordered and bulleted at one level starts a new list.
+- A non-blank line that is not a block start continues the item above. A blank line continues the list only when the next line is an item or an indented line.
+
+## 15. Dashes and characters
+
+- No em dash (U+2014) and no en dash (U+2013) anywhere: part files, figure captions and notes, term cards, `notes.json` titles, TikZ files, reports. The checker also scans the app, the config and the widget packs.
+- In the part files, `--` and `---` outside code fences and inline code are errors. Write ranges as "0 to 199", use commas, colons, brackets or a new sentence. (The pattern lets `<--` and `-->` through, but write arrows as `$\to$` or in words.)
+- The checker's dash pattern, for an `rg` scan: `rg -n '\x{2014}|\x{2013}|---|(^|[^<-])--([^>-]|$)' web-content/partN.md`. Hits inside code are allowed; every other hit is an error.
+- In TikZ, `--` is path syntax and is fine; `build-part.sh` flags `---`, em and en dashes in the part file.
+
+## 16. Diagrams: the TikZ part file
+
+`tex/parts/partN.tex` holds only diagrams, one environment per figure, in the order they appear in the md:
+
+```tex
+% Diagrams-only source for part2. Notes text lives only in web-content/part2.md.
+
+\begin{diagram}{p2-demand-shift}{The demand curve before (blue) and after (green) a rise in income.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[->, ink, line width=0.7pt] (0,0) -- (6,0) node[below left] {Quantity};
+  \draw[->, ink, line width=0.7pt] (0,0) -- (0,4) node[above right] {Price};
+  \draw[accent, line width=0.8pt] (0.5,3.5) -- (4.5,0.5) node[right] {$D_1$};
+  \draw[okgreen, line width=0.8pt, dashed] (1.5,3.5) -- (5.5,0.5) node[right] {$D_2$};
+\end{tikzpicture}
+\end{diagram}
+```
+
+- `\begin{diagram}{<id>}{<caption>}`, a line break, exactly one `tikzpicture` and nothing else, then `\end{diagram}`. The caption is one line, identical to the md caption, and has no `}` at the end of a line inside it.
+- The id carries the file's prefix (`extract_diagrams.py` refuses others, using `tex/diagrams.json`) and is unique in the project.
+- Use only the packages and TikZ libraries the preamble loads (tikz, pgfplots, arrows.meta, positioning, calc, shapes.geometric, shapes.multipart, decorations.pathreplacing, fit, backgrounds, matrix, patterns, shadows). Never edit `preamble.tex`; ask the orchestrator.
+- **Colours only from `tex/preamble.tex`**, or a tint of one (`accent!40`). Hue names to use in captions and figure notes:
+
+| Preamble colour | Hue name in the notes |
+| :- | :- |
+| `accent`, `accentlight` | blue |
+| `okgreen`, `oklight`, `hit` | green |
+| `warnred`, `warnlight`, `fault` | red |
+| `amber`, `amberlight` | amber |
+| `violet`, `violetlight` | violet |
+| `muted`, `gridgray`, `diaggray`, `fillgray` | grey |
+| `ink` | lines and text; do not name it |
+| no fill | unshaded |
+
+- Keep a hue's meaning fixed within a project (for example green for allowed or safe, red for refused or wrong, blue for the item in focus) and say it once in the text.
+- Labels `\small` or larger, sans serif (`font=\sffamily\small`), never `\tiny`. Width under about 16.5 cm. Thin lines (0.6 to 0.8 pt), `Stealth` arrow tips, rounded corners.
+- Check the TikZ alone with `tex/build-part.sh partN` (compiles in `/tmp`, writes `tex/build/partN.pdf`), look at every page, then `python3 -I tex/extract_diagrams.py partN` writes the SVGs.
+
+## 17. Ids and prefixes, in one place
+
+| Thing | Grammar | Prefix | Unique | Where it is written |
+| :- | :- | :- | :- | :- |
+| Heading id | `[a-z][a-z0-9-]*` | yes | project | end of the heading line, required on `#`, `##`, `###` |
+| Block id (box, question, steps, recap, widget, paragraph) | same | yes | project | end of the opener line or of the paragraph's last line |
+| Question id | same | yes | project | end of the `:::question` line; also the Practice key |
+| Diagram id | same | yes | project | `:::diagram <id>` and `\begin{diagram}{<id>}` |
+| First chapter id of a part | same | yes | project | the first `#` heading; fixed by the brief and in the registry |
+| Slide key | `L2-7` | no | | markers and `#slide:` links |
+| Widget id and keys | from the preset tables | no | | `:::widget` and `#try:` |
+
+## 18. What the checker reports
+
+`node web-app/scripts/check-content.ts --strict --slides` must end with 0 errors before anything is published. Besides the rules above:
+
+- Figures: at least `checks.minFigures` (or exactly `checks.exactFigures`); questions: at least `checks.minQuestions`. While a part file is missing these are warnings.
+- Verified numbers (`checks.verified`): each listed substring must stay in its file (spaces ignored). Never remove one.
+- A part file listed in the config but missing: an error with `--strict` (P4). A `part*.md` in `web-content/` that the config does not list (an old revision): an error (P5); revisions live in `drafts/` or the archive.
+- Course plan rules CP0 to CP6 (section 8.7) and S9 (section 8.4).
+- Writing warnings (never errors): navigation wording ("the table below", "the figure above", "next section"); colour words in figure notes; a figure note over 110 words; a formula of some substance written four or more times in one `##` section outside questions. See section 19 for the two that conflict with the spec.
+- `node web-app/scripts/explain-checks.ts web-content/partN.md --claims` (from the project folder) runs the explanation checks of `references/MECHANICAL_CHECKS.md` on one file and prints the claim, names and long-sentence work lists of spec section 12. `check-content.ts` runs the same rules on every part (without the work lists). On a brief (`node web-app/scripts/explain-checks.ts WRITING_BRIEF.md`) it runs rule B1, the banned brief phrases.
+
+## 19. Points where older briefs said something else
+
+This format was developed on an Operating Systems notes project, whose earlier writing briefs said some things differently. A writer or orchestrator who has seen such a brief should know that this file follows the code:
+
+1. **Table separators.** The briefs allow ordinary GFM tables. The checker treats `---` and `--` outside code as dashes, so `|---|` and `:--` separators are errors; use single hyphens (`| :- |`).
+2. **`--` in code.** The briefs ban `--` everywhere except TikZ paths. The checker allows `--` and `---` inside code fences and inline code (`count--`); em and en dashes stay banned everywhere.
+3. **`:::overview` and `:::related`.** PLAN section 2.1 defines them as used blocks (chapter opener, chip strip, fixed labels). The renderer draws nothing for either and projects forbid them; they are not used.
+4. **Cross-file links.** The briefs say links into another part must use registry ids. In the code that applies only to plain `#id` links. `#fig:`, `#q:`, `{{fig:}}` and `{{q:}}` resolve across files with no registry entry. Registry ids still carry the owning file's prefix.
+5. **`:::steps` body.** The briefs say the body is "one ordered list" after an optional lead. The code takes the first ordered list as the stepper and shows any blocks after it under the stepper; a leading bold span names the step.
+6. **Slide key spelling.** The parser accepts lower case, spaces, zero padding and `L2-14..L2-16`; the checker rejects each of these (S1). Write the exact grammar of section 8.1.
+7. **Quick Revision and S6.** The briefs mark Quick Revision sections `{slides:none}`; the checker then warns S6 ("notes only section") for every one of them. The warning is expected.
+8. **Trace marks.** `**F**:5` and `**H**:5` cells parse in any table; the legend under the table comes from `config.ui.traceFault` and `config.ui.traceHit` (defaults "F: marked change" and "H: unchanged"; an empty string hides it). Set both in `notes.config.ts` when a subject uses the marks.
+9. **Diagram captions.** The briefs require the md caption to equal the TikZ caption. Nothing compares them: the page uses the md caption, and the TikZ caption only reaches `diagrams/index.json`. Keep them equal by hand.
+10. **LaTeX notes.** The older briefs have a "Deliverable 1" LaTeX part with prose and `\term`, boxes and `lstlisting`. Part files are now diagrams only; the md file is the only notes text.
+11. **Lettered parts.** An older brief said lettered sub-parts are an ordered list whose items start with `(a) ` (that is `1. (a)`); the renderer supports it. The spec forbids `1. (a)` and uses `**(a)**` labels (section 7.4).
+12. **Marker density.** An older brief placed a lone marker "wherever the slide changes (usually every one to four paragraphs)". The code accepts that, but the spec (section 6) puts markers on headings and keeps lone markers for headingless blocks.
+
+Two checker warnings conflict with the spec, which wins for writing: the figure note warning above 110 words ("aim for 70"), since the spec sets no length limit on figure notes; and the formula repeat warning, which `MECHANICAL_CHECKS.md` says should count only formulas without digits outside worked blocks. Treat both as hints for the once test, not as limits.

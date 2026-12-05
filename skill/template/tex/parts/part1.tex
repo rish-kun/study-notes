@@ -1,0 +1,22 @@
+% Diagrams-only source for part1 (Lecture 1, Example Lecture).
+% Notes text lives only in web-content/part1.md; this file holds just the
+% diagram environments, with the same ids and captions as the md.
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part1
+% Check the TikZ alone with: tex/build-part.sh part1
+
+% ============================================================
+% 1. Example flow (Slide 2)
+% ============================================================
+\begin{diagram}{p1-example-flow}{Three stages in a row: input, process and output.}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt, minimum width=2.4cm, minimum height=0.9cm, align=center}
+]
+  \node[box] (in) at (0, 0) {\textbf{Input}};
+  \node[box, draw=violet, fill=violetlight] (proc) at (3.4, 0) {\textbf{Process}};
+  \node[box, draw=okgreen, fill=oklight] (out) at (6.8, 0) {\textbf{Output}};
+  \draw[->, ink, line width=0.8pt] (in) -- (proc);
+  \draw[->, ink, line width=0.8pt] (proc) -- (out);
+\end{tikzpicture}
+\end{diagram}

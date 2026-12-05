@@ -1,0 +1,403 @@
+// site.ts: the GitHub Pages site of the study-notes repo (plain node, runs .ts directly).
+//
+// The repo holds the skill (skill/), each subject's project (subjects/<slug>/)
+// and the site (docs/, served by GitHub Pages from main, /docs):
+//   docs/index.html          home page, made by this script from the manifest
+//   docs/<slug>/index.html   one released study page per subject
+//   docs/subjects.json       the manifest (title, subtitle, sha256, bytes, date, storage prefix)
+//   docs/.nojekyll           serve the files as they are
+//
+// Usage (from anywhere; the repo is the folder above skill/, or --repo <dir>):
+//   node <skill>/scripts/site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"]
+//        [--expect <sha256 printed by publish.ts>] [--storage-prefix <prefix>] [--date YYYY-MM-DD]
+//   node <skill>/scripts/site.ts check
+//   node <skill>/scripts/site.ts list
+//   node <skill>/scripts/site.ts render          # rewrite docs/index.html from the manifest
+//   node <skill>/scripts/site.ts remove <slug>
+//
+// Every subject shares one origin (https://<user>.github.io), so browser
+// storage is shared too: add refuses a page whose storage prefix another
+// subject already uses. It also refuses a page over GitHub's 100 MB file limit
+// (warns over 50 MB), a page that contains the local home folder path (the repo
+// is public), a hash that differs from --expect, and titles with an em or en dash.
+// It installs nothing and never touches git: it prints the commit and push to run.
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+export const MB = 1024 * 1024;
+export const HARD_LIMIT = 100 * MB; // GitHub refuses a file over 100 MB
+export const WARN_LIMIT = 50 * MB; // GitHub warns over 50 MB
+const DASHES = /[\u2013\u2014]|--/;
+
+export interface Subject {
+  slug: string;
+  title: string;
+  subtitle: string;
+  path: string; // relative to docs/, "<slug>/index.html"
+  bytes: number;
+  sha256: string;
+  updated: string; // YYYY-MM-DD
+  storagePrefix: string;
+  source: string; // file name of the released page it was copied from
+}
+export interface Manifest {
+  version: 1;
+  subjects: Subject[];
+}
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+/** The repo this skill lives in (skill/scripts -> repo), or null when the skill is not inside a site repo. */
+export function defaultRepo(): string | null {
+  const repo = path.resolve(fs.realpathSync(HERE), '..', '..');
+  return fs.existsSync(path.join(repo, 'skill', 'SKILL.md')) && (fs.existsSync(path.join(repo, 'docs')) || fs.existsSync(path.join(repo, '.git'))) ? repo : null;
+}
+export const manifestFile = (repo: string) => path.join(repo, 'docs', 'subjects.json');
+export function readManifest(repo: string): Manifest {
+  const f = manifestFile(repo);
+  if (!fs.existsSync(f)) return { version: 1, subjects: [] };
+  const m = JSON.parse(fs.readFileSync(f, 'utf8')) as Manifest;
+  if (m.version !== 1 || !Array.isArray(m.subjects)) throw new Error(`${f}: not a version 1 manifest`);
+  return m;
+}
+const writeManifest = (repo: string, m: Manifest) => {
+  m.subjects.sort(order);
+  fs.writeFileSync(manifestFile(repo), `${JSON.stringify(m, null, 2)}\n`);
+};
+
+export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
+
+// Storage keys and channel names the app writes (the rule of publish.ts):
+// "<prefix>:v1", ":scroll", ":sol", ":pins", ":panel", ":figdark", ":study...",
+// ":slidelink...", ":scroll-lec" and "<prefix>-slides".
+const KEY_TAIL = String.raw`(?::(?:v1|scroll|sol|pins|panel|figdark|study|slidelink|scroll-lec)\b|-slides\b)`;
+export function storagePrefixes(html: string): string[] {
+  return [...new Set([...html.matchAll(new RegExp(String.raw`["'\x60]([a-z][a-z0-9_-]*?)${KEY_TAIL}`, 'g'))].map((m) => m[1]))];
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const niceDate = (d: string) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return `${day} ${MONTHS[m - 1]} ${y}`;
+};
+const niceSize = (b: number) => (b >= MB ? `${(b / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+/** Newest first, then by title: the order of the manifest and of the home page. */
+export const order = (a: Subject, b: Subject) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug);
+
+/** The home page: self-contained (no external request), light and dark, laptop first, deterministic for a given manifest. */
+export function renderIndex(m: Manifest): string {
+  const subjects = [...m.subjects].sort(order);
+  const cards = subjects
+    .map(
+      (s) => `    <li class="card">
+      <h2><a href="${esc(s.slug)}/">${esc(s.title)}</a></h2>
+      ${s.subtitle ? `<p class="sub">${esc(s.subtitle)}</p>` : '<p class="sub"></p>'}
+      <p class="meta"><span>${niceSize(s.bytes)}</span><span>Updated <time datetime="${esc(s.updated)}">${niceDate(s.updated)}</time></span></p>
+      <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a><a class="save" href="${esc(s.slug)}/index.html" download="${esc(s.slug)}-notes.html">Save for offline</a></p>
+    </li>`,
+    )
+    .join('\n');
+  const latest = subjects[0]?.updated;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Offline study pages, one per subject: notes that explain from basics beside the lecture slides.">
+<title>Study notes</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --paper: #fffdf8; --ink: #1e1c18; --muted: #6a655a; --rule: #e4ddcd;
+    --accent: #9a3b1d; --accent-ink: #fffaf3; --shadow: 0 1px 0 rgba(30, 28, 24, .04), 0 6px 18px -12px rgba(30, 28, 24, .25);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151412; --paper: #1d1b18; --ink: #ece7dc; --muted: #a59f92; --rule: #34302a; --accent: #e59a6f; --accent-ink: #1a1410; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 68rem; margin: 0 auto; padding: 4.5rem 2rem 3rem; }
+  header { display: grid; gap: .6rem; max-width: 40rem; margin-bottom: 2.75rem; }
+  .kicker { margin: 0; font-size: .95rem; font-weight: 600; color: var(--accent); }
+  h1 { margin: 0; font: 600 clamp(2.2rem, 4vw, 3rem)/1.1 var(--serif); letter-spacing: -.015em; }
+  .lead { margin: 0; color: var(--muted); font-size: 1.06rem; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+  .card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 6px; padding: 1.35rem 1.4rem 1.2rem; box-shadow: var(--shadow); }
+  .card h2 { margin: 0; font: 600 1.45rem/1.2 var(--serif); }
+  .card h2 a { color: inherit; text-decoration: none; }
+  .card h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .sub { margin: .35rem 0 0; color: var(--muted); min-height: 1.55em; }
+  .meta { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: auto 0 0; padding-top: 1rem; }
+  .actions a { font-size: .9rem; font-weight: 600; text-decoration: none; border-radius: 4px; padding: .45rem .85rem; border: 1px solid var(--accent); }
+  .open { background: var(--accent); color: var(--accent-ink); }
+  .save { color: var(--accent); }
+  .open:hover { filter: brightness(1.08); }
+  .save:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .empty { color: var(--muted); }
+  .how { margin-top: 3rem; max-width: 40rem; font-size: .9rem; color: var(--muted); }
+  .how h2 { margin: 0 0 .4rem; font: 600 1rem/1.3 var(--sans); color: var(--ink); }
+  .how p { margin: 0 0 .5rem; }
+  footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .8rem; color: var(--muted); }
+  @media (max-width: 40rem) { main { padding: 2.5rem 1rem 2rem; } header { margin-bottom: 2rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Study notes</p>
+    <h1>Course notes that explain from basics</h1>
+    <p class="lead">One page per subject: every topic explained step by step, worked numericals, practice questions with full solutions, and the lecture slide beside the notes as you read.</p>
+  </header>
+${subjects.length ? `  <ul class="grid">\n${cards}\n  </ul>` : '  <p class="empty">No subjects yet.</p>'}
+  <section class="how">
+    <h2>Reading offline</h2>
+    <p>Each subject is one self-contained file with its slides, figures and maths inside. Use "Save for offline" and open the saved file in any browser; it needs no connection.</p>
+    <p>Your place, solved questions and pins are kept in this browser only, separately for each subject.</p>
+  </section>
+  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
+</main>
+</body>
+</html>
+`;
+}
+
+export interface AddOptions {
+  title: string;
+  subtitle?: string;
+  expect?: string;
+  storagePrefix?: string;
+  date?: string;
+}
+export interface Result {
+  errors: string[];
+  warnings: string[];
+  notes: string[];
+}
+
+const SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
+const RESERVED = new Set(['index', 'assets', 'subjects']);
+
+/** Copy a released page to docs/<slug>/index.html, record it, rewrite the home page. Nothing is written when an error is found. */
+export function addSubject(repo: string, slug: string, file: string, o: AddOptions): Result {
+  const r: Result = { errors: [], warnings: [], notes: [] };
+  if (!SLUG.test(slug) || RESERVED.has(slug)) r.errors.push(`slug "${slug}" must be lower case letters, digits and hyphens (not ${[...RESERVED].join(', ')})`);
+  if (!o.title?.trim()) r.errors.push('--title is required');
+  for (const [k, v] of [['title', o.title], ['subtitle', o.subtitle]] as const) if (v && DASHES.test(v)) r.errors.push(`--${k} has an em dash, en dash or "--"; write it without one`);
+  const now = new Date();
+  const date = o.date || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; // local date
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) r.errors.push(`--date ${date} must be YYYY-MM-DD`);
+  const abs = path.resolve(file);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) {
+    r.errors.push(`${abs} is not a file`);
+    return r;
+  }
+  if (!/\.html?$/i.test(abs)) r.errors.push(`${abs} is not an .html file`);
+  const buf = fs.readFileSync(abs);
+  const hash = sha256(buf);
+  if (o.expect && o.expect.toLowerCase() !== hash) r.errors.push(`${path.basename(abs)} has sha256 ${hash}, not the expected ${o.expect} (publish.ts printed the hash of the file it published)`);
+  if (buf.length > HARD_LIMIT) r.errors.push(`${path.basename(abs)} is ${niceSize(buf.length)}, over GitHub's 100 MB file limit; split the page`);
+  else if (buf.length > WARN_LIMIT) r.warnings.push(`${path.basename(abs)} is ${niceSize(buf.length)}, over GitHub's 50 MB warning size`);
+  const html = buf.toString('utf8');
+  if (html.includes(os.homedir())) r.errors.push(`${path.basename(abs)} contains the local path ${os.homedir()}; the site is public, so rebuild without it`);
+  const found = storagePrefixes(html);
+  let prefix = o.storagePrefix || '';
+  if (prefix && !found.includes(prefix)) r.errors.push(`--storage-prefix ${prefix} is not used by the page (it uses: ${found.join(', ') || 'none'})`);
+  if (!prefix) {
+    if (found.length === 1) prefix = found[0];
+    else r.errors.push(`cannot tell the page's storage prefix (found: ${found.join(', ') || 'none'}); pass --storage-prefix`);
+  }
+  let m: Manifest = { version: 1, subjects: [] };
+  try {
+    m = readManifest(repo);
+  } catch (e) {
+    r.errors.push(String((e as Error).message));
+  }
+  if (prefix) {
+    const owner = m.subjects.find((s) => s.storagePrefix === prefix && s.slug !== slug);
+    if (owner) r.errors.push(`storage prefix "${prefix}" is already used by subject "${owner.slug}" (${owner.title}); every subject shares one origin, so two would overwrite each other's saved progress. Give this page another storagePrefix, or add it as "${owner.slug}" if it is a new edition of that subject`);
+  }
+  const old = m.subjects.find((s) => s.slug === slug);
+  if (old && prefix && old.storagePrefix !== prefix) r.warnings.push(`subject "${slug}" used storage prefix "${old.storagePrefix}"; the new page uses "${prefix}", so readers lose their saved progress`);
+  if (r.errors.length) return r;
+
+  const rel = `${slug}/index.html`;
+  fs.mkdirSync(path.join(repo, 'docs', slug), { recursive: true });
+  fs.copyFileSync(abs, path.join(repo, 'docs', rel));
+  fs.chmodSync(path.join(repo, 'docs', rel), 0o644); // a plain file in git, whatever the source's mode
+  const entry: Subject = { slug, title: o.title.trim(), subtitle: (o.subtitle || '').trim(), path: rel, bytes: buf.length, sha256: hash, updated: date, storagePrefix: prefix, source: path.basename(abs) };
+  m.subjects = [...m.subjects.filter((s) => s.slug !== slug), entry];
+  writeManifest(repo, m);
+  fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
+  fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+  r.notes.push(`${old ? 'updated' : 'added'} docs/${rel} sha256 ${hash} (${niceSize(buf.length)}), storage prefix ${prefix}`);
+  return r;
+}
+
+export function removeSubject(repo: string, slug: string): Result {
+  const r: Result = { errors: [], warnings: [], notes: [] };
+  const m = readManifest(repo);
+  if (!m.subjects.some((s) => s.slug === slug)) {
+    r.errors.push(`no subject "${slug}" in docs/subjects.json`);
+    return r;
+  }
+  m.subjects = m.subjects.filter((s) => s.slug !== slug);
+  fs.rmSync(path.join(repo, 'docs', slug), { recursive: true, force: true });
+  writeManifest(repo, m);
+  fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+  r.notes.push(`removed docs/${slug}/`);
+  return r;
+}
+
+function walk(dir: string, out: string[]) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === '.git' || e.name === 'node_modules') continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, out);
+    else if (e.isFile()) out.push(p);
+  }
+}
+
+/** Every manifest entry present with its hash, prefixes distinct, the home page current, no file too large, no course files tracked. */
+export function checkSite(repo: string): Result {
+  const r: Result = { errors: [], warnings: [], notes: [] };
+  const docs = path.join(repo, 'docs');
+  let m: Manifest;
+  try {
+    m = readManifest(repo);
+  } catch (e) {
+    r.errors.push(String((e as Error).message));
+    return r;
+  }
+  if (!fs.existsSync(manifestFile(repo))) r.errors.push('docs/subjects.json is missing');
+  if (!fs.existsSync(path.join(docs, '.nojekyll'))) r.errors.push('docs/.nojekyll is missing');
+  const prefixes = new Map<string, string>();
+  const slugs = new Set<string>();
+  for (const s of m.subjects) {
+    if (slugs.has(s.slug)) r.errors.push(`subject "${s.slug}" is listed twice`);
+    slugs.add(s.slug);
+    if (s.path !== `${s.slug}/index.html`) r.errors.push(`subject "${s.slug}": path ${s.path} is not ${s.slug}/index.html`);
+    const f = path.join(docs, s.path);
+    if (!fs.existsSync(f)) {
+      r.errors.push(`subject "${s.slug}": docs/${s.path} is missing`);
+      continue;
+    }
+    const buf = fs.readFileSync(f);
+    const h = sha256(buf);
+    if (h !== s.sha256) r.errors.push(`subject "${s.slug}": docs/${s.path} has sha256 ${h}, the manifest says ${s.sha256}`);
+    if (buf.length !== s.bytes) r.errors.push(`subject "${s.slug}": docs/${s.path} has ${buf.length} bytes, the manifest says ${s.bytes}`);
+    const found = storagePrefixes(buf.toString('utf8'));
+    if (!found.includes(s.storagePrefix)) r.errors.push(`subject "${s.slug}": the page does not use its recorded storage prefix ${s.storagePrefix} (found: ${found.join(', ') || 'none'})`);
+    const other = prefixes.get(s.storagePrefix);
+    if (other) r.errors.push(`subjects "${other}" and "${s.slug}" share the storage prefix ${s.storagePrefix}`);
+    prefixes.set(s.storagePrefix, s.slug);
+    if (buf.toString('utf8').includes(os.homedir())) r.errors.push(`subject "${s.slug}": the page contains the local path ${os.homedir()}`);
+    r.notes.push(`${s.slug}: ${niceSize(s.bytes)}, sha256 ${s.sha256.slice(0, 16)}..., prefix ${s.storagePrefix}, updated ${s.updated}`);
+  }
+  if (fs.existsSync(docs)) {
+    // site.ts add is the only way a subject reaches docs/: anything else there is an error
+    const allowed = new Set(['index.html', 'subjects.json', '.nojekyll']);
+    for (const e of fs.readdirSync(docs, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (!slugs.has(e.name)) r.errors.push(`docs/${e.name}/ is not in docs/subjects.json (add subjects with site.ts add, remove them with site.ts remove)`);
+        else for (const f of fs.readdirSync(path.join(docs, e.name))) if (f !== 'index.html') r.errors.push(`docs/${e.name}/${f} was not put there by site.ts add`);
+      } else if (!allowed.has(e.name)) r.errors.push(`docs/${e.name} was not put there by site.ts`);
+    }
+    const idx = path.join(docs, 'index.html');
+    if (!fs.existsSync(idx)) r.errors.push('docs/index.html is missing (site.ts render)');
+    else if (fs.readFileSync(idx, 'utf8') !== renderIndex(m)) r.errors.push('docs/index.html is not the page the manifest gives (site.ts render)');
+  } else r.errors.push('docs/ is missing');
+  const files: string[] = [];
+  walk(repo, files);
+  for (const f of files) {
+    const b = fs.statSync(f).size;
+    const rel = path.relative(repo, f);
+    if (b > HARD_LIMIT) r.errors.push(`${rel} is ${niceSize(b)}, over GitHub's 100 MB file limit`);
+    else if (b > WARN_LIMIT) r.warnings.push(`${rel} is ${niceSize(b)}, over GitHub's 50 MB warning size`);
+  }
+  const g = spawnSync('git', ['-C', repo, 'ls-files'], { encoding: 'utf8' });
+  if (g.status === 0) {
+    const course = g.stdout.split('\n').filter((f) => /\.(pdf|pptx?|docx?|xlsx?|key)$/i.test(f));
+    if (course.length) r.errors.push(`course files are tracked by git (never commit them): ${course.join(', ')}`);
+  }
+  return r;
+}
+
+/* ------------------------------------------------------------------ CLI */
+
+function main() {
+  const argv = process.argv.slice(2);
+  const flags = new Map<string, string>();
+  const pos: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith('--')) {
+      const v = argv[i + 1];
+      if (v === undefined || v.startsWith('--')) flags.set(argv[i], '');
+      else flags.set(argv[i], argv[++i]);
+    } else pos.push(argv[i]);
+  }
+  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] | check | list | render | remove <slug>   [--repo <dir>]';
+  const repo = flags.get('--repo') ? path.resolve(flags.get('--repo')!) : defaultRepo();
+  if (!repo) {
+    console.error('site.ts: no site repo found (the skill is not inside a repo with skill/ and docs/); pass --repo <dir>');
+    process.exit(2);
+  }
+  const print = (r: Result) => {
+    for (const n of r.notes) console.log(`ok    ${n}`);
+    for (const w of r.warnings) console.log(`WARN  ${w}`);
+    for (const e of r.errors) console.log(`ERROR ${e}`);
+  };
+  const [cmd, a, b] = pos;
+  if (cmd === 'add') {
+    if (!a || !b) {
+      console.error(usage);
+      process.exit(2);
+    }
+    const r = addSubject(repo, a, b, { title: flags.get('--title') || '', subtitle: flags.get('--subtitle'), expect: flags.get('--expect'), storagePrefix: flags.get('--storage-prefix'), date: flags.get('--date') });
+    print(r);
+    if (r.errors.length) {
+      console.log(`site.ts add: ${r.errors.length} error(s); nothing was written`);
+      process.exit(1);
+    }
+    const c = checkSite(repo);
+    for (const w of c.warnings) console.log(`WARN  ${w}`);
+    for (const e of c.errors) console.log(`ERROR ${e}`);
+    if (c.errors.length) process.exit(1);
+    console.log(`next: commit and push the site (and the subject's project folder, if it changed):\n  cd ${JSON.stringify(repo)} && git add docs subjects/<folder> && git commit -m "notes: ${a} <what changed>" && git push`);
+  } else if (cmd === 'remove') {
+    if (!a) {
+      console.error(usage);
+      process.exit(2);
+    }
+    const r = removeSubject(repo, a);
+    print(r);
+    process.exit(r.errors.length ? 1 : 0);
+  } else if (cmd === 'render') {
+    fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
+    fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
+    if (!fs.existsSync(manifestFile(repo))) writeManifest(repo, { version: 1, subjects: [] });
+    console.log('ok    docs/index.html written');
+  } else if (cmd === 'list') {
+    for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}`);
+  } else if (cmd === 'check') {
+    const r = checkSite(repo);
+    print(r);
+    console.log(r.errors.length ? `site check: ${r.errors.length} error(s)` : `site check: ${readManifest(repo).subjects.length} subject(s), every check passed`);
+    process.exit(r.errors.length ? 1 : 0);
+  } else {
+    console.error(usage);
+    process.exit(2);
+  }
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) main();

@@ -1,0 +1,135 @@
+// Self-check of site.ts on a scratch repo under /tmp (plain node). Exit 1 on any failure.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { addSubject, checkSite, readManifest, removeSubject, renderIndex, storagePrefixes } from './site.ts';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+let pass = 0;
+let fail = 0;
+const ok = (name: string, cond: boolean, info = '') => {
+  if (cond) pass++;
+  else {
+    fail++;
+    console.log(`FAIL  ${name}${info ? `\n      ${info}` : ''}`);
+  }
+};
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-'));
+const repo = path.join(root, 'repo');
+fs.mkdirSync(path.join(repo, 'skill'), { recursive: true });
+fs.writeFileSync(path.join(repo, 'skill', 'SKILL.md'), '# x\n');
+fs.mkdirSync(path.join(repo, 'docs'));
+const page = (prefix: string, extra = '') => `<!doctype html><title>T</title><script>const a='${prefix}:v1';const c=\`${prefix}-slides\`;${extra}</script>`;
+const write = (name: string, body: string) => {
+  const f = path.join(root, name);
+  fs.writeFileSync(f, body);
+  return f;
+};
+
+ok('prefix detection', storagePrefixes(page('chemnotes')).join() === 'chemnotes');
+
+const a = write('A.html', page('chemnotes'));
+let r = addSubject(repo, 'chem', a, { title: 'Chemistry', subtitle: 'Units 1 to 3', date: '2026-12-06' });
+ok('add a first subject', r.errors.length === 0, r.errors.join('; '));
+ok('page copied to docs/chem/index.html', fs.readFileSync(path.join(repo, 'docs', 'chem', 'index.html'), 'utf8') === page('chemnotes'));
+ok('.nojekyll written', fs.existsSync(path.join(repo, 'docs', '.nojekyll')));
+const m = readManifest(repo);
+ok('manifest entry', m.subjects.length === 1 && m.subjects[0].storagePrefix === 'chemnotes' && m.subjects[0].updated === '2026-12-06' && m.subjects[0].source === 'A.html');
+const idx = fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8');
+ok('home page lists it with its link', idx.includes('href="chem/"') && idx.includes('Chemistry') && idx.includes('Units 1 to 3') && idx.includes('6 Dec 2026'));
+ok('home page has no external request', !/(src|href)=["']https?:|@import|url\(/i.test(idx));
+ok('home page has light and dark', idx.includes('prefers-color-scheme: dark'));
+ok('home page has no em or en dash', !/[\u2013\u2014]/.test(idx));
+r = checkSite(repo);
+ok('check passes after add', r.errors.length === 0, r.errors.join('; '));
+
+const b = write('B.html', page('chemnotes'));
+r = addSubject(repo, 'chem2', b, { title: 'Chemistry 2' });
+ok('a second subject with the same storage prefix is refused', r.errors.some((e) => /already used by subject "chem"/.test(e)));
+ok('nothing written on refusal', !fs.existsSync(path.join(repo, 'docs', 'chem2')));
+
+const c = write('C.html', page('physnotes'));
+r = addSubject(repo, 'phys', c, { title: 'Physics', expect: '0'.repeat(64) });
+ok('a wrong --expect is refused', r.errors.some((e) => /not the expected/.test(e)));
+r = addSubject(repo, 'phys', c, { title: 'Physics \u2014 waves' });
+ok('a title with an em dash is refused', r.errors.some((e) => /em dash/.test(e)));
+r = addSubject(repo, 'Phys!', c, { title: 'Physics' });
+ok('a bad slug is refused', r.errors.some((e) => /slug/.test(e)));
+const d = write('D.html', page('physnotes', `const p='${os.homedir()}/x';`));
+r = addSubject(repo, 'phys', d, { title: 'Physics' });
+ok('a page with the home folder path is refused', r.errors.some((e) => /local path/.test(e)));
+const two = write('E.html', page('physnotes') + `<script>const z='other:v1'</script>`);
+r = addSubject(repo, 'phys', two, { title: 'Physics' });
+ok('two prefixes need --storage-prefix', r.errors.some((e) => /cannot tell/.test(e)));
+r = addSubject(repo, 'phys', two, { title: 'Physics', storagePrefix: 'physnotes', date: '2026-12-07' });
+ok('--storage-prefix picks one', r.errors.length === 0, r.errors.join('; '));
+
+const a2 = write('A2.html', page('chemnotes', 'const v=2;'));
+r = addSubject(repo, 'chem', a2, { title: 'Chemistry', subtitle: 'Units 1 to 4', date: '2026-12-08' });
+ok('a new edition of the same subject is allowed', r.errors.length === 0 && r.notes.some((n) => /updated/.test(n)));
+ok('the manifest keeps one entry per slug', readManifest(repo).subjects.filter((s) => s.slug === 'chem').length === 1);
+
+fs.appendFileSync(path.join(repo, 'docs', 'chem', 'index.html'), 'x');
+r = checkSite(repo);
+ok('check finds a changed page', r.errors.some((e) => /chem.*sha256/.test(e)));
+fs.writeFileSync(path.join(repo, 'docs', 'chem', 'index.html'), page('chemnotes', 'const v=2;'));
+fs.writeFileSync(path.join(repo, 'docs', 'index.html'), 'stale');
+r = checkSite(repo);
+ok('check finds a stale home page', r.errors.some((e) => /docs\/index.html is not/.test(e)));
+fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
+const big = path.join(repo, 'subjects', 'big.bin');
+fs.mkdirSync(path.dirname(big), { recursive: true });
+fs.writeFileSync(big, Buffer.alloc(51 * 1024 * 1024));
+r = checkSite(repo);
+ok('check warns over 50 MB', r.errors.length === 0 && r.warnings.some((w) => /big.bin.*50 MB/.test(w)), r.errors.join('; '));
+fs.rmSync(big);
+
+spawnSync('git', ['init', '-q', repo]);
+fs.writeFileSync(path.join(repo, 'subjects', 'deck.pdf'), '%PDF');
+spawnSync('git', ['-C', repo, 'add', '-f', 'subjects/deck.pdf']);
+r = checkSite(repo);
+ok('check refuses a tracked course PDF', r.errors.some((e) => /deck.pdf/.test(e)));
+spawnSync('git', ['-C', repo, 'rm', '-q', '--cached', 'subjects/deck.pdf']);
+
+// the home page follows the manifest: two subjects and a re-added one leave exactly two cards, newest first
+{
+  const repo2 = path.join(root, 'repo2');
+  fs.mkdirSync(path.join(repo2, 'skill'), { recursive: true });
+  fs.mkdirSync(path.join(repo2, 'docs'));
+  const cards = () => (fs.readFileSync(path.join(repo2, 'docs', 'index.html'), 'utf8').match(/<li class="card">/g) || []).length;
+  addSubject(repo2, 'alpha', write('H.html', page('alphanotes')), { title: 'Alpha', subtitle: 'Lectures 1 to 3', date: '2026-12-01' });
+  addSubject(repo2, 'beta', write('I.html', page('betanotes')), { title: 'Beta', subtitle: 'Units 1 to 2', date: '2026-12-02' });
+  ok('two subjects give two cards', cards() === 2);
+  const again = write('J.html', page('alphanotes', 'const edition=2;'));
+  const rr = addSubject(repo2, 'alpha', again, { title: 'Alpha', subtitle: 'Lectures 1 to 5', date: '2026-12-05' });
+  ok('re-adding one still leaves exactly two cards', rr.errors.length === 0 && cards() === 2);
+  const mm = readManifest(repo2);
+  const al = mm.subjects.find((s) => s.slug === 'alpha')!;
+  ok('the re-added entry is updated (date, size, hash, subtitle)', mm.subjects.length === 2 && al.updated === '2026-12-05' && al.bytes === fs.statSync(again).size && al.subtitle === 'Lectures 1 to 5');
+  const home = fs.readFileSync(path.join(repo2, 'docs', 'index.html'), 'utf8');
+  ok('newest first on the home page', home.indexOf('>Alpha<') < home.indexOf('>Beta<') && home.includes('Lectures 1 to 5') && !home.includes('Lectures 1 to 3'));
+  ok('each card has an open link and a save link', (home.match(/class="open"/g) || []).length === 2 && (home.match(/download=/g) || []).length === 2);
+  fs.writeFileSync(path.join(repo2, 'docs', 'stray.html'), 'x');
+  fs.mkdirSync(path.join(repo2, 'docs', 'manual'));
+  const rc = checkSite(repo2);
+  ok('check refuses files that did not come from site.ts add', rc.errors.some((e) => /stray.html/.test(e)) && rc.errors.some((e) => /docs\/manual\//.test(e)));
+}
+
+r = removeSubject(repo, 'phys');
+ok('remove', r.errors.length === 0 && !fs.existsSync(path.join(repo, 'docs', 'phys')) && checkSite(repo).errors.length === 0);
+
+// the CLI: add then check, exit codes
+const cli = (...args: string[]) => spawnSync(process.execPath, [path.join(HERE, 'site.ts'), ...args, '--repo', repo], { encoding: 'utf8' });
+let p = cli('add', 'bio', write('F.html', page('bionotes')), '--title', 'Biology', '--subtitle', 'Unit 1');
+ok('CLI add exits 0 and prints the commit line', p.status === 0 && /git commit -m "notes: bio/.test(p.stdout), p.stdout + p.stderr);
+p = cli('add', 'bio2', write('G.html', page('bionotes')), '--title', 'Biology 2');
+ok('CLI add refuses a shared prefix with exit 1', p.status === 1 && /already used/.test(p.stdout));
+p = cli('check');
+ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p.stdout);
+
+fs.rmSync(root, { recursive: true, force: true });
+console.log(`site.check: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

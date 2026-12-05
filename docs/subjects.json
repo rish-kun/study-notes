@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "slug": "os",
+      "title": "Operating Systems",
+      "subtitle": "Lectures 3 to 9",
+      "path": "os/index.html",
+      "bytes": 19425084,
+      "sha256": "f6021dbf91191f6b62dcea511a51b2a83368c4652e3b437a4f2a5b039eda49ad",
+      "updated": "2026-12-06",
+      "storagePrefix": "osnotesall",
+      "source": "OS_Notes_L3_L9.html"
+    }
+  ]
+}

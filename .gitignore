@@ -1,0 +1,26 @@
+# installs
+node_modules/
+node_modules
+
+# course files are never committed (deck paths in notes.config.ts point at the local course folders)
+*.pdf
+*.ppt
+*.pptx
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.key
+
+# build and scratch output (builds go to /tmp; these catch strays)
+dist/
+build/
+.vite/
+tmp/
+/tmp-*
+*.log
+
+# system and secrets
+.DS_Store
+.env
+.env.*

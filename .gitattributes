@@ -1,0 +1,8 @@
+# Released pages are copied byte for byte (site.ts records their sha256): no line ending changes, no text diffs.
+docs/*/index.html -text -diff linguist-generated=true
+docs/index.html linguist-generated=true
+docs/subjects.json linguist-generated=true
+skill/template/web-app/pnpm-lock.yaml -diff linguist-generated=true
+*.webp binary
+*.png binary
+*.jpg binary

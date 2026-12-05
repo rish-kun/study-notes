@@ -1,0 +1,223 @@
+{
+ "source": "Lec 4.pdf",
+ "page": 5,
+ "raw": "    Formal Definition of NFA\n    It is represented by 5 tuples N = (Q, , , q0, F) where\n         • Q: Finite Set of States\n         • : Input Alphabet\n         • : Transition Function i.e. Q  ∈ → 2Q\n         • q0  Q is the Start State\n         • F  Q is the Set of Accept States.\n\n       A NFA N = (Q, , , q0, F) accepts a string w by one of the computation\n       path leads to one of the accept state.\n\n       Hence, NFA will reject the strings only if all the computation paths ends\n       up in any of the non-accept states.\n\n5\n\f",
+ "runs": [
+  {
+   "font": "PalatinoLinotype",
+   "text": "Formal Definition of NFA"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "It is represented by 5 tuples "
+  },
+  {
+   "font": "Garamond",
+   "text": "N = (Q, "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": ", "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": ", q"
+  },
+  {
+   "font": "Garamond",
+   "text": "0"
+  },
+  {
+   "font": "Garamond",
+   "text": ", F) "
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "where"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "Garamond",
+   "text": "Q"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ": Finite Set of States"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ": Input Alphabet"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ": Transition Function i.e. "
+  },
+  {
+   "font": "Garamond",
+   "text": "Q "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "CambriaMath",
+   "text": "∈"
+  },
+  {
+   "font": "Garamond",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "→"
+  },
+  {
+   "font": "Garamond",
+   "text": " 2"
+  },
+  {
+   "font": "Garamond",
+   "text": "Q"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "Garamond",
+   "text": "q"
+  },
+  {
+   "font": "Garamond",
+   "text": "0"
+  },
+  {
+   "font": "Garamond",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": " Q "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "is the Start State"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "Garamond",
+   "text": "F "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": " Q "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "is the Set of Accept States"
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "."
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "A NFA "
+  },
+  {
+   "font": "Garamond",
+   "text": "N = (Q, "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": ", "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": ", q"
+  },
+  {
+   "font": "Garamond",
+   "text": "0"
+  },
+  {
+   "font": "Garamond",
+   "text": ", F) "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "accepts a string w by one of the computation "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "path leads to one of the accept state. "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "Hence, NFA will reject the strings only if all the computation paths ends "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "up in any of the non-accept states."
+  },
+  {
+   "font": "Calibri",
+   "text": "5"
+  }
+ ]
+}

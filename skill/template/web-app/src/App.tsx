@@ -1,0 +1,255 @@
+import { memo, startTransition, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { DOC, LECTURES } from './lib/content';
+import type { Chapter } from './lib/content';
+import { settings, ui, useStore } from './lib/store';
+import { Blocks, Heading, Inl } from './components/Render';
+import { Sidebar, TopBar } from './components/Chrome';
+import { SidePanel } from './components/SidePanel';
+import { SearchDialog } from './components/Search';
+import { HelpDialog } from './components/Help';
+import { FigurePeek } from './components/FigurePeek';
+import { SlidePeek } from './components/SlidePeek';
+import { Practice } from './components/Practice';
+import { Revise } from './components/Revise';
+import { DocHead } from './components/DocHead';
+import { LinkLayer } from './components/LinkLayer';
+import { WIDGETS_AT, WIDGETS_UNPLACED, WidgetPanels } from './components/Widgets';
+import { IconUp } from './components/Icons';
+import { startMathFit } from './lib/mathFit';
+import { installAnchorGuard, useTextSizeAnchor } from './lib/anchor';
+import { useScrollSpy } from './lib/scrollspy';
+import { useShortcuts } from './lib/shortcuts';
+import { useSlideSync } from './lib/slideSync';
+import { panel, usePanelLayout } from './lib/panel';
+import { chapterHeadEm, observeUnits, sectionEm } from './lib/units';
+import { cancelLanding } from './lib/jump';
+// after the package stylesheets that main.tsx imports (App is imported last)
+import './styles/slides.css';
+import './styles/panel.css';
+import './styles/pins.css';
+import './styles/perf.css';
+
+/* ----------------------------------------------------------------- article */
+
+// Each chapter head and each section is a rendering unit (lib/units.ts): the
+// class "cv" and its placeholder height, used until the unit is first drawn.
+const cis = (em: number) => ({ '--cis': `${em}em` }) as CSSProperties;
+
+function ChapterView({ ch, opener }: { ch: Chapter; opener: boolean }) {
+  const lec = LECTURES.find((l) => l.id === ch.lecture)!;
+  return (
+    <>
+      {opener && (
+        <div className="lecture-open flow" id={`lecture-${lec.id}`}>
+          <p className="lecture-open-label">{lec.label}</p>
+          <p className="lecture-open-title">{lec.title}</p>
+        </div>
+      )}
+      <section className="chapter" aria-labelledby={ch.id}>
+        <div className="flow chapter-head cv" style={cis(chapterHeadEm(ch, WIDGETS_AT[ch.id]?.length || 0))}>
+          <Heading as="h2" id={ch.id} title={ch.title} className="chapter-title">
+            <Inl nodes={ch.inl} />
+          </Heading>
+          <Blocks blocks={ch.intro} />
+          <WidgetPanels at={ch.id} />
+        </div>
+        {ch.sections.map((s) => (
+          <section key={s.id} className="sec flow cv" aria-labelledby={s.id} style={cis(sectionEm(s.blocks, WIDGETS_AT[s.id]?.length || 0))}>
+            <Heading as="h3" id={s.id} title={s.title} className="sec-title">
+              <Inl nodes={s.inl} />
+            </Heading>
+            <Blocks blocks={s.blocks} />
+            <WidgetPanels at={s.id} />
+          </section>
+        ))}
+      </section>
+    </>
+  );
+}
+
+const Article = memo(function Article() {
+  const empty = DOC.chapters.length === 0;
+  return (
+    <>
+      <DocHead />
+      {empty && (
+        <p className="flow empty-note">No content parts were found when this page was built. Add web-content/part1.md and rebuild.</p>
+      )}
+      {DOC.chapters.map((ch, i) => (
+        <ChapterView key={ch.id} ch={ch} opener={i === 0 || DOC.chapters[i - 1].lecture !== ch.lecture} />
+      ))}
+      {WIDGETS_UNPLACED.length > 0 && (
+        <section className="chapter" aria-labelledby="playground">
+          <div className="flow chapter-head cv" style={cis(Math.round(6 + WIDGETS_UNPLACED.length * 39))}>
+            <Heading as="h2" id="playground" title="Playground" className="chapter-title">
+              Playground
+            </Heading>
+            <p>Interactive simulators to experiment with the algorithms from these notes.</p>
+            <WidgetPanels list={WIDGETS_UNPLACED} />
+          </div>
+        </section>
+      )}
+      {!empty && (
+        <footer className="doc-foot flow">
+          <p>End of the notes. Switch to Revise for the recap cards and formulas, or to Practice to drill every question in one list.</p>
+        </footer>
+      )}
+    </>
+  );
+});
+
+/* --------------------------------------------------------------------- app */
+
+// The last message stays in the pill while it fades out, so no empty pill shows.
+function Toast() {
+  const msg = useStore(ui, (s) => s.toast);
+  const last = useRef('');
+  if (msg) last.current = msg;
+  return (
+    <div className={'toast' + (msg ? ' is-on' : '')} role="status" aria-live="polite" aria-hidden={!msg || undefined}>
+      {msg ? msg : last.current}
+    </div>
+  );
+}
+
+export default function App() {
+  const view = useStore(ui, (s) => s.view);
+  const focus = useStore(settings, (s) => s.focus);
+  const theme = useStore(settings, (s) => s.theme);
+  const fs = useStore(settings, (s) => s.fs);
+  // the side panel on the right (lib/panel.ts): open while the slide card or
+  // at least one pinned diagram is in it; is-folded while the contents are
+  // not a permanent rail (Focus, or the automatic fold below three columns)
+  const hasSide = useStore(panel, (s) => s.open);
+  const panelSlides = useStore(panel, (s) => s.slide);
+  const hasPins = useStore(panel, (s) => s.pinsIn);
+  const folded = useStore(panel, (s) => s.folded);
+  const [practiceSeen, setPracticeSeen] = useState(false);
+  const [reviseSeen, setReviseSeen] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (view === 'practice') setPracticeSeen(true);
+    if (view === 'revise') setReviseSeen(true);
+  }, [view]);
+
+  // The Practice and Revise views are built ahead, one after the other, in
+  // idle time after load and as transitions (React renders them in small
+  // slices, no long task). They stay parked (styles/perf.css) until opened,
+  // so the first switch only has to draw them.
+  useEffect(() => {
+    const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => number);
+    const cic = (window as any).cancelIdleCallback as undefined | ((h: number) => void);
+    let h = 0;
+    let t = 0;
+    const idle = (fn: () => void, after: number) => {
+      t = window.setTimeout(() => {
+        if (ric) h = ric(fn, { timeout: 4000 });
+        else fn();
+      }, after);
+    };
+    idle(() => {
+      startTransition(() => setPracticeSeen(true));
+      idle(() => startTransition(() => setReviseSeen(true)), 800);
+    }, 1500);
+    return () => {
+      window.clearTimeout(t);
+      if (h && cic) cic(h);
+    };
+  }, []);
+
+  // the notes units (lib/units.ts): which ones are near the viewport
+  useEffect(() => observeUnits(document.querySelector('.article') || document), []);
+
+  // theme: resolve "system" and follow OS changes
+  useEffect(() => {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const apply = () => {
+      const dark = theme === 'dark' || (theme === 'system' && !!mq && mq.matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    };
+    apply();
+    if (theme !== 'system' || !mq) return;
+    mq.addEventListener?.('change', apply);
+    return () => mq.removeEventListener?.('change', apply);
+  }, [theme]);
+
+  // text size on the page; the anchor guard keeps the reader's place when the
+  // text size, focus mode or the Solutions switch changes, and on resize
+  useTextSizeAnchor(fs);
+  useEffect(() => installAnchorGuard(), []);
+
+  // shrink display equations that are wider than their box (down to a floor)
+  useEffect(() => startMathFit(document.body), []);
+
+  // scrollspy, reading progress, back-to-top visibility, scroll memory
+  useScrollSpy(progressRef, topRef);
+
+  // keyboard shortcuts
+  useShortcuts();
+
+  // the slide that follows the reader (after the scrollspy, so the restored
+  // place is already on screen when it first looks)
+  useSlideSync();
+
+  // the side panel's layout, dividers and saved sizes
+  usePanelLayout();
+
+  return (
+    <div
+      className={
+        'app' +
+        (focus ? ' is-focus' : '') +
+        (folded ? ' is-folded' : '') +
+        (hasSide ? ' has-side' : '') +
+        (panelSlides ? ' has-slides' : '') +
+        (hasPins ? ' has-pins' : '')
+      }
+    >
+      <a className="skip-link" href="#main">
+        Skip to the notes
+      </a>
+      <TopBar progressRef={progressRef} />
+      <Sidebar />
+      <main id="main" className="main" tabIndex={-1}>
+        {/* A view that is not shown stays in the page, parked (styles/perf.css):
+            hidden, but its layout is kept, so coming back costs no rebuild. */}
+        <article className="article view-pane" hidden={view !== 'notes'}>
+          <Article />
+        </article>
+        {practiceSeen && (
+          <div className="view-pane" hidden={view !== 'practice'}>
+            <Practice />
+          </div>
+        )}
+        {reviseSeen && (
+          <div className="view-pane" hidden={view !== 'revise'}>
+            <Revise />
+          </div>
+        )}
+      </main>
+      <SidePanel />
+      <button
+        type="button"
+        ref={topRef}
+        className="to-top"
+        aria-label="Back to top"
+        title="Back to top (g)"
+        onClick={() => {
+          cancelLanding('user'); // a jump still holding its place lets go
+          window.scrollTo(0, 0);
+        }}
+      >
+        <IconUp />
+      </button>
+      <Toast />
+      <LinkLayer />
+      <SearchDialog />
+      <HelpDialog />
+      <FigurePeek />
+      <SlidePeek />
+    </div>
+  );
+}
