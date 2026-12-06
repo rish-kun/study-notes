@@ -42,6 +42,7 @@ import { DOC, sameLectureGroup } from './content';
 import type { LectureId } from './content';
 import type { Block, Inline } from './parser';
 import { CURATED, GROUP_TITLE, TERMS, curatedFor, plainText } from './searchIndex';
+import type { EchoNode } from './recapEcho';
 
 export interface GlossTerm {
   key: string;
@@ -57,7 +58,8 @@ export interface GlossTerm {
 
 // A marked mention, rendered by Inl as <span class="gloss" data-gloss="key">.
 export type GlossNode = { t: 'gloss'; key: string; v: string };
-export type GlossInline = Inline | GlossNode | { t: 'em'; c: GlossInline[] };
+// (EchoNode: an answer repeated in a recap row, lib/recapEcho.ts; drawn by Render.tsx)
+export type GlossInline = Inline | GlossNode | EchoNode | { t: 'em'; c: GlossInline[] };
 
 export const GLOSSARY: Record<string, GlossTerm> = {};
 
@@ -78,11 +80,106 @@ const TOO_COMMON = new Set([
   'minimize', 'error', 'body', 'header', 'text', 'code', 'group', 'user',
 ]);
 
+// Context rules for running prose (UX round 1, finding 4). The marks are
+// found by plain word matching, which cannot tell a term from the same word
+// used in its ordinary sense ("and" the MIPS instruction against "and" the
+// conjunction, "a way of the cache" against "in the same way"). So:
+//
+//  1. A term written in bold only as code (**`and`**, **`add`**) names an
+//     identifier: it is never matched in prose. Code spans are not marked
+//     either, so such a term shows no card in running text.
+//  2. A one-word term that is also a common English word (the list below)
+//     is not matched in prose, curated or not. It keeps its search entry,
+//     and a link the notes write on purpose ([way](#...)) still shows the
+//     curated card (curatedTermForLink).
+//  3. A term written in lower case is not matched by a capitalised word in
+//     the middle of a sentence: that is a name ("Branch Adder", "Product
+//     register"), not the term.
+const COMMON_WORDS = new Set([
+  // function words, ordinals and sentence connectives
+  'and', 'or', 'not', 'nor', 'but', 'then', 'else', 'all', 'any', 'each', 'both', 'first', 'last', 'next', 'same',
+  'other', 'parallel', 'dependent',
+  // operations that are also everyday verbs
+  'add', 'sub', 'set', 'get', 'put', 'move', 'load', 'store', 'branch', 'jump', 'call', 'return', 'shift', 'read',
+  'write', 'copy', 'clear', 'test', 'skip', 'halt', 'stop', 'run', 'issue', 'restore',
+  // everyday nouns and adjectives
+  'way', 'entry', 'line', 'time', 'value', 'word', 'head', 'ready', 'control', 'distance', 'destination', 'product', 'result',
+  'order', 'case', 'step', 'part', 'level', 'number',
+]);
+
+/** Rule 2: a one-word wording that is a common English word (plural, -s, -ed and -ing forms included). */
+export function isCommonWord(text: string): boolean {
+  const t = text.trim().toLowerCase();
+  if (!/^[a-z]+$/.test(t)) return false;
+  const stems = [t];
+  if (t.endsWith('ies')) stems.push(t.slice(0, -3) + 'y');
+  if (t.endsWith('es') || t.endsWith('ed')) stems.push(t.slice(0, -2), t.slice(0, -1));
+  else if (t.endsWith('s')) stems.push(t.slice(0, -1));
+  if (t.endsWith('ing')) stems.push(t.slice(0, -3), t.slice(0, -3) + 'e');
+  return stems.some((w) => COMMON_WORDS.has(w));
+}
+
+/**
+ * Rule 3: `found` (as written in the text, at `at` in `text`) is a capitalised
+ * form of a lower case term in the middle of a sentence. The start of a text
+ * run counts as a sentence start, so a mark is never lost for want of context.
+ */
+export function capitalisedName(term: string, found: string, text: string, at: number): boolean {
+  if (term !== term.toLowerCase() || found[0] === found[0].toLowerCase()) return false;
+  const before = text.slice(0, at).trimEnd();
+  if (!before) return false;
+  return !/[.!?:;(“"']$/.test(before);
+}
+
+// Rule 1: the bold runs of each lecture, as plain lower case text, split by
+// whether the bold holds prose or only code. A term whose bold runs in its
+// lecture are all code is an identifier.
+const BOLD_CODE = new Set<string>();
+const BOLD_PROSE = new Set<string>();
+{
+  const seen = new Set<unknown>();
+  const inlText = (inl: Inline[]): string =>
+    inl.map((n) => ('v' in n && typeof n.v === 'string' ? n.v : 'c' in n ? inlText(n.c) : '')).join('');
+  const onlyCode = (inl: Inline[]) =>
+    inl.some((n) => n.t === 'code') && inl.every((n) => n.t === 'code' || (n.t === 'text' && !n.v.trim()));
+  const scanInl = (inl: Inline[], lec: string) => {
+    for (const n of inl) {
+      if (n.t === 'strong') {
+        const k = `${lec}|${plainText(inlText(n.c)).replace(/\s+/g, ' ').trim().toLowerCase().replace(/[\s,;]+$/, '')}`;
+        (onlyCode(n.c) ? BOLD_CODE : BOLD_PROSE).add(k);
+      } else if ('c' in n && Array.isArray(n.c)) scanInl(n.c, lec);
+    }
+  };
+  // every inline run anywhere in a chapter's blocks (prose, lists, tables, callouts, questions)
+  const scan = (x: unknown, lec: string): void => {
+    if (!x || typeof x !== 'object' || seen.has(x)) return;
+    seen.add(x);
+    if (Array.isArray(x)) {
+      const first = x[0] as { t?: unknown } | undefined;
+      if (first && typeof first.t === 'string' && ('v' in first || 'c' in first)) scanInl(x as Inline[], lec);
+      for (const y of x) scan(y, lec);
+      return;
+    }
+    for (const [k, v] of Object.entries(x as Record<string, unknown>)) if (k !== 'chapter') scan(v, lec);
+  };
+  for (const ch of DOC.chapters) {
+    scan(ch.intro, ch.lecture);
+    for (const s of ch.sections) scan(s.blocks, ch.lecture);
+  }
+}
+const codeBorn = (term: string, lecture: string) => {
+  const k = `${lecture}|${term.replace(/\s+/g, ' ').trim().toLowerCase()}`;
+  return BOLD_CODE.has(k) && !BOLD_PROSE.has(k);
+};
+/** Glossary keys of identifier terms (rule 1): never marked in prose. */
+const CODE_KEYS = new Set<string>();
+
 interface Variant {
   text: string; // how it is written
   key: string; // glossary key it points to (the first entry)
   keys: string[]; // every entry it names, in reading order (one per lecture; the first of each source group may be of either kind)
   exact: boolean; // acronyms match with their case
+  prose: boolean; // matched in running prose (false: rules 1 and 2 above; still used for link cards)
 }
 
 const variants: Variant[] = [];
@@ -122,7 +219,7 @@ function addVariant(text: string, key: string, curated = false) {
     }
     return;
   }
-  variants.push({ text: t, key, keys: [key], exact: isAcronym(t) });
+  variants.push({ text: t, key, keys: [key], exact: isAcronym(t), prose: !isCommonWord(t) });
 }
 
 // Reading order of chapters and sections, for the end of a curated term's home.
@@ -179,6 +276,7 @@ for (const d of TERMS) {
   GLOSSARY[key] = { key, term: d.term, def: d.def, defInl: d.defInl, target: d.target, secTitle: d.secTitle, lecture: d.lecture };
   // variants are matched against running text: no script marks
   const plain = plainText(d.term);
+  if (codeBorn(plain, d.lecture)) CODE_KEYS.add(key);
   addVariant(plain, key);
   // "Effective access time (EAT)": the long form and the short form both
   const m = /^(.+?)\s*\(([^()]+)\)$/.exec(plain);
@@ -250,8 +348,9 @@ function markText(v: string, st: WalkState, out: GlossInline[]): boolean {
     const variant = VARIANT_BY_LOWER.get(m[1].toLowerCase());
     if (!variant) continue;
     if (variant.exact && m[1] !== variant.text) continue;
+    if (!variant.prose || capitalisedName(variant.text, m[1], v, m.index)) continue; // rules 2 and 3
     const pick = pickKey(variant, st);
-    if (!pick) continue; // the wording means nothing in this source group
+    if (!pick || CODE_KEYS.has(pick)) continue; // the wording means nothing in this source group, or names an identifier (rule 1)
     const term = GLOSSARY[pick];
     if (!term || !st.defined.has(term.key) || st.used.has(term.key) || term.target === st.block) continue;
     // an automatic term stays in its own lecture (a curated one may carry on)

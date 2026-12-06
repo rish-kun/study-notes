@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { plainInline } from '../lib/parser';
 import type { Block, Cell, Inline } from '../lib/parser';
@@ -8,6 +8,7 @@ import { ANCHORS, TRACE_FAULT_LABEL, TRACE_HIT_LABEL, resolveHref, warnOnce } fr
 import type { AnchorInfo } from '../lib/content';
 import { glossed } from '../lib/glossary';
 import type { GlossInline } from '../lib/glossary';
+import { rowEchoes } from '../lib/recapEcho';
 import { IconLink } from './Icons';
 import { Figure } from './Figure';
 import { QA } from './QA';
@@ -124,10 +125,42 @@ function RefLink({ kind, id, className }: { kind: 'fig' | 'q'; id: string; class
 // single revealed answer is forgotten then).
 const RecapCtx = createContext<{ hidden: boolean; gen: number } | null>(null);
 
+// A recap table row whose answers repeat elsewhere in the row (UX round 1,
+// finding 8, lib/recapEcho.ts): the row keeps which blanks were revealed one
+// at a time, so a repeat (an echo) stays masked until its own blank is.
+interface RowState {
+  index: Map<Inline[], number>; // a cloze's content to its blank number
+  on: (i: number) => boolean; // blank i revealed by itself
+  hidden: (i: number) => boolean; // blank i is hidden now
+  reveal: (i: number) => void;
+}
+const RowCtx = createContext<RowState | null>(null);
+
+function Echo({ i, v }: { i: number; v: string }) {
+  const row = useContext(RowCtx);
+  if (!row || !row.hidden(i)) return <>{v}</>;
+  return (
+    <span className="cloze-echo">
+      <span className="cloze-text" aria-hidden="true">
+        {v}
+      </span>
+      <span className="sr-only">hidden</span>
+    </span>
+  );
+}
+
+function EchoLink({ i, href, c, label }: { i: number; href: string; c: Inline[]; label: string }) {
+  const row = useContext(RowCtx);
+  const hide = !!row && row.hidden(i);
+  return <Xref body={href.slice(1)}>{hide ? label : <Inl nodes={c} />}</Xref>;
+}
+
 function Cloze({ c }: { c: Inline[] }) {
   const ctx = useContext(RecapCtx);
+  const row = useContext(RowCtx);
   const [revealedAt, setRevealedAt] = useState(-1);
-  const revealed = !!ctx && revealedAt === ctx.gen;
+  const ri = row ? row.index.get(c) : undefined;
+  const revealed = !!ctx && (ri !== undefined ? row!.on(ri) : revealedAt === ctx.gen);
   const hidden = !!ctx && ctx.hidden && !revealed;
   if (!hidden) {
     return (
@@ -138,7 +171,7 @@ function Cloze({ c }: { c: Inline[] }) {
       </span>
     );
   }
-  const reveal = () => setRevealedAt(ctx!.gen);
+  const reveal = () => (ri !== undefined ? row!.reveal(ri) : setRevealedAt(ctx!.gen));
   return (
     <span
       className="cloze is-hidden"
@@ -219,9 +252,10 @@ export function Inl({ nodes, grouped }: { nodes: GlossInline[]; grouped?: boolea
         return n.v;
       case 'gloss':
         // a later mention of a key term: lib/glossary.ts marks it, the link
-        // layer shows its card on hover
+        // layer shows its card on hover, keyboard focus or Enter (one mark
+        // per term and section, so the extra tab stops stay few)
         return (
-          <span key={i} className="gloss" data-gloss={n.key}>
+          <span key={i} className="gloss" data-gloss={n.key} tabIndex={0} role="button">
             {n.v}
           </span>
         );
@@ -266,6 +300,10 @@ export function Inl({ nodes, grouped }: { nodes: GlossInline[]; grouped?: boolea
         return <RefLink key={i} kind={n.kind} id={n.id} />;
       case 'cloze':
         return <Cloze key={i} c={n.c} />;
+      case 'echo':
+        return <Echo key={i} i={n.i} v={n.v} />;
+      case 'echolink':
+        return <EchoLink key={i} i={n.i} href={n.href} c={n.c} label={n.label} />;
     }
   });
 }
@@ -327,13 +365,13 @@ function isShortCell(cell: Cell): boolean {
   return v;
 }
 
-export function TableCell({ cell, head, align }: { cell: Cell; head?: boolean; align: string | null }) {
+export function TableCell({ cell, head, align, inl }: { cell: Cell; head?: boolean; align: string | null; inl?: GlossInline[] }) {
   const Tag = head ? 'th' : 'td';
   const mark = cell.mark === 'fault' ? 'cell-fault' : cell.mark === 'hit' ? 'cell-hit' : '';
   const cls = [mark, !head && isShortCell(cell) ? 'cell-short' : ''].filter(Boolean).join(' ') || undefined;
   return (
     <Tag className={cls} style={align ? { textAlign: align as any } : undefined} scope={head ? 'col' : undefined}>
-      <Inl nodes={cell.inl} />
+      <Inl nodes={inl || cell.inl} />
       {cell.mark === 'fault' && <span className="sr-only"> (fault)</span>}
     </Tag>
   );
@@ -378,11 +416,7 @@ export function DataTable({ b, id }: { b: Extract<Block, { t: 'table' }>; id?: s
           )}
           <tbody>
             {b.rows.map((r, ri) => (
-              <tr key={ri}>
-                {r.map((c, i) => (
-                  <TableCell key={i} cell={c} align={b.align[i]} />
-                ))}
-              </tr>
+              <TableRow key={ri} r={r} align={b.align} head={b.head} />
             ))}
           </tbody>
         </table>
@@ -390,6 +424,37 @@ export function DataTable({ b, id }: { b: Extract<Block, { t: 'table' }>; id?: s
       {b.trace && <TraceLegend b={b} />}
     </div>
   );
+}
+
+const NO_BLANKS: number[] = [];
+
+// One body row. Inside a recap card, answers that repeat in the row are
+// masked with their blank (RowCtx above, lib/recapEcho.ts).
+function TableRow({ r, align, head }: { r: Cell[]; align: (string | null)[]; head: Cell[] }) {
+  const recap = useContext(RecapCtx);
+  const inRecap = !!recap;
+  const echo = useMemo(
+    () => (inRecap ? rowEchoes(r.map((c) => c.inl), head.map((h) => plainInline(h.inl).replace(/\s+/g, ' ').trim())) : null),
+    [inRecap, r, head],
+  );
+  const [rev, setRev] = useState<{ gen: number; on: number[] }>({ gen: -1, on: [] });
+  const gen = recap ? recap.gen : 0;
+  const hiddenAll = !!recap && recap.hidden;
+  const on = rev.gen === gen ? rev.on : NO_BLANKS;
+  const row = useMemo<RowState | null>(
+    () =>
+      echo
+        ? {
+            index: new Map(echo.answers.map((c, i) => [c, i] as [Inline[], number])),
+            on: (i) => on.includes(i),
+            hidden: (i) => hiddenAll && !on.includes(i),
+            reveal: (i) => setRev({ gen, on: [...on, i] }),
+          }
+        : null,
+    [echo, hiddenAll, gen, on],
+  );
+  const cells = r.map((c, i) => <TableCell key={i} cell={c} align={align[i]} inl={echo ? (echo.cells[i] as GlossInline[]) : undefined} />);
+  return <tr>{row ? <RowCtx.Provider value={row}>{cells}</RowCtx.Provider> : cells}</tr>;
 }
 
 // Lettered parts (contract K2): an ordered list whose every item starts with

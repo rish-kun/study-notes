@@ -68,6 +68,9 @@ export interface Settings {
   revealAll: boolean;
   focus: boolean;
   collapsed: Record<string, true>;
+  // Lecture groups in the contents the reader opened by hand (UX round 1):
+  // by default only the group being read is open; `collapsed` closes even that.
+  opened: Record<string, true>;
   slides: boolean; // the lecture slide follows the reader in the left rail (default off)
   slidesHint: boolean; // the first use toast has been shown
   pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
@@ -81,6 +84,7 @@ export const settings = createStore<Settings>({
   revealAll: saved.revealAll === true,
   focus: saved.focus === true,
   collapsed: saved.collapsed && typeof saved.collapsed === 'object' ? saved.collapsed : {},
+  opened: saved.opened && typeof saved.opened === 'object' ? saved.opened : {},
   slides: saved.slides === true,
   slidesHint: saved.slidesHint === true,
   pinsHint: saved.pinsHint === true,
@@ -103,6 +107,11 @@ export interface ReadPos {
   frac?: number;
   y?: number;
   h?: string;
+  // Inside an open solution (UX round 1): the step at the top of the screen,
+  // as its index among the solution's steps (scrollspy.ts solSteps) and how
+  // far past its top the screen starts. Restored when the solution is open
+  // again; otherwise the question's heading is the place.
+  sub?: { i: number; off: number };
 }
 
 export function loadScroll(): ReadPos | null {
@@ -149,7 +158,11 @@ export function saveLecturePos(lec: string, v: ReadPos) {
 export interface UI {
   view: 'notes' | 'practice' | 'revise';
   active: string; // id of the heading currently being read
-  solOpen: Record<string, boolean>; // per-question overrides of revealAll
+  solOpen: Record<string, boolean>; // Notes: per-question overrides of revealAll (persisted, keyed by question key)
+  // Practice: its own per-question overrides, never persisted and never read
+  // by Notes, so a solution opened in Notes does not show in Practice and the
+  // other way round (UX round 1). QA.tsx picks the map by its `prefix`.
+  practiceOpen: Record<string, boolean>;
   lightbox: number | null; // figure number
   search: boolean;
   help: boolean;
@@ -169,13 +182,20 @@ function loadSolOpen(): Record<string, boolean> {
   const v = readJSON(SOL_KEY);
   const out: Record<string, boolean> = {};
   if (!v || typeof v !== 'object') return out;
-  for (const q of DOC.questions) if (typeof v[q.key] === 'boolean') out[q.qid] = v[q.key];
+  for (const q of DOC.questions) if (typeof v[q.key] === 'boolean') out[q.key] = v[q.key];
   return out;
 }
 
+// The session map holds a question under its stable key (the toggle in
+// QA.tsx) or under "q<n>" (a search jump into a solution, lib/nav.ts); both
+// are saved under the key. Before UX round 1 only "q<n>" was read here, so a
+// solution opened with its own button was never saved and a reload closed it.
 function saveSolOpen(open: Record<string, boolean>) {
   const out: Record<string, boolean> = {};
-  for (const q of DOC.questions) if (typeof open[q.qid] === 'boolean') out[q.key] = open[q.qid];
+  for (const q of DOC.questions) {
+    const v = typeof open[q.key] === 'boolean' ? open[q.key] : open[q.qid];
+    if (typeof v === 'boolean') out[q.key] = v;
+  }
   writeJSON(SOL_KEY, out);
 }
 
@@ -183,6 +203,7 @@ export const ui = createStore<UI>({
   view: 'notes',
   active: '',
   solOpen: loadSolOpen(),
+  practiceOpen: {},
   lightbox: null,
   search: false,
   help: false,
@@ -212,7 +233,7 @@ export function toast(msg: string, ms = 2800) {
 export function toggleRevealAll() {
   const next = !settings.get().revealAll;
   settings.set({ revealAll: next });
-  ui.set({ solOpen: {} });
+  ui.set({ solOpen: {}, practiceOpen: {} });
   toast(next ? 'All solutions shown' : 'All solutions hidden');
 }
 

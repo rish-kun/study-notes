@@ -1,10 +1,13 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { SEARCH, scriptChars } from '../lib/searchIndex';
+import { LECTURE_GROUPS, SEARCH, scriptChars } from '../lib/searchIndex';
+import { isSymbolic, lectureNumbers, lectureQuery, normSearch, rangeQuery, rankGroups, slideQuery } from '../lib/searchNorm';
 import type { SearchEntry, SearchKind } from '../lib/searchIndex';
 import { settings, ui, useStore } from '../lib/store';
 import { goTo, startsWord } from '../lib/nav';
-import { CHAPTER_BY_ID, CURATED_TERMS, FIRST_LECTURE, LECTURES } from '../lib/content';
+import { CHAPTER_BY_ID, COURSE, CURATED_TERMS, DOC, FIRST_LECTURE, LECTURES, partHref } from '../lib/content';
+import { showInPractice } from './Practice';
+import type { CoursePartInfo } from '../lib/content';
 import { markJump, openSlidePeek } from '../lib/slideSync';
 import { Modal, afterDialogsClosed } from './Modal';
 import { IconClose, IconSearch } from './Icons';
@@ -50,6 +53,10 @@ const GROUPS: { id: GroupId; label: string; kinds: SearchKind[] }[] = [
 ];
 const GROUP_OF = {} as Record<SearchKind, GroupId>;
 for (const g of GROUPS) for (const k of g.kinds) GROUP_OF[k] = g.id;
+// A short symbolic query ("IC × CPI", "CPI_i") is most likely after a
+// formula: its group comes first and its hits score higher (UX round 1).
+const SYMBOLIC_GROUPS = [GROUPS.find((g) => g.id === 'formula')!, ...GROUPS.filter((g) => g.id !== 'formula')];
+const SYMBOLIC_BOOST = 30;
 
 const PER_GROUP_ALL = 8; // under "All", longer groups end in a "Show all" row
 const PER_GROUP_ONE = 100;
@@ -79,9 +86,28 @@ function readingLecture(active: string): string {
   return CHAPTER_BY_ID[active]?.lecture || FIRST_LECTURE;
 }
 
+// Question and solution hits by their Notes target: the question's key, so a
+// search started in Practice can land on the Practice card (UX round 4).
+const QKEY_BY_TARGET: Record<string, string> = {};
+for (const q of DOC.questions) if (q.block.bid) QKEY_BY_TARGET[q.block.bid] = q.key;
+const practiceKey = (e: SearchEntry): string =>
+  (e.kind === 'question' || e.kind === 'solution') && QKEY_BY_TARGET[e.target] ? QKEY_BY_TARGET[e.target] : '';
+
+// The lecture ids of this page, for the slide aliases (lib/searchNorm.ts slideQuery).
+const LECTURE_IDS = LECTURES.map((l) => l.id);
+const slideIndex = (key: string) => SEARCH.findIndex((e) => e.kind === 'slide' && e.slide === key);
+
+/** A slide named with its lecture id written apart from the number ("L1 8", "L1-8", "L1 slide 8"): its entry, else -1. */
+function separatedSlide(q: string): number {
+  const sq = slideQuery(q, LECTURE_IDS);
+  return sq && sq.sep ? slideIndex(`${sq.id}-${sq.n}`) : -1;
+}
+
 export function slideJump(q: string, here: string = readingLecture(ui.get().active)): number {
+  const sq = slideQuery(q, LECTURE_IDS);
+  if (sq) return slideIndex(`${sq.id}-${sq.n}`);
   const lm = SLIDE_JUMP ? SLIDE_JUMP.exec(q) : null;
-  if (lm) return SEARCH.findIndex((e) => e.kind === 'slide' && e.slide === `${LEC_BY_LOWER[lm[1]]}-${parseInt(lm[2], 10)}`);
+  if (lm) return slideIndex(`${LEC_BY_LOWER[lm[1]]}-${parseInt(lm[2], 10)}`);
   const jm = JUMP.exec(q);
   if (!jm || jm[1] !== 'slide') return -1;
   const n = parseInt(jm[2], 10);
@@ -100,17 +126,63 @@ const NO_MATCH_EXAMPLES: string = (() => {
   return `, for example ${picks.map((t) => `"${t}"`).join(' or ')}`;
 })();
 
+// A lecture named in the query ("Lecture 19", "L19", "18 to 20"): the
+// groups on this page that hold it, best first (lib/searchNorm.ts
+// rankGroups: the group that starts at it, UX round 4), else the other part
+// of the course that does (config.course), else nothing.
+function lectureJump(q: string): { order: number; also: number[] } | { part: CoursePartInfo; n: number; what: string } | null {
+  const one = lectureQuery(q);
+  const range = one === null ? rangeQuery(q) : null;
+  if (one === null && !range) return null;
+  const [a, b] = one !== null ? [one, one] : range!;
+  const orders = rankGroups(LECTURE_GROUPS, a, b)
+    .map((i) => SEARCH.findIndex((e) => e.kind === 'heading' && e.target === LECTURE_GROUPS[i].target))
+    .filter((o) => o !== -1);
+  if (orders.length) return { order: orders[0], also: orders.slice(1) };
+  if (!COURSE) return null;
+  const part = COURSE.parts.find((p, i) => i !== COURSE!.index && lectureNumbers(p.title).includes(a));
+  return part ? { part, n: a, what: a === b ? `Lecture ${a}` : `Lectures ${a} to ${b}` } : null;
+}
+
+// "lecture 18" in the hint: the last lecture group's first number on this page
+const LECTURE_HINT = `lecture ${LECTURE_GROUPS[LECTURE_GROUPS.length - 1]?.nums[0] ?? 1}`;
+
 function runSearch(query: string, withSolutions: boolean, here: string) {
-  const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  // matched in the normal form of lib/searchNorm.ts, as the index is; the
+  // marks (what the snippets and the landing highlight) also take the words
+  // as typed, since the shown text keeps its own symbols
+  const raw = query.trim().toLowerCase().replace(/\s+/g, ' ');
+  const q = normSearch(raw);
   const terms = q.split(' ').filter(Boolean);
-  const empty = { jump: null as Hit | null, byGroup: {} as Record<GroupId, Hit[]>, terms, total: 0 };
+  const marks = Array.from(new Set([...raw.split(' '), ...terms].filter(Boolean)));
+  const symbolic = isSymbolic(raw);
+  const empty = {
+    jump: null as Hit | null,
+    // the other lecture groups that hold the lecture asked for, under the jump
+    also: [] as Hit[],
+    other: null as { part: CoursePartInfo; n: number; what: string } | null,
+    byGroup: {} as Record<GroupId, Hit[]>,
+    terms: marks,
+    symbolic,
+    total: 0,
+  };
   for (const g of GROUPS) empty.byGroup[g.id] = [];
-  if (!terms.length || q.length < 2) return empty;
+  if (!terms.length || raw.length < 2) return empty;
 
   let jump: Hit | null = null;
   const jm = JUMP.exec(q);
-  const sj = slideJump(q, here);
-  if (sj !== -1) jump = { e: SEARCH[sj], score: Infinity, order: sj };
+  // a slide written with a separator ("L1-8", "L1 8") is read before any
+  // lecture or range reading (UX round 3: "L1-8" is not Lectures 1 to 8)
+  const ss = separatedSlide(q);
+  const lj = ss !== -1 ? null : lectureJump(q);
+  const sj = ss !== -1 ? ss : lj ? -1 : slideJump(q, here);
+  if (ss !== -1) jump = { e: SEARCH[ss], score: Infinity, order: ss };
+  else if (lj && 'order' in lj) {
+    jump = { e: SEARCH[lj.order], score: Infinity, order: lj.order };
+    empty.also = lj.also.map((o) => ({ e: SEARCH[o], score: Infinity, order: o }));
+  }
+  else if (lj) empty.other = lj;
+  else if (sj !== -1) jump = { e: SEARCH[sj], score: Infinity, order: sj };
   else if (jm && jm[1] !== 'slide') {
     const kind: SearchKind = jm[1].startsWith('f') ? 'figure' : 'question';
     const n = parseInt(jm[2], 10);
@@ -123,9 +195,11 @@ function runSearch(query: string, withSolutions: boolean, here: string) {
   SEARCH.forEach((e, order) => {
     if (e.kind === 'solution' && !withSolutions) return;
     if (jump && order === jump.order) return;
+    if (res.also.some((h) => h.order === order)) return;
     for (const t of terms) if (!e.lower.includes(t)) return;
     let score = KIND_SCORE[e.kind];
     if (terms.length > 1 && e.lower.includes(q)) score += 8; // the exact phrase
+    if (symbolic && e.kind === 'formula') score += SYMBOLIC_BOOST;
     if (e.kind === 'heading' || e.kind === 'term') {
       if (e.lower === q) score += 25;
       else if (e.lower.startsWith(q)) score += 15;
@@ -227,6 +301,7 @@ export function ScriptText({ text }: { text: string }) {
 
 type Row =
   | { t: 'head'; label: string; key: string }
+  | { t: 'part'; label: string; href: string; i: number }
   | { t: 'hit'; h: Hit; i: number; jump?: boolean }
   | { t: 'more'; g: GroupId; label: string; i: number }
   | { t: 'rest'; label: string; i: number };
@@ -247,19 +322,29 @@ export function SearchDialog() {
   // is answered again for the lecture of the moment each time the dialog opens
   // (the lecture cannot change while it is open)
   const here = useStore(ui, (s) => readingLecture(s.active));
+  // the view the search was opened from: a question picked in Practice stays there
+  const view = useStore(ui, (s) => s.view);
   const res = useMemo(() => runSearch(query, solutions, here), [query, solutions, here]);
 
   // rows in display order, and the selectable ones among them
   const { rows, items } = useMemo(() => {
     const rows: Row[] = [];
-    const items: (Row & { t: 'hit' | 'more' | 'rest' })[] = [];
-    const push = (r: Row & { t: 'hit' | 'more' | 'rest' }) => {
+    const items: (Row & { t: 'hit' | 'more' | 'rest' | 'part' })[] = [];
+    const push = (r: Row & { t: 'hit' | 'more' | 'rest' | 'part' }) => {
       rows.push(r);
       items.push(r);
     };
+    // a lecture held by another part of the course: a link to that part
+    if (res.other) {
+      const p = res.other.part;
+      rows.push({ t: 'head', label: 'Go to', key: 'part' });
+      // the hash carries the lecture asked for; that page lands on it over its saved place (scrollspy.ts)
+      push({ t: 'part', label: `${res.other.what} is in ${p.label} · ${p.title}. Open ${p.label}`, href: `${partHref(p)}#lecture-${res.other.n}`, i: items.length });
+    }
     if (res.jump) {
       rows.push({ t: 'head', label: 'Go to', key: 'jump' });
       push({ t: 'hit', h: res.jump, i: items.length, jump: true });
+      for (const h of res.also) push({ t: 'hit', h, i: items.length, jump: true });
       if (chip === 'all' && !showRest) {
         if (res.total > 0) {
           push({ t: 'rest', label: `Show ${res.total} other ${res.total === 1 ? 'match' : 'matches'}`, i: items.length });
@@ -267,7 +352,7 @@ export function SearchDialog() {
         return { rows, items };
       }
     }
-    for (const g of GROUPS) {
+    for (const g of res.symbolic ? SYMBOLIC_GROUPS : GROUPS) {
       if (chip !== 'all' && chip !== g.id) continue;
       const list = res.byGroup[g.id];
       if (!list.length) continue;
@@ -283,8 +368,11 @@ export function SearchDialog() {
 
   const shownHits = items.filter((r) => r.t === 'hit').length;
   const counts = useMemo(() => {
-    const c = { all: res.total + (res.jump ? 1 : 0) } as Record<Chip, number>;
-    for (const g of GROUPS) c[g.id] = res.byGroup[g.id].length;
+    // direct hits (the Go to rows) count in their type too (UX round 4: an
+    // exact "L1-8" no longer shows under a disabled "Slides 0")
+    const direct = [...(res.jump ? [res.jump] : []), ...res.also];
+    const c = { all: res.total + direct.length } as Record<Chip, number>;
+    for (const g of GROUPS) c[g.id] = res.byGroup[g.id].length + direct.filter((h) => GROUP_OF[h.e.kind] === g.id).length;
     return c;
   }, [res]);
 
@@ -306,8 +394,13 @@ export function SearchDialog() {
     setChip(c);
     setSel(0);
   };
-  const activate = (r: (typeof items)[number] | undefined) => {
+  const activate = (r: (typeof items)[number] | undefined, inNotes = false) => {
     if (!r) return;
+    if (r.t === 'part') {
+      close();
+      window.location.href = r.href;
+      return;
+    }
     if (r.t === 'more') {
       pickChip(r.g);
       inputRef.current?.focus();
@@ -325,6 +418,12 @@ export function SearchDialog() {
       afterDialogsClosed(() => openSlidePeek(slide));
       return;
     }
+    const pk = view === 'practice' && !inNotes ? practiceKey(r.h.e) : '';
+    if (pk) {
+      // focus moves to the card once the search dialog has handed it back
+      afterDialogsClosed(() => showInPractice(pk, !!r.h.e.qid));
+      return;
+    }
     markJump();
     goTo(r.h.e.target, { terms: r.jump ? [] : res.terms, qid: r.h.e.qid, focus: true });
   };
@@ -334,8 +433,9 @@ export function SearchDialog() {
 
   let status: string;
   if (short) status = SEARCH.some((e) => e.kind === 'slide')
-    ? 'Type at least two characters, or "fig 8", "q 12" or "slide 17" to jump.'
-    : 'Type at least two characters, or "fig 8" or "q 12" to jump.';
+    ? `Type at least two characters, or "${LECTURE_HINT}", "fig 8", "q 12" or "slide 17" to jump.`
+    : `Type at least two characters, or "${LECTURE_HINT}", "fig 8" or "q 12" to jump.`;
+  else if (res.other && res.total === 0) status = `${res.other.what} is in ${res.other.part.label} of the course.`;
   else if (res.total === 0 && !res.jump) status = `No matches. Try a shorter or different term${NO_MATCH_EXAMPLES}.`;
   else if (chip !== 'all' && counts[chip] === 0) status = `No matches among ${GROUPS.find((g) => g.id === chip)!.label.toLowerCase()}. Pick All to see the other ${counts.all}.`;
   else {
@@ -373,7 +473,7 @@ export function SearchDialog() {
                 setSel((s) => Math.max(s - 1, 0));
               } else if (e.key === 'Enter') {
                 e.preventDefault();
-                activate(items[sel]);
+                activate(items[sel], e.shiftKey); // Shift Enter: a question in Notes, from Practice
               }
             }}
           />
@@ -408,6 +508,21 @@ export function SearchDialog() {
               );
             }
             const selected = r.i === sel;
+            if (r.t === 'part') {
+              return (
+                <li
+                  key="part"
+                  id={`hit-${r.i}`}
+                  role="option"
+                  aria-selected={selected}
+                  className="search-hit search-more is-jump"
+                  onMouseMove={() => !selected && setSel(r.i)}
+                  onClick={() => activate(r)}
+                >
+                  {r.label}
+                </li>
+              );
+            }
             if (r.t === 'more' || r.t === 'rest') {
               return (
                 <li
@@ -424,6 +539,7 @@ export function SearchDialog() {
               );
             }
             const e = r.h.e;
+            const alsoNotes = view === 'practice' && !!practiceKey(e);
             return (
               <li
                 key={`${r.jump ? 'j' : 'r'}-${r.h.order}`}
@@ -439,9 +555,33 @@ export function SearchDialog() {
                   <span className="hit-sec">
                     {e.lecture} · <ScriptText text={e.secTitle} />
                   </span>
+                  {alsoNotes && (
+                    // Enter opens the Practice card; this is the explicit Notes destination
+                    <button
+                      type="button"
+                      className="hit-alt"
+                      tabIndex={-1}
+                      title="Open this question in Notes (Shift Enter)"
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        activate(r, true);
+                      }}
+                    >
+                      Open in Notes
+                    </button>
+                  )}
                 </span>
                 <span className="hit-text">
-                  {e.title && (
+                  {r.jump && e.kind === 'slide' && (
+                    <>
+                      {/* the interpretation of a slide alias: "L1 · Slide 8" */}
+                      <strong className="hit-title">
+                        {e.lecture} · Slide {e.n}
+                      </strong>
+                      <span className="sr-only">: </span>
+                    </>
+                  )}
+                  {e.title && !(r.jump && e.kind === 'slide') && (
                     <>
                       <strong className="hit-title">
                         <Snippet text={e.title} terms={r.jump ? [] : res.terms} len={80} />
@@ -450,7 +590,7 @@ export function SearchDialog() {
                       <span className="sr-only">: </span>
                     </>
                   )}
-                  <Snippet text={e.text} terms={r.jump ? [] : res.terms} />
+                  <Snippet text={r.jump && e.kind === 'slide' ? e.title || e.text : e.text} terms={r.jump ? [] : res.terms} />
                 </span>
               </li>
             );
@@ -464,6 +604,12 @@ export function SearchDialog() {
             <span className="search-keys" aria-hidden="true">
               <kbd>Enter</kbd> open <kbd>&uarr;</kbd>
               <kbd>&darr;</kbd> move <kbd>Esc</kbd> close
+              {view === 'practice' && (
+                <>
+                  {' '}
+                  <kbd>Shift Enter</kbd> question in Notes
+                </>
+              )}
             </span>
             {revealAll ? (
               <span className="search-sol-note">Solutions are included while Solutions is on.</span>

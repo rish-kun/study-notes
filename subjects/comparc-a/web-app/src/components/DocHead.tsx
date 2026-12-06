@@ -1,4 +1,4 @@
-import { ALL_SECTIONS, DOC, LECTURES } from '../lib/content';
+import { ALL_SECTIONS, BACK_TO, COURSE, DOC, LECTURES, partHref } from '../lib/content';
 import project from '../../project.config.ts';
 import type { Inline } from '../lib/parser';
 import { useStore } from '../lib/store';
@@ -49,7 +49,12 @@ function kicker(): string {
   if (run && ns.length >= 4) return `${subject}, ${units} ${ns[0]} to ${ns[ns.length - 1]}`;
   return `${subject}, ${units} ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`;
 }
-const KICKER = kicker();
+// A page of a split course leads with its part (config.course, UX round 1):
+// "Part 1 of 2 · Lectures 1 to 20", what a student with a lecture number
+// looks for, instead of the list of decks.
+const KICKER = COURSE
+  ? `${COURSE.parts[COURSE.index].label} of ${COURSE.parts.length} · ${COURSE.parts[COURSE.index].title}`
+  : kicker();
 
 // The header at the top of the notes: title, one line, Continue.
 export function DocHead() {
@@ -61,6 +66,28 @@ export function DocHead() {
         {ALL_SECTIONS.length} sections, {DOC.figures.length} figures, {DOC.questions.length} worked questions. Press{' '}
         <kbd>{MOD_CMD} K</kbd> to search and <kbd>?</kbd> for keyboard shortcuts.
       </p>
+      {BACK_TO && (
+        <p className="doc-prev">
+          <a className="doc-prev-link" href={partHref(BACK_TO)}>
+            <span aria-hidden="true">&larr; </span>
+            {BACK_TO.label}
+          </a>
+        </p>
+      )}
+      {COURSE && COURSE.refs.length > 0 && (
+        <p className="doc-refs">
+          Builds on{' '}
+          {COURSE.refs.map((r, i) => (
+            <span key={r.target}>
+              {i > 0 && ', '}
+              <a className="doc-prev-link" href={`${partHref(r.part)}#${encodeURIComponent(r.target)}`}>
+                {r.label}
+              </a>{' '}
+              in {r.part.label}
+            </span>
+          ))}
+        </p>
+      )}
       <Continue />
     </header>
   );

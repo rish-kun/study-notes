@@ -281,3 +281,30 @@ ol.ol-alpha {
     opacity: 1 !important;
   }
 }
+
+/* ----------------------------------------- UX round 1, Engineer 2: recaps
+   An answer repeated elsewhere in its recap row (lib/recapEcho.ts) is blurred
+   like its blank and shows when that blank is revealed. It is not a control
+   itself: the blank is. */
+
+.cloze-echo {
+  padding: 0 0.2em;
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--c, var(--ok)) 9%, var(--surface));
+}
+.cloze-echo .cloze-text {
+  filter: blur(0.32em);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media print {
+  .cloze-echo {
+    padding: 0;
+    background: none;
+  }
+  .cloze-echo .cloze-text {
+    filter: none;
+    opacity: 1;
+  }
+}

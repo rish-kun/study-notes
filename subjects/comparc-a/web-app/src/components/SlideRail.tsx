@@ -28,7 +28,10 @@ import {
   openSlidePeek,
   openSlidesWindow,
   sectionSlides,
+  setStudyPins,
+  setStudySlide,
   showSlide,
+  studyPins,
   lectureLabel,
   lectureShort,
   slideAspect,
@@ -41,6 +44,7 @@ import {
 import { motionOK, motionTimeout } from '../lib/motion';
 import { altKey, keyHint } from '../lib/keys';
 import { panel, panelPrefs, toggleSlideBar } from '../lib/panel';
+import { pins } from '../lib/pins';
 import { IconChevron, IconExpand, IconNext, IconPrev, IconWindow } from './Icons';
 
 const FADE_MS = 140;
@@ -264,28 +268,39 @@ export function Scrubber({ shown, read, sec }: { shown: string; read: string; se
 
 /* ------------------------------------------------------------------- card */
 
+// The two states read as a pair (UX round 1, finding 10): a filled dot and
+// "Following notes" while the slide follows the reading, a hollow dot and
+// "Held at slide 14. Reading is at slide 8." with Follow reading once the
+// reader has stepped away from it.
 export function StateLine({ view, mode, none, shown, read }: { view: string; mode: string; none: boolean; shown: string; read: string }) {
   let text = '';
   let follow = false;
+  let dot: 'on' | 'off' | '' = '';
   if (view !== 'notes') text = 'Follows you in Notes';
   else if (mode === 'held') {
     follow = true;
+    dot = 'off';
     const where = none || !read
       ? 'Reading is in a part that is not on the slides.'
       : slideLecture(read) !== slideLecture(shown)
         ? `Reading is at ${lectureShort(slideLecture(read))} slide ${slideNumber(read)}.`
         : `Reading is at slide ${slideNumber(read)}.`;
-    text = `Looking at slide ${slideNumber(shown)}. ${where}`;
+    text = `Held at slide ${slideNumber(shown)}. ${where}`;
   } else if (none) text = 'Notes only. This part is not on the slides.';
+  else if (shown) {
+    dot = 'on';
+    text = 'Following notes';
+  }
   return (
-    <div className="sl-state" data-on={text ? '' : undefined}>
+    <div className="sl-state" data-on={text ? '' : undefined} data-follow={dot || undefined}>
+      {dot && <span className="sl-state-dot" aria-hidden="true" />}
       {text && (
         <span className="sl-state-text" title={text}>
           {text}
         </span>
       )}
       {follow && (
-        <button type="button" className="sl-follow" title={`Follow reading (${keyHint('.')})`} onClick={followReading}>
+        <button type="button" className="sl-follow" title={`Follow reading (${altKey('.')})`} onClick={followReading}>
           Follow reading
         </button>
       )}
@@ -343,6 +358,10 @@ export function SlideCard() {
               <span className="sl-of"> / {deck.length}</span>
             </span>
           ) : null}
+          <button type="button" className="sl-large" aria-label="Open large" title={`Open large (${keyHint('o')})`} onClick={() => openSlidePeek(shown || undefined)} disabled={!shown}>
+            <IconExpand />
+            <span className="sl-large-text">Open large</span>
+          </button>
           {multi && (
             <span className="sl-pips" aria-label={`${i + 1} of ${setLen} slides for this passage`}>
               {Array.from({ length: setLen }, (_, j) => (
@@ -355,17 +374,14 @@ export function SlideCard() {
           )}
         </span>
         <span className="sl-tools">
-          <button type="button" className="sl-tool" aria-label="Previous slide" title={`Previous slide (${keyHint('[')})`} disabled={atStart} onClick={() => stepSlide(-1)}>
+          <button type="button" className="sl-tool" aria-label="Previous slide" title={`Previous slide (${altKey('[')})`} disabled={atStart} onClick={() => stepSlide(-1)}>
             <IconPrev />
           </button>
-          <button type="button" className="sl-tool" aria-label="Next slide" title={`Next slide (${keyHint(']')})`} disabled={atEnd} onClick={() => stepSlide(1)}>
+          <button type="button" className="sl-tool" aria-label="Next slide" title={`Next slide (${altKey(']')})`} disabled={atEnd} onClick={() => stepSlide(1)}>
             <IconNext />
           </button>
           <button type="button" className="sl-tool" aria-label="Open in a separate window" title={`Open in a separate window (${keyHint('L', true)})`} onClick={openSlidesWindow}>
             <IconWindow />
-          </button>
-          <button type="button" className="sl-tool" aria-label="Open large" title={`Open large (${keyHint('o')})`} onClick={() => openSlidePeek(shown || undefined)}>
-            <IconExpand />
           </button>
           {row && (
             <button
@@ -396,6 +412,52 @@ export function OutLine() {
         Bring back
       </button>
     </section>
+  );
+}
+
+/** Practice and Revise with pinned diagrams: the one line that says the slide is folded, and brings it back (UX round 1, finding 7). */
+export function AwayLine({ pinsToo = false }: { pinsToo?: boolean }) {
+  return (
+    <section className="sl-out sl-away" aria-label="Lecture slide">
+      <span className="sl-out-text">The slide follows your reading in Notes.</span>
+      <button type="button" className="sl-follow" title={`Show the slide (${keyHint('l')})`} onClick={() => setStudySlide(true)}>
+        Show slide
+      </button>
+      {pinsToo && <FoldPinsButton />}
+    </section>
+  );
+}
+
+/* Pinned diagrams in Practice and Revise (UX round 3, item F) */
+
+function FoldPinsButton() {
+  return (
+    <button type="button" className="sl-follow sl-foldpins" title="Fold the pinned diagrams away while you practise. Notes keeps them." onClick={() => setStudyPins(true)}>
+      Fold pins
+    </button>
+  );
+}
+
+/** Practice or Revise with the slide shown: the line above the pinned diagrams that folds them away. */
+export function PinFoldLine() {
+  return (
+    <section className="sl-out sl-away sl-pinfold" aria-label="Pinned diagrams">
+      <span className="sl-out-text">Pinned diagrams stay in Notes.</span>
+      <FoldPinsButton />
+    </section>
+  );
+}
+
+/** Pinned diagrams folded away in Practice or Revise: the button that brings them back. */
+export function PinsFoldedChip() {
+  const study = useStore(ui, (s) => s.view !== 'notes');
+  const folded = useStore(studyPins, (s) => s.folded);
+  const n = useStore(pins, (s) => s.list.length);
+  if (!study || !folded || n === 0) return null;
+  return (
+    <button type="button" className="pins-folded-chip" onClick={() => setStudyPins(false)}>
+      Pinned diagrams <span className="pins-folded-n">{n}</span>
+    </button>
   );
 }
 

@@ -2,8 +2,9 @@
 // class, then the single cycle clock, the ideal variable clock average and the
 // ratio, the multicycle CPI and time, and the pipeline clock. For L13-28 it
 // shows the correct 8.1 ns and 2.47, not the slide's 7.0 ns and 2.9.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { Check, NumField, Stat, TextField } from "@notes/widgets/ui";
 import { TIMING_PRESETS, classTimes, fill, fixedClock, fmt, multicycle, parseNum, parseNumList, pipelineClock, variableAverage } from "./logic";
 import type { Delays } from "./logic";
@@ -51,8 +52,9 @@ function isL1328(s: State): boolean {
   return s.mem === 2 && s.alu === 2 && s.reg === 1 && s.fpaddOn && s.fpadd === 8 && s.fpmulOn && s.fpmul === 16 && s.mix.replace(/\s/g, "") === "31,21,27,5,2,7,7";
 }
 
-export default function DatapathTiming({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function DatapathTiming({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
 

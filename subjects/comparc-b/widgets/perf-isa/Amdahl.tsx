@@ -54,8 +54,8 @@ export function slotTitle(p: Record<string, string>): string | undefined {
 
 const num = (t: string): number | null => (/^\s*\d+(\.\d+)?\s*$/.test(t) ? +t : null);
 
-export default function Amdahl({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function Amdahl({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (k: keyof St) => (v: string) => setS((prev) => ({ ...prev, [k]: v }));
 
   const fIn = num(s.f);

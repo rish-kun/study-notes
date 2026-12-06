@@ -4,9 +4,10 @@
 // result status), store buffers when the listing has a store, and with the
 // reorder buffer on (L42-7, L42-9) a Commit column and the reorder buffer.
 // It starts at cycle 0, so a placed widget never gives the answers away.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { ReactNode } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { NumField, Seg, Stat } from "@notes/widgets/ui";
 import { T_DEFAULTS, T_DEFAULT_PRESET, T_MAX, T_PRESETS, fill, needsRob, parseIntIn, parseProgram, parseStep, registersOf, run } from "./logic";
 import type { TInstr, TOpts, TResult, TSnapshot, TStationRow } from "./logic";
@@ -114,8 +115,8 @@ function StationTable(props: { caption: string; rows: TStationRow[]; cols: ("tim
   );
 }
 
-export default function Tomasulo({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function Tomasulo({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const setOpt = (k: keyof TOpts, v: number | boolean) => setS((prev) => ({ ...prev, opts: { ...prev.opts, [k]: v } }));
 

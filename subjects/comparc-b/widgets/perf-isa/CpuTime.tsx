@@ -223,8 +223,8 @@ function Target({ s, set }: { s: St; set: (f: (s: St) => St) => void }) {
   );
 }
 
-export default function CpuTime({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function CpuTime({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const active = matching(CPU_PRESETS, s, toKeys);
   return (
     <div className="w-root">

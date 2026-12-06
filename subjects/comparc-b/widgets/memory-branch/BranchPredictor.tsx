@@ -61,8 +61,8 @@ export function slotTitle(p: Record<string, string>): string | undefined {
 /** A state as the slides write it: T or NT for a 1-bit entry, the bits for a 2-bit one. */
 const stateText = (state: string, n: number) => (n === 1 ? (state === "1" ? B.taken : B.notTaken) : state);
 
-export default function BranchPredictor({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function BranchPredictor({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (patch: Partial<St>) => setS((prev) => ({ ...prev, ...patch }));
   const setN = (n: number) =>
     setS((prev) => {

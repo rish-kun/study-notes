@@ -2,8 +2,9 @@
 // multicycle datapath, with step, FSM state (L16-10), register transfers
 // (L14-12) and asserted signals. It starts at cycle 0 and shows the total only
 // at the last cycle, so a placed widget never gives the L16-11 answers away.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { Stat, TextField } from "@notes/widgets/ui";
 import { MC_LABELS, MC_PRESETS, fill, fmt, multicycleSchedule, parseSeq, parseStep, stateRtl, stateSignals } from "./logic";
 import { Player, usePresetSeq } from "./parts";
@@ -24,8 +25,9 @@ function fromPreset(p: WidgetPreset): State {
   return { text, step: parseStep(p.step) };
 }
 
-export default function MulticycleStepper({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function MulticycleStepper({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
 
   const parsed = parseSeq(s.text);

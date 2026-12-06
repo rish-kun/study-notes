@@ -42,7 +42,7 @@ import {
 } from './slides';
 import type { SlideState } from './slides';
 import { FIRST_LECTURE, LECTURES, sourceOfKey } from './content';
-import { createStore, settings, toast, ui } from './store';
+import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, useStore, writeJSON } from './store';
 import { SPY_LINE } from './scrollspy';
 import { captureAnchor, keepPlace } from './anchor';
 import { motionOK, motionTimeout } from './motion';
@@ -158,16 +158,109 @@ export function goToSlideInNotes(key: string, place = 0): boolean {
   return goToSlideInNotesModel(key, place);
 }
 
+/* ------------------------------------------- slide in Practice and Revise
+   UX round 1, finding 7: the slide follows the reading only in Notes, so in
+   Practice and Revise it is folded away by default (the side panel stays
+   for pinned diagrams, or closes). The Slides control shows it again for
+   this visit; the Slides setting itself is not touched, so Notes comes back
+   with the panel exactly as the reader left it. lib/panel.ts reads this. */
+
+export const studySlide = createStore<{ show: boolean }>({ show: false });
+
+/** The view is Practice or Revise. */
+export function inStudyView(): boolean {
+  return ui.get().view !== 'notes';
+}
+
+/** The slide card would be in the side panel, but is folded away in Practice or Revise. */
+export function slideFoldedHere(): boolean {
+  return HAS_SLIDES && settings.get().slides && !slideState.get().out && inStudyView() && !studySlide.get().show;
+}
+
+/** The Slides control reads as on: the slide is shown here (or in the separate window). */
+export function useSlidesShown(): boolean {
+  const on = useStore(settings, (s) => s.slides);
+  const study = useStore(ui, (s) => s.view !== 'notes');
+  const show = useStore(studySlide, (s) => s.show);
+  const out = useStore(slideState, (s) => s.out);
+  return on && (!study || show || out);
+}
+
+/** Shows or folds the slide in Practice or Revise (keeps the place in the list). */
+export function setStudySlide(show: boolean): void {
+  if (studySlide.get().show === show) return;
+  if (HAS_SLIDES && settings.get().slides && !slideState.get().out && pinCount() === 0) keepPlace();
+  if (show) instantNext = true;
+  studySlide.set({ show });
+}
+
+// Pinned diagrams in Practice and Revise (UX round 3, item F): the reader may
+// fold them away for the visit (the panel closes when nothing else is in it;
+// a small "Pinned diagrams" button brings them back). The pins themselves
+// stay, and Notes shows them where they were.
+export const studyPins = createStore<{ folded: boolean }>({ folded: false });
+
+/** Pinned diagrams are folded away in Practice or Revise. */
+export function pinsFoldedHere(): boolean {
+  return inStudyView() && studyPins.get().folded && pinCount() > 0;
+}
+
+/** Folds or brings back the pinned diagrams in Practice or Revise (keeps the place in the list). */
+export function setStudyPins(folded: boolean): void {
+  if (studyPins.get().folded === folded) return;
+  keepPlace();
+  studyPins.set({ folded });
+}
+
+// back in Notes: the next Practice or Revise visit starts folded again; the
+// first fold of a visit says once how to bring the slide back
+// The entry hint shows once per browser (UX round 4, item C): saved under
+// the page's storage prefix. The folded pane keeps its labelled Show slide.
+const FOLD_HINT_KEY = `${STORE_PREFIX}:hint-study-slide`;
+let foldToastShown = readJSON(FOLD_HINT_KEY) === true;
+let studyToastShown = false;
+let lastViewForFold = ui.get().view;
+ui.subscribe(() => {
+  const v = ui.get().view;
+  if (v === lastViewForFold) return;
+  const from = lastViewForFold;
+  lastViewForFold = v;
+  if (v === 'notes') {
+    if (studySlide.get().show) studySlide.set({ show: false });
+    if (studyPins.get().folded) studyPins.set({ folded: false });
+    return;
+  }
+  if (from === 'notes' && !foldToastShown && slideFoldedHere()) {
+    foldToastShown = true;
+    writeJSON(FOLD_HINT_KEY, true);
+    toast(`The slide follows your reading in Notes. Slides (${altKey('L')}) shows it here.`, 4200);
+  }
+});
+
 /* --------------------------------------------------------- slides switch */
 
 /** The Slides control, Option L (or l) and the Aa panel switch. The first use toast names the Option forms (single keys may belong to Vimium). */
 export function toggleSlides(): void {
   const s = settings.get();
+  // Practice or Revise: the control shows or folds the slide for this visit
+  if (HAS_SLIDES && inStudyView() && !slideState.get().out) {
+    if (s.slides) {
+      const show = !studySlide.get().show;
+      setStudySlide(show);
+      // the control's own pressed state says it from then on (round 3, G)
+      if (!studyToastShown) {
+        studyToastShown = true;
+        toast(show ? 'Slide shown here. It follows your reading in Notes' : 'Slide folded. It follows your reading in Notes');
+      }
+      return;
+    }
+    setStudySlide(true);
+  }
   const next = !s.slides;
   if (next) instantNext = true;
   if (next && !s.slidesHint) {
     settings.set({ slides: true, slidesHint: true });
-    toast(`Slides follow your reading. Press ${altKey('L')} to hide, ${altKey('O')} to open large.`);
+    toast(`Slides follow your reading. ${altKey(']')} holds the next slide, ${altKey('O')} opens it large, ${altKey('L')} hides them.`, 5000);
     return;
   }
   settings.set({ slides: next });
@@ -574,7 +667,29 @@ function railOn(): boolean {
   return document.querySelector('.app')?.classList.contains('has-side') ?? false;
 }
 
+// The block on the reading line when the side panel opens or closes: the
+// text rewraps sideways, so the block is tinted for a moment to keep it easy
+// to find (UX round 1, finding 10). Only a class: nothing moves, so the
+// reading line rule (at most 2px) is untouched. Reduced motion: no fade.
+let markTimer: number | undefined;
+let marked: HTMLElement | null = null;
+function markReadingBlock() {
+  if (ui.get().view !== 'notes') return;
+  const el = captureAnchor('line')?.el;
+  if (!el) return;
+  window.clearTimeout(markTimer);
+  marked?.classList.remove('reflow-mark');
+  void el.offsetWidth; // restart the fade on a quick second switch
+  el.classList.add('reflow-mark');
+  marked = el;
+  markTimer = window.setTimeout(() => {
+    el.classList.remove('reflow-mark');
+    if (marked === el) marked = null;
+  }, 1600);
+}
+
 function slideRail(on: boolean) {
+  markReadingBlock();
   if (!motionOK()) return;
   const app = document.querySelector('.app');
   const main = document.querySelector<HTMLElement>('.main');
@@ -623,7 +738,9 @@ function slideRail(on: boolean) {
 
 function installSlidesMotion(): () => void {
   // pinned diagrams (lib/pins.ts) open the side panel the same way
-  const wide = () => (HAS_SLIDES && settings.get().slides && !slideState.get().out) || pinCount() > 0;
+  // (the slide folded away in Practice and Revise does not count; a view
+  // switch itself is not animated, it only updates the baseline)
+  const wide = () => (HAS_SLIDES && settings.get().slides && !slideState.get().out && !slideFoldedHere()) || (pinCount() > 0 && !pinsFoldedHere());
   let prev = wide();
   const check = () => {
     const next = wide();
@@ -633,10 +750,18 @@ function installSlidesMotion(): () => void {
   const u1 = settings.subscribe(check);
   const u2 = slideState.subscribe(check);
   const u3 = pins.subscribe(check);
+  const u4 = studySlide.subscribe(check);
+  const u4b = studyPins.subscribe(check);
+  const u5 = ui.subscribe(() => {
+    prev = wide();
+  });
   return () => {
     u1();
     u2();
     u3();
+    u4();
+    u4b();
+    u5();
     window.clearTimeout(animTimer);
     document.documentElement.removeAttribute('data-sl-anim');
     if (flipAnim) flipAnim.cancel();

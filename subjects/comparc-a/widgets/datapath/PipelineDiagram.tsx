@@ -3,8 +3,9 @@
 // in ID or MEM, taken or not taken branches, the hazard conditions of L21-8,
 // the ForwardA and ForwardB values of L21-11 and the stage contents of one
 // clock cycle. Keys choose the preset and options; the listing is edited here.
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { Seg, Stat } from "@notes/widgets/ui";
 import { PIPE_MAX, PIPE_PRESETS, STAGES, fill, parseListing, pipelineSchedule, stageAt, stageOf } from "./logic";
 import type { PipeOpts, PipeRow } from "./logic";
@@ -47,8 +48,9 @@ function cellClass(r: PipeRow, c: number, st: string, on: boolean): string {
   return cls.join(" ");
 }
 
-export default function PipelineDiagram({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function PipelineDiagram({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
   const areaId = useId();

@@ -149,8 +149,8 @@ function Result({ r, pc }: { r: Encoded; pc: number | null }) {
   );
 }
 
-export default function MipsEncoder({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function MipsEncoder({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const enc = encode(s.asm.replace(/\s+/g, ""));
   const word = parseWord(s.hex);
   const hexOk = word !== null && /^\s*0x/i.test(s.hex);

@@ -3,8 +3,9 @@
 // restoring divider of L7-16 (n + 1 repetitions, 2n-bit Remainder and
 // Divisor). Every row is drawn from the start; rows after the current step
 // stay blank, so stepping never shifts the layout.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { NumField, Seg, Stat } from "@notes/widgets/ui";
 import { MULDIV_PRESETS, divideSteps, fill, multiplySteps, parseStep } from "./logic";
 import { Player, nibbles, usePresetSeq } from "./parts";
@@ -31,8 +32,9 @@ function fromPreset(p: WidgetPreset): State {
   return { op: op === "div" ? "div" : "mul", a: int("a", 8), b: int("b", 9), bits: Math.min(8, Math.max(2, int("bits", 4))), step: parseStep(p.step) };
 }
 
-export default function MulDivStepper({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function MulDivStepper({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch, step: 0 }));
 

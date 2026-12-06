@@ -7,7 +7,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useStore } from '../lib/store';
+import { ui, useStore } from '../lib/store';
 import {
   heightTo,
   nudgeHeight,
@@ -23,7 +23,7 @@ import {
 import { IS_MAC } from '../lib/keys';
 import { motionOK } from '../lib/motion';
 import { panelKey } from '../lib/panelFocus';
-import { OutLine, SlideCard } from './SlideRail';
+import { AwayLine, OutLine, PinFoldLine, PinsFoldedChip, SlideCard } from './SlideRail';
 import { PinShelf } from './PinShelf';
 
 const OPT = IS_MAC ? '⌥' : 'Alt+';
@@ -95,6 +95,10 @@ function ColDivider() {
       onKeyDown={onKey}
     >
       <span className="sp-grip" aria-hidden="true" />
+      {/* a visible name for the handle on hover and focus (UX round 1, finding 10) */}
+      <span className="sp-grip-label" aria-hidden="true">
+        Drag to resize
+      </span>
     </div>
   );
 }
@@ -160,6 +164,8 @@ export function SidePanel() {
   const open = useStore(panel, (s) => s.open);
   const slide = useStore(panel, (s) => s.slide);
   const out = useStore(panel, (s) => s.out);
+  const away = useStore(panel, (s) => s.away);
+  const study = useStore(ui, (s) => s.view !== 'notes');
   const pinsIn = useStore(panel, (s) => s.pinsIn);
   const row = useStore(panel, (s) => s.row);
   const bar = useStore(panel, (s) => !!s.R?.bar);
@@ -194,7 +200,8 @@ export function SidePanel() {
     }
   }, [open]);
 
-  if (!open) return null;
+  // closed: only the button that brings folded pins back (Practice, Revise)
+  if (!open) return <PinsFoldedChip />;
   return (
     <>
       <ColDivider />
@@ -214,8 +221,11 @@ export function SidePanel() {
           </div>
         ) : out ? (
           <OutLine />
+        ) : away ? (
+          <AwayLine pinsToo={pinsIn} />
         ) : null}
         {row && <RowDivider />}
+        {pinsIn && study && !away && <PinFoldLine />}
         {pinsIn ? (
           <div className="sp-board">
             <PinShelf />

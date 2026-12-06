@@ -1,14 +1,15 @@
 // Small pieces shared by the widgets of the memory-branch pack: preset state
 // that follows "#try:" links, the slide example buttons, and the step player.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { WidgetPreset } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { fill } from "./logic";
 import { S } from "./strings";
 
 /** State built from the preset on mount and again whenever a new preset arrives (seq changes). */
-export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: WidgetPreset) => T): [T, Dispatch<SetStateAction<T>>] {
-  const [s, setS] = useState(() => from(preset));
+export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: WidgetPreset) => T, domId = ""): [T, Dispatch<SetStateAction<T>>] {
+  const [s, setS] = useSavedState(domId, preset, seq, from);
   const lastSeq = useRef(seq);
   useEffect(() => {
     if (lastSeq.current === seq) return;

@@ -1,16 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BRAND, CHAPTER_BY_ID, DOC, LECTURES, TITLE_BY_ID } from '../lib/content';
+import { BRAND, CHAPTER_BY_ID, COURSE, DOC, LECTURES, TITLE_BY_ID, partHref } from '../lib/content';
+import type { Section } from '../lib/content';
 import type { Inline } from '../lib/parser';
 import { resolveTheme, settings, toggleFocus, toggleRevealAll, toggleTheme, ui, useStore } from '../lib/store';
+import { toggleSolutions, useRevealAll } from '../lib/practiceReveal';
 import type { ThemeChoice } from '../lib/store';
 import { goTo, setView } from '../lib/nav';
-import { lecturePos, resumeLecture } from '../lib/scrollspy';
+import { lecturePos, resumeLecture, subSpy } from '../lib/scrollspy';
+import { LANDMARKS_BY_SEC } from '../lib/landmarks';
 import { gradeCounts, study } from '../lib/study';
 import { figPrefs, setFigDark } from '../lib/figPrefs';
 import type { FigDark } from '../lib/figPrefs';
 import { MOD_CMD } from '../lib/shortcuts';
 import { altKey, keyHint } from '../lib/keys';
-import { HAS_SLIDES, markJump, toggleSlides } from '../lib/slideSync';
+import { HAS_SLIDES, markJump, toggleSlides, useSlidesShown } from '../lib/slideSync';
 import { Inl } from './Render';
 import { TopNotice } from './LinkLayer';
 import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
@@ -55,9 +58,9 @@ function OptionsPanel() {
   const open = useStore(ui, (s) => s.options);
   const theme = useStore(settings, (s) => s.theme);
   const fs = useStore(settings, (s) => s.fs);
-  const revealAll = useStore(settings, (s) => s.revealAll);
+  const revealAll = useRevealAll(); // Practice: its own switch (lib/practiceReveal.ts)
   const focus = useStore(settings, (s) => s.focus);
-  const slides = useStore(settings, (s) => s.slides);
+  const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const figDark = useStore(figPrefs, (s) => s.dark);
   const shown = useResolvedTheme(theme);
   const ref = useRef<HTMLDivElement>(null);
@@ -161,7 +164,7 @@ function OptionsPanel() {
             </div>
           )}
           <div className="opt-row">
-            <Switch checked={revealAll} onChange={toggleRevealAll} label="Reveal all solutions" />
+            <Switch checked={revealAll} onChange={toggleSolutions} label="Reveal all solutions" />
           </div>
           <div className="opt-row">
             <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus mode" />
@@ -240,13 +243,72 @@ function Crumb() {
   );
 }
 
+/* ------------------------------------------- UX round 1: parts and help */
+
+// The parts of a split course beside the brand (config.course): "Part 1",
+// "Part 2", the current one marked and not a link. Same link rule as the
+// continue button at the end of the notes (partHref).
+// Compact (UX round 3), so the section title beside it keeps its room:
+// "Part 1 2", the shared word once and each part as its number. A label
+// that does not end in a number is shown whole.
+const PART_SPLIT = COURSE ? COURSE.parts.map((p) => /^(.*?)\s*(\d+)$/.exec(p.label)) : [];
+const PART_WORD = PART_SPLIT.every((m, i) => m && m[1] === PART_SPLIT[0]?.[1]) ? PART_SPLIT[0]?.[1] || '' : '';
+
+function PartSwitch() {
+  if (!COURSE) return null;
+  const short = (i: number) => (PART_WORD ? PART_SPLIT[i]![2] : COURSE!.parts[i].label);
+  return (
+    <nav className="part-switch" aria-label={`${COURSE.name}: course parts`}>
+      {PART_WORD && (
+        <span className="part-switch-word" aria-hidden="true">
+          {PART_WORD}
+        </span>
+      )}
+      {COURSE.parts.map((p, i) =>
+        i === COURSE.index ? (
+          <span
+            key={i}
+            className="part-switch-item is-current"
+            aria-current="page"
+            aria-label={`${p.label}: ${p.title}, this page`}
+            title={`${p.label}: ${p.title} (this page)`}
+          >
+            {short(i)}
+          </span>
+        ) : (
+          <a key={i} className="part-switch-item" href={partHref(p)} aria-label={`${p.label}: ${p.title}`} title={`Open ${p.label}: ${p.title}`}>
+            {short(i)}
+          </a>
+        ),
+      )}
+    </nav>
+  );
+}
+
+// A visible way to the keyboard shortcuts sheet, beside the reading controls.
+function HelpButton() {
+  return (
+    <button
+      type="button"
+      className="icon-btn help-btn"
+      aria-label="Help: keyboard shortcuts"
+      title="Help: keyboard shortcuts (?)"
+      onClick={() => ui.set({ help: true, options: false })}
+    >
+      <span className="help-q" aria-hidden="true">
+        ?
+      </span>
+    </button>
+  );
+}
+
 export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivElement | null> }) {
   const view = useStore(ui, (s) => s.view);
   const drawer = useStore(ui, (s) => s.drawer);
   const theme = useStore(settings, (s) => s.theme);
-  const revealAll = useStore(settings, (s) => s.revealAll);
+  const revealAll = useRevealAll(); // Practice: its own switch (lib/practiceReveal.ts)
   const focus = useStore(settings, (s) => s.focus);
-  const slides = useStore(settings, (s) => s.slides);
+  const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const shown = useResolvedTheme(theme);
   const other = shown === 'dark' ? 'light' : 'dark';
   return (
@@ -273,6 +335,7 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
       >
         {BRAND}
       </a>
+      <PartSwitch />
       <Crumb />
       <TopNotice />
       <div className="topbar-space" />
@@ -293,7 +356,7 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
         <kbd>{MOD_CMD} K</kbd>
       </button>
       <div className="topbar-solutions">
-        <Switch checked={revealAll} onChange={toggleRevealAll} label="Solutions" />
+        <Switch checked={revealAll} onChange={toggleSolutions} label="Solutions" />
       </div>
       <button
         type="button"
@@ -320,6 +383,7 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
           <span className="slides-btn-text">Slides</span>
         </button>
       )}
+      <HelpButton />
       <button
         type="button"
         className="icon-btn theme-btn"
@@ -359,8 +423,59 @@ function TocLink({ id, level, children }: { id: string; level: 1 | 2; children: 
   );
 }
 
+// "In this section" (UX round 1): the ### sub headings of each section that
+// has at least two, listed under the section's row while it is the active
+// one; the sub heading being read is marked (scrollspy.ts subSpy).
+// The list, with a closing "Worked questions" landmark (UX round 3), comes
+// from lib/landmarks.ts, which the scrollspy reads too.
+
+function SubLink({ id, inl }: { id: string; inl: Inline[] }) {
+  const on = useStore(subSpy, (s) => s.id === id);
+  return (
+    <a
+      href={`#${id}`}
+      className={'toc-link toc-l3' + (on ? ' is-sub-active' : '')}
+      aria-current={on ? 'location' : undefined}
+      onClick={(e) => {
+        e.preventDefault();
+        markJump();
+        goTo(id);
+      }}
+    >
+      <span className="toc-text">
+        <Inl nodes={inl} />
+      </span>
+    </a>
+  );
+}
+
+function InThisSection({ sec }: { sec: Section }) {
+  const show = useStore(ui, (s) => s.view === 'notes' && s.active === sec.id);
+  const subs = LANDMARKS_BY_SEC[sec.id];
+  if (!show || !subs) return null;
+  return (
+    <div className="toc-sub" role="group" aria-label="In this section">
+      <p className="toc-sub-label" aria-hidden="true">
+        In this section
+      </p>
+      <ul className="toc-sub-list">
+        {subs.map((h) => (
+          <li key={h.id}>
+            <SubLink id={h.id} inl={h.inl} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function LectureGroup({ id, label, title }: { id: string; label: string; title: string }) {
-  const collapsed = useStore(settings, (s) => !!s.collapsed[id]);
+  // Open by default only while it holds the place being read (UX round 1, so
+  // the reader sees where they are and the other groups read as a short
+  // lecture index); the reader's own choice (opened, collapsed) wins.
+  const choice = useStore(settings, (s) => (s.collapsed[id] ? 'closed' : s.opened?.[id] ? 'open' : ''));
+  const reading = useStore(ui, (s) => CHAPTER_BY_ID[s.active]?.lecture === id);
+  const collapsed = choice === 'closed' || (choice === '' && !reading);
   const active = useStore(ui, (s) => (s.view === 'notes' ? s.active : ''));
   const chapters = DOC.chapters.filter((c) => c.lecture === id);
   if (!chapters.length) return null;
@@ -371,9 +486,13 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
   const toggle = () =>
     settings.set((s) => {
       const c = { ...s.collapsed };
-      if (c[id]) delete c[id];
-      else c[id] = true;
-      return { collapsed: c };
+      const o = { ...(s.opened || {}) };
+      delete c[id];
+      delete o[id];
+      // store only what differs from the default (open while being read)
+      if (!collapsed && reading) c[id] = true;
+      if (collapsed && !reading) o[id] = true;
+      return { collapsed: c, opened: o };
     });
   // The name takes the reader back to where they left this lecture; inside
   // the lecture being read there is nothing to go back to, so it folds the
@@ -443,6 +562,7 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
                   <TocLink id={s.id} level={2}>
                     <Inl nodes={s.inl} />
                   </TocLink>
+                  <InThisSection sec={s} />
                 </li>
               ))}
             </ul>
@@ -477,6 +597,8 @@ export function Sidebar() {
   const view = useStore(ui, (s) => s.view);
   const active = useStore(ui, (s) => s.active);
   const collapsed = useStore(settings, (s) => s.collapsed);
+  const opened = useStore(settings, (s) => s.opened);
+  const subActive = useStore(subSpy, (s) => s.id);
   const focus = useStore(settings, (s) => s.focus);
   // the slides are in the separate window and no pin keeps the side panel
   // open: the "separate window" line stays at the top of the contents
@@ -501,8 +623,11 @@ export function Sidebar() {
     let retry: number | undefined;
 
     const activeRow = (): HTMLElement | null => {
-      for (const el of Array.from(box.querySelectorAll<HTMLElement>('.toc-link.is-active'))) {
-        if (el.getClientRects().length) return el; // not inside a collapsed lecture
+      // the marked "In this section" row first (UX round 1), else the active row
+      for (const sel of ['.toc-link.is-sub-active', '.toc-link.is-active']) {
+        for (const el of Array.from(box.querySelectorAll<HTMLElement>(sel))) {
+          if (el.getClientRects().length) return el; // not inside a collapsed lecture
+        }
       }
       return null;
     };
@@ -580,7 +705,7 @@ export function Sidebar() {
 
   useEffect(() => {
     followRef.current();
-  }, [active, view, collapsed, drawer, focus]);
+  }, [active, subActive, view, collapsed, opened, drawer, focus]);
 
   // After a click on a contents link the list scrolls under a still pointer,
   // which would leave a grey hover row behind. Hover stays off until the

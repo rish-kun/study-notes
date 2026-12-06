@@ -8,6 +8,7 @@
 import { useEffect } from 'react';
 import { NAV_IDS } from './content';
 import { settings, toast, toggleFocus, toggleRevealAll, toggleTheme, ui } from './store';
+import { toggleSolutions } from './practiceReveal';
 import type { UI } from './store';
 import { clearHighlight, goTo, jumpGoal, quietHover, setView } from './nav';
 import { goBack } from './linkNav';
@@ -93,6 +94,19 @@ const WITH_ALT: Record<string, Action> = {
   KeyD: 'pin',
 };
 
+// The character of a plain key press, lower case: event.key when it is one
+// character (every layout gives its own characters there), else the US
+// position of event.code. Some synthesized or remapped events carry a key
+// name such as "Unidentified", "Dead" or "BracketRight" instead of "]";
+// the Option forms never had this problem because they match on event.code.
+const CODE_CHAR: Record<string, string> = { BracketRight: ']', BracketLeft: '[', Period: '.', Slash: '/' };
+function plainChar(e: KeyboardEvent): string {
+  if (e.key && e.key.length === 1) return e.key.toLowerCase();
+  if (CODE_CHAR[e.code]) return CODE_CHAR[e.code];
+  const m = /^Key([A-Z])$/.exec(e.code || '');
+  return m ? m[1].toLowerCase() : '';
+}
+
 const SLIDE_ACTIONS = new Set<Action>(['slides', 'slideNext', 'slidePrev', 'slideFollow', 'slideLarge', 'slidesWindow']);
 
 function toggleView(v: UI['view']) {
@@ -128,7 +142,7 @@ function run(a: Action, viaAlt: boolean) {
       step(-1);
       break;
     case 'solutions':
-      toggleRevealAll();
+      toggleSolutions(); // Practice: its own switch (lib/practiceReveal.ts)
       break;
     case 'practice':
       toggleView('practice');
@@ -248,8 +262,12 @@ export function useShortcuts(): void {
       // and plain text inside a simulator do not count)
       if (inControl(e.target) && k !== '?' && k !== '/') return;
 
-      // letters match whatever the case (Caps Lock), but not with Shift held
-      const a = k.length === 1 && !e.shiftKey ? SINGLE[k.toLowerCase()] : undefined;
+      // letters match whatever the case (Caps Lock), but not with Shift held;
+      // a key whose name is not its character falls back to its position
+      // (plainChar, UX round 3: the plain ] did nothing in Helium while
+      // Option ], matched on event.code, worked)
+      const ch = plainChar(e);
+      const a = ch && !e.shiftKey ? SINGLE[ch] : undefined;
       if (a) {
         if (SLIDE_ACTIONS.has(a) && !HAS_SLIDES) return;
         run(a, false);

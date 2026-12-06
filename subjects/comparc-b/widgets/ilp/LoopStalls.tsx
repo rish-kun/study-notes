@@ -4,8 +4,9 @@
 // instruction waits for, the total and the cycles per original iteration.
 // Keys choose the preset, the latencies and the iteration count; the listing
 // is edited here.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { NumField, Stat } from "@notes/widgets/ui";
 import { LOOP_DEFAULT_PRESET, LOOP_DEFAULT_TABLE, LOOP_MAX, LOOP_PRESETS, fill, fmt, parseIntIn, parseLoop, scheduleLoop } from "./logic";
 import type { LoopTable } from "./logic";
@@ -34,8 +35,8 @@ function fromPreset(p: WidgetPreset): State {
   return { base, listing: pre.listing, table, copies: parseIntIn(p.copies, 1, 16) ?? pre.copies };
 }
 
-export default function LoopStalls({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function LoopStalls({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
 

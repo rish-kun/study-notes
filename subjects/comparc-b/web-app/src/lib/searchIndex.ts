@@ -11,6 +11,7 @@ import type { AnchorInfo, LectureId } from './content';
 import { parseInline } from './parser';
 import { DECK, SLIDES } from './slides';
 import type { Block, Inline } from './parser';
+import { lectureAliases, lectureNumbers, normSearch } from './searchNorm';
 
 export type SearchKind = 'heading' | 'term' | 'formula' | 'figure' | 'question' | 'recap' | 'text' | 'solution' | 'slide';
 
@@ -815,4 +816,42 @@ function slideEntries(): SearchEntry[] {
   return out;
 }
 
-export const SEARCH: SearchEntry[] = [...withCurated(buildSearch()), ...slideEntries()];
+// One entry per lecture group (UX round 1), first, so a student with a
+// lecture number finds its topic: matched on the group's label, title and
+// every way of naming its lectures ("Lecture 19", "L19", "lec 19", "18 to 20"
+// all find "Lectures 18 to 20"). It opens the group's first heading.
+export interface LectureGroupInfo {
+  id: LectureId;
+  label: string;
+  title: string;
+  nums: number[]; // the lecture numbers the label covers
+  target: string;
+}
+export const LECTURE_GROUPS: LectureGroupInfo[] = [];
+function lectureEntries(): SearchEntry[] {
+  const out: SearchEntry[] = [];
+  for (const l of LECTURES) {
+    const ch = DOC.chapters.find((c) => c.lecture === l.id);
+    if (!ch) continue;
+    const nums = lectureNumbers(l.label, l.n);
+    const target = `lecture-${l.id}`; // the lecture opener above its first chapter (App.tsx)
+    LECTURE_GROUPS.push({ id: l.id, label: l.label, title: l.title, nums, target });
+    out.push({
+      kind: 'heading',
+      target,
+      secTitle: l.label,
+      lecture: l.id,
+      text: l.title,
+      title: l.label,
+      lower: `${lectureAliases(l.label, nums)} ; ${l.title.toLowerCase()}`,
+    });
+  }
+  return out;
+}
+
+// Every entry is matched in the normal form of lib/searchNorm.ts (the query
+// gets the same), so "IC × CPI", "IC x CPI" and "IC \times CPI" all meet.
+export const SEARCH: SearchEntry[] = [...lectureEntries(), ...withCurated(buildSearch()), ...slideEntries()].map((e) => ({
+  ...e,
+  lower: normSearch(e.lower),
+}));

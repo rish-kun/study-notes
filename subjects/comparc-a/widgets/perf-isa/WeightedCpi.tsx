@@ -41,8 +41,8 @@ export function slotTitle(p: Record<string, string>): string | undefined {
 /** True when a number has more than 2 decimals, so a slide would print it rounded. */
 const moreThan2 = (n: number) => Math.abs(n * 100 - Math.round(n * 100)) > 1e-9;
 
-export default function WeightedCpi({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function WeightedCpi({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (k: keyof St) => (v: string) => setS((p) => ({ ...p, [k]: v }));
   const resetTo = () => setS(fromPreset({ preset: CPI_PAGE_DEFAULT }));
 

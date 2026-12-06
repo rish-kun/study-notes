@@ -39,8 +39,8 @@ function sig(s: St): string {
   return JSON.stringify([s.blocks.trim(), s.ways.trim(), s.bsize.trim(), s.refs.replace(/\s+/g, ""), s.policy]);
 }
 
-export default function CacheTrace({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function CacheTrace({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (patch: Partial<St>) => setS((prev) => ({ ...prev, ...patch }));
   const names = Object.keys(CT_PRESETS);
   const active = activePreset(names, s, fromPreset, sig);

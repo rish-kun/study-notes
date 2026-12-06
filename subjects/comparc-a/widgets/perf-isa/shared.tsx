@@ -1,13 +1,18 @@
 // Small pieces shared by the perf-isa widgets: preset state that follows
 // "#try:" links, the slide example buttons, and a grouped bit pattern.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { WidgetPreset } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { COMMON } from "./strings";
 
-/** State built from the preset on mount and again whenever a new preset arrives (seq changes). */
-export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: WidgetPreset) => T): [T, Dispatch<SetStateAction<T>>] {
-  const [s, setS] = useState(() => from(preset));
+/**
+ * State built from the preset on mount and again whenever a new preset arrives
+ * (seq changes). With the instance's domId, the state is also restored from
+ * the last visit and saved while it differs from the example (UX round 3).
+ */
+export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: WidgetPreset) => T, domId = ""): [T, Dispatch<SetStateAction<T>>] {
+  const [s, setS] = useSavedState(domId, preset, seq, from);
   const lastSeq = useRef(seq);
   useEffect(() => {
     if (lastSeq.current === seq) return;

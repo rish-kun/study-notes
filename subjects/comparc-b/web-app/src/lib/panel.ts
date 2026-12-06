@@ -22,7 +22,7 @@
 
 import { useLayoutEffect } from 'react';
 import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
-import { HAS_SLIDES, SLIDE_ORDER, slideAspect, slideState } from './slideSync';
+import { HAS_SLIDES, SLIDE_ORDER, pinsFoldedHere, slideAspect, slideFoldedHere, slideState, studyPins, studySlide } from './slideSync';
 import { pins } from './pins';
 import { captureAnchor, keepPlace, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
@@ -75,6 +75,7 @@ export interface PanelState {
   open: boolean; // the panel is on screen (has-side)
   slide: boolean; // the slide card is in it
   out: boolean; // the slides are in the separate window
+  away: boolean; // the slide is folded away in Practice or Revise (UX round 1, lib/slideSync.ts studySlide)
   pinsIn: boolean; // at least one pin
   row: boolean; // the row divider shows (slide card and pins)
   folded: boolean; // the contents rail is not a permanent rail (is-folded)
@@ -84,7 +85,7 @@ export interface PanelState {
 
 const FS_PX: Record<number, number> = { 1: 16, 2: 17.5, 3: 19.5 };
 
-export const panel = createStore<PanelState>({ open: false, slide: false, out: false, pinsIn: false, row: false, folded: false, L: null, R: null });
+export const panel = createStore<PanelState>({ open: false, slide: false, out: false, away: false, pinsIn: false, row: false, folded: false, L: null, R: null });
 
 // a drag or a scroll in progress asks for this width instead of the saved one
 let liveW: number | null | undefined;
@@ -124,12 +125,14 @@ function curAspect(): number {
 function compute(): PanelState {
   const s = settings.get();
   const out = slideState.get().out;
-  const slide = HAS_SLIDES && s.slides && !out;
-  const pinsIn = pins.get().list.length > 0;
+  const away = slideFoldedHere();
+  const slide = HAS_SLIDES && s.slides && !out && !away;
+  // pinned diagrams folded away in Practice or Revise (round 3, item F) leave the panel
+  const pinsIn = pins.get().list.length > 0 && !pinsFoldedHere();
   const open = slide || pinsIn;
   const row = slide && pinsIn;
   if (!open || typeof document === 'undefined') {
-    return { open: false, slide, out: HAS_SLIDES && s.slides && out, pinsIn, row, folded: s.focus, L: null, R: null };
+    return { open: false, slide, out: HAS_SLIDES && s.slides && out, away, pinsIn, row, folded: s.focus, L: null, R: null };
   }
   const { W, H } = viewport();
   const prefs = panelPrefs.get();
@@ -140,7 +143,7 @@ function compute(): PanelState {
     if (liveH) R = { ...R, slideH: liveH.h, bar: liveH.bar };
     else if (!squeezeOff && allNeed && pins.get().view === 'all') R = squeezeForStack(R, allNeed.room, allNeed.want);
   }
-  return { open, slide, out: HAS_SLIDES && s.slides && out, pinsIn, row, folded: s.focus || L.folded, L, R };
+  return { open, slide, out: HAS_SLIDES && s.slides && out, away, pinsIn, row, folded: s.focus || L.folded, L, R };
 }
 
 function appEl(): HTMLElement | null {
@@ -175,7 +178,7 @@ function writeVars(st: PanelState, onlySide = false) {
 }
 
 function same(a: PanelState, b: PanelState): boolean {
-  if (a.open !== b.open || a.slide !== b.slide || a.out !== b.out || a.pinsIn !== b.pinsIn || a.row !== b.row || a.folded !== b.folded) return false;
+  if (a.open !== b.open || a.slide !== b.slide || a.out !== b.out || a.away !== b.away || a.pinsIn !== b.pinsIn || a.row !== b.row || a.folded !== b.folded) return false;
   const la = a.L;
   const lb = b.L;
   if (!la !== !lb) return false;
@@ -314,6 +317,16 @@ function install(): () => void {
     relayout(false, true);
   });
   const u4 = panelPrefs.subscribe(() => relayout());
+  // the slide folds away in Practice and Revise and comes back in Notes
+  let lastUiView = ui.get().view;
+  const u5 = ui.subscribe(() => {
+    const v = ui.get().view;
+    if (v === lastUiView) return;
+    lastUiView = v;
+    relayout(false, true);
+  });
+  const u6 = studySlide.subscribe(() => relayout(false, true));
+  const u7 = studyPins.subscribe(() => relayout(false, true));
   let raf = 0;
   const onResize = () => {
     cancelAnimationFrame(raf);
@@ -327,6 +340,9 @@ function install(): () => void {
     u2();
     u3();
     u4();
+    u5();
+    u6();
+    u7();
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
   };

@@ -2,7 +2,7 @@
 
 A pipeline works on up to five instructions at once, each one in a different step. Sometimes an instruction needs a result that an instruction ahead of it has not stored yet. The Lecture 18 notes, on the page for Lectures 1 to 20, named this problem a data hazard and showed it on one pair of instructions. This chapter asks how the hardware finds data hazards by itself, and how it fixes them.
 
-Links cannot reach the page for Lectures 1 to 20, so here are the facts from it that this chapter uses.
+The facts from Lectures 1 to 20 that this chapter uses are collected here; the full explanation is in Part 1.
 
 | Fact from Lectures 1 to 20 | What it says |
 | :- | :- |

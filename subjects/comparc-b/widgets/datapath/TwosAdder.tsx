@@ -2,8 +2,9 @@
 // bit patterns. Subtraction shows b inverted and a carry of 1 into bit 0.
 // Overflow is the carry into the msb XOR the carry out (L10-11); the slt set
 // bit is the msb of the result XOR overflow (L10-9).
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { Seg, Stat, TextField } from "@notes/widgets/ui";
 import { ADDER_PRESETS, addBits, fill } from "./logic";
 import { usePresetSeq } from "./parts";
@@ -27,8 +28,9 @@ function fromPreset(p: WidgetPreset): State {
   return { a: v.a, b: v.b, op: v.op === "sub" ? "sub" : "add" };
 }
 
-export default function TwosAdder({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function TwosAdder({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   usePresetSeq(seq, preset, useCallback((p: WidgetPreset) => setS(fromPreset(p)), []));
   const set = (patch: Partial<State>) => setS((prev) => ({ ...prev, ...patch }));
 

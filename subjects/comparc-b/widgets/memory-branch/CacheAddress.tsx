@@ -68,8 +68,8 @@ function fieldsOf(g: Geometry, names: "line" | "mips") {
   return { indexName, offsetName, split, parts: [...parts, ...offsets] };
 }
 
-export default function CacheAddress({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function CacheAddress({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (patch: Partial<St>) => setS((prev) => ({ ...prev, ...patch }));
   const names = Object.keys(CA_PRESETS);
   const active = activePreset(names, s, fromPreset, sig);

@@ -652,3 +652,94 @@ html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-s
 .sl-peek-doc .sl-imgbox.sl-peek-img {
   width: min(calc(100cqw - 2px), 1040px);
 }
+
+/* ----------------------------------------- UX round 1, Engineer 2: slides
+   Finding 10: a labelled Open large beside the slide count, the follow and
+   held states as a pair (filled and hollow dot), the reading block tinted for
+   a moment when the panel opens or closes. Finding 7: the one line that
+   stands in for the slide folded away in Practice and Revise. */
+
+.sl-card {
+  container-type: inline-size;
+}
+.sl-large {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 5px;
+  margin-left: 10px;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sl-large svg {
+  width: 14px;
+  height: 14px;
+}
+.sl-large:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text);
+}
+.sl-large:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* a narrow panel keeps the icon only (the button keeps its name) */
+@container (max-width: 330px) {
+  .sl-large-text {
+    display: none;
+  }
+  .sl-large {
+    padding: 2px 5px;
+  }
+}
+
+.sl-state-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+}
+.sl-state[data-follow='on'] .sl-state-dot {
+  background: var(--accent);
+}
+.sl-state[data-follow='on'] .sl-state-text {
+  color: var(--text-muted);
+}
+
+.reflow-mark {
+  border-radius: 4px;
+  animation: reflow-mark 1.6s ease-out 1;
+}
+@keyframes reflow-mark {
+  0%,
+  35% {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* no fade: a steady tint for the moment the class is on */
+  .reflow-mark {
+    animation: none;
+    background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+}
+@media print {
+  .reflow-mark {
+    animation: none;
+    background: none;
+    box-shadow: none;
+  }
+}

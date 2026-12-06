@@ -1,6 +1,6 @@
 import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { CONTINUE_TO, DOC, LECTURES } from './lib/content';
+import { BACK_TO, CONTINUE_TO, DOC, LECTURES, partHref } from './lib/content';
 import type { Chapter } from './lib/content';
 import { settings, ui, useStore } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
@@ -94,21 +94,22 @@ const Article = memo(function Article() {
         <footer className="doc-foot flow">
           <p>End of the notes. Switch to Revise for the recap cards and formulas, or to Practice to drill every question in one list.</p>
           {CONTINUE_TO && <ContinueLink to={CONTINUE_TO} />}
+          {BACK_TO && <ContinueLink to={BACK_TO} back />}
         </footer>
       )}
     </>
   );
 });
 
-// The next page of a split course: on the site it is a sibling folder, and a
-// saved or published copy sits in the same folder under its own file name.
-function ContinueLink({ to }: { to: NonNullable<typeof CONTINUE_TO> }) {
-  const href = typeof location !== 'undefined' && location.protocol === 'file:' ? to.file : to.site;
+// The next (or, with `back`, the previous) page of a split course: on the
+// site it is a sibling folder, and a saved or published copy sits in the same
+// folder under its own file name (partHref).
+function ContinueLink({ to, back = false }: { to: NonNullable<typeof CONTINUE_TO>; back?: boolean }) {
   return (
-    <p className="doc-next">
-      <a className="doc-next-link" href={href}>
+    <p className={'doc-next' + (back ? ' is-back' : '')}>
+      <a className="doc-next-link" href={partHref(to)}>
         <span className="doc-next-label">{to.label}</span>
-        <span className="doc-next-title">{to.title}</span>
+        {to.title && <span className="doc-next-title">{to.title}</span>}
       </a>
     </p>
   );

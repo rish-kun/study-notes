@@ -52,8 +52,58 @@ export const LECTURES: { id: LectureId; n: number; label: string; title: string 
 // Words for the subject (config.ui): the top bar brand and the name of one
 // slide deck ("Lecture", or "Week", "Chapter", ...).
 export const BRAND: string = project.ui?.brand ?? project.pageTitle;
-// The next page of a course split over several pages, or null.
-export const CONTINUE_TO: { label: string; title: string; site: string; file: string } | null = project.continueTo ?? null;
+// A course split over several pages (config.course, UX round 1), or null.
+// Read defensively: the field is optional and older configs do not have it.
+export interface CoursePartInfo {
+  label: string; // 'Part 1'
+  title: string; // 'Lectures 1 to 20'
+  topics: string;
+  site: string;
+  file: string;
+}
+type RawCourse = { name?: string; parts?: Partial<CoursePartInfo>[]; index?: number; refs?: { part?: number; label?: string; target?: string }[] };
+export const COURSE: {
+  name: string;
+  parts: CoursePartInfo[];
+  index: number;
+  refs: { part: CoursePartInfo; label: string; target: string }[];
+} | null = (() => {
+  const c = (project as { course?: RawCourse }).course;
+  if (!c || !Array.isArray(c.parts) || c.parts.length < 2) return null;
+  const parts = c.parts.map((p) => ({
+    label: String(p.label || ''),
+    title: String(p.title || ''),
+    topics: String(p.topics || ''),
+    site: String(p.site || ''),
+    file: String(p.file || ''),
+  }));
+  const index = typeof c.index === 'number' && c.index >= 0 && c.index < parts.length ? c.index : 0;
+  const refs = (Array.isArray(c.refs) ? c.refs : [])
+    .filter((r) => typeof r.part === 'number' && parts[r.part] && r.part !== index && r.label && r.target)
+    .map((r) => ({ part: parts[r.part!], label: String(r.label), target: String(r.target).replace(/^#/, '') }));
+  return { name: c.name || project.docTitle, parts, index, refs };
+})();
+
+/** Where a part of the course opens: its site address over http, its file name when this page was opened from a file (a saved copy sits beside the others). */
+export function partHref(p: { site: string; file: string }): string {
+  return typeof location !== 'undefined' && location.protocol === 'file:' ? p.file : p.site;
+}
+
+// The next page of a course split over several pages, or null: from
+// config.course when it is set, else config.continueTo (older configs).
+export const CONTINUE_TO: { label: string; title: string; site: string; file: string } | null = (() => {
+  if (COURSE) {
+    const next = COURSE.parts[COURSE.index + 1];
+    return next ? { label: `Continue to ${next.label} · ${next.title}`, title: next.topics, site: next.site, file: next.file } : null;
+  }
+  return project.continueTo ?? null;
+})();
+
+// The previous page of a split course (config.course only), or null.
+export const BACK_TO: { label: string; title: string; site: string; file: string } | null = (() => {
+  const prev = COURSE && COURSE.index > 0 ? COURSE.parts[COURSE.index - 1] : null;
+  return prev ? { label: `Back to ${prev.label} · ${prev.title}`, title: prev.topics, site: prev.site, file: prev.file } : null;
+})();
 export const UNIT_LABEL: string = project.ui?.unit ?? 'Lecture';
 
 // Legend of trace tables (cells marked **F**:x and **H**:x). The words belong

@@ -355,9 +355,9 @@ const IconKeys = () => (
 // the window's key list: [Option (Alt) form first, then the other keys], what it does
 const WINDOW_KEYS: [string[], string][] = [
   [[altKey('F'), 'f'], 'Full screen on or off (Esc leaves it)'],
-  [[altKey(']'), ']', 'Right'], 'Next slide'],
-  [[altKey('['), '[', 'Left'], 'Previous slide'],
-  [[altKey('.'), '.'], 'Follow your reading again'],
+  [[altKey(']'), 'Right'], 'Next slide'],
+  [[altKey('['), 'Left'], 'Previous slide'],
+  [[altKey('.')], 'Follow your reading again'],
   [[altKey('G'), 'g', 'Enter'], 'Show this slide in the notes'],
   [['Home', 'End'], 'First or last slide of the lecture'],
   [[altKey('/'), `${MOD_CMD} /`, '?'], 'Show or hide this list'],
@@ -609,7 +609,9 @@ export default function SlideWindow() {
       }
       const inSlider = !!t?.closest?.('[role="slider"]');
       const onButton = !!t?.closest?.('button');
-      switch (e.key) {
+      // the bracket keys by position when the event names them otherwise (UX round 3, lib/shortcuts.ts plainChar)
+      const key = e.key.length !== 1 && (e.code === 'BracketRight' || e.code === 'BracketLeft') && !e.shiftKey ? (e.code === 'BracketRight' ? ']' : '[') : e.key;
+      switch (key) {
         case 'Escape':
           if (!deckUi.get().keys) return;
           toggleKeys(false);
@@ -788,7 +790,7 @@ export default function SlideWindow() {
               </span>
             ) : null}
             {held && (
-              <button type="button" className="sl-follow" title={`Follow reading (${keyHint('.')})`} onClick={deckFollow}>
+              <button type="button" className="sl-follow" title={`Follow reading (${altKey('.')})`} onClick={deckFollow}>
                 Follow reading
               </button>
             )}
@@ -806,10 +808,10 @@ export default function SlideWindow() {
               <span className="sw-link-dot" aria-hidden="true" />
               <span className="sw-link-text">{STATUS_TEXT[status]}</span>
             </button>
-            <button type="button" className="sl-tool" aria-label="Previous slide" title={`Previous slide (${keyHint('[')} or Left)`} disabled={atStart} onClick={() => deckStep(-1)}>
+            <button type="button" className="sl-tool" aria-label="Previous slide" title={`Previous slide (${altKey('[')} or Left)`} disabled={atStart} onClick={() => deckStep(-1)}>
               <IconPrev />
             </button>
-            <button type="button" className="sl-tool" aria-label="Next slide" title={`Next slide (${keyHint(']')} or Right)`} disabled={atEnd} onClick={() => deckStep(1)}>
+            <button type="button" className="sl-tool" aria-label="Next slide" title={`Next slide (${altKey(']')} or Right)`} disabled={atEnd} onClick={() => deckStep(1)}>
               <IconNext />
             </button>
             <button

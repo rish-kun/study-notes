@@ -63,6 +63,35 @@ export interface ContinueTo {
   file: string; // file name of the next released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
 }
 
+/**
+ * A course split over several pages (UX round 1). Each page's config lists
+ * every part in course order and says which one it is (`index`, from 0). The
+ * page header then leads with "Part 1 of 2 · Lectures 1 to 20", the top bar
+ * shows a small part switch, the end of the notes offers the next part and
+ * the start and end offer the previous one. Replaces `continueTo` (which still
+ * works when `course` is absent).
+ */
+export interface CoursePart {
+  label: string; // 'Part 1'
+  title: string; // 'Lectures 1 to 20': what the reader looks for; its numbers also tell search which part holds a lecture
+  topics?: string; // one line of what the part covers, shown under the continue and back buttons
+  site: string; // relative address on the study-notes site, for example '../comparc-b/' (the current part's own entry is not linked)
+  file: string; // file name of the released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
+}
+export interface Course {
+  name?: string; // the course name, for example 'Computer Architecture' (default: docTitle)
+  parts: CoursePart[];
+  index: number; // which of `parts` this page is, from 0
+  /**
+   * Places in another part that this page builds on (UX round 3), linked under
+   * the header beside "Back to Part 1": for example
+   * { part: 0, label: 'Lecture 18: Pipeline Hazards', target: 'l18a-hazards' }.
+   * `target` is an id on that page; the link carries it as the hash, and that
+   * page lands there over its saved reading position.
+   */
+  refs?: { part: number; label: string; target: string }[];
+}
+
 /** Words the page shows for the subject (all optional). */
 export interface UiText {
   brand?: string; // top bar brand, default: pageTitle
@@ -140,6 +169,8 @@ export interface ProjectConfig {
   output: { html: string; pdf?: string }; // file name written into paths.output
   /** Optional: the page that follows this one when a course is split over several pages; a button at the end of the notes opens it. */
   continueTo?: ContinueTo;
+  /** Optional: the parts of a course split over several pages (see Course). Wins over continueTo. */
+  course?: Course;
   lectures: LectureDef[]; // in reading order
   /** Documents with a coverage duty besides the decks (instructor notes); see SourceDef. */
   sources?: SourceDef[];

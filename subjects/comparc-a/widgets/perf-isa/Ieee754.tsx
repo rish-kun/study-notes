@@ -217,8 +217,8 @@ function Multiply({ s, setA, setB }: { s: St; setA: (v: string) => void; setB: (
   );
 }
 
-export default function Ieee754({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function Ieee754({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (k: keyof St) => (v: string) => setS((prev) => ({ ...prev, [k]: v }));
   return (
     <div className="w-root">

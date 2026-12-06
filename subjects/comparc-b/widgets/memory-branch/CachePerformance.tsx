@@ -70,8 +70,8 @@ export function slotTitle(p: Record<string, string>): string | undefined {
 const roundedSub = (v: number) => (Math.abs(v * 100 - Math.round(v * 100)) > 1e-9 ? fill(S.common.about, { v: v.toFixed(2) }) : undefined);
 const pct = (fraction: number) => fmt(fraction * 100);
 
-export default function CachePerformance({ preset, seq }: WidgetProps) {
-  const [s, setS] = usePresetState(preset, seq, fromPreset);
+export default function CachePerformance({ preset, seq, domId }: WidgetProps) {
+  const [s, setS] = usePresetState(preset, seq, fromPreset, domId);
   const set = (patch: Partial<St>) => setS((prev) => ({ ...prev, ...patch }));
   const names = Object.keys(CP_PRESETS);
   const active = activePreset(names, s, fromPreset, sig);

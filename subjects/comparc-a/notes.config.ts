@@ -16,11 +16,25 @@ const config: ProjectConfig = {
   output: {
     html: "CompArch_Notes_L1_L20.html"
   },
-  continueTo: {
-    label: "Continue to next section",
-    title: "Lectures 21 to 43: pipeline hazards, branch prediction, caches and instruction level parallelism",
-    site: "../comparc-b/",
-    file: "CompArch_Notes_L21_L43.html"
+  course: {
+    name: "Computer Architecture",
+    index: 0,
+    parts: [
+      {
+        label: "Part 1",
+        title: "Lectures 1 to 20",
+        topics: "Performance, the MIPS instruction set, arithmetic, the single cycle and multicycle datapaths, and pipelining",
+        site: "../comparc-a/",
+        file: "CompArch_Notes_L1_L20.html"
+      },
+      {
+        label: "Part 2",
+        title: "Lectures 21 to 43",
+        topics: "Pipeline hazards, branch prediction, caches and instruction level parallelism",
+        site: "../comparc-b/",
+        file: "CompArch_Notes_L21_L43.html"
+      }
+    ]
   },
   ui: {
     brand: "Computer Architecture Notes",
@@ -234,6 +248,11 @@ const config: ProjectConfig = {
         "l18b-pipelined-architecture"
       ]
     },
+    selfChecks: [
+      "./web-app/src/lib/searchNorm.check.ts",
+      "./web-app/src/lib/recapEcho.check.ts",
+      "./web-app/src/lib/widgetMemoryCore.check.ts"
+    ],
     verified: {},
     minFigures: 0,
     minQuestions: 0,

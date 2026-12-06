@@ -604,3 +604,35 @@
     transition: none;
   }
 }
+
+/* ------------------------------------ UX round 3, Engineer 2: widget memory
+   An instance's last inputs come back after a reload (lib/widgetMemory.ts);
+   its header then offers "Reset example". */
+
+.tryit-memo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+.tryit-reset {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.tryit-reset:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+@media print {
+  .tryit-memo {
+    display: none;
+  }
+}
