@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>%NOTES_TITLE%</title>
+    <script>
+      (function () {
+        var theme = 'system', fs = '2';
+        try {
+          var s = JSON.parse(localStorage.getItem('%NOTES_STORE%:v1') || '{}');
+          if (s.theme) theme = s.theme;
+          if (s.fs) fs = String(s.fs);
+        } catch (e) {}
+        var dark = theme === 'dark' ||
+          (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-fs', fs);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>These notes need JavaScript to render.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

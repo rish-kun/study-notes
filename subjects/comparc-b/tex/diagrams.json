@@ -1,0 +1,26 @@
+{
+  "prefixes": [
+    "l21a-",
+    "l21b-",
+    "l25-",
+    "l30a-",
+    "l30b-",
+    "l37a-",
+    "l37b-",
+    "l37c-",
+    "l42-"
+  ],
+  "partPrefixes": {
+    "part11": "l21a-",
+    "part12": "l21b-",
+    "part13": "l25-",
+    "part14": "l30a-",
+    "part15": "l30b-",
+    "part16": "l37a-",
+    "part17": "l37b-",
+    "part18": "l37c-",
+    "part19": "l42-"
+  },
+  "build": "/tmp/comparcbnotes-diagrams",
+  "out": "../web-content/diagrams"
+}

@@ -1,0 +1,18 @@
+{
+  "skip": {
+    "L1-46": "closing slide (Thank You); no teachable content",
+    "L4-41": "closing slide (Thank You); no teachable content",
+    "L7-51": "closing slide (Thank You); no teachable content",
+    "L10-14": "closing slide (Thank You); no teachable content",
+    "L12-25": "closing slide (Thank You); no teachable content",
+    "L13-31": "closing slide (Thank You); no teachable content",
+    "L14-35": "closing slide (Thank You); no teachable content",
+    "L16-34": "closing slide (Thank You); no teachable content",
+    "L18-62": "closing slide (Thank You); no teachable content",
+    "L1-2": "semester and lecture title slide; no teachable content",
+    "L4-2": "semester and lecture title slide; no teachable content",
+    "L7-2": "semester and lecture title slide; no teachable content",
+    "L10-2": "semester and lecture title slide; no teachable content"
+  },
+  "titles": {}
+}

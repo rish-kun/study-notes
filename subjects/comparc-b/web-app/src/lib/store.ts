@@ -1,0 +1,253 @@
+import { useSyncExternalStore } from 'react';
+import { DOC } from './content';
+import project from '../../project.config.ts';
+import { altKey } from './keys';
+
+export interface Store<T> {
+  get(): T;
+  set(patch: Partial<T> | ((s: T) => Partial<T>)): void;
+  subscribe(fn: () => void): () => void;
+}
+
+export function createStore<T extends object>(initial: T): Store<T> {
+  let state = initial;
+  const subs = new Set<() => void>();
+  return {
+    get: () => state,
+    set(patch) {
+      const p = typeof patch === 'function' ? patch(state) : patch;
+      state = { ...state, ...p };
+      subs.forEach((fn) => fn());
+    },
+    subscribe(fn) {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+  };
+}
+
+// The selector must return a primitive or a stable reference.
+export function useStore<T, R>(store: Store<T>, selector: (s: T) => R): R {
+  const snap = () => selector(store.get());
+  return useSyncExternalStore(store.subscribe, snap, snap);
+}
+
+/* ------------------------------------------------------------ persistence */
+
+// Namespaced per project (config.storagePrefix), so two notes files opened
+// from the same origin never overwrite each other's saved state.
+export const STORE_PREFIX = project.storagePrefix;
+const KEY = `${STORE_PREFIX}:v1`;
+const SCROLL_KEY = `${STORE_PREFIX}:scroll`;
+const SOL_KEY = `${STORE_PREFIX}:sol`;
+/** Pinned diagrams (lib/pins.ts), in this project's own namespace. */
+export const PINS_KEY = `${STORE_PREFIX}:pins`;
+
+export function readJSON(key: string): any {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeJSON(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage blocked or full: the page keeps working without persistence */
+  }
+}
+
+export type ThemeChoice = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  theme: ThemeChoice;
+  fs: 1 | 2 | 3;
+  revealAll: boolean;
+  focus: boolean;
+  collapsed: Record<string, true>;
+  slides: boolean; // the lecture slide follows the reader in the left rail (default off)
+  slidesHint: boolean; // the first use toast has been shown
+  pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
+}
+
+const saved = readJSON(KEY) || {};
+
+export const settings = createStore<Settings>({
+  theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
+  fs: saved.fs === 1 || saved.fs === 3 ? saved.fs : 2,
+  revealAll: saved.revealAll === true,
+  focus: saved.focus === true,
+  collapsed: saved.collapsed && typeof saved.collapsed === 'object' ? saved.collapsed : {},
+  slides: saved.slides === true,
+  slidesHint: saved.slidesHint === true,
+  pinsHint: saved.pinsHint === true,
+});
+
+let saveTimer: number | undefined;
+settings.subscribe(() => {
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => writeJSON(KEY, settings.get()), 150);
+});
+
+// The reading position: the block at the top of the screen (bid), how far
+// past its top the screen starts (off, px; frac, share of its height when it
+// straddles the top), the section it sits in (id), the page offset when saved
+// (y) and the URL hash at that time (h). Older saves hold only id and off.
+export interface ReadPos {
+  id: string;
+  bid?: string;
+  off: number;
+  frac?: number;
+  y?: number;
+  h?: string;
+}
+
+export function loadScroll(): ReadPos | null {
+  const v = readJSON(SCROLL_KEY);
+  return v && typeof v.id === 'string' && v.id && typeof v.off === 'number' ? v : null;
+}
+
+export function saveScroll(v: ReadPos) {
+  writeJSON(SCROLL_KEY, v);
+}
+
+export function clearScroll() {
+  try {
+    window.localStorage.removeItem(SCROLL_KEY);
+    window.localStorage.removeItem(LEC_SCROLL_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  lecPos = {};
+}
+
+// The reading position per lecture, saved alongside the overall one, so the
+// lecture name in the sidebar takes the reader back to where they left that
+// lecture. Kept in memory too, so it also works for the session when storage
+// is blocked.
+const LEC_SCROLL_KEY = `${SCROLL_KEY}-lec`;
+let lecPos: Record<string, ReadPos> = (() => {
+  const v = readJSON(LEC_SCROLL_KEY);
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, ReadPos>) : {};
+})();
+
+export function loadLecturePos(lec: string): ReadPos | null {
+  const v = lecPos[lec];
+  return v && typeof v.id === 'string' && v.id && typeof v.off === 'number' ? v : null;
+}
+
+export function saveLecturePos(lec: string, v: ReadPos) {
+  lecPos = { ...lecPos, [lec]: v };
+  writeJSON(LEC_SCROLL_KEY, lecPos);
+}
+
+/* ------------------------------------------------------------ session UI */
+
+export interface UI {
+  view: 'notes' | 'practice' | 'revise';
+  active: string; // id of the heading currently being read
+  solOpen: Record<string, boolean>; // per-question overrides of revealAll
+  lightbox: number | null; // figure number
+  search: boolean;
+  help: boolean;
+  drawer: boolean;
+  options: boolean;
+  toast: string;
+  slidePeek: string | null; // slide key open in the large view (SlidePeek.tsx)
+}
+
+// Open (or closed) solutions are remembered with the reading position, so a
+// reload inside an open solution comes back to the same line. They are stored
+// by the question's stable key (its explicit id or the slug of its title),
+// since the session map is keyed by "q<n>", which changes when questions are
+// added. Read here, before the first render, so a question card mounts at its
+// saved height.
+function loadSolOpen(): Record<string, boolean> {
+  const v = readJSON(SOL_KEY);
+  const out: Record<string, boolean> = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const q of DOC.questions) if (typeof v[q.key] === 'boolean') out[q.qid] = v[q.key];
+  return out;
+}
+
+function saveSolOpen(open: Record<string, boolean>) {
+  const out: Record<string, boolean> = {};
+  for (const q of DOC.questions) if (typeof open[q.qid] === 'boolean') out[q.key] = open[q.qid];
+  writeJSON(SOL_KEY, out);
+}
+
+export const ui = createStore<UI>({
+  view: 'notes',
+  active: '',
+  solOpen: loadSolOpen(),
+  lightbox: null,
+  search: false,
+  help: false,
+  drawer: false,
+  options: false,
+  toast: '',
+  slidePeek: null,
+});
+
+// written on change ("Hide all solutions" clears the stored map with the session one)
+let lastSol = ui.get().solOpen;
+ui.subscribe(() => {
+  const cur = ui.get().solOpen;
+  if (cur === lastSol) return;
+  lastSol = cur;
+  saveSolOpen(cur);
+});
+
+let toastTimer: number | undefined;
+/** Show a toast for ms milliseconds (2.8 s unless a message needs longer). */
+export function toast(msg: string, ms = 2800) {
+  ui.set({ toast: msg });
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => ui.set({ toast: '' }), ms);
+}
+
+export function toggleRevealAll() {
+  const next = !settings.get().revealAll;
+  settings.set({ revealAll: next });
+  ui.set({ solOpen: {} });
+  toast(next ? 'All solutions shown' : 'All solutions hidden');
+}
+
+// Focus mode on or off: the Focus button in the top bar, the Aa panel switch
+// and the keys. Only the keyboard routes toast; a button's pressed state is
+// its own feedback.
+export function toggleFocus(via: 'button' | 'alt' | 'key' = 'button') {
+  const next = !settings.get().focus;
+  settings.set({ focus: next });
+  ui.set({ drawer: false });
+  if (via !== 'button') toast(next ? `Focus mode on. Press ${via === 'alt' ? altKey('F') : 'f'} to leave` : 'Focus mode off');
+}
+
+// The theme actually shown: "system" follows the operating system.
+export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light' | 'dark' {
+  if (theme !== 'system') return theme;
+  try {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+// The theme button and the t key: switch between light and dark, starting
+// from whatever is on screen now. "System" stays available in the options menu.
+export function toggleTheme() {
+  const next = resolveTheme() === 'dark' ? 'light' : 'dark';
+  settings.set({ theme: next });
+  toast(`Theme: ${next}`);
+}
+
+// Kept for compatibility; the shell now uses toggleTheme.
+export function cycleTheme() {
+  const order: ThemeChoice[] = ['system', 'light', 'dark'];
+  const next = order[(order.indexOf(settings.get().theme) + 1) % order.length];
+  settings.set({ theme: next });
+  toast(`Theme: ${next}`);
+}

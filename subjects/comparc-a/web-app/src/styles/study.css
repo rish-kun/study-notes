@@ -1,0 +1,478 @@
+/* study.css: owned by WP-E2. Overrides and new rules, loaded after the frozen styles.css.
+   Self test (grade mark, grade row), solution reveal motion, Practice tools,
+   the Revise view. Colours come from the shared tokens, so both themes work. */
+
+/* ------------------------------------------------------------ grade mark */
+
+.grade-mark {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  overflow: visible;
+}
+.grade-mark.is-none {
+  color: var(--text-muted);
+}
+.grade-mark.is-again {
+  color: var(--amber);
+}
+.grade-mark.is-got {
+  color: var(--ok);
+}
+.grade-mark .grade-tick {
+  stroke: var(--surface);
+}
+
+/* the ring beside "Question N" is now the state mark */
+.qa-q .callout-kind.has-mark::before {
+  content: none;
+  display: none;
+}
+.qa-q .qa-mark {
+  width: 1.15em;
+  height: 1.15em;
+  transition: color var(--dur-2) var(--ease-std);
+}
+
+/* -------------------------------------------------------- solution reveal
+   The solution stays in the DOM. Closed: hidden (display none, so search
+   highlighting skips it and print can force it open). Opening and closing
+   from the card's own button animate the row height and opacity. */
+
+.sol-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-std);
+}
+.sol-reveal.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.sol-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.sol-reveal.is-settled > .sol-reveal-inner {
+  overflow: visible;
+}
+.sol-reveal .sol-body {
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------- grade row */
+
+.qa-grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0.65em 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--ok) 22%, var(--border));
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: 0.84em;
+  line-height: 1.3;
+}
+.qa > .qa-s:last-child .qa-grade {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.qa-grade-label {
+  margin-right: 6px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.grade-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 32px;
+  padding: 4px 12px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1em;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.grade-btn:hover {
+  background: var(--surface-2);
+}
+.grade-btn .grade-mark {
+  width: 1.1em;
+  height: 1.1em;
+}
+.grade-btn:not([aria-pressed='true']) .grade-mark {
+  opacity: 0.75;
+}
+.grade-got[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+  background: var(--ok-soft);
+  color: color-mix(in srgb, var(--ok) 78%, var(--text));
+}
+.grade-again[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--amber) 60%, var(--border));
+  background: var(--amber-soft);
+  color: color-mix(in srgb, var(--amber) 78%, var(--text));
+}
+
+/* ------------------------------------------------------- practice tools */
+
+.pr-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 28px;
+  margin-top: 1.5em;
+  font-family: var(--font-ui);
+}
+.pr-score-text {
+  color: var(--text-muted);
+  font-size: 0.84em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.pr-score-lec {
+  color: var(--text);
+  font-weight: 650;
+}
+.pr-bar {
+  display: flex;
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+}
+.pr-bar > span {
+  flex: none;
+  height: 100%;
+  transition: width var(--dur-3) var(--ease-out);
+}
+.pr-bar-got {
+  background: var(--ok);
+}
+.pr-bar-again {
+  background: var(--amber);
+}
+
+.pr-filters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 1.5em;
+  font-family: var(--font-ui);
+}
+.pr-filter-label {
+  color: var(--text-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.pr-filters > .seg {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+.pr-filters .seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pr-status .grade-mark {
+  width: 0.95em;
+  height: 0.95em;
+}
+.pr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* the chip row can wrap to several lines: its label sits beside the first
+   line (a chip is 28px tall), not in the middle of the block */
+.pr-filters > .pr-filter-label-top {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+.pr-chips-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.pr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.pr-chip:hover {
+  color: var(--text);
+}
+.pr-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 75%, var(--text));
+}
+.pr-count {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 1.4em;
+  font-family: var(--font-ui);
+}
+.pr-btn {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std);
+}
+.pr-btn:hover {
+  background: var(--surface-2);
+}
+.pr-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+.pr-btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+.pr-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pr-btn-primary:disabled:hover {
+  background: var(--accent);
+}
+.pr-btn-danger {
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: var(--warn-soft);
+  color: color-mix(in srgb, var(--warn) 80%, var(--text));
+}
+.pr-btn-danger:hover {
+  background: color-mix(in srgb, var(--warn) 18%, var(--warn-soft));
+}
+.pr-reset {
+  color: var(--text-muted);
+}
+.pr-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.86rem;
+}
+
+.pr-notes > .pr-stale {
+  margin-top: 2em;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+}
+
+/* --------------------------------------------------------------- revise
+   The view shares the reading grid of the notes and Practice (the frozen
+   stylesheet scopes those rules to .article and .practice). */
+
+.revise {
+  --measure: calc(35 * var(--fs-body));
+  --card-w: calc(56 * var(--fs-body));
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.revise [id] {
+  scroll-margin-top: calc(var(--topbar-h) + 22px);
+}
+:where(.revise) p {
+  margin-block: 0;
+}
+:where(.revise) :is(.callout, .explain, li) > * + * {
+  margin-top: 0.8em;
+}
+:where(.revise) :is(ul, ol) {
+  margin-block: 0;
+  padding-left: 1.5em;
+}
+:where(.revise) li + li,
+:where(.revise) li > :is(ul, ol) {
+  margin-top: 0.42em;
+}
+:where(.revise) li::marker {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+:where(.revise) code {
+  padding: 0.1em 0.34em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+.revise .flow > .rv-item {
+  max-width: var(--card-w);
+}
+.revise .flow > .rv-item,
+.revise .flow > .rv-item + * {
+  margin-top: 1.6em;
+}
+.revise .flow > .practice-chapter + .rv-item {
+  margin-top: 1.1em;
+}
+@media screen {
+  .revise {
+    container: read / inline-size;
+    --fs: var(--fs-body);
+  }
+  .revise .flow > .rv-item {
+    max-width: var(--g);
+    margin-left: var(--ml-wide);
+  }
+}
+
+.rv-chip-dot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 2px;
+  background: var(--c, var(--accent));
+}
+.rv-chip-recap {
+  --c: var(--ok);
+}
+.rv-chip-formula {
+  --c: var(--violet);
+}
+.rv-chip-formula .rv-chip-dot {
+  transform: rotate(45deg) scale(0.9);
+}
+.rv-chip-trap {
+  --c: var(--warn);
+}
+.rv-chip-trap .rv-chip-dot {
+  border-radius: 50%;
+}
+.rv-chip-keyidea {
+  --c: var(--accent);
+}
+.rv-chip[aria-pressed='false'] .rv-chip-dot {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+
+.rv-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.rv-answers .switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rv-hint {
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.rv-source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 0.5em;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.78em;
+  line-height: 1.4;
+}
+.rv-sec {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-context {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rv-context::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.rv-context:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .revise,
+  .qa-grade,
+  .pr-scores,
+  .pr-filters,
+  .pr-actions {
+    display: none !important;
+  }
+  /* print shows every solution, open or not */
+  .sol-reveal,
+  .sol-reveal[hidden] {
+    display: grid !important;
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+  }
+  .sol-reveal-inner {
+    overflow: visible !important;
+  }
+  .sol-reveal .sol-body {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}

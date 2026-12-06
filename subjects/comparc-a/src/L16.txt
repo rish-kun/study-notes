@@ -1,0 +1,728 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Multicycle Datapath Control
+ - FSM
+ - PLA
+ - Microprogram
+
+
+
+
+                                                                        2
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Implementing Control
+
+• Value of control signals is dependent upon:
+ - What instruction is being executed?
+ - Which step is being performed?
+
+• Use the information we have accumulated to specify a
+  finite state machine
+ - Specify the finite state machine graphically, or
+ - Use microprogramming
+
+• Implementation is then derived from the specification
+
+                                   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Review: Finite State Machines
+• Finite state machines (FSMs):
+ - A set of states
+ - Next state function is determined by current state and the input
+ - Output function is determined by current state and possibly input
+
+
+                                                                             Next
+                                                                             state
+                                                                Next-state
+                                   Current state
+                                                                 function
+
+                                      Clock
+                         Inputs
+
+
+
+                                                                  Output
+                                                                                     Outputs
+                                                                 function
+
+
+
+ - We’ll use a Moore machine - output based only on current state
+
+                                        Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+FSM Control: High-level View
+
+                                                                                             Asserted signals
+                                                                                             shown inside                                                                       Instruction decode/
+                                                                                                                                            Instruction fetch
+                                                                                             state circles                      0
+                                                                                                                                                                                   Register fetch
+                 Start                                                                                                                MemRead                                   1
+                                                                                                                                     ALUSrcA = 0
+                                                                                                                                       IorD = 0
+                                                                                                                                        IRWrite                                      ALUSrcA = 0
+                                                                                                                Start               ALUSrcB = 01                                    ALUSrcB = 11
+                     Instruction fetch/decode and register fetch
+                                                                                                                                     ALUOp = 00                                      ALUOp = 00
+                                     (Figure 5.37)                                                                                     PCWrite
+                                                                                                                                    PCSource = 00
+
+
+
+
+                                                                                                                                                                                        (Op = 'JMP')
+Memory access
+                     R-type instructions    Branch instruction     Jump instruction
+  instructions
+                        (Figure 5.39)         (Figure 5.40)          (Figure 5.41)
+ (Figure 5.38)
+
+
+                                                                                                     Memory reference FSM    R-type FSM                         Branch FSM           Jump FSM
+                                                                                                        (Figure 5.38)       (Figure 5.39)                       (Figure 5.40)       (Figure 5.41)
+
+   High-level view of FSM control
+
+
+
+
+                            Instruction fetch and decode steps of every instruction is identical
+
+                                                                           Computer Architecture CS F342                                                                  BITS Pilani, Pilani Campus
+FSM Control: Memory Reference
+                                                                        From state 1
+                                                                                         (Op = 'LW') or (Op = 'SW')
+                                                                                           Memory address computation
+                                                                   2
+
+                                                                        ALUSrcA = 1
+                                                                       ALUSrcB = 10
+                                                                        ALUOp = 00
+
+
+
+
+                                                                           (Op = 'LW')
+                                                                                          Memory                  Memory
+                                                                                          access                  access
+                                                                   3                                 5
+
+                                                                         MemRead
+                                                                                                            MemWrite
+                                                                          IorD = 1
+                                                                                                            IorD = 1
+
+
+
+
+                                                                                          Write-back step
+                                                                   4
+
+
+                                                                         RegWrite                                           To state 0
+                                                                       MemtoReg = 1                                        (Figure 5.37)
+                                                                        RegDst = 0
+FSM control for memory-reference
+has 4 states
+
+                                   Computer Architecture CS F342                                                           BITS Pilani, Pilani Campus
+FSM Control: R-type Instruction
+                                                                      From state 1
+                                                                             (Op = R-type)
+
+                                                                               Execution
+                                                                  6
+
+                                                                      ALUSrcA = 1
+                                                                      ALUSrcB = 00
+                                                                       ALUOp = 10
+
+
+
+
+                                                                               R-type completion
+                                                                  7
+
+                                                                       RegDst = 1
+                                                                        RegWrite
+                                                                      MemtoReg = 0
+
+
+
+
+FSM control to implement R-type
+instructions has 2 states                                                             To state 0
+                                                                                     (Figure 5.37)
+
+                                  Computer Architecture CS F342                               BITS Pilani, Pilani Campus
+ FSM Control: Branch Instruction
+                        New gates                                                                                                                New multiplexor
+                                                                                                       For the jump address
+
+
+
+
+                                                      PCWriteCond       PCSource
+                                                        PCWrite
+                                                           IorD Outputs
+                                                                        ALUOp                                                                                                  F r o m s ta te 1
+                                                                         ALUSrcB
+                                                      MemRead
+                                                                          ALUSrcA                                                                                                         ( O p = 'B E Q ')
+                                                      MemWrite Control
+                                                      MemtoReg           RegW rite
+
+                                                        IRWrite     Op
+                                                                   [5-0]
+                                                                            RegDst                                                                                                           B r a n c h c o m p le ti o n
+                                                                                                                                                                    0
+                                                                                                                                                                      M   8
+                                                                                                                                                    Jump            1u
+                                                 Instruction [25- 0]                                                          26            28      address[31-0]     x
+                                                                                                                                    Shift
+                                                                                                                                   left 2                           2          A L U S rc A = 1
+                                      Instruction
+                                         [31-26]                                                                                                                              A L U S rc B = 0 0
+PC     0                                                                                                                             PC[31-28]
+                                                                                                                      0
+       M                              Instruction
+                                         [25- 21]
+                                                                                Read
+                                                                                register 1                            M                                                         ALUO p = 01
+       u    Address                                                                                                   u
+       x
+                                      Instruction                               Read        Read             A        x
+                                                                                                                                         Zero
+                                                                                                                                                                               P C W r it e C o n d
+       1        Memory
+                                         [20- 16]                               register 2 data 1                     1
+                      MemData                                       0                Registers
+                                                                                                                                     ALU ALU     ALUOut                       P C S o u rc e = 0 1
+                                       Instruction                  M           Write       Read                                        result
+                                           [15- 0]                              register data 2              B
+                                                        Instruction u                                                0
+            Write                   Instruction         [15- 11]    x                                            4   1M
+            data                                                    1           Write                                  u
+                                      register                                  data                                 2 x
+                                        Instruction                    0                                             3
+                                            [15- 0]                    M
+                                                                       u
+                                                                       x
+                                      Memory                           1                                                                                                                                 T o s ta te 0
+                                        data                               16                32                             ALU
+                                      register                                     Sign              Shift
+                                                                                                                           control
+                                                                                                                                                                                                      ( F ig u r e 5 .3 7 )
+                                                                                  extend            left 2
+
+
+                                                                           Instruction [5- 0]
+
+
+     Complete multicycle MIPS datapath (with branch and jump capability)
+     and showing the main control block and all control lines                                                                                           FSM control to implement branches has 1 state
+                                                                                                         Computer Architecture CS F342                                                                   BITS Pilani, Pilani Campus
+FSM Control: Jump Instruction
+                        New gates                                                                                                                New multiplexor
+                                                                                                       For the jump address
+
+
+
+                                                                                                                                                                                 F rom s ta te 1
+                                                      PCWriteCond       PCSource
+                                                        PCWrite         ALUOp                                                                                                              (O p = 'J ')
+                                                           IorD Outputs
+                                                                         ALUSrcB
+                                                      MemRead
+                                                                          ALUSrcA
+                                                      MemWrite Control                                                                                                                        Ju m p co m p le tion
+                                                      MemtoReg           RegW rite
+
+                                                        IRWrite     Op
+                                                                   [5-0]
+                                                                            RegDst                                                                                          9
+                                                                                                                                                                     0
+                                                                                                                                                                       M
+                                                                                                                                                    Jump             1u
+                                                 Instruction [25- 0]                                                          26            28      address[31-0]      x
+                                                                                                                                    Shift
+                                                                                                                                   left 2                            2              P C W rite
+                                      Instruction
+                                         [31-26]                                                                                                                                P C S o u rc e = 1 0
+PC     0                                                                                                                             PC[31-28]
+                                                                                                                      0
+       M                              Instruction                               Read
+                                         [25- 21]                               register 1                            M
+       u    Address                                                                                                   u
+       x                                                                                    Read                      x
+                                      Instruction                               Read                         A                           Zero
+       1        Memory
+                                         [20- 16]                               register 2 data 1                     1
+                      MemData                                       0                                                                ALU ALU     ALUOut
+                                                                                     Registers
+                                       Instruction                  M           Write       Read                                        result
+                                           [15- 0]                              register data 2              B
+                                                        Instruction u                                                0
+            Write                   Instruction         [15- 11]    x                                            4   1M
+            data                                                    1           Write                                  u
+                                      register                                  data                                 2 x
+                                        Instruction                    0                                             3
+                                            [15- 0]                    M
+                                                                       u
+                                                                                                                                                                                                        T o s ta te 0
+                                                                       x
+                                      Memory                           1
+                                                                                                                                                                                                       (F ig u re 5 .3 7 )
+                                        data                               16                32                             ALU
+                                                                                   Sign              Shift
+                                      register                                                                             control
+                                                                                  extend            left 2
+
+
+                                                                           Instruction [5- 0]
+
+
+     Complete multicycle MIPS datapath (with branch and jump capability)
+                                                                                                                                                                    FSM control to implement jumps has 1 state
+     and showing the main control block and all control lines
+
+
+                                                                                                         Computer Architecture CS F342                                                                           BITS Pilani, Pilani Campus
+FSM Control: Complete View
+                                                                                                                 Instruction decode/
+                                                                                 Instruction fetch                  register fetch
+                                                           IF        0
+                                                                           MemRead
+                                                                          ALUSrcA = 0
+                                                                                                          ID     1
+
+                                                                            IorD = 0                                  ALUSrcA = 0
+                                                  Start                      IRWrite                                 ALUSrcB = 11
+                                                                         ALUSrcB = 01                                 ALUOp = 00
+                                                                          ALUOp = 00
+                                                                            PCWrite
+                                                                         PCSource = 00
+
+
+                 Memory address                                                                                          (Op = 'J')
+                                                                                                    Branch                            Jump
+                  computation                                              Execution              completion                          completion
+             2                                                      6                        8                   9
+                                                                                                  ALUSrcA = 1
+                   ALUSrcA = 1                                            ALUSrcA =1             ALUSrcB = 00
+        EX        ALUSrcB = 10
+                   ALUOp = 00
+                                                                         ALUSrcB = 00             ALUOp = 01
+                                                                                                                       PCWrite
+                                                                                                                     PCSource = 10
+                                                                          ALUOp= 10               PCWriteCond
+                                                                                                 PCSource = 01
+
+
+
+
+                     (Op = 'LW')   Memory                  Memory
+                                   access                  access                 R-type completion
+             3                                5                     7                                                                              Labels on arcs are conditions
+                                                                          RegDst = 1                                                               that determine next state
+       MEM         MemRead
+                    IorD = 1
+                                                     MemWrite
+                                                     IorD = 1
+                                                                           RegWrite
+                                                                         MemtoReg = 0
+
+
+
+
+                                   Write-back step
+             4
+
+                   RegDst =0
+        WB          RegWrite
+                  MemtoReg=1
+                                                  The complete FSM control for the multicycle MIPS datapath:
+                                                  refer Multicycle Datapath with Control II
+                                                                Computer Architecture CS F342                                                                     BITS Pilani, Pilani Campus
+Question
+
+• How many cycles will it take to execute this code?
+       lw $t2, 0($t3)
+       lw $t3, 4($t3)
+       beq $t2, $t3, Label    #assume not equal
+       add $t5, $t2, $t3
+       sw $t5, 8($t3)
+Label: ...
+• What is going on during the 8th cycle of execution?
+
+
+
+• In what cycle does the actual addition of $t2 and $t3 takes place?                   11
+                                 Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Example: Example: CPI in a multicycle CPU
+
+• Assume
+ - The control design of the previous slide
+ - An instruction mix of 22% loads, 11% stores, 49% R-type operations,
+    16% branches, and 2% jumps
+• What is the CPI assuming each step requires 1 clock cycle?
+
+
+
+
+                                                                                 12
+                           Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Solution
+
+
+
+
+                                                           13
+           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Multicycle Datapath with Control II
+
+
+
+
+                                                                       14
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FSM Control:
+Implementation                                                                                                         PCW rite
+                                                                                                                       PCW riteCond
+                                                                                                                       IorD
+                                                                                                                       M emRead
+                                                                                                                       M emW rite
+                                                                                                                       IRW rite
+                                                                                 Control logic
+                                                                                                                       M emtoReg
+                                                                                                                       PCS ource
+High-level view of FSM implementation:
+                                                                                                                       ALUOp
+Inputs to the combinational logic block are                                                                 Outputs
+                                                                                                                       ALUSrcB
+the current state number and instruction                                                                               ALUSrcA
+opcode bits                                                                                                            RegW rite
+Outputs are the next state number and                                                                                  RegDst
+control signals to be asserted for the
+current state                                                                                                          NS3
+                                                                                                                       NS2
+                                                                                                                       NS1
+                                                                                       Inputs                          NS0
+
+
+
+                                                         Op5   Op4   Op3   Op2   Op1    Op0      S3    S2    S1   S0
+
+                                                                Instruction register                  State register
+ Four state bits are required for 10 states                        opcode field
+
+
+
+
+                                              Computer Architecture CS F342                                                         BITS Pilani, Pilani Campus
+Logic Equation for Control Unit                                                                                                                    Instruction decode/
+                                                                                                                   Instruction fetch                  register fetch
+                                                                                                       0
+                                                                                                             MemRead                               1
+                                                                                                            ALUSrcA = 0
+                                                                                                              IorD = 0                                  ALUSrcA = 0
+                                                                                    Start                      IRWrite                                 ALUSrcB = 11
+                                                                                                           ALUSrcB = 01                                 ALUOp = 00
+                                                                                                            ALUOp = 00
+                                                                                                              PCWrite
+                                                                                                           PCSource = 00
+
+
+                                                   Memory address                                                                                          (Op = 'J')
+                                                                                                                                      Branch                            Jump
+                                                    computation                                              Execution              completion                          completion
+                                               2                                                       6                       8                   9
+                                                                                                                                    ALUSrcA = 1
+                                                     ALUSrcA = 1                                            ALUSrcA =1             ALUSrcB = 00
+                                                    ALUSrcB = 10                                                                                         PCWrite
+                                                                                                           ALUSrcB = 00             ALUOp = 01
+                                                     ALUOp = 00                                                                                        PCSource = 10
+                                                                                                            ALUOp= 10               PCWriteCond
+                                                                                                                                   PCSource = 01
+
+
+
+
+                                                       (Op = 'LW')   Memory                   Memory
+                                                                     access                   access                R-type completion
+                                               3                                5                      7
+
+                                                                                                            RegDst = 1
+                                                     MemRead                           MemWrite              RegWrite
+                                                      IorD = 1                          IorD = 1           MemtoReg = 0
+
+
+
+
+                                                                     Write-back step
+                                                4
+
+                                                     RegDst =0
+                                                      RegWrite
+                                                    MemtoReg=1
+
+
+
+                       Computer Architecture CS F342                                                                                       BITS Pilani, Pilani Campus
+Truth Table for Next-State [.1]
+
+
+
+
+                                                                        17
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Truth Table for Next-State [..2]
+
+
+
+
+                                                                        18
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Example of Combinational Circuit
+
+
+          NS0 = NextState1 + NextState3 + NextState5 + NextState7 + NextState9
+
+
+
+
+                                   Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+Truth Table for 16 Control Signals
+
+
+
+
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FSM Control:
+PLA Implementation                                          O p5
+
+                                                            O p4
+
+                                                            O p3
+
+                                                            O p2
+
+                                                            O p1
+
+                                                            O p0
+
+                                                            S3
+
+                                                            S2
+
+                                                            S1
+Upper half is the AND plane that computes all the
+products.
+                                                            S0
+
+
+The products are carried to the lower OR plane by                          PC W rite
+
+the vertical lines.                                                        PC W riteCond
+                                                                           IorD
+The sum terms for each output is given by                                  M em Read
+                                                                           M em W rite
+the corresponding horizontal line                                          IR W rite
+                                                                           M em toR eg
+                                                                           PC Source1
+
+e.g., IorD = S0.S1.S2.S3 + S0.S1.S2.S3
+                                                                           PC Source0
+                                                                           ALU O p1
+                                                                           ALU O p0
+                                                                           ALU SrcB 1
+                                                                           ALU SrcB 0
+                                                                           ALU SrcA
+                                                                           RegW rite
+                                                                           RegDst
+                                                                           NS 3
+                                                                           NS 2
+                                                                           NS 1
+                                                                           NS 0
+
+                                           Computer Architecture CS F342              BITS Pilani, Pilani Campus
+FSM Control: ROM Implementation
+
+  • ROM (Read Only Memory)
+ - Values of memory locations are fixed ahead of time
+  • A ROM can be used to implement a truth table
+ - If the address is m-bits, we can address 2m entries in the ROM
+ - Outputs are the bits of the entry the address points to
+                                                                address output
+                                                               0 0 0 0 0 1 1
+                      m             n
+                                                               0 0 1 1 1 0 0
+                                                               0 1 0 1 1 0 0
+                             ROM                         m = 3 0 1 1 1 0 0 0
+                                                         n = 4 1 0 0 0 0 0 0
+                                                               1 0 1 0 0 0 1
+                                                               1 1 0 0 1 1 0
+                                                               1 1 1 0 1 1 1
+
+       The size of an m-input n-output ROM is 2m x n bits - such a ROM can
+       be thought of as an array of size 2m with each entry in the array being
+       n bits
+                                         Computer Architecture CS F342           BITS Pilani, Pilani Campus
+FSM Control: ROM vs. PLA
+
+ • First improve the ROM: break the table into two parts
+ - 4 state bits give the 16 output signals - 24 x 16 bits of ROM
+ - All 10 input bits give the 4 next state bits - 210 x 4 bits of ROM
+ - Total - 4.3 K bits of ROM
+ • PLA is much smaller
+ - Can share product terms
+ - Only need entries that produce an active output
+ - Can take into account don't cares
+ • PLA size = (#inputs x #product-terms) + (#outputs x #product-terms)
+ - FSM control PLA = (10x17)+(20x17) = 510 PLA cells
+ • PLA cells usually about the size of a ROM cell (slightly bigger)
+                                          Computer Architecture CS F342    BITS Pilani, Pilani Campus
+Microprogramming Control [.1]
+ • Microprogramming is a method of specifying FSM control that resembles a programming
+   language - textual rather graphic
+ - This is appropriate when the FSM becomes very large, e.g., if the instruction set is large and/or
+       the number of cycles per instruction is large
+ - In such situations graphical representation becomes difficult as there may be thousands of
+       states and even more arcs joining them
+ - A microprogram is specification : implementation is by ROM or PLA
+ • A microprogram is a sequence of microinstructions
+ - Each microinstruction has eight fields (label + 7 functional)
+          •   Label: used to control microcode sequencing
+          •   ALU control: specify operation to be done by ALU
+          •   SRC1: specify source for first ALU operand
+          •   SRC2: specify source for second ALU operand
+          •   Register control: specify read/write for register file
+          •   Memory: specify read/write for memory
+          •   PCWrite control: specify the writing of the PC
+          •   Sequencing: specify choice of next microinstruction
+
+
+                                                    Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+Microprogramming Control [..2]
+
+• The Sequencing field value determines the execution order of the
+  microprogram
+ - value Seq : control passes to the sequentially next microinstruction
+
+ - value Fetch : branch to the first microinstruction to begin the next MIPS instruction,
+     i.e., the first microinstruction in the microprogram
+
+ - value Dispatch i : branch to a microinstruction based on control input and a dispatch
+     table entry (called dispatching):
+       • Dispatching is implemented by means of creating a table, called dispatch table, whose
+         entries are microinstruction labels and which is indexed by the control input.
+       • There may be multiple dispatch tables - the value Dispatch i in the sequencing field
+         indicates that the i th dispatch table is to be used.
+
+
+
+                                          Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+ Control Microprogram
+
+               ALU                         Register                 PCWrite
+ Label        control     SRC1 SRC2        control         Memory   control Sequencing
+Fetch        Add          PC   4                          Read PC ALU       Seq
+             Add          PC   Extshft Read                                 Dispatch 1
+Mem1         Add          A    Extend                                       Dispatch 2
+                                                                                                              The microprogram
+LW2                                                  Read ALU               Seq                               corresponding to the FSM
+SW2
+                                           Write MDR
+                                                     Write ALU
+                                                                            Fetch
+                                                                            Fetch
+                                                                                                              control shown graphically
+Rformat1 Func code A                   B                                    Seq                               earlier
+                                           Write ALU                        Fetch
+BEQ1         Subt         A            B                       ALUOut-cond Fetch
+JUMP1                                                          Jump address Fetch
+
+         Microprogram containing 10 microinstructions
+                        Dispatch ROM 1
+        Op               Opcode name           Value                                      Dispatch ROM 2
+    000000                  R-format           Rformat1
+                                                                          Op               Opcode name     Value
+    000010                     jmp             JUMP1
+                                                                        100011                  lw         LW2
+    000100                     beq             BEQ1
+    100011                     lw              Mem1                     101011                  sw         SW2
+    101011                     sw              Mem1
+
+
+               Dispatch Table 1                                                  Dispatch Table 2
+
+                                                          Computer Architecture CS F342                                     BITS Pilani, Pilani Campus
+Implementing the Microprogram
+
+
+
+
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Implementing the Address Select Logic
+
+
+
+
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Microcode: Trade-offs
+• Specification advantages
+ - Easy to design and write
+ - Typically manufacturer designs architecture and microcode in parallel
+• Implementation advantages
+ - Easy to change since values are in memory (e.g., off-chip ROM)
+• Implementation disadvantages
+ - Control is implemented nowadays on same chip as processor so the advantage of
+     an off-chip ROM does not exist
+ - ROM is not fast
+ - There is little need to change the microcode as general-purpose computers are
+     used far more nowadays than computers designed for specific applications
+
+                                     Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Exception Handling
+
+
+
+
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Multicycle Control FSM with Exception
+Handling
+
+
+
+
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Summary
+
+• Multicycle datapaths offer two great advantages over single-
+  cycle
+ - Functional units can be reused within a single instruction if they are
+     accessed in different cycles - reducing the need to replicate
+     expensive logic
+ - Instructions with shorter execution paths can complete quicker by
+     consuming fewer cycles
+• Modern computers, in fact, take the multicycle paradigm to a
+  higher level to achieve greater instruction throughput:
+ - Pipelining (next topic) where multiple instructions execute
+     simultaneously by having cycles of different instructions overlap in
+     the datapath
+ - The MIPS architecture was designed to be pipelined
+                                 Computer Architecture CS F342                BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   40
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

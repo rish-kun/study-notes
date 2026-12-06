@@ -1,0 +1,976 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Single Cycle Controller
+ - ALU Controller
+ - Main Controller
+
+
+
+
+                                                                            2
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+ALU Control Unit
+• Plan to control ALU: main control sends a 2-bit ALUOp control field to the ALU
+  control. Based on ALUOp and funct field of instruction the ALU control generates
+  the 3-bit ALU control field
+   ALU control   Function
+     input
+    000          and                                           2
+    001          or
+    010          add                                                                3
+                                                           ALUOp                         To
+    110          sub                         Main                    ALU
+                                                                                         ALU
+    111          slt                         Control                 Control   ALU
+                                                                               control
+                                                                               input
+
+                                                       6
+
+                                             Instruction
+• ALU must perform                           funct field
+ - add for load/stores (ALUOp 00)
+ - sub for branches (ALUOp 01)
+ - one of and, or, add, sub, slt for R-type instructions,
+      depending on the instruction’s 6-bit funct field (ALUOp 10)
+                                                                                                               3
+                                     Computer Architecture CS F342                             BITS Pilani, Pilani Campus
+     ALU Control
+Opcode   ALUOp   Operation     funct   ALU              ALU
+                                       function        control
+lw        00     load word    XXXXXX   add                010                ALUOp        Funct field   Operation
+sw        00     store word   XXXXXX   add                010           ALUOp1 ALUOp0 F5 F4 F3 F2 F1 F0
+beq       01     branch       XXXXXX   subtract           110              0       0  X X X X X X         010
+                 equal                                                    0        1  X X X X X X         110
+R-type    10     add          100000   add                010              1       X  X X 0 0 0 0         010
+                                                                           1       X  X X 0 0 1 0         110
+                 subtract     100010   subtract           110
+                                                                           1       X  X X 0 1 0 0         000
+                 AND          100100   AND                000
+                                                                           1       X  X X 0 1 0 1         001
+                 OR           100101   OR                 001              1       X  X X 1 0 1 0         111
+                 set-on-      101010   set-on-            111
+                 less-than             less-than
+
+
+
+
+                                                                                                                   4
+                                        Computer Architecture CS F342                              BITS Pilani, Pilani Campus
+ALU Control Bits Setting
+
+                                                                                    ALUOp
+      ALUOp           Funct field            Operation                                         ALU control block
+ALUOp1   ALUOp0 F5 F4 F3 F2 F1 F0                                                     ALUOp0
+
+  0           0   X   X   X   X     X   X         010                                 ALUOp1
+
+  0           1   X   X   X   X     X   X         110
+                                                                                                              Operation2
+                                                                               F3
+  1           X   X   X   0   0     0   0         010
+                                                                                                                                Operation
+  1           X   X   X   0   0     1   0         110                          F2                             Operation1
+                                                                    F (5- 0)
+  1           X   X   X   0   1     0   0         000                          F1
+                                                                                                              Operation0
+  1           X   X   X   0   1     0   1         001                          F0
+
+  1           X   X   X   1   0     1   0         111
+
+
+
+
+                                                                                                                                            5
+                                            Computer Architecture CS F342                                                  BITS Pilani, Pilani Campus
+Comments
+
+• The ALU control logic is simple
+ - Only three outputs
+ - Only a few input combinations need to be recognized
+
+
+• For large number of ALU function codes
+ - Solution would not be efficient
+ - Structured array of logic gates would be required
+
+
+
+
+                                                                                6
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Main Controller
+
+ • Control Signals derived from instruction
+
+R-type       0        rs       rt               rd          shamt        funct
+           31:26     25:21    20:16           15:11            10:6       5:0
+
+Load/
+         35 or 43     rs       rt                            address
+Store
+           31:26     25:21    20:16                              15:0
+
+
+Branch       4        rs       rt                            address
+           31:26     25:21    20:16                              15:0
+
+
+          opcode    always     read,               write for            sign-extend
+                     read     except              R-type and              and add
+                             for load                load
+                                                                                                      7
+                                      Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Datapath with Control Signals
+                                                                                                                        PCSrc
+
+                                                                                                                          1
+                                                                                                                          M
+                           Add                                                                                            u
+                                                                                                                          x
+                 4                                                                                              ALU       0
+                                                                                                        Add
+                                                                                                              result
+                                        New multiplexor                RegWrite              Shift
+                                                                                            left 2
+
+                                       Instruction [25- 21]      Read
+                Read                                             register 1    Read                                      MemWrite
+         PC                                                                   data 1
+                address                Instruction [20- 16]      Read
+                                                                                            ALUSrc                                      MemtoReg
+                                                                 register 2                                 Zero
+                         Instruction
+                                                            1                  Read
+                             [31- 0]                                                         1          ALU ALU
+                                                                 Write       data 2                                    Address   Read      1
+                                                            M                                              result
+                                                            u    register                    M                                   data
+                     Instruction       Instruction [15- 11] x                                u                                             M
+                                                                 Write                       x                                             u
+                       memory                               0             Registers                                                        x
+                                                                 data                        0
+                                                                                                                       Write    Data       0
+                                                        RegDst                                                         data    memory
+                                       Instruction [15- 0]               16    Sign    32
+                                                                              extend           ALU                       MemRead
+                                                                                              control
+ A new multiplexor to select field to
+                                                                 Instruction [5- 0]
+ specify destination register
+                                                                                              ALUOp
+
+                                                                                                                                                                   8
+                                                                 Computer Architecture CS F342                                                     BITS Pilani, Pilani Campus
+Datapath with Control I
+                                                                                                                                                     PCSrc cannot be
+                                                                                                                                                     set directly from the
+                                                                                                                                    0
+                                                                                                                                    M                opcode: zero test
+                                                                                                                                    u
+                                                                                                                     ALU
+                                                                                                               Add result
+                                                                                                                                    x
+                                                                                                                                    1
+                                                                                                                                                     outcome is required
+                  Add                                                                               Shift                             PCSrc
+                                                                  RegDst                           left 2
+        4                                                         Branch
+                                                                  MemRead
+                                    Instruction [31 26]           MemtoReg
+                                                          Control ALUOp
+                                                                  MemWrite
+                                                                  ALUSrc
+                                                                  RegWrite
+                                    Instruction [25 21]           Read
+   PC   Read                                                      register 1
+        address                                                                    Read
+                                    Instruction [20 16]           Read            data 1
+                                                                  register 2                                       Zero
+                      Instruction                         0              Registers Read                        ALU ALU
+                          [31- 0]                                 Write                             0                                         Read
+                                                          M                       data 2                          result    Address           data     1
+        Instruction                                       u       register                          M                                                  M
+          memory                                          x                                         u                                                  u
+                                    Instruction [15 11]           Write                             x
+                                                          1       data                                                                   Data          x
+                                                                                                    1                                   memory         0
+                                                                                                                            Write
+                                                                                                                            data
+                                    Instruction [15 0]                         16             32
+                                                                                      Sign
+                                                                                     extend           ALU
+                                                                                                     control
+                                                                Instruction [5 0]
+
+
+
+
+        MIPS datapath with the control unit: input to control is the 6-bit instruction opcode
+        field, output is seven 1-bit signals and the 2-bit ALUOp signal                                                                                                                      9
+                                                                                    Computer Architecture CS F342                                                            BITS Pilani, Pilani Campus
+Datapath with Control II                                                                                                                             PCSrc cannot be
+                                                                                                                                                     set directly from the
+                                                                                                                                    0                opcode: zero test
+                                                                                                                                    M
+                                                                                                                                    u
+                                                                                                                                    x
+                                                                                                                                                     outcome is required
+                                                                                                                     ALU
+                                                                                                               Add result           1
+                  Add                                                                               Shift                             PCSrc
+                                                                  RegDst                           left 2
+        4                                                         Branch
+                                                                  MemRead
+                                    Instruction [31 26]           MemtoReg
+                                                          Control ALUOp
+                                                                  MemWrite
+                                                                  ALUSrc
+                                                                  RegWrite
+                                    Instruction [25 21]           Read
+   PC   Read                                                      register 1
+        address                                                                    Read
+                                    Instruction [20 16]           Read            data 1
+                                                                  register 2                                       Zero
+                      Instruction                         0              Registers Read                        ALU ALU
+                          [31- 0]                                 Write                             0                                         Read
+                                                          M                       data 2                          result    Address           data     1
+        Instruction                                       u       register                          M                                                  M
+          memory                                          x                                         u                                                  u
+                                    Instruction [15 11]           Write                             x
+                                                          1       data                                                                   Data          x
+                                                                                                    1                                   memory         0
+                                                                                                                            Write
+                                                                                                                            data
+                                    Instruction [15 0]                         16             32
+                                                                                      Sign
+                                                                                     extend           ALU
+                                                                                                     control
+                                                                Instruction [5 0]
+
+
+
+
+                               Memto- Reg Mem Mem
+     Instruction RegDst ALUSrc  Reg   Write Read Write Branch ALUOp1 ALUp0
+    R-format       1      0      0     1     0    0       0      1     0
+    lw             0      1      1     1     1    0       0      0     0
+    sw             X      1      X     0     0    1       0      0     0
+    beq            X      0      X     0     0    0       1      0     1                                                                                                                     10
+                                                                                    Computer Architecture CS F342                                                            BITS Pilani, Pilani Campus
+Control Signals:
+R-Type Instruction
+
+
+                           ADD
+                                                                                                                   0
+                                                                                                                       M
+                                                                                                         ADD
+                                                                                                         ADD           U
+                 4                                 rs             rt         rd                                        X
+
+                                                I[25:21]       I[20:16]   I[15:11]                                 1
+         PC                                                                                  <<2                   PCSrc
+                                      Instruction
+                  ADDR           RD   I
+                                      32                                   5                                           0
+                                                                     0         1                         Value depends on
+                     Instruction                                                              ???
+                       Memory
+                                                                         MUX        RegDst   Operation
+                                                                                                             funct
+                                           16              5        5      5
+                                                                                      1            3
+                                                      RN1          RN2   WN
+                                                                          RD1
+                                                      Register File                            ALU          Zero
+                                                                                                                           0
+                                                    WD                               0
+                           immediate/
+                             offset                                                      M                        MemWrite              0
+                                                                          RD2            U                     ADDR                MemtoReg
+                            I[15:0]                  RegWrite                            X                                          1
+                                                                                     1
+                                                                                                                        Data
+                                                                          E                                            Memory RD        M
+                                                                                                                                        U
+                                                               1    16    X
+                                                                          T
+                                                                               32    ALUSrc
+                                                                                                               WD                       X
+
+
+              Control signals
+                                                                          N
+                                                                          D
+                                                                                         0                             MemRead      0
+
+              shown in blue                                                                                                    0
+
+
+                                                Computer Architecture CS F342                                                                 BITS Pilani, Pilani Campus
+Control Signals:
+lw Instruction
+
+
+                           ADD
+                                                                                                                  0
+                                                                                                                      M
+                                                                                                         ADD
+                                                                                                         ADD          U
+                 4                                 rs             rt         rd                                       X
+
+                                                I[25:21]       I[20:16]   I[15:11]                                1
+         PC                                                                                  <<2                  PCSrc
+                                      Instruction
+                  ADDR           RD   I
+                                      32                                   5                                          0
+                                                                     0         1
+                     Instruction                                         MUX        RegDst
+                                                                                              010
+                       Memory              16                                                Operation
+                                                           5        5      5
+                                                                                      0            3
+                                                      RN1          RN2   WN
+                                                                          RD1
+                                                      Register File                            ALU         Zero           0
+                                                    WD                               0
+                           immediate/
+                             offset                                                      M                        MemWrite             1
+                                                                          RD2            U                     ADDR               MemtoReg
+                            I[15:0]                  RegWrite                            X                                         1
+                                                                                     1
+                                                                                                                       Data
+                                                                          E                                           Memory RD        M
+                                                                                                                                       U
+                                                               1    16    X
+                                                                          T
+                                                                               32    ALUSrc
+                                                                                                               WD                      X
+
+
+              Control signals
+                                                                          N
+                                                                          D
+                                                                                         1                            MemRead      0
+
+              shown in blue                                                                                                   1
+
+                                                 Computer Architecture CS F342                                                               BITS Pilani, Pilani Campus
+Control Signals:
+sw Instruction
+
+
+                           ADD
+                                                                                                           0
+                                                                                                               M
+                                                                                                  ADD
+                                                                                                  ADD          U
+                 4                                 rs       rt       rd                                        X
+
+                                                I[25:21] I[20:16] I[15:11]                                 1
+         PC                                                                             <<2                PCSrc
+                                      Instruction
+                  ADDR           RD   I
+                                      32                              5
+                                                                                                               0
+                                                                0         1
+                     Instruction
+                       Memory
+                                                                    MUX                  010
+                                                                               RegDst Operation
+                                           16            5      5     5
+                                                                                 X            3
+                                                      RN1     RN2   WN
+                                                                     RD1
+                                                      Register File                      ALU        Zero           1
+                                                    WD                          0
+                           immediate/
+                             offset                                                 M                      MemWrite                  X
+                                                                      RD2           U                   ADDR                    MemtoReg
+                            I[15:0]                  RegWrite                       X                                            1
+                                                                                1
+                                                                                                                Data
+                                                                     E                                         Memory      RD        M
+                                                                                                                                     U
+                                                             0 16    X
+                                                                     T
+                                                                          32    ALUSrc
+                                                                                                        WD                           X
+
+
+              Control signals
+                                                                     N
+                                                                     D
+                                                                                    1                          MemRead           0
+
+              shown in blue                                                                                            0
+
+                                                Computer Architecture CS F342                                                              BITS Pilani, Pilani Campus
+Control Signals:
+beq Instruction
+
+
+                          ADD
+                                                                                                                 0
+                                                                                                                     M
+                                                                                                        ADD
+                                                                                                        ADD          U
+                4                                 rs             rt         rd                                       X
+
+                                               I[25:21]       I[20:16]   I[15:11]                                1
+        PC                                                                                  <<2                  PCSrc
+                                     Instruction
+                 ADDR           RD   I                                    5
+                                                                                                                     1 if Zero=1
+                                     32
+                                                                    0         1
+                    Instruction                                         MUX        RegDst
+                                                                                             110
+                      Memory              16                                                Operation
+                                                          5        5      5
+                                                                                    X             3
+                                                     RN1          RN2   WN
+                                                                         RD1
+                                                     Register File                            ALU         Zero           0
+                                                   WD                               0
+                          immediate/
+                            offset                                                      M                        MemWrite              X
+                                                                         RD2            U                     ADDR               MemtoReg
+                           I[15:0]                  RegWrite                            X                                          1
+                                                                                    1
+                                                                                                                      Data
+                                                                         E                                           Memory RD         M
+                                                                                                                                       U
+                                                              0    16    X
+                                                                         T
+                                                                              32    ALUSrc
+                                                                                                              WD                       X
+
+
+             Control signals
+                                                                         N
+                                                                         D
+                                                                                        0                            MemRead       0
+
+             shown in blue                                                                                                   0
+
+                                                Computer Architecture CS F342                                                               BITS Pilani, Pilani Campus
+Datapath with Control III
+                       Jump         opcode                                                                                address
+                                        31-26                                                                                25-0
+                                                                            Composing jump                                                                         New multiplexor with additional
+                                                                            target address                                                                         control bit Jump
+
+                                                      Instruction [25- 0]          Shift         Jump address [31- 0]
+                                                                                  left 2
+                                                                            26             28                                                                                   0            1
+
+                                                                  PC+4 [31- 28]                                                                                                 M            M
+                                                                                                                                                                                u            u
+                                                                                                                                                                                x            x
+                                                                                                                                                          ALU
+                                                                                                                                                    Add result                  1            0
+                                        Add                                                                                              Shift
+                                                                                                      RegDst
+                                                                                                      Jump                              left 2
+                          4                                                                           Branch
+                                                                                                      MemRead
+                                                            Instruction [31- 26]
+                                                                                           Control    MemtoReg
+                                                                                                      ALUOp
+                                                                                                      MemW rite
+                                                                                                      ALUSrc
+                                                                                                      RegWrite
+
+                                                            Instruction [25- 21]                       Read
+                          Read                                                                         register 1
+                  PC                                                                                                    Read
+                          address
+                                                            Instruction [20- 16]                                       data 1
+                                                                                                       Read
+                                                                                                       register 2                                          Zero
+                                        Instruction
+                                            [31- 0]                                        0                  Registers Read                        ALU     ALU
+                                                                                                       Write                             0                                               Read
+                                                                                           M                           data 2                             result        Address                  1
+                          Instruction                                                       u          register                          M                                               data
+                                                                                                                                          u                                                      M
+                            memory                                                          x                                                                                                     u
+                                                            Instruction [15- 11]                       Write                              x
+                                                                                           1           data                                                                          Data         x
+                                                                                                                                         1                                          memory       0
+                                                                                                                                                                        Write
+                                                                                                                                                                        data
+
+MIPS datapath extended to                                   Instruction [15- 0]
+                                                                                                                    16
+                                                                                                                           Sign
+                                                                                                                          extend
+                                                                                                                                   32
+
+                                                                                                                                           ALU
+jumps: control unit generates                                                                                                             control
+
+                                                                                                     Instruction [5- 0]
+new Jump control bit
+
+                                                                                 Computer Architecture CS F342                                                                                        BITS Pilani, Pilani Campus
+Datapath Executing j
+
+
+
+
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Implementation: Main Control Block
+                                                         Inputs
+                                                           Op5
+                                                           Op4
+
+             Signal    R-     lw       sw    beq
+                                                           Op3
+                                                           Op2
+             name      format                              Op1
+             Op5           0     1     1     0             Op0
+
+             Op4           0     0     0     0
+
+   Inputs
+             Op3           0     0     1     0                                              Outputs
+             Op2           0     0     0     1              R-format        Iw   sw   beq
+                                                                                            RegDst
+             Op1           0     1     1     0
+                                                                                            ALU Src
+             Op0           0     1     1     0                                              MemtoReg
+             RegDst        1     0     x     x                                              RegWrite
+             ALUSrc        0     1     1     0                                              MemRead
+             MemtoReg      0     1     x     x                                              MemWrite
+
+
+
+
+  Outputs
+             RegWrite      1     1     0     0                                              Branch
+             MemRead       0     1     0     0                                              ALUOp1
+             MemWrite      0     0     1     0                                              ALUOp2
+             Branch        0     0     0     1                    Main control PLA (programmable
+             ALUOp1        1     0     0     0                    logic array): principle underlying
+             ALUOP2        0     0     0     1                    PLAs is that any logical expression
+            Truth table for main control signals                  can be written as a sum-of-products
+                                            Computer Architecture CS F342                               BITS Pilani, Pilani Campus
+ R-type Instruction: Step 1
+ add $t1, $t2, $t3 (active = bold)
+                                                                                                                                                      0
+                                                                                                                                                      M
+                                                                                                                                                      u
+                                                                                                                                                      x
+                                                                                                                               Add     ALU            1
+                                                                                                                                     result
+                            Add                                                                                     Shift
+                                                                                 RegDst                            left 2
+                  4                                                              Branch
+                                                                                 MemRead
+                                              Instruction [31- 26]               MemtoReg
+                                                                      Control    ALUOp
+                                                                                 MemWrite
+                                                                                 ALUSrc
+                                                                                 RegWrite
+
+                                              Instruction [25- 21]                Read
+                  Read                                                            register 1
+             PC   address                                                                          Read
+                                              Instruction [20- 16]                Read            data 1
+                                                                                  register 2                                       Zero
+                                Instruction                           0                  Registers Read
+                                    [31- 0]                                                                                    ALU ALU
+                                                                      M           Write           data 2            0                         Address         Read
+                                                                                                                                  result                             1
+                  Instruction                                          u          register                          M                                         data
+                                                                                                                     u                                               M
+                    memory                                             x                                                                                              u
+                                              Instruction [15- 11]                Write                              x
+                                                                      1                                                                                    Data       x
+                                                                                  data                              1                                     memory     0
+                                                                                                                                              Write
+                                                                                                                                              data
+                                                                                               16             32
+                                              Instruction [15- 0]                                     Sign
+                                                                                                     extend           ALU
+                                                                                                                     control
+
+Fetch instruction and increment PC count                                        Instruction [5- 0]
+
+
+
+
+                                                                     Computer Architecture CS F342                                                                        BITS Pilani, Pilani Campus
+R-type Instruction: Step 2
+add $t1, $t2, $t3 (active = bold)
+                                                                                                                                                0
+                                                                                                                                                M
+                                                                                                                                                u
+                                                                                                                                                x
+                                                                                                                                 ALU
+                                                                                                                           Add result           1
+                        Add                                                                                     Shift
+                                                                             RegDst                            left 2
+              4                                                              Branch
+                                                                             MemRead
+                                          Instruction [31- 26]               MemtoReg
+                                                                  Control
+                                                                             ALUOp
+                                                                             MemWrite
+                                                                             ALUSrc
+                                                                             RegWrite
+
+                                          Instruction [25- 21]                Read
+         PC   Read                                                            register 1
+              address                                                                          Read
+                                          Instruction [20- 16]                                data 1
+                                                                              Read
+                                                                              register 2                                       Zero
+                            Instruction
+                                [31- 0]                           0                  Registers Read                        ALU ALU
+                                                                  M           Write           data 2            0                       Address         Read
+                                                                                                                              result                    data   1
+              Instruction                                          u          register                          M
+                                                                                                                u                                              M
+                memory                    Instruction [15- 11]     x                                                                                            u
+                                                                  1           Write                             x                                    Data
+                                                                              data                                                                              x
+                                                                                                                1                                   memory     0
+                                                                                                                                        Write
+                                                                                                                                        data
+                                                                                           16             32
+                                          Instruction [15- 0]                                     Sign
+                                                                                                 extend           ALU
+                                                                                                                 control
+
+                                                                            Instruction [5- 0]
+
+
+
+
+                                          Read two source registers from the register file
+                                                                 Computer Architecture CS F342                                                                      BITS Pilani, Pilani Campus
+R-type Instruction: Step 3
+add $t1, $t2, $t3 (active = bold)
+                                                                                                                                               0
+                                                                                                                                               M
+                                                                                                                                               u
+                                                                                                                                               x
+                                                                                                                                ALU
+                                                                                                                          Add result           1
+                       Add                                                                                     Shift
+                                                                             RegDst                           left 2
+             4                                                               Branch
+                                                                             MemRead
+                                           Instruction [31 26]               MemtoReg
+                                                                  Control    ALUOp
+                                                                             MemWrite
+                                                                             ALUSrc
+                                                                             RegWrite
+
+                                           Instruction [25 21]                Read
+        PC   Read                                                             register 1
+             address                                                                           Read
+                                           Instruction [20 16]                Read            data 1
+                                                                              register 2                                      Zero
+                           Instruction                            0                  Registers Read                       ALU ALU
+                               [31- 0]                                        Write                            0                                       Read
+                                                                  M                           data 2                         result    Address         data   1
+             Instruction                                          u           register                         M
+                                                                                                               u                                              M
+               memory                      Instruction [15 11]    x                                                                                           u
+                                                                  1           Write                            x                                    Data
+                                                                              data                                                                            x
+                                                                                                               1                                   memory     0
+                                                                                                                                       Write
+                                                                                                                                       data
+                                                                                           16            32
+                                           Instruction [15 0]                                    Sign
+                                                                                                extend           ALU
+                                                                                                                control
+
+                                                                            Instruction [5 0]
+
+
+
+
+                                         ALU operates on the two register operands
+                                                                 Computer Architecture CS F342                                                                    BITS Pilani, Pilani Campus
+R-type Instruction: Step 4
+add $t1, $t2, $t3 (active = bold)
+                                                                                                                                             0
+                                                                                                                                             M
+                                                                                                                                             u
+                                                                                                                                             x
+                                                                                                                              ALU
+                                                                                                                        Add result           1
+                       Add                                                                                   Shift
+                                                                           RegDst                           left 2
+             4                                                             Branch
+                                                                           MemRead
+                                         Instruction [31 26]               MemtoReg
+                                                                Control    ALUOp
+                                                                           MemWrite
+                                                                           ALUSrc
+                                                                           RegWrite
+
+                                         Instruction [25 21]                Read
+             Read                                                           register 1
+        PC   address                                                                         Read
+                                         Instruction [20 16]                                data 1
+                                                                            Read
+                                                                            register 2                                      Zero
+                           Instruction
+                               [31- 0]                          0                  Registers Read                       ALU ALU
+                                                                M           Write           data 2           0                       Address          Read
+                                                                                                                           result                     data   1
+             Instruction                                        u           register                         M
+                                                                                                              u                                              M
+               memory                    Instruction [15 11]    x                                                                                            u
+                                                                1           Write                             x                                   Data
+                                                                            data                                                                             x
+                                                                                                             1                                   memory      0
+                                                                                                                                     Write
+                                                                                                                                     data
+                                                                                         16            32
+                                         Instruction [15 0]                                    Sign
+                                                                                              extend           ALU
+                                                                                                              control
+
+                                                                          Instruction [5 0]
+
+
+
+
+                                                              Write result to register
+                                                                Computer Architecture CS F342                                                                    BITS Pilani, Pilani Campus
+Single-cycle Implementation Notes
+
+• The steps are not really distinct as each instruction completes in
+  exactly one clock cycle - they simply indicate the sequence of data
+  flowing through the datapath.
+
+• The operation of the datapath during a cycle is purely
+  combinational - nothing is stored during a clock cycle
+
+• Therefore, the machine is stable in a particular state at the start of
+  a cycle and reaches a new stable state only at the end of the cycle
+
+• Very important for understanding single-cycle computing:
+
+                                   Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Load Instruction Steps
+lw $t1, offset($t2)
+  1.   Fetch instruction and increment PC
+  2.   Read base register from the register file: the base register ($t2)
+       is given by bits [25-21] of the instruction
+  3.   ALU computes sum of value read from the register file and the
+       sign-extended lower 16 bits [15:0] of the instruction
+  4.   The sum from the ALU is used as the address for the data
+       memory
+  5.   The data from the memory unit is written into the register file:
+       the destination register ($t1) is given by bits [20-16] of the
+       instruction
+
+
+
+                                    Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Load Instruction
+lw $t1, offset($t2)
+                                                                                                                                        0
+                                                                                                                                        M
+                                                                                                                                        u
+                                                                                                                                        x
+                                                                                                                         ALU
+                                                                                                                   Add result           1
+                     Add                                                                                Shift
+                                                                      RegDst                           left 2
+           4                                                          Branch
+                                                                      MemRead
+                                       Instruction [31- 26]           MemtoReg
+                                                              Control
+                                                                      ALUOp
+                                                                      MemWrite
+                                                                      ALUSrc
+                                                                      RegWrite
+
+                                       Instruction [25- 21]           Read
+      PC   Read                                                       register 1
+           address                                                                        Read
+                                       Instruction [20- 16]           Read               data 1
+                                                                      register 2                                       Zero
+                         Instruction                          0              Registers Read                        ALU ALU
+                             [31- 0]                                  Write                             0                                       Read
+                                                              M                       data 2                          result    Address                1
+           Instruction                                        u       register                          M                                       data
+                                                                                                        u                                              M
+             memory                    Instruction [15- 11]   x                                                                                        u
+                                                              1       Write                             x                                    Data      x
+                                                                      data                              1                                   memory     0
+                                                                                                                                Write
+                                                                                                                                data
+
+                                       Instruction [15- 0]                         16             32
+                                                                                          Sign
+                                                                                         extend           ALU
+                                                                                                         control
+
+                                                                    Instruction [5- 0]
+
+
+
+
+                                                              Computer Architecture CS F342                                                                BITS Pilani, Pilani Campus
+Branch Instruction Steps
+beq $t1, $t2, offset
+1.   Fetch instruction and increment PC
+
+2.   Read two register ($t1 and $t2) from the register file
+
+3.   ALU performs a subtract on the data values from the register file;
+     the value of PC+4 is added to the sign-extended lower 16 bits
+     (offset) of the instruction shifted left by two to give the branch
+     target address
+
+4.   The Zero result from the ALU is used to decide which adder result
+     (from step 1 or 3) to store in the PC
+
+                                 Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Branch Instruction
+beq $t1, $t2, offset
+                                                                                                                                           0
+                                                                                                                                           M
+                                                                                                                                           u
+                                                                                                                                           x
+                                                                                                                            ALU
+                                                                                                                      Add result           1
+                      Add
+                                                                                                           Shift
+                                                                         RegDst                           left 2
+            4                                                            Branch
+                                                                         MemRead
+                                        Instruction [31- 26]             MemtoReg
+                                                                 Control
+                                                                         ALUOp
+                                                                         MemWrite
+                                                                         ALUSrc
+                                                                         RegWrite
+
+                                        Instruction [25- 21]             Read
+       PC   Read                                                         register 1
+            address                                                                       Read
+                                        Instruction [20- 16]                             data 1
+                                                                         Read
+                                                                         register 2                                       Zero
+                          Instruction
+                              [31- 0]                            0              Registers Read                        ALU ALU
+                                                                         Write                             0                                       Read
+                                                                 M                       data 2                          result    Address                1
+            Instruction                                          u       register                          M                                       data
+                                                                                                           u                                              M
+              memory                    Instruction [15- 11]     x                                                                                        u
+                                                                         Write                             x                                    Data
+                                                                 1       data                                                                             x
+                                                                                                           1                                   memory     0
+                                                                                                                                   Write
+                                                                                                                                   data
+                                                                                      16             32
+                                        Instruction [15- 0]                                  Sign
+                                                                                            extend           ALU
+                                                                                                            control
+
+                                                                       Instruction [5- 0]
+
+
+
+
+                                                               Computer Architecture CS F342                                                                  BITS Pilani, Pilani Campus
+Single-Cycle Design Problems
+
+• Assuming fixed-period clock every instruction datapath uses one
+  clock cycle implies:
+ - CPI = 1
+ - Cycle time determined by length of the longest instruction path (load)
+       • But several instructions could run in a shorter clock cycle: waste of time
+       • Consider if we have more complicated instructions like floating point!
+ - Resources used more than once in the same cycle need to be duplicated
+       • Waste of hardware and chip area
+
+
+
+
+                                      Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Example: Fixed-period clock vs. Variable period
+clock in a single-cycle implementation
+• Consider a machine with an additional floating point unit. Assume functional unit
+  delays as follows
+ - Memory: 2 ns., ALU and adders: 2 ns., FPU add: 8 ns., FPU multiply: 16 ns., register file access
+      (read or write): 1 ns.
+ - Multiplexors, control unit, PC accesses, sign extension, wires: no delay
+• Assume instruction mix as follows
+ - All loads take same time and comprise 31%
+ - All stores take same time and comprise 21%
+ - R-format instructions comprise 27%
+ - Branches comprise 5%
+ - Jumps comprise 2%
+ - FP adds and subtracts take the same time and totally comprise 7%
+ - FP multiply and divides take the same time and totally comprise 7%
+• Compare the performance of
+• (a) A single-cycle implementation using a fixed-period clock
+• (b) One using a variable-period clock where each instruction executes in one clock cycle
+  that is only as long as it needs to be (not really practical but pretend it’s possible!)
+
+                                           Computer Architecture CS F342                                 BITS Pilani, Pilani Campus
+Solution
+ Instruction   Instr. Register ALU     Data       Register FPU         FPU    Total
+  class        mem. read       oper.   mem.       write    add/        mul/   time
+                                                           sub         div    ns.
+ Load word      2       1       2       2           1                          8
+ Store word     2       1       2       2                                      7
+ R-format       2       1       2       0           1                          6
+ Branch         2       1       2                                              5
+ Jump           2                                                              2
+ FP mul/div     2       1                           1                   16    20
+ FP add/sub     2       1                           1          8              12
+
+
+ • Clock period for fixed-period clock = longest instruction time = 20 ns.
+ • Average clock period for variable-period clock =
+   8  31% +7  21% + 6  27% + 5  5% + 2  2% + 20  7% + 12  7% = 7.0 ns.
+ • Therefore, performancevar-period /performancefixed-period = 20/7 = 2.9
+
+
+
+                                            Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Fixing the problem with single-cycle designs
+
+• One solution: a variable-period clock with different cycle times for
+  each instruction class
+ - Infeasible, as implementing a variable-speed clock is technically difficult
+
+
+• Another solution:
+ - Use a smaller cycle time…
+ - …have different instructions take different numbers of cycle by breaking
+     instructions into steps and fitting each step into one cycle
+ - Feasible: multicyle approach!
+
+
+
+
+                                        Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   31
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

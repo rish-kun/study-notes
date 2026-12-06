@@ -1,0 +1,555 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Single Cycle Data-path Implementation
+ - add, and, sub, or, lw, sw, beq, bne
+
+
+
+
+                                                                            2
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Implementing MIPS
+ • We're ready to look at an implementation of the MIPS instruction set
+ • Simplified to contain only
+ - Arithmetic-logic instructions: add, sub, and, or, slt
+ - Memory-reference instructions: lw, sw
+ - Control-flow instructions: beq, j
+
+
+                   6 bits   5 bits   5 bits    5 bits     5 bits      6 bits
+
+                    op       rs       rt        rd      shamt funct            R-Format
+                   6 bits   5 bits   5 bits               16 bits
+
+                    op       rs       rt                  offset               I-Format
+                   6 bits                     26 bits
+
+                    op                        address                          J-Format
+
+                                      Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Processor Implementation Styles
+
+• Single Cycle
+ - Perform each instruction in 1 clock cycle
+ - Clock cycle must be long enough for slowest instruction
+ - Disadvantage: only as fast as slowest instruction
+• Multi-Cycle
+ - Break fetch/execute cycle into multiple steps
+ - Perform 1 step in each clock cycle
+ - Advantage: each instruction uses only as many cycles as it needs
+• Pipelined
+ - Execute each instruction in multiple steps
+ - Perform 1 step per instruction in each clock cycle
+ - Process multiple instructions in parallel - assembly line
+                                                                                        4
+                                       Computer Architecture CS F342    BITS Pilani, Pilani Campus
+  Combinational Elements
+
+  • Works as an input  output function, e.g., ALU
+  • Combinational logic reads input data from one register and writes
+    output data to another, or same, register
+ - Read/Write happens in a single cycle - combinational element cannot store
+            data from one cycle to a future one.
+
+
+
+                                   Combinational logic hardware units
+
+
+               State                            State                     State
+                                                                                         Combinational logic
+              element   Combinational logic    element                   element
+                 1                                2
+
+
+
+
+Clock cycle
+                                                                                                                               5
+                                                         Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+State Elements on the Datapath: Register File
+
+• Registers are implemented with arrays of D flip-flops
+• State elements contain data in internal storage, e.g., registers and memory
+• All state elements together define the state of the machine
+                                  Clock
+
+
+
+
+             5 bits       Read register
+                          number 1               Read       32 bits
+                                                data 1
+             5 bits       Read register
+                          number 2
+             5 bits             Register file
+                          Write
+                          register
+                                                 Read       32 bits
+             32 bits      Write                 data 2
+                          data      Write
+
+
+
+                           Control signal
+
+
+                 Register file with two read ports
+                 and one write port
+                                                                                                  6
+                                                  Computer Architecture CS F342   BITS Pilani, Pilani Campus
+State Elements on the Datapath: Register File
+
+  • Port implementation:
+
+
+
+
+                                                                      Write port is implemented using a 5-to-32
+    Read ports are implemented
+                                                                      decoder for 32 registers.
+    with a pair of multiplexors:
+                                                                      Clock is relevant to write as register state
+    5 bit multiplexors for 32 registers
+                                                                      may change only at clock edge
+
+                                          Computer Architecture CS F342                                   BITS Pilani, Pilani Campus
+Single-cycle Implementation of MIPS
+
+• Our first implementation of MIPS will use a single long clock cycle for
+  every instruction
+• Every instruction begins on one up (or, down) clock edge and ends on the
+  next up (or, down) clock edge
+• This approach is not practical as it is much slower than a multicycle
+  implementation where different instruction classes can take different
+  numbers of cycles
+ - In a single-cycle implementation every instruction must take the same amount of
+     time as the slowest instruction
+ - In a multicycle implementation this problem is avoided by allowing quicker
+     instructions to use fewer cycles
+• Even though the single-cycle approach is not practical it is simple and
+  useful to understand first
+
+
+                                                                                       BITS Pilani, Pilani Campus
+Datapath: Instruction Fetch & PC Increment
+
+
+
+
+    Instruction
+    address
+                                       PC
+                   Instruction                       Add Sum
+     Instruction
+       memory
+
+
+
+     a. Instruction memory       b. Programcounter   c. Adder
+
+
+
+    Three elements used to store and fetch
+    instructions and increment the PC
+
+                                                                Datapath
+
+
+                                                                           BITS Pilani, Pilani Campus
+Instruction Fetch and PC Increment
+
+
+                                              Instruction <- MEM[PC]
+                                              PC <- PC + 4
+                         ADD
+
+
+              4
+
+
+        PC
+                  ADDR
+                     Memory
+                                     RD             Instruction
+
+
+
+                                                                                       10
+                               Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Datapath: R-Type Instruction
+
+
+                                                       ALU control                                                      ALU operation
+            5   Read                             3                                        Read                      3
+                register 1        Read                                                    register 1        Read
+ Register   5   Read             data 1                                                                    data 1
+                                                     Zero                                 Read
+ numbers        register 2
+                                                                                          register 2                     Zero
+                       Registers          Data   ALU ALU                    Instruction
+            5   Write                               result                                       Registers          ALU ALU
+                register                                                                  Write                        result
+                                  Read                                                    register
+                Write            data 2                                                                     Read
+    Data        data                                                                                       data 2
+                                                                                          Write
+                             RegWrite                                                     data
+                                                                                                       RegWrite
+                      a. Registers                   b. ALU
+
+
+
+
+        Two elements used to implement                                                                 Datapath
+        R-type instructions
+
+
+
+
+                                                              Computer Architecture CS F342                                             BITS Pilani, Pilani Campus
+Datapath: R-type Instruction
+
+
+                                                                        add rd, rs, rt
+        Instruction
+            op      rs         rt         rd      shamt funct           R[rd] <- R[rs] + R[rt];
+
+                           5        5       5              Operation
+                                                                    3
+                         RN1     RN2      WN
+                                           RD1
+                         Register File                         ALU       Zero
+                    WD
+
+                                            RD2
+                               RegWrite
+
+
+
+
+                                    Computer Architecture CS F342                                 BITS Pilani, Pilani Campus
+Datapath: Load/Store Instruction
+
+
+                                                                                                      3   ALU operation
+                                                                      Read
+              MemWrite                                                register 1         Read                                        MemWrite
+                                                                                        data 1
+                                                                      Read
+                                                       Instruction    register 2                          Zero
+                                                                             Registers                ALU ALU
+   Address         Read                                               Write                                                              Read
+                   data    16             32                                                             result           Address        data
+                                                                      register          Read
+                                  Sign
+                                 extend                               Write            data 2
+   Write      Data                                                    data                                                           Data
+   data      memory                                                                                                                 memory
+                                                                      RegWrite                                            Write
+                                                                                                                          data
+                                                                                   16            32
+              MemRead                                                                    Sign                                        MemRead
+                                                                                        extend
+
+    a. Data memory unit   b. Sign-extension unit
+
+
+
+
+   Two additional elements used
+                                                                                                 Datapath
+   To implement load/stores
+
+
+
+
+                                                   Computer Architecture CS F342                                                                BITS Pilani, Pilani Campus
+Datapath: lw Instruction
+
+                                                       lw rt, offset(rs)
+                                       R[rt] <- MEM[R[rs] + s_extend(offset)];
+
+
+
+
+                       Computer Architecture CS F342                        BITS Pilani, Pilani Campus
+Datapath: sw Instruction
+
+                                                      sw rt, offset(rs)
+                                  MEM[R[rs] + sign_extend(offset)] <- R[rt]
+
+
+
+
+                      Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+   Combining R-Type and Load/Store Datapaths
+                    Input is either register (R-type) or sign-extended
+                    lower half of instruction (load/store)
+
+
+
+
+Data is either
+from ALU (R-type)
+or memory (load)
+
+
+                                                                                         16
+                                     Computer Architecture CS F342       BITS Pilani, Pilani Campus
+ Adding Instruction Fetch Datapath
+
+                                 Separate adder as ALU operations and PC
+                                 increment occur in the same clock cycle
+                        Add
+
+                4
+
+                                Read      Registers
+                                                                         ALU operation
+                                register 1                           3                       MemWrite
+        PC    Read
+                                Read           Read                                                  MemtoReg
+              address
+                                register 2   data 1   ALUSrc            Zero
+                Instruction                                          ALU ALU
+                                Write          Read                                Address    Read
+                                register     data 2          M         result                 data
+                                                             u                                          M
+               Instruction      Write                        x                                          u
+                 memory                                                                   Data          x
+                                data                                                     memory
+                                                                                   Write
+                                RegWrite                                           data
+                                        16    Sign 32                             MemRead
+                                             extend
+Separate instruction memory
+as instruction and data read
+occur in the same clock cycle
+
+                                                                                                                                17
+                                                  Computer Architecture CS F342                                 BITS Pilani, Pilani Campus
+Datapath: Branch Instruction
+
+• e.g., beq rs, rt, offset
+• Read register operands
+• Compare operands
+ - Use ALU, subtract and check Zero
+     output
+• Calculate target address
+ - Sign-extend displacement
+ - Shift left 2 places
+ - Add to PC + 4
+      • Calculated by instruction fetch
+
+                                                                                          18
+                                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Datapath: Branch Instruction
+
+
+                                                                   PC +4 from
+        op   rs         rt       offset/immediate                  instruction
+                                                  16               datapath       ADD
+                    5        5                         Operation
+                                                                            <<2
+                  RN1     RN2         WN
+                                       RD1
+                  Register File                          ALU         Zero
+              WD
+
+                                       RD2
+                        RegWrite
+
+
+                                 16
+                                        E
+                                        X    32
+                                                           beq rs, rt, offset
+                                        T
+                                        N                  if (R[rs] == R[rt]) then
+                                        D
+                                                             PC <- PC+4 + s_extend(offset<<2)
+                                                                                           BITS Pilani, Pilani Campus
+ Complete Datapath: Single Cycle
+
+                                                                              Branch Instruction
+                                                                              Datapath
+
+                                                                     New multiplexor
+
+
+
+                                                                Extra adder needed as both
+                                                                adders operate in each cycle
+
+
+
+
+Instruction address is either
+PC+4 or branch target address
+
+
+
+
+                                                                                                                   20
+                                Computer Architecture CS F342                                      BITS Pilani, Pilani Campus
+Execution of add Instruction
+
+
+                        ADD
+                                                                                                                  M
+                                                                                                      ADD
+                                                                                                      ADD         U
+             4                                                                                                    X
+
+
+
+     PC                                                                                   <<2                  PCSrc
+                                    Instruction
+              ADDR             RD
+                                    32   16             5        5      5                 Operation
+                 Instruction                                                                    3
+                   Memory                          RN1        RN2      WN
+                                                                        RD1
+                                                   Register File                            ALU         Zero
+                                                  WD
+
+                                                                                   M                            MemWrite
+                                                                        RD2        U                        ADDR                MemtoReg
+                                                            RegWrite               X
+                                                                                                                  Data
+                                                                        E                                        Memory    RD      M
+                                                                                                                                   U
+                                                                16      X   32   ALUSrc                                            X
+                                                                        T                                   WD
+                                                                        N                                        MemRead
+   add rd, rs, rt                                                       D
+
+
+
+
+                                                                                                                                                           21
+                                                       Computer Architecture CS F342                                                       BITS Pilani, Pilani Campus
+Execution of lw Instruction
+
+
+                      ADD
+                                                                                                               M
+                                                                                                    ADD
+                                                                                                    ADD        U
+            4                                                                                                  X
+
+
+
+     PC                                                                                 <<2                  PCSrc
+                                   Instruction
+            ADDR              RD
+                                   32   16            5       5       5                 Operation
+                Instruction                                                                   3
+                  Memory                          RN1       RN2      WN
+                                                                      RD1
+                                                  Register File                           ALU         Zero
+                                                 WD
+
+                                                                                 M                           MemWrite
+                                                                      RD2        U                        ADDR                MemtoReg
+                                                          RegWrite               X
+                                                                                                                Data
+                                                                     E                                         Memory    RD      M
+                                                                                                                                 U
+                                                              16     X    32   ALUSrc                                            X
+                                                                     T                                    WD
+                                                                     N                                         MemRead
+   lw rt, offset(rs)                                                 D
+
+
+
+
+                                                                                                                                                         22
+                                                      Computer Architecture CS F342                                                      BITS Pilani, Pilani Campus
+Execution of sw Instruction
+
+
+                     ADD
+                                                                                                              M
+                                                                                                   ADD
+                                                                                                   ADD        U
+           4                                                                                                  X
+
+
+
+   PC                                                                                  <<2                  PCSrc
+                                  Instruction
+           ADDR              RD
+                                  32   16            5       5       5                 Operation
+               Instruction                                                                   3
+                 Memory                          RN1       RN2      WN
+                                                                     RD1
+                                                 Register File                           ALU         Zero
+                                                WD
+
+                                                                                M                           MemWrite
+                                                                     RD2        U                        ADDR                MemtoReg
+                                                         RegWrite               X
+                                                                                                               Data
+                                                                    E                                         Memory    RD      M
+                                                                                                                                U
+                                                             16     X    32   ALUSrc                                            X
+                                                                    T                                    WD
+                                                                    N                                         MemRead
+ sw rt, offset(rs)                                                  D
+
+
+
+
+                                                                                                                                                        23
+                                                           Computer Architecture CS F342                                                BITS Pilani, Pilani Campus
+Execution of beq Instruction
+
+
+                        ADD
+                                                                                                                  M
+                                                                                                       ADD
+                                                                                                       ADD        U
+              4                                                                                                   X
+
+
+
+      PC                                                                                   <<2                  PCSrc
+                                     Instruction
+              ADDR              RD
+                                     32   16             5       5       5                 Operation
+                  Instruction                                                                    3
+                    Memory                          RN1        RN2      WN
+                                                                         RD1
+                                                    Register File                            ALU         Zero
+                                                   WD
+
+                                                                                    M                           MemWrite
+                                                                         RD2        U                        ADDR                MemtoReg
+                                                             RegWrite               X
+                                                                                                                   Data
+                                                                        E                                         Memory    RD      M
+                                                                                                                                    U
+                                                                 16     X    32   ALUSrc                                            X
+                                                                        T                                    WD
+                                                                        N                                         MemRead
+   beq rs, rt, offset                                                   D
+
+
+
+
+                                                                                                                                                            24
+                                                        Computer Architecture CS F342                                                       BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   25
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

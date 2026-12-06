@@ -1,0 +1,1785 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• MIPS Pipelined Architecture
+ - Multiple instructions are overlapped in execution
+• Datapath Design
+• Hazards
+• Control Design
+
+
+
+
+                                                                           2
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Pipelining
+                  Start work ASAP!! Do not waste time!
+                          6 PM   7   8   9      10      11     12         1   2 AM
+               Time
+              Task
+              order
+
+                                                                         Not pipelined
+                      A
+
+                      B
+
+                      C
+
+                      D
+
+
+
+
+         Assume 30 min. each task - wash, dry, fold, store - and that
+         separate tasks use separate hardware and so can be overlapped
+                          6 PM   7   8   9      10      11     12         1   2 AM
+               Time
+
+
+              Task
+              order
+
+                      A
+                                                                          Pipelined
+                      B
+
+                      C
+
+
+                      D
+                                                                                                         3
+                                         Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+  Pipelined vs. Single-Cycle Instruction Execution:
+  the Plan
+                        Program
+                        execution                       2             4             6            8             10            12           14      16            18
+                        order          Time
+
+                                                                                                                                        Single-cycle
+                        (in instructions)
+                                              Instruction                         Data
+                           lw $1, 100($0)        fetch
+                                                          Reg        ALU
+                                                                                 access
+                                                                                           Reg
+
+                                                                                                     Instruction                         Data
+                           lw $2, 200($0)                            8 ns                               fetch
+                                                                                                                 Reg        ALU
+                                                                                                                                        access
+                                                                                                                                                 Reg
+
+                                                                                                                                                       Instruction
+                           lw $3, 300($0)                                                                                   8 ns                          fetch
+                                                                                                                                                                     ...
+                                                                                                                                                             8 ns
+
+                   Assume 2ns for memory access, ALU operation; 1ns for register access:
+                   therefore, single cycle clock 8ns; pipelined clock cycle 2ns.
+
+                        Program
+                        execution                      2              4             6            8             10            12           14
+                                        Time
+                        order
+Multiple                (in instructions)
+                                             Instruction                                 Data
+                            lw $1, 100($0)                        Reg        ALU                     Reg
+instructions are                                fetch                                   access
+                                                                                                                                               Pipelined
+                                                            Instruction                                Data
+overlapped in              lw $2, 200($0)       2 ns           fetch
+                                                                                Reg       ALU
+                                                                                                      access
+                                                                                                                    Reg
+
+execution                  lw $3, 300($0)                     2 ns
+                                                                          Instruction
+                                                                                           Reg          ALU
+                                                                                                                     Data
+                                                                                                                                  Reg
+                                                                             fetch                                  access
+
+                                                                            2 ns        2 ns           2 ns          2 ns          2 ns
+                                                                                                                                                                                           4
+                                                                  Computer Architecture CS F342                                                                            BITS Pilani, Pilani Campus
+Pipelining: Keep in Mind
+
+•   Pipelining does not reduce latency of a single task, it
+    increases throughput of entire workload
+
+•   Pipeline rate is limited by longest stage
+ - Potential speedup = number of pipeline stages
+ - Unbalanced lengths of pipeline stages reduces speedup
+
+
+
+
+                                                                                5
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS Pipelining
+
+• What makes it easy with MIPS?
+ - All instructions are same length
+       • So fetch and decode stages are similar for all instructions
+ - Just a few instruction formats
+       • Simplifies instruction decode and makes it possible in one stage
+ - Memory operands appear only in load/stores
+       • So memory access can be deferred to exactly one later stage
+ - Operands are aligned in memory
+       • One data transfer instruction requires one memory access stage
+                  R         op          rs            rt             rd    shamt   funct
+                  I         op          rs            rt             16 bit address
+                  J         op                        26 bit address
+
+
+                                                                                                           6
+                                         Computer Architecture CS F342                     BITS Pilani, Pilani Campus
+Pipelining MIPS
+
+• What makes it hard?
+ - Structural hazards: different instructions, at different stages, in the
+     pipeline want to use the same hardware resource
+ - Control hazards: succeeding instruction, to put into pipeline,
+     depends on the outcome of a previous branch instruction, already in
+     pipeline
+ - Data hazards: an instruction in the pipeline requires data to be
+     computed by a previous instruction still in the pipeline
+
+
+• Before actually building the pipelined datapath and control
+  we first briefly examine these potential hazards individually…
+                                                                                               7
+                                  Computer Architecture CS F342                BITS Pilani, Pilani Campus
+Structural Hazards
+
+• Structural hazard: inadequate hardware to simultaneously support all
+  instructions in the pipeline in the same clock cycle
+ - e.g., suppose single - instruction and data memory in pipeline below with one read port
+
+                       Program
+                       execution                      2             4             6              8            10            12            14
+                                       Time
+                       order
+                       (in instructions)
+                                            Instruction                                  Data
+                           lw $1, 100($0)                       Reg        ALU                       Reg
+                                               fetch                                    access
+                                                                                                                                  Pipelined
+                                                          Instruction                                 Data
+                          lw $2, 200($0)       2 ns          fetch
+                                                                              Reg        ALU
+                                                                                                     access
+                                                                                                                   Reg
+                                                                                                                                  Hazard if single memory
+                                                                        Instruction                                 Data
+                          lw $3, 300($0)                    2 ns                            Reg       ALU                        Reg
+                                                                           fetch                                   access
+                                                                                      Instruction                                 Data
+                          lw $4, 400($0)                                                                   Reg      ALU                        Reg
+                                                                          2 ns           fetch                                   access
+
+                                                                                        2 ns          2 ns          2 ns          2 ns          2 ns
+
+
+
+• MIPS was designed to be pipelined: structural hazards are easy to avoid!
+
+                                                                                                                                                                            8
+                                                       Computer Architecture CS F342                                                                        BITS Pilani, Pilani Campus
+Control Hazards
+
+• Control hazard: need to make a decision based on the result of a
+  previous instruction still executing in pipeline
+• Solution 1 Stall the pipeline
+           Program
+           execution                              2             4             6             8            10         12            14     16
+           order             Time
+           (in instructions)
+                                    Instruction
+                                                        Reg          ALU
+                                                                                   Data
+                                                                                                Reg                          Note that branch outcome is
+              add $4, $5, $6           fetch                                      access                                     computed in ID stage with
+                                                  Instruction                                    Data                        added hardware (later…)
+               beq $1, $2, 40                                           Reg        ALU                      Reg
+                                       2ns           fetch                                      access
+
+                                                                              Instruction                                 Data
+               lw $3, 300($0)                                       bubble       fetch
+                                                                                                      Reg     ALU
+                                                                                                                         access
+                                                                                                                                   Reg
+
+
+                                                          4 ns                     2ns
+
+
+                                                                Pipeline stall
+
+
+
+
+                                                                                                                                                                           9
+                                                                Computer Architecture CS F342                                                              BITS Pilani, Pilani Campus
+    Control Hazards
+• Solution 2 Predict branch outcome Program
+                                          execution                         2             4            6            8             10             12            14
+ - e.g., predict branch-not-taken       order             Time
+                                          (in instructions)
+                                                                   Instruction                              Data
+                                             add $4, $5, $6           fetch
+                                                                               Reg               ALU
+                                                                                                           access
+                                                                                                                        Reg
+
+                                                                                Instruction                               Data
+                                              beq $1, $2, 40                       fetch
+                                                                                            Reg              ALU
+                                                                                                                         access
+                                                                                                                                       Reg
+                                                                     2 ns
+                                                                                              Instruction                                Data
+                                              lw $3, 300($0)                                     fetch
+                                                                                                          Reg             ALU
+                                                                                                                                        access
+                                                                                                                                                      Reg
+                                                                                  2 ns
+
+                                                    Prediction success
+                                         Program
+                                         execution                          2             4            6            8             10             12            14
+                                         order             Time
+                                         (in instructions)
+                                                                   Instruction                              Data
+                                             add $4, $5 ,$6                    Reg              ALU                     Reg
+                                                                      fetch                                access
+
+                                                                             Instruction                                 Data
+                                             beq $1, $2, 40                     fetch
+                                                                                         Reg                ALU
+                                                                                                                        access
+                                                                                                                                   Reg
+                                                                     2 ns
+                                                                                              bubble       bubble       bubble         bubble     bubble
+
+                                                                                                       Instruction                                     Data
+                                                                                                                   Reg                  ALU                     Reg
+                                                 or $7, $8, $9                                            fetch                                       access
+                                                                                         4 ns
+
+                                      Prediction failure: undo (=flush) lw                                                                                                  10
+                                         Computer Architecture CS F342                                                                                      BITS Pilani, Pilani Campus
+ Control Hazards
+• Solution 3 Delayed branch: always execute the sequentially next statement with
+  the branch executing after one instruction delay - compiler’s job to find a
+  statement that can be put in the slot that is independent of branch outcome
+ - MIPS does this
+               Program
+               execution                              2             4             6            8            10            12     14
+               order             Time
+               (in instructions)
+
+                  beq $1, $2, 40        Instruction                                    Data
+                                                            Reg         ALU                        Reg
+                                           fetch                                      access
+
+                  add $4, $5, $6                      Instruction                                   Data
+                                                                          Reg          ALU                   Reg
+                (d elayed branch slot) 2 ns              fetch                                     access
+
+                                                                    Instruction                                   Data
+                   lw $3, 300($0)                                                        Reg        ALU                    Reg
+                                                          2 ns         fetch                                     access
+
+                                                                        2 ns
+
+
+
+                                 Delayed branch beq is followed by add that is
+                                 independent of branch outcome
+                                                                                                                                                      11
+                                                             Computer Architecture CS F342                                            BITS Pilani, Pilani Campus
+Data Hazards
+  • Data hazard: instruction needs data from the result of a previous
+    instruction still executing in pipeline
+  • Solution Forward data if possible…
+                                                           2                 4            6             8           10
+                                      Time                                                                                 Instruction pipeline diagram:
+                                                                                                                           shade indicates use -
+                   add $s0, $t0, $t1             IF                ID                EX           MEM          WB          left=write, right=read
+
+
+
+
+           P rogra m
+           e xe cution                       2                 4                 6            8           10
+           order           T im e
+           (in instructions)
+                                                                                                                         Without forwarding - RED line -
+              a dd $s0 , $ t0 , $t1     IF            ID                EX           MEM           WB
+                                                                                                                         data has to go back in time;
+                                                                                                                         With forwarding - GREEN line -
+                                                                                                                         data is available in time
+              sub $ t2, $s0 , $ t3                    IF                ID            EX           M EM        WB
+
+
+                                                                                                                                                                           12
+                                                                         Computer Architecture CS F342                                                     BITS Pilani, Pilani Campus
+Data Hazards
+• Forwarding may not be enough
+ - e.g., if an R-type instruction following a load uses the result of the
+     load - called load-use data hazard
+                                                   2                4               6              8          10         12        14
+            P rogra m       Time
+            execution
+            order
+            (in instructions)
+
+                lw $ s0 , 2 0($t1)        IF             ID                EX            MEM            WB
+                                                                                                                                   Without a stall it is impossible
+                                                                                                                                   to provide input to the sub
+                                                                                                                                   instruction in time
+                sub $ t2 , $ s0 , $ t3                   IF                ID              EX          MEM          WB
+
+
+
+                                               2                4               6              8             10        12      14
+           P rogra m      Time
+           execution
+           order
+           (in instructions)
+                                                                                                                               With a one-stage stall, forwarding
+              lw $ s0 , 2 0($t1)         IF             ID
+                                                                                                                               can get the data to the sub
+                                                                          EX            MEM            WB
+
+                                                                                                                               instruction in time
+                                                       bubble           bubble          bubble         bubble      bubble
+
+
+              sub $ t2 , $ s0 , $ t3                                      IF              ID             EX        MEM        WB
+                                                                                                                                                                                      13
+                                                                                Computer Architecture CS F342                                                         BITS Pilani, Pilani Campus
+Data Hazards
+• Forwarding may not be enough
+ - e.g., if an R-type instruction following a load uses the result of the
+     load - called load-use data hazard
+                                                   2                4               6              8          10         12        14
+            P rogra m       Time
+            execution
+            order
+            (in instructions)
+
+                lw $ s0 , 2 0($t1)        IF             ID                EX            MEM            WB
+                                                                                                                                   Without a stall it is impossible
+                                                                                                                                   to provide input to the sub
+                                                                                                                                   instruction in time
+                sub $ t2 , $ s0 , $ t3                   IF                ID              EX          MEM          WB
+
+
+
+                                               2                4               6              8             10        12      14
+           P rogra m      Time
+           execution
+           order
+           (in instructions)
+                                                                                                                               With a one-stage stall, forwarding
+              lw $ s0 , 2 0($t1)         IF             ID
+                                                                                                                               can get the data to the sub
+                                                                          EX            MEM            WB
+
+                                                                                                                               instruction in time
+                                                       bubble           bubble          bubble         bubble      bubble
+
+
+              sub $ t2 , $ s0 , $ t3                                      IF              ID             EX        MEM        WB
+                                                                                                                                                                                      14
+                                                                                Computer Architecture CS F342                                                         BITS Pilani, Pilani Campus
+Reordering Code to Avoid Pipeline Stall
+(Software Solution)
+• Example:
+lw $t0, 0($t1)
+lw $t2, 4($t1)
+                    Data hazard
+sw $t2, 0($t1)
+sw $t0, 4($t1)
+
+
+• Reordered code:
+lw $t0, 0($t1)
+lw $t2, 4($t1)
+sw $t0, 4($t1)      Interchanged
+sw $t2, 0($t1)
+
+
+                                                                                   15
+                                   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Pipelined Datapath
+
+• We now move to actually building a pipelined datapath
+• First recall the 5 steps in instruction execution
+   1.   Instruction Fetch & PC Increment (IF)
+   2.   Instruction Decode and Register Read (ID)
+   3.   Execution or calculate address (EX)
+   4.   Memory access (MEM)
+   5.   Write result into register (WB)
+• Review: single-cycle processor
+ - All 5 steps done in a single clock cycle
+ - Dedicated hardware required for each step
+
+
+• What happens if we break the execution into multiple cycles, but keep the extra
+  hardware?                                                                                     16
+                                       Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Pipelined Datapath
+
+
+
+
+                                                                     17
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Review - Single-Cycle Datapath “Steps”
+
+
+                      ADD
+
+
+              4                                                                             ADD
+
+
+       PC                                                                       <<2
+                                        Instruction I
+             ADDR        RD
+                              32   16     32
+                                                    5       5    5
+               Instruction
+                 Memory                         RN1       RN2   WN
+                                                                 RD1                               Zero
+                                                Register File                              ALU
+                                               WD
+                                                                 RD2              M
+                                                                                  U                   ADDR
+                                                                                  X
+                                                                                                            Data
+                                                                 E                                         Memory RD          M
+                                                                                                                              U
+                                                           16    X   32                                                       X
+                                                                 T                                    WD
+                                                                 N
+                                                                 D
+
+
+
+
+               IF                                        ID                           EX                  MEM            WB
+        Instruction Fetch                 Instruction Decode              Execute/ Address Calc.   Memory Access       Write Back
+                                                                                                                                                  18
+                                                        Computer Architecture CS F342                                             BITS Pilani, Pilani Campus
+Pipelined Datapath - Key Idea
+• What happens if we break the execution into multiple cycles,
+  but keep the extra hardware?
+ - Answer: We may be able to start executing a new instruction at each
+     clock cycle - pipelining
+• …but we shall need extra registers to hold data between cycles
+ - pipeline registers
+
+
+
+
+                                                                                           19
+                                Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Pipelined Datapath
+
+                                 Pipeline registers wide enough to hold data coming in
+                    ADD
+
+
+            4                                                                           ADD
+                                 64 bits                                  128 bits
+       PC                                                                      <<2              97 bits                64 bits
+                                       Instruction I
+            ADDR       RD
+                            32    16     32
+                                                   5       5     5
+             Instruction
+               Memory                          RN1       RN2   WN
+                                                                RD1
+                                                                                                  Zero
+                                               Register File                           ALU
+                                              WD
+                                                                RD2              M
+                                                                                 U                    ADDR
+                                                                                 X
+                                                                                                            Data
+                                                                E                                          Memory RD         M
+                                                                                                                             U
+                                                          16    X    32                                                      X
+                                                                T                                     WD
+                                                                N
+                                                                D
+
+
+
+
+                            IF/ID                                    ID/EX                   EX/MEM              MEM/WB
+                                                                                                                                                 20
+                                                       Computer Architecture CS F342                                             BITS Pilani, Pilani Campus
+Pipelined Datapath
+
+                                 Pipeline registers wide enough to hold data coming in
+                    ADD
+
+
+            4                                                                           ADD
+                                 64 bits                                  128 bits
+       PC                                                                      <<2              97 bits                64 bits
+                                       Instruction I
+            ADDR       RD
+                            32    16     32
+                                                   5       5     5
+             Instruction
+               Memory                          RN1       RN2   WN
+                                                                RD1
+                                                                                                  Zero
+                                               Register File                           ALU
+                                              WD
+                                                                RD2              M
+                                                                                 U                    ADDR
+                                                                                 X
+                                                                                                            Data
+                                                                E                                          Memory RD         M
+                                                                                                                             U
+                                                          16    X    32                                                      X
+                                                                T                                     WD
+                                                                N
+                                                                D
+
+
+
+
+                            IF/ID                                    ID/EX                   EX/MEM              MEM/WB
+                            Only data flowing right to left may cause hazard…, why?
+                                                                                                                                                 21
+                                                       Computer Architecture CS F342                                             BITS Pilani, Pilani Campus
+IF for Load, Store, …
+
+
+
+
+                                                                        22
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+ID for Load, Store, …
+
+
+
+
+                                                                        23
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+EX for Load
+
+
+
+
+                                                              24
+              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MEM for Load
+
+
+
+
+                                                               25
+               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+WB for Load
+
+
+
+
+               Wrong
+              register
+              number
+
+
+                                                                         26
+                         Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Corrected Datapath for Load
+
+
+
+
+                                                                      27
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+EX for Store
+
+
+
+
+                                                               28
+               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MEM for Store
+
+
+
+
+                                                                29
+                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+WB for Store
+
+
+
+
+                                                               30
+               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Bug in the Datapath
+
+                               IF/ID                                          ID/EX               EX/MEM                    MEM/WB
+                  ADD
+
+
+          4                                                                                  ADD
+
+
+     PC                                                                               <<2
+                                            Instruction I
+          ADDR       RD
+                          32           16     32
+                                                        5       5    5
+           Instruction
+             Memory                                 RN1       RN2   WN
+                                                                     RD1
+                                                    Register File                           ALU
+                                                   WD
+                                                                     RD2               M
+                                                                                       U                   ADDR
+                                                                                       X
+                                                                                                                 Data
+                                                                     E                                          Memory RD            M
+                                                                                                                                     U
+                                                               16    X   32                                                          X
+                                                                     T                                     WD
+                                                                     N
+                                                                     D
+
+
+
+
+              Write register number comes from another later instruction!
+                                                                                                                                                         31
+                                                            Computer Architecture CS F342                                                BITS Pilani, Pilani Campus
+Corrected Datapath
+                            IF/ID                                ID/EX                 EX/MEM                  MEM/WB
+
+                   ADD
+                                                                                  ADD
+              4                 64 bits                              133 bits
+                                                                                           102 bits                69 bits
+                                                                          <<2
+      PC
+           ADDR       RD                5
+                                            RN1            RD1
+                           32
+                                                                                 ALU            Zero
+            Instruction                     RN2
+                                        5
+              Memory                              Register
+                                        5
+                                            WN      File RD2                M
+                                            WD                              U                    ADDR
+                                                                            X
+                                                                                                        Data
+                                                          E                                            Memory RD             M
+                                                                                                                             U
+                                                     16   X 32                                                               X
+                                                          T                                      WD
+                                                          N
+                                    5                     D
+
+
+
+
+             Destination register number is also passed through ID/EX, EX/MEM
+             and MEM/WB registers, which are now wider by 5 bits
+                                                                                                                                             32
+                                                 Computer Architecture CS F342                                               BITS Pilani, Pilani Campus
+Pipelined Example
+
+ • Consider the following instruction sequence:
+    lw     $t0,     10($t1)
+     sw $t3,       20($t4)
+     add $t5,      $t6, $t7
+     sub $t8,      $t9, $t10
+
+
+
+
+                                                                              33
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 1
+           LW
+
+
+
+
+                                                                       34
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 2
+
+           SW          LW
+
+
+
+
+                                                                        35
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 3
+          ADD         SW                           LW
+
+
+
+
+                                                                        36
+                       Computer Architecture CS F342    BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 4
+
+          SUB         ADD                          SW   LW
+
+
+
+
+                                                                             37
+                       Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 5
+
+                        SUB                        ADD   SW   LW
+
+
+
+
+                                                                                   38
+                        Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 6
+
+                                                   SUB   ADD   SW
+
+
+
+
+                                                                                    39
+                        Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 7
+                                                       SUB   ADD
+
+
+
+
+                                                                               40
+                       Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Single-Clock-Cycle Diagram: Clock Cycle 8
+
+                                                       SUB
+
+
+
+
+                                                                         41
+                       Computer Architecture CS F342     BITS Pilani, Pilani Campus
+Alternative View - Multiple-Clock-Cycle Diagram
+
+
+                              CC 1   CC 2     CC 3        CC 4         CC 5       CC 6      CC 7      CC 8
+                                                                                          Time axis
+         lw $t0, 10($t1)       IM    REG       ALU          DM              REG
+
+
+
+
+         sw $t3, 20($t4)              IM       REG          ALU             DM     REG
+
+
+
+
+         add $t5, $t6, $t7                      IM          REG             ALU     DM       REG
+
+
+
+
+         sub $t8, $t9, $t10                                  IM             REG     ALU       DM      REG
+
+
+
+
+                                                                                                                             42
+                                            Computer Architecture CS F342                                    BITS Pilani, Pilani Campus
+Notes
+• One significant difference in the execution of an R-type instruction
+  between multicycle and pipelined implementations:
+ - Register write-back for the R-type instruction is the 5th (the last write-back)
+     pipeline stage vs. the 4th stage for the multicycle implementation. Why?
+ - Think of structural hazards when writing to the register file…
+
+
+• The essential difference between the pipeline and multicycle
+  implementations is the insertion of pipeline registers to decouple the
+  5 stages
+• The CPI of an ideal pipeline (no stalls) is 1. Why?
+• As we develop control for the pipeline keep in mind that we are not
+  considering jump - should not be too hard to implement!
+
+                                                                                                       43
+                                         Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+Recall Single-Cycle Control - the Datapath
+                                                                                                                                       0
+                                                                                                                                       M
+                                                                                                                                       u
+                                                                                                                                       x
+                                                                                                                        ALU
+                                                                                                                Add                    1
+                                                                                                                      result
+               Add
+                                                                                                     Shift                                 PCSrc
+                                                                   RegDst                           left 2
+     4                                                             Branch
+                                                                   MemRead
+                                 Instruction [31 26]               MemtoReg
+                                                        Control
+                                                                   ALUOp
+                                                                   MemWrite
+                                                                   ALUSrc
+                                                                   RegWrite
+
+                                 Instruction [25 21]                Read
+     Read                                                           register 1
+PC                                                                                   Read
+     address
+                                 Instruction [20 16]                                data 1
+                                                                    Read
+                                                                    register 2                                      Zero
+                   Instruction
+                                                        0                  Registers Read                       ALU ALU
+                       [31- 0]                                                                       0                                             Read
+                                                        M           Write           data 2                         result      Address                    1
+     Instruction                                         u          register                         M                                             data
+                                                                                                      u                                                   M
+       memory                                            x                                                                                                u
+                                 Instruction [15 11]                Write                             x
+                                                        1                                                                                    Data         x
+                                                                    data                             1                                      memory        0
+                                                                                                                               Write
+                                                                                                                               data
+                                                                                 16            32
+                                 Instruction [15 0]                                    Sign
+                                                                                      extend           ALU
+                                                                                                      control
+
+                                                                  Instruction [5 0]
+
+
+                                                                                                                                                                              44
+                                                       Computer Architecture CS F342                                                                          BITS Pilani, Pilani Campus
+   Recall Single-Cycle - ALU Control
+Instruction AluOp   Instruction    Funct Field Desired             ALU control
+opcode              operation                 ALU action             input        ALUOp        Funct field   Operation
+LW          00       load word      xxxxxx         add         010           ALUOp1 ALUOp0 F5 F4 F3 F2 F1 F0
+SW          00       store word     xxxxxx         add         010              0       0  X X X X X X         010
+Branch eq   01       branch eq      xxxxxx         subtract    110             0        1  X X X X X X         110
+R-type      10       add            100000         add         010              1       X  X X 0 0 0 0         010
+R-type      10       subtract       100010         subtract    110              1       X  X X 0 0 1 0         110
+R-type      10       AND            100100         and         000              1       X  X X 0 1 0 0         000
+                                                                                1       X  X X 0 1 0 1         001
+R-type      10       OR             100101         or          001
+                                                                                1       X  X X 1 0 1 0         111
+R-type      10       set on less    101010         set on less 111
+                                                                                  Truth table for ALU control bits
+
+
+
+
+                                                                                                                          45
+                                             Computer Architecture CS F342                                BITS Pilani, Pilani Campus
+Recall Single-Cycle - Control Signals
+                                                       Effect of control bits
+                Signal Name      Effect when deasserted                                            Effect when asserted
+
+                RegDst        The register destination number for the                    The register destination number for the
+                              Write register comes from the rt field (bits 20-16)        Write register comes from the rd field (bits 15-11)
+                RegWrite       None                                                      The register on the Write register input is written
+                                                                                         with the value on the Write data input
+                AlLUSrc        The second ALU operand comes from the                     The second ALU operand is the sign-extended,
+                               second register file output (Read data 2)                  lower 16 bits of the instruction
+                PCSrc         The PC is replaced by the output of the adder              The PC is replaced by the output of the adder
+                              that computes the value of PC + 4                           that computes the branch target
+                MemRead        None                                                      Data memory contents designated by the address
+                                                                                         input are put on the first Read data output
+                MemWrite       None                                                      Data memory contents designated by the address
+                                                                                         input are replaced by the value of the Write data input
+                MemtoReg       The value fed to the register Write data input            The value fed to the register Write data input
+                               comes from the ALU                                        comes from the data memory
+                                                      Memto- Reg Mem Mem
+                            Instruction RegDst ALUSrc  Reg   Write Read Write Branch ALUOp1 ALUp0
+ Determining
+                           R-format       1      0      0     1     0    0       0      1     0
+ Control bits              lw             0      1      1     1     1    0       0      0     0
+                           sw             X      1      X     0     0    1       0      0     0
+                           beq            X      0      X     0     0    0       1      0     1                                                                    46
+                                                              Computer Architecture CS F342                                                        BITS Pilani, Pilani Campus
+Pipeline Control
+• Initial design - motivated by single-cycle datapath control - use the
+  same control signals
+• Observe:
+ - No separate write signal for the PC as it is written every cycle                 Will be modified
+                                                                                      by hazard detection
+ - No separate write signals for the pipeline registers as they are written every   unit!!
+
+     cycle
+ - No separate read signal for instruction memory as it is read every clock cycle
+ - No separate read signal for register file as it is read every clock cycle
+• Need to set control signals during each pipeline stage
+• Since control signals are associated with components active during a
+  single pipeline stage, can group control lines into five groups
+  according to pipeline stage
+                                                                                                                47
+                                       Computer Architecture CS F342                            BITS Pilani, Pilani Campus
+Pipelined Datapath with Control - I
+                                                                                                                                                        PCSrc
+
+
+                            0
+                            M
+                             u
+                             x
+                            1
+
+
+
+                                    IF/ID                                                   ID/EX                                   EX/MEM                              MEM/WB
+
+
+                            Add
+
+                                                                                                                          Add
+              4                                                                                                     Add result
+                                                                                                                                         Branch
+                                                                                                     Shift
+                                                                        RegWrite                    left 2
+
+                                                             Read
+
+                                            Instruction
+                                                                                                                                                      MemWrite
+         PC       Address                                    register 1             Read
+                                                             Read                  data 1
+                                                                                                         ALUSrc                                                              MemtoReg
+                                                             register 2                                                   Zero
+                                                                                                                             Zero
+                      Instruction
+                                                                    Registers Read                                      ALU ALU
+                        memory                               Write                                            0                                                  Read
+                                                                             data 2                                        result             Address                            1
+                                                             register                                         M                                                  data
+                                                                                                              u                                                                  M
+                                                                                                                                                       Data                       u
+                                                             Write                                            x                                       memory
+                                                             data                                                                                                                 x
+                                                                                                              1
+                                                                                                                                                                                 0
+                                                                                                                                              Write
+                                                                                                                                              data
+                                                          Instruction
+                                                          [15- 0]     16                                     6
+                                                                               Sign 32                             ALU
+                                                                              extend                                                                  MemRead
+       Same control
+                                                                                                                  control
+                                                          Instruction
+       signals as the                                     [20- 16]
+                                                                                                             0
+
+       single-cycle                                       Instruction
+                                                                                                             M
+                                                                                                              u
+                                                                                                                  ALUOp
+
+
+       datapath
+                                                          [15- 11]                                            x
+                                                                                                             1
+
+                                                                                                       RegDst                                                                                           48
+                                                                     Computer Architecture CS F342                                                                                      BITS Pilani, Pilani Campus
+Pipeline Control Signals
+
+• There are five stages in the pipeline
+ - Instruction fetch / PC increment                       Nothing to control as instruction memory
+ - Instruction decode / register fetch                    read and PC write are always enabled
+
+ - Execution / address calculation
+ - Memory access
+ - Write back
+
+
+                                   Execution/Address                                   Write-back
+                                Calculation stage control     Memory access stage     stage control
+                                           lines                   control lines          lines
+                                Reg    ALU      ALU  ALU               Mem      Mem    Reg    Mem
+                  Instruction   Dst    Op1       Op0  Src     Branch Read Write       write to Reg
+                  R-format       1       1        0    0         0       0       0      1       0
+                  lw             0       0        0    1         0       1       0      1       1
+                  sw             X       0        0    1         0       0       1      0       X
+                  beq            X       0        1    0         1       0       0      0       X
+
+                                                                                                                       49
+                                          Computer Architecture CS F342                                BITS Pilani, Pilani Campus
+Pipeline Control Implementation
+• Pass control signals along just like the data - extend each pipeline register to hold
+  needed control bits for succeeding stages
+                                                 WB
+
+                        Instruction
+                                      Control    M                         WB
+
+
+                                                 EX                        M       WB
+
+
+
+
+                       IF/ID                    ID/EX                   EX/MEM    MEM/WB
+
+
+
+
+• Note: The 6-bit funct field of the instruction required in the EX stage to generate ALU
+  control can be retrieved as the 6 least significant bits of the immediate field which is sign-
+  extended and passed from the IF/ID register to the ID/EX register
+                                                                                                                   50
+                                                  Computer Architecture CS F342                    BITS Pilani, Pilani Campus
+Pipelined Datapath with Control - II
+                             PCSrc
+
+
+
+                                                                                                  ID/EX
+                            0
+                            M
+                             u                                                                     WB
+                             x                                                                                                              EX/MEM
+                            1
+                                                                                     Control       M                                         WB
+                                                                                                                                                                                        MEM/WB
+
+                                                                                                   EX                                         M                                          WB
+                                     IF/ID
+
+
+                            Add
+
+                  4                                                                                                             Add
+                                                                                                                          Add result
+
+
+                                                                         RegWrite
+                                                                                                           Shift                                     Branch
+
+
+
+                                                                                                                                                                   MemWrite
+                                                                                                          left 2
+                                                                                                                                   ALUSrc
+
+
+
+                                                                                                                                                                                                 MemtoReg
+                                                              Read
+
+                                             Instruction
+             PC   Address                                     register 1       Read
+                                                              Read            data 1
+                                                              register 2                                                            Zero
+                       Instruction
+                                                                     Registers Read                                             ALU ALU
+                         memory                               Write                                                0                                                             Read
+                                                                              data 2                                               result                Address                 data                 1
+                                                              register                                             M
+                                                                                                                    u                                             Data                                M
+                                                              Write                                                 x                                            memory                                u
+                                                              data                                                                                                                                     x
+                                                                                                                   1
+                                                                                                                                                                                                      0
+                                                                                                                                                         Write
+                                                                                                                                                         data
+
+
+  Control signals
+                                                           Instruction 16                    32                    6
+                                                           [15- 0]                   Sign                                 ALU                                                 MemRead
+  emanate from
+                                                                                    extend                               control
+
+                                                           Instruction
+  the control                                              [20- 16]
+                                                                                                                   0            ALUOp
+  portions of the                                          Instruction
+                                                                                                                   M
+                                                                                                                   u
+                                                                                                                   x
+  pipeline registers                                       [15- 11]
+                                                                                                                   1
+                                                                                                                       RegDst
+                                                                                                                                                                                                                            51
+                                                                           Computer Architecture CS F342                                                                                                    BITS Pilani, Pilani Campus
+Pipelined Execution and Control
+
+• Instruction sequence:
+                lw $10, 20($1)
+                sub $11, $2, $3
+                and $12, $4, $7
+                or $13, $6, $7
+                add $14, $8, $9
+
+
+                Label “before<i>” means ith
+                instruction before lw
+
+
+
+                                                                           52
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+I F : lw $ 1 0 , 2 0 ( $ 1 )       ID : b e fo r e < 1 >                                        E X : b e fo re < 2 >                     M E M : b e fo r e < 3 >                      W B : b e fo re < 4 >
+
+
+
+
+                                IF/ID                                                        ID/EX                                     EX/MEM                                        MEM/WB
+                       0
+                       M                                                              00             00
+                        u                                                                     WB
+                        x
+                       1                                                              000            000                                     00
+                                                                            Control           M                                         WB
+                                                                                                 0                                         0                                             0
+                                                                                      0000       00                                        0
+                                                                                              EX                                         M                                            WB 0
+                                                                                                 0                                         0
+
+
+                       Add
+
+                                                                                                                           Add
+             4                                                                                                       Add result
+
+
+                                                                 RegWrite
+                                                                                                                                                  Branch
+                                                                                                      Shift
+
+
+                                                                                                                                                                MemWrite
+                                                                                                     left 2
+                                                                                                                              ALUSrc
+
+
+
+                                                                                                                                                                                              MemtoReg
+                                                         Read
+
+                                        Instruction
+  PC         Address                                     register 1            Read
+                                                         Read            data 1
+                                                         register 2                                                            Zero
+                  Instruction
+                                                                Registers Read                                             ALU ALU
+                    memory                               Write                                                0                                                               Read
+                                                                         data 2                                               result                  Address                                      1
+                                                         register                                             M                                                               data
+                                                                                                                                                               Data                                M
+                                                                                                              u
+                                                         Write                                                x                                               memory                               u
+                                                         data                                                                                                                                      x
+                                                                                                              1
+                                                                                                                                                                                                   0
+                                                                                                                                                      Write
+                                                                                                                                                      data
+
+                                                      Instruction
+                                                      [15- 0]                Sign                                    ALU                                                   MemRead
+                                                                            extend                                  control
+
+                                                      Instruction
+                                                      [20-16]
+                                                                                                              0            ALUOp
+                                                                                                              M
+                                                      Instruction                                             u
+                                                      [15-11]                                                 x
+             C lo c k 1                                                                                       1
+                                                                                                                  RegDst
+
+                                                                                                                                                                                                                                53
+                                                                            Computer Architecture CS F342                                                                                                       BITS Pilani, Pilani Campus
+IF : s u b $ 1 1 , $ 2 , $ 3      I D : lw $ 1 0 , 2 0 ( $ 1 )                                         E X : b e fo re < 1 >                      M E M : b e fo r e < 2 >                     W B : b e f o re < 3 >
+
+
+
+
+                               IF/ID                                                                ID/EX                                      EX/MEM                                       MEM/WB
+                      0
+                      M                                                                    11               00
+                       u                                                                             WB
+                       x
+                      1                               lw                                   010              000                                      00
+                                                                                 Control             M                                          WB
+                                                                                                        0                                          0                                            0
+                                                                                           0001         00                                         0
+                                                                                                     EX                                          M                                           WB 0
+                                                                                                        0                                          0
+
+
+                      Add
+
+            4                                                                                                                      Add
+                                                                                                                             Add result
+
+
+                                                                      RegWrite
+                                                                                                             Shift                                        Branch
+
+
+
+                                                                                                                                                                       MemWrite
+                                                                                                            left 2
+                                                                                                                                      ALUSrc
+                                                      1
+
+                                       I nstruction                                                                                                                                                  MemtoReg
+                                                              Read
+                                                              register 1
+  PC        Address                                                                 Read $1
+                                                      X                            data 1
+                                                              Read
+                                                              register 2                                                               Zero
+                 Instruction
+                                                                     Registers Read $X                                             ALU ALU
+                   memory                                     Write                                                   0                                                              Read
+                                                                              data 2                                                  result                 Address                                      1
+                                                              register                                                M                                                              data
+                                                                                                                      u                                               Data                                M
+                                                              Write                                                   x                                              memory                               u
+                                                              data                                                                                                                                        x
+                                                                                                                      1
+                                                                                                                                                                                                          0
+                                                                                                                                                             Write
+                                                                                                                                                             data
+
+                                                           Instruction
+                                                      20   [15- 0]                Sign       20                              ALU                                                  MemRead
+                                                                                 extend                                     control
+
+                                                           Instruction
+                                                      10   [20-16]                           10
+                                                                                                                     0             ALUOp
+                                                                                                                     M
+                                                           Instruction                                                u
+                                                      X    [15-11]                              X                     x
+            C lo c k 2                                                                                               1
+                                                                                                                          RegDst
+
+                                                                                                                                                                                                                                        54
+                                                                                 Computer Architecture CS F342                                                                                                          BITS Pilani, Pilani Campus
+IF : a n d $ 1 2 , $ 4 , $ 5      ID : s u b $ 1 1 , $ 2 , $ 3                                           E X : lw $ 1 0 , . . .                    M E M : b e fo r e < 1 >                      W B : b e fo r e < 2 >
+
+
+
+
+                               IF/ID                                                                  ID/EX                                     EX/MEM                                        MEM/WB
+                     0
+                     M                                                                       10               11
+                     u                                                                                WB
+                     x
+                     1                                sub                                    000              010                                     00
+                                                                                   Control             M                                         WB
+                                                                                                              0                                       0                                           0
+                                                                                             1100             00                                      0
+                                                                                                       EX                                         M                                            WB 0
+                                                                                                              1                                       0
+
+
+                     Add
+
+                                                                                                                                    Add
+            4                                                                                                                 Add result
+
+
+                                                                       RegWrite
+                                                                                                               Shift                                       Branch
+
+
+
+                                                                                                                                                                         MemWrite
+                                                                                                              left 2
+                                                                                                                                       ALUSrc
+                                                      2
+
+
+                                       I nstruction                                                                                                                                                    MemtoReg
+                                                               Read
+  PC       Address                                             register 1       Read $2                     $1
+                                                      3        Read            data 1
+                                                               register 2                                                               Zero
+                 Instruction
+                                                                      Registers Read $3                                             ALU ALU
+                   memory                                      Write                                                   0                                                               Read
+                                                                               data 2                                                  result                  Address                                      1
+                                                               register                                                M                                                               data
+                                                                                                                       u                                               Data                                 M
+                                                               Write                                                   x                                              memory                                u
+                                                               data                                                                                                                                         x
+                                                                                                                       1
+                                                                                                                                                                                                            0
+                                                                                                                                                              Write
+                                                                                                                                                              data
+
+                                                            Instruction
+                                                      X     [15-0]                  Sign          X         20                ALU                                                   MemRead
+                                                                                   extend                                    control
+
+                                                            Instruction
+                                                      X     [20-16]                               X         10
+                                                                                                                       0            ALUOp
+                                                                                                                       M
+                                                            Instruction                                                u
+                                                      11    [15-11]                            11                      x
+                C lo c k 3                                                                                             1
+                                                                                                                           RegDst
+
+
+
+                                                                                                                                                                                                                                          55
+                                                                                  Computer Architecture CS F342                                                                                                           BITS Pilani, Pilani Campus
+IF : o r $ 1 3 , $ 6 , $ 7        ID : a n d $ 1 2 , $ 2 , $ 3                                         E X : sub $1 1, . . .                     M E M : lw $ 1 0 , . . .                     W B : b e fo r e < 1 >
+
+
+
+
+                               IF/ID                                                                ID/EX                                     EX/MEM                                       MEM/WB
+                     0
+                     M                                                                     10               10
+                     u                                                                              WB
+                     x
+                     1                               and                                   000              000                                     11
+                                                                                 Control             M                                         WB
+                                                                                                        1                                         0                                            0
+                                                                                           1100         10                                        1
+                                                                                                     EX                                         M                                           WB 0
+                                                                                                        0                                         0
+
+
+                     Add
+
+            4                                                                                                                     Add
+                                                                                                                            Add result
+
+
+                                                                      RegWrite
+                                                                                                             Shift                                       Branch
+
+
+
+                                                                                                                                                                      MemWrite
+                                                                                                            left 2
+                                                                                                                                     ALUSrc
+                                                     4
+
+
+                                       Instruction                                                                                                                                                  MemtoReg
+                                                              Read
+                                                              register 1
+  PC       Address                                                                  Read $4              $2
+                                                     5                             data 1
+                                                              Read
+                                                              register 2                                                              Zero
+                 Instruction
+                                                                     Registers Read $5                   $3                       ALU ALU
+                   memory                                     Write                                                  0                                      Address                 Read
+                                                                              data 2                                                 result                                                              1
+                                                              register                                               M                                                              data
+                                                                                                                     u                                               Data                                M
+                                                              Write                                                  x                                                                                   u
+                                                                                                                                                                    memory                               x
+                                                              data                                                   1
+                                                                                                                                                                                                         0
+                                                                                                                                                            Write
+                                                                                                                                                            data
+
+                                                           Instruction
+                                                     X     [15-0]                 Sign          X                           ALU                                                  MemRead
+                                                                                 extend                                    control
+
+                                                           Instruction
+                                                     X     [20-16]                              X
+                                                                                                                     0            ALUOp
+                                                                                                                     M                              10
+                                                           Instruction                                               u
+                                                     12    [15-11]                           12          11          x
+                C lo c k 4                                                                                           1
+                                                                                                                         RegDst
+
+                                                                                                                                                                                                                                       56
+                                                                                 Computer Architecture CS F342                                                                                                         BITS Pilani, Pilani Campus
+IF : a dd $ 1 4 , $ 8 , $ 9      ID : o r $ 1 3 , $ 6 , $ 7                                           E X : and $12, . . .                     M E M : sub $1 1, . . .                    W B : lw $ 1 0 , . . .
+
+
+
+
+                              IF/ID                                                                ID/EX                                    EX/MEM                                     MEM/WB
+                     0
+                     M                                                                    10               10
+                     u                                                                              WB
+                     x
+                     1                              or                                    000              000                                    10
+                                                                                Control             M                                        WB
+                                                                                                           1                                      0                                        1
+                                                                                          1100             10                                     0
+                                                                                                    EX                                        M                                         WB 1
+                                                                                                           0                                      0
+
+
+                     Add
+
+                                                                                                                                Add
+           4                                                                                                              Add result
+
+
+                                                                    RegWrite
+                                                                                                            Shift                                      Branch
+
+
+
+                                                                                                                                                                  MemWrite
+                                                                                                            left 2
+                                                                                                                                   ALUSrc
+                                                    6
+
+
+                                                                                                                                                                                                MemtoReg
+                                                            Read
+
+                                      Instruction
+  PC       Address                                          register 1       Read $6                     $4
+                                                    7       Read            data 1
+                                                            register 2                                                            Zero
+                Instruction                                                                              $5
+                                                                   Registers Read $7                                          ALU ALU
+                  memory                            10      Write                                                    0                                                          Read
+                                                                            data 2                                               result                    Address                                   1
+                                                            register                                                 M                                                          data
+                                                                                                                     u                                             Data                              M
+                                                            Write                                                    x                                            memory                             u
+                                                            data                                                                                                                                     x
+                                                                                                                     1
+                                                                                                                                                                                                     0
+                                                                                                                                                          Write
+                                                                                                                                                          data
+
+                                                         Instruction
+                                                    X    [15-0]                  Sign          X                          ALU                                                MemRead
+                                                                                extend                                   control
+
+                                                         Instruction
+                                                    X    [20-16]                               X
+                                                                                                                     0        ALUOp
+                                                                                                                     M                            11                                       10
+                                                         Instruction                                                 u
+                                                    13   [15-11]                           13            12          x
+               C lo c k 5                                                                                            1
+                                                                                                                     RegDst
+
+
+                                                                                                                                                                                                                                   57
+                                                                               Computer Architecture CS F342                                                                                                       BITS Pilani, Pilani Campus
+I F : a fte r< 1 >                    ID : a d d $ 1 4 , $ 8 , $ 9                                         E X : or $13 , . . .                     M E M : and $12, . . .                     W B : su b $ 1 1 , . . .
+
+
+
+
+                                   IF/ID                                                                ID/EX                                    EX/MEM                                     MEM/WB
+                         0
+                         M                                                                     10               10
+                         u                                                                               WB
+                         x
+                         1                               add                                   000              000                                    10
+                                                                                     Control             M                                        WB
+                                                                                                            1                                        0                                          1
+                                                                                               1100         10                                       0
+                                                                                                         EX                                        M                                         WB 0
+                                                                                                            0                                        0
+
+
+                         Add
+
+            4                                                                                                                        Add
+                                                                                                                               Add result
+
+
+                                                                          RegWrite
+                                                                                                                 Shift                                      Branch
+
+
+
+                                                                                                                                                                       MemWrite
+                                                                                                                 left 2
+                                                                                                                                        ALUSrc
+                                                         8
+
+
+                                           Instruction                                                                                                                                               MemtoReg
+                                                                  Read
+                                                                  register 1
+  PC        Address                                                                     Read $8               $6
+                                                         9                             data 1
+                                                                  Read
+                                                                  register 2                                                            Zero
+                     Instruction
+                                                                         Registers Read $9                    $7                   ALU ALU
+                       memory                            11       Write                                                   0                                                          Read
+                                                                                  data 2                                              result                    Address                                   1
+                                                                  register                                                M                                                          data
+                                                                                                                          u                                             Data                              M
+                                                                  Write                                                   x                                            memory                             u
+                                                                  data                                                                                                                                    x
+                                                                                                                          1
+                                                                                                                                                                                                          0
+                                                                                                                                                               Write
+                                                                                                                                                               data
+
+                                                               Instruction
+                                                         X     [15-0]                 Sign          X                          ALU                                                MemRead
+                                                                                     extend                                   control
+
+                                                               Instruction
+                                                         X     [20-16]                              X
+                                                                                                                          0        ALUOp
+                                                                                                                          M                            12                                       11
+                                                               Instruction                                                u
+                                                         14    [15-11]                          14            13          x
+                 C lo c k 6                                                                                               1
+                                                                                                                          RegDst
+
+                                                                                                                                                                                                                                          58
+                                                                                     Computer Architecture CS F342                                                                                                        BITS Pilani, Pilani Campus
+I F : a fte r < 2 >                    I D : a fte r< 1 >                                                E X : add $ 14, . . .                   M E M : or $ 1 3 , . . .                   W B: and $1 2, . . .
+
+
+
+
+                                    IF/ID                                                             ID/EX                                   EX/MEM                                     MEM/WB
+                          0
+                          M                                                                    00             10
+                          u                                                                           WB
+                          x
+                          1                                                                    000            000                                   10
+                                                                                     Control           M                                       WB
+                                                                                                              1                                     0                                        1
+                                                                                               0000           10                                    0
+                                                                                                       EX                                       M                                         WB 0
+                                                                                                              0                                     0
+
+
+                          Add
+
+                                                                                                                                  Add
+             4                                                                                                              Add result
+
+
+                                                                          RegWrite
+                                                                                                               Shift                                     Branch
+
+
+
+                                                                                                                                                                    MemWrite
+                                                                                                              left 2
+                                                                                                                                     ALUSrc
+
+
+
+                                                                                                                                                                                                  MemtoReg
+                                                                  Read
+
+                                            Instruction
+  PC        Address                                               register 1       Read                     $8
+                                                                  Read            data 1
+                                                                  register 2                                                        Zero
+                      Instruction                                                                           $9
+                                                                         Registers Read                                         ALU ALU
+                        memory                            12      Write                                                0                                                          Read
+                                                                                  data 2                                           result                    Address                                   1
+                                                                  register                                             M                                                          data
+                                                                                                                       u                                             Data                              M
+                                                                  Write                                                x                                            memory                             u
+                                                                  data                                                                                                                                 x
+                                                                                                                       1
+                                                                                                                                                                                                       0
+                                                                                                                                                            Write
+                                                                                                                                                            data
+
+                                                               Instruction
+                                                               [15-0]                 Sign                                  ALU                                                MemRead
+                                                                                     extend                                control
+
+                                                               Instruction
+                                                               [20-16]
+                                                                                                                       0        ALUOp
+                                                                                                                       M                            13                                       12
+                                                               Instruction                                             u
+                                                               [15-11]                                      14         x
+              C lo c k 7                                                                                               1
+                                                                                                                       RegDst
+
+
+                                                                                                                                                                                                                                   59
+                                                                                      Computer Architecture CS F342                                                                                                BITS Pilani, Pilani Campus
+I F : a fte r < 3 >                    I D : a fte r< 2 >                                                   E X : a fte r < 1 >                    M E M : add $14, . . .                     W B : or $ 13 , . . .
+
+
+
+
+                                    IF/ID                                                              ID/EX                                    EX/MEM                                     MEM/WB
+                          0
+                          M                                                                     00             00
+                          u                                                                            WB
+                          x
+                          1                                                                     000            000                                    10
+                                                                                      Control           M                                        WB
+                                                                                                           0                                        0                                          1
+                                                                                                0000       00                                       0
+                                                                                                        EX                                        M                                         WB 0
+                                                                                                           0                                        0
+
+
+                          Add
+
+             4                                                                                                                      Add
+                                                                                                                              Add result
+
+
+                                                                          RegWrite
+                                                                                                                 Shift                                     Branch
+
+
+
+                                                                                                                                                                      MemWrite
+                                                                                                                left 2
+                                                                                                                                       ALUSrc
+
+
+
+                                            Instruction                                                                                                                                             MemtoReg
+                                                                  Read
+  PC        Address                                               register 1
+                                                                                   Read
+                                                                                  data 1
+                                                                  Read
+                                                                  register 2                                                          Zero
+                      Instruction
+                                                                         Registers Read                                           ALU ALU
+                        memory                            13      Write                                                  0                                                          Read
+                                                                                  data 2                                             result                    Address                                   1
+                                                                  register                                               M                                                          data
+                                                                                                                         u                                             Data                              M
+                                                                  Write                                                  x                                            memory                             u
+                                                                  data                                                                                                                                   x
+                                                                                                                         1
+                                                                                                                                                                                                         0
+                                                                                                                                                              Write
+                                                                                                                                                              data
+
+                                                               Instruction
+                                                               [15-0]                  Sign                                   ALU                                                MemRead
+                                                                                      extend                                 control
+
+                                                               Instruction
+                                                               [20-16]
+                                                                                                                         0        ALUOp
+                                                                                                                         M                            14                                       13
+                                                               Instruction                                               u
+                                                               [15-11]                                                   x
+              C lo c k 8                                                                                                 1
+                                                                                                                         RegDst
+
+                                                                                                                                                                                                                                      60
+                                                                                     Computer Architecture CS F342                                                                                                    BITS Pilani, Pilani Campus
+Pipelined Execution and Control
+       I F : a ft e r < 4 >                    I D : a fte r < 3 >                                                  E X : a f te r < 2 >                        M E M : a f te r < 1 >                      W B: add $1 4, . . .
+
+
+
+
+                                            IF/ID                                                              ID/EX                                      EX/MEM                                         MEM/WB
+                                  0
+                                  M                                                                     00             00
+                                  u                                                                             WB
+                                  x
+                                  1                                                                     000            000                                       00
+                                                                                              Control           M                                          WB
+                                                                                                                       0                                         0                                           1
+                                                                                                        0000           00                                        0
+                                                                                                                EX                                          M                                             WB 0
+                                                                                                                       0                                         0
+
+
+                                  Add
+
+                     4                                                                                                                        Add
+                                                                                                                                        Add result
+
+                                                                                  RegWrite
+                                                                                                                         Shift                                        Branch
+
+
+                                                                                                                                                                                    MemWrite
+                                                                                                                        left 2
+                                                                                                                                                 ALUSrc
+
+
+
+                                                    Instruction                                                                                                                                                   MemtoReg
+                                                                          Read
+         PC         Address                                               register 1       Read
+                                                                          Read            data 1
+                                                                          register 2                                                              Zero
+                              Instruction
+                                                                                 Registers Read                                               ALU ALU
+                                memory                            14      Write                                                  0                                                                Read
+                                                                                          data 2                                                 result                   Address                 data                1
+                                                                          register                                               M                                                                                    M
+                                                                                                                                 u                                                 Data
+                                                                          Write                                                  x                                                memory                              u
+                                                                          data                                                                                                                                        x
+                                                                                                                                 1                                                                                    0
+                                                                                                                                                                          Write
+                                                                                                                                                                          data
+
+                                                                       Instruction
+                                                                       [15-0]                  Sign                                     ALU                                                    MemRead
+                                                                                              extend                                   control
+
+                                                                       Instruction
+                                                                       [20-16]
+                                                                                                                                 0            ALUOp
+                                                                                                                                 M                                                                           14
+                                                                       Instruction                                               u
+                                                                       [15-11]                                                   x
+                         C lo c k 9                                                                                              1
+                                                                                                                                     RegDst
+
+                                                                                                                                                                                                                                             61
+                                                                                             Computer Architecture CS F342                                                                                                   BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   62
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

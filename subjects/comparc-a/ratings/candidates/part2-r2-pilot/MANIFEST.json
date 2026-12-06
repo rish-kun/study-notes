@@ -1,0 +1,27 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part2",
+ "label": "r2-pilot",
+ "created": "2026-12-06T01:24:30.820Z",
+ "files": {
+  "diagrams/index.json": "5c19c6b4b612f81e6615c749b7a66cbac09c00e009494de3fe3faf741b455d29",
+  "diagrams/l4-r-encoding-bits.svg": "c933964193a46ea071144f109998aeb5bf0db152a7cd13f13e35a112914fe541",
+  "diagrams/l4-r-vs-i-layout.svg": "4bdcd2d45471460470434974ffd85bc0e04ca8ae4d504c79d2b769421ef0bb46",
+  "part2.md": "48a6ed3b29caea3caacfa1cea624d2f0399b707e44c10a29be134d2ca1660d25",
+  "part2.tex": "4851034546bee323774c07d33eb91bdb693418a5e10eb9c3cbfa7054b7de141a"
+ },
+ "diagrams": {
+  "l4-r-encoding-bits": {
+   "part": "part2",
+   "caption": "Bit layout of the R-type encoding for adding registers 3 and 2 into register 4, showing the operand reorder and the 4-bit nibble regrouping for hexadecimal.",
+   "file": "l4-r-encoding-bits.svg"
+  },
+  "l4-r-vs-i-layout": {
+   "part": "part2",
+   "caption": "R-type and I-type 32-bit layouts aligned by bit position, showing shared upper fields and the 16-bit immediate field.",
+   "file": "l4-r-vs-i-layout.svg"
+  }
+ },
+ "borrowed": []
+}

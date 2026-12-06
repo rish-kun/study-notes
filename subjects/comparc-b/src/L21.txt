@@ -1,0 +1,1583 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• MIPS Pipelined Hazards
+ - Hazard Detection
+ - Forwarding to resolve Hazards
+ - Pipeline Stalls
+
+
+
+
+                                                                          2
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Revisiting Hazards
+• So far our datapath and control have ignored hazards
+
+• We shall revisit data hazards and control hazards and
+  enhance our datapath and control to handle them in
+  hardware…
+
+
+
+
+                                 Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Data Hazards and Forwarding
+• Problem with starting an instruction before previous are finished:
+ - Data dependencies that go backward in time - called data hazards
+                                              Time (in clock cycles)
+
+                                           Value of     CC 1           CC 2   CC 3   CC 4    CC 5     CC 6   CC 7   CC 8   CC 9
+            $2 = 10 before sub;            register $2: 10             10     10     10     10/- 20 - 20 - 20 - 20 - 20
+            $2 = -20 after sub    Program
+                                  execution
+                                  order
+                                  (in instructions)
+
+                                      sub $2, $1, $3     IM            Reg           DM      Reg
+
+
+
+            sub $2, $1, $3
+            and $12, $2, $5           and $12, $2, $5                  IM     Reg             DM      Reg
+            or $13, $6, $2
+            add $14, $2, $2
+            sw $15, 100($2)           or $13, $6, $2                          IM     Reg              DM     Reg
+
+
+
+
+                                      add $14, $2, $2                                IM      Reg             DM     Reg
+
+
+
+
+                                      sw $15, 100($2)                                         IM      Reg           DM     Reg
+
+
+                                                 Computer Architecture CS F342                                                    BITS Pilani, Pilani Campus
+Software Solution
+
+• Have compiler guarantee never any data hazards!
+ - By rearranging instructions to insert independent instructions between
+     instructions that would otherwise have a data hazard between them, or if such
+     rearrangement is not possible, insert nops
+                 sub      $2,   $1, $3                       sub      $2,   $1, $3
+                 lw       $10, 40($3)                        nop
+                 slt      $5, $6, $7                         nop
+                 and      $12, $2, $5              or        and      $12, $2, $5
+                 or       $13, $6, $2                        or       $13, $6, $2
+                 add      $14, $2, $2                        add      $14, $2, $2
+                 sw       $15, 100($2)                       sw       $15, 100($2)
+
+
+• Such compiler solutions may not always be possible, and nops slow
+  the machine down
+                                         MIPS: nop = “no operation” = 00…0 (32bits) = sll $0, $0, 0
+
+                                      Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+Hardware Solution: Forwarding
+
+•    Idea: use intermediate data, do not wait for result to be
+     finally written to the destination register. Two steps:
+    1.   Detect data hazard
+    2.   Forward intermediate data to resolve hazard
+
+
+
+
+                                Computer Architecture CS F342    BITS Pilani, Pilani Campus
+Pipelined Datapath with Control II (as before)
+                           PCSrc
+
+
+
+                                                                                                 ID/EX
+                          0
+                          M
+                           u                                                                      WB
+                           x                                                                                                                   EX/ME M
+                          1
+                                                                                    Control       M                                              WB
+                                                                                                                                                                                             ME M/WB
+
+
+                                                                                                  EX                                             M                                             WB
+                                   IF/ID
+
+
+                          Add
+
+                                                                                                                                  Add
+                4                                                                                                         Add
+                                                                                                                                result
+
+
+                                                                       RegW rite
+                                                                                                                                                         Branch
+                                                                                                          Shift
+                                                                                                         left 2
+
+
+                                                                                                                                                                       MemWrite
+                                                                                                                                   ALUSrc
+
+
+
+
+                                                                                                                                                                                                       MemtoReg
+                                                            Read
+
+
+                                           Instruction
+           PC   Address                                     register 1
+                                                                             Read
+                                                                            data 1
+                                                            Read
+                                                            register 2                                                                 Zero
+                     Instruction
+                                                                   Registers Read                                               ALU     ALU
+                       memory                               W rite                                                 0                                                                  Read
+                                                                            data 2                                                    result                 Address                                          1
+                                                            register                                               M                                                                  data
+                                                                                                                                                                      Data                                    M
+                                                                                                                    u
+                                                                                                                                                                     memory                                    u
+                                                            W rite                                                  x
+                                                            data                                                                                                                                               x
+                                                                                                                   1
+                                                                                                                                                                                                              0
+                                                                                                                                                             Write
+                                                                                                                                                             data
+
+                                                         Instruction
+                                                                     16                     32                    6
+                                                         [15- 0]                    Sign                                  ALU
+  Control signals
+                                                                                                                                                                                  M emRead
+                                                                                   extend                                control
+
+
+  emanate from                                           Instruction
+                                                         [20- 16]
+                                                                                                                  0
+  the control
+                                                                                                                                ALUOp
+                                                                                                                  M
+                                                         Instruction                                               u
+
+  portions of the                                        [15- 11]
+                                                                                                                  1
+                                                                                                                   x
+
+
+  pipeline registers                                                                                                   RegDst
+
+
+
+
+                                                                       Computer Architecture CS F342                                                                                                               BITS Pilani, Pilani Campus
+Hazard Detection
+
+• Hazard conditions:
+        1a. EX/MEM.RegisterRd = ID/EX.RegisterRs
+        1b. EX/MEM.RegisterRd = ID/EX.RegisterRt
+        2a. MEM/WB.RegisterRd = ID/EX.RegisterRs
+        2b. MEM/WB.RegisterRd = ID/EX.RegisterRt
+ - e.g., in the earlier example, first hazard between sub $2, $1, $3 and
+     and $12, $2, $5 is detected when the and is in EX stage and the
+     sub is in MEM stage because
+       • EX/MEM.RegisterRd = ID/EX.RegisterRs = $2 (1a)
+
+
+• Whether to forward also depends on:
+ - If the later instruction is going to write a register - if not, no need to forward, even if there is
+      register number match as in conditions above
+ - If the destination register of the later instruction is $0 - in which case
+     there is no need to forward value ($0 is always 0 and never overwritten)
+
+                                             Computer Architecture CS F342                                  BITS Pilani, Pilani Campus
+   Data Forwarding
+• Plan:
+ - Allow inputs to the ALU not just from ID/EX, but also later pipeline registers, and
+ - Use multiplexors and control signals to choose appropriate inputs to ALU
+                                                        Time (in clock cycles)
+                                                              CC 1       CC 2    CC 3   CC 4    CC 5    CC 6   CC 7   CC 8   CC 9
+                                        Value of register $2 : 10          10    10     10     10/-20   -20    -20    -20    -20
+                                          Value of EX/MEM : X               X     X     -20       X      X      X      X      X
+                                         Value of MEM/WB : X                X     X      X       -20     X      X      X      X
+
+                                         Program
+                                         execution order
+                                         (in instructions)
+                                            sub $2, $1, $3    IM          Reg           DM      Reg
+
+
+          sub $2, $1, $3                    and $12, $2, $5                IM    Reg            DM      Reg
+          and $12, $2, $5
+          or $13, $6, $2                    or $13, $6, $2                       IM     Reg             DM     Reg
+          add $14, $2, $2
+          sw $15, 100($2)                   add $14, $2, $2                             IM      Reg            DM     Reg
+
+
+
+                                            sw $15, 100($2)                                      IM     Reg           DM     Reg
+
+
+                                              Dependencies between pipelines move forward in time
+                                                        Computer Architecture CS F342                                               BITS Pilani, Pilani Campus
+Forwarding Hardware
+
+
+
+
+                                                                      10
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Forwarding Hardware: Multiplexor Control
+
+Mux control     Source            Explanation
+ForwardA = 00   ID/EX            The first ALU operand comes from the register file
+ForwardA = 10   EX/MEM           The first ALU operand is forwarded from prior ALU result
+ForwardA = 01   MEM/WB           The first ALU operand is forwarded from data memory
+                                 or an earlier ALU result
+ForwardB = 00   ID/EX            The second ALU operand comes from the register file
+ForwardB = 10   EX/MEM           The second ALU operand is forwarded from prior ALU result
+ForwardB = 01   MEM/WB           The second ALU operand is forwarded from data memory
+                                 or an earlier ALU result
+
+
+
+
+                         Depending on the selection in the rightmost multiplexor
+                         (see datapath with control diagram)
+
+
+
+                                                                                                             11
+                                      Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+Data Hazard: Detection and Forwarding
+•     Forwarding unit determines multiplexor control according to the
+      following rules:
+1.    EX hazard
+     if (        EX/MEM.RegWrite                       // if there is a write…
+            and ( EX/MEM.RegisterRd  0 )               // to a non-$0 register…
+            and ( EX/MEM.RegisterRd = ID/EX.RegisterRs ) ) // which matches, then… ForwardA = 10
+
+     if (        EX/MEM.RegWrite                       // if there is a write…
+            and ( EX/MEM.RegisterRd  0 )               // to a non-$0 register…
+            and ( EX/MEM.RegisterRd = ID/EX.RegisterRt ) ) // which matches, then… ForwardB = 10
+
+
+
+
+                                                                                                                   12
+                                              Computer Architecture CS F342                        BITS Pilani, Pilani Campus
+Data Hazard: Detection and Forwarding
+     2.     MEM hazard
+          if (     MEM/WB.RegWrite                       // if there is a write…
+             and ( MEM/WB.RegisterRd  0 )                // to a non-$0 register…
+             and ( EX/MEM.RegisterRd  ID/EX.RegisterRs ) // and not already a register match
+                                                  // with earlier pipeline register…
+             and ( MEM/WB.RegisterRd = ID/EX.RegisterRs ) ) // but match with later pipeline
+                                                     register, then…
+          ForwardA = 01
+
+          if (     MEM/WB.RegWrite                       // if there is a write…
+             and ( MEM/WB.RegisterRd  0 )                // to a non-$0 register…
+             and ( EX/MEM.RegisterRd  ID/EX.RegisterRt ) // and not already a register match
+                                                  // with earlier pipeline register…
+             and ( MEM/WB.RegisterRd = ID/EX.RegisterRt ) ) // but match with later pipeline
+                                                     register, then…
+          ForwardB = 01
+
+
+
+
+            This check is necessary, e.g., for sequences such as add $1, $1, $2; add $1, $1, $3; add $1, $1, $4;
+            (array summing?), where an earlier pipeline (EX/MEM) register has more recent data             13
+                                          Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+  Forwarding Hardware with Control
+                                                                                          Called forwarding unit, not hazard detection unit,
+Note: so far we have only                                                    ID/EX
+                                                                                          because once data is forwarded there is no hazard!
+handled forwarding to R-type                                                  WB
+                                                                                                                EX/MEM
+instructions…!                                          Control               M                                  WB
+                                                                                                                                        MEM/WB
+
+                                IF/ID                                         EX                                  M                          WB
+
+
+
+                                                                                            M
+
+                                        Instruction
+                                                                                            u
+                                                                                            x
+                                                             Registers
+                  Instruction                                                                                                  Data
+             PC                                                                                       ALU
+                    memory                                                                                                    memory              M
+                                                                                                                                                  u
+                                                                                            M                                                     x
+                                                                                            u
+                                                                                            x
+
+                                                      IF/ID.RegisterRs             Rs
+                                                      IF/ID.RegisterRt             Rt
+                                                      IF/ID.RegisterRt             Rt
+                                                                                            M                            EX/MEM.RegisterRd
+                                                      IF/ID.RegisterRd             Rd       u
+                                                                                            x
+                                                                                                   Forwarding            MEM/WB.RegisterRd
+                                                                                                      unit
+
+
+
+
+                            Datapath with forwarding hardware and control wires - certain details,
+                            e.g., branching hardware, are omitted to simplify the drawing
+                                                                                                                                                                      14
+                                                                   Computer Architecture CS F342                                                      BITS Pilani, Pilani Campus
+Forwarding
+
+ • Execution
+    example:
+        sub $2, $1, $3
+        and $4, $2, $5
+        or $4, $4, $2
+        add $9, $4, $2
+
+
+
+
+                                                                     15
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+           or $4, $4, $2                  and $4 , $2, $5                                        sub $ 2 , $ 1 , $ 3                      b e fo re < 1 >             b e fo re < 2 >
+
+
+
+
+                                                                                           ID/EX
+
+                                                                                      10           10
+                                                                                           WB
+                                                                                                                                    EX/MEM
+
+
+
+sub $2, $1, $3                                                        Control               M                                        WB
+                                                                                                                                                                   MEM/WB
+
+and $4, $2, $5                        IF/ID                                                 EX                                        M                             WB
+
+or $4, $4, $2
+add $9, $4, $2                                                   2                    $2           $1
+
+                                                                                                               M
+
+
+
+                                              I n str u ctio n
+                                                                 5                                             u
+                                                                                                               x
+
+                                                                          Registers
+                        Instruction                                                                                                                         Data
+                PC                                                                                                        ALU
+                         memory                                                                                                                        memory                    M
+                                                                                      $5           $3
+                                                                                                                                                                                 u
+                                                                                                               M                                                                 x
+                                                                                                               u
+                                                                                                               x
+
+
+
+                                                                                       2           1
+
+                                                                                       5           3
+
+                                                                                                               M
+                                                                                       4           2           u
+                                                                                                               x
+
+                                                                                                                       Forwarding
+                                                                                                                          unit
+
+
+
+
+           C lo c k 3
+
+
+                                                                                                                                                                                                        16
+                                                                     Computer Architecture CS F342                                                                                      BITS Pilani, Pilani Campus
+         a dd $9 , $ 4, $2              or $ 4 , $ 4, $ 2                                  a nd $4 , $ 2, $5                      sub $ 2, . . .          b e fo r e < 1 >
+
+
+
+
+                                                                                     ID/EX
+
+                                                                                10           10
+                                                                                      WB
+                                                                                                                            EX/MEM
+
+sub $2, $1, $3                                                                                                                     10
+                                                                Control               M                                      WB
+and $4, $2, $5                                                                                                                                        MEM/WB
+
+
+or $4, $4, $2                       IF/ID                                             EX                                      M                        WB
+
+
+add $9, $4, $2
+                                                            4                   $4           $2
+
+                                                                                                        M
+
+
+
+                                            I nstr uction
+                                                            6                                           u
+                                                                                                        x
+
+                                                                    Registers
+                      Instruction                                                                                                             Data
+              PC                                                                                                  ALU
+                                                                                                                                             memory                   M
+                       memory                                                   $2           $5
+                                                                                                                                                                      u
+                                                                                                        M                                                             x
+                                                                                                        u
+                                                                                                        x
+
+
+
+                                                                                 2           2
+
+                                                                                 6           5
+
+                                                                                                        M                          2
+                                                                                 4           4          u
+                                                                                                        x
+
+                                                                                                               Forwarding
+                                                                                                                  unit
+
+
+
+
+         C lo c k 4
+                                                                                                                                                                                             17
+                                                                Computer Architecture CS F342                                                                                BITS Pilani, Pilani Campus
+         a fte r < 1 >                     add $9, $4, $2                                             or $4, $4, $2                      a nd $ 4, . . .          sub $ 2 , . . .
+
+
+
+
+                                                                                                ID/EX
+
+                                                                                           10           10
+                                                                                                WB
+                                                                                                                                   EX/MEM
+
+
+sub $2, $1, $3                                                           Control                 M                                  WB
+                                                                                                                                          10
+                                                                                                                                                              MEM/WB
+
+and $4, $2, $5                                                                                                                                                      0
+                                                                                                 EX                                  M                         WB
+or $4, $4, $2
+                                       IF/ID
+
+
+
+add $9, $4, $2                                                   4                         $4           $4
+
+                                                                                                                 M
+
+
+
+                                               In s tru ctio n
+                                                                 2                                               u
+                                                                                                                 x
+
+                                                                             Registers
+                                                                     2                                                                                Data
+                         Instruction                                                                                     ALU
+              PC                                                                                                                                     memory
+                          memory                                                                                                                                            M
+                                                                                           $2           $2
+                                                                                                                                                                            u
+                                                                                                                 M                                                          x
+                                                                                                                 u
+                                                                                                                 x
+
+
+
+                                                                                            4           4
+
+                                                                                            2           2
+
+                                                                                                                 M                        4
+                                                                                                                                                                    2
+                                                                                                                 u
+                                                                                            9           4
+                                                                                                                 x
+
+                                                                                                                      Forwarding
+                                                                                                                         unit
+
+
+
+
+         C lo c k 5
+                                                                                                                                                                                                    18
+                                                                                   Computer Architecture CS F342                                                                    BITS Pilani, Pilani Campus
+         a f te r < 2 >                     a f te r < 1 >                                     a dd $9 , $ 4, $2                      or $4, . . .              and $4, . . .
+
+
+
+
+                                                                                         ID/EX
+
+                                                                                                 10
+                                                                                          WB
+                                                                                                                                EX/MEM
+
+
+sub $2, $1, $3                                                        Control             M                                      WB
+                                                                                                                                       10
+                                                                                                                                                            MEM/WB
+and $4, $2, $5                                                                                                                                                    1
+
+or $4, $4, $2                           IF/ID                                             EX                                      M                          WB
+
+
+
+add $9, $4, $2                                                                                   $4
+
+                                                                                                            M
+
+
+
+                                                In s tru ctio n
+                                                                                                            u
+                                                                                                            x
+
+                                                                          Registers
+                                                                  4                                                                                  Data
+                          Instruction                                                                                 ALU
+               PC                                                                                                                                memory
+                           memory                                                                $2                                                                      M
+                                                                                                                                                                         u
+                                                                                                            M                                                            x
+                                                                                                            u
+                                                                                                            x
+
+
+
+                                                                                                 4
+
+                                                                                                 2
+
+                                                                                                            M                          4                          4
+                                                                                                 9          u
+                                                                                                            x
+
+                                                                                                                   Forwarding
+                                                                                                                      unit
+
+
+
+
+         C lo c k 6
+                                                                                                                                                                                                19
+                                                                            Computer Architecture CS F342                                                                       BITS Pilani, Pilani Campus
+Data Hazards and Stalls
+ • Load word can still cause a hazard:
+ - An instruction tries to read a register following a load instruction that writes to the same register
+                                          Time (in clock cycles)
+                                 Program           CC 1       CC 2   CC 3     CC 4   CC 5   CC 6   CC 7   CC 8   CC 9
+                                 execution
+         lw $2, 20($1)           order
+                                 (in instructions)
+         and $4, $2, $5           lw $2, 20($1)     IM        R eg             DM    Reg
+         or $8, $2, $6
+         add $9, $4, $2
+         Slt $1, $6, $7           and $4, $2, $5               IM     Reg            DM     R eg
+
+
+
+
+                                  or $8, $2, $6                       IM       Reg          DM     Reg
+
+         As even a pipeline
+         dependency goes
+         backward in time         add $9, $4, $2                               IM    Reg           DM     Reg
+
+
+         forwarding will not
+         solve the hazard         slt $1, $6, $7                                     IM     Reg           DM     Reg
+
+
+
+
+ - Therefore, we need a hazard detection unit to stall the pipeline after the load instruction
+                                                                                                                                        20
+                                                   Computer Architecture CS F342                                        BITS Pilani, Pilani Campus
+Pipelined Datapath with Control II (as before)
+                                     PCSrc
+
+
+
+                                                                                                          ID/EX
+                                     0
+                                     M
+                                     u                                                                    WB
+                                     x                                                                                                              EX/MEM
+                                     1
+                                                                                             Control       M                                         WB
+                                                                                                                                                                                                MEM/WB
+
+                                                                                                           EX                                         M                                          WB
+                                             IF/ID
+
+
+                                     Add
+
+                           4                                                                                                            Add
+                                                                                                                                  Add result
+
+
+                                                                                 RegWrite
+                                                                                                                   Shift                                     Branch
+                                                                                                                  left 2
+
+                                                                                                                                                                           MemWrite
+                                                                                                                                           ALUSrc
+
+
+
+                                                                                                                                                                                                         MemtoReg
+                                                                      Read
+
+                                                     Instruction
+                      PC   Address                                    register 1       Read
+                                                                      Read            data 1
+                                                                      register 2                                                            Zero
+                               Instruction
+                                                                             Registers Read                                             ALU ALU
+                                 memory                               Write                                                0                                                             Read
+                                                                                      data 2                                               result                Address                 data                1
+                                                                      register                                             M
+                                                                                                                           u                                             Data                                M
+                                                                      Write                                                x                                            memory                               u
+                                                                      data                                                                                                                                   x
+                                                                                                                           1
+                                                                                                                                                                                                             0
+                                                                                                                                                                Write
+                                                                                                                                                                data
+
+                                                                   Instruction 16                    32                    6
+                                                                   [15-0]
+ Control signals
+                                                                                             Sign                                 ALU                                                 MemRead
+                                                                                            extend                               control
+
+ emanate from                                                      Instruction
+                                                                   [20-16]
+ the control                                                                                                               0
+                                                                                                                           M
+                                                                                                                                        ALUOp
+
+ portions of the                                                   Instruction                                             u
+                                                                   [15-11]                                                 x
+                                                                                                                           1
+ pipeline registers                                                                                                            RegDst
+                                                                                                                                                                                                                                    21
+                                                                    Computer Architecture CS F342                                                                                                                   BITS Pilani, Pilani Campus
+Hazard Detection Logic to Stall
+
+• Hazard detection unit implements the following check if to stall
+
+if ( ID/EX.MemRead                                       // if the instruction in the EX stage is a load…
+    and ( ( ID/EX.RegisterRt = IF/ID.RegisterRs )       // and the destination register
+      or ( ID/EX.RegisterRt = IF/ID.RegisterRt ) ) ) // matches either source register
+                                                     // of the instruction in the ID stage, then…
+                                                    // stall the pipeline
+
+
+
+
+                                                                                                                            22
+                                               Computer Architecture CS F342                                BITS Pilani, Pilani Campus
+Mechanics of Stalling
+• If the check to stall verifies, then the pipeline needs to stall only 1 clock
+  cycle after the load as after that the forwarding unit can resolve the
+  dependency
+• What the hardware does to stall the pipeline 1 cycle:
+ - Does not let the IF/ID register change (disable write!) - this will cause the instruction
+     in the ID stage to repeat, i.e., stall
+ - Therefore, the instruction, just behind, in the IF stage must be stalled as well - so
+     hardware does not let the PC change (disable write!) - this will cause the instruction
+     in the IF stage to repeat, i.e., stall
+ - Changes all the EX, MEM and WB control fields in the ID/EX pipeline register to 0, so
+     effectively the instruction just behind the load becomes a nop - a bubble is said to
+     have been inserted into the pipeline
+       • Note that we cannot turn that instruction into an nop by 0-ing all the bits in the instruction
+         itself - recall nop = 00…0 (32 bits) - because it has already been decoded and control
+         signals generated
+
+                                                                                                                          23
+                                         Computer Architecture CS F342                                    BITS Pilani, Pilani Campus
+Hazard Detection Unit                                                                  ID/EX.MemRead
+                                                            Hazard
+                                                           detection
+                                                              unit                              ID/EX
+
+
+
+
+                                IF/IDWrite
+                                                                                                 WB
+                                                                                                                              EX/MEM
+                                                                                          M
+                                                                       Control            u       M                            WB
+                                                                                          x                                                           MEM/WB
+                                                                                   0
+                                 IF/ID                                                           EX                             M                          WB
+
+
+
+
+        PCWrite                                                                                              M
+
+
+                                             Instruction
+                                                                                                             u
+                                                                                                             x
+                                                                           Registers
+                  Instruction                                                                                                               Data
+            PC                                                                                                      ALU
+                    memory                                                                                                                 memory               M
+                                                                                                                                                                u
+                                                                                                             M                                                  x
+                                                                                                             u
+                                                                                                             x
+
+
+                                                                         IF/ID.RegisterRs
+                                                                         IF/ID.RegisterRt
+                                                                         IF/ID.RegisterRt               Rt   M                         EX/MEM.RegisterRd
+                                                                         IF/ID.RegisterRd               Rd   u
+                                                                                                             x
+                                                                         ID/EX.RegisterRt               Rs       Forwarding            MEM/WB.RegisterRd
+                                                                                                        Rt          unit
+
+
+
+
+      Datapath with forwarding hardware, the hazard detection unit and
+      controls wires - certain details, e.g., branching hardware are omitted
+      to simplify the drawing                                                                                                                                                       24
+                                                                                 Computer Architecture CS F342                                                      BITS Pilani, Pilani Campus
+Stalling Resolves a Hazard
+• Same instruction sequence as before for which forwarding by itself
+  could not resolve the hazard: Program Time (inclock cycles)
+                                 execution           CC 1    CC 2     CC 3    CC 4    CC 5   CC 6   CC 7   CC 8   CC 9   CC 10
+                                 order
+                                 (ininstructions)
+
+                                                                               DM     Reg
+          lw $2, 20($1)            lw$2, 20($1)       IM      Reg
+
+          and $4, $2, $5
+          or $8, $2, $6
+                                   and$4, $2, $5              IM      Reg     Reg            DM     Reg
+          add $9, $4, $2
+          Slt $1, $6, $7
+                                   or $8, $2, $6                      IM       IM     Reg           DM     Reg
+
+                                                                             bubble
+
+                                   add$9, $4, $2                                       IM    Reg           DM     Reg
+
+
+
+
+                                   slt $1, $6, $7                                            IM     Reg           DM     Reg
+
+
+                           Hazard detection unit inserts a 1-cycle bubble in the pipeline, after
+                           which all pipeline register dependencies go forward so then the
+                           forwarding unit can handle them and there are no more hazards                                                         25
+                                                    Computer Architecture CS F342                                                BITS Pilani, Pilani Campus
+Stall/Bubble in the Pipeline
+
+
+
+
+                                                       Stall inserted
+                                                            here
+
+
+
+
+                                                                                        26
+                       Computer Architecture CS F342                    BITS Pilani, Pilani Campus
+Stall/Bubble in the Pipeline
+
+
+
+
+                   Or, more
+                 accurately…                                              27
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Stalling
+ • Execution
+   example:
+               lw $2, 20($1)
+               and $4, $2, $5
+               or $4, $4, $2
+               add $9, $4, $2
+               Slt $1, $6, $7
+
+
+
+
+                                                                                28
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+           a nd $ 4, $2 , $ 5                             lw $ 2 , 2 0 ( $ 1 )                                               b e fo re < 1 >                          b e fo re < 2 >            b e fo re < 3 >
+
+
+                                                                                Hazard
+                                                                                                     ID/EX.MemRead
+                                                                               detection
+                                                               1                  unit                                 ID/EX
+                                                               X
+                                                                                                                  11
+                                                                                                                        WB
+
+
+                                          IF /ID W rite
+                                                                                                                                                                EX/MEM
+
+                                                                                                           M
+                                                                                           Control         u            M                                        WB
+                                                                                                           x                                                                                 MEM/WB
+                                                                                                     0
+
+                                          IF/ID                                                                         EX                                        M                           WB
+
+
+
+                                                                           1                                      $1
+
+               P C W rite
+                                                                                                                                               M
+
+
+
+                                                            Instructio n
+                                                                           X                                                                   u
+                                                                                                                                               x
+
+                                                                                               Registers
+                            Instruction                                                                                                                                              Data
+                   PC                                                                                                                                 ALU
+                              memory                                                                                                                                                memory                  M
+                                                                                                                  $X
+                                                                                                                                                                                                            u
+                                                                                                                                               M                                                            x
+                                                                                                                                               u
+                                                                                                                                               x
+
+
+                                                                                                                   1
+lw $2, 20($1)                                                                                                      X
+and $4, $2, $5                                                                                                     2
+                                                                                                                                               M
+
+or $4, $4, $2                                                                                                                                  u
+                                                                                                                                               x
+
+add $9, $4, $2                                                                                 ID/EX.RegisterRt                                    Forwarding
+                                                                                                                                                      unit
+Slt $1, $6, $7
+           C lo c k 2
+
+
+                                                                                                                                                                                                                                   29
+                                                                                               Computer Architecture CS F342                                                                                       BITS Pilani, Pilani Campus
+        or $4, $4, $2                                   a nd $4 , $ 2, $5                                                    lw $ 2 , 2 0 ( $ 1 )                      b e fo re < 1 >              b e fo r e < 2 >
+                                                                                              ID/EX.RegisterRt
+                                                                                Hazard
+                                                                                                        ID/EX.MemRead
+                                                                               detection
+                                                               2
+                                                                                 unit                                  ID/EX
+                                                                5
+                                                                                                                  00                11
+                                                                                                                        WB
+
+
+                                       I F /ID W rite
+                                                                                                                                                                 EX/MEM
+
+                                                                                                            M
+                                                                                           Control          u           M                                         WB
+                                                                                                            x                                                                                   MEM/WB
+                                                                                                       0
+
+                                       IF/ID                                                                            EX                                         M                             WB
+
+
+
+                                                                                                                  $2           $1
+
+            P C W rite
+                                                                           2
+
+                                                                                                                                              M
+
+
+
+                                                         I n stru ctio n
+                                                                           5                                                                  u
+                                                                                                                                              x
+
+                                                                                               Registers
+                         Instruction                                                                                                                                                     Data
+                 PC                                                                                                                                    ALU
+                          memory                                                                                                                                                    memory                      M
+                                                                                                                  $5           $X
+                                                                                                                                                                                                                u
+                                                                                                                                              M                                                                 x
+                                                                                                                                              u
+                                                                                                                                              x
+
+
+
+                                                                                                                   2           1
+lw $2, 20($1)                                                                                                      5           X
+
+and $4, $2, $5                                                                                                               2                M
+
+or $4, $4, $2                                                                                                      4                          u
+                                                                                                                                              x
+
+add $9, $4, $2                                                                                 ID/EX.RegisterRt                                     Forwarding
+
+Slt $1, $6, $7
+                                                                                                                                                       unit
+
+
+
+
+        C lo c k 3
+                                                                                                                                                                                                                                       30
+                                                                                                     Computer Architecture CS F342                                                                                     BITS Pilani, Pilani Campus
+                      or $4 , $ 4, $2                    a nd $ 4, $2 , $ 5                                                    b u b b le                          lw $ 2 , . . .              b e fo r e < 1 >
+
+
+                                                                                  Hazard
+                                                                                                         ID/EX.MemRead
+                                                                                 detection
+                                                                   2               unit                                  ID/EX
+                                                                   5
+                                                                                                                    10           00
+                                                                                                                          WB
+
+
+                                         IF /ID W rite
+                                                                                                                                                             EX/MEM
+
+                                                                                                             M
+                                                                                                                                                                    11
+                                                                                             Control         u            M                                   WB
+                                                                                                             x                                                                             MEM/WB
+                                                                                                        0
+
+                                              IF/ID                                                                       EX                                   M                            WB
+
+
+
+                                                                             2                                      $2         $2
+
+         P C W rite
+                                                                                                                                            M
+
+
+
+                                                          I ns tru c tio n
+                                                                             5                                                              u
+                                                                                                                                            x
+
+                                                                                                 Registers
+                                                                                                                                                                                    Data
+                           Instruction                                                                                                             ALU
+                  PC                                                                                                                                                            memory
+                            memory                                                                                  $5         $5                                                                          M
+                                                                                                                                                                                                           u
+                                                                                                                                            M                                                              x
+                                                                                                                                            u
+                                                                                                                                            x
+
+
+
+                                                                                                                     2           2
+
+lw $2, 20($1)                                                                                                        5           5
+
+and $4, $2, $5                                                                                                                              M                       2
+                                                                                                                     4           4          u
+or $4, $4, $2                                                                                                                               x
+
+add $9, $4, $2                                                                                   ID/EX.RegisterRt                               Forwarding
+                                                                                                                                                   unit
+Slt $1, $6, $7
+                 C lo c k 4
+                                                                                                                                                                                                                                  31
+                                                                                                       Computer Architecture CS F342                                                                              BITS Pilani, Pilani Campus
+               add $9, $4, $2                         or $4, $4, $2                                                        and $4, $2, $5                      b u b b le               lw $ 2 , . . .
+
+
+                                                                          Hazard
+                                                                                                      ID/EX.MemRead
+                                                                         detection
+                                                             4
+                                                                            unit                                     ID/EX
+                                                             2
+                                                                                                                10           10
+
+
+
+                                     I F /ID W rite
+                                                                                                                      WB
+                                                                                                                                                         EX/MEM
+
+                                                                                                          M                                                    0
+                                                                                         Control          u           M                                   WB
+                                                                                                          x                                                                          MEM/WB
+                                                                                                      0
+                                                                                                                                                                                           11
+                                        IF/ID                                                                         EX                                   M                          WB
+
+
+
+
+         P C W rite
+                                                                     4                                          $4           $2
+
+                                                                                                                                      M
+
+
+
+                                                      Ins truction
+                                                                     2                                                                u
+                                                                                                                                      x
+
+                                                                                             Registers
+                                                                                     2                                                                                       Data
+                       Instruction                                                                                                             ALU
+                 PC                                                                                                                                                         memory
+                        memory                                                                                  $2           $5                                                                     M
+                                                                                                                                                                                                    u
+                                                                                                                                      M                                                             x
+                                                                                                                                      u
+                                                                                                                                      x
+
+
+                                                                                                                 4           2
+lw $2, 20($1)                                                                                                    2           5
+and $4, $2, $5                                                                                                                        M                                                    2
+or $4, $4, $2                                                                                                    4           4        u
+                                                                                                                                      x
+
+add $9, $4, $2                                                                               ID/EX.RegisterRt                               Forwarding
+                                                                                                                                               unit
+Slt $1, $6, $7
+               C lo c k 5
+                                                                                                                                                                                                                         32
+                                                                                                   Computer Architecture CS F342                                                                         BITS Pilani, Pilani Campus
+        a f te r < 1 >                                   add $9, $4, $2                                                               or $4, $4, $2                      a nd $4 , . . .            b u b b le
+
+
+                                                                                  Hazard
+                                                                                                        ID/EX.MemRead
+                                                                                 detection
+                                                                      4
+                                                                                   unit                                  ID/EX
+                                                                      2
+                                                                                                                    10           10
+                                                                                                                          WB
+
+
+                                        IF / ID W rite
+                                                                                                                                                                   EX/MEM
+
+                                                                                                             M                                                            10
+                                                                                             Control         u            M                                         WB
+                                                                                                             x                                                                                MEM/WB
+                                                                                                        0
+                                                                                                                                                                                                    0
+                                             IF/ID                                                                        EX                                         M                         WB
+
+
+
+
+            P C W rit e
+                                                                             4                                      $4           $4
+                                                                                                                                            M
+
+
+
+                                                          I ns truc t io n
+                                                                             2                                                              u
+                                                                                                                                            x
+
+                                                                                                 Registers
+                                                                                                                                                                                      Data
+                          Instruction                                                                                                                    ALU
+                    PC                                                                                                                                                               memory
+                           memory                                                                                   $2           $2                                                                              M
+                                                                                                                                                                                                                 u
+                                                                                                                                            M                                                                    x
+                                                                                                                                            u
+                                                                                                                                            x
+
+
+
+                                                                                                                     4           4
+lw $2, 20($1)                                                                                                        2           2
+
+and $4, $2, $5                                                                                                                              M                             4
+                                                                                                                     9         4            u
+or $4, $4, $2                                                                                                                               x
+
+add $9, $4, $2                                                                                   ID/EX.RegisterRt                                     Forwarding
+                                                                                                                                                         unit
+Slt $1, $6, $7
+        C lo c k 6
+
+                                                                                                                                                                                                                                     33
+                                                                                                       Computer Architecture CS F342                                                                                 BITS Pilani, Pilani Campus
+         a f te r < 2 >                                     a ft e r < 1 >                                                     add $9, $4, $2                      or $4, . . .                a nd $ 4 , . . .
+
+
+                                                                              Hazard
+                                                                                                         ID/EX.MemRead
+                                                                             detection
+                                                                               unit                                      ID/EX
+
+                                                                                                                    10           10
+                                                                                                                         WB
+
+
+                                        I F/ IDW r ite
+                                                                                                                                                             EX/MEM
+                                                                                                              M                                                    10
+                                                                                             Control          u           M                                   WB
+                                                                                                              x                                                                          MEM/WB
+                                                                                                         0
+                                                                                                                                                                                                1
+                                           IF/ID                                                                          EX                                   M                          WB
+
+
+
+                                                                                                                                 $4
+
+             PC W rite
+                                                                                                                                         M
+
+
+
+                                                         In s tr uc t io n
+                                                                                                                                         u
+                                                                                                                                         x
+
+                                                                                                 Registers
+                                                                                         4                                                                                        Data
+                          Instruction                                                                                                              ALU
+                    PC                                                                                                                                                        memory
+                           memory                                                                                                $2                                                                      M
+                                                                                                                                                                                                         u
+                                                                                                                                         M                                                               x
+                                                                                                                                         u
+                                                                                                                                         x
+
+
+
+                                                                                                                                 4
+lw $2, 20($1)                                                                                                                    2
+
+and $4, $2, $5                                                                                                                           M                          4                          4
+
+or $4, $4, $2                                                                                                                    9       u
+                                                                                                                                         x
+
+add $9, $4, $2                                                                                   ID/EX.RegisterRt                               Forwarding
+                                                                                                                                                   unit
+Slt $1, $6, $7
+         C lo c k 7
+                                                                                                                                                                                                                                  34
+                                                                                                       Computer Architecture CS F342                                                                              BITS Pilani, Pilani Campus
+   Control (or Branch) Instructions            PCSrc
+
+
+
+                                                                                                                        ID/EX
+                                               0
+                                               M
+                                               u                                                                        WB
+                                               x                                                                                                                  EX/MEM
+                                               1
+                                                                                                           Control       M                                         WB
+                                                                                                                                                                                                              MEM/WB
+
+The branch decision is not                                 IF/ID
+                                                                                                                         EX                                         M                                          WB
+
+made till the MEM stage - so
+what instructions, if at all,                  Add
+
+                                                                                                                                                      Add
+should we insert into the            4                                                                                                          Add result
+
+
+                                                                                               RegWrite
+                                                                                                                                                                           Branch
+pipeline following the branch                                                                                                    Shift
+                                                                                                                                left 2
+
+                                                                                                                                                                                         MemWrite
+                                                                                                                                                         ALUSrc
+instructions?
+                                                                                                                                                                                                                       MemtoReg
+                                                                                    Read
+
+                                                                   Instruction
+                                PC   Address                                        register 1       Read
+                                                                                    Read            data 1
+                                                                                    register 2                                                            Zero
+                                         Instruction
+                                                                                           Registers Read                                             ALU ALU
+                                           memory                                   Write                                                0                                                             Read
+                                                                                                    data 2                                               result                Address                 data                1
+                                                                                    register                                             M
+                                                                                                                                         u                                             Data                                M
+                                                                                    Write                                                x                                            memory                               u
+                                                                                    data                                                                                                                                   x
+                                                                                                                                         1
+                                                                                                                                                                                                                           0
+                                                                                                                                                                              Write
+                                                                                                                                                                              data
+
+                                                                                 Instruction 16                    32                    6
+                                                                                 [15-0]
+      Control signals
+                                                                                                           Sign                                 ALU                                                 MemRead
+                                                                                                          extend                               control
+
+      emanate from                                                               Instruction
+                                                                                 [20-16]
+      the control                                                                                                                        0
+                                                                                                                                         M
+                                                                                                                                                      ALUOp
+
+      portions of the                                                            Instruction                                             u
+                                                                                 [15-11]                                                 x
+                                                                                                                                         1
+      pipeline registers                                                                                                                     RegDst
+                                                                                                                                                                                                                                  35
+                                                       Computer Architecture CS F342                                                                                                                     BITS Pilani, Pilani Campus
+Control (or Branch) Hazards
+
+• Problem with branches in the pipeline we have so far
+ - The branch decision is not made till the MEM stage - so what instructions, if at all,
+     should we insert into the pipeline following the branch instructions?
+
+
+• Possible solution: stall the pipeline till branch decision is known
+ - Not efficient, slow the pipeline significantly!
+
+• Another solution: predict the branch outcome
+ - e.g., always predict branch-not-taken - continue with next sequential instructions
+ - If the prediction is wrong have to flush the pipeline behind the branch - discard
+     instructions already fetched or decoded - and continue execution at the branch
+     target
+
+
+                                                                                                             36
+                                       Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+Predicting Branch-not-taken:
+Mis-prediction delay
+          Program           Time (in clock cycles)
+          execution                  CC 1        CC 2     CC 3       CC 4      CC 5      CC 6   CC 7   CC 8   CC 9
+          order
+          (in instructions)
+
+
+             40 beq $1, $3, 7        IM         Reg                  DM            Reg
+
+
+
+             44 and $12, $2, $5                  IM        Reg                     DM    Reg
+
+
+
+             48 or $13, $6, $2                             IM        Reg                 DM     Reg
+
+
+
+             52 add $14, $2, $2                                       IM           Reg          DM     Reg
+
+
+
+             72 lw $4, 50($7)                                                      IM    Reg           DM     Reg
+
+
+                 The outcome of branch taken (prediction wrong) is decided only when
+                 beq is in the MEM stage, so the following three sequential instructions
+                 already in the pipeline have to be flushed and execution resumes at lw                                              37
+                                                   Computer Architecture CS F342                                     BITS Pilani, Pilani Campus
+Optimizing the Pipeline to Reduce
+Branch Delay
+• Move the branch decision from the MEM stage (as in our current
+  pipeline) earlier to the ID stage
+ - Calculating the branch target address involves moving the branch adder from the
+     EX stage to the ID stage - inputs to this adder, the PC value and the immediate
+     fields are already available in the IF/ID pipeline register
+ - Calculating the branch decision is efficiently done, e.g., for equality test, by
+     XORing respective bits and then ORing all the results and inverting, rather than
+     using the ALU to subtract and then test for zero (when there is a carry delay)
+       • With the more efficient equality test we can put it in the ID stage without significantly
+         lengthening this stage - remember an objective of pipeline design is to keep pipeline
+         stages balanced
+ - We must correspondingly make additions to the forwarding and hazard detection
+     units to forward to or stall the branch at the ID stage in case the branch decision
+     depends on an earlier result
+
+                                                                                                                     38
+                                            Computer Architecture CS F342                            BITS Pilani, Pilani Campus
+Flushing on Misprediction
+
+• Same strategy as for stalling on load-use data hazard…
+
+• Zero out all the control values (or the instruction itself) in pipeline
+  registers for the instructions following the branch that are already in
+  the pipeline - effectively turning them into nops - so they are
+  flushed
+ - In the optimized pipeline, with branch decision made in the ID stage, we have
+     to flush only one instruction in the IF stage - the branch delay penalty is then
+     only one clock cycle
+
+
+
+
+                                                                                                        39
+                                       Computer Architecture CS F342                    BITS Pilani, Pilani Campus
+Optimized Datapath for Branch
+           IF.Flush
+
+                                                 Hazard
+                                                detection                                IF.Flush control zeros out the instruction in the IF/ID
+                                                   unit
+                                                                                 ID/EX
+                                                                                         pipeline register (which follows the branch)
+                                 M
+                                 u
+                                 x
+                                                                                 WB
+                                                                                                                 EX/MEM
+                                                                             M
+                                                 Control                     u    M                               WB
+                                                                             x                                                     MEM/WB
+                                                                        0
+
+                                        IF/ID                                     EX                               M                 WB
+
+
+
+                      4                                Shift
+                                                      left 2
+                                                                                               M
+                                                                                               u
+                                                                                               x
+                                                                 Registers   =
+                          Instruction                                                                                      Data
+             PC                                                                                        ALU
+                            memory                                                                                        memory               M
+                                                                                                                                               u
+                                                                                               M                                               x
+                                                                                               u
+                                                                                               x
+
+
+                                                       Sign
+                                                      extend
+
+
+
+
+                                                                                               M
+                                                                                               u
+                                                                                               x
+                                                                                                    Forwarding
+                                                                                                       unit
+
+
+
+
+         Branch decision is moved from the MEM stage to the ID stage - simplified drawing
+         not showing enhancements to the forwarding and hazard detection units                                                                                     40
+                                                               Computer Architecture CS F342                                                       BITS Pilani, Pilani Campus
+Reducing Branch Delay
+
+• Move hardware to determine outcome to ID stage
+ - Target address adder
+ - Register comparator
+• Example: branch taken
+    36:   sub   $10, $4, $8
+    40:   beq   $1, $3, 7
+    44:   and   $12, $2, $5
+    48:   or    $13, $2, $6
+    52:   add   $14, $4, $2
+    56:   slt   $15, $6, $7
+          ...
+    72:   lw    $4, 50($7)
+
+
+
+                                                                              41
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Example: Branch Taken
+
+
+
+
+                                                                        42
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Example: Branch Taken
+
+
+
+
+                                                                        43
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Data Hazards for Branches
+ We must correspondingly make additions to the forwarding and hazard detection units to forward
+ to or stall the branch at the ID stage in case the branch decision depends on an earlier result
+
+• If a comparison register is a destination of 2nd or 3rd preceding ALU instruction
+               add $1, $2, $3         IF      ID       EX      MEM    WB
+
+
+               add $4, $5, $6                 IF       ID       EX    MEM   WB
+
+
+               …                                       IF        ID   EX    MEM   WB
+
+
+               beq $1, $4, target                                IF   ID    EX    MEM   WB
+
+
+
+
+         •   Can resolve using forwarding
+                                                                                                             44
+                                      Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+Data Hazards for Branches
+
+• If a comparison register is a destination of preceding ALU instruction
+  or 2nd preceding load instruction
+ - Need 1 stall cycle
+
+
+
+             lw   $1, addr    IF          ID       EX      MEM    WB
+
+
+             add $4, $5, $6               IF       ID       EX    MEM   WB
+
+
+             beq stalled                           IF        ID
+
+
+             beq $1, $4, target                                   ID    EX   MEM   WB
+
+
+
+                                                                                                        45
+                                  Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+Data Hazards for Branches
+
+• If a comparison register is a destination of immediately
+  preceding load instruction
+ - Need 2 stall cycles
+
+
+           lw   $1, addr    IF          ID       EX      MEM    WB
+
+
+           beq stalled                  IF       ID
+
+
+           beq stalled                                     ID
+
+
+           beq $1, $0, target                                   ID   EX   MEM   WB
+
+
+
+                                                                                                     46
+                                Computer Architecture CS F342                        BITS Pilani, Pilani Campus
+Simple Example: Comparing Performance
+
+• Compare performance for single-cycle, multicycle, and pipelined
+  data paths using the gcc instruction mix
+ - Assume 2ns for memory access, 2ns for ALU operation, 1ns for register
+     read or write
+ - Assume gcc instruction mix 23% loads, 13% stores, 19% branches, 2%
+     jumps, 43% ALU
+ - For pipelined execution assume
+      • 50% of the loads are followed immediately by an instruction that uses the result of
+        the load
+      • 25% of branches are mis-predicted
+      • branch delay on mis-prediction is 1 clock cycle
+      • jumps always incur 1 clock cycle delay so their average time is 2 clock cycles
+                                                                                                              47
+                                      Computer Architecture CS F342                           BITS Pilani, Pilani Campus
+Simple Example: Comparing Performance
+
+• Single-cycle : average instruction time 8 ns
+• Multicycle : average instruction time 8.04 ns
+• Pipelined:
+ - Loads use 1 cc (clock cycle) when no load-use dependency and 2 cc when there is
+      dependency - given 50% of loads are followed by dependency the average cc per load is 1.5
+ - Stores use 1 cc each
+ - Branches use 1 cc when predicted correctly and 2 cc when not - given 25% mis-prediction
+      average cc per branch is 1.25
+ - Jumps use 2 cc each
+ - ALU instructions use 1 cc each
+ - Therefore, average CPI is
+   1.5  23% + 1  13% + 1.25  19% + 2  2% + 1  43% = 1.18
+ - Therefore, average instruction time is 1.18  2 = 2.36 ns
+
+                                                                                                           48
+                                      Computer Architecture CS F342                        BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   49
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

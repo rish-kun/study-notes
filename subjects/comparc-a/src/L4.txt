@@ -1,0 +1,719 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+                                        BITS Pilani
+                                     Pilani Campus
+
+
+
+
+First Semester 2025-2026
+Lecture 4-7 [MIPS Instruction Set]
+Today’s Agenda
+
+• Machine Instructions
+• MIPS Arithmetic
+• MIPS Instruction Set Architecture (ISA)
+• MIPS Instruction Examples
+
+
+
+
+                                                                         3
+                         Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Instructions
+
+• Language of the machine
+• More primitive than higher level languages,
+ - e.g., no sophisticated control flow such as while or for loops
+• Very restrictive
+ - e.g., MIPS arithmetic instructions
+• We’ll be working with the MIPS instruction set architecture
+ - Inspired most architectures developed since the 80's
+ - Used by NEC, Nintendo, Silicon Graphics, Sony
+ - It stands for microcomputer without interlocked pipeline stages !
+
+                                                                                         4
+                                  Computer Architecture CS F342          BITS Pilani, Pilani Campus
+MIPS Arithmetic
+
+• All MIPS arithmetic instructions have 3 operands
+• Operand order is fixed (e.g., destination first)
+
+• Example:                                              Compiler’s job to
+                                                        associate variables
+     C code:    A = B + C                               with registers
+
+     MIPS code:      add $s0, $s1, $s2
+
+                                                                                       5
+                        Computer Architecture CS F342                  BITS Pilani, Pilani Campus
+MIPS Arithmetic: Example
+• C code:             A = B + C + D;
+                      E = F - A;
+
+      MIPS code          add $t0, $s1, $s2
+      (arithmetic):      add $s0, $t0, $s3
+                         sub $s4, $s5, $s0
+• Variable number of operands would simplify the assembly code but
+  complicates the hardware.
+• Simpler hardware reduces design time and manufacturing cost.
+• Design Principle 1: Simplicity favors regularity.
+• Performance penalty: High-level code translates to denser machine
+  code.
+                                                                                  6
+                            Computer Architecture CS F342         BITS Pilani, Pilani Campus
+MIPS Arithmetic
+
+• Operands must be in registers- only 32 registers provided
+  (which require 5 bits to select one register).
+• Reason for small number of registers:
+
+• Design Principle 2: Smaller is faster. Why?
+ - Electronic signals have to travel further on a physically larger
+    chip increasing clock cycle time.
+ - Smaller is also cheaper.
+
+                                                                                       7
+                             Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Registers vs. Memory
+
+• Arithmetic instructions operands must be in registers
+ - MIPS has 32 registers
+• Compiler associates variables with registers
+
+• What about programs with lots of variables (arrays, etc.)?
+ - Use memory, load/store operations to transfer data from
+    memory to register - if not enough registers spill registers to
+    memory
+• MIPS is a load/store architecture
+                                                                                      8
+                            Computer Architecture CS F342             BITS Pilani, Pilani Campus
+MIPS Registers
+
+         Name Register number                      Usage
+       $zero          0       the constant value 0
+       $v0-$v1       2-3      values for results and expression evaluation
+       $a0-$a3       4-7      arguments
+       $t0-$t7      8-15      temporaries
+       $s0-$s7     16-23      saved (Preserved across calls)
+       $t8-$t9     24-25      more temporaries
+       $gp           28       global pointer
+       $sp           29       stack pointer
+       $fp           30       frame pointer
+       $ra           31       return address
+
+
+ Register 1, called $at, is reserved for the assembler; registers 26-27,
+ called $k0 and $k1 are reserved for the operating system.
+                                                                                             9
+                                    Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Memory Organization [.1]
+
+• Viewed as a large single-dimension array with access by address
+• A memory address is an index into the memory array
+• Byte addressing means that the index points to a byte of memory, and
+  that the unit of memory accessed by a load/store is a byte
+                             0     8 bits of data
+                             1     8 bits of data
+
+                             2     8 bits of data
+
+                             3     8 bits of data
+
+                             4     8 bits of data
+
+                             5     8 bits of data
+                             6     8 bits of data
+
+                             ...
+                                                                                10
+                           Computer Architecture CS F342        BITS Pilani, Pilani Campus
+Memory Organization [..2]
+• Bytes are load/store units, but most data items use larger words
+• For MIPS, a word is 32 bits or 4 bytes.
+0   32 bits of data
+ 4 32 bits of data    Registers correspondingly hold 32 bits of data
+ 8 32 bits of data
+12 32 bits of data
+        ...
+
+
+
+• 232 bytes with byte addresses from 0 to 232-1
+• 230 words with byte addresses 0, 4, 8, ... 232-4
+ - i.e., words are aligned
+ - What are the least 2 significant bits of a word address?                          11
+                                         Computer Architecture CS F342   BITS Pilani, Pilani Campus
+ Load/Store Instructions
+• Load and store instructions
+• Example:
+      C code:         A[8] = h + A[8];
+
+    MIPS code          (load):   lw $t0, 32($s3)
+                (arithmetic):    add $t0, $s2,$t0
+                     (store):    sw $t0, 32($s3)
+
+• Load word has destination first, store has destination last!
+
+• Remember, MIPS arithmetic operands are registers, not memory
+  locations
+
+                                                                                    12
+                                    Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS Assembly Example
+
+• Can we figure out the assembly code for the following C code?
+ swap(int v[], int k);
+ {                                                                $5=k
+   int temp;
+                                                                  $4=Base address of v[]
+   temp   = v[k];                                                 swap:
+   v[k]   = v[k+1];                                                 muli $2, $5,    4
+   v[k+1] = temp;                                                   add $2, $4,     $2
+ }
+                                                                    lw   $15, 0($2)
+                                                                    lw   $16, 4($2)
+                                                                    sw   $16, 0($2)
+                                                                    sw   $15, 4($2)
+                                                                    jr   $31
+                                                                                                    13
+                                  Computer Architecture CS F342                     BITS Pilani, Pilani Campus
+R-Type Instruction in MIPS
+
+• Instructions, like registers and words of data, are also 32 bits long
+ - Example: add $t0, $s1, $s2
+ - Registers are numbered, e.g., $t0 is 8, $s1 is 17, $s2 is 18
+
+• Instruction Format R-type (“R” for aRithmetic):
+        000000 10001 10010 01000 00000                       100000
+          op        rs      rt       rd          shamt          funct
+      opcode - first    second   register shift            function field -
+      operation   register register destin- amount            selects variant
+                  source   source   ation                     of operation
+                  operand operand operand
+
+
+         6 bits   5 bits   5 bits   5 bits     5 bits         6 bits
+
+
+                                                                                                 14
+                                          Computer Architecture CS F342          BITS Pilani, Pilani Campus
+R-Type Instruction Encoding
+  31            26 25         21 20         16 15           11 10               6   5           0
+
+
+       opcode           rs            rt             rd             shamt               funct
+
+                                           rd
+
+                                                             rt
+                             add $4, $3, $2
+
+                                                    rs
+
+  31            26 25         21 20         16 15           11 10               6   5           0
+  0 0 0 0 0 0 0 0 0 1 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0
+       opcode           rs            rt             rd             shamt               funct
+
+  0 0 0 0 0 0 0 0 0 1 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0
+
+  Encoding = 0x00622020
+                                                                                                                    15
+                                                Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+I-Type Instruction in MIPS
+• Consider the load-word and store-word instructions
+ - What would the regularity principle have us do?
+         • We would have only 5 or 6 bits to determine the offset from a base register - too little…
+
+• Design Principle 3: Good design demands a compromise
+• Introduce a new type of instruction format
+ - I-type (“I” for Immediate) for data transfer instructions
+ - Example: lw $t0, 1002($s2)
+
+
+ - 100011       10010        01000          0000001111101010
+        op            rs          rt            16 bit offset
+         6 bits      5 bits       5 bits             16 bits
+         op           rs           rt               16 bits offset
+
+
+
+                                                                                                                       16
+                                                Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+MIPS Encoding: I-Type
+         31            26 25        21 20           16 15                             0
+
+
+              opcode           rs            rt                     Immediate Value
+
+
+                                              rt
+                                                                    Immediate
+                               lw $5, 3000($2)
+
+                                                            rs
+
+
+         31            26 25        21 20           16 15                             0
+         1 0 0 0 1 1 0 0 0 1 0 0 0 1 0 1 0 0 0 0 1 0 1 1 1 0 1 1 1 0 0 0
+              opcode           rs            rt                     Immediate Value
+
+         1 0 0 0 1 1 0 0 0 1 0 0 0 1 0 1 0 0 0 0 1 0 1 1 1 0 1 1 1 0 0 0
+
+         Encoding = 0x8C450BB8
+                                                                                                          17
+                                    Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+MIPS Encoding: I-Type
+         31            26 25        21 20           16 15                            0
+
+
+              opcode           rs            rt                    Immediate Value
+
+
+                                               rt
+                                                                  Immediate
+                               sw $5, 3000($2)
+
+                                                            rs
+
+
+         31            26 25        21 20           16 15                            0
+         1 0 1 0 1 1 0 0 0 1 0 0 0 1 0 1 0 0 0 0 1 0 1 1 1 0 1 1 1 0 0 0
+              opcode           rs            rt                    Immediate Value
+
+         1 0 1 0 1 1 0 0 0 1 0 0 0 1 0 1 0 0 0 0 1 0 1 1 1 0 1 1 1 0 0 0
+
+         Encoding = 0xAC450BB8
+         The immediate value is signed                                                                   18
+                                Advanced Computer Architecture CS G524                   BITS Pilani, Pilani Campus
+Control: Conditional Branch
+• Decision making instructions
+ - Alter the control flow
+       • i.e., change the next instruction to be executed
+
+• MIPS conditional branch instructions:
+       bne $t0, $t1, Label                                        I-type instructions
+       beq $t0, $t1, Label
+                                                                               beq $t0, $t1, Label
+         000100 01000 01001              0000000000011001                             (= addr.100)
+
+• Example:        if (i==j) h = i + j;                                    word-relative addressing:
+                                                                          25 words = 100 bytes;
+             bne $s0, $s1, Label
+             add $s3, $s0, $s1
+       Label:      ....
+
+
+                                                                                                                      19
+                                         Computer Architecture CS F342                                BITS Pilani, Pilani Campus
+Addresses in Branch [.1]
+• Instructions:
+   bne $t4,$t5,Label                Next instruction is at Label if $t4 != $t5
+   beq $t4,$t5,Label                Next instruction is at Label if $t4 = $t5
+• Format:
+             I      op         rs          rt                16 bit offset
+
+
+• 16 bits is too small a reach in a 232 address space
+
+• Solution: specify a register (as for lw and sw) and add it to offset
+ - Use PC (= program counter), called PC-relative addressing
+ - Principle of locality: most branches are to instructions near current instruction (e.g.,
+     loops and if statements)
+
+                                                                                                            20
+                                      Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+Addresses in Branch [..2]
+
+• Further extend reach of branch by observing all MIPS instructions are a
+  word (= 4 bytes), therefore PC-relative addressing:
+• MIPS branch destination address = (PC + 4) + (4 * offset)
+
+                                  Because hardware typically increments PC early
+                                  in execute cycle to point to next instruction
+
+
+
+
+ - So offset = (branch destination address - PC - 4)/4
+
+
+
+
+                                                                                                   21
+                                 Computer Architecture CS F342                     BITS Pilani, Pilani Campus
+BEQ/BNE uses I-Type
+         31            26 25        21 20           16 15                                      0
+
+
+              opcode           rs            rt                   Signed Offset Value
+                                                            (encoded in words, e.g. 4-bytes)
+
+                                              rs
+                                                                           Offset
+                               beq $0, $9, 40                           Encoded by
+                                                                         40/4 = 10
+                                                   rt
+
+
+         31            26 25        21 20           16 15                                      0
+         0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 0
+              opcode           rs            rt                     Immediate Value
+
+         0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 0
+
+         Encoding = 0x1009000A
+                                                                                                                   22
+                                    Computer Architecture CS F342                                  BITS Pilani, Pilani Campus
+Control: Unconditional Branch (Jump)
+
+        • MIPS unconditional branch instructions:
+                            j Label
+        • Example:
+              if (i!=j)               beq $s4, $s5, Lab1
+                   h=i+j;             add $s3, $s4, $s5
+              else                    j Lab2
+                   h=i-j;             Lab1: sub $s3, $s4, $s5
+                                      Lab2: ...
+        • J-type (“J” for Jump) instruction format               Word-relative Addressing:
+                                                                 25 words = 100 bytes
+ - Example: j Label # addr. Label = 100
+
+          000010            00000000000000000000011001
+             6 bits                            26 bits
+             op                       26 bit number
+                                                                                                        23
+                                 Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+Addresses in Jump
+
+ • Word-relative addressing also for jump instructions
+               J       op                      26 bit address
+
+
+ • MIPS jump j instruction replaces lower 28 bits of the PC with A00
+   where A is the 26 bit address; it never changes upper 4 bits
+ - Example: if PC = 1011X (where X = 28 bits), it is replaced with 1011A00
+ - There are 16(=24) partitions of the 232 size address space, each partition of
+      size 256 MB (=228), such that, in each partition the upper 4 bits of the
+      address is same.
+ - If a program crosses an address partition, then a j that reaches a different
+      partition has to be replaced by jr with a full 32-bit address first loaded
+      into the jump register.
+ - Therefore, OS should always try to load a program inside a single partition.
+                                                                                               24
+                                  Computer Architecture CS F342                BITS Pilani, Pilani Campus
+SPIM - The MIPS Simulator
+
+• SPIM (MIPS spelt backwards!) is a MIPS simulator that
+ - Reads MIPS assembly language files and translates to machine
+    language
+ - Executes the machine language instructions
+ - Shows contents of registers and memory
+ - Works as a debugger (supports break-points and single-stepping)
+ - Provides basic OS-like services, like simple I/O
+• SPIM is freely available on-line
+
+                                                                                25
+                           Computer Architecture CS F342        BITS Pilani, Pilani Campus
+Constants
+
+ • Small constants are used quite frequently (50% of operands)
+       e.g., A = A + 5;
+               B = B + 1;
+               C = C - 18;
+ • Solutions? Will these work?
+ - Create hard-wired registers (like $zero) for constants like 1
+ - Put program constants in memory and load them as required
+
+ • MIPS Instructions:
+       addi $29, $29, 4
+       slti $8, $18, 10
+       andi $29, $29, 6
+       ori $29, $29, 4
+ • How to make this work?
+                                                                                      26
+                                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Immediate Operands
+
+• Make operand part of instruction itself!
+• Design Principle 4: Make the common case fast
+• Example: addi $sp, $sp, 4 # $sp = $sp + 4
+
+
+           001000     11101         11101               0000000000000100
+             6 bits   5 bits        5 bits                     16 bits
+
+             op        rs              rt                 16 bit number
+
+
+
+
+                                                                                           27
+                               Computer Architecture CS F342               BITS Pilani, Pilani Campus
+How about larger constants?
+• First we need to load a 32 bit constant into a register
+• Must use two instructions for this: first new load upper immediate instruction
+  for upper 16 bits
+       lui $t0, 1010101010101010                                       filled with zeros
+
+                 1010101010101010   0000000000000000
+
+
+
+• Then get lower 16 bits in place:
+       ori $t0, $t0, 1010101010101010
+                    1010101010101010     0000000000000000
+
+                    0000000000000000     1010101010101010
+           ori
+                    1010101010101010     1010101010101010
+
+
+• Now the constant is in place, use register-register arithmetic
+
+                                                                                                           28
+                                       Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+So far
+• Instruction   Format        Meaning
+  add $s1,$s2,$s3 R       $s1 = $s2 + $s3
+  sub $s1,$s2,$s3 R       $s1 = $s2 - $s3
+  lw $s1,100($s2) I       $s1 = Memory[$s2+100]
+  sw $s1,100($s2) I       Memory[$s2+100] = $s1
+  bne $s4,$s5,Lab1 I      Next instr. is at Lab1 if $s4 != $s5
+  beq $s4,$s5,Lab2 I      Next instr. is at Lab2 if $s4 = $s5
+  j   Lab3         J      Next instr. is at Lab3
+
+• Formats: R     op      rs         rt             rd          shamt   funct
+           I     op      rs        rt             16 bit address
+           J     op                26 bit address
+
+
+
+                                                                                               29
+                               Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Logical Operations
+
+ • Shift Logical Left (SLL $S1,$S2,10)
+ • Shift Logical Right (SRL $S1,$S2,10)
+ • AND (AND $S1,$S2,$S3)
+ • OR (OR $S1,$S2,$S3)
+ • NOR (NOR $S1,$S2,$S3)
+ • ANDI (ANDI $S1,$S2,100)
+ • ORI (ORI $S1,$S2,100)
+
+
+
+                                                                                   30
+                                   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Shift Instructions
+
+     op       rs       rt       rd          shamt               funct
+    6 bits   5 bits   5 bits   5 bits         5 bits            6 bits
+
+ sll $t2, $s0, 2
+
+
+• Shift left logical (sll)
+ - Shift left and fill with 0 bits
+ - sll by i bits multiplies by 2i
+• Shift right logical (srl)
+ - Shift right and fill with 0 bits
+ - srl by i bits divides by 2i (unsigned only)                                         31
+                                Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Shift Instructions: Example
+
+• Suppose register $s0 contained
+  0000 0000 0000 0000 0000 0000 0000 10002
+• After executing the below instruction
+ - sll     $t2, $s0, 2 (reg $t2 = reg $s0 << 2 bits)
+• Register $t2 value would be
+  0000 0000 0000 0000 0000 0000 0010 00002
+• After executing the below instruction
+ - srl     $t3, $s0, 2 (reg $t3 = reg $s0 >> 2 bits)
+• The register $t3 value would be
+  0000 0000 0000 0000 0000 0000 0000 00102
+                                                                                32
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+AND Instruction
+
+• Used to mask bits in a word
+ - Select some bits, clear others to 0                 For the instruction andi $1, $2,100
+• Example                                                16 bits constant is Zero-extended to 32
+                                                         bits before bitwise AND operation with $2
+ and $t0, $t1, $t2
+
+$t2   0000 0000 0000 0000 0000 1101 1100 0000
+
+$t1   0000 0000 0000 0000 0011 1100 0000 0000
+
+$t0   0000 0000 0000 0000 0000 1100 0000 0000
+
+
+
+                                                                                                        33
+                                  Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+OR Instructions
+• Useful to include bits in a word
+ - Set some bits to 1, leave others unchanged
+• Example
+ or $t0, $t1, $t2
+$t2    0000 0000 0000 0000 0000 1101 1100 0000
+
+$t1    0000 0000 0000 0000 0011 1100 0000 0000
+
+$t0    0000 0000 0000 0000 0011 1101 1100 0000
+
+
+
+ ori $t0, $t1, constant
+                                                                                   34
+                                   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+slt (Set-less-than) Instruction
+
+• Set dest to 1 if a condition is TRUE otherwise, set it to 0
+• slt rd, rs, rt
+ - if (rs < rt) rd = 1; else rd = 0
+• slti rt, rs, constant
+ - if (rs < constant) rt = 1; else rt = 0
+
+• Used in combination with beq, bne (to implement blt $s1, $s2, L)
+   slt $t0, $s1, $s2 # if ($s1 < $s2)
+   bne $t0, $zero, L #            branch to L
+
+
+                                                                                     35
+                                 Computer Architecture CS F342       BITS Pilani, Pilani Campus
+Procedure Call Instructions
+
+• Procedure call: jump and link
+  jal ProcedureLabel             [j Format]
+ - Address of following instruction put in $ra
+ - Jumps to target address
+• Procedure return: jump register
+  jr $ra [R Format]
+ - Copies $ra to program counter
+ - Can also be used for computed jumps
+      • e.g., for case/switch statements
+
+
+                                                                                     36
+                                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+JALR and JR uses R-Type
+
+• JALR (Jump And Link Register) and JR (Jump Register)
+ - Considered as R-type
+ - Unconditional jump
+ - JALR used for procedural call
+                     Jump target address
+                     31         26 25        21 20             16 15    11 10   6   5   0
+       jalr r2       0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 1 1 1 1 0 0 0 0 0 0 0 1 0 0 1
+     or                opcode        rs        0         rd        0         funct
+      jalr r31, r2                                  (default=31)
+
+                     31         26 25        21 20             16 15    11 10   6   5   0
+      jr r2          0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0
+                       opcode        rs        0         0         0         funct
+
+                                                                                                            37
+
+                                        Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+MIPS Addressing Modes
+  1. Immediate addressing
+     op      rs        rt             Immediate
+
+
+
+
+  2. Register addressing
+     op      rs        rt        rd     ...       funct                       Registers
+                                                                               Register
+
+
+  3. Base addressing
+     op      rs        rt             Address                                  Memor y
+
+
+
+                        Register                          +      Byte    Halfword         Word
+
+
+
+
+  4. PC-relative addressing
+     op      rs        rt             Address                                  Memor y
+
+
+
+                            PC                            +                     Word
+
+
+
+
+  5. Pseudodirect addressing
+     op                     Address                                            Memor y
+
+
+
+                            PC                                                  Word
+
+                                                                                                                 38
+                                                              Computer Architecture CS F342      BITS Pilani, Pilani Campus
+Overview of MIPS
+
+• Simple instructions - all 32 bits wide
+• Very structured - no unnecessary baggage
+• Only three instruction formats
+
+
+        R    op     rs        rt             rd          shamt   funct
+        I    op    rs        rt             16 bit address
+        J    op              26 bit address
+
+
+
+                                                                                         39
+                         Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+MIPS Assembly Language-Summay
+                                                 MIPS assembly language
+   Category             Instruction           Example                Meaning                           Comments
+                 add                   add $s1, $s2, $s3    $s1 = $s2 + $s3                Three operands; data in registers
+
+
+ Arithmetic      subtract              sub $s1, $s2, $s3       $s1 = $s2 - $s3             Three operands; data in registers
+
+
+                 add immediate        addi $s1, $s2, 100       $s1 = $s2 + 100         Used to add constants
+                 load word            lw $s1, 100($s2)         $s1 = Memory[$s2 + 100] Word from memory to register
+                 store word           sw $s1, 100($s2)         Memory[$s2 + 100] = $s1 Word from register to memory
+ Data transfer   load byte            lb $s1, 100($s2)         $s1 = Memory[$s2 + 100] Byte from memory to register
+                 store byte           sb $s1, 100($s2)         Memory[$s2 + 100] = $s1 Byte from register to memory
+                 load upper immediate lui $s1, 100             $s1 = 100 * 2
+                                                                               16          Loads constant in upper 16 bits
+
+
+                 branch on equal       beq    $s1, $s2, 25     if ($s1 == $s2) go to       Equal test; PC-relative branch
+                                                               PC + 4 + 100
+
+                 branch on not equal   bne    $s1, $s2, 25     if ($s1 != $s2) go to       Not equal test; PC-relative
+                                                               PC + 4 + 100
+ Conditional
+ branch          set on less than      slt    $s1, $s2, $s3    if ($s2 < $s3) $s1 = 1;     Compare less than; for beq, bne
+                                                               else $s1 = 0
+
+                 set less than         slti   $s1, $s2, 100 if ($s2 < 100) $s1 = 1;        Compare less than constant
+                 immediate                                     else $s1 = 0
+
+                 jump                  j      2500             go to 10000               Jump to target address
+ Uncondi-        jump register         jr     $ra              go to  $ra                For switch, procedure return
+ tional jump     jump and link         jal    2500             $ra = PC + 4; go to 10000 For procedure call                                    40
+                                                        Computer Architecture CS F342                                          BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   41
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

@@ -1,0 +1,210 @@
+{
+  "t41": {
+    "text": "Data hazards: software solution versus hardware forwarding",
+    "units": [
+      "L21"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t42": {
+    "text": "Hazard detection conditions, the forwarding unit and its multiplexor control",
+    "units": [
+      "L21"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t43": {
+    "text": "Load use hazards: hazard detection unit, stalls and bubbles",
+    "units": [
+      "L21"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t44": {
+    "text": "Control hazards: predict not taken, flushing, moving the branch decision to ID",
+    "units": [
+      "L21"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t45": {
+    "text": "Data hazards for branches and the branch performance comparison",
+    "units": [
+      "L21"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t46": {
+    "text": "Delayed branch technique and static branch prediction",
+    "units": [
+      "L25"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t47": {
+    "text": "Dynamic prediction: one bit, two bit and n bit predictors",
+    "units": [
+      "L25"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t48": {
+    "text": "Correlating (m,n) predictors and branch history table size",
+    "units": [
+      "L25"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t49": {
+    "text": "Tournament predictors (Alpha 21264) and prediction accuracy",
+    "units": [
+      "L25"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t50": {
+    "text": "Branch target buffer",
+    "units": [
+      "L25"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t51": {
+    "text": "Memory hierarchy, locality, SRAM review",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t52": {
+    "text": "Cache design parameters and direct mapped caches: mapping, address subdivision, worked mapping examples",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t53": {
+    "text": "Cache hits and misses, read and write policies, block size and miss rate",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t54": {
+    "text": "Measuring and improving cache performance: memory stall cycles and effective CPI",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t55": {
+    "text": "Fully associative and set associative mapping, associativity examples, replacement policy",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t56": {
+    "text": "Multilevel caches, local versus global miss rates",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t57": {
+    "text": "Sources of misses (3Cs) and techniques: victim cache, hardware prefetching, miss penalty reduction, non blocking caches, way prediction, inclusive versus exclusive caches",
+    "units": [
+      "L30"
+    ],
+    "module": "Module 5: Memory Hierarchy in Computing Systems",
+    "sections": []
+  },
+  "t58": {
+    "text": "Instruction level parallelism and loop level parallelism; data, name (anti and output) and control dependences and the hazards they cause",
+    "units": [
+      "L37"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t59": {
+    "text": "Compiler techniques: scheduling an FP loop, loop unrolling and its limits",
+    "units": [
+      "L37"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t60": {
+    "text": "Dynamic scheduling: motivation and the Tomasulo organization (reservation stations, common data bus)",
+    "units": [
+      "L37"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t61": {
+    "text": "Tomasulo's three stages and the cycle by cycle example",
+    "units": [
+      "L37"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t62": {
+    "text": "Tomasulo loop example, drawbacks, and precise interrupts",
+    "units": [
+      "L37"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t63": {
+    "text": "Hardware speculation and the reorder buffer",
+    "units": [
+      "L42"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t64": {
+    "text": "Speculative Tomasulo: four steps and worked example",
+    "units": [
+      "L42"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t65": {
+    "text": "Memory hazards and exceptions under speculation",
+    "units": [
+      "L42"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  },
+  "t66": {
+    "text": "Multiple issue: getting CPI below 1, static dual issue MIPS",
+    "units": [
+      "L42"
+    ],
+    "module": "Module 6: Advanced Concepts in Pipelining",
+    "sections": []
+  }
+}

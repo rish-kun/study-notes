@@ -1,0 +1,1712 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Next…
+
+• Instruction Level Parallelism (ILP)
+• Compiler Techniques to increase ILP
+ - Loop Unrolling
+• Overcoming Data Hazards with Dynamic Scheduling
+ - Tomasulo’s Algorithm
+
+
+
+
+                                                                           2
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Recall from Pipelining Review
+
+• Pipeline CPI = Ideal pipeline CPI + Structural Stalls + Data Hazard
+  Stalls + Control Stalls
+ - Ideal pipeline CPI: measure of the maximum performance attainable by
+     the implementation
+ - Structural hazards: HW cannot support this combination of instructions
+ - Data hazards: Instruction depends on result of prior instruction still in the
+     pipeline
+ - Control hazards: Caused by delay between the fetching of instructions
+     and decisions about changes in control flow (branches and jumps)
+
+
+
+                                                                                                 3
+                                  Computer Architecture CS F342                  BITS Pilani, Pilani Campus
+Instruction Level Parallelism
+
+• Instruction-Level Parallelism (ILP): overlap the execution of
+  instructions to improve performance
+
+
+• Two approaches to exploit ILP:
+   1) Rely on hardware to help discover and exploit the parallelism
+      dynamically (e.g., Pentium 4, AMD Opteron, IBM Power) , and
+   2) Rely on software technology to find parallelism, statically at
+      compile-time (e.g., Itanium 2)
+
+
+
+                                                                                       4
+                                 Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Instruction-Level Parallelism (ILP)
+• Basic Block (BB) ILP is quite small
+ - BB: a straight-line code sequence with no branches in except to the
+     entry and no branches out except at the exit
+ - Average dynamic branch frequency 15% to 25%
+     => 4 to 7 instructions execute between a pair of branches
+ - Plus instructions in BB likely to depend on each other
+
+• To obtain substantial performance enhancements, we must
+  exploit ILP across multiple basic blocks
+
+• Simplest: loop-level parallelism to exploit parallelism among
+  iterations of a loop. e.g.,
+      for (i=1; i<=1000; i=i+1)
+              x[i] = x[i] + y[i];
+                                                                                           5
+                                 Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Loop-Level Parallelism
+
+• Exploit loop-level parallelism by “unrolling loop” either by
+ - Dynamic via branch prediction or
+ - Static via loop unrolling by compiler
+
+• Determining instruction dependence is critical to Loop Level
+  Parallelism
+
+• If two instructions are
+ - Parallel, they can execute simultaneously in a pipeline of arbitrary depth
+     without causing any stalls (assuming no structural hazards)
+
+ - Dependent, they are not parallel and must be executed in order, although
+     they may often be partially overlapped
+
+                                                                                                  6
+                                  Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Data Dependence and Hazards
+• InstrJ is data dependent (aka true dependence) on InstrI:
+   1. InstrJ tries to read operand before InstrI writes it
+                  I: add r1,r2,r3
+                  J: sub r4,r1,r3
+   2. or InstrJ is data dependent on InstrK which is dependent on InstrI
+                    I: add r2,r3,r4
+                    K: add r1,r2,r3
+                    J: sub r4,r1,r3
+• If two instructions are data dependent, they cannot execute
+  simultaneously or be completely overlapped
+• If data dependence caused a hazard in pipeline, called a Read
+  After Write (RAW) hazard
+                                                                                           7
+                                  Computer Architecture CS F342            BITS Pilani, Pilani Campus
+ILP and Data Dependencies
+
+• HW/SW must preserve program order:
+ - Dependences are a property of programs
+ - Presence of dependence indicates potential for a hazard, but actual
+     hazard and length of any stall is property of the pipeline organization
+• Importance of the data dependencies
+   1) Indicates the possibility of a hazard
+   2) Determines order in which results must be calculated
+   3) Sets an upper bound on how much parallelism can possibly be exploited
+• HW/SW goal: exploit parallelism by preserving program order
+  only where it affects the outcome of the program
+                                                                                               8
+                                   Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Name Dependence #1: Anti-dependence
+
+ • Name dependence: when 2 instructions use same register or
+   memory location, called a name, but no flow of data between the
+   instructions associated with that name
+ • InstrJ writes operand before InstrI reads it
+                              I: sub r4,r1,r3
+                              J: add r1,r2,r3
+                              K: mul r6,r1,r7
+   Called an “anti-dependence” by compiler writers.
+   This results from reuse of the name “r1”
+
+ • If anti-dependence caused a hazard in the pipeline, called a Write After
+   Read (WAR) hazard
+                                                                                              9
+                                   Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Name Dependence #2: Output dependence
+ • InstrJ writes operand before InstrI writes it.
+                                 I: sub r1,r4,r3
+                                 J: add r1,r2,r3
+                                 K: mul r6,r1,r7
+
+ • Called an “output dependence” by compiler writers
+   This also results from the reuse of name “r1”
+
+ • If anti-dependence caused a hazard in the pipeline, called a Write After
+   Write (WAW) hazard
+
+ • Instructions involved in a name dependence can execute simultaneously
+   if name used in instructions is changed so instructions do not conflict
+ - Register renaming resolves name dependence for registers
+ - Either by compiler or by HW
+                                                                                              10
+                                      Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Program Correctness Properties
+
+• Ensure, two properties critical to program correctness
+     1) Exception behavior and
+     2) Data flow
+
+
+
+
+                                                                           11
+                         Computer Architecture CS F342     BITS Pilani, Pilani Campus
+Exception Behavior
+• Preserving exception behavior
+ - Any changes in instruction execution order must not change
+    how exceptions are raised in program
+ - No new exceptions
+• Example:
+             DADDU       R2, R3,R4
+             BEQZ        R2, L1
+             LW          R1, 0(R2)
+       L1:
+• Problem with moving LW before BEQZ?
+                                                                                 12
+                            Computer Architecture CS F342        BITS Pilani, Pilani Campus
+Data Flow
+• Data flow: actual flow of data values among instructions
+  that produce results and those that consume them
+ - Branches make flow dynamic, determine which instruction is supplier
+    of data
+• Example:
+      DADDU      R1,R2,R3
+      BEQZ       R4,L
+      DSUBU      R1,R5,R6
+      L:…
+      OR         R7,R1,R8
+• OR depends on DADDU or DSUBU? Must preserve data flow on
+  execution.
+                                                                                          13
+                              Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Example: Control Dependence Violation
+
+     DADDU    R1,R2,R3
+     BEQZ     R12,skip
+     DSUBU    R4,R5,R6
+     DADDU    R5,R4,R9
+skip: OR      R7,R8,R9
+
+
+
+• Can we move the DSUBU before the BEQZ?
+
+                                                                         14
+                         Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Control Dependence
+
+• Control dependence need not be preserved
+ - The processor may execute instructions early even ones
+    that might not be needed, if doing so does not change the
+    correct outcome of the program.
+ - Even if the control flow changes, the program’s observable
+    behavior (final visible state, outputs, exceptions) must
+    match the semantics of the original program.
+
+
+
+                                                                                 15
+                           Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Software Techniques - Example
+• This code, add a scalar to a vector:
+  for (i=1000; i>0; i=i-1)
+      x[i] = x[i] + s;
+• Assume following latencies for all examples
+ - Ignore delayed branch in these examples
+
+ Instruction                              Instruction             stalls between
+ producing result                         using result            in cycles
+ FP ALU op                                Another FP ALU op               3
+ FP ALU op                                Store double                    2
+ Load double                              FP ALU op                       1
+ Load double                              Store double                    0
+ Integer op                               Integer op                      0
+
+                                  Computer Architecture CS F342                    BITS Pilani, Pilani Campus
+FP Loop: Where are the Hazards?
+
+ • First translate into MIPS code:
+    To simplify, assume 8 is lowest address
+
+
+
+ Loop:L.D                 F0,0(R1)                  ;F0=vector element
+      ADD.D               F4,F0,F2                  ;add scalar from F2
+      S.D                 0(R1),F4                  ;store result
+      DADDUI              R1,R1,-8                  ;decrement pointer 8B (DW)
+      BNEZ                R1,Loop                   ;branch R1!=zero
+
+
+
+
+                                   Computer Architecture CS F342           BITS Pilani, Pilani Campus
+FP Loop Showing Stalls
+             1 Loop: L.D    F0,0(R1) ;F0=vector element
+             2       stall
+             3       ADD.D F4,F0,F2 ;add scalar in F2
+             4       stall
+             5       stall
+             6       S.D     F4, 0(R1) ;store result
+             7       DADDUI R1,R1,-8 ;decrement pointer 8B (DW)
+             8       stall           ;assumes can forward to branch
+             9       BNEZ   R1,Loop ;branch R1!=zero
+
+            Instruction        Instruction                          Latency in
+            producing result   using result                         clock cycles
+            FP ALU op          Another FP ALU op                             3
+            FP ALU op          Store double                                  2
+            Load double        FP ALU op                                     1
+
+        •    9 clock cycles: Rewrite code to minimize stalls?
+                                    Computer Architecture CS F342                  BITS Pilani, Pilani Campus
+Revised FP Loop Minimizing Stalls
+                 1 Loop: L.D    F0,0(R1)
+                 2       DADDUI R1,R1,-8
+                 3       ADD.D F4,F0,F2
+                 4       stall
+                 5          stall
+                 6          S.D        F4, 8(R1), ;altered offset
+                 7          BNEZ      R1,Loop
+     Swap DADDUI and S.D by changing address of S.D
+                  Instruction          Instruction                        Latency in
+                  producing result     using result                       clock cycles
+                  FP ALU op            Another FP ALU op                          3
+                  FP ALU op            Store double                               2
+                  Load double          FP ALU op                                  1
+
+    7 clock cycles, but just 3 for execution (L.D, ADD.D,S.D), 4 for loop overhead; How to make faster?
+
+                                          Computer Architecture CS F342                             BITS Pilani, Pilani Campus
+Unroll Loop Four Times (Straightforward way)
+                                     1 cycle stall        Rewrite loop to
+        1 Loop:L.D    F0,0(R1)
+        3      ADD.D F4,F0,F2         2 cycles stall        minimize stalls?
+        6      S.D    F4,0(R1)      ;drop DSUBUI & BNEZ
+        7      L.D    F6,-8(R1)
+        9      ADD.D F8,F6,F2
+        12     S.D    F8,-8(R1)     ;drop DSUBUI & BNEZ
+        13     L.D    F10,-16(R1)
+        15     ADD.D F12,F10,F2
+        18     S.D    F12,-16(R1)   ;drop DSUBUI & BNEZ
+        19     L.D    F14,-24(R1)
+        21     ADD.D F16,F14,F2
+        24     S.D    F16,-24(R1)
+        25     DADDUI R1,R1,#-32    ;alter to 4*8
+        27     BNEZ   R1,LOOP
+
+           27 clock cycles, or 6.75 per iteration
+          (Assumes R1 is multiple of 4)
+                                                                       BITS Pilani, Pilani Campus
+Unrolled Loop Detail
+
+• Do not usually know upper bound of loop
+• Suppose it is n, and we would like to unroll the loop to make
+  k copies of the body
+• Instead of a single unrolled loop, we generate a pair of
+  consecutive loops:
+ - 1st executes (n mod k) times and has a body that is the original
+     loop
+ - 2nd is the unrolled body surrounded by an outer loop that iterates
+     (n/k) times
+• For large values of n, most of the execution time will be
+  spent in the unrolled loop
+                                                                          BITS Pilani, Pilani Campus
+Unrolled Loop that Minimizes Stalls
+         1 Loop:L.D    F0,0(R1)
+         2      L.D    F6,-8(R1)
+         3      L.D    F10,-16(R1)
+         4      L.D    F14,-24(R1)
+         5      ADD.D F4,F0,F2
+         6      ADD.D F8,F6,F2
+         7      ADD.D F12,F10,F2
+         8      ADD.D F16,F14,F2
+         9      S.D    F4,0(R1)
+         10     S.D    F8,-8(R1)
+         11     S.D    F12,-16(R1)
+         12     DSUBUI R1,R1,#32
+         13     S.D    F16, 8(R1) ; 8-32 = -24
+         14     BNEZ   R1,LOOP
+
+
+         14 clock cycles, or 3.5 per iteration
+
+
+                                                 BITS Pilani, Pilani Campus
+Five Loop Unrolling Decisions
+•    Requires understanding how one instruction depends on another and how the
+     instructions can be changed or reordered given the dependences:
+1.   Determine if loop unrolling useful by finding that loop iterations were independent
+     (except for maintenance code)
+2.   Use different registers to avoid unnecessary constraints forced by using same registers
+     for different computations
+3.   Eliminate the extra test and branch instructions and adjust the loop termination and
+     iteration code
+4.   Determine that loads and stores in unrolled loop can be interchanged by observing that
+     loads and stores from different iterations are independent
+      • Transformation requires analyzing memory addresses and finding that they do not
+         refer to the same address
+5.   Schedule the code, preserving any dependences needed to yield the same result as the
+     original code
+
+                                                                                               BITS Pilani, Pilani Campus
+Three different effects limit the Gains from
+Loop Unrolling
+1. Decrease in amount of overhead reduces with each extra
+   unrolling
+2. Growth in code size
+   • For larger loops, it increases the instruction cache miss rate
+3. Register pressure: potential shortfall in registers created by
+   aggressive unrolling and scheduling
+   • It may not be possible to allocate all live values to registers, may lose
+     some or all of its advantage
+• Loop unrolling reduces impact of branches on pipeline;
+  another way is branch prediction
+
+                                                                                 BITS Pilani, Pilani Campus
+Overcoming Data Hazards with Dynamic Scheduling
+
+
+
+
+                                                  BITS Pilani, Pilani Campus
+Why Dynamic Scheduling…?
+
+      Static pipeline           Data        Yes         Bypass     Yes Bypass or
+        scheduling             Hazard                   possible
+                                                                           Forwarding
+
+                                    No
+                                                            No
+                                Pipeline                  Stall
+                                                         Stall
+                               processing               instruction
+                                                      instruction
+                                                  Dynamic scheduling
+                                                  reduces this stall via
+                                                  ILP: Instruction Level Parallelism
+
+
+              Goal of ILP: To get as many instructions as possible executing
+                          in parallel while respecting dependencies
+
+                                                                                        BITS Pilani, Pilani Campus
+Advantages of Dynamic Scheduling
+ • Dynamic scheduling - hardware rearranges the instruction execution to
+   reduce stalls while maintaining data flow and exception behavior
+
+ • It handles cases when dependences unknown at compile time
+ - It allows the processor to tolerate unpredictable delays such as cache misses, by
+      executing other code while waiting for the miss to resolve
+
+ • It allows code that compiled for one pipeline to run efficiently
+   on a different pipeline
+
+ • It simplifies the compiler
+
+ • Hardware speculation, a technique with significant
+   performance advantages, builds on dynamic scheduling (next)
+
+                                                                                          BITS Pilani, Pilani Campus
+HW Schemes: Instruction Parallelism
+• Key idea: Allow instructions behind stall to proceed
+      DIVD    F0,F2,F4
+      ADDD    F10,F0,F8
+      SUBD    F12,F8,F14
+• Enables out-of-order execution and allows out-of-order
+  completion (e.g., SUBD)
+ - In a dynamically scheduled pipeline, all instructions still pass through issue
+     stage in order (in-order issue)
+• Will distinguish when an instruction begins execution and when it
+  completes execution; between 2 times, the instruction is in
+  execution
+• Note: Dynamic execution creates WAR and WAW hazards and
+  makes exceptions harder
+                                                                                BITS Pilani, Pilani Campus
+Dynamic Scheduling
+
+• Simple pipeline had 1 stage to check both structural
+  and data hazards: Instruction Decode (ID), also called
+  Instruction Issue
+• Split the ID pipeline stage of simple 5-stage pipeline
+  into 2 stages:
+• Issue-Decode instructions, check for structural
+  hazards
+• Read operands-Wait until no data hazards, then read
+  operands
+
+
+                                                           BITS Pilani, Pilani Campus
+A Dynamic Algorithm: Tomasulo’s
+• For IBM 360/91 (before caches!)
+    Long memory latency
+• Goal: High Performance without special compilers
+• Small number of floating point registers (4 in 360) prevented interesting
+  compiler scheduling of operations
+ - This led Tomasulo to try to figure out how to get more effective registers -
+     renaming in hardware!
+• Why Study 1966 Computer?
+• The descendants of this have flourished!
+ - Alpha 21264, Pentium 4, AMD Opteron, Power 5, …
+
+
+
+
+                                                                                    BITS Pilani, Pilani Campus
+Tomasulo Algorithm
+• Control & buffers distributed with Function Units (FU)
+ - FU buffers called “reservation stations”; have pending operands
+
+• Registers in instructions replaced by values or pointers to reservation
+  stations(RS); called register renaming
+ - Renaming avoids WAR, WAW hazards
+ - More reservation stations than registers, so can do optimizations compilers can’t!
+
+• Results to FU from RS, not through registers, over Common Data Bus
+  that broadcasts results to all FUs
+ - Avoids RAW hazards by executing an instruction only when its operands are
+     available
+
+• Load and Stores treated as FUs with RSs as well.
+                                                                                      BITS Pilani, Pilani Campus
+Tomasulo Organization
+        From Mem         FP Op                    FP Registers
+                         Queue
+                Load Buffers
+      Load1
+      Load2
+      Load3
+      Load4
+      Load5                                                  Store
+      Load6
+                                                             Buffers
+
+              Add1
+              Add2                    Mult1
+              Add3                    Mult2
+
+                                  Reservation                          To Mem
+                                    Stations
+                      FP adders                 FP multipliers
+
+
+
+
+                            Common Data Bus (CDB)
+                                                                                BITS Pilani, Pilani Campus
+Reservation Station Components
+ Op: Operation to perform in the unit (e.g., + or -)
+ Vj, Vk: Value of Source operands
+ - Store buffers has V field, result to be stored
+ - For loads, the Vk field is used to hold the offset field
+ Qj, Qk: Reservation stations producing source operands (value to be
+ written)
+ - Note: Qj,Qk=0 => ready
+ - Store buffers only have Qi for RS producing result
+ Busy: Indicates reservation station or FU is busy
+
+ Register result status-Indicates which functional unit will write each
+ register, if one exists. Blank when no pending instructions that will
+ write that register.
+
+                                                                          BITS Pilani, Pilani Campus
+Three Stages of Tomasulo Algorithm
+1. Issue-get instruction from FP Op Queue
+     If reservation station free (no structural hazard),
+     control issues instr & sends operands (renames registers).
+2. Execute-operate on operands (EX)
+     When both operands ready then execute;
+     if not ready, watch Common Data Bus for result
+3. Write result-finish execution (WB)
+     Write on Common Data Bus to all awaiting units;
+     mark reservation station available
+• Normal data bus: data + destination (“go to” bus)
+• Common data bus: data + source (“come from” bus)
+ - 64 bits of data + 4 bits of Functional Unit source address
+ - Write if matches expected Functional Unit (produces result)
+ - Does the broadcast
+
+
+
+                                                                   BITS Pilani, Pilani Campus
+Example
+
+          1. L.D     F6, 34(R2)
+          2. L.D     F2, 45(R3)
+          3. MUL.D   F0, F2, F4
+          4. SUB.D   F8, F2, F6
+          5. DIV.D   F10, F0, F6
+                                   Example speed:
+          6. ADD.D   F6, F8, F2    2 clocks for Fl .pt. +,-
+                                   10 for *
+                                   40 clks for /
+
+
+                                                BITS Pilani, Pilani Campus
+Latencies
+
+• Assume operation latencies
+ - load: 2 clock cycles
+ - add/sub: 2 clock cycles
+ - multiply: 10 clock cycles
+ - divide: 40 clock cycles
+
+
+
+
+                                BITS Pilani, Pilani Campus
+Instruction stream          Tomasulo Example
+ Instruction status:                   Exec Write
+    Instruction         j   k    Issue Comp Result                Busy Address
+    LD          F6    34+   R2                            Load1    No
+    LD          F2    45+   R3                            Load2    No
+    MULTD F0           F2   F4                            Load3    No
+    SUBD        F8     F6   F2
+    DIVD        F10    F0   F6
+    ADDD        F6     F8   F2
+                                                                   3 Load/Buffers
+
+ Reservation Stations:                  S1   S2      RS    RS
+           Time Name Busy        Op     Vj   Vk      Qj    Qk
+                Add1 No
+  FU count      Add2 No
+                                                                        3 FP Adder R.S.
+    down        Add3 No
+                                                                         2 FP Mult R.S.
+                Mult1 No
+                Mult2 No
+
+ Register result status:
+   Clock                         F0    F2    F4      F6    F8     F10     F12    ...   F30
+        0                   FU
+
+
+   Clock cycle
+     counter
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 1
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                   Busy Address
+   LD          F6    34+   R2    1                          Load1    Yes   34+R2
+   LD          F2    45+   R3                               Load2    No
+   MULTD F0           F2   F4                               Load3    No
+   SUBD        F8     F6   F2
+   DIVD        F10    F0   F6
+   ADDD        F6     F8   F2
+
+Reservation Stations:                  S1   S2       RS      RS
+             Time Name Busy     Op     Vj   Vk       Qj      Qk
+                  Add1 No
+                  Add2 No
+                  Add3 No
+                  Mult1 No
+                  Mult2 No
+
+Register result status:
+  Clock                         F0    F2    F4      F6       F8     F10    F12     ...   F30
+       1                   FU                       Load1
+
+
+
+
+                                                                                               BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 2
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                   Busy Address
+   LD          F6    34+   R2    1                          Load1    Yes   34+R2
+   LD          F2    45+   R3    2                          Load2    Yes   45+R3
+   MULTD F0           F2   F4                               Load3    No
+   SUBD        F8     F6   F2
+   DIVD        F10    F0   F6
+   ADDD        F6     F8   F2
+
+Reservation Stations:                  S1     S2     RS      RS
+             Time Name Busy     Op     Vj     Vk     Qj      Qk
+                  Add1 No
+                  Add2 No
+                  Add3 No
+                  Mult1 No
+                  Mult2 No
+
+Register result status:
+  Clock                         F0    F2      F4    F6       F8     F10    F12     ...   F30
+       2                   FU         Load2         Load1
+
+
+
+ Note: Can have multiple loads outstanding
+                                                                                               BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 3
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                   Busy Address
+   LD          F6    34+   R2    1      3                   Load1    Yes   34+R2
+   LD          F2    45+   R3    2                          Load2    Yes   45+R3
+   MULTD F0           F2   F4    3                          Load3    No
+   SUBD        F8     F6   F2
+   DIVD        F10    F0   F6
+   ADDD        F6     F8   F2
+
+Reservation Stations:                  S1     S2     RS      RS
+             Time Name Busy Op         Vj     Vk     Qj      Qk
+                  Add1 No
+                  Add2 No
+                  Add3 No
+                  Mult1 Yes MULTD             R(F4) Load2
+                  Mult2 No
+
+Register result status:
+  Clock                         F0    F2      F4    F6       F8     F10    F12     ...   F30
+       3                   FU   Mult1 Load2         Load1
+
+ • Note: registers names are removed (“renamed”) in Reservation
+   Stations; MULT issued
+ • Load1 completing; what is waiting for Load1?
+                                                                                               BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 4
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1      3     4           Load1    No
+   LD          F2    45+   R3    2      4                 Load2    Yes   45+R3
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4
+   DIVD        F10    F0   F6
+   ADDD        F6     F8   F2
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                  Add1 Yes SUBD M(A1)             Load2
+                  Add2  No
+                  Add3  No
+                  Mult1 Yes MULTD     R(F4) Load2
+                  Mult2 No
+
+Register result status:
+  Clock                         F0    F2      F4    F6     F8     F10    F12     ...   F30
+       4                   FU   Mult1 Load2         M(A1) Add1
+
+
+ • Load2 completing; what is waiting for Load2?
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 5
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                 2 Add1 Yes SUBD M(A1) M(A2)
+                   Add2 No
+                   Add3 No
+                10 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6     F8     F10   F12      ...   F30
+       5                   FU   Mult1 M(A2)         M(A1) Add1 Mult2
+
+
+ • Timer starts down for Add1, Mult1
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 6
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                  Busy Address
+   LD          F6    34+   R2    1     3      4            Load1    No
+   LD          F2    45+   R3    2     4      5            Load2    No
+   MULTD F0           F2   F4    3                         Load3    No
+   SUBD        F8     F6   F2    4
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6
+
+Reservation Stations:                  S1     S2    RS      RS
+             Time Name Busy Op         Vj     Vk    Qj      Qk
+                 1 Add1 Yes SUBD M(A1) M(A2)
+                   Add2 Yes ADDD         M(A2) Add1
+                   Add3 No
+                 9 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6      F8     F10   F12      ...   F30
+       6                   FU   Mult1 M(A2)         Add2   Add1 Mult2
+
+
+
+ • Issue ADDD here despite name dependency on F6?
+                                                                                              BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 7
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                  Busy Address
+   LD          F6    34+   R2    1     3      4            Load1    No
+   LD          F2    45+   R3    2     4      5            Load2    No
+   MULTD F0           F2   F4    3                         Load3    No
+   SUBD        F8     F6   F2    4     7
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6
+
+Reservation Stations:                  S1     S2    RS      RS
+             Time Name Busy Op         Vj     Vk    Qj      Qk
+                 0 Add1 Yes SUBD M(A1) M(A2)
+                   Add2 Yes ADDD         M(A2) Add1
+                   Add3 No
+                 8 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6      F8     F10   F12      ...   F30
+       7                   FU   Mult1 M(A2)         Add2   Add1 Mult2
+
+
+
+ • Add1 (SUBD) completing; what is waiting for it?
+                                                                                              BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 8
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3      4          Load1    No
+   LD          F2    45+   R3    2     4      5          Load2    No
+   MULTD F0           F2   F4    3                       Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6
+
+Reservation Stations:                  S1     S2    RS    RS
+             Time Name Busy Op         Vj     Vk    Qj    Qk
+                   Add1 No
+                 2 Add2 Yes ADDD (M-M) M(A2)
+                   Add3 No
+                 7 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6    F8     F10   F12      ...   F30
+       8                   FU   Mult1 M(A2)         Add2 (M-M) Mult2
+
+
+
+
+                                                                                            BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 9
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3      4          Load1    No
+   LD          F2    45+   R3    2     4      5          Load2    No
+   MULTD F0           F2   F4    3                       Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6
+
+Reservation Stations:                  S1     S2    RS    RS
+             Time Name Busy Op         Vj     Vk    Qj    Qk
+                   Add1 No
+                 1 Add2 Yes ADDD (M-M) M(A2)
+                   Add3 No
+                 6 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6    F8     F10   F12      ...   F30
+       9                   FU   Mult1 M(A2)         Add2 (M-M) Mult2
+
+
+
+
+                                                                                            BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 10
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3      4          Load1    No
+   LD          F2    45+   R3    2     4      5          Load2    No
+   MULTD F0           F2   F4    3                       Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10
+
+Reservation Stations:                  S1     S2    RS    RS
+             Time Name Busy Op         Vj     Vk    Qj    Qk
+                   Add1 No
+                 0 Add2 Yes ADDD (M-M) M(A2)
+                   Add3 No
+                 5 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4    F6    F8     F10   F12      ...   F30
+      10                   FU   Mult1 M(A2)         Add2 (M-M) Mult2
+
+
+
+ • Add2 (ADDD) completing; what is waiting for it?
+                                                                                            BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 11
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10     11
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                 4 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4     F6    F8     F10   F12      ...   F30
+      11                   FU   Mult1 M(A2)        (M-M+M)(M-M) Mult2
+
+
+• Write result of ADDD here?
+• All quick instructions complete in this cycle!
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 12
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10     11
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                 3 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4     F6    F8     F10   F12      ...   F30
+      12                   FU   Mult1 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 13
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10     11
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                 2 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4     F6    F8     F10   F12      ...   F30
+      13                   FU   Mult1 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 14
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3                        Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10     11
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                 1 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4     F6    F8     F10   F12      ...   F30
+      14                   FU   Mult1 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 15
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                 Busy Address
+   LD          F6    34+   R2    1     3      4           Load1    No
+   LD          F2    45+   R3    2     4      5           Load2    No
+   MULTD F0           F2   F4    3     15                 Load3    No
+   SUBD        F8     F6   F2    4     7      8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10     11
+
+Reservation Stations:                  S1     S2     RS    RS
+             Time Name Busy Op         Vj     Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                 0 Mult1 Yes MULTD M(A2) R(F4)
+                   Mult2 Yes DIVD        M(A1) Mult1
+
+Register result status:
+  Clock                         F0    F2      F4     F6    F8     F10   F12      ...   F30
+      15                   FU   Mult1 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+ • Mult1 (MULTD) completing; what is waiting for it?
+                                                                                             BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 16
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3     4           Load1    No
+   LD          F2    45+   R3    2     4     5           Load2    No
+   MULTD F0           F2   F4    3     15    16          Load3    No
+   SUBD        F8     F6   F2    4     7     8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10    11
+
+Reservation Stations:                  S1    S2     RS    RS
+             Time Name Busy Op         Vj    Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                   Mult1 No
+                40 Mult2 Yes DIVD M*F4 M(A1)
+
+Register result status:
+  Clock                         F0    F2     F4     F6    F8     F10   F12      ...   F30
+      16                   FU   M*F4 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+ • Just waiting for Mult2 (DIVD) to complete
+                                                                                            BITS Pilani, Pilani Campus
+skip a couple of cycles
+
+
+
+
+                          BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 55
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3     4           Load1    No
+   LD          F2    45+   R3    2     4     5           Load2    No
+   MULTD F0           F2   F4    3     15    16          Load3    No
+   SUBD        F8     F6   F2    4     7     8
+   DIVD        F10    F0   F6    5
+   ADDD        F6     F8   F2    6     10    11
+
+Reservation Stations:                  S1    S2     RS    RS
+             Time Name Busy Op         Vj    Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                   Mult1 No
+                 1 Mult2 Yes DIVD M*F4 M(A1)
+
+Register result status:
+  Clock                         F0    F2     F4     F6    F8     F10   F12      ...   F30
+      55                   FU   M*F4 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+
+                                                                                            BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 56
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3     4           Load1    No
+   LD          F2    45+   R3    2     4     5           Load2    No
+   MULTD F0           F2   F4    3     15    16          Load3    No
+   SUBD        F8     F6   F2    4     7     8
+   DIVD        F10    F0   F6    5     56
+   ADDD        F6     F8   F2    6     10    11
+
+Reservation Stations:                  S1    S2     RS    RS
+             Time Name Busy Op         Vj    Vk     Qj    Qk
+                   Add1 No
+                   Add2 No
+                   Add3 No
+                   Mult1 No
+                 0 Mult2 Yes DIVD M*F4 M(A1)
+
+Register result status:
+  Clock                         F0    F2     F4     F6    F8     F10   F12      ...   F30
+      56                   FU   M*F4 M(A2)        (M-M+M)(M-M) Mult2
+
+
+
+ • Mult2 (DIVD) is completing; what is waiting for it?
+                                                                                            BITS Pilani, Pilani Campus
+           Tomasulo Example Cycle 57
+Instruction status:                   Exec Write
+   Instruction         j   k    Issue Comp Result                Busy Address
+   LD          F6    34+   R2    1     3     4           Load1    No
+   LD          F2    45+   R3    2     4     5           Load2    No
+   MULTD F0           F2   F4    3     15    16          Load3    No
+   SUBD        F8     F6   F2    4     7     8
+   DIVD        F10    F0   F6    5     56    57
+   ADDD        F6     F8   F2    6     10    11
+
+Reservation Stations:                  S1    S2     RS    RS
+             Time Name Busy Op         Vj    Vk     Qj    Qk
+                  Add1 No
+                  Add2 No
+                  Add3 No
+                  Mult1 No
+                  Mult2 Yes DIVD M*F4 M(A1)
+
+Register result status:
+  Clock                         F0    F2     F4     F6    F8     F10    F12     ...   F30
+      56                   FU   M*F4 M(A2)        (M-M+M)(M-M) Result
+
+
+ • Once again: In-order issue, out-of-order execution and
+   out-of-order completion.
+                                                                                            BITS Pilani, Pilani Campus
+Tomasulo’s Algorithm details
+
+• Data structures (Tag) to detect and eliminate hazards are
+  attached to the reservation stations (RS), register file, and to the
+  load and store buffers
+ - Tags are names for an extended set of virtual registers used for renaming
+     (unique number for each RS, load and store buffers)
+ - Tags describes which RS or load/store contains the instruction that will
+     produce a result needed as a source operand.
+• The combination of the common result bus (CDB) and the
+  retrieval of results from the bus by the RS implements the
+  forwarding and bypassing mechanisms used in statically
+  scheduled pipeline
+                                                                                             58
+                                Computer Architecture CS F342                BITS Pilani, Pilani Campus
+Tomasulo Drawbacks
+
+• Complex hardware and control logic
+• Performance limited by Common Data Bus (CDB)
+ - Each CDB must go to multiple functional units
+     high capacitance, high wiring density
+ - Number of functional units that can complete per cycle limited to one!
+      • Multiple CDBs  more FU logic for parallel associative stores
+
+
+• Difficult to extend to wide superscalar machines
+
+• Hard to support precise interrupts!
+
+
+
+                                                                              BITS Pilani, Pilani Campus
+Tomasulo Loop Example
+
+      Loop:LD              F0     0    R1
+          MULTD            F4     F0 F2
+          SD               F4     0    R1
+          SUBI             R1     R1 #8
+          BNEZ             R1     Loop
+      • This time assume Multiply takes 4 clocks
+      • Assume 1st load takes 8 clocks
+        (L1 cache miss), 2nd load takes 1 clock (hit)
+      • Stores take 3 clock cycles
+      • Show 2 iterations
+                                                        BITS Pilani, Pilani Campus
+          Loop Example
+ Instruction status:                         Exec Write
+    ITER Instruction        j     k    Issue CompResult              Busy Addr       Fu
+      1    LD      F0        0    R1                        Load1    No
+      1    MULTD   F4       F0    F2                        Load2    No
+      1    SD      F4        0    R1                        Load3    No
+Iter-
+      2    LD      F0        0    R1                        Store1   No
+ation 2    MULTD   F4       F0    F2                        Store2   No
+Count 2    SD      F4        0    R1                        Store3   No
+ Reservation Stations:                  S1    S2    RS               Added Store Buffers
+    Time   Name Busy       Op     Vj    Vk    Qj    Qk     Code:
+           Add1  No                                       LD          F0        0     R1
+           Add2  No                                       MULTD       F4       F0     F2
+           Add3  No                                       SD          F4        0     R1
+           Mult1 No                                       SUBI        R1       R1     #8
+           Mult2 No                                       BNEZ        R1      Loop
+ Register result status                                                    Instruction Loop
+  Clock     R1             F0    F2     F4    F6    F8     F10 F12            ...   F30
+      0      80    Fu
+
+                       Value of Register used for address, iteration control
+                                                                                              BITS Pilani, Pilani Campus
+         Loop Example Cycle 1
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0    0    R1     1                 Load1    Yes    80
+                                                       Load2    No
+                                                       Load3    No
+                                                       Store1   No
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1   S2   RS
+   Time   Name Busy      Op   Vj    Vk   Qj   Qk       Code:
+          Add1  No                                    LD         F0    0     R1
+          Add2  No                                    MULTD      F4    F0    F2
+          Add3  No                                    SD         F4    0     R1
+          Mult1 No                                    SUBI       R1    R1    #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4    F6   F8       F10 F12        ...    F30
+     1      80    Fu Load1
+
+
+                                                                                   BITS Pilani, Pilani Campus
+         Loop Example Cycle 2
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    No
+                                                       Load3    No
+                                                       Store1   No
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0     R1
+          Add2  No                                    MULTD      F4    F0    F2
+          Add3  No                                    SD         F4    0     R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1    #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     2      80    Fu Load1         Mult1
+
+
+
+                                                                                   BITS Pilani, Pilani Campus
+         Loop Example Cycle 3
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    No
+                                                       Store1   Yes    80    Mult1
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1     #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     3      80    Fu Load1         Mult1
+
+
+ • Implicit renaming sets up data flow graph
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 4
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    No
+                                                       Store1   Yes    80    Mult1
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1     #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     4      80    Fu Load1         Mult1
+
+
+ • Dispatching SUBI Instruction
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 5
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    No
+                                                       Store1   Yes    80    Mult1
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1     #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     5      72    Fu Load1         Mult1
+
+
+ • And, BNEZ instruction
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 6
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    Yes    72
+     1    SD       F4     0   R1     3                 Load3    No
+     2    LD       F0     0   R1     6                 Store1   Yes    80    Mult1
+                                                       Store2   No
+                                                       Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1     #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     6      72    Fu Load2         Mult1
+
+ • Notice that F0 never sees Load from location 80
+                                                                                     BITS Pilani, Pilani Campus
+           Loop Example Cycle 7
+Instruction status:                           Exec Write
+     ITER Instruction        j     k    Issue CompResult             Busy Addr    Fu
+       1    LD       F0      0     R1     1                 Load1    Yes    80
+       1    MULTD    F4     F0     F2     2                 Load2    Yes    72
+       1    SD       F4      0     R1     3                 Load3    No
+       2    LD       F0      0     R1     6                 Store1   Yes    80    Mult1
+       2    MULTD    F4     F0     F2     7                 Store2   No
+                                                            Store3   No
+Reservation Stations:                    S1     S2    RS
+     Time   Name Busy Op           Vj    Vk     Qj    Qk    Code:
+            Add1  No                                       LD         F0    0      R1
+            Add2  No                                       MULTD      F4    F0     F2
+            Add3  No                                       SD         F4    0      R1
+            Mult1 Yes Multd             R(F2) Load1        SUBI       R1    R1     #8
+            Mult2 Yes Multd             R(F2) Load2        BNEZ       R1   Loop
+Register result status
+ Clock       R1            F0     F2     F4     F6    F8    F10 F12        ...    F30
+       7      72     Fu Load2           Mult2
+ •    Register file completely detached from computation
+ •    First and Second iteration completely overlapped
+
+                                                                                          BITS Pilani, Pilani Campus
+         Loop Example Cycle 8
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1                 Load1    Yes    80
+     1    MULTD    F4    F0   F2     2                 Load2    Yes    72
+     1    SD       F4     0   R1     3                 Load3    No
+     2    LD       F0     0   R1     6                 Store1   Yes    80    Mult1
+     2    MULTD    F4    F0   F2     7                 Store2   Yes    72    Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load1        SUBI       R1    R1     #8
+          Mult2 Yes Multd          R(F2) Load2        BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     8      72    Fu Load2         Mult2
+
+
+
+                                                                                     BITS Pilani, Pilani Campus
+           Loop Example Cycle 9
+Instruction status:                         Exec Write
+     ITER Instruction      j     k    Issue CompResult             Busy Addr    Fu
+       1    LD      F0      0    R1       1    9          Load1    Yes    80
+       1    MULTD   F4     F0    F2       2               Load2    Yes    72
+       1    SD      F4      0    R1       3               Load3    No
+       2    LD      F0      0    R1       6               Store1   Yes    80    Mult1
+       2    MULTD   F4     F0    F2       7               Store2   Yes    72    Mult2
+       2    SD      F4      0    R1       8               Store3   No
+Reservation Stations:                     S1   S2   RS
+     Time   Name Busy Op         Vj       Vk   Qj   Qk    Code:
+            Add1  No                                     LD         F0    0      R1
+            Add2  No                                     MULTD      F4    F0     F2
+            Add3  No                                     SD         F4    0      R1
+            Mult1 Yes Multd           R(F2) Load1        SUBI       R1    R1     #8
+            Mult2 Yes Multd           R(F2) Load2        BNEZ       R1   Loop
+Register result status
+ Clock       R1           F0    F2        F4   F6   F8    F10 F12        ...    F30
+       9     72     Fu Load2          Mult2
+
+ •    Load1 completing: who is waiting?
+ •    Note: Dispatching SUBI
+                                                                                        BITS Pilani, Pilani Campus
+           Loop Example Cycle 10
+Instruction status:                         Exec Write
+     ITER Instruction      j     k    Issue CompResult             Busy Addr    Fu
+       1    LD      F0      0    R1       1    9    10    Load1    No
+       1    MULTD   F4     F0    F2       2               Load2    Yes    72
+       1    SD      F4      0    R1       3               Load3    No
+       2    LD      F0      0    R1       6    10         Store1   Yes    80    Mult1
+       2    MULTD   F4     F0    F2       7               Store2   Yes    72    Mult2
+       2    SD      F4      0    R1       8               Store3   No
+Reservation Stations:                     S1   S2   RS
+     Time   Name Busy Op     Vj           Vk   Qj   Qk    Code:
+            Add1  No                                     LD         F0    0      R1
+            Add2  No                                     MULTD      F4    F0     F2
+            Add3  No                                     SD         F4    0      R1
+       4    Mult1 Yes Multd M[80] R(F2)                  SUBI       R1    R1     #8
+            Mult2 Yes Multd       R(F2) Load2            BNEZ       R1   Loop
+Register result status
+ Clock       R1           F0    F2        F4   F6   F8    F10 F12        ...    F30
+      10     64     Fu Load2          Mult2
+
+ •    Load2 completing: who is waiting?
+ •    Note: Dispatching BNEZ
+                                                                                        BITS Pilani, Pilani Campus
+         Loop Example Cycle 11
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1     9    10     Load1    No
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10   11     Store1   Yes    80    Mult1
+     2    MULTD    F4    F0   F2     7                 Store2   Yes    72    Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2   RS
+   Time   Name Busy Op     Vj       Vk     Qj   Qk     Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+     3    Mult1 Yes Multd M[80] R(F2)                 SUBI       R1    R1     #8
+     4    Mult2 Yes Multd M[72] R(F2)                 BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6   F8     F10 F12        ...    F30
+     11     64    Fu Load3         Mult2
+
+ • Next load in sequence
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 12
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1     9    10     Load1    No
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10   11     Store1   Yes    80    Mult1
+     2    MULTD    F4    F0   F2     7                 Store2   Yes    72    Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2   RS
+   Time   Name Busy Op     Vj       Vk     Qj   Qk     Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+     2    Mult1 Yes Multd M[80] R(F2)                 SUBI       R1    R1     #8
+     3    Mult2 Yes Multd M[72] R(F2)                 BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6   F8     F10 F12        ...    F30
+     12     64    Fu Load3         Mult2
+
+ • Why not issue third multiply?
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 13
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1     9    10     Load1    No
+     1    MULTD    F4    F0   F2     2                 Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10   11     Store1   Yes    80    Mult1
+     2    MULTD    F4    F0   F2     7                 Store2   Yes    72    Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2   RS
+   Time   Name Busy Op     Vj       Vk     Qj   Qk     Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+     1    Mult1 Yes Multd M[80] R(F2)                 SUBI       R1    R1     #8
+     2    Mult2 Yes Multd M[72] R(F2)                 BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6   F8     F10 F12        ...    F30
+     13     64    Fu Load3         Mult2
+
+ • Why not issue third store?
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 14
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1      9   10     Load1    No
+     1    MULTD    F4    F0   F2     2     14          Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10   11     Store1   Yes    80    Mult1
+     2    MULTD    F4    F0   F2     7                 Store2   Yes    72    Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2   RS
+   Time   Name Busy Op     Vj       Vk     Qj   Qk     Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+     0    Mult1 Yes Multd M[80] R(F2)                 SUBI       R1    R1     #8
+     1    Mult2 Yes Multd M[72] R(F2)                 BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6   F8     F10 F12        ...    F30
+     14     64    Fu Load3         Mult2
+
+ • Mult1 completing. Who is waiting?
+                                                                                     BITS Pilani, Pilani Campus
+         Loop Example Cycle 15
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr     Fu
+     1    LD       F0     0   R1     1     9    10     Load1    No
+     1    MULTD    F4    F0   F2     2     14   15     Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10   11     Store1   Yes    80    [80]*F2
+     2    MULTD    F4    F0   F2     7     15          Store2   Yes    72     Mult2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2   RS
+   Time   Name Busy Op     Vj       Vk     Qj   Qk     Code:
+          Add1  No                                    LD         F0     0      R1
+          Add2  No                                    MULTD      F4    F0      F2
+          Add3  No                                    SD         F4     0      R1
+          Mult1 No                                    SUBI       R1    R1      #8
+     0    Mult2 Yes Multd M[72] R(F2)                 BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6   F8     F10 F12        ...    F30
+     15     64    Fu Load3         Mult2
+
+ • Mult2 completing. Who is waiting?
+                                                                                       BITS Pilani, Pilani Campus
+         Loop Example Cycle 16
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr     Fu
+     1    LD       F0     0   R1     1     9     10    Load1    No
+     1    MULTD    F4    F0   F2     2     14    15    Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10    11    Store1   Yes    80    [80]*F2
+     2    MULTD    F4    F0   F2     7     15    16    Store2   Yes    72    [72]*F2
+     2    SD       F4     0   R1     8                 Store3   No
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0     0      R1
+          Add2  No                                    MULTD      F4    F0      F2
+          Add3  No                                    SD         F4     0      R1
+     4    Mult1 Yes Multd          R(F2) Load3        SUBI       R1    R1      #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     16     64    Fu Load3         Mult1
+
+
+
+                                                                                       BITS Pilani, Pilani Campus
+         Loop Example Cycle 17
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr     Fu
+     1    LD       F0     0   R1     1     9     10    Load1    No
+     1    MULTD    F4    F0   F2     2     14    15    Load2    No
+     1    SD       F4     0   R1     3                 Load3    Yes    64
+     2    LD       F0     0   R1     6     10    11    Store1   Yes    80    [80]*F2
+     2    MULTD    F4    F0   F2     7     15    16    Store2   Yes    72    [72]*F2
+     2    SD       F4     0   R1     8                 Store3   Yes    64     Mult1
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0     0      R1
+          Add2  No                                    MULTD      F4    F0      F2
+          Add3  No                                    SD         F4     0      R1
+          Mult1 Yes Multd          R(F2) Load3        SUBI       R1    R1      #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     17     64    Fu Load3         Mult1
+
+
+
+                                                                                       BITS Pilani, Pilani Campus
+         Loop Example Cycle 18
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr     Fu
+     1    LD       F0     0   R1     1     9     10    Load1    No
+     1    MULTD    F4    F0   F2     2     14    15    Load2    No
+     1    SD       F4     0   R1     3     18          Load3    Yes    64
+     2    LD       F0     0   R1     6     10    11    Store1   Yes    80    [80]*F2
+     2    MULTD    F4    F0   F2     7     15    16    Store2   Yes    72    [72]*F2
+     2    SD       F4     0   R1     8                 Store3   Yes    64     Mult1
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0     0      R1
+          Add2  No                                    MULTD      F4    F0      F2
+          Add3  No                                    SD         F4     0      R1
+          Mult1 Yes Multd          R(F2) Load3        SUBI       R1    R1      #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     18     64    Fu Load3         Mult1
+
+
+
+                                                                                       BITS Pilani, Pilani Campus
+         Loop Example Cycle 19
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr     Fu
+     1    LD       F0     0   R1     1     9     10    Load1    No
+     1    MULTD    F4    F0   F2     2     14    15    Load2    No
+     1    SD       F4     0   R1     3     18    19    Load3    Yes    64
+     2    LD       F0     0   R1     6     10    11    Store1   No
+     2    MULTD    F4    F0   F2     7     15    16    Store2   Yes    72    [72]*F2
+     2    SD       F4     0   R1     8     19          Store3   Yes    64     Mult1
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0     0      R1
+          Add2  No                                    MULTD      F4    F0      F2
+          Add3  No                                    SD         F4     0      R1
+          Mult1 Yes Multd          R(F2) Load3        SUBI       R1    R1      #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     19     56    Fu Load3         Mult1
+
+
+
+                                                                                       BITS Pilani, Pilani Campus
+         Loop Example Cycle 20
+Instruction status:                      Exec Write
+   ITER Instruction      j    k    Issue CompResult             Busy Addr    Fu
+     1    LD       F0     0   R1     1      9    10    Load1    Yes    56
+     1    MULTD    F4    F0   F2     2     14    15    Load2    No
+     1    SD       F4     0   R1     3     18    19    Load3    Yes    64
+     2    LD       F0     0   R1     6     10    11    Store1   No
+     2    MULTD    F4    F0   F2     7     15    16    Store2   No
+     2    SD       F4     0   R1     8     19    20    Store3   Yes    64    Mult1
+Reservation Stations:               S1     S2    RS
+   Time   Name Busy Op        Vj    Vk     Qj    Qk    Code:
+          Add1  No                                    LD         F0    0      R1
+          Add2  No                                    MULTD      F4    F0     F2
+          Add3  No                                    SD         F4    0      R1
+          Mult1 Yes Multd          R(F2) Load3        SUBI       R1    R1     #8
+          Mult2 No                                    BNEZ       R1   Loop
+Register result status
+ Clock     R1            F0   F2   F4      F6    F8    F10 F12        ...    F30
+     20     56    Fu Load1         Mult1
+
+• Once again: In-order issue, out-of-order execution and
+  out-of-order completion.
+                                                                                     BITS Pilani, Pilani Campus
+Why can Tomasulo overlap iterations of
+loops?
+• Register renaming
+ - Multiple iterations use different physical destinations for registers
+     (dynamic loop unrolling).
+
+• Reservation stations
+ - Also buffer old values of registers - totally avoiding the WAR stall.
+
+• Other perspective: Tomasulo building data flow dependency
+  graph on the fly.
+
+
+
+
+                                                                             BITS Pilani, Pilani Campus
+Tomasulo’s scheme offers 2 major advantages
+
+1. The distribution of the hazard detection logic
+ - Distributed reservation stations (RS) and the use of the CDB.
+ - If multiple instructions waiting on single result, & each
+     instruction has other operand, then instructions can be released
+     simultaneously by broadcast of the result on the CDB.
+ - If a centralized register file were used, the units would have to
+     read their results from the registers when register buses are
+     available.
+2. The elimination of stalls for WAW and WAR hazards
+ - By renaming registers using the RS and by the process of storing
+     operands in to the RS as soon as they are available.
+
+
+                                                                         BITS Pilani, Pilani Campus
+What about Precise Interrupts?
+
+• Tomasulo had:
+
+  In-order issue, out-of-order execution, and out-of-order
+  completion
+
+• Need to “fix” the out-of-order completion aspect so that we
+  can find precise breakpoint in instruction stream.
+
+
+
+                                                             BITS Pilani, Pilani Campus
+Precise Interrupts
+
+• A precise interrupt/exception means that when an interrupt occurs,
+  the processor guarantees:
+ - All instructions before the faulting instruction (in program order) have
+     completed and updated the architectural state.
+ - The faulting instruction has not changed the state (you know exactly
+     which instruction caused the exception).
+ - No later instructions have executed or changed the state.
+ - The machine can restart execution from the faulting instruction after the
+     interrupt is handled.
+• This gives the illusion that instructions always execute sequentially,
+  even though the CPU may internally run them out-of-order.
+
+                                                                                                 85
+                                 Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Relationship between precise interrupts
+and Speculation
+• Speculation is a form of guessing.
+• Important for branch prediction:
+ - Need to “take our best shot” at predicting branch direction.
+• If we speculate and are wrong, need to back up and restart
+  execution to point at which we predicted incorrectly.
+ - This is exactly same as precise exceptions!
+• Technique for both precise interrupts/exceptions and
+  speculation: in-order completion or commit
+
+
+
+                                                                    BITS Pilani, Pilani Campus
+Summary
+ • Reservations stations: implicit register renaming to larger set of registers +
+   buffering source operands
+ - Prevents registers as bottleneck
+ - Avoids WAR, WAW hazards
+ - Allows loop unrolling in HW
+ • Not limited to basic blocks
+ • Today, helps cache misses as well
+ - Don’t stall for L1 Data cache miss
+ • Lasting Contributions
+ - Dynamic scheduling
+ - Register renaming
+ • 360/91 descendants are Pentium III; PowerPC 604; MIPS R10000; HP-PA
+   8000; Alpha 21264
+
+
+                                                                                    BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   88
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

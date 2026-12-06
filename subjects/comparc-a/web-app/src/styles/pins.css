@@ -1,0 +1,496 @@
+/* pins.css: the pin board (components/PinShelf.tsx, lib/pins.ts, sizes in
+   lib/pinFit.ts) and the Pin buttons on figure cards and in the figure peek.
+   Classes are prefixed pin-, except the figure card's .fig-pin. Loaded after
+   slides.css and panel.css.
+
+   The board fills the board slot of the side panel (.sp-board, a flex
+   column of definite height). Its root never sets its own outer height; the
+   panes measure themselves and size the pictures in px (fitted, never
+   clipped). The strip at the bottom is the panel's foot. No new tokens; the
+   foot tokens --sp-foot and --sp-foot-reserve come from panel.css. */
+
+/* ------------------------------------------------------------ the board */
+
+.pin-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-ui);
+}
+
+.pin-panes {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* All view: the panes stack; the list scrolls only when even the smallest
+   pictures do not fit (allocStack). The gutter is reserved so a classic
+   scrollbar never changes the width the heights were shared for. */
+.pin-board[data-view='all'] .pin-panes {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-bottom: 0;
+}
+
+/* ------------------------------------------------------------ one pane */
+
+.pin-pane.is-one {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* the explanation's 40 percent and the short labels below 380px */
+  container: pinpane / size;
+}
+.pin-pane.is-new {
+  animation: pin-in var(--dur-2) var(--ease-out) backwards;
+}
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* head: lecture chip, figure label (plain text) and the caption, two lines */
+.pin-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 16px 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.pin-lec {
+  flex: none;
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.pin-n {
+  flex: none;
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pin-cap {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 2px;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* tools: labelled text buttons, then Fill height and Unpin on the right */
+.pin-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  margin-top: 4px;
+  padding: 0 10px 0 12px;
+}
+.pin-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std);
+}
+.pin-btn svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.pin-btn:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pin-btn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pin-s {
+  display: none;
+}
+@container pinpane (max-width: 379px) {
+  .pin-l {
+    display: none;
+  }
+  .pin-s {
+    display: inline;
+  }
+}
+
+.pin-tools-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.pin-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.pin-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pin-icon:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pin-icon[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* the picture: on the figure paper (the dark palette rules of figures.css
+   apply to .fig-paper img). 6px of padding on every side; the edge is an
+   inset shadow, so it takes no space (lib/pinFit.ts PAD). The picture's box
+   is set in px by the board and centred both ways by auto margins, which
+   fall back to the left edge when it is wider than the stage. */
+.pin-stage.fig-paper {
+  box-sizing: border-box;
+  display: flex;
+  margin: 6px 16px 10px;
+  padding: 6px;
+  overflow: hidden;
+  border-bottom: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--paper-border);
+}
+.pin-pane.is-one .pin-stage {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.pin-pic {
+  flex: none;
+  display: block;
+  margin: auto;
+  padding: 0;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+.pin-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pin-pic:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Fill height: the picture as tall as the stage, scrolling sideways only,
+   with a visible thin scrollbar (the WebKit pseudo elements keep it shown on
+   systems with overlay scrollbars; other engines get the thin standard one) */
+.pin-stage[data-fill] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+}
+.pin-stage[data-fill]::-webkit-scrollbar {
+  height: 8px;
+  background: transparent;
+}
+.pin-stage[data-fill]::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pin-stage[data-fill]::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper-ink) 32%, transparent);
+}
+
+/* the explanation: under the picture, at most 40 percent of the pane (at
+   least 4.5em), scrolling inside itself; the picture refits above it */
+.pin-note {
+  flex: none;
+  max-height: max(4.5em, 40cqh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.pin-note > * + * {
+  margin-top: 0.6em;
+}
+.pin-note .explain-label {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+/* visible thin scrollbars where the board scrolls: the explanation and the All list */
+.pin-note::-webkit-scrollbar,
+.pin-board[data-view='all'] .pin-panes::-webkit-scrollbar {
+  width: 8px;
+  background: transparent;
+}
+.pin-note::-webkit-scrollbar-track,
+.pin-board[data-view='all'] .pin-panes::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pin-note::-webkit-scrollbar-thumb,
+.pin-board[data-view='all'] .pin-panes::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-muted) 38%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .pin-stage[data-fill],
+  .pin-note,
+  .pin-board[data-view='all'] .pin-panes {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 38%, transparent) transparent;
+  }
+}
+
+/* ------------------------------------------------------- All view panes */
+
+.pin-pane.is-all {
+  position: relative;
+}
+/* the selected pane: a 2px accent rule on its left; keyboard actions go to it */
+.pin-pane.is-all.is-active::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+/* one line head, 32px (lib/pinFit.ts HEAD_ALL) */
+.pin-head1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 10px 0 16px;
+  font-size: 0.8rem;
+}
+.pin-head1 .pin-lec,
+.pin-head1 .pin-n {
+  line-height: 1;
+}
+.pin-cap1 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.pin-pane.is-all .pin-stage {
+  margin: 0 16px;
+}
+.pin-pane.is-all .pin-note {
+  max-height: 9.5em;
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------ the strip */
+
+/* the panel's foot: tabs like sheet tabs, the view switch and Unpin all;
+   its right part stays free for Back to top and the round Back button */
+.pin-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--sp-foot, 44px);
+  box-sizing: border-box;
+  padding: 0 var(--sp-foot-reserve, 92px) 0 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.pin-strip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-right: 2px;
+  color: var(--text-muted);
+}
+.pin-undo {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.pin-undo:hover {
+  background: color-mix(in srgb, var(--accent) 22%, var(--accent-soft));
+}
+.pin-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.pin-tabs::-webkit-scrollbar {
+  display: none;
+}
+/* 16px fade masks on the side that has more tabs */
+.pin-tabs[data-fade-l] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px);
+  mask-image: linear-gradient(to right, transparent, #000 16px);
+}
+.pin-tabs[data-fade-r] {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 16px);
+  mask-image: linear-gradient(to left, transparent, #000 16px);
+}
+.pin-tabs[data-fade-l][data-fade-r] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+.pin-tab {
+  flex: none;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.pin-tab:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pin-tab[data-active] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* inside the scroller the ring is drawn inward, so it is never cut */
+.pin-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pin-view {
+  margin-left: auto;
+}
+
+/* ------------------------------------------- Pin button on a figure card */
+
+.fig-pin {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: -3px 0 -3px auto;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1, 120ms) var(--ease-std, ease),
+    color var(--dur-1, 120ms) var(--ease-std, ease),
+    border-color var(--dur-1, 120ms) var(--ease-std, ease);
+}
+.fig-pin svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.fig-pin:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.fig-pin[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fig-pin + .fig-expand {
+  margin-left: 2px;
+}
+
+/* ------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-pane.is-new {
+    animation: none;
+  }
+  .pin-btn,
+  .pin-icon,
+  .pin-tab,
+  .fig-pin {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- print */
+
+@media print {
+  .pin-board,
+  .fig-pin,
+  .peek-pin {
+    display: none !important;
+  }
+}

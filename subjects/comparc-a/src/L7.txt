@@ -1,0 +1,635 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+                                   BITS Pilani
+                                Pilani Campus
+
+
+
+
+First Semester 2025-2026
+Lecture 7-8 [MIPS Arithmetic]
+Today’s Agenda
+
+• Number representations
+ - Integer
+ - Floating Point IEEE 754
+• Arithmetic Operations
+ - Multiply and Division
+• MIPS Arithmetic and Floating Point Instructions
+
+
+
+                                                                              3
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+  Arithmetic
+
+• Where we've been:
+ - Performance
+ - Abstractions
+     • Instruction Set Architecture
+     • Assembly language and machine language                                operation
+
+
+• What's up ahead:
+ - Implementing the architecture                                   a
+
+                                                                        32   ALU
+                                                                                              result
+                                                                                         32
+                                                                    b
+
+                                                                        32
+
+
+
+
+                                                                                                                   4
+                                    Computer Architecture CS F342                                  BITS Pilani, Pilani Campus
+Unsigned Binary Integers
+• Given an n-bit number
+        x = xn−12n−1 + xn−2 2n−2 + + x121 + x0 20
+▪ Range: 0 to +2n - 1
+▪ Example
+    ▪   0000 0000 0000 0000 0000 0000 0000 10112
+        = 0 + … + 1×23 + 0×22 +1×21 +1×20
+        = 0 + … + 8 + 0 + 2 + 1 = 1110
+▪   Using 32 bits
+    ▪   0 to +4,294,967,295
+                                                                                5
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+2’s Complement Signed Integers
+
+▪ Given an n-bit number
+        x = −xn−12n−1 + xn−2 2n−2 + + x121 + x0 20
+▪ Range: -2n - 1 to +2n - 1 - 1
+▪ Example
+    ▪   1111 1111 1111 1111 1111 1111 1111 11002
+        = -1×231 + 1×230 + … + 1×22 +0×21 +0×20
+        = -2,147,483,648 + 2,147,483,644 = -410
+▪   Using 32 bits
+    ▪   -2,147,483,648 to +2,147,483,647
+                                                                                6
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS 2’s Complement
+0000 0000 0000 0000 0000 0000 0000 0000two =   0ten
+0000 0000 0000 0000 0000 0000 0000 0001two = + 1ten
+0000 0000 0000 0000 0000 0000 0000 0010two = + 2ten
+...
+0111 1111 1111 1111 1111 1111 1111 1110two = + 2,147,483,646ten
+0111 1111 1111 1111 1111 1111 1111 1111two = + 2,147,483,647ten
+1000 0000 0000 0000 0000 0000 0000 0000two = - 2,147,483,648ten
+1000 0000 0000 0000 0000 0000 0000 0001two = - 2,147,483,647ten
+1000 0000 0000 0000 0000 0000 0000 0010two = - 2,147,483,646ten
+...
+1111 1111 1111 1111 1111 1111 1111 1101two = - 3ten
+1111 1111 1111 1111 1111 1111 1111 1110two = - 2ten
+1111 1111 1111 1111 1111 1111 1111 1111two = - 1ten
+
+       Negative integers are exactly those that have leftmost bit 1
+                                                                                      7
+                                  Computer Architecture CS F342       BITS Pilani, Pilani Campus
+2’s Complement Operations
+
+• Negation Shortcut:
+ - To negate any two's complement integer invert all bits and add 1
+
+
+• Sign Extension Shortcut:
+ - To convert an n-bit integer into an integer with more than n bits,
+    i.e., to make a narrow integer fill a wider word
+     • Replicate the most significant bit(msb) of the original number to fill the
+       new bits to its left
+
+
+                                                                                              8
+                                Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+ 2’s Complement Addition
+
+• Perform add on 4-bit numbers
+   0101      0110           1011            1001        1111
+   0001      0101           0111            1010        1110
+• Remember all registers are 4-bit including result register!                No overflow when adding a positive
+• So you have to throw away the carry-out from the MSB!!                     and a negative number
+                                                                             No overflow when subtracting
+                                                                             numbers with the same sign
+                                                                             Overflow occurs when the result has
+• Overflow situation                                                         “wrong” sign (verify!):
+ - If the fixed number of bits (4, 8, 16, 32, etc.) in a register cannot
+     represent the result of the operation.
+ - Overflow does not mean there was a carry-out from the MSB
+     that we lost.
+
+                                                                                                                  9
+                                            Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+ Effects of Overflow
+• If an exception (interrupt) occurs                                 Program running
+ - Control jumps to predefined address (interrupt                      |
+      handler) for exception.                                          Exception occurs
+ - Interrupted address is stored in Exception                          |
+      Program Counter (EPC) register for possible                      Save offending instruction address → EPC
+      resumption.                                                      Record reason → Cause register
+• The instruction ‘move from system control’ mfc0 is                     |
+  used to copy EPC to a general purpose register so                    Jump to exception handler (kernel mode)
+  that jr can be used subsequently to return back to                     |
+  offending instruction.                                               Handler uses $k0/$k1 as scratch, saves registers
+• Don't always want to cause exception on                                |
+                                                                       Read Cause → identify type → handle it
+  overflow
+                                                                         |
+ - add, addi, sub cause exceptions on overflow                       Restore registers
+ - addu, addiu, subu do not cause exceptions on                        |
+     overflow                                                          Return via EPC (mfc0 + jr) → resume program
+
+                                                                                                                           10
+                                     Computer Architecture CS F342                                         BITS Pilani, Pilani Campus
+  Multiplication
+
+• Shift-add method         Binary makes it easy:
+Multiplicand  1000           Multiplier bit 1 => copy multiplicand (1 x multiplicand)
+Multiplier  x 1001           Multiplier bit 0 => place 0           (0 x multiplicand)
+              1000
+             0000
+            0000
+           1000
+Product 01001000
+
+
+
+m bits x n bits = m+n bit product
+
+                                                                                               11
+                                 Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+Shift-Add Multiplier
+
+
+
+
+                                                                       12
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Multiplication in MIPS
+
+• Two 32-bit registers for product                                   Pseudo-instructions mul (without overflow),
+ - HI: most-significant 32 bits                                    mulo (with overflow), mulou (unsigned
+                                                                     with overflow) - mul rd, rs, rt
+ - LO: least-significant 32-bits
+                                                                     Take three 32-bit register operands, putting
+                                                                     the product (lower 32-bits) of two registers
+• Instructions                                                       into the third.
+ - mult rs, rt / multu rs, rt
+      • 64-bit product in HI/LO
+ - mfhi rd / mflo rd [R-type]
+      • Move from HI/LO to rd
+
+
+                                                                                                                    13
+                                     Computer Architecture CS F342                                  BITS Pilani, Pilani Campus
+Division
+
+                         1001      Quotient
+Divisor 1000         1001010       Dividend
+                    -1000
+                        10
+                        101
+                        1010
+                       -1000
+                          10       Remainder
+
+
+• Junior school method
+ - See how big a multiple of the divisor can be subtracted, creating quotient digit at each step
+• Binary makes it easy  first, try 1 * divisor; if too big, 0 * divisor
+• Dividend = (Quotient * Divisor) + Remainder
+                                                                                                                 14
+                                          Computer Architecture CS F342                          BITS Pilani, Pilani Campus
+Division in MIPS
+
+• div (signed), divu (unsigned), with two 32-bit register operands, divide the
+  contents of the operands and put remainder in Hi register and quotient in Lo.
+  Overflow is ignored in both cases.
+
+• Pseudo-instructions div (signed with overflow), divu (unsigned without
+  overflow) with three 32-bit register operands puts quotients of two registers
+  into third.
+• Pseudo div $rd, $rs, $rt expands to
+ - div     $rs, $rt # Perform signed division, result in LO/HI
+ - mflo    $rd     # Move quotient (LO) into $d
+
+
+• MIPS s/w must check the divisor to discover division by zero as well as overflow.
+                                                                                               15
+                                   Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Division Hardware
+                                                      Initially divisor
+                                                         in left half
+
+
+
+
+                                                    Initially dividend
+
+
+
+
+                                                                                          16
+                    Computer Architecture CS F342                         BITS Pilani, Pilani Campus
+Division Hardware
+
+
+
+
+ • One cycle per partial-remainder subtraction
+ • Looks a lot like a multiplier!
+ - Same hardware can be used for both
+                                                                                17
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Floating Point
+• Representation for non-integral numbers
+ - Including very small and very large numbers
+• Like scientific notation
+ - -2.34 × 1056 (Normalized)
+ - +0.002 × 10-4
+ - +987.02 × 109
+• In binary
+ - ±1.xxxxxxx2 × 2yyyy
+• Types float and double in C
+
+                                                                                 18
+                                 Computer Architecture CS F342   BITS Pilani, Pilani Campus
+IEEE 754 Representation
+
+   single: 8 bits            single: 23 bits
+   double: 11 bits           double: 52 bits
+ S Exponent                    Fraction
+
+ x = ( −1) S  (1 + Fraction)  2(Exponent −Bias)
+• S: sign bit (0  non-negative, 1  negative)
+• Normalize significand: 1.0 ≤ |significand| < 2.0
+  • Significand is Fraction with the “1.” restored
+
+
+• Exponent: actual exponent + Bias
+  • Single: Bias = 127; Double: Bias = 1023
+                                                                                       19
+                                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Single Precision Range
+• Exponents 00000000 and 11111111 are reserved
+• Smallest value
+ - Exponent: 00000001
+      actual exponent = 1 - 127 = -126
+ - Fraction: 000…00  significand = 1.0
+ - ±1.0 × 2-126 ≈ ±1.2 × 10-38
+• Largest value
+ - Exponent: 11111110
+      actual exponent = 254 - 127 = +127
+ - Fraction: 111…11  significand ≈ 2.0
+ - ±2.0 × 2+127 ≈ ±3.4 × 10+38
+                                                                                20
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Double Precision Range
+
+• Exponents 0000…00 and 1111…11 are reserved
+• Smallest value
+ - Exponent: 00000000001
+      actual exponent = 1 - 1023 = -1022
+ - Fraction: 000…00  significand = 1.0
+ - ±1.0 × 2-1022 ≈ ±2.2 × 10-308
+• Largest value
+ - Exponent: 11111111110
+      actual exponent = 2046 - 1023 = +1023
+ - Fraction: 111…11  significand ≈ 2.0
+ - ±2.0 × 2+1023 ≈ ±1.8 × 10+308
+                                                                              21
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Floating Point Precision
+
+• Relative precision
+ - All fraction bits are significant
+ - Single: approx 2-23
+      • Equivalent to 23 × log102 ≈ 23 × 0.3 ≈ 6 decimal digits of precision
+
+
+ - Double: approx 2-52
+      • Equivalent to 52 × log102 ≈ 52 × 0.3 ≈ 16 decimal digits of precision
+
+
+
+
+                                                                                                22
+                                   Computer Architecture CS F342                BITS Pilani, Pilani Campus
+Floating Point Example
+
+• Represent -0.75
+  -0.75 = (-1)1 × 1.12 × 2-1
+  S=1
+  Fraction = 1000…002
+  Exponent = -1 + Bias
+    Single: -1 + 127 = 126 = 011111102
+    Double: -1 + 1023 = 1022 = 011111111102
+
+
+• Single: 1011111101000…00
+• Double: 1011111111101000…00
+                                                                               23
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Denormalized Numbers
+• Used to handle exponent underflow (exponent is
+  too small to represent)
+ - How to fit exponent in representable range?
+     • Shift fraction to the right
+
+
+• Exponent = 000...0  hidden bit is 0
+                                            1−Bias
+  x = ( −1)  (0 + Fraction)  2
+            S
+
+
+
+
+                                                                                 24
+                                 Computer Architecture CS F342   BITS Pilani, Pilani Campus
+IEEE 754 Encoding
+
+
+
+
+                                                                    25
+                    Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Floating Point Addition [Decimal]
+• Consider a 4-digit decimal example
+   9.999 × 101 + 1.610 × 10-1
+1. Align decimal points
+   Shift number with smaller exponent
+   9.999 × 101 + 0.016 × 101
+2. Add significands
+   9.999 × 101 + 0.016 × 101 = 10.015 × 101
+3. Normalize result & check for over/underflow
+   1.0015 × 102
+4. Round and renormalize if necessary
+   1.002 × 102
+                                                                                26
+                                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Floating Point Addition [Binary]
+• Now consider a 4-digit binary example
+   1.0002 × 2-1 + -1.1102 × 2-2 (0.5 + -0.4375)
+1. Align binary points
+    Shift number with smaller exponent
+    1.0002 × 2-1 + -0.1112 × 2-1
+2. Add significands
+    1.0002 × 2-1 + -0.1112 × 2-1 = 0.0012 × 2-1
+3. Normalize result & check for over/underflow
+    1.0002 × 2-4, with no over/underflow
+4. Round and renormalize if necessary
+    1.0002 × 2-4 (no change) = 0.0625
+                                                                                 27
+                                 Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       28
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       29
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       30
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       31
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       32
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Addition Hardware
+
+
+
+
+                                                                       33
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiplication
+
+• Add the exponents and subtract the bias from the sum
+• Example: (5+127) + (2+127) - 127 = 7+127
+• Multiply the mantissas
+• Put the result in normalized form
+ - Shift mantissa left or right until in form 1.M
+ - Adjust exponent accordingly
+• Handle overflow or underflow if necessary
+• Round
+• Renormalize if necessary (if rounding produced an unnormalized
+  result)
+• Set S=0 if signs of both operands the same, S=1 otherwise
+                                                                               34
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiply Example [.1]
+
+• Initial values
+
+
+
+
+                                                                      35
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiply Example [..2]
+
+• Add exponents
+
+
+
+
+                                                                       36
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiply Example […3]
+
+• Subtract Bias
+
+
+
+
+                                                                     37
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiply Example [….4]
+
+• Multiply the mantissas
+
+
+
+
+                                                                           38
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Multiply Example […..5]
+
+• Normalize by shifting 1.M right one position and adding one to E
+
+
+
+
+                                                                                     39
+                            Computer Architecture CS F342            BITS Pilani, Pilani Campus
+FP Multiply Example [……6]
+• Set S=1 since signs are different
+
+
+
+
+                                                                          40
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS Hardware
+
+
+
+
+                                                                41
+                Computer Architecture CS F342   BITS Pilani, Pilani Campus
+ MIPS Floating POINT Registers
+
+• 32 32-bit FPRs
+ - 16 64-bit registers (32-bit register pairs)
+     for dp floating point
+ - Software conventions for their usage (as
+     with GPRs)
+• Control/status register
+ - Status of compare operations, sets
+     rounding mode, exceptions
+• Implementation/revision register
+ - Identifies type of CPU and its revision
+     number
+
+                                                                                  42
+                                  Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS Floating Point Instruction Overview
+
+• Operate on single and double precision operands
+• Computation
+ - Add, sub, multiply, divide, sqrt, absolute value, negate
+• Load and store
+ - Integer register read for EA calculation
+ - Data to be loaded or stored in fp register file
+• Move between registers
+• Convert between different formats
+• Comparison instructions
+• Branch instructions
+                                                                               43
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Instructions in MIPS
+• Single-precision arithmetic
+  • add.s, sub.s, mul.s, div.s                              A double precision register is an even-odd
+    • e.g., add.s $f0, $f1, $f6                             pair of single precision registers using the
+                                                            even register number as its name
+• Double-precision arithmetic
+  • add.d, sub.d, mul.d, div.d
+    • e.g., mul.d $f4, $f4, $f6
+• Single- and double-precision comparison
+  • c.xx.s, c.xx.d (xx is eq, lt, le, …)
+  • Sets or clears FP condition-code bit
+    • e.g. c.lt.s $f3, $f4
+• Branch on FP condition code true or false
+  • bc1t, bc1f
+    • e.g., bc1t TargetLabel
+                                                                                                                 44
+                                  Computer Architecture CS F342                                  BITS Pilani, Pilani Campus
+FP Instructions in MIPS
+
+• lwc1 $f2, 100($s2)
+• swc1 $f2, 100($s2)
+• ldc1 $f2, 100($s2)
+• sdc1 $f2, 100($s2)
+• Base registers are the integer registers
+
+
+
+
+                                                                          45
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+FP Accurate Arithmetic
+
+• Integers represent exactly every number between the
+  smallest and the largest
+ - But floating point numbers can’t !!!
+ - We use approximations for non-representable numbers in FP
+• IEEE 754 offers two methods
+ - Guard - an extra bit is used during intermediate calculations
+     to improve rounding accuracy
+ - Round - an extra bit to find the nearest number that can be
+     represented in the format
+                                                                                     46
+                            Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Rounding With Guard Digits
+• Add two numbers 2.56 x 100 to 2.34 x 102
+• We have three significant decimal digits
+• With guard and round digits, the sum is:
+  2.3400 + 0.0256 = 2.3656 x 102
+• We have two digits to round (i.e., 56)
+ - 0 to 49 (round down)
+ - 51 to 99 (round up)
+ - 50 (tie break)
+• Thus rounding the sum up with three digits
+  2.37 x 102
+• Without round and guard digits sum would be!
+                                                                            47
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Better Precision with Sticky Bits
+
+• Add two numbers 2.5004 x 100 to 2.34 x 102
+• We have three significant decimal digits
+• With guard and round digits, the sum is:
+  2.340000 + 0.025004 = 2.3650 x 102
+• We loose the 04 in the shifting process
+ - Rounding result to 2.36 x 102
+• We set the sticky digit/bit when non-zero bits to the right of
+  the round bits are there
+• With sticky bit result would be 2.37 x 102
+                                                                            48
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+IEEE Rounding Methods
+
+• Truncate
+ - 1.00100 -> 1.00
+• Round up to the next value
+ - 1.00100 -> 1.01
+• Round down to the previous value
+ - 1.00100 -> 1.00
+• Round-to-nearest-even
+ - Rounds to the even value (the one with an LSB of 0)
+ - 1.00100 -> 1.00
+ - 1.01100 -> 1.10
+ - Produces zero average bias                                               49
+                             Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Next Class
+
+• ALU Design
+
+
+
+
+                                                               50
+               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   51
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

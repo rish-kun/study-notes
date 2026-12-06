@@ -1,0 +1,136 @@
+% Diagrams-only source for part1 (Lecture 1, Introduction and CPU Performance Measurement).
+% Notes text lives only in web-content/part1.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l1-".
+
+\begin{diagram}{l1-perf-eq-breakdown}{Breakdown of Performance Equation II into instruction count, average CPI and clock cycle time, with unit cancellation and the small example.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top factor boxes
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (ic) at (0,0)
+        {\textbf{Instruction count}\\[2pt]$\text{IC}$\\[3pt]$\dfrac{\text{instructions}}{\text{program}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (1.92,0) {$\times$};
+
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (cpi) at (3.85,0)
+        {\textbf{Average CPI}\\[2pt]$\text{CPI}$\\[3pt]$\dfrac{\text{cycles}}{\text{instruction}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (5.77,0) {$\times$};
+
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (tc) at (7.7,0)
+        {\textbf{Clock cycle time}\\[2pt]$T_c = 1/f$\\[3pt]$\dfrac{\text{seconds}}{\text{cycle}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (9.65,0) {$=$};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.8pt,
+        minimum width=3.35cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (tcpu) at (11.75,0)
+        {\textbf{CPU execution time}\\[2pt]$T_{\text{CPU}}$\\[3pt]$\dfrac{\text{seconds}}{\text{program}}$};
+
+  % Unit cancellation arcs above the boxes
+  \draw[->, muted, line width=0.65pt, dashed]
+        ([xshift=0.35cm]ic.north) to[bend left=25]
+        node[above, font=\sffamily\small, text=muted] {instructions cancel}
+        ([xshift=-0.35cm]cpi.north);
+
+  \draw[->, muted, line width=0.65pt, dashed]
+        ([xshift=0.35cm]cpi.north) to[bend left=25]
+        node[above, font=\sffamily\small, text=muted] {cycles cancel}
+        ([xshift=-0.35cm]tc.north);
+
+  % Underbrace grouping IC x CPI = CPU clock cycles (Performance Equation I)
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, accent, line width=0.75pt]
+        ([yshift=-5pt]ic.south west) -- ([yshift=-5pt]cpi.south east)
+        node[midway, below=8pt, font=\sffamily\small, text=accent, align=center]
+        {\textbf{CPU clock cycles} $= \text{IC} \times \text{CPI}$ ($\text{cycles} / \text{program}$)};
+
+  % Small concrete example row below
+  \node[anchor=west, font=\sffamily\small\bfseries, text=muted] at (-1.52,-2.45) {Small example:};
+
+  \node[draw=accent, fill=accentlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex1) at (0,-3.3)
+        {$1000$\\instructions};
+
+  \node[font=\sffamily\bfseries, text=ink] at (1.92,-3.3) {$\times$};
+
+  \node[draw=amber, fill=amberlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex2) at (3.85,-3.3)
+        {$2$ cycles\\per instruction};
+
+  \node[font=\sffamily\bfseries, text=ink] at (5.77,-3.3) {$\times$};
+
+  \node[draw=violet, fill=violetlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex3) at (7.7,-3.3)
+        {$1\ \text{ns}$\\per cycle};
+
+  \node[font=\sffamily\bfseries, text=ink] at (9.65,-3.3) {$=$};
+
+  \node[draw=okgreen, fill=oklight!70, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.35cm, minimum height=1.05cm, align=center] (ex4) at (11.75,-3.3)
+        {$2000\ \text{ns}$\\($2\ \mu\text{s}$)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-cpi-seq-compare}{CPI Example-2 from Slide 31: instruction counts (top) and total clock cycles (bottom) for Sequence 1 and Sequence 2 by instruction class.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Legend
+  \fill[accentlight, draw=accent, line width=0.6pt, rounded corners=1.5pt] (0, 4.45) rectangle (0.45, 4.8);
+  \node[anchor=west] at (0.55, 4.62) {Class A ($\text{CPI} = 1$)};
+
+  \fill[amberlight, draw=amber, line width=0.6pt, rounded corners=1.5pt] (4.0, 4.45) rectangle (4.45, 4.8);
+  \node[anchor=west] at (4.55, 4.62) {Class B ($\text{CPI} = 2$)};
+
+  \fill[warnlight, draw=warnred, line width=0.6pt, rounded corners=1.5pt] (8.0, 4.45) rectangle (8.45, 4.8);
+  \node[anchor=west] at (8.55, 4.62) {Class C ($\text{CPI} = 3$)};
+
+  % Panel (a): Instruction Count (scale: 1 unit = 1.0 cm)
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (0, 3.8) {(a) Instruction count ($\text{IC}$)};
+
+  % Seq 1 IC: 2 + 1 + 2 = 5
+  \node[anchor=east, text=ink] at (2.15, 3.1) {Sequence 1};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, 2.75) rectangle (4.3, 3.45);
+  \node[text=accent] at (3.3, 3.1) {$2$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (4.3, 2.75) rectangle (5.3, 3.45);
+  \node[text=amber] at (4.8, 3.1) {$1$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (5.3, 2.75) rectangle (7.3, 3.45);
+  \node[text=warnred] at (6.3, 3.1) {$2$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (7.5, 3.1) {$5$ instructions};
+
+  % Seq 2 IC: 4 + 1 + 1 = 6
+  \node[anchor=east, text=ink] at (2.15, 2.2) {Sequence 2};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, 1.85) rectangle (6.3, 2.55);
+  \node[text=accent] at (4.3, 2.2) {$4$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (6.3, 1.85) rectangle (7.3, 2.55);
+  \node[text=amber] at (6.8, 2.2) {$1$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (7.3, 1.85) rectangle (8.3, 2.55);
+  \node[text=warnred] at (7.8, 2.2) {$1$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (8.5, 2.2) {$6$ instructions (more)};
+
+  % Divider
+  \draw[gridgray, line width=0.6pt] (0, 1.45) -- (13.8, 1.45);
+
+  % Panel (b): Total Clock Cycles (scale: 1 cycle = 0.78 cm)
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (0, 0.95) {(b) Total clock cycles ($\text{CPI}_i \times \text{IC}_i$)};
+
+  % Seq 1 Cycles: 2 + 2 + 6 = 10
+  \node[anchor=east, text=ink] at (2.15, 0.25) {Sequence 1};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, -0.1) rectangle (3.86, 0.6);
+  \node[text=accent] at (3.08, 0.25) {$2$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (3.86, -0.1) rectangle (5.42, 0.6);
+  \node[text=amber] at (4.64, 0.25) {$2$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (5.42, -0.1) rectangle (10.10, 0.6);
+  \node[text=warnred] at (7.76, 0.25) {$6$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (10.3, 0.25) {$10$ cycles ($\text{CPI}=2.0$)};
+
+  % Seq 2 Cycles: 4 + 2 + 3 = 9
+  \node[anchor=east, text=ink] at (2.15, -0.65) {Sequence 2};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, -1.0) rectangle (5.42, -0.3);
+  \node[text=accent] at (3.86, -0.65) {$4$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (5.42, -1.0) rectangle (6.98, -0.3);
+  \node[text=amber] at (6.20, -0.65) {$2$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (6.98, -1.0) rectangle (9.32, -0.3);
+  \node[text=warnred] at (8.15, -0.65) {$3$};
+  \node[anchor=west, font=\sffamily\bfseries, text=okgreen] at (9.52, -0.65) {$9$ cycles ($\text{CPI}=1.5$, faster)};
+\end{tikzpicture}
+\end{diagram}

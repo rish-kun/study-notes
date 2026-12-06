@@ -1,0 +1,10 @@
+[
+  {
+    "id": "c1",
+    "section": "l1-cpi-performance-equation-mips",
+    "a": "L1-32: \"Faster computer have higher MIPS rating.\"",
+    "b": "L1-33: Computer B takes 2.2 s against 2.5 s for Computer A, yet has the lower MIPS rate (3636 against 4000)",
+    "follows": "both, with the condition: a higher MIPS rate picks the faster computer only when both run the same instruction count; otherwise execution time decides",
+    "note": "The L1-32 bullet holds only for equal instruction counts; L1-33 is the deck's own counterexample. An exam answer that trusts the bare bullet picks Computer A on L1-33."
+  }
+]

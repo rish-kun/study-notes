@@ -1,0 +1,27 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part3",
+ "label": "r4-pilot",
+ "created": "2026-12-06T04:34:30.586Z",
+ "files": {
+  "diagrams/index.json": "188c632f80382904a2cfc141fd9b89f1224084b82b23e14867eb7e45bb48f5e4",
+  "diagrams/l7-ieee754-format.svg": "a110b4ce1380ebf024e6fa05ed26a8df17ebbec41b29bbc4ea05000a1c2d1d4a",
+  "diagrams/l7-ieee754-numberline.svg": "83ee0011e8ef2070a6a47f16fe31436dd0b2b7a0f965698fc34bb8969ad145f4",
+  "part3.md": "f4482ea544c94b81a8a2acaba3e330cd260c75e5a975e3bd07b99243b9145c16",
+  "part3.tex": "842b1b69608757ce615f3aec0aec0788442f5d25d7ea1cf433bf4cd840211ef7"
+ },
+ "diagrams": {
+  "l7-ieee754-format": {
+   "part": "part3",
+   "caption": "IEEE 754 single-precision (32-bit) and double-precision (64-bit) field layouts with bit indices and field widths.",
+   "file": "l7-ieee754-format.svg"
+  },
+  "l7-ieee754-numberline": {
+   "part": "part3",
+   "caption": "Positive single-precision IEEE 754 value regions on a non-linear axis, from zero through denormalized and normalized numbers to infinity, with NaN off the line.",
+   "file": "l7-ieee754-numberline.svg"
+  }
+ },
+ "borrowed": []
+}

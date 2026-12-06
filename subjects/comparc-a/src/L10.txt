@@ -1,0 +1,309 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+                                    BITS Pilani
+                                 Pilani Campus
+
+
+
+
+First Semester 2025-2026
+Lecture 9-10 [MIPS ALU Design]
+Today’s Agenda
+
+• ALU Design for MIPS instructions
+ - add, and, sub, or, slt, beq,
+
+
+
+
+                                                                             3
+                             Computer Architecture CS F342   BITS Pilani, Pilani Campus
+A Simple Multi-Function Logic Unit
+
+• To warm up let's build a logic unit to support the and and or
+  instructions for MIPS (32-bit registers)
+ - We'll just build a 1-bit unit and use 32 of them.
+
+
+                                  operation
+                                  selector
+
+
+
+                      a
+                                                                 output
+                      b
+
+
+
+
+• Possible implementation using a multiplexor.
+
+                                      Computer Architecture CS F342       BITS Pilani, Pilani Campus
+ Implementation with a Multiplexor
+• Selects one of the inputs to be the output based on a
+  control input
+
+                             Operation
+
+
+             a                                                      .
+                                0
+                                                                    .
+                                          Result                    .
+                                1
+             b
+
+
+• The next function to include is addition!
+
+
+                                    Computer Architecture CS F342       BITS Pilani, Pilani Campus
+Adder Implementation
+• Not easy to decide the best way to implement something
+ - Do not want too many inputs to a single gate
+ - Do not want to have to go through too many gates (= levels)
+ - For our purposes, ease of comprehension is important
+• Let's look at a 1-bit ALU for addition:
+                           CarryIn
+
+                                                 cout = a.b + a.cin + b.cin
+                   a
+
+                                       Sum
+                                                 sum = a.b.cin + a.b.cin +
+                                                       a.b.cin + a.b.cin
+                   b                                 = a  b  cin
+                                                                        exclusive or (xor)
+                          CarryOut
+
+
+• How could we build a 1-bit ALU for add, and, or?
+• How could we build a 32-bit ALU?
+                                        Computer Architecture CS F342                        BITS Pilani, Pilani Campus
+Building a 32-bit ALU
+                                                                                CarryIn    Operation
+
+             Multiplexor control line
+                                                                           a0
+
+
+
+
+                                                                                                                          Ripple-Carry Logic for 32-bit ALU
+                                                                                CarryIn
+                                                                                                       Result0
+                      Operation                                                  ALU0
+                                                                           b0
+                CarryIn                                                         CarryOut
+
+
+    a
+                        0                                                  a1   CarryIn
+                                                                                                       Result1
+                                                                                 ALU1
+                                                                           b1
+                        1                                                       CarryOut
+                                  Result
+
+
+
+                        2                                                  a2   CarryIn
+    b                                                                                                  Result2
+                                                                                 ALU2
+                                                                           b2
+                                                                                CarryOut
+           CarryOut
+
+
+
+  1-bit ALU for AND, OR and ADD
+
+                                                                       a31      CarryIn
+                                                                                                       Result31
+                                                                                ALU31
+                                                                       b31
+
+
+                                           Computer Architecture CS F342                                          BITS Pilani, Pilani Campus
+What about Subtraction (a - b) ?
+                                                                               CarryIn    Operation
+
+• Two's complement approach: just negate b and add.
+• How do we negate?                                                       a0   CarryIn
+                                                                                ALU0
+                                                                                                      Result0
+                                                                          b0
+ - Recall negation shortcut : invert each bit of b and set                   CarryOut
+
+     CarryIn to least significant bit (ALU0) to 1
+                            Binvert               Operation               a1   CarryIn
+                                                                                                      Result1
+                                            CarryIn                             ALU1
+                                                                          b1
+                                                                               CarryOut
+
+                   a
+                                                      0
+                                                                          a2   CarryIn
+                                                                                                      Result2
+                                                                                ALU2
+                                                      1                   b2
+                                                              Result           CarryOut
+
+
+
+                   b         0                        2
+
+                             1
+
+                                                                         a31   CarryIn
+                                                                                                      Result31
+                                                                               ALU31
+                                                                         b31
+                                       CarryOut
+
+                                         Computer Architecture CS F342                           BITS Pilani, Pilani Campus
+Tailoring the ALU to MIPS:
+Test for Less-than and Equality
+• Need to support the set-on-less-than instruction
+ - e.g., slt $t0, $t3, $t4
+ - Idea is to use subtraction: rs < rt  rs - rt < 0. Recall msb of negative number is 1
+ - Two cases after subtraction rs - rt:
+        • if no overflow then rs < rt  most significant bit of rs - rt = 1
+        • if overflow    then rs < rt  most significant bit of rs - rt = 0
+
+ - Why?
+ - e.g., 5ten - 6ten = 0101 - 0110 = 0101 + 1010 = 1111 (ok!)
+        -7ten - 6ten = 1001 - 0110 = 1001 + 1010 = 0011 (overflow!)
+ - Therefore
+                  set bit = msb of (rs - rt)  overflow bit
+                  Where set bit, which is output from ALU31, gives the result of slt
+ - Set bit is sent from ALU31 to ALU0 as the Less bit at ALU0; all other Less bits are hardwired 0;
+     so Less is the 32-bit result of slt
+
+
+                                             Computer Architecture CS F342                              BITS Pilani, Pilani Campus
+ Supporting slt
+   1- bit ALU for the 31 least significant bits
+
+
+                                                                                                                  Binvert         CarryIn            Operation
+
+
+                                                               Less input of the 31 most
+                                                                                                                             a0    CarryIn
+                                                               significant ALUs is always 0                                  b0     ALU0                         Result0
+                                                                                                                                    Less
+                                                                                                                                  CarryOut
+
+
+
+                                                                                                                             a1    CarryIn
+                                                                                                                             b1     ALU1                         Result1
+                                                                                                                              0     Less
+                                                                                                                                  CarryOut
+
+                                                  Extra set bit, to be routed to the Less input of the least
+                                                  significant 1-bit ALU, is computed from the most                           a2    CarryIn
+                                                                                                                             b2     ALU2                         Result2
+                                                  significant Result bit and the Overflow bit (it is not                      0     Less
+                                                  the output of the adder as the figure seems to indicate)                        CarryOut
+
+
+
+
+                                                                                                                                      CarryIn
+
+                                                     set bit = msb of (rs - rt)  overflow bit
+                                                                                                                            a31   CarryIn                        Result31
+                                                                                                                            b31   ALU31                   Set
+                                                                                                                              0    Less                          Overflow
+
+
+
+
+                                                                                                      32-bit ALU from 31 copies of ALU at top left and 1 copy
+1-bit ALU for the most significant bit                                                                of ALU at bottom left in the most significant position
+                                                                  Computer Architecture CS F342                                                 BITS Pilani, Pilani Campus
+Tailoring the ALU to MIPS:
+Test for Less-than and Equality
+
+• What about logic for the overflow bit ?
+ - Overflow bit = carry in to msb  carry out of msb
+ - Verify!
+ - Logic for overflow detection therefore can be put in to ALU31
+
+
+
+• Need to support test for equality
+ - e.g., beq $t5, $t6, Label
+ - Use subtraction: rs - rt = 0  rs = rt
+
+
+
+
+                                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+      Supporting Test for Equality
+                        Bnegate                          Operation
+                                                                                                                  ALU control
+                                                                                                                     lines
+                                   a0   CarryIn    Result0
+                                   b0    ALU0
+                                         Less
+                                                                                                                  Bneg- Oper-               Function
+                                        CarryOut                                                                  ate   ation
+Combine CarryIn                                                                                                    0        00             and
+to least significant
+ALU and Binvert to                 a1   CarryIn
+                                                                                                                   0        01             or
+                                                   Result1
+a single control line              b1    ALU1                                                                      0        10             add
+as both are always                  0    Less
+either 1 or 0                           CarryOut                                             Zero                  1        10             sub
+                                                                                                                   1        11             slt
+                                   a2   CarryIn    Result2
+                                   b2    ALU2
+                                    0    Less                                                                              ALU operation
+                                        CarryOut
+                                                                      Output is 1 only if all Result bits are 0
+                                                                                                                       a
+                                                                                                                                           Zero
+                                                                                                                                ALU        Result
+                                                                                                                                           Overflow
+                                                   Result31                                                            b
+                                  a31   CarryIn
+                                  b31   ALU31                 Set
+                                    0    Less                                                Overflow
+                                                                                                                             CarryOut
+
+
+                                                                     32-bit MIPS ALU                              Symbol representing ALU
+                                                                             Computer Architecture CS F342                                             BITS Pilani, Pilani Campus
+Conclusion
+
+• We can build an ALU to support the MIPS instruction set
+ - Key idea: use multiplexor to select the output we want
+ - We can efficiently perform subtraction using two’s complement
+ - We can replicate a 1-bit ALU to produce a 32-bit ALU
+• Important points about hardware
+ - All gates are always working
+ - Speed of a gate depends number of inputs (fan-in) to the gate
+ - Speed of a circuit depends on number of gates in series
+      (particularly, on the critical path to the deepest level of logic)
+• Speed of MIPS operations
+ - Clever changes to organization can improve performance
+     (similar to using better algorithms in software)
+
+
+                                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   14
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

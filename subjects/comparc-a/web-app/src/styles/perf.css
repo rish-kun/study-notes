@@ -1,0 +1,55 @@
+/* ------------------------------------------------------------ rendering cost
+   The combined file holds about 212,000 elements. Two rules keep the browser
+   from styling, laying out and painting all of them:
+
+   1. Units (lib/units.ts): every chapter head and section of the notes, and
+      every chapter group of Practice and Revise, skips its rendering
+      while it is far from the viewport (content-visibility: auto). Until it
+      has been drawn once it holds a placeholder height estimated from its
+      content (--cis, in em of the body text, set in App.tsx); after that the
+      browser remembers its real height ("auto"), so the page does not move.
+      Scroll anchoring keeps the reader's place when a unit above the screen
+      is drawn for the first time and its height changes. It does not hold
+      the target of a jump, so every programmatic jump goes through
+      lib/jump.ts (draws the units above the target first, then holds the
+      target in place until the layout has settled).
+      content-visibility also clips painting to the unit's box: the clip
+      margin leaves room for card shadows, focus rings and the heading link
+      button at the edges.
+
+   2. Parked views: the view that is not shown (Notes while Practice or
+      Revise is open, and the other way round) keeps its hidden attribute but
+      stays in the layout tree as an empty box (content-visibility: hidden),
+      so its layout is kept and coming back needs no rebuild. Not focusable,
+      not found by find in page, not shown to screen readers, like before.
+
+   Print is not touched: everything prints (see the print rules at the end). */
+
+@media screen {
+  .cv {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--cis, 60em);
+    overflow-clip-margin: 48px;
+  }
+
+  /* A jump (lib/jump.ts) draws the target's unit and the units just above it
+     before it measures, so it lands with their real heights and nothing
+     above the target changes height after the arrival. The class comes off
+     when the landing ends; the units keep their real height (auto above). */
+  .cv.cv-live {
+    content-visibility: visible;
+  }
+
+  .view-pane[hidden] {
+    display: block !important;
+    /* size containment with no intrinsic size: a zero height box (the
+       panes have no padding, border or margin of their own) */
+    content-visibility: hidden;
+  }
+}
+
+@media print {
+  .cv {
+    content-visibility: visible !important;
+  }
+}

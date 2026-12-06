@@ -1,0 +1,243 @@
+{
+ "source": "L8-page_replacement.pdf",
+ "page": 33,
+ "raw": "Working-Set Model\n\n D º working-set window º a fixed number of page\n  references\n  Example: 10,000 instruction\n WSSi (working set of Process Pi) =\n  total number of pages referenced in the most recent D\n  (varies in time)\n   èif D too small will not encompass entire locality.\n   èif D too large will encompass several localities.\n   èif D = ¥ Þ will encompass entire program.\n D = S WSSi º total demand frames\n if D > m(Total number of available frames) Þ Thrashing\n Policy if D > m, then suspend one of the processes.\n\f",
+ "runs": [
+  {
+   "font": "Helvetica",
+   "text": "Working-Set Model"
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "º"
+  },
+  {
+   "font": "Helvetica",
+   "text": " working-set window "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "º"
+  },
+  {
+   "font": "Helvetica",
+   "text": " a fixed number of page "
+  },
+  {
+   "font": "Helvetica",
+   "text": "references "
+  },
+  {
+   "font": "Helvetica",
+   "text": "Example:  10,000 instruction"
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "WSS"
+  },
+  {
+   "font": "Helvetica",
+   "text": "i"
+  },
+  {
+   "font": "Helvetica",
+   "text": " (working set of Process "
+  },
+  {
+   "font": "Helvetica",
+   "text": "P"
+  },
+  {
+   "font": "Helvetica",
+   "text": "i"
+  },
+  {
+   "font": "Helvetica",
+   "text": ") ="
+  },
+  {
+   "font": "Helvetica",
+   "text": "total number of pages referenced in the most recent "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "Helvetica",
+   "text": "(varies in time)"
+  },
+  {
+   "font": "Wingdings",
+   "text": "è"
+  },
+  {
+   "font": "Helvetica",
+   "text": "if "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " too small will not encompass entire locality."
+  },
+  {
+   "font": "Wingdings",
+   "text": "è"
+  },
+  {
+   "font": "Helvetica",
+   "text": "if "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " too large will encompass several localities."
+  },
+  {
+   "font": "Wingdings",
+   "text": "è"
+  },
+  {
+   "font": "Helvetica",
+   "text": "if "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " = "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "¥"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "Þ"
+  },
+  {
+   "font": "Helvetica",
+   "text": " will encompass entire program."
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " = "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "S"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "Helvetica",
+   "text": "WSS"
+  },
+  {
+   "font": "Helvetica",
+   "text": "i"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "º"
+  },
+  {
+   "font": "Helvetica",
+   "text": " total demand frames "
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "if "
+  },
+  {
+   "font": "Helvetica",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " > "
+  },
+  {
+   "font": "Helvetica",
+   "text": "m(Total number of available frames)"
+  },
+  {
+   "font": "Helvetica",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": "Þ"
+  },
+  {
+   "font": "Helvetica",
+   "text": " Thrashing"
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "Policy if "
+  },
+  {
+   "font": "Helvetica",
+   "text": "D"
+  },
+  {
+   "font": "Helvetica",
+   "text": " > m, then suspend one of the processes."
+  }
+ ]
+}

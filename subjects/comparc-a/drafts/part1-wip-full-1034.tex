@@ -1,0 +1,460 @@
+% Diagrams-only source for part1 (Lecture 1, Introduction and CPU Performance Measurement).
+% Notes text lives only in web-content/part1.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l1-".
+
+\begin{diagram}{l1-moores-law-trend}{Moore's Law trend redrawn from Slides 7 and 8: transistor counts per chip on a logarithmic vertical scale from 1970 to 2020.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{semilogyaxis}[
+    width=14.2cm, height=6.6cm,
+    xlabel={Year of manufacture},
+    ylabel={Transistors per chip (log scale)},
+    xmin=1968, xmax=2022,
+    ymin=1e3, ymax=1e11,
+    xtick={1970,1980,1990,2000,2010,2020},
+    xticklabels={1970,1980,1990,2000,2010,2020},
+    ytick={1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10},
+    yticklabels={$10^3$,$10^4$,$10^5$,$10^6$,$10^7$,$10^8$,$10^9$,$10^{10}$},
+    grid=major,
+    grid style={gridgray, line width=0.4pt},
+    axis lines=left,
+    axis line style={ink, line width=0.7pt},
+    tick style={ink},
+    legend pos=north west,
+    legend style={fill=white, draw=gridgray, font=\sffamily\small, rounded corners=2pt}
+  ]
+    % Moore's law doubling every 2 years reference line: 2300 * 2^((y-1971)/2)
+    \addplot[okgreen, dashed, line width=0.9pt, domain=1971:2020] {2300 * 2^((x-1971)/2)};
+    \addlegendentry{Doubling every 2 years}
+
+    % Representative microprocessor milestones from Slides 7 and 8
+    \addplot[accent, mark=*, mark size=2.3pt, line width=0.9pt] coordinates {
+      (1971, 2300)
+      (1978, 29000)
+      (1985, 275000)
+      (1989, 1200000)
+      (1993, 3100000)
+      (1999, 9500000)
+      (2000, 42000000)
+      (2006, 291000000)
+      (2012, 1400000000)
+      (2019, 10000000000)
+    };
+    \addlegendentry{Microprocessors}
+
+    \node[anchor=west, text=accent] at (axis cs:1972.2, 2000) {4004};
+    \node[anchor=west, text=accent] at (axis cs:1979.2, 23000) {8086};
+    \node[anchor=west, text=accent] at (axis cs:1986.2, 220000) {i386};
+    \node[anchor=west, text=accent] at (axis cs:1994.2, 2400000) {Pentium};
+    \node[anchor=west, text=accent] at (axis cs:2001.2, 34000000) {Pentium 4};
+    \node[anchor=north east, text=accent] at (axis cs:2020.5, 3.2e9) {Modern chips};
+  \end{semilogyaxis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-uniprocessor-perf}{Single-core uniprocessor performance relative to the VAX-11/780 from 1978 to 2018, redrawn from Slide 9 with its five growth eras.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{semilogyaxis}[
+    width=14.4cm, height=6.8cm,
+    xlabel={Year},
+    ylabel={Performance vs. VAX-11/780 (log scale)},
+    xmin=1978, xmax=2018,
+    ymin=1, ymax=180000,
+    xtick={1978,1982,1986,1990,1994,1998,2002,2006,2010,2014,2018},
+    xticklabels={1978,1982,1986,1990,1994,1998,2002,2006,2010,2014,2018},
+    ytick={1,10,100,1000,10000,100000},
+    yticklabels={1,10,100,{1,000},{10,000},{100,000}},
+    grid=major,
+    grid style={gridgray, line width=0.4pt},
+    axis lines*=left,
+    axis line style={ink, line width=0.7pt},
+    clip=true
+  ]
+    % Shaded era bands
+    \fill[accentlight!75] (axis cs:1978,1) rectangle (axis cs:1986,180000);
+    \fill[oklight!75]     (axis cs:1986,1) rectangle (axis cs:2003,180000);
+    \fill[amberlight!80]  (axis cs:2003,1) rectangle (axis cs:2011,180000);
+    \fill[violetlight!80] (axis cs:2011,1) rectangle (axis cs:2015,180000);
+    \fill[warnlight!85]   (axis cs:2015,1) rectangle (axis cs:2018,180000);
+
+    % Trend curve matching Slide 9 key points
+    \addplot[ink, mark=*, mark size=2pt, line width=1.0pt] coordinates {
+      (1978, 1)
+      (1986, 5)
+      (1990, 24)
+      (1995, 280)
+      (2000, 1779)
+      (2003, 6043)
+      (2007, 14387)
+      (2011, 31999)
+      (2015, 49870)
+      (2017, 49935)
+    };
+
+    % Era rate labels clear of the curve
+    \node[align=center, text=accent, font=\sffamily\bfseries\small] at (axis cs:1982, 160) {25\%/yr};
+    \node[align=center, text=okgreen, font=\sffamily\bfseries\small] at (axis cs:1994.5, 12) {52\%/yr};
+    \node[align=center, text=amber, font=\sffamily\bfseries\small] at (axis cs:2007, 120) {23\%/yr};
+    \node[align=center, text=violet, font=\sffamily\bfseries\small] at (axis cs:2013, 850) {12\%/yr};
+    \node[align=center, text=warnred, font=\sffamily\bfseries\small] at (axis cs:2016.5, 4200) {3.5\%\\[-1pt]/yr};
+
+    % Key point labels
+    \draw[muted, line width=0.55pt] (axis cs:1978.1, 1.3) -- (axis cs:1979.2, 10);
+    \node[anchor=west, text=ink] at (axis cs:1978.4, 18) {VAX-11/780 (1)};
+    \node[anchor=east, text=ink] at (axis cs:2002.4, 14000) {Pentium 4 (6,043)};
+    \node[anchor=east, text=ink] at (axis cs:2016.2, 115000) {2017 peak (49,935)};
+  \end{semilogyaxis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-five-components}{The five classic components of a computer from Slide 12: input, output, memory, and the processor split into control and datapath.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Processor outer box
+  \draw[accent, fill=accentlight!40, rounded corners=4pt, line width=0.9pt] (0,0) rectangle (5.2,5.0);
+  \node[font=\sffamily\bfseries, text=accent] at (2.6, 4.6) {Processor (CPU)};
+
+  % Control and Datapath inside Processor
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=4.0cm, minimum height=1.25cm, align=center] (ctrl) at (2.6, 3.45)
+        {\textbf{Control}\\sends control signals};
+
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=4.0cm, minimum height=1.25cm, align=center] (dp) at (2.6, 1.15)
+        {\textbf{Datapath}\\arithmetic and registers};
+
+  % Arrows between Control and Datapath
+  \draw[->, violet, line width=0.75pt] (2.1, 2.82) -- (2.1, 1.78) node[midway, left, text=violet] {control};
+  \draw[->, accent, line width=0.75pt] (3.1, 1.78) -- (3.1, 2.82) node[midway, right, text=accent] {status};
+
+  % Input, Output, Memory on the right
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.75pt,
+        minimum width=4.4cm, minimum height=1.05cm, align=center] (inp) at (9.6, 4.45)
+        {\textbf{Input}\\keyboard, mouse};
+
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=4.4cm, minimum height=1.05cm, align=center] (out) at (9.6, 2.8)
+        {\textbf{Output}\\display, printer};
+
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=4.4cm, minimum height=1.55cm, align=center] (mem) at (9.6, 0.85)
+        {\textbf{Memory}\\main (DRAM), cache (SRAM)\\secondary (disk, CD, DVD)};
+
+  % Connecting arrows
+  \draw[->, okgreen, line width=0.8pt] (inp.west) -- ++(-1.1,0) |- (5.2, 3.65);
+  \draw[->, okgreen, line width=0.8pt] (12.8, 4.45) -- (inp.east);
+
+  \draw[->, amber, line width=0.8pt] (5.2, 2.8) -- (out.west);
+  \draw[->, amber, line width=0.8pt] (out.east) -- (12.8, 2.8);
+
+  \draw[->, warnred, line width=0.8pt] (5.2, 1.25) -- (7.4, 1.25) node[midway, above, text=warnred] {address};
+  \draw[<->, warnred, line width=0.8pt] (5.2, 0.55) -- (7.4, 0.55) node[midway, below, text=warnred] {data};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-isa-layers}{Layers around the instruction set architecture boundary from Slide 15, separating software above from machine organization below.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Software layers above ISA
+  \node[draw=accent, fill=accentlight!70, rounded corners=2pt, line width=0.7pt,
+        minimum width=8.2cm, minimum height=0.8cm] (app) at (0, 3.2) {\textbf{Application} (user programs)};
+  \node[draw=accent, fill=accentlight!85, rounded corners=2pt, line width=0.7pt,
+        minimum width=7.4cm, minimum height=0.8cm] (os) at (0, 2.25) {\textbf{Operating System}};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.2cm, minimum height=0.75cm] (comp) at (-1.8, 1.32) {\textbf{Compiler}};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.2cm, minimum height=0.75cm] (firm) at (1.8, 1.32) {\textbf{Firmware}};
+
+  % ISA boundary bar
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=1.1pt,
+        minimum width=9.6cm, minimum height=0.72cm, text=okgreen] (isa) at (0, 0.35)
+        {\textbf{Instruction Set Architecture (ISA)}};
+
+  % Hardware / Machine Organization layers below ISA
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.5cm, minimum height=0.75cm] (isp) at (-1.85, -0.62) {Instr. Set Processor};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.5cm, minimum height=0.75cm] (io) at (1.85, -0.62) {I/O System};
+  \node[draw=amber, fill=amberlight!80, rounded corners=2pt, line width=0.7pt,
+        minimum width=6.4cm, minimum height=0.75cm] (dpc) at (0, -1.52) {\textbf{Datapath and Control}};
+  \node[draw=violet, fill=violetlight!90, rounded corners=2pt, line width=0.7pt,
+        minimum width=5.4cm, minimum height=0.72cm] (dig) at (0, -2.38) {Digital Design};
+  \node[draw=violet, fill=violetlight!70, rounded corners=2pt, line width=0.7pt,
+        minimum width=4.4cm, minimum height=0.72cm] (cir) at (0, -3.22) {Circuit Design};
+  \node[draw=violet, fill=violetlight!50, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.4cm, minimum height=0.72cm] (lay) at (0, -4.06) {Layout (transistors)};
+
+  % Braces on the right
+  \draw[decorate, decoration={brace, amplitude=6pt}, accent, line width=0.8pt]
+        (5.1, 3.6) -- (5.1, 0.95) node[midway, right=8pt, text=accent, align=left] {\textbf{Software}\\runs on the ISA};
+
+  \draw[decorate, decoration={brace, amplitude=6pt}, amber, line width=0.8pt]
+        (5.1, -0.25) -- (5.1, -4.4) node[midway, right=8pt, text=amber, align=left] {\textbf{Machine}\\\textbf{Organization}\\(hardware)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-elapsed-vs-cpu-time}{Elapsed time versus CPU execution time from Slide 20: total response time splits into user CPU time, system CPU time and wait time.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Full Elapsed Time bar
+  \fill[oklight, draw=okgreen, line width=0.8pt] (0,0) rectangle (4.8, 1.0);
+  \node[align=center, text=okgreen] at (2.4, 0.5) {\textbf{User CPU time}\\(our focus)};
+
+  \fill[accentlight, draw=accent, line width=0.8pt] (4.8,0) rectangle (7.4, 1.0);
+  \node[align=center, text=accent] at (6.1, 0.5) {\textbf{System}\\CPU time};
+
+  \fill[fillgray, draw=muted, line width=0.8pt] (7.4,0) rectangle (12.6, 1.0);
+  \node[align=center, text=muted] at (10.0, 0.5) {\textbf{Memory, I/O wait}\\and other programs};
+
+  % Upper brace: Elapsed time
+  \draw[decorate, decoration={brace, amplitude=6pt}, ink, line width=0.8pt]
+        (0, 1.15) -- (12.6, 1.15)
+        node[midway, above=8pt, font=\sffamily\bfseries, text=ink] {Elapsed time (total response time)};
+
+  % Lower brace: CPU time
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, accent, line width=0.8pt]
+        (0, -0.15) -- (7.4, -0.15)
+        node[midway, below=8pt, font=\sffamily\bfseries, text=accent] {CPU time (user + system)};
+
+  % Note on excluded wait time
+  \node[align=center, text=muted] at (10.0, -0.58) {excluded from CPU time};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-clock-signal}{Clock signal from Slide 22 showing one clock cycle (clock period), data transfer and computation, and state updates at each rising edge.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left labels
+  \node[anchor=east, text=ink] at (-0.25, 2.55) {\textbf{Clock (cycles)}};
+  \node[anchor=east, text=ink, align=right] at (-0.25, 1.35) {Data transfer\\and computation};
+  \node[anchor=east, text=ink] at (-0.25, 0.25) {Update state};
+
+  % Vertical dashed rising edges at x = 0.6, 3.8, 7.0, 10.2
+  \foreach \x in {0.6, 3.8, 7.0, 10.2} {
+    \draw[gridgray, dashed, line width=0.65pt] (\x, -0.3) -- (\x, 3.55);
+  }
+
+  % Clock waveform (blue)
+  \draw[accent, line width=1.0pt]
+    (0.0, 2.2) -- (0.6, 2.2) -- (0.6, 2.95) -- (2.2, 2.95) -- (2.2, 2.2)
+    -- (3.8, 2.2) -- (3.8, 2.95) -- (5.4, 2.95) -- (5.4, 2.2)
+    -- (7.0, 2.2) -- (7.0, 2.95) -- (8.6, 2.95) -- (8.6, 2.2)
+    -- (10.2, 2.2) -- (10.2, 2.95) -- (10.8, 2.95);
+
+  % Clock period double arrow
+  \draw[<->, accent, line width=0.8pt] (0.6, 3.35) -- (3.8, 3.35)
+        node[midway, above=2pt, font=\sffamily\bfseries, text=accent] {Clock period ($T_c = 1/f$)};
+
+  % Data transfer and computation hexagonal bars (amber)
+  \foreach \x in {0.6, 3.8, 7.0} {
+    \filldraw[fill=amberlight, draw=amber, line width=0.75pt]
+      (\x+0.12, 1.35) -- (\x+0.32, 1.68) -- (\x+2.88, 1.68) -- (\x+3.08, 1.35)
+      -- (\x+2.88, 1.02) -- (\x+0.32, 1.02) -- cycle;
+    \node[text=amber] at (\x+1.6, 1.35) {compute};
+  }
+
+  % Update state markers at rising edges (green)
+  \foreach \x in {3.8, 7.0, 10.2} {
+    \filldraw[fill=oklight, draw=okgreen, line width=0.8pt]
+      (\x-0.25, 0.25) -- (\x-0.12, 0.50) -- (\x+0.12, 0.50) -- (\x+0.25, 0.25)
+      -- (\x+0.12, 0.00) -- (\x-0.12, 0.00) -- cycle;
+  }
+
+  % Time axis
+  \draw[->, ink, line width=0.7pt] (0.0, -0.3) -- (11.2, -0.3) node[right] {time};
+  \node[anchor=west, text=muted] at (4.3, 3.35) {Example: $T_c = 250\text{ ps} = 0.25\text{ ns} \iff f = 4\text{ GHz}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-perf-eq-breakdown}{Breakdown of Performance Equation II into instruction count, average CPI and clock cycle time, with unit cancellation and the small example.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top factor boxes
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (ic) at (0,0)
+        {\textbf{Instruction count}\\[2pt]$\text{IC}$\\[3pt]$\dfrac{\text{instructions}}{\text{program}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (1.92,0) {$\times$};
+
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (cpi) at (3.85,0)
+        {\textbf{Average CPI}\\[2pt]$\text{CPI}$\\[3pt]$\dfrac{\text{cycles}}{\text{instruction}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (5.77,0) {$\times$};
+
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.7pt,
+        minimum width=3.05cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (tc) at (7.7,0)
+        {\textbf{Clock cycle time}\\[2pt]$T_c = 1/f$\\[3pt]$\dfrac{\text{seconds}}{\text{cycle}}$};
+
+  \node[font=\sffamily\bfseries\large, text=ink] at (9.65,0) {$=$};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.8pt,
+        minimum width=3.35cm, minimum height=1.75cm, inner xsep=6pt, inner ysep=5pt, align=center] (tcpu) at (11.75,0)
+        {\textbf{CPU execution time}\\[2pt]$T_{\text{CPU}}$\\[3pt]$\dfrac{\text{seconds}}{\text{program}}$};
+
+  % Unit cancellation arcs above the boxes
+  \draw[->, muted, line width=0.65pt, dashed]
+        ([xshift=0.35cm]ic.north) to[bend left=25]
+        node[above, font=\sffamily\small, text=muted] {instructions cancel}
+        ([xshift=-0.35cm]cpi.north);
+
+  \draw[->, muted, line width=0.65pt, dashed]
+        ([xshift=0.35cm]cpi.north) to[bend left=25]
+        node[above, font=\sffamily\small, text=muted] {cycles cancel}
+        ([xshift=-0.35cm]tc.north);
+
+  % Underbrace grouping IC x CPI = CPU clock cycles (Performance Equation I)
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, accent, line width=0.75pt]
+        ([yshift=-5pt]ic.south west) -- ([yshift=-5pt]cpi.south east)
+        node[midway, below=8pt, font=\sffamily\small, text=accent, align=center]
+        {\textbf{CPU clock cycles} $= \text{IC} \times \text{CPI}$ ($\text{cycles} / \text{program}$)};
+
+  % Small concrete example row below
+  \node[anchor=west, font=\sffamily\small\bfseries, text=muted] at (-1.52,-2.45) {Small example:};
+
+  \node[draw=accent, fill=accentlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex1) at (0,-3.3)
+        {$1000$\\instructions};
+
+  \node[font=\sffamily\bfseries, text=ink] at (1.92,-3.3) {$\times$};
+
+  \node[draw=amber, fill=amberlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex2) at (3.85,-3.3)
+        {$2$ cycles\\per instruction};
+
+  \node[font=\sffamily\bfseries, text=ink] at (5.77,-3.3) {$\times$};
+
+  \node[draw=violet, fill=violetlight!60, rounded corners=2pt, line width=0.6pt,
+        minimum width=3.05cm, minimum height=1.05cm, align=center] (ex3) at (7.7,-3.3)
+        {$1\ \text{ns}$\\per cycle};
+
+  \node[font=\sffamily\bfseries, text=ink] at (9.65,-3.3) {$=$};
+
+  \node[draw=okgreen, fill=oklight!70, rounded corners=2pt, line width=0.7pt,
+        minimum width=3.35cm, minimum height=1.05cm, align=center] (ex4) at (11.75,-3.3)
+        {$2000\ \text{ns}$\\($2\ \mu\text{s}$)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-cpi-seq-compare}{CPI Example-2 from Slide 31: instruction counts (top) and total clock cycles (bottom) for Sequence 1 and Sequence 2 by instruction class.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Legend
+  \fill[accentlight, draw=accent, line width=0.6pt, rounded corners=1.5pt] (0, 4.45) rectangle (0.45, 4.8);
+  \node[anchor=west] at (0.55, 4.62) {Class A ($\text{CPI} = 1$)};
+
+  \fill[amberlight, draw=amber, line width=0.6pt, rounded corners=1.5pt] (4.0, 4.45) rectangle (4.45, 4.8);
+  \node[anchor=west] at (4.55, 4.62) {Class B ($\text{CPI} = 2$)};
+
+  \fill[warnlight, draw=warnred, line width=0.6pt, rounded corners=1.5pt] (8.0, 4.45) rectangle (8.45, 4.8);
+  \node[anchor=west] at (8.55, 4.62) {Class C ($\text{CPI} = 3$)};
+
+  % Panel (a): Instruction Count (scale: 1 unit = 1.0 cm)
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (0, 3.8) {(a) Instruction count ($\text{IC}$)};
+
+  % Seq 1 IC: 2 + 1 + 2 = 5
+  \node[anchor=east, text=ink] at (2.15, 3.1) {Sequence 1};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, 2.75) rectangle (4.3, 3.45);
+  \node[text=accent] at (3.3, 3.1) {$2$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (4.3, 2.75) rectangle (5.3, 3.45);
+  \node[text=amber] at (4.8, 3.1) {$1$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (5.3, 2.75) rectangle (7.3, 3.45);
+  \node[text=warnred] at (6.3, 3.1) {$2$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (7.5, 3.1) {$5$ instructions};
+
+  % Seq 2 IC: 4 + 1 + 1 = 6
+  \node[anchor=east, text=ink] at (2.15, 2.2) {Sequence 2};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, 1.85) rectangle (6.3, 2.55);
+  \node[text=accent] at (4.3, 2.2) {$4$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (6.3, 1.85) rectangle (7.3, 2.55);
+  \node[text=amber] at (6.8, 2.2) {$1$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (7.3, 1.85) rectangle (8.3, 2.55);
+  \node[text=warnred] at (7.8, 2.2) {$1$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (8.5, 2.2) {$6$ instructions (more)};
+
+  % Divider
+  \draw[gridgray, line width=0.6pt] (0, 1.45) -- (13.8, 1.45);
+
+  % Panel (b): Total Clock Cycles (scale: 1 cycle = 0.78 cm)
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (0, 0.95) {(b) Total clock cycles ($\text{CPI}_i \times \text{IC}_i$)};
+
+  % Seq 1 Cycles: 2 + 2 + 6 = 10
+  \node[anchor=east, text=ink] at (2.15, 0.25) {Sequence 1};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, -0.1) rectangle (3.86, 0.6);
+  \node[text=accent] at (3.08, 0.25) {$2$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (3.86, -0.1) rectangle (5.42, 0.6);
+  \node[text=amber] at (4.64, 0.25) {$2$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (5.42, -0.1) rectangle (10.10, 0.6);
+  \node[text=warnred] at (7.76, 0.25) {$6$};
+  \node[anchor=west, font=\sffamily\bfseries, text=ink] at (10.3, 0.25) {$10$ cycles ($\text{CPI}=2.0$)};
+
+  % Seq 2 Cycles: 4 + 2 + 3 = 9
+  \node[anchor=east, text=ink] at (2.15, -0.65) {Sequence 2};
+  \fill[accentlight, draw=accent, line width=0.65pt] (2.3, -1.0) rectangle (5.42, -0.3);
+  \node[text=accent] at (3.86, -0.65) {$4$};
+  \fill[amberlight, draw=amber, line width=0.65pt] (5.42, -1.0) rectangle (6.98, -0.3);
+  \node[text=amber] at (6.20, -0.65) {$2$};
+  \fill[warnlight, draw=warnred, line width=0.65pt] (6.98, -1.0) rectangle (9.32, -0.3);
+  \node[text=warnred] at (8.15, -0.65) {$3$};
+  \node[anchor=west, font=\sffamily\bfseries, text=okgreen] at (9.52, -0.65) {$9$ cycles ($\text{CPI}=1.5$)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-spec-geomean-props}{SPECfp2000 geometric mean properties from Slide 42: normalizing against the SUN Ultra 5 and taking the ratio cancels the reference computer.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: Reference
+  \node[draw=muted, fill=fillgray, rounded corners=3pt, line width=0.75pt,
+        minimum width=2.9cm, minimum height=1.3cm, align=center] (ref) at (0, 0)
+        {\textbf{Reference}\\SUN Ultra 5\\$T_{\text{ref},i}$ (14 programs)};
+
+  % Middle top & bottom: Opteron and Itanium 2
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=3.9cm, minimum height=1.25cm, align=center] (op) at (5.0, 1.35)
+        {\textbf{Opteron}\\$\text{SPECRatio}_i = T_{\text{ref},i} / T_{\text{Op},i}$\\Geom. mean $= \mathbf{20.86}$};
+
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=0.75pt,
+        minimum width=3.9cm, minimum height=1.25cm, align=center] (it) at (5.0, -1.35)
+        {\textbf{Itanium 2}\\$\text{SPECRatio}_i = T_{\text{ref},i} / T_{\text{It},i}$\\Geom. mean $= \mathbf{27.12}$};
+
+  % Right: Ratio of geometric means
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=4.4cm, minimum height=1.75cm, align=center] (res) at (11.1, 0)
+        {\textbf{Comparison ratio}\\[2pt]$\dfrac{27.12}{20.86} = \mathbf{1.30}$\\[3pt]$=$ Geom. mean of $\dfrac{T_{\text{Op},i}}{T_{\text{It},i}}$};
+
+  % Arrows
+  \draw[->, muted, line width=0.8pt] (ref.east) -- ++(0.6,0) |- (op.west);
+  \draw[->, muted, line width=0.8pt] (ref.east) -- ++(0.6,0) |- (it.west);
+  \draw[->, accent, line width=0.8pt] (op.east) -- ++(0.6,0) |- ([yshift=0.35cm]res.west);
+  \draw[->, amber, line width=0.8pt] (it.east) -- ++(0.6,0) |- ([yshift=-0.35cm]res.west);
+
+  % Bottom note showing cancellation
+  \node[text=okgreen, font=\sffamily\bfseries\small] at (5.0, -2.55)
+        {$T_{\text{ref},i}$ cancels in every ratio: choice of reference computer is irrelevant};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-amdahl-bars}{Amdahl's Law from Slides 43 and 45: shrinking the affected 80 s part cannot remove the unaffected 20 s floor, capping overall speedup below 5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Scale: 10 s = 1.0 cm, x starts at 2.6
+  % Row 1: Before improvement (100 s = 20 s unaffected + 80 s multiply)
+  \node[anchor=east, align=right, text=ink] at (2.4, 2.55) {\textbf{Before}\\($100\text{ s}$)};
+  \fill[accentlight, draw=accent, line width=0.75pt] (2.6, 2.15) rectangle (4.6, 2.95);
+  \node[text=accent] at (3.6, 2.55) {$20\text{ s}$};
+  \fill[amberlight, draw=amber, line width=0.75pt] (4.6, 2.15) rectangle (12.6, 2.95);
+  \node[text=amber] at (8.6, 2.55) {Multiply (affected): $80\text{ s}$};
+
+  % Row 2: 4x overall speedup (P = 16 -> 5 s multiply + 20 s unaffected = 25 s)
+  \node[anchor=east, align=right, text=ink] at (2.4, 1.15) {\textbf{After $P = 16$}\\($25\text{ s}$, $4\times$)};
+  \fill[accentlight, draw=accent, line width=0.75pt] (2.6, 0.75) rectangle (4.6, 1.55);
+  \node[text=accent] at (3.6, 1.15) {$20\text{ s}$};
+  \fill[warnlight, draw=warnred, line width=0.75pt] (4.6, 0.75) rectangle (5.1, 1.55);
+  \node[anchor=west, text=warnred] at (5.25, 1.15) {$80 / 16 = 5\text{ s}$ (total $25\text{ s}$)};
+
+  % Shrink arrow from Row 1 to Row 2
+  \draw[->, warnred, line width=0.7pt] (12.6, 2.12) -- (5.12, 1.58);
+
+  % Row 3: Limit P -> infinity (20 s unaffected floor)
+  \node[anchor=east, align=right, text=muted] at (2.4, -0.25) {\textbf{Limit $P \to \infty$}\\($20\text{ s}$ wall)};
+  \fill[accentlight, draw=accent, line width=0.75pt] (2.6, -0.65) rectangle (4.6, 0.15);
+  \node[text=accent] at (3.6, -0.25) {$20\text{ s}$};
+  \node[anchor=west, text=muted] at (4.85, -0.25) {unaffected part stays ($5\times$ unreachable)};
+
+  % Dashed vertical wall at 20 s
+  \draw[accent, dashed, line width=0.8pt] (4.6, -0.9) -- (4.6, 3.25);
+  \node[anchor=south, text=accent, font=\sffamily\bfseries\small] at (3.6, 3.25) {Unaffected ($20\text{ s}$)};
+\end{tikzpicture}
+\end{diagram}

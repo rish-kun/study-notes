@@ -1,0 +1,27 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part1",
+ "label": "r2-pilot",
+ "created": "2026-12-06T01:23:20.224Z",
+ "files": {
+  "diagrams/index.json": "fcf23fbf7bbaf785573389ee34d023fe7af4299e1f85af597226aec9dff398ae",
+  "diagrams/l1-cpi-seq-compare.svg": "c0bf2e01bdde1ee9458a0979aa138aef87cabd34f27269ee262794e203bade11",
+  "diagrams/l1-perf-eq-breakdown.svg": "ecbbcfd9ae92835e70f3fda684ab8ded82f142abde795189fb059bdcde81cf91",
+  "part1.md": "124ba23b405fd7fa769479d2b99c7e14882da5da67eb4714dd84bdb4dcde872e",
+  "part1.tex": "35f3503dd54e0e7f7ce2e164f47294a64321ffead36145664d39063ca9421d71"
+ },
+ "diagrams": {
+  "l1-perf-eq-breakdown": {
+   "part": "part1",
+   "caption": "Breakdown of Performance Equation II into instruction count, average CPI and clock cycle time, with unit cancellation and the small example.",
+   "file": "l1-perf-eq-breakdown.svg"
+  },
+  "l1-cpi-seq-compare": {
+   "part": "part1",
+   "caption": "CPI Example-2 from Slide 31: instruction counts (top) and total clock cycles (bottom) for Sequence 1 and Sequence 2 by instruction class.",
+   "file": "l1-cpi-seq-compare.svg"
+  }
+ },
+ "borrowed": []
+}

@@ -1,0 +1,654 @@
+/* slides.css: owned by WP-S3. The lecture slide that follows the reader:
+   the slide card (now at the top of the side panel on the right,
+   styles/panel.css and lib/panel.ts own the layout), the deck scrubber, the
+   top bar Slides control, the large slide view and the slide link hover
+   card. Classes are prefixed sl-.
+
+   The panel's width comes from lib/panelLayout.ts (390 at 1280, 439 at 1440,
+   592 at 1680, 720 at 1920 in two columns); the contents rail keeps
+   --side-w (308px) and is never widened. No new tokens.
+
+   Slide aspect: decks differ in shape (L6 4:3, L7 A4 landscape, about
+   1.414). One custom property, --sl-ar (width / height as a plain number),
+   carries it to every slide box: the image layer (SlideRail.tsx SlideImage)
+   sets it on its own box when a slide is swapped in, thumbnails and strip
+   items get it inline. Every box is tight to its slide: no letterbox bars,
+   no cropping. Boxes with a 1px border size their content box
+   (box-sizing: content-box), so the border never eats into the aspect. */
+
+/* switching the slides on or off (or to and from the separate window) while
+   pinned diagrams keep the panel open: the panel's width and right edge move
+   with the main column's slide (lib/slideSync.ts sets the attribute for the
+   length of the motion; a panel that opens slides in, SidePanel.tsx) */
+@media screen and (min-width: 1024px) {
+  html[data-sl-anim] .app .side {
+    transition:
+      width var(--dur-3) var(--ease-out),
+      right var(--dur-3) var(--ease-out);
+  }
+}
+
+/* --------------------------------------------------------------- the card */
+
+.sl-card {
+  --sl-pad: 16px;
+  flex: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px var(--sl-pad) 4px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+
+/* the stage is as tall as the slide in it: the image box is in flow and
+   carries the shown slide's aspect; the empty stage uses its own --sl-ar
+   (the first deck's, set inline) */
+.sl-stage {
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  width: calc(100% - 2px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  /* shows through while a notes only passage dims the slide */
+  background: var(--surface);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.sl-stage:hover {
+  border-color: color-mix(in srgb, var(--text-muted) 45%, var(--border));
+}
+.sl-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sl-stage.is-empty {
+  aspect-ratio: var(--sl-ar, 1.3333);
+}
+
+.sl-imgbox {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--dur-2) var(--ease-std);
+}
+.sl-stage > .sl-imgbox {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: var(--sl-ar, 1.3333);
+}
+.sl-stage.is-dim .sl-imgbox {
+  opacity: 0.45;
+}
+
+/* two stacked layers: the incoming slide fades in over the old one, which
+   stays fully drawn underneath until the fade has finished */
+.sl-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  opacity: 0;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.sl-img:not([src]) {
+  visibility: hidden;
+}
+.sl-img.is-under {
+  z-index: 1;
+  opacity: 1;
+}
+.sl-img.is-front {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 140ms var(--ease-std);
+}
+.sl-imgbox[data-instant] .sl-img {
+  transition: none;
+}
+
+/* the slides are white pages: not inverted in the dark theme, dimmed paper */
+html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+  filter: brightness(0.88);
+}
+
+/* meta row: lecture and number, pips, tools */
+.sl-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.sl-num {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sl-lec {
+  margin-right: 0.6em;
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.sl-of {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.sl-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 12px;
+  align-self: center;
+}
+.sl-pip {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 40%, transparent);
+}
+.sl-pip[data-on] {
+  background: var(--accent);
+}
+.sl-pips-text {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+.sl-tools {
+  display: flex;
+  flex: none;
+  margin-right: -6px;
+}
+.sl-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.sl-tool:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sl-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* deck scrubber: one tick per slide of the lecture, no motion */
+.sl-scrub-wrap {
+  position: relative;
+}
+.sl-scrub {
+  display: flex;
+  align-items: stretch;
+  height: 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sl-scrub:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.sl-tick {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sl-tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5px;
+  height: 6px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  transform: translate(-50%, -50%);
+}
+.sl-tick[data-sec]::before {
+  height: 10px;
+  background: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+.sl-tick[data-read]::before {
+  box-sizing: border-box;
+  width: 5px;
+  height: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 1.5px;
+  background: transparent;
+}
+.sl-tick[data-cur]::before {
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+}
+.sl-scrub:hover .sl-tick:hover::before {
+  background: var(--text);
+}
+.sl-scrub:hover .sl-tick[data-read]:hover::before {
+  background: transparent;
+  border-color: var(--text);
+}
+
+/* hover thumbnail above the scrubber */
+.sl-thumb {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 3;
+  box-sizing: border-box;
+  width: 200px;
+  padding: 4px 4px 3px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+/* fixed width, height from the slide's own aspect (--sl-ar on .sl-thumb,
+   and the image's width and height attributes) */
+.sl-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto var(--sl-ar, 1.3333);
+  border-radius: 4px;
+  background: #fff;
+  object-fit: contain;
+}
+.sl-thumb-n {
+  display: block;
+  padding-top: 3px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* state line: one line, its height always reserved, so the contents list
+   below never moves when it speaks */
+.sl-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+.sl-state-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sl-follow {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sl-follow:hover {
+  border-color: var(--accent);
+}
+
+/* the slides are in the separate window */
+.sl-out {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 18px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+.sl-out-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------ top bar control */
+
+.slides-btn,
+.focus-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.slides-btn:hover,
+.focus-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.slides-btn[aria-pressed='true'],
+.focus-btn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* the Focus button (Chrome.tsx): the Option form of its key from 1440px up */
+.focus-btn-kbd {
+  margin-left: 2px;
+}
+@media (max-width: 1439.98px) {
+  .focus-btn-kbd {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .slides-btn,
+  .focus-btn {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+  .slides-btn-text,
+  .focus-btn-text {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------ the large view */
+
+.peek.sl-peek {
+  width: min(96vw, 1440px);
+  height: 94vh;
+  height: 94dvh;
+  max-height: none;
+}
+.sl-peek .peek-bar {
+  min-width: 0;
+}
+.sl-peek .icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sl-peek .icon-btn:disabled:hover {
+  background: none;
+  color: var(--text-muted);
+}
+.sl-peek-lec {
+  margin-right: 0.35em;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.sl-peek-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.sl-peek-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--surface-2);
+  container-type: size;
+}
+.sl-peek-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+/* the largest box of the slide's aspect that fits the stage, at most 780px
+   tall (1040 wide for a 4:3 deck, about 1103 for A4 landscape); --sl-ar is
+   set on this box by the image layer, so the shape changes with the fade.
+   Content box sizing: the 1px border sits outside the aspect box. */
+.sl-imgbox.sl-peek-img {
+  position: relative;
+  inset: auto;
+  flex: none;
+  box-sizing: content-box;
+  width: min(calc(100cqw - 2px), calc((100cqh - 2px) * var(--sl-ar, 1.3333)), calc(780px * var(--sl-ar, 1.3333)));
+  aspect-ratio: var(--sl-ar, 1.3333);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.sl-peek-side {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 22px;
+  border-left: 1px solid var(--border);
+  font-family: var(--font-ui);
+}
+.sl-peek-name {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sl-peek-label {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.sl-places {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sl-place {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 11px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+.sl-place:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+.sl-place-sec {
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sl-place-ex {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sl-places-none {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+.sl-peek-keys {
+  margin: 18px 0 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+/* filmstrip of the whole lecture */
+.sl-strip {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 38%, transparent) transparent;
+}
+/* fixed height, width from the slide's aspect (72 x 96 at 4:3, about 72 x
+   102 at A4 landscape): the strip row never changes height */
+.sl-strip-item {
+  position: relative;
+  flex: none;
+  box-sizing: content-box;
+  height: 72px;
+  width: calc(72px * var(--sl-ar, 1.3333));
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+}
+.sl-strip-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sl-strip-item:hover {
+  border-color: color-mix(in srgb, var(--text-muted) 55%, var(--border));
+}
+.sl-strip-item[aria-current='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sl-strip-n {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(20, 20, 20, 0.6);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 899.98px) {
+  .sl-peek-body {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sl-peek-stage {
+    flex: none;
+    height: min(75vw, 60vh);
+    padding: 12px;
+  }
+  .sl-peek-side {
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* ------------------------------------------------- slide link hover card */
+
+.xcard-slide-thumb {
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+}
+/* height from the slide's own aspect: the width and height attributes when
+   the card sets them, else --sl-ar, else 4:3 until the image is decoded
+   (auto: the image's natural aspect wins once known) */
+.xcard-slide-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+.xcard-slide-thumb img:not([width]) {
+  aspect-ratio: auto var(--sl-ar, 1.3333);
+}
+
+/* --------------------------------------------------------- search result */
+
+.hit-kind-slide {
+  color: color-mix(in srgb, var(--accent) 55%, var(--violet));
+}
+
+/* ------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-imgbox,
+  .sl-img.is-front,
+  html[data-sl-anim] .app .sidebar {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------- print */
+
+@media print {
+  .sl-card,
+  .sl-out,
+  .sl-peek,
+  .slides-btn,
+  .focus-btn {
+    display: none !important;
+  }
+}
+
+/* A page of a source document (instructor notes, config.sources) in the large
+   view: an A4 page fitted whole would be about 550px wide, too small to read,
+   so a portrait page is fitted to the stage width (at most 1040px) and the
+   stage scrolls vertically (UI_DECISIONS.md, "Source pages"). Landscape
+   slides keep the rule above. */
+.sl-peek-stage.sl-peek-doc {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+.sl-peek-doc .sl-imgbox.sl-peek-img {
+  width: min(calc(100cqw - 2px), 1040px);
+}

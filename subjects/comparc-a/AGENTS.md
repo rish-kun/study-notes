@@ -1,0 +1,123 @@
+# AGENTS.md: Computer Architecture study notes
+
+Made by the study-notes-site skill (`/Users/rishit/Coding/study-notes/skill/scripts/new-project.ts`). Keep this file current: any agent that changes a rule, a decision or a convention of this project updates it in the same task.
+
+## Project facts
+
+- Output: one self-contained offline page `CompArch_Notes_L1_L20.html` written to `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/Comparc/notes` by `web-app/scripts/publish.ts`. Page title "Computer Architecture Notes: Lectures 1 to 20".
+- Config: `notes.config.ts` (contract in `web-app/projects/types.ts`). Storage prefix `comparcanotes` (keys `comparcanotes:*`); keep it for every later edition of this page. Tmp folders `/tmp/comparcanotes-*` only.
+- Content: `web-content/partN.md` (notes), `web-content/diagrams/` (SVG from TikZ), `web-content/slides/` (WebP from build-slides). Slide text: `src/<ID>.txt`.
+- Binding writing standard: `/Users/rishit/Coding/study-notes/skill/references/EXPLANATION_SPEC.md`. Writer brief: `/Users/rishit/Coding/study-notes/subjects/comparc-a/WRITING_BRIEF.md` (filled from `/Users/rishit/Coding/study-notes/skill/references/WRITER_BRIEF_TEMPLATE.md`).
+- Course plan: `course-plan.json` (approved; source of the units, sources, topics and sheets below).
+
+## Parts and the writer queue
+
+3 writer(s) at a time. Parts go out in waves in reading order; a writer keeps its thread from one wave to the next, so it knows what its earlier parts taught. The pilot section is per writer, in its first part.
+
+| Lecture | Title | Slides | Render | Part | Id prefix | Chapter id | Writer | Wave |
+|---|---|---|---|---|---|---|---|---|
+| L1 | Introduction and CPU Performance Measurement | 46 | 1280x720 | `part1` | `l1-` | `#l1-introduction-and-cpu-performance-measure` | 1 | 1 |
+| L4 | MIPS Instruction Set | 41 | 1280x720 | `part2` | `l4-` | `#l4-mips-instruction-set` | 2 | 1 |
+| L7 | Arithmetic for Computers | 51 | 1280x720 | `part3` | `l7-` | `#l7-arithmetic-for-computers` | 3 | 1 |
+| L10 | ALU Design | 14 | 1280x720 | `part4` | `l10-` | `#l10-alu-design` | 1 | 2 |
+| L12 | Single Cycle Datapath Implementation | 25 | 1280x720 | `part5` | `l12-` | `#l12-single-cycle-datapath-implementation` | 2 | 2 |
+| L13 | Single Cycle Control Unit | 31 | 1280x720 | `part6` | `l13-` | `#l13-single-cycle-control-unit` | 3 | 2 |
+| L14 | Multicycle Datapath Implementation | 35 | 1280x720 | `part7` | `l14-` | `#l14-multicycle-datapath-implementation` | 1 | 3 |
+| L16 | Multicycle Control | 34 | 1280x720 | `part8` | `l16-` | `#l16-multicycle-control` | 2 | 3 |
+| L18 | Pipelined Architecture | 1 to 32 of 62 | 1280x720 | `part9` | `l18a-` | `#l18a-pipelined-architecture` | 3 | 3 |
+| L18 | Pipelined Architecture | 33 to 62 of 62 | 1280x720 | `part10` | `l18b-` | `#l18b-pipelined-architecture` | 1 | 4 |
+
+## Unit weights (share of lecture hours, of marks, of slides)
+
+| Lecture | Hours | Marks | Slides |
+|---|---|---|---|
+| L1 |  |  | 8% |
+| L4 |  |  | 7% |
+| L7 |  |  | 8% |
+| L10 |  |  | 2% |
+| L12 |  |  | 4% |
+| L13 |  |  | 5% |
+| L14 |  |  | 6% |
+| L16 |  |  | 6% |
+| L18 |  |  | 10% |
+
+## Decisions from the course plan
+
+- 2026-12-06: Which exam? Whole course
+- 2026-12-06: Lec Instruction Level Parallelism-II.pdf (CS G524 title slide)? Course LMS lists it as Lec 42-43, Module 6, after ILP-I: unit L42, placed last
+- 2026-12-06: Booklets in lab-exam-prep? Ignore
+- 2026-12-06: No handout? Work from the decks in lecture order; topics derived from agendas and slide titles
+- 2026-12-06: Lecture numbers Unit ids and labels follow the local file names; LMS numbering (from the course page screenshot) is recorded beside units L14 onward
+- 2026-12-06: Approve the plan? Approved
+- 2026-12-06: Pages Two pages, split at Lec 20: comparc-a (L1 to L18 decks) and comparc-b (L21 to L42 decks)
+- 2026-12-06: Labs? Leave labs out
+- 2026-12-06: Output folder Comparc/notes beside lectures/ (published HTML only)
+- 2026-12-06: Slides versus instructor notes No instructor notes in the folder; precedence set to slides
+
+## Orchestrator decisions
+
+- 2026-12-06: `slideBudgetMB` raised from 6.7 to 10.1 and `maxHtmlMB` from 16 to 19 in `notes.config.ts`. The scaffold's 20 KB per slide budget failed even at q55 (these decks need about 25 to 33 KB a slide); the template forbids lowering the render width, so the budget was set to what build-slides reaches at q68 and near lossless 60. Built file 14.73 MB with no content, under the 25 MB limit.
+- 2026-12-06: `web-content/slides/notes.json` skips the closing "Thank You" slide of every deck and the semester title slides L1-2, L4-2, L7-2, L10-2; slide 1 of each deck is mapped by the chapter heading, not skipped.
+- 2026-12-06: page A (comparc-a) is written first with writers 1 to 3 (waves 1 to 4); page B (comparc-b) follows with the same three writer threads, so the at most three writers at a time rule holds and the pipelining writer carries on into hazards.
+- 2026-12-06: widgets from the Fable proposal `/tmp/comparc-widgets/PROPOSAL.md` (16 widgets; page A packs `widgets/perf-isa` and `widgets/datapath`, built by Opus; `weighted-cpi`, `pipeline-diagram` and `datapath-timing` are shared with page B by copying the pack). Every student-visible widget string lives in the pack's `strings.ts` as a draft; the writer of the part that places the widget rewrites it.
+- 2026-12-06: L13-29 erratum (verified twice by the orchestrator): with the slide's own mix the variable clock average is 8.10 ns and the ratio 20 / 8.1 = 2.47, not 7.0 ns and 2.9. Treated as an erratum corrected in place (not a source conflict); `datapath-timing` shows the corrected values.
+- 2026-12-06: page B warnings for its brief: the tournament predictor tables on L25-26 to L25-36 change in ways no update rule explains (no widget, warn the part 13 writer); the second load in the Tomasulo loop example (L37-60 to L37-81) completes in cycle 10 instead of 7 with no stated reason; the L42 reorder buffer slides give no cycle numbers.
+- 2026-12-06: `widgets/perf-isa` (cpu-time, weighted-cpi, amdahl, mips-encoder, ieee754) added to `widgetPacks`; self-check 192 passed. `weighted-cpi` picks its no-keys preset from the project's decks (`defaults.ts`), so the folder copies to page B unchanged. Its wording is a draft in `strings.ts` for the writers of parts 1 to 3.
+- 2026-12-06: `widgets/datapath` (datapath-timing, multicycle-stepper, pipeline-diagram, twos-adder, mul-div-stepper) added to `widgetPacks`; self-check 137 passed. Slide notation (signal names, register transfers, stage names, listings) stays as data in `logic.ts` because the checks test it; only prose is in `strings.ts`. The L13-28 preset shows the corrected 8.1 ns and 2.47 with a draft note (`slideNote`) about the slide's 7.0 and 2.9.
+- 2026-12-06: all three round 1 pilots failed (part1 5.0 after a wrong fact cap, part2 7.9, part3 5.0 after a missing condition cap); every one had E and F at 7. Per the skill, several writers failing one criterion means fixing the brief: `WRITING_BRIEF.md` section 4a lists the judges' quoted patterns. Scores are logged in `ratings/SCORES.md`; reports and keys in `ratings/judge-r<N>/<part>/`. Revisions go to `drafts/<part>-r<N>.md`.
+- 2026-12-06: after three failing pilot rounds (part1 5.0, 8.4, 8.6; part2 7.9, 8.4, 8.6; part3 5.0, 8.1, 8.1) the user chose one more round for all three pilots before any full part is written (no exception).
+- 2026-12-06: after four pilot rounds (part1 8.7, part2 8.7, part3 8.4; none capped, no criterion below 8) the user accepted all three pilots as exceptions and asked for the full parts. The exception covers the pilot gate only: every full part is still judged section by section at 9.0 (step 8) before promotion. Writers start each full part from their round 4 draft (`drafts/partN-r4.md`) with the round 4 fixes applied, and write it to `web-content/partN.md`. Widget `strings.ts` rewrites are deferred to one writer per pack after wave 1, so two writers never edit one file at once.
+- 2026-12-06: user decision: no judge rounds for now ("remove the rounds of multiple reviews for now and just get the notes done"). Parts are written wave by wave and gated only by the mechanical checks (`check-content.ts --strict --slides` with 0 errors in the part, `explain-checks.ts --claims` with 0 errors, dash scans, diagram build and extraction). The orchestrator starts the next wave as soon as a writer reports. The release uses `publish.ts --allow-unjudged`, which the skill allows only on the user's decision; this is that decision. Judging can be run later on any part without changing the content files.
+- 2026-12-06: paused at the user's request after the Antigravity quota stopped all three writers mid wave 1. `web-content/part1.md` to `part3.md` now hold the round 4 pilot drafts (live drawings: `drafts/part1-r3.tex`, `part2-r4.tex`, `part3-r4.tex`); the writers' unfinished full-part drawing edits are saved as `drafts/partN-wip-full-1034.tex`. A draft page (the three pilot sections; every other lecture still a stub) was built with the same vite command `publish.ts` uses and copied to `Comparc/notes/CompArch_Notes_L1_L20_DRAFT.html`; it is not a release (check-content fails only on unwritten parts, unmapped slides and unclaimed topics). To resume: send each writer its wave 1 full-part brief again; it starts from the live `web-content/partN.md`.
+
+## Browser QA
+
+Browser QA runs in a Codex agent through the Helium extension (`cua`), role `general` or `test`, normal speed (never a fast tier). Model: GPT-6.1 Terra at medium or high effort, unless the user names another Codex model for the task (this user named GPT-6.2 Sol for these projects; ask if unsure). A Claude agent drives Helium (`mcp__helium-browser__*`) only with the user's explicit permission. Never T3 preview, shell Chrome, CDP, Playwright or Puppeteer.
+
+## Who may change student-facing wording
+
+All wording a student reads (notes prose, questions, solutions, figure captions and figure notes, term cards, widget descriptions and labels) belongs to the Gemini 4 Neon writers (T3 provider antigravity, model gemini-4-neon): 3 writer thread(s), each writing the part files the queue below gives it, wave by wave. Engineers and the orchestrator never write or edit it, not even one sentence after a judge's cap: they send the change, with the judge's words, back to the writer of that part, and a fresh judge verifies the repair. Code, TikZ geometry and config are theirs.
+
+## Rules
+
+1. No em dashes and no en dashes anywhere (notes, LaTeX, UI copy, code comments, reports). No `--` or `---` in prose.
+2. No installs of any kind without the user's explicit permission (npm, pnpm, npx downloads, brew, pip). `web-app/node_modules` is a symlink to the approved install (the study-notes repo's `pnpm install` in `skill/template/web-app`) or waits for the user's approval.
+3. Every source point (slides) must be present and explained in the notes. Every diagram is followed by `:::explain`. Every question has a fully worked solution.
+4. Verified numbers (`checks.verified`) never change once audited.
+5. One self-contained offline HTML file; no network requests.
+6. Every explicit id, diagram id and question id of a part starts with its prefix; every `#`, `##`, `###` heading has an id; slide keys are `<Lecture id>-<n>` (`L1-1`).
+7. `tex/parts/partN.tex` holds diagrams only (same ids and captions as the md); no LaTeX notes or PDFs.
+8. A part that still holds "Unwritten scaffold stub" is unwritten; publish refuses it (CP0).
+9. Revisions are written to `drafts/<part>-r<N>.md`, never into `web-content/` (a stray part file is an error, P5); the judged version is put in place with `promote.ts accept`.
+10. Course PDFs, slides and other raw course files are never committed (the repo's `.gitignore` drops `*.pdf`, `*.pptx`, `*.docx`); deck paths in `notes.config.ts` point at the user's local course folder.
+
+## Commands (from the project folder)
+
+```sh
+node web-app/scripts/build-slides.ts                 # slide WebP + index.json (pdfinfo, pdftoppm, pdftotext, pdftohtml, cwebp)
+node web-app/scripts/slide-text.ts <deck.pdf> [first [last]]   # cleaned text and unmapped glyphs of a deck's pages
+python3 -I tex/extract_diagrams.py [partN]           # TikZ diagrams to web-content/diagrams/*.svg (per part, safe in parallel)
+node web-app/scripts/explain-checks.ts web-content/partN.md --claims   # writing standard, no node_modules needed
+node web-app/scripts/explain-checks.ts WRITING_BRIEF.md                # rule B1 (also on AGENTS.md)
+node web-app/scripts/check-content.ts --strict --slides               # needs web-app/node_modules (KaTeX)
+node web-app/scripts/slide-audit.ts                  # coverage audit into ratings/slides/AUDIT.md and ratings/coverage/TOPICS.md
+node web-app/scripts/promote.ts snapshot <part> --md drafts/<part>-r<N>.md --tex drafts/<part>-r<N>.tex --out ratings/candidates/<part>-r<N>-<label>   # freeze a candidate (--tex live if the drawings did not change)
+node web-app/scripts/promote.ts judge <part> --a <packet> [--b <packet>] --out /tmp/comparcanotes-judge/<part>-r<N>   # the judge's folder, built from course-plan.json
+node web-app/scripts/promote.ts accept <packet> --expect <manifest sha256>   # put the judged files in place
+node web-app/scripts/publish.ts --dry-run [--serve-copy /tmp/comparcanotes-qa]   # every check and a build, prints its sha256; the serve copy is for browser QA
+node web-app/scripts/publish.ts --qa-facts           # storage keys, decks and figures for the browser checklist
+node web-app/scripts/publish.ts --expect <QA sha256>  # writes CompArch_Notes_L1_L20.html only when the build is the QA build and every part is its accepted packet
+```
+
+## Site: after every publish
+
+This page goes on the study-notes site (repo `/Users/rishit/Coding/study-notes`, GitHub Pages from `docs/`) as subject `comparc-a`. Right after `publish.ts` prints `published ... sha256 <hex>`:
+
+```sh
+node "/Users/rishit/Coding/study-notes/skill/scripts/site.ts" add comparc-a "/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/Comparc/notes/CompArch_Notes_L1_L20.html" --title "Computer Architecture" --subtitle "Lectures 1, 4, 7, 10, 12, 13, 14, 16 and 18" --expect <published sha256>
+cd "/Users/rishit/Coding/study-notes" && git add docs "subjects/comparc-a" && git commit -m "notes: comparc-a <what changed>" && git push
+```
+
+`site.ts add` is the only way a page reaches `docs/`: it copies the page to `docs/comparc-a/index.html`, updates its entry in `docs/subjects.json` (never a second entry) and rewrites the home page `docs/index.html`; commit the home page with the subject page. It refuses a storage prefix another subject uses (every subject shares one origin), a hash other than `--expect`, a page over 100 MB, and a page holding a local path. `node "/Users/rishit/Coding/study-notes/skill/scripts/site.ts" check` verifies the whole site.
+
+Alternative (CI path): after browser QA passed locally, write its hash to `qa.sha256` in this folder, commit this project's sources (`web-content/` with slides and diagrams, `ratings/` with `promotions.jsonl` and the accepted packets, `notes.config.ts`, `site.json`, `qa.sha256`; never PDFs) and push: the "Build site" workflow runs the same gates (`publish.ts --ci-out`), adds the page with the slug, title and subtitle of `site.json` and commits `docs/`. It needs no deck PDFs and no LaTeX.

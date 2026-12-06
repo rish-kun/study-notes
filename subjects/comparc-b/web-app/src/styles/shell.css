@@ -1,0 +1,363 @@
+/* shell.css: owned by WP-E1. Overrides and new rules, loaded after the frozen styles.css.
+   Top bar crumb and notice slot, sidebar extras, shortcut sheet, document head. */
+
+/* ------------------------------------------------------------- page frame
+   The scrollbar keeps its gutter while a dialog locks the page scroll
+   (styles.css sets overflow: hidden on html then), so the fixed top bar,
+   the sidebar and the reading column do not move when a dialog opens. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* With the sidebar open the reading area keeps a right margin wide enough for
+   the floating buttons (Back to top, the round Back button beside it): at the
+   large text size the card width would otherwise run under them. */
+@media screen and (min-width: 1024px) {
+  .app:not(.is-folded) .main {
+    padding-right: max(var(--main-pad), 68px);
+  }
+}
+
+/* ------------------------------------------------------------------ crumb */
+
+.crumb .katex {
+  font-size: 1em;
+}
+.crumb-sep {
+  margin: 0 0.45em;
+  color: color-mix(in srgb, var(--text-muted) 70%, var(--bg));
+}
+/* the chapter step shows only when the whole trail fits the bar */
+.crumb.is-tight .crumb-ch {
+  display: none;
+}
+
+/* ------------------------------------------------------ top bar notice
+   "Back to <section>" after a jump and "Back where you left off" after a
+   restore sit here, beside the crumb, instead of floating over the text. The
+   slot never shrinks: the crumb (which truncates) gives up the width, and
+   the spacer after the slot keeps every button on the right in place. */
+
+.topnote {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 2px;
+}
+.topnote:empty {
+  display: none;
+}
+.topnote-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: min(380px, 30vw);
+  height: 30px;
+  padding-right: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  animation: topnote-in var(--dur-2) var(--ease-out) backwards;
+}
+.topnote-chip.is-closing {
+  pointer-events: none;
+  animation: topnote-out var(--dur-2) ease-in forwards;
+}
+.topnote-go {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px 0 10px;
+  border-radius: 999px 0 0 999px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.topnote-go svg {
+  flex: none;
+  color: var(--accent);
+}
+.topnote-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topnote-plain {
+  padding-left: 12px;
+}
+.topnote-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.topnote-n {
+  flex: none;
+  min-width: 1.6em;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.topnote-btn {
+  flex: none;
+  margin-left: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.topnote-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+.topnote-x svg {
+  width: 12px;
+  height: 12px;
+}
+.topnote-go:hover,
+.topnote-btn:hover,
+.topnote-x:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.topnote-btn:hover {
+  color: var(--accent);
+}
+.topnote-chip :focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+/* The Contents header is opaque, and once the list is scrolled a 12px fade
+   under it lets rows leave under a soft edge instead of a cut line of half
+   letters. */
+.sidebar-head {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+}
+.sidebar-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  background: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-std);
+}
+.sidebar-head.is-scrolled::after {
+  opacity: 1;
+}
+
+/* the reader's place under a collapsed lecture */
+.toc-here {
+  margin-top: 2px;
+}
+
+/* after a click the list scrolls under a still pointer: no hover row until
+   the pointer moves again */
+.toc-scroll.no-hover .toc-link:not(.is-active):hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+.toc-scroll.no-hover .toc-l1:not(.is-active):hover {
+  color: var(--text);
+}
+.toc-scroll.no-hover .toc-group-btn:hover {
+  background: transparent;
+}
+
+.toc-score {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.toc-score.is-empty {
+  color: color-mix(in srgb, var(--text-muted) 75%, var(--bg));
+  font-weight: 450;
+}
+.toc-link.is-active .toc-score {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------- shortcut sheet */
+
+.help-modal {
+  width: min(660px, calc(100vw - 24px));
+}
+.help-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.help-table th {
+  padding: 4px 14px 6px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.help-table td {
+  padding: 7px 14px 7px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: baseline;
+}
+.help-table td:last-child,
+.help-table th:last-child {
+  padding-right: 0;
+}
+.help-keys {
+  width: 1%;
+  white-space: nowrap;
+}
+.help-note + .help-note {
+  margin-top: 6px;
+}
+.help-sub {
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------- document head
+   One calm line to pick up where the reader stopped. */
+
+.doc-continue {
+  margin-top: 1.1em;
+}
+.continue-btn {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15em 0.4em;
+  max-width: 100%;
+  padding: 0.4em 0.9em 0.45em;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+.continue-btn:hover {
+  border-color: var(--accent);
+}
+.continue-label {
+  font-weight: 500;
+}
+.continue-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.continue-title .katex {
+  font-size: 1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-head::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+
+@media print {
+  .doc-continue,
+  .topnote {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------ lecture header row
+   Two buttons in one row: the caret folds the lecture's list, the name goes
+   back to where the reader left that lecture (Chrome.tsx LectureGroup). The
+   row keeps the look of the single header button it replaces. */
+.toc-group-head {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+}
+.toc-group-head:hover {
+  background: var(--surface-2);
+}
+.toc-group-head .toc-group-btn {
+  flex: none;
+  width: auto;
+  padding: 8px 2px 8px 4px;
+}
+.toc-group-head .toc-group-btn:hover {
+  background: transparent;
+}
+.toc-group-head .toc-group-btn:hover .toc-caret {
+  color: var(--text);
+}
+.toc-group-go {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  padding: 8px 8px 8px 4px;
+  border-radius: 8px;
+  text-align: left;
+}
+.toc-scroll.no-hover .toc-group-head:hover {
+  background: transparent;
+}
+
+/* ------------------------------------------------------- Playground fold
+   The Playground heading folds its list like a lecture header (caret in the
+   same 4px + 18px column), remembered with the lectures' folds. */
+.toc-extra-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px 6px 4px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: left;
+}
+.toc-extra-toggle:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.toc-extra-toggle-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toc-scroll.no-hover .toc-extra-toggle:hover {
+  color: var(--text-muted);
+  background: transparent;
+}
+

@@ -1,0 +1,1182 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Exploiting Memory Hierarchy
+• Cache Memory Organization
+ - Mapping functions
+• Cache Memory Performance
+ - Hit ratio
+ - Average access time
+ - Write policy
+• Multi-level caches
+                                                                          2
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Memory Hierarchy
+• Users want large and fast memories…                        The memory hierarchy in a computing system
+ - Expensive and they don’t like to pay…                    exists primarily to balance speed, cost, and
+                                                             capacity - three competing factors in
+• Make it seem like they have what they want… memory design
+ - Memory hierarchy
+ - Hierarchy is inclusive, every level is subset of lower level
+ - Performance depends on hit rates                               CPU
+
+                       Processor
+                                             Block of data
+                                             (unit of data copy)                                           Increasing distance
+                                                                                   Level 1
+                                                                                                             from the CPU in
+                                                                                                               access time
+
+                                                      Levels in the                Level 2
+                            Data are transferred     memory hierarchy
+
+
+
+
+                                                                                   Level n
+
+
+
+                                                                        Size of the memory at each level
+                                                                                                                                 BITS Pilani, Pilani Campus
+Locality
+
+ • Locality is a principle that makes having a memory hierarchy
+   a good idea
+ • If an item is referenced then because of
+ - Temporal locality: it will tend to be again referenced soon
+ - Spatial locality: nearby items will tend to be referenced soon
+
+
+
+
+                                                                       BITS Pilani, Pilani Campus
+  Memories: Review
+
+• DRAM (Dynamic Random Access Memory):
+ - Value is stored as a charge on capacitor that must be periodically
+     refreshed, which is why it is called dynamic
+ - Very small - 1 transistor per bit - but factor of 5 to 10 slower than
+     SRAM
+ - Used for main memory
+
+
+• SRAM (Static Random Access Memory):
+ - Value is stored on a pair of inverting gates that will exist indefinitely as
+     long as there is power, which is why it is called static
+ - Very fast but takes up more space than DRAM - 6 transistors per bit
+ - Used for cache
+
+
+                                                                                    BITS Pilani, Pilani Campus
+SRAM Cell
+• Two transistor inverters are cross connected to implement a basic flip-flop.
+• The cell is connected to one word line and two bits lines by transistors T1 and T2
+• When word line is at ground level, the transistors are turned off and the latch retains
+  its state
+• Read operation: In order to read state of SRAM cell, the word line is activated to
+  close switches T1 and T2. Sense/Write circuits at the bottom monitor the state of b
+  and b’                                       
+                 b                                    b
+
+
+
+                     T1                         T2
+                            X               Y
+
+
+
+
+                                                          Word line
+                                Bit lines                                                                   6
+                                                Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Cache Memory
+• Small amount of fast memory called Cache memory sits between
+  normal main memory and CPU
+
+
+
+
+                                                                                 7
+                                                                 BITS Pilani, Pilani Campus
+Cache Design Parameters
+
+• Mapping Function
+• Total Cache Size
+ - Small enough to reduce the cost and should be large enough
+    to reduce the average access time
+• Block Size
+• Number of Caches
+• Replacement Algorithm
+• Write Policy
+                                                                                 8
+                                                                 BITS Pilani, Pilani Campus
+Cache memory: Mapping Function
+
+• Cache memory is an architectural arrangement which makes
+  the main memory appear faster to the processor than it
+  really is.
+
+• Why we need mapping?
+ - Cache memory size is smaller than main memory
+ - The processor doesn’t need to know the existence of the cache!!!
+
+• The correspondence between the main memory blocks and
+  in the cache lines is specified by a mapping function
+
+                                                                                       9
+                                                                       BITS Pilani, Pilani Campus
+   Mapping Function from Main to Cache
+   Memory
+
+Issues:
+    How do we know if a data item
+    is in the cache?
+    If it is, how do we find it?
+    If not, what do we do?
+Solution depends on cache
+mapping scheme…
+                                    Cache line   Main Memory blocks held
+                                    0            0, m, 2m, 3m…2s-m
+                                    1            1,m+1, 2m+1…2s-m+1
+                                    m-1          m-1, 2m-1,3m-1…2s-1
+                                                                                  10
+                                                                  BITS Pilani, Pilani Campus
+Direct Mapped Cache
+
+                                 Cache
+                         000
+                         001
+                         010
+                         011
+                         100
+                                                    • Location determined by address
+                         101
+                                                    • Direct mapped: only one choice
+                         110
+                         111
+
+
+ - (Block address) modulo (#Blocks in cache)
+
+
+
+
+ 00001   00101   01001   01101      10001   10101     11001   11101
+
+                             Memory
+
+
+                                                                                       BITS Pilani, Pilani Campus
+Cache Mapping Example [.1]
+• Cache Memory
+ - 8-blocks, 1 word/block, direct mapped
+• Initial state
+
+                    Index     V     Tag      Data
+                    000       N
+                    001       N
+                    010       N
+                    011       N
+                    100       N
+                    101       N
+                    110       N
+                    111       N
+
+                                                    BITS Pilani, Pilani Campus
+Direct Mapping Example [..2]
+              Word addr       Binary addr          Hit/miss   Cache block
+                     22            10 110           Miss         110
+
+
+
+
+             Index        V   Tag           Data
+             000          N
+             001          N
+             010          N
+             011          N
+             100          N
+             101          N
+             110          Y   10            Mem[10110]
+             111          N
+
+                                                                            BITS Pilani, Pilani Campus
+Direct Mapping Example […3]
+             Word addr       Binary addr          Hit/miss   Cache block
+                    26            11 010           Miss         010
+
+
+
+
+            Index        V   Tag           Data
+            000          N
+            001          N
+            010          Y   11            Mem[11010]
+            011          N
+            100          N
+            101          N
+            110          Y   10            Mem[10110]
+            111          N
+
+                                                                           BITS Pilani, Pilani Campus
+Direct Mapping Example [….4]
+             Word addr       Binary addr          Hit/miss   Cache block
+                    22            10 110            Hit         110
+                    26            11 010            Hit         010
+
+
+            Index        V   Tag           Data
+            000          N
+            001          N
+            010          Y   11            Mem[11010]
+            011          N
+            100          N
+            101          N
+            110          Y   10            Mem[10110]
+            111          N
+
+                                                                           BITS Pilani, Pilani Campus
+Direct Mapping Example [……5]
+             Word addr       Binary addr          Hit/miss   Cache block
+                    16            10 000           Miss         000
+                    3             00 011           Miss         011
+                    16            10 000            Hit         000
+
+            Index        V   Tag           Data
+            000          Y   10            Mem[10000]
+            001          N
+            010          Y   11            Mem[11010]
+            011          Y   00            Mem[00011]
+            100          N
+            101          N
+            110          Y   10            Mem[10110]
+            111          N
+
+                                                                           BITS Pilani, Pilani Campus
+Direct Mapping Example [……6]
+             Word addr       Binary addr          Hit/miss   Cache block
+                    18            10 010           Miss         010
+
+
+
+
+            Index        V   Tag           Data
+            000          Y   10            Mem[10000]
+            001          N
+            010          Y   10            Mem[10010]
+            011          Y   00            Mem[00011]
+            100          N
+            101          N
+            110          Y   10            Mem[10110]
+            111          N
+
+                                                                           BITS Pilani, Pilani Campus
+  Direct Mapping Cache Operation
+
+Address is in two parts
+   Least Significant w bits identify
+   unique word
+   Most Significant s bits specify one
+   memory block
+The MSBs are split into a cache line
+field r and a tag of s-r (most
+significant)
+
+
+
+
+                                                         18
+                                         BITS Pilani, Pilani Campus
+Exercise-1
+
+• Consider a machine with a byte addressable main
+  memory of 216 bytes and block size of 8 bytes.
+  Assume that a direct mapped cache consisting of 32
+  lines is used with this machine.
+ - Show the address format
+
+• Into what cache line a byte with add below be stored?
+ - 0001 0001 0001 1011
+ - 1100 0011 0011 0100
+ - 1110 0011 0011 0101
+                                                                          19
+                                                          BITS Pilani, Pilani Campus
+ Direct Mapped Cache: Address Subdivision
+• MIPS style:
+                                                                A d dre ss ( s h ow ing b it p os itio ns )
+                                                               31 30           1 3 12 11         2 1 0
+                                                                                                        Byte
+                                                                                                       offse t
+                                                                               20                10
+                                             H it                                                                          D a ta
+• What kind of locality are we taking                  Tag
+
+                                                                                    Ind e x
+  advantage of?
+                                                    In de x   V a lid   T ag                  D a ta
+                                                      0
+                                                      1
+                                                      2
+
+
+
+
+                                                    1021
+                                                    1022
+                                                    1023
+                                                                          20                      32
+
+
+Cache with 1024 1-word blocks: byte offset
+(least 2 significant bits) is ignored and
+next 10 bits used to index into cache
+
+                                                                                                                 BITS Pilani, Pilani Campus
+DECStation 3100 Cache(MIPS R2000 processor)
+                                             Address (showing bit positions)
+                                        3 1 30            17 1 6 15      54 32 10
+
+
+                                                         16                 14           Byte
+                                                                                        offset
+               H it                                                             D ata
+
+                              16 bits       32 bits
+                      Valid    Tag               D ata
+
+
+
+
+                                                                      16K
+                                                                      entries
+
+
+
+
+                                  16                32
+
+
+
+
+                                                                        Cache with 16K 1-word blocks: byte offset
+                                                                        (least 2 significant bits) is ignored and
+                                                                        next 14 bits used to index into cache
+                                                                                                         BITS Pilani, Pilani Campus
+Hit and Miss
+ • Focus on any two adjacent levels - called, upper (closer to CPU) and lower (farther from
+   CPU) - in the memory hierarchy, because each block copy is always between two
+   adjacent levels
+ • Terminology:
+ - block: minimum unit of data to move between levels
+ - hit: data requested is in upper level
+ - miss: data requested is not in upper level
+ - hit rate: fraction of memory accesses that are hits (i.e., found at upper level)
+ - miss rate: fraction of memory accesses that are not hits
+        • miss rate = 1 - hit rate
+ - hit time: time to determine if the access is indeed a hit + time to access and deliver
+      the data from the upper level to the CPU
+ - miss penalty: time to determine if the access is a miss + time to replace block at
+      upper level with corresponding block at lower level + time to deliver the block to
+      the CPU
+
+                                                                                        BITS Pilani, Pilani Campus
+Cache Read Hit/Miss
+•    Cache read hit: no action needed
+•    Instruction cache read miss:
+    1. Send original PC value (current PC - 4, as PC has already been
+        incremented in first step of instruction cycle) to memory
+    2. Instruct main memory to perform read and wait for memory to complete
+        access - stall on read
+    3. After read completes write cache entry
+    4. Restart instruction execution at first step to re-fetch instruction
+•    Data cache read miss:
+ - Similar to instruction cache miss
+ - To reduce data miss penalty allow processor to execute instructions
+        while waiting for the read to complete until the word is required - stall
+        on use
+                                                                              BITS Pilani, Pilani Campus
+Cache Write Hit/Miss
+Write-through scheme
+ - On write hit: replace data in cache and memory with every write hit to avoid
+      inconsistency
+ - On write miss: write the word into cache and memory - obviously no need to read
+      missed word from memory!
+ - Write-through is slow because of always required memory write
+        • Performance is improved with a write buffer where words are stored while
+          waiting to be written to memory - processor can continue execution until write
+          buffer is full
+        • When a word in the write buffer completes writing into main memory that
+          buffer slot is freed and becomes available for future writes
+        • DEC 3100 write buffer has 4 words
+• Write-back scheme
+ - Write the data block only into the cache and write-back the block to main memory
+      only when it is replaced in cache
+ - More efficient than write-through, more complex to implement
+
+
+                                                                                    BITS Pilani, Pilani Campus
+Direct Mapped Cache: Taking Advantage of
+Spatial Locality [.1]
+ • Taking advantage of spatial locality with larger blocks:
+                                   Address (showing bit positions)
+                                      31    16 1 5   4 32 1 0
+
+                                               16   12      2 Byte
+            H it         T ag                                                                   D a ta
+                                                             offset
+                                       Index                                    Block offset
+                       1 6 bits                          12 8 bits
+                   V     T ag                              D ata
+
+
+
+
+                                                                                     4K
+                                                                                     entrie s
+
+
+
+
+                            16    32                 32               32   32
+
+
+
+
+                                                            M ux
+                                                                32
+
+
+             Cache with 4K 4-word blocks: byte offset (least 2 significant bits) is ignored,
+             next 2 bits are block offset, and the next 12 bits are used to index into cache
+                                                                                                         BITS Pilani, Pilani Campus
+Direct Mapped Cache: Taking Advantage of
+Spatial Locality [..2]
+• Cache replacement in large (multiword) blocks:
+ - Word read miss: read entire block from main memory
+ - Word write miss: cannot simply write word and tag! Why?
+
+ - Writing in a write-through cache:
+      • If write hit, i.e., tag of requested address and cache entry are
+        equal, continue as for 1-word blocks by replacing word and writing
+        block to both cache and memory
+      • If write miss, i.e., tags are unequal, fetch block from memory,
+        replace word that caused miss, and write block to both cache and
+        memory
+      • Therefore, unlike case of 1-word blocks, a write miss with a
+        multiword block causes a memory read
+                                                                             BITS Pilani, Pilani Campus
+Direct Mapped Cache: Taking Advantage of
+Spatial Locality […3]
+• Miss rate falls at first with increasing                   40%
+
+  block size as expected, but, as block                      35%
+
+  size becomes a large fraction of total                     30%
+
+
+  cache size, miss rate may go up                            25%
+
+                                                 Miss rate
+                                                             20%
+  because                                                    15%
+
+ - there are few blocks                                    10%
+
+ - competition for blocks increases                        5%
+
+
+ - blocks get ejected before most of their
+                                                             0%
+                                                                   4              16                        64                   256
+                                                                                       Block size (bytes)
+     words are accessed (thrashing in cache)                                                                            1 KB
+                                                                                                                        8 KB
+
+
+• Larger blocks leads to larger miss                                   Miss rate vs. block size for
+                                                                                                                        16 KB
+                                                                                                                        64 KB
+                                                                       various cache sizes                              256 KB
+  penalty
+ - Early restart and critical-word-first can
+     help
+
+                                                                                                                 BITS Pilani, Pilani Campus
+Exercise-2
+
+• How many total bits are required for a direct-mapped cache with 128 KB of
+  data and 1-word block size (32 bits), assuming a 32-bit address?
+
+• How many total bits are required for a direct-mapped cache with 128 KB of
+  data and 4-word block size, assuming a 32-bit address?
+
+• Consider a cache with 64 blocks and a block size of 16 bytes. What block
+  number does byte address 1200 map to?
+
+
+
+
+                                                                              BITS Pilani, Pilani Campus
+Improving Cache Performance by Increasing
+Bandwidth
+                                                                                               • Assume:
+ - Cache block of 4 words
+ - 1 clock cycle to send address (1 bus trip)
+            CPU                                  CPU                                 CPU
+ - 15 clock cycles for each memory data access
+ - 1 clock cycle to send data (1 bus trip)
+                                              Multiplexor
+           Cache                                                                    Cache
+                                                Cache
+                                                                                                                             Bus
+
+            Bus                                  Bus                                 Bus
+                                                                                                           Proce-   Memory   Memory   Memory   Memory
+                                                                                                           ssor     bank 0   bank 1   bank 2   bank 3
+                                                                   Memory     Memory Memory Memory
+                                               Memory
+                                                                   bank 0     bank 1 bank 2 bank 3
+
+                                                                                                                    Interleaved memory units
+           Memory                b. Wide memory organization      c. Interleaved memory organization
+                                                                                                                    compete for bus
+
+                                     4 word wide memory and bus      4 word wide memory only
+
+                                     1 + 1*15 +1*1 = 17 cycles     1 +1*15 + 4*1 = 20 cycles
+          a. One-word-wide
+           memory organization
+                                                                       Miss penalties
+       1 + 4*15 + 4*1 = 65 cycles
+                                                                                                                                                   BITS Pilani, Pilani Campus
+Measuring and Improving Cache Performance
+
+• Simplified model assuming equal read and write miss penalties:
+ - CPU time = (execution cycles + memory stall cycles)  cycle time
+ - The cost of cache accesses that are hits are part of the normal
+     CPU execution cycles
+ - Memory stall cycles = number of memory accesses  miss rate 
+     miss penalty
+
+• Therefore, two ways to improve performance in cache:
+ - Decrease miss rate
+ - Decrease miss penalty
+
+
+
+                                                                        BITS Pilani, Pilani Campus
+Example
+•   Assume for a given machine and program:
+ - Instruction cache miss rate 2%
+ - Data cache miss rate 4%
+ - Miss penalty always 40 cycles
+ - CPI of 2 without memory stalls
+ - Frequency of load/stores 36% of instructions
+
+1. How much faster is a machine with a perfect cache that never misses?
+2. What happens if we speed up the machine by reducing its CPI to 1 without
+   changing the clock rate?
+3. What happens if we speed up the machine by doubling its clock rate, but if the
+   absolute time for a miss penalty remains same?
+
+                                                                              BITS Pilani, Pilani Campus
+Solution
+
+1. How much faster is a machine with a perfect cache that never misses?
+
+• Assume instruction count = I
+• Instruction miss cycles = I  2%  40 = 0.8  I
+• Data miss cycles = I  36%  4%  40 = 0.576  I
+• So, total memory-stall cycles = 0.8  I + 0.576  I = 1.376  I
+ - in other words, 1.376 stall cycles per instruction
+• Therefore, CPI with memory stalls = 2 + 1.376 = 3.376
+• Assuming instruction count and clock rate remain same for a perfect cache and
+  a cache that misses:
+  CPU time with stalls / CPU time with perfect cache
+  = 3.376 / 2 = 1.688
+• Performance with a perfect cache is better by a factor of 1.688
+                                                                              BITS Pilani, Pilani Campus
+Solution (cont.)
+2. What happens if we speed up the machine by reducing its CPI to 1 without
+   changing the clock rate?
+   Processor is made faster, but the memory system is not?
+• CPI without stall = 1
+• CPI with stall = 1 + 1.376 = 2.376 (clock has not changed so stall cycles per
+   instruction remains same)
+• CPU time with stalls / CPU time with perfect cache
+   = CPI with stall / CPI without stall
+   = 2.376
+• Performance with a perfect cache is better by a factor of 2.376
+
+• Conclusion: Lower the CPI more pronounced is the impact of stall cycles
+
+                                                                                  BITS Pilani, Pilani Campus
+ Solution (cont.)
+3. What happens if we speed up the machine by doubling its clock rate, but if the absolute
+   time for a miss penalty remains same (no change in the memory system)?
+
+• With doubled clock rate, miss penalty = 2  40 = 80 clock cycles
+• Stall cycles per instruction = (I  2%  80) + (I  36%  4%  80)
+                          = 2.752
+• So, faster machine with cache miss has CPI = 2 + 2.752 = 4.752
+• CPU time with stalls / CPU time with perfect cache
+  = CPI with stall / CPI without stall
+  = 4.752 / 2 = 2.376
+• Performance with a perfect cache is better by a factor of 2.376
+
+• Conclusion: with higher clock rate cache misses “hurt more” than with lower clock rate
+
+                                                                                       BITS Pilani, Pilani Campus
+Direct Mapping Cache Limitation
+
+• Fixed location for given block
+ - If a program accesses 2 blocks that map to the same line
+    repeatedly, cache misses are very high
+ - Cache utilization becomes low
+• Can we device a mapping function such that no line
+  replacement until a line is empty in cache memory
+ - Any block of main memory can map to any line of the cache
+    memory!
+
+                                                                                35
+                                                                BITS Pilani, Pilani Campus
+Fully Associative Mapping
+
+
+
+
+         • A main memory block can load into any line of cache memory
+         • Memory address is interpreted as tag and word
+         • Tag uniquely identifies block of main memory
+
+                                                                                        36
+                                                                        BITS Pilani, Pilani Campus
+Address Split up: Fully Associative Mapping
+
+        • Cache Size = 2K words of data
+        • Main memory Size = 64K words
+        • Block Size/Line Size = 4 words
+
+
+
+
+                                                              37
+                                              BITS Pilani, Pilani Campus
+Fully Associative Cache Organization
+
+
+
+
+                                                       38
+                                       BITS Pilani, Pilani Campus
+Set Associative Mapping
+
+• Cache is divided into a number of sets
+• Each set contains a fixed number of lines
+• A given block maps to any line in a given set
+ - e.g. 2 lines per set
+ - 2 way associative mapping
+ - A given block can be in one of 2 lines in the set
+
+
+
+                                                                        39
+                                                        BITS Pilani, Pilani Campus
+Address Split up: 2-way Set Associative
+Mapping
+       • Cache Size = 2K words
+       • Main memory Size = 64K words
+       • Block Size/Line Size = 4 words
+
+
+
+
+                                                          40
+                                          BITS Pilani, Pilani Campus
+K-Way Set Associative Cache Organization
+
+
+
+
+                                                           41
+                                           BITS Pilani, Pilani Campus
+Decreasing Miss Rates with Associative Block
+Placement
+• Direct mapped: one unique cache location for each memory block
+ - Cache block address = memory block address mod cache size
+• Fully associative: each memory block can locate anywhere in cache
+ - All cache entries are searched (in parallel) to locate block
+• Set associative: each memory block can place in a unique set of cache
+  locations - if the set is of size n it is n-way set-associative
+ - Cache set address = memory block address mod number of sets in cache
+ - All cache entries in the corresponding set are searched (in parallel) to locate block
+
+
+• Increasing degree of associativity
+ - Reduces miss rate
+ - Increases hit time because of the parallel search and then fetch
+
+
+
+                                                                                             BITS Pilani, Pilani Campus
+Decreasing Miss Rates with Associative Block
+Placement
+                   Direct m apped             Set associative                 Fully associative
+
+        Block #    0 1 2 3 4 5 6 7    Set #   0      1   2       3
+
+
+
+          Data                        Data                            Data
+
+
+
+                    12 mod 8 = 4                  12 mod 4 = 0
+
+
+                           1                   1                                           1
+           Tag                         Tag                             Tag
+                           2                   2                                           2
+
+        Search                       Search                          Search
+
+
+
+                  Location of a memory block with address 12 in a cache with 8
+                  blocks with different degrees of associativity
+                                                                                                  BITS Pilani, Pilani Campus
+Spectrum of Associativity
+
+
+
+
+      Configurations of an 8-block cache with different degrees of associativity
+                                                                                   BITS Pilani, Pilani Campus
+Associativity Example
+
+•   Find the number of misses for a cache with four 1-word blocks given
+    the following sequence of memory block accesses:
+               0, 8, 0, 6, 8,
+    for each of the following cache configurations
+    1. Direct mapped
+    2. 2-way set associative (use LRU replacement policy)
+    3. Fully associative
+
+•   Note about LRU replacement
+ - In a 2-way set associative cache LRU replacement can be
+      implemented with one bit at each set whose value indicates the
+      most recently referenced block
+                                                                          BITS Pilani, Pilani Campus
+Solution
+
+                               Block address Cache block
+•   1 (Direct-mapped)              0           0 (= 0 mod 4)
+                                   6            2 (= 6 mod 4)
+                                   8            0 (= 8 mod 4)
+                      Block address translation in direct-mapped cache
+
+               Address of memory Hit or         Contents of cache blocks after reference
+                 block accessed    miss           0          1          2            3
+                        0           miss      Memory[0]
+                        8            miss     Memory[8]
+                        0            miss     Memory[0]
+                        6            miss     Memory[0]              Memory[6]
+                        8            miss     Memory[8]              Memory[6]
+                Cache contents after each reference - GREEN indicates new entry added
+
+
+
+• 5 misses
+                                                                                           BITS Pilani, Pilani Campus
+ Solution (cont.)
+
+                                   Block address Cache set
+• 2 (Two-way Set-Associative)          0           0 (= 0 mod 2)
+                                        6           0 (= 6 mod 2)
+                                        8           0 (= 8 mod 2)
+                  Block address translation in a two-way set-associative cache
+
+             Address of memory Hit or           Contents of cache blocks after reference
+               block accessed     miss         Set 0        Set 0      Set 1         Set 1
+                      0           miss       Memory[0]
+                      8            miss      Memory[0]    Memory[8]
+                      0            hit       Memory[0]    Memory[8]
+                      6            miss      Memory[0]    Memory[6]
+                      8            miss      Memory[8]    Memory[6]
+                Cache contents after each reference - red indicates new entry added
+
+
+
+• 4 misses
+
+                                                                                             BITS Pilani, Pilani Campus
+ Solution (cont.)
+
+• 3 (Fully Associative)
+           Address of memory   Hit or         Contents of cache blocks after reference
+             block accessed    miss        Block 0     Block 1       Block 2        Block 3
+                    0           miss     Memory[0]
+                    8           miss     Memory[0]   Memory[8]
+                    0           hit      Memory[0]    Memory[8]
+                    6           miss     Memory[0]   Memory[8]      Memory[6]
+                    8           hit      Memory[0]    Memory[8]     Memory[6]
+                Cache contents after each reference - red indicates new entry added
+
+
+
+
+• 3 misses
+                                                                                              BITS Pilani, Pilani Campus
+Implementation of a Set-Associative Cache         A d dr es s
+                                   31 3 0   1 2 11 10 9 8                    3 2 1 0
+
+
+                                            22                           8
+
+
+
+
+            In d ex   V   Tag   D a ta       V          Tag     D a ta                 V   T ag   D ata              V     T ag   D ata
+               0
+               1
+               2
+                                                                                                                                           Set
+             253
+             254
+             255
+                                                                                                                             22       32
+
+
+
+
+                                                                                              4 - to - 1 m ultip le xo r
+
+
+
+                                                 H it                                                  D a ta
+
+          4-way set-associative cache with 4 comparators and one 4-to-1
+          multiplexor:size of cache is 1K blocks = 256 sets * 4-block set size
+                                                                                                                                                 BITS Pilani, Pilani Campus
+Performance with Set-Associative Caches
+                        15%
+
+
+
+
+                        12%
+
+
+
+
+                         9%
+
+
+            Miss rate
+
+                         6%
+
+
+
+
+                         3%
+
+
+
+
+                         0%
+                              O n e -w a y   T w o -w a y                       F ou r-w a y           E ig h t-w a y
+                                                            A sso c ia tivity                  1 KB   16 KB
+                                                                                               2 KB   32 KB
+                                                                                               4 KB   64 KB
+          Miss rates for each of eight cache sizes                                             8 KB   128 KB
+          with increasing associativity:
+          data generated from SPEC92 benchmarks
+          with 32 byte block size for all caches
+                                                                                                                        BITS Pilani, Pilani Campus
+Replacement Policy
+
+• Direct mapped: no choice
+• Set associative
+ - Prefer non-valid entry, if there is one
+ - Otherwise, choose among entries in the set
+• Least-recently used (LRU)
+ - Choose the one unused for the longest time
+      • Simple for 2-way, manageable for 4-way, too hard beyond that
+• Random
+ - Gives approximately the same performance as LRU for high associativity
+
+
+
+
+                                                                              BITS Pilani, Pilani Campus
+Multilevel Caches
+
+• Primary cache attached to CPU
+ - Small, but fast
+• Level-2 cache services misses from primary cache
+ - Larger, slower, but still faster than main memory
+• Main memory services L-2 cache misses
+• Nowadays Level-3 cache is also common.
+• Some high end systems have Level-4 cache as well.
+
+
+
+
+                                                         BITS Pilani, Pilani Campus
+Decreasing Miss Penalty with Multilevel
+Caches
+• Add a second-level cache
+ - Primary cache is on the same chip as the processor
+ - Use SRAMs to add a second-level cache, between main memory and the first-level
+     cache
+ - If miss occurs in primary cache second-level cache is accessed
+ - If data is found in second-level cache miss penalty is access time of second-level
+     cache which is much less than main memory access time
+ - If miss occurs again at second-level then main memory access is required and large
+     miss penalty is incurred
+
+• Design considerations using two levels of caches:
+ - Try and optimize the hit time on the 1st level cache to reduce clock cycle
+ - Try and optimize the miss rate on the 2nd level cache to reduce memory access
+     penalties
+ - In other words, 2nd level allows 1st level to go for speed without “worrying” about
+     failure…
+                                                                                           BITS Pilani, Pilani Campus
+Multi-Level Cache: Example
+
+• Assume a 500 MHz machine with
+ - base CPI 1.0
+ - main memory access time 200 ns.
+ - miss rate 5%
+• How much faster will the machine be if we add a second-
+  level cache with 20ns access time that decreases the miss
+  rate to 2%?
+
+
+
+
+                                                              BITS Pilani, Pilani Campus
+Solution
+
+• Miss penalty to main = 200 ns / (2 ns / clock cycle) = 100 clock cycles
+• Effective CPI with one level of cache
+  = Base CPI + Memory-stall cycles per instruction
+  = 1.0 + 5%  100 = 6.0
+• With two levels of cache, miss penalty to second-level cache
+  = 20 ns / (2 ns / clock cycle) = 10 clock cycles
+
+• Effective CPI with two levels of cache
+  = Base CPI + Primary stalls per instruction
+         + Secondary stall per instruction
+  = 1 + 5%  10 + 2%  100 = 3.5
+  = 1 + (5%-2%)x10 + 2%x(100+10)
+• Therefore, machine with secondary cache is faster by a factor of
+  6.0 / 3.5 = 1.71
+
+                                                                            BITS Pilani, Pilani Campus
+Local vs. Global Miss Rates
+• Definitions:
+ - Local miss rate- misses in this cache divided by the total number of memory
+     accesses to this cache
+ - Global miss rate-misses in this cache divided by the total number of memory
+     accesses generated by the CPU
+ - Global miss rate is what matters to overall performance
+ - Local miss rate is factor in evaluating the effectiveness of L2 cache
+
+• Example
+ - For 1000 instructions, 40 misses in L1, 20 misses in L2
+ - L1 hit 1 cycle, L2 hit 10 cycles, and L2 miss 100 cycles
+ - Local miss rates: 4% for L1 and 50% for L2
+ - Global miss rates: 4% for L1 and 2% for L2
+ - AMAT = Hit time (L1) + Miss rate (L1) x Miss penalty (L1)
+            Miss penalty (L1) = Hit time (L2) + Miss rate (L2) x Miss penalty (L2)
+ - Avg. Memory Access Time: 1 + 4% x (10 + 50% x 100) = 3.4 cycles
+                                                                                                     56
+                                         Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Multilevel On-Chip Caches
+
+
+
+
+                                                                Intel Nehalem 4-core processor
+
+
+
+
+   Per core: 32KB L1 I-cache, 32KB L1 D-cache, 512KB L2 cache
+                                                                                 BITS Pilani, Pilani Campus
+3-Level Cache Organization
+
+                 Intel Nehalem                  AMD Opteron X4
+   L1 caches     L1 I-cache: 32KB, 64-byte      L1 I-cache: 32KB, 64-byte
+   (per core)    blocks, 4-way, approx LRU      blocks, 2-way, LRU
+                 replacement, hit time n/a      replacement, hit time 3 cycles
+                 L1 D-cache: 32KB, 64-byte      L1 D-cache: 32KB, 64-byte
+                 blocks, 8-way, approx LRU      blocks, 2-way, LRU
+                 replacement, write-            replacement, write-
+                 back/allocate, hit time n/a    back/allocate, hit time 9 cycles
+   L2 unified    512KB, 64-byte blocks, 8-way,  512KB, 64-byte blocks, 16-way,
+   cache         approx LRU replacement, write- approx LRU replacement, write-
+   (per core)    back/allocate, hit time n/a    back/allocate, hit time n/a
+   L3 unified    8MB, 64-byte blocks, 16-way,   2MB, 64-byte blocks, 32-way,
+   cache         replacement n/a, write-        replace block shared by fewest
+   (shared)      back/allocate, hit time n/a    cores, write-back/allocate, hit
+                                                time 32 cycles
+   n/a: data not available
+                                                                                   BITS Pilani, Pilani Campus
+Sources of Misses (3C’s)
+• Classifying misses by causes (3Cs)
+ - Compulsory-To bring blocks into cache for the first time. Also called cold start
+     misses or first reference misses.
+     (Misses in even an Infinite Cache)
+ - Capacity-Cache is not large enough such that some blocks are discarded and
+     later retrieved.
+     (Misses in Fully Associative Size X Cache)
+ - Conflict-For set associative or direct mapped caches, blocks can be discarded
+     and later retrieved if too many blocks map to its set. Also called collision misses
+     or interference misses.
+     (Misses in N-way Associative, Size X Cache)
+• More recent, 4th “C”:
+ - Coherence - Misses caused by cache coherence. To be discussed in
+     multiprocessor
+
+                                                                                           BITS Pilani, Pilani Campus
+Cache Design Trade-offs
+
+Design change            Effect on miss rate   Negative performance
+                                               effect
+Increase cache size      Decrease capacity     May increase access
+                         misses                time
+Increase associativity   Decrease conflict     May increase access
+                         misses                time
+Increase block size      Decrease compulsory   Increases miss
+                         misses                penalty.
+
+
+
+
+                                                                      BITS Pilani, Pilani Campus
+ Reducing Misses via a “Victim Cache”
+
+• How to combine fast hit time of direct
+  mapped yet still avoid conflict misses?
+• Add buffer to place data discarded or                  TAGS           DATA
+  recently replaced from cache
+• Jouppi [1990]: 4-entry victim cache
+  removed 20% to 95% of conflicts for a 4 KB
+  direct mapped data cache                   Tag and Comparator One Cache line of Data
+
+• Used in Alpha, HP machines                 Tag and Comparator One Cache line of Data
+
+                                                          Tag and Comparator   One Cache line of Data
+                                                          Tag and Comparator   One Cache line of Data
+
+                                                                                     To Next Lower Level In
+                                                                                           Hierarchy
+
+
+                                                                                                                              61
+                                         Computer Architecture CS F342                                        BITS Pilani, Pilani Campus
+Victim Cache Architecture
+
+
+
+
+                                                                      62
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Reducing Misses by Hardware Prefetching of
+Instructions & Data
+• Instruction Prefetching
+ - Alpha 21064 fetches 2 blocks on a miss
+ - Extra block placed in “stream buffer”
+ - On miss check stream buffer
+• Works with data blocks too:
+ - Jouppi [1990] 1 data stream buffer got 25% misses from 4KB cache; 4
+     streams got 43%
+ - Palacharla & Kessler [1994] for scientific programs for 8 streams got 50%
+     to 70% of misses from 2 64KB, 4-way set associative caches
+• Prefetching relies on having extra memory bandwidth that can be
+  used without penalty
+                                                                                       63
+                              Computer Architecture CS F342            BITS Pilani, Pilani Campus
+Reducing Miss Penalty:
+Read Priority over Write-on-Miss
+• Write through with write buffers offer RAW conflicts with
+  main memory reads on cache misses
+ - If simply wait for write buffer to empty, might increase read miss
+     penalty (old MIPS 1000 by 50% )
+ - Check write buffer contents before read; if no conflicts, let the
+     memory access continue
+• Alternative: Write Back
+ - Read miss replacing dirty block
+ - Normal: Write dirty block to memory, and then do the read
+ - Instead copy the dirty block to a write buffer, then do the read,
+     and then do the write
+ - CPU stall less since restarts as soon as do read                                     64
+                               Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Reduce Miss Penalty:
+Early Restart and Critical Word First
+• Don’t wait for full block to be loaded before restarting CPU
+ - Early restart-As soon as the requested word of the block arrives,
+     send it to the CPU and let the CPU continue execution
+ - Critical Word First-Request the missed word first from memory
+     and send it to the CPU as soon as it arrives; let the CPU continue
+     execution while filling the rest of the words in the block. Also
+     called wrapped fetch and requested word first
+
+• Generally useful only in large blocks
+
+• Spatial locality a problem; tend to want next sequential word, so not
+  clear if benefit by early restart
+                                                                                          65
+                                  Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Reduce Miss Penalty: Non-blocking Caches to
+reduce stalls on misses
+
+• Non-blocking cache or lockup-free cache allow data cache to
+  continue to supply cache hits during a miss
+ - Requires F/E bits on registers or out-of-order execution
+ - Requires multi-bank memories
+• “Hit under Miss” reduces the effective miss penalty by working
+  during miss vs. ignoring CPU requests
+• “Hit under Multiple Miss” or “Miss under Miss” may further lower
+  the effective miss penalty by overlapping multiple misses
+ - Significantly increases the complexity of the cache controller as there
+     can be multiple outstanding memory accesses
+ - Requires multiple memory banks (otherwise cannot support)
+ - Pentium Pro allows 4 outstanding memory misses
+                                                                                               66
+                                 Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+Way Prediction
+
+• Way Prediction is a cache optimization technique used in set-
+  associative caches to reduce access time and power
+  consumption while maintaining a high hit rate.
+• Way prediction tries to guess which “way” of a set will contain
+  the desired block before checking all of them.
+ - Instead of comparing all N tags in parallel,
+    the cache predicts one likely way and checks only that way first.
+ - If the prediction is correct → fast access (hit)
+    If wrong → second access checks the remaining ways.
+                                                                                   67
+                            Computer Architecture CS F342          BITS Pilani, Pilani Campus
+Inclusive vs. Exclusive Caches
+
+
+
+
+                                                                       68
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   69
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

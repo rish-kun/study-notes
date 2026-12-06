@@ -1,0 +1,4 @@
+{
+  "t01": { "text": "Imperative vs. declarative styles", "unit": "M1", "sections": ["m1-imperative", "m1-declarative"] },
+  "t38": { "text": "Visual programming", "unit": null, "out": "no source in the folder; fixture decision" }
+}

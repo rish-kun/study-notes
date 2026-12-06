@@ -1,0 +1,229 @@
+// The side panel on the right (UI proposal b.1, c.1, c.2): the column
+// divider on its left edge, then the panel itself with, top to bottom, the
+// slide card (or the "separate window" line), the row divider (only while the
+// slide and at least one pin share the panel), the pin board slot and, with
+// no pins, an empty 44px foot. lib/panel.ts decides the sizes; this component
+// only renders what the panel store says and wires the dividers.
+
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useStore } from '../lib/store';
+import {
+  heightTo,
+  nudgeHeight,
+  nudgeWidth,
+  onPanelWheel,
+  panel,
+  resetHeight,
+  resetWidth,
+  startColDrag,
+  startRowDrag,
+  widthTo,
+} from '../lib/panel';
+import { IS_MAC } from '../lib/keys';
+import { motionOK } from '../lib/motion';
+import { panelKey } from '../lib/panelFocus';
+import { OutLine, SlideCard } from './SlideRail';
+import { PinShelf } from './PinShelf';
+
+const OPT = IS_MAC ? '⌥' : 'Alt+';
+const COL_TITLE = `Drag to resize. ${OPT} scroll also resizes. Double click to reset.`;
+const ROW_TITLE = `Drag to resize. ${OPT} scroll over the panel also resizes. Double click to reset.`;
+
+function ColDivider() {
+  const ref = useRef<HTMLDivElement>(null);
+  const p = useStore(panel, (s) => s.L?.p ?? 0);
+  const min = useStore(panel, (s) => s.L?.min ?? 0);
+  const max = useStore(panel, (s) => s.L?.max ?? 0);
+
+  // Option plus wheel directly over the divider (passive: false, so it can stop the page scroll)
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      onPanelWheel(e, true);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    // Escape, and Shift Tab out of the panel: back to the reading position
+    if (panelKey(e.nativeEvent, true)) return;
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const step = e.shiftKey ? 64 : 16;
+    switch (e.key) {
+      case 'ArrowLeft':
+        nudgeWidth(-step);
+        break;
+      case 'ArrowRight':
+        nudgeWidth(step);
+        break;
+      case 'Home':
+        widthTo('max');
+        break;
+      case 'End':
+        widthTo('min');
+        break;
+      case 'Enter':
+        resetWidth();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="sp-div-col"
+      role="separator"
+      aria-orientation="vertical"
+      tabIndex={0}
+      aria-label="Resize the side panel"
+      aria-controls="side"
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={p}
+      aria-valuetext={`${p} pixels wide`}
+      title={COL_TITLE}
+      onPointerDown={(e) => {
+        if (ref.current) startColDrag(e.nativeEvent, ref.current);
+      }}
+      onDoubleClick={resetWidth}
+      onKeyDown={onKey}
+    >
+      <span className="sp-grip" aria-hidden="true" />
+    </div>
+  );
+}
+
+function RowDivider() {
+  const ref = useRef<HTMLDivElement>(null);
+  const h = useStore(panel, (s) => s.R?.slideH ?? 0);
+  const bar = useStore(panel, (s) => s.R?.bar ?? false);
+  const min = useStore(panel, (s) => s.R?.min ?? 0);
+  const max = useStore(panel, (s) => s.R?.max ?? 0);
+
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const step = e.shiftKey ? 64 : 16;
+    switch (e.key) {
+      case 'ArrowUp':
+        nudgeHeight(-step);
+        break;
+      case 'ArrowDown':
+        nudgeHeight(step);
+        break;
+      case 'Home':
+        heightTo('bar');
+        break;
+      case 'End':
+        heightTo('max');
+        break;
+      case 'Enter':
+        resetHeight();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="sp-div-row"
+      role="separator"
+      aria-orientation="horizontal"
+      tabIndex={0}
+      aria-label="Resize the slide and the pinned diagrams"
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={bar ? min : h}
+      aria-valuetext={bar ? 'Slide picture hidden' : `Slide ${h} pixels tall`}
+      title={ROW_TITLE}
+      onPointerDown={(e) => {
+        if (ref.current) startRowDrag(e.nativeEvent, ref.current);
+      }}
+      onDoubleClick={resetHeight}
+      onKeyDown={onKey}
+    >
+      <span className="sp-grip" aria-hidden="true" />
+    </div>
+  );
+}
+
+/** The side panel; renders nothing while it is closed. */
+export function SidePanel() {
+  const open = useStore(panel, (s) => s.open);
+  const slide = useStore(panel, (s) => s.slide);
+  const out = useStore(panel, (s) => s.out);
+  const pinsIn = useStore(panel, (s) => s.pinsIn);
+  const row = useStore(panel, (s) => s.row);
+  const bar = useStore(panel, (s) => !!s.R?.bar);
+  const ref = useRef<HTMLElement>(null);
+
+  // Option plus scroll anywhere over the panel
+  useEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return;
+    const onWheel = (e: WheelEvent) => {
+      onPanelWheel(e, false);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [open]);
+
+  // the panel slides in from the right when it opens while the Slides or pin
+  // switch motion runs (lib/slideSync.ts sets html[data-sl-anim]); not on load
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return;
+    if (!document.documentElement.hasAttribute('data-sl-anim') || !motionOK()) return;
+    try {
+      const from = el.offsetWidth + (panel.get().L?.right ?? 0);
+      el.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], {
+        duration: 220,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        id: 'side-panel-slide',
+      });
+    } catch {
+      /* no Web Animations: the panel simply appears */
+    }
+  }, [open]);
+
+  if (!open) return null;
+  return (
+    <>
+      <ColDivider />
+      <aside
+        id="side"
+        ref={ref}
+        className="side"
+        aria-label="Side panel"
+        data-slide-bar={bar || undefined}
+        onKeyDown={(e) => {
+          panelKey(e.nativeEvent, false);
+        }}
+      >
+        {slide ? (
+          <div className="sp-slide">
+            <SlideCard />
+          </div>
+        ) : out ? (
+          <OutLine />
+        ) : null}
+        {row && <RowDivider />}
+        {pinsIn ? (
+          <div className="sp-board">
+            <PinShelf />
+          </div>
+        ) : (
+          <div className="sp-foot" />
+        )}
+      </aside>
+    </>
+  );
+}

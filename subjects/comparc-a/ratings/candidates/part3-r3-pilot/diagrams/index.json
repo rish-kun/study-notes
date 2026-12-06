@@ -1,0 +1,12 @@
+{
+ "l7-ieee754-format": {
+  "part": "part3",
+  "caption": "IEEE 754 single-precision (32-bit) and double-precision (64-bit) field layouts with bit indices, field widths, and exponent biases.",
+  "file": "l7-ieee754-format.svg"
+ },
+ "l7-ieee754-numberline": {
+  "part": "part3",
+  "caption": "Positive single-precision IEEE 754 value regions on a non-linear axis, from zero through denormalized and normalized numbers to infinity, with NaN off the line.",
+  "file": "l7-ieee754-numberline.svg"
+ }
+}

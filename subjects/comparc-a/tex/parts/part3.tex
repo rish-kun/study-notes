@@ -1,0 +1,102 @@
+% Diagrams-only source for part3 revision 4 (Lecture 7, Arithmetic for Computers).
+% Notes text lives only in drafts/part3-r4.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l7-".
+
+\begin{diagram}{l7-ieee754-format}{IEEE 754 single-precision (32-bit) and double-precision (64-bit) field layouts with bit indices and field widths.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Single precision (32 bits)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 5.75) {Single precision (32 bits)};
+
+  % Bit indices above single strip
+  \node[anchor=south, text=muted] at (0.55, 4.78) {31};
+  \node[anchor=south west, text=muted] at (1.15, 4.78) {30};
+  \node[anchor=south east, text=muted] at (4.95, 4.78) {23};
+  \node[anchor=south west, text=muted] at (5.05, 4.78) {22};
+  \node[anchor=south east, text=muted] at (14.0, 4.78) {0};
+
+  % Boxes for single (Slide 23 colours: blue S, green Exponent, red Fraction)
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (0, 3.85) rectangle (1.1, 4.70);
+  \node[font=\sffamily\small\bfseries, text=accent] at (0.55, 4.275) {$S$};
+
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.1, 3.85) rectangle (5.0, 4.70);
+  \node[font=\sffamily\small\bfseries, text=okgreen] at (3.05, 4.275) {Exponent};
+
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (5.0, 3.85) rectangle (14.0, 4.70);
+  \node[font=\sffamily\small\bfseries, text=warnred] at (9.5, 4.275) {Fraction};
+
+  % Width labels below single strip
+  \node[anchor=north, text=accent] at (0.55, 3.72) {1 bit};
+  \node[anchor=north, text=okgreen] at (3.05, 3.72) {8 bits};
+  \node[anchor=north, text=warnred] at (9.5, 3.72) {23 bits};
+
+  % Double precision (64 bits)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 2.75) {Double precision (64 bits)};
+
+  % Bit indices above double strip
+  \node[anchor=south, text=muted] at (0.55, 1.78) {63};
+  \node[anchor=south west, text=muted] at (1.15, 1.78) {62};
+  \node[anchor=south east, text=muted] at (5.45, 1.78) {52};
+  \node[anchor=south west, text=muted] at (5.55, 1.78) {51};
+  \node[anchor=south east, text=muted] at (14.0, 1.78) {0};
+
+  % Boxes for double
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (0, 0.85) rectangle (1.1, 1.70);
+  \node[font=\sffamily\small\bfseries, text=accent] at (0.55, 1.275) {$S$};
+
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.1, 0.85) rectangle (5.5, 1.70);
+  \node[font=\sffamily\small\bfseries, text=okgreen] at (3.3, 1.275) {Exponent};
+
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (5.5, 0.85) rectangle (14.0, 1.70);
+  \node[font=\sffamily\small\bfseries, text=warnred] at (9.75, 1.275) {Fraction};
+
+  % Width labels below double strip
+  \node[anchor=north, text=accent] at (0.55, 0.72) {1 bit};
+  \node[anchor=north, text=okgreen] at (3.3, 0.72) {11 bits};
+  \node[anchor=north, text=warnred] at (9.75, 0.72) {52 bits};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-ieee754-numberline}{Positive single-precision IEEE 754 value regions on a non-linear axis, from zero through denormalized and normalized numbers to infinity, with NaN off the line.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Main axis
+  \draw[->, ink, line width=0.7pt] (0.0, 2.0) -- (15.0, 2.0);
+
+  % Zero point
+  \fill[violet] (0.65, 2.0) circle (3pt);
+  \node[anchor=south, font=\sffamily\small\bfseries, text=violet] at (0.65, 2.25) {$0$};
+  \node[anchor=north, align=center, text=violet] at (0.65, 1.65) {Exponent $= 0$\\Fraction $= 0$};
+
+  % Denormalized and Normalized bands touching directly at x = 6.75
+  \draw[draw=amber, fill=amberlight, line width=0.8pt] (2.25, 1.68) rectangle (6.75, 2.32);
+  \node[font=\sffamily\small\bfseries, text=amber] at (4.50, 2.0) {Denormalized};
+  \node[anchor=south, align=center, text=amber] at (4.50, 2.48) {Exponent $= 0$, Fraction $\neq 0$\\hidden bit $= 0$};
+
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (6.75, 1.68) rectangle (12.40, 2.32);
+  \node[font=\sffamily\small\bfseries, text=accent] at (9.575, 2.0) {Normalized};
+  \node[anchor=south, align=center, text=accent] at (9.575, 2.48) {Exponent $= 1$ to $254$\\hidden bit $= 1$};
+
+  % Shared boundary line between amber and blue
+  \draw[ink, line width=0.9pt] (6.75, 1.68) -- (6.75, 2.32);
+  \draw[ink, line width=0.7pt] (6.75, 1.68) -- (6.75, 1.25);
+
+  % Boundary ticks for outer edges
+  \draw[amber, line width=0.7pt] (2.25, 1.68) -- (2.25, 1.25);
+  \node[anchor=north west, align=left, text=ink] at (2.10, 1.22) {$2^{-149}$\\($\approx 1.4 \times 10^{-45}$)};
+
+  % Boundary labels on left and right of the shared amber-blue border
+  \node[anchor=north east, align=right, text=ink] at (6.65, 1.22) {$(1 - 2^{-23}) \times 2^{-126}$};
+  \node[anchor=north west, align=left, text=ink] at (6.85, 1.22) {$1.0 \times 2^{-126}$\\($\approx 1.2 \times 10^{-38}$)};
+
+  \draw[accent, line width=0.7pt] (12.40, 1.68) -- (12.40, 1.25);
+  \node[anchor=north east, align=right, text=ink] at (12.50, 1.22) {$(2 - 2^{-23}) \times 2^{127}$\\($\approx 3.4 \times 10^{38}$)};
+
+  % +Infinity point
+  \fill[violet] (13.95, 2.0) circle (3pt);
+  \node[anchor=south, font=\sffamily\small\bfseries, text=violet] at (13.95, 2.25) {$+\infty$};
+  \node[anchor=north, align=center, text=violet] at (13.95, 1.65) {Exponent $= 255$\\Fraction $= 0$};
+
+  % NaN box off the number line
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, inner sep=5pt, align=center, text=violet] at (7.5, -0.35) {\textbf{NaN} (not on the number line): Exponent $= 255$, Fraction $\neq 0$};
+\end{tikzpicture}
+\end{diagram}

@@ -1,0 +1,724 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Branch Prediction Techniques
+ - Static
+ - Dynamic
+ - Correlating predictors
+ - Tournament predictor
+ - Branch Target Buffer
+
+
+
+
+                                                                             2
+                             Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Delayed Branch Technique
+  • Compiler statically schedules an independent instruction
+    in the branch delay slot.
+
+  • How many Branch delay slots for MIPS?
+
+  • The delayed branch instruction is always executes
+    irrespective of whether branch is taken or not.
+
+
+
+
+                                                               BITS Pilani, Pilani Campus
+Static Prediction
+• Does not take into account the run-time history of the particular
+  branch instruction - whether it was taken or not taken recently,
+  how often it was taken or not taken, etc.
+
+• Simplest static prediction:
+ - Predict always taken
+ - Predict always not taken
+
+
+• More complex static prediction:
+ - Performed at compile time by analyzing the program…
+
+
+
+
+                                                                      BITS Pilani, Pilani Campus
+Dynamic prediction: 1-bit Predictor
+ • Branch- prediction buffer or branch history table (BHT) is a cache
+   indexed by a fixed lower portion of the address of the branch
+   instruction
+ • 1-bit prediction: for each index the BHT contains one prediction bit
+   (also called history bit) that says if the branch was last taken or not
+ - Prediction is that branch will do the same again
+
+                              1   prediction bit
+
+                              0
+                                                   a31a30…a11…a2a1a0    branch instruction
+
+               1K-entry BHT
+
+                                           10-bit index
+
+                              1
+
+                                                                       Instruction memory
+                                                                                             BITS Pilani, Pilani Campus
+Dynamic prediction:1-bit Predictor
+ • Meaning of prediction bit
+ - 1 = branch was last taken
+ - 0 = branch was last not taken
+ • Using the BHT
+ - Index into the BHT and use the prediction bit to predict branch behavior
+        • Note the prediction bit may have been set by a different branch instruction with the
+          same lower address bits but that does not matter - the history bit is simply a hint
+ - If prediction is wrong, invert prediction bit
+ • Example: Consider a loop branch that is taken 9 times in a row and then
+   not taken once. What is the prediction accuracy of 1-bit predictor for this
+   branch assuming only this branch ever changes its corresponding
+   prediction bit?
+ - Answer: 80%. Because there are two mis-predictions - one on the first iteration
+      and one on the last iteration. Why?
+
+                                                                                                 BITS Pilani, Pilani Campus
+Dynamic prediction: 2-bit Predictor
+ • 2-bit Prediction: for each index the BHT contains two prediction
+   bits that change as shown in the figure below.
+ • Key idea: the prediction must be wrong twice for it to be changed.
+ • Example: What is the prediction accuracy of a 2-bit predictor on the loop of
+   the previous example?
+
+
+
+
+                                                                                  BITS Pilani, Pilani Campus
+2-bit Predictor Statistics
+
+
+
+
+        Prediction accuracy of 4K-entry 2-bit prediction buffer on SPEC89 benchmarks:
+        accuracy is lower for integer programs (gcc, espresso, eqntott, li) than for FP
+
+                                                                                          BITS Pilani, Pilani Campus
+2-bit Predictor Statistics
+
+
+
+
+       Prediction accuracy of 4K-entry 2-bit prediction buffer vs. “infinite” 2-bit buffer:
+       increasing buffer size from 4K does not significantly improve performance
+
+                                                                                              BITS Pilani, Pilani Campus
+n-bit Predictors
+
+• Use an n-bit counter which, therefore, represents a value X
+  where 0  X  2n - 1
+ - Increment X if branch is taken (to a max of 2n)
+ - Decrement X if branch is not taken (to a min of 0)
+ - If X  2n-1, then predict taken; otherwise, untaken
+
+
+• Studies show that there is no significant improvement in
+  performance using n-bit predictors with n > 2, so 2-bit
+  predictors are implemented in most systems
+
+
+                                                                BITS Pilani, Pilani Campus
+Correlating Predictors
+
+• The 2-bit predictor schemes use only the recent behavior of a single branch
+  to predict the future behavior of that branch.
+• But, many a times, we find that the behavior of one branch is dependent on
+  the behavior of other branches.
+   • There is a correlation between different branches.
+• Branch Predictors that use the behavior of other branches to make a
+  prediction are called Correlating or two-level predictors.
+• They make use of global information rather than local behavior information.
+• The information about any number of earlier branches can be maintained.
+   • For example, if we maintain the information about three earlier branches, B1, B2 and
+     B3, the behavior of the current branch now depends on how these three earlier
+     branches behaved.
+   • There are eight different possibilities, from all three of them not taken (000) to all of
+     them taken (111).
+
+                                                                                                 BITS Pilani, Pilani Campus
+Correlating Predictors
+
+            if (aa == 2)              DSUBUI       R3, R1, #2
+                      aa = 0;         BNEZ         R3, L1        ; branch b1 (aa != 2)
+            if (bb == 2)              DADD         R1, R0, R0    ; aa = 0
+                                  L1: DSUBUI       R3, R2, #2
+                      bb=0;
+                                      BNEZ         R3, L2        ; branch b2 (bb != 2)
+            if (aa! = bb) {…          DADD         R2, R0, R0    ; bb = 0
+                                  L2: DSUB         R3, R2, R1    ; R3 = aa - bb
+                                      BEQZ         R3, L3        ; branch b3 (aa == bb)
+        Code fragment from            Corresponding MIPS code:
+        eqntott SPEC89 benchmark      aa is in R1, bb is in R2
+
+
+• Key idea: branch b3 behavior is correlated with the behavior of branches b1
+  and b2
+ - Because if branches b1 and b2 are both not taken, then the statements following the
+     branches will set aa=0 and bb=0
+      b3 will be taken
+                                                                                           BITS Pilani, Pilani Campus
+Correlating Predictors: Simple Example
+
+           if (d == 0)                  BNEZ        R1, L1        ; branch b1 (d != 0)
+                     d = 1;             DADDIU      R1, R0, #1    ; d==0, so d=1
+           if (d == 1) {          L1:   DADDIU      R3, R1, #-1
+                                        BNEZ        R3, L2        ; branch b2    (d != 1)
+                                  …
+                                  L2
+               Simple code                   Corresponding MIPS code:
+               fragment                      d is in R1
+
+
+       Initial Value                                Values of d
+           of d           d==0?             b1      before b2     d==1?        b2
+             0             yes          not taken      1           yes      not taken
+             1             no             taken         1          yes      not taken
+             2             no             taken         2          no         taken
+                  Possible execution sequences assuming d is one of 0, 1, or 2
+
+                                                                                            BITS Pilani, Pilani Campus
+Correlating Predictors: Impact of Ignoring
+Correlation
+      Initial Value                                          Values of d
+          of d              d==0?               b1           before b2         d==1?         b2
+            0                yes            not taken           1               yes        not taken
+            1                no               taken              1              yes        not taken
+            2                no               taken              2               no          taken
+                      Possible execution sequences assuming d is one of 0, 1, or 2
+
+          d=   b1              b1       new b1          b2                 b2          new b2
+               prediction      action   prediction      prediction         action      prediction
+
+          2    NT              T        T               NT                 T           T
+
+          0    T               NT       NT              T                  NT          NT
+
+          2    NT              T        T               NT                 T           T
+
+          0    T               NT       NT              T                  NT          NT
+
+
+               Behavior of 1-bit predictor initialized to not taken with d alternating
+               between 2 and 0: 100% mis-prediction!
+                                                                                                       BITS Pilani, Pilani Campus
+Correlating Predictors:
+Taking Correlation into Account
+ Each branch has two different branch prediction buffers: (X/Y)
+ Predictor used in case the previous branch in the application has not been taken
+ Predictor used in case the previous branch in the application has been taken
+ The content of the two branch prediction buffers are determined by the branch to
+ which they belong.
+ Which of the two branch prediction buffers are used is depending on the outcome
+ of the previous branch in the application
+ d=     b1              b1         new b1        b2           b2            new b2
+        prediction      action     prediction    prediction   action        prediction
+
+ 2      NT/NT           T          T/NT          NT/NT        T             NT/T
+
+ 0      T/NT            NT         T/NT          NT/T         NT            NT/T
+
+ 2      T/NT            T          T/NT         NT/T          T             NT/T
+
+ 0      T/NT            NT         T/NT         NT/T          NT            NT/T
+
+     Behavior of 1-bit predictor with 1-bit of correlation, assuming initially NT/NT and d
+     alternating between 0 and 2: mis-predictions only on first iteration.
+     Predictions used in RED.
+                                                                                             BITS Pilani, Pilani Campus
+Correlating Predictors: (m,n) Predictors
+
+ • The correlating predictor as before - 1 bit of prediction plus 1 correlating bit -
+   is called a (1,1) predictor
+ • Generalization of the (1,1) predictor is the (m,n) predictor
+
+ • (m,n) predictor : uses the behavior of the last m branches to choose from one
+   of 2m branch predictors, each of which is an n-bit predictor
+
+ • The history of the most recent m branches is recorded in an m-bit shift
+   register called the m-bit global history register
+ - Shift-in the bit for the most recent branch, shift-out the bit for the least recent branch
+
+
+ • Index into the BHT by concatenating the lower bits of the branch instruction
+   address with the m-bit global history to access an n-bit entry
+                                                                                                   BITS Pilani, Pilani Campus
+(2,2) Correlating Branch Predictors
+
+
+
+
+                                      BITS Pilani, Pilani Campus
+(2, 1) Correlating Branch Predictors
+
+ • A (2,1) correlated branch predictor
+    • Uses the behavior of the last 2 branches to choose from 22 different
+       predictions
+    • Uses a 1 bit predictor for each of the 4 prediction buffers
+
+
+
+
+                                                                             BITS Pilani, Pilani Campus
+Example of (2,2) Correlating Predictor
+
+
+
+
+                                         BITS Pilani, Pilani Campus
+  Accuracy of Correlating Predictors [..2]
+
+The (2,2) predictor not only                4096 Entries 2-bit BHT
+outperforms the simply 2-bit predictor
+with the same number of total bits (8K      Unlimited Entries 2-bit BHT
+total bits), it often outperforms a 2-bit   1024 Entries (2,2) BHT
+predictor with an unlimited number of
+entries.
+
+
+
+
+                                                                          BITS Pilani, Pilani Campus
+Example: BHT Size
+
+ • How many bits are in a (0,2) predictor with 4K entries?
+ - Total bits = 20  2  4K = 8K
+
+
+ • How many bits are in a (2,2) predictor with 16 entries?
+ - Total bits = 64  2 = 128
+
+
+ • How many branch-selected entries are in a (2,2) predictor that has a total of 8K
+   bits in the BHT? How many bits of the branch address are used to access the BHT?
+ - Total bits = 8K = 22  2  no. of prediction entries selected by branch
+      Therefore, no. of prediction entries selected by branch = 1K
+      Therefore, no. of bits of branch address used to index BHT = 10
+
+
+
+                                                                                BITS Pilani, Pilani Campus
+Tournament Predictors
+
+• Motivation for correlating branch predictors: 2-bit local
+  predictor failed on important branches; by adding global
+  information, performance has improved.
+
+• Tournament predictors: Use two predictors, 1 based on global
+  information and 1 based on local information, and combine
+  with a selector
+• Hopes to select right predictor for right branch (or right context
+  of branch)
+
+
+                                                                       BITS Pilani, Pilani Campus
+Tournament Predictor in Alpha 21264
+• 4K 2-bit counter to choose between a global predictor and a local predictor
+• Global predictor also has 4K entries and is indexed by the history of the
+  last 12 branches; each entry in the global predictor is a standard 2-bit
+  predictor
+ - 12-bit pattern: ith bit is 0 => ith prior branch not taken
+                     ith bit is 1 => ith prior branch taken
+
+                   00,10,11           00,01,11
+                                                                  1
+                                       Use 2                      2
+                     Use 1
+                                                                  3    4K  2
+                  10     01            01      10                 ..   bits
+                                01                                 .
+                   Use 1                 Use 2
+                                 10                               12
+             00,11                               00,11
+
+                                                                                BITS Pilani, Pilani Campus
+Tournament Predictor in Alpha 21264
+ • Local predictor consists of a 2-level predictor:
+ - Top level a local history table consisting of 1K 10-bit entries; each 10-bit entry corresponds
+      to the most recent 10 branch outcomes for the entry. The 10-bit history allows patterns of
+      10 branches to be discovered and predicted. Indexed by local branch address.
+ - Next level Selected entry from the local history table is used to index a table of 1K entries
+      consisting a 3-bit saturating counters, which provide the local prediction
+
+
+
+
+                                                                                   1K 
+                                                               1K  10             3
+                                                                                   bits
+                                                               bits
+
+
+                                                                                                BITS Pilani, Pilani Campus
+Tournament Predictor in Alpha 21264
+
+
+
+
+        Total size: 4K*2 + 4K*2 + 1K*10 + 1K*3 = 29K bits!
+        (~180K transistors)
+
+                                                             BITS Pilani, Pilani Campus
+                                                      8x2 GPT
+                                                        01
+Example                                                 11
+                                                        10
+                                                        11
+                010       01                            00
+                100       01                            01
+                001       11                            10
+   add bits     000       10                            01
+                011       00
+                                      MUX               00
+                110       00
+                                                        11
+                000       10
+                                                        10
+                100       01
+                                                        10
+              8x3 LHT   8x2 LPT                         01
+                                                        11
+                                  Branch Prediction     01
+                                                        10      1    1    0
+                                                      8x2 CPT       GHR       BITS Pilani, Pilani Campus
+                                             8x2 GPT
+                                               01
+                                               11
+                                               10
+                                               11
+         010     01                            00
+         100     01                            01
+         001     11                            10
+         000     10                            01
+100100   011     00
+                             MUX               00
+         110     00
+                                               11
+         000     10
+                                               10
+         100     01
+                                               10
+     8x3 LHT   8x2 LPT                         01
+                                               11
+                         Branch Prediction     01
+                                               10      1    1    0
+                                             8x2 CPT       GHR       BITS Pilani, Pilani Campus
+                                              8x2 GPT
+                                                01
+                                                11
+                                                10
+                                                11
+         010     01                             00
+         100     01                             01
+         001     11                             10
+         000     10        1         1          01
+100100   011     00
+                               MUX
+                                         GP     00
+         110     00
+                                                11
+         000     10
+         100     01            1                10
+                                                10
+     8x3 LHT   8x2 LPT                          01
+                                                11
+                         Branch Prediction      01
+                                                10      1    1    0
+                                              8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                  8x2 GPT
+         T                                          01
+                                                    11
+                                                    10
+                                                    11
+         010         01                             00
+         100         01                             01
+         001         11                             10
+         000         10        1         1          01
+100100   011         00
+                                   MUX
+                                             GP     00
+         110         00
+                                                    11
+         000         10
+         100         01            1                10
+                                                    10
+      8x3 LHT      8x2 LPT                          01
+                                                    11
+                             Branch Prediction      01
+                                                    10      1    1    0
+                                                  8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                 8x2 GPT
+         T                                         01
+                                                   11
+                                                   10
+                                                   11
+         010         01                            00
+         100         01                            01
+         001         11                            11
+         000         11        1         1         01
+100100   111         00
+                                   MUX             00
+         110         00
+                                                   11
+         000         10
+         100         01            1               10
+                                                   10
+      8x3 LHT      8x2 LPT                         01
+                                                   11
+                             Branch Prediction     01
+                                                   10      1    0    1
+                                                 8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                  8x2 GPT
+         T                                          01
+                                                    11
+                                                    10
+                                                    11
+         010         01                             00
+         100         01                             01
+         001         11                             11
+         000         11        0         0          01
+100100   111         00
+                                   MUX
+                                             LP     00
+100010   110         00
+                                                    11
+         000         10
+         100         01            0                10
+                                                    10
+      8x3 LHT      8x2 LPT                          01
+                                                    11
+                             Branch Prediction      01
+                                                    10      1    0    1
+                                                  8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                  8x2 GPT
+         T                                          01
+        NT                                          11
+                                                    10
+                                                    11
+         010         01                             00
+         100         01                             01
+         001         11                             11
+         000         11        0         0          01
+100100   111         00
+                                   MUX
+                                             LP     00
+100010   110         00
+                                                    11
+         000         10
+         100         01            0                10
+                                                    10
+      8x3 LHT      8x2 LPT                          01
+                                                    11
+                             Branch Prediction      01
+                                                    10      1    0    1
+                                                  8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                 8x2 GPT
+         T                                         01
+        NT                                         11
+                                                   10
+                                                   11
+         010         01                            00
+         100         00                            00
+         000         11                            11
+         000         11        0         0         01
+100100   111         00
+                                   MUX             00
+100010   110         00
+                                                   11
+         000         10
+         100         01            0               10
+                                                   10
+      8x3 LHT      8x2 LPT                         01
+                                                   11
+                             Branch Prediction     01
+                                                   10      0    1    0
+                                                 8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                  8x2 GPT
+         T                                          01
+        NT                                          11
+                                                    10
+                                                    11
+         010         01                             00
+         100         00                             00
+         000         11                             11
+         000         11        0         1          00
+100100   111         00
+                                   MUX
+                                             LP     00
+100010   110         00
+                                                    11
+110100   000         10
+         100         01            0                10
+                                                    10
+      8x3 LHT      8x2 LPT                          01
+                                                    11
+                             Branch Prediction      01
+                                                    10      0    1    0
+                                                  8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                  8x2 GPT
+         T                                          01
+        NT                                          11
+         T                                          10
+                                                    11
+         010         01                             00
+         100         00                             00
+         000         11                             11
+         000         11        0         1          00
+100100   111         00
+                                   MUX
+                                             LP     00
+100010   110         00
+                                                    11
+110100   000         10
+         100         01            0                10
+                                                    10
+      8x3 LHT      8x2 LPT                          01
+                                                    11
+                             Branch Prediction      01
+                                                    10      0    1    0
+                                                  8x2 CPT       GHR       BITS Pilani, Pilani Campus
+  Branch Outcome                                 8x2 GPT
+         T                                         01
+        NT                                         11
+         T                                         11
+                                                   11
+         010         01                            00
+         100         00                            00
+         000         11                            11
+         000         11        0         1         00
+100100   111         00
+                                   MUX             00
+100010   110         00
+                                                   11
+110100   000         10
+         100         10            0               01
+                                                   11
+      8x3 LHT      8x2 LPT                         01
+                                                   11
+                             Branch Prediction     01
+                                                   10      1    0    1
+                                                 8x2 CPT       GHR       BITS Pilani, Pilani Campus
+% of predictions from local predictor in
+Tournament Prediction Scheme
+
+                        0%   20%   40%    60%         80%     100%
+
+
+              nasa7                                                 98%
+
+          matrix300                                                  100%
+
+            tomcatv                                            94%
+
+              doduc                                           90%
+
+               spice                      55%
+
+               fpppp                                    76%
+
+                 gcc                                  72%
+
+          espresso                              63%
+
+             eqntott                37%
+
+                       li                         69%
+
+
+
+                                                                            BITS Pilani, Pilani Campus
+Accuracy of Branch Prediction
+                                                                        99%
+              tomcatv                                                   99%
+                                                                        100%
+                                                                    95%
+                doduc                                           84%
+                                                                     97%
+                                                                  86%
+                fpppp                                           82%
+                                                                   98% Profile-based
+                                                                        2-bit counter
+                                                                88%     Tournament
+                     li                                     77%
+                                                                    98%
+                                                                  86%
+             espresso                                           82%
+                                                                        96%
+                                                                  88%
+                   gcc                                    70%
+                                                                    94%
+
+                          0%   20%       40%        60%    80%      100%
+    • Profile: branch profile from last execution
+                                                                                        BITS Pilani, Pilani Campus
+Accuracy v. Size (SPEC89)
+                                                10%
+
+
+
+
+        Conditional branch misprediction rate
+                                                9%
+
+                                                8%
+
+                                                7%                      Local - 2 bit counters
+                                                6%
+
+                                                5%
+                                                4%
+                                                                        Correlating - (2,2) scheme
+                                                3%
+
+                                                2%                                 Tournament
+                                                1%
+
+                                                0%
+                                                      0   8   16   24    32   40   48   56   64   72   80   88   96   104 112 120 128
+
+                                                                         Total predictor size (Kbits)
+                                                                                                                                        BITS Pilani, Pilani Campus
+Branch Target Buffer [.1]
+
+• Branch target buffer is going to supply the address for a
+  predicted branch
+
+• Using the predicted address we fetch the instruction and
+  then proceed further
+
+
+
+
+                                                              BITS Pilani, Pilani Campus
+Branch Target Buffer [..2]
+
+Cache like structure to store the last seen target address for a given
+branch
+
+
+
+
+                                                                         BITS Pilani, Pilani Campus
+Branch Target Buffer […3]
+
+
+
+
+                            BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   43
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

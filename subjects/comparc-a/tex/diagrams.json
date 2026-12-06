@@ -1,0 +1,28 @@
+{
+  "prefixes": [
+    "l1-",
+    "l4-",
+    "l7-",
+    "l10-",
+    "l12-",
+    "l13-",
+    "l14-",
+    "l16-",
+    "l18a-",
+    "l18b-"
+  ],
+  "partPrefixes": {
+    "part1": "l1-",
+    "part2": "l4-",
+    "part3": "l7-",
+    "part4": "l10-",
+    "part5": "l12-",
+    "part6": "l13-",
+    "part7": "l14-",
+    "part8": "l16-",
+    "part9": "l18a-",
+    "part10": "l18b-"
+  },
+  "build": "/tmp/comparcanotes-diagrams",
+  "out": "../web-content/diagrams"
+}

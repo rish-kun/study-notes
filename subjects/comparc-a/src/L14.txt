@@ -1,0 +1,1020 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Today’s Agenda
+
+• Multicycle Datapath Design for MIPS Instructions
+
+
+
+
+                                                                        2
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Multicycle Approach
+
+• Break up the instructions into steps
+ - Each step takes one clock cycle
+ - Balance the amount of work to be done in each step/cycle so that they are
+     about equal
+ - Restrict each cycle to use at most once each major functional unit so that such
+     units do not have to be replicated
+ - Functional units can be shared between different cycles within one instruction
+
+
+• Between steps/cycles
+ - At the end of one cycle store data to be used in later cycles of the same
+     instruction
+       • Need to introduce additional internal (programmer-invisible) registers for this
+         purpose
+ - Data to be used in later instructions are stored in programmer-visible state
+     elements: the register file, PC, memory
+                                        Computer Architecture CS F342                      BITS Pilani, Pilani Campus
+Multicycle Approach                                                                                                                    PCSrc
+
+                                                                                                                                             M
+                                                          Add                                                                                u
+                                                                                                                                             x
+                                                 4                                                                     Add ALU
+                                                                                                                          result
+                                                                                                               Shift
+                                                                                                              left 2
+                                                                                       Registers
+                                                                               Read                                    3   ALU operation
+                                                                                                                                                 MemWrite
+                                                 Read                          register 1                     ALUSrc
+                                           PC                                               Read
+                                                 address                       Read       data 1                                                           MemtoReg
+                                                                               register 2                                  Zero
+                                                         Instruction                                                   ALU ALU
+                                                                               Write          Read                                     Address      Read
+                                                                               register                            M     result                     data
+                                                                                             data 2                u                                         M
+                                                     Instruction                                                                                             u
+Multicyle vs. Singlecycle -Datapaths                   memory                  Write
+                                                                               data
+                                                                                                                   x                          Data
+                                                                                                                                       Write memory
+                                                                                                                                                             x
+
+ - Single memory for data and instructions                                   RegWrite
+                                                                                     16               32
+                                                                                                                                       data
+
+ - Single ALU, no extra adders                                                               Sign
+                                                                                             extend                                   MemRead
+
+ - Extra registers to hold data between clock
+    cycles                                                              Single-cycle datapath
+
+
+                                                                               Instruction
+                                                                                 register
+                                                                                                      Data
+                                            PC        Address
+                                                                                                                       A
+                                                                                                      Register #
+                                                                Instruction
+                                                      Memory        or data                             Registers               ALU        ALUOut
+                                                                               Memory                 Register #
+                                                                                data                                   B
+                                                      Data                     register               Register #
+
+
+
+
+                                                         Multicycle datapath (high-level view)
+                                            Computer Architecture CS F342                                                                                        BITS Pilani, Pilani Campus
+Multicycle Datapath
+
+       PC   0                                                                                                            0
+            M                             Instruction                           Read
+                                             [25- 21]                           register 1                               M
+             u   Address                                                                                                 u
+             x                                                                              Read                         x
+                                          Instruction                           Read                         A
+            1            Memory                                                                                                     Zero
+                                             [20- 16]                           register 2 data 1                        1
+                                                                     0                                                       ALU     ALU    ALUOut
+                            MemData                                                  Registers
+                                          Instruction                M          Write                                              result
+                                                                                            Read
+                                              [15- 0]    Instruction u          register   data 2            B       0
+                 Write                                   [15- 11]     x
+                                      Instruction                               Write                            4   1 M
+                 data                                                1                                                 u
+                                        register                                data                                 2 x
+                                           Instruction                0                                              3
+                                               [15- 0]                M
+                                                                       u
+                                                                       x
+                                        Memory                        1
+                                          data                             16                32
+                                                                                   Sign              Shift
+                                        register
+                                                                                  extend            left 2
+
+
+
+
+     Basic multicycle MIPS datapath handles R-type instructions and load/stores:
+     new internal register in red ovals, new multiplexors in blue ovals
+
+
+                                                    Computer Architecture CS F342                                                                    BITS Pilani, Pilani Campus
+Breaking instructions into steps
+
+• We break instructions into the following potential execution
+  steps - not all instructions require all the steps - each step
+  takes one clock cycle
+   1. Instruction fetch and PC increment (IF)
+   2. Instruction decode and register fetch (ID)
+   3. Execution, memory address computation, or branch completion (EX)
+   4. Memory access or R-type instruction completion (MEM)
+   5. Memory read completion (WB)
+
+
+• Each MIPS instruction takes from 3 - 5 cycles (steps)
+
+                               Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Step 1: Instruction Fetch & PC
+Increment (IF)
+• Use PC to get instruction and put it in the instruction register (IR).
+  Increment the PC by 4 and put the result back in the PC.
+
+
+• Can be described succinctly using RTL (Register-Transfer Language):
+    IR = Memory[PC];
+    PC = PC + 4;
+
+
+
+
+                                 Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Step 2: Instruction Decode and Register
+Fetch (ID)
+• Read registers rs and rt in case we need them.
+  Compute the branch address in case the instruction is a branch.
+
+• RTL:
+  A = Reg[IR[25-21]];
+  B = Reg[IR[20-16]];
+  ALUOut = PC + (sign-extend(IR[15-0]) << 2);
+
+
+
+
+                                 Computer Architecture CS F342      BITS Pilani, Pilani Campus
+Step 3: Execution, Address Computation or
+Branch Completion      (EX)
+• ALU performs one of four functions depending on
+  instruction type
+ - Memory reference:
+     ALUOut = A + sign-extend(IR[15-0])
+ - R-type:
+     ALUOut = A op B
+ - Branch (instruction completes):
+     if (A==B) PC = ALUOut
+ - Jump (instruction completes):
+    PC = PC[31-28] || (IR(25-0) << 2)
+
+
+
+
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Step 4: Memory access or R-type Instruction
+Completion (MEM)
+ • Again depending on instruction type:
+ • Loads and stores access memory
+ - load
+       MDR = Memory[ALUOut];
+ - store (instruction completes)
+       Memory[ALUOut] = B;
+
+ • R-type (instructions completes)
+   Reg[IR[15-11]] = ALUOut;
+
+
+
+
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Step 5: Memory Read Completion (WB)
+ • Again depending on instruction type:
+ • Load writes back (instruction completes)
+   Reg[IR[20-16]]= MDR;
+
+
+ • Can we eliminate the Step 5 by performing following for loads in Step 4.
+   It will remove the MDR also.
+     Reg[IR[20-16]]= Memory[ALUOut];
+
+ • The design restriction is to allow each step to contain at most one ALU
+   operation, or one register access, or one memory access.
+
+
+
+
+                                 Computer Architecture CS F342                BITS Pilani, Pilani Campus
+Summary of Instruction Execution
+
+     Step                              Action for R-type    Action for memory-reference      Action for         Action for
+                      Step name          instructions               instructions              branches           jumps
+              Instruction fetch                                          IR = Memory[PC]
+     1: IF                                                                 PC = PC + 4
+              Instruction                                               A = Reg [IR[25-21]]
+     2: ID    decode/register fetch                                     B = Reg [IR[20-16]]
+                                                            ALUOut = PC + (sign-extend (IR[15-0]) << 2)
+            Execution, address         ALUOut = A op B        ALUOut = A + sign-extend     if (A ==B) then   PC = PC [31-28] II
+     3: EX computation, branch/                                      (IR[15-0])             PC = ALUOut        (IR[25-0]<<2)
+            jump completion
+            Memory access or R-type    Reg [IR[15-11]] =   Load: MDR = Memory[ALUOut]
+     4: MEM completion                     ALUOut                       or
+                                                            Store: Memory [ALUOut] = B
+     5: WB    Memory read completion                         Load: Reg[IR[20-16]] = MDR
+
+
+
+
+                                             Computer Architecture CS F342                                                   BITS Pilani, Pilani Campus
+Multicycle Execution Step (1):
+Instruction Fetch
+                 IR = Memory[PC];
+                 PC = PC + 4;
+
+
+
+
+        PC + 4
+                                                           4
+
+
+
+
+                           Computer Architecture CS F342       BITS Pilani, Pilani Campus
+Multicycle Execution Step (2):
+Instruction Decode & Register Fetch
+            A = Reg[IR[25-21]];      (A = Reg[rs])
+            B = Reg[IR[20-15]];      (B = Reg[rt])
+            ALUOut = (PC + sign-extend(IR[15-0]) << 2)
+
+
+
+
+                                                                  Branch
+                                                        Reg[rs]
+                                                                  Target
+                                                                  Address
+
+
+        PC + 4
+
+                                                        Reg[rt]
+
+
+
+
+                        Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Multicycle Execution Step (3):
+Memory Reference Instructions
+     ALUOut = A + sign-extend(IR[15-0]);
+
+
+
+
+                                                     Reg[rs]    Mem.
+                                                               Address
+
+
+
+      PC + 4
+
+                                                     Reg[rt]
+
+
+
+
+                     Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Multicycle Execution Step (3):
+ALU Instruction (R-Type)
+                 ALUOut = A op B
+
+
+
+
+                                                       Reg[rs]
+                                                                 R-Type
+                                                                 Result
+
+
+        PC + 4
+
+                                                       Reg[rt]
+
+
+
+
+                       Computer Architecture CS F342                      BITS Pilani, Pilani Campus
+Multicycle Execution Step (3):
+Branch Instructions
+                 if (A == B) PC = ALUOut;
+
+
+
+
+                                               Branch
+                                     Reg[rs]
+                                               Target
+                                               Address
+
+
+       Branch
+       Target
+       Address
+                                     Reg[rt]
+
+
+
+
+                                                         BITS Pilani, Pilani Campus
+Multicycle Execution Step (3):
+Jump Instruction
+            PC = PC[31-28] concat (IR[25-0] << 2)
+
+
+
+
+                                                                  Branch
+                                                        Reg[rs]
+                                                                  Target
+                                                                  Address
+
+
+        Jump
+       Address
+                                                        Reg[rt]
+
+
+
+
+                        Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Multicycle Execution Step (4):
+Memory Access - Read (lw)
+                 MDR = Memory[ALUOut];
+
+
+
+
+                                                        Reg[rs]    Mem.
+                                                                  Address
+
+
+
+        PC + 4
+
+                        Mem.                            Reg[rt]
+                        Data
+
+
+
+
+                        Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Multicycle Execution Step (4):
+Memory Access - Write (sw)
+                    Memory[ALUOut] = B;
+
+
+
+
+                                                       Reg[rs]
+
+
+
+
+        PC + 4
+
+                                                       Reg[rt]
+
+
+
+
+                       Computer Architecture CS F342             BITS Pilani, Pilani Campus
+Multicycle Execution Step (4):
+ALU Instruction (R-Type)
+                 Reg[IR[15:11]] = ALUOUT
+
+
+
+
+                                                        Reg[rs]
+                                                                  R-Type
+                                                                  Result
+
+
+        PC + 4
+
+                                                        Reg[rt]
+
+
+
+
+                        Computer Architecture CS F342                      BITS Pilani, Pilani Campus
+Multicycle Execution Step (5):
+Memory Read Completion (lw)
+                   Reg[IR[20-16]] = MDR;
+
+
+
+
+                                                     Reg[rs]
+                                                                Mem.
+                                                               Address
+
+
+       PC + 4
+
+                     Mem.                            Reg[rt]
+                     Data
+
+
+
+
+                     Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+Multicycle Datapath with Control - I
+                                                       … with control lines and
+                                                       the ALU control block
+                                                       added -not all control
+                                                       lines are shown
+
+
+
+
+                                                                                   23
+                       Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Multicycle Datapath with Control IINew gates
+                                                                                                                     For the jump address                          New multiplexor
+
+
+
+
+                                                                  PCWriteCond       PCSource
+                                                                    PCWrite         ALUOp
+                                                                       IorD Outputs
+                                                                                     ALUSrcB
+                                                                  MemRead
+                                                                                      ALUSrcA
+                                                                  MemWrite Control
+                                                                  MemtoReg           RegWrite
+                                                                                 Op       RegDst
+                                                                    IRWrite     [5- 0]
+                                                                                                                                                                                       0
+                                                                                                                                                                                         M
+                                                                                                                                                                      Jump             1 u
+                                                              Instruction [25- 0]                                                            26            28         address [31-0]     x
+                                                                                                                                                   Shift
+                                                                                                                                                  left 2                               2
+                                                  Instruction
+                                                     [31-26]
+        PC      0                                                                                                                                     PC [31-28]
+                                                                                                                                       0
+                M                                 Instruction                                 Read
+                                                     [25- 21]                                 register 1                               M
+                u     Address                                                                                                           u
+                x                                                                                         Read                          x
+                                                  Instruction                                 Read                         A                              Zero
+                1             Memory
+                                                     [20- 16]                                 register 2 data 1                        1
+                                                                                0                                                                     ALU ALU       ALUOut
+                                 MemData                                                           Registers
+                                                  Instruction                   M             Write                                                      result
+                                                                                                          Read             B
+                                                      [15- 0]       Instruction u             register data 2                         0
+                      Write                     Instruction         [15- 11]    x                                                     1 M
+                                                                                              Write                             4
+                      data                        register                      1                                                       u
+                                                                                              data                                    2 x
+                                                    Instruction                     0                                                 3
+                                                        [15- 0]                     M
+                                                                                     u
+                                                                                     x
+                                                  Memory                            1
+                                                    data                                 16                32                                ALU
+                                                                                                 Sign              Shift
+                                                  register                                                                                  control
+                                                                                                extend            left 2
+
+
+
+                                                                                         Instruction [5- 0]
+
+
+             Complete multicycle MIPS datapath (with branch and jump capability)
+             and showing the main control block and all control lines
+
+
+                                                                                                                                                                                             BITS Pilani, Pilani Campus
+Multicycle Control Step (1): Fetch
+     IR = Memory[PC];
+     PC = PC + 4;
+                                            1
+                                         IRWrite
+
+
+
+
+                                            I      Instruction I                                         jmpaddr              28                   32
+        1                                   R                                               5            I[25:0]       <<2               CONCAT
+      PCWr*                                                        rs         rt                    rd
+                                                                                                                                                           2
+              0              0                     32                   5          5
+                                                                                       0
+                                                                                       MUX
+                                                                                                1        RegDst
+                                                                                                                          0                                    M
+              IorD                                                                                                                                         1U
+       PC
+                                                                                            5              X           ALUSrcA     010
+                                                                                                                              Operation                    0
+                                                                                                                                                               X
+
+
+                        MemWrite                                    RN1        RN2     WN                                           3
+              0M                                                                                                        0M
+               U
+              1X
+                     ADDR                   M                           Registers RD1                                     U                             PCSource
+                                            D            1M                                               A             1X                Zero
+                          Memory
+                                    RD      R             U
+                                                         0X
+                                                                   WD                                                              ALU                     0
+                                                                                                                                                  ALU
+                                                                                                                                                  OUT
+                     WD                                                                     RD2           B             0
+                          MemRead                   MemtoReg                                                       4    1M
+                                                                                                                          U
+                                                                                                                        2X
+                                                         X          RegWrite
+                                                                                                                        3
+                             1                                              0 E
+                                                                                   X                                   ALUSrcB
+                                                        immediate        16            32
+                                                                                   T                 <<2                 1
+                                                                                   N
+                                                                                   D
+
+
+
+                                                   Computer Architecture CS F342                                                                                   BITS Pilani, Pilani Campus
+Multicycle Control Step (2):
+Instruction Decode & Register Fetch
+       A = Reg[IR[25-21]];           (A = Reg[rs])
+       B = Reg[IR[20-15]];           (B = Reg[rt])
+       ALUOut = (PC + sign-extend(IR[15-0]) << 2);
+                                         0IRWrite
+
+
+                                              I     Instruction I                                         jmpaddr               28                   32
+        0                                     R                                              5            I[25:0]       <<2                CONCAT
+      PCWr*                                                         rs         rt                    rd
+              X                                                                         0        1        RegDst           0                                 2
+              IorD           0                      32                   5          5   MUX
+                                                                                             5              X           ALUSrcA      010                     1U
+                                                                                                                                                                 M
+
+                                                                                                                                                                 X
+       PC                                                                                                                     Operation                      0
+                        MemWrite                                     RN1         RN2    WN                                            3
+              0M                                                                                                          0M
+               U
+              1X
+                     ADDR                    M                           Registers RD1                                     U                              PCSource
+                                             D            1M                                               A              1X                Zero
+                          Memory
+                                    RD       R              U       WD                                                               ALU                     X
+                                                          0X                                                                                        ALU
+                                                                                                                                                    OUT
+                     WD                                                                      RD2           B              0
+                          MemRead                    MemtoReg                                                       4     1M
+                                                                                                                            U
+                                                           X                                                              2X
+                                                                                                                          3
+                                                                     RegWrite
+                             0                                               0      E
+                                                                                    X                                   ALUSrcB
+                                                         immediate        16            32
+                                                                                    T                 <<2                  3
+                                                                                    N
+                                                                                    D
+
+                                                         Computer Architecture CS F342                                                                               BITS Pilani, Pilani Campus
+Multicycle Control Step (3):
+Memory Reference Instructions
+     ALUOut = A + sign-extend(IR[15-0]);
+                                           0
+                                        IRWrite
+
+
+
+
+                                           I      Instruction I                                        jmpaddr              28                   32
+       0
+     PCWr*
+                                           R
+                                                                  rs         rt
+                                                                                          5
+                                                                                                  rd
+                                                                                                       I[25:0]       <<2               CONCAT
+
+                                                                                                                                                         2
+              X                                   32                   5          5
+                                                                                      0
+                                                                                      MUX
+                                                                                              1        RegDst
+                                                                                                                        1                                    M
+             IorD           0                                                             5              X           ALUSrcA     010                     1U
+                                                                                                                                                             X
+      PC                                                                                                                    Operation                    0
+                       MemWrite                                    RN1        RN2     WN                                          3
+             0M                                                                                                       0M
+              U
+             1X
+                    ADDR                   M                           Registers RD1                                    U                             PCSource
+                                           D            1M                                              A             1X                Zero
+                         Memory
+                                   RD      R             U
+                                                        0X
+                                                                  WD                                                             ALU
+                                                                                                                                                ALU
+                                                                                                                                                         X
+                                                                                                                                                OUT
+                    WD                                                                    RD2           B             0
+                         MemRead                   MemtoReg                                                      4    1M
+                                                                                                                        U
+                                                                                                                      2X
+                                                        X          RegWrite
+                                                                                                                      3
+                            0                                              0 EX 32                                   ALUSrcB
+                                                       immediate        16
+                                                                                  T                <<2                 2
+                                                                                  N
+                                                                                  D
+
+
+
+
+                                                  Computer Architecture CS F342                                                                                  BITS Pilani, Pilani Campus
+Multicycle Control Step (3):
+ALU Instruction (R-Type)
+             ALUOut = A op B;
+                                            0
+                                         IRWrite
+
+
+
+
+                                            I      Instruction I                                         jmpaddr               28                   32
+       0                                    R                                               5            I[25:0]       <<2                CONCAT
+     PCWr*                                                         rs         rt                    rd
+              X                                    32
+                                                                                       0        1        RegDst           1                                 2
+              IorD           0                                          5          5   MUX
+                                                                                            5              X           ALUSrcA      ???                     1U
+                                                                                                                                                                M
+
+                                                                                                                                                                X
+      PC                                                                                                                     Operation                      0
+                        MemWrite                                    RN1        RN2     WN                                            3
+              0M                                                                                                         0M
+               U
+              1X
+                     ADDR                   M                           Registers RD1                                     U                              PCSource
+                                            D            1M                                               A              1X                Zero
+                          Memory
+                                    RD      R             U
+                                                         0X
+                                                                   WD                                                               ALU                     X
+                                                                                                                                                   ALU
+                                                                                                                                                   OUT
+                     WD                                                                     RD2           B              0
+                          MemRead                   MemtoReg                                                       4     1M
+                                                                                                                           U
+                                                                                                                         2X
+                                                         X                                                               3
+                                                                    RegWrite
+                             0                                              0 E
+                                                                                   X                                   ALUSrcB
+                                                        immediate        16            32
+                                                                                   T
+                                                                                   N
+                                                                                                     <<2                 0
+                                                                                   D
+
+
+
+
+                                                   Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Control Step (3):
+Branch Instructions
+          if (A == B) PC = ALUOut;
+                                        0
+                                     IRWrite
+
+
+
+      1 if                              I      Instruction I                                         jmpaddr               28                   32
+    Zero=1                              R                                               5            I[25:0]       <<2                CONCAT
+    PCWr*                                                      rs         rt                    rd
+           X                                   32
+                                                                                   0        1        RegDst           1                                 2
+          IorD           0                                          5          5   MUX
+                                                                                        5              X           ALUSrcA      011                     1U
+                                                                                                                                                            M
+
+                                                                                                                                                            X
+     PC                                                                                                                  Operation                      0
+                    MemWrite                                    RN1        RN2     WN                                            3
+          0M                                                                                                         0M
+           U
+          1X
+                 ADDR                   M                           Registers RD1                                     U                              PCSource
+                                        D            1M                                               A              1X                Zero
+                      Memory
+                                RD      R             U
+                                                     0X
+                                                               WD                                                               ALU                     1
+                                                                                                                                               ALU
+                                                                                                                                               OUT
+                 WD                                                                     RD2           B              0
+                      MemRead                   MemtoReg                                                       4     1M
+                                                                                                                       U
+                                                                                                                     2X
+                                                     X                                                               3
+                                                                RegWrite
+                         0                                              0 E
+                                                                               X                                   ALUSrcB
+                                                    immediate        16            32
+                                                                               T
+                                                                               N
+                                                                                                 <<2                 0
+                                                                               D
+
+
+
+
+                                               Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Execution Step (3):
+Jump Instruction
+     PC = PC[31-28] concat (IR[25-0] << 2);
+                                           0
+                                        IRWrite
+
+
+
+
+                                           I      Instruction I                                         jmpaddr               28                   32
+       1
+     PCWr*
+                                           R
+                                                                  rs         rt
+                                                                                           5
+                                                                                                   rd
+                                                                                                        I[25:0]       <<2                CONCAT
+
+             X                                    32                   5          5
+                                                                                      0
+                                                                                      MUX
+                                                                                               1        RegDst
+                                                                                                                         X
+                                                                                                                                                           2
+                                                                                                                                                               M
+             IorD           0                                                              5              X           ALUSrcA      XXX                     1U
+                                                                                                                                                               X
+      PC                                                                                                                    Operation                      0
+                       MemWrite                                    RN1        RN2     WN                                            3
+             0M                                                                                                         0M
+              U
+             1X
+                    ADDR                   M                           Registers RD1                                     U                              PCSource
+                                           D            1M                                               A              1X                Zero
+                         Memory                          U        WD                                                               ALU                     2
+                                   RD      R            0X                                                                                        ALU
+                                                                                                                                                  OUT
+                    WD                                                                     RD2           B              0
+                         MemRead                   MemtoReg                                                       4     1M
+                                                                                                                          U
+                                                                                                                        2X
+                                                        X          RegWrite
+                                                                                                                        3
+                            0                                              0 EX                                       ALUSrcB
+                                                       immediate        16            32
+                                                                                  T                 <<2                 X
+                                                                                  N
+                                                                                  D
+
+
+
+
+                                                  Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Control Step (4):
+Memory Access - Read (lw)
+      MDR = Memory[ALUOut];
+
+                                        IRWrite   0
+
+
+                                           I      Instruction I                                         jmpaddr               28                   32
+       0                                   R                                               5            I[25:0]       <<2                CONCAT
+     PCWr*                                                        rs         rt                    rd
+             1                                    32
+                                                                                      0        1        RegDst
+                                                                                                                         X                                 2
+             IorD           0                                          5          5   MUX
+                                                                                           5              X           ALUSrcA      XXX                     1U
+                                                                                                                                                               M
+
+                                                                                                                                                               X
+      PC                                                                                                                    Operation                      0
+                       MemWrite                                    RN1        RN2     WN                                            3
+             0M                                                                                                         0M
+              U
+             1X
+                    ADDR                   M                           Registers RD1                                     U                              PCSource
+                                           D            1M                                               A              1X                Zero
+                         Memory
+                                   RD      R             U
+                                                        0X
+                                                                  WD                                                               ALU                     X
+                                                                                                                                                  ALU
+                                                                                                                                                  OUT
+                    WD                                                                     RD2           B              0
+                         MemRead                   MemtoReg                                                       4     1M
+                                                                                                                          U
+                                                                                                                        2X
+                                                        X          RegWrite
+                                                                                                                        3
+                            1                                              0 E
+                                                                                  X                                   ALUSrcB
+                                                       immediate        16            32
+                                                                                  T
+                                                                                  N
+                                                                                                    <<2                 X
+                                                                                  D
+
+
+
+
+                                                  Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Execution Steps (4)
+Memory Access - Write (sw)
+         Memory[ALUOut] = B;
+                                         IRWrite   0
+
+                                            I      Instruction I                                         jmpaddr               28                   32
+        0
+      PCWr*
+                                            R
+                                                                   rs         rt
+                                                                                            5
+                                                                                                    rd
+                                                                                                         I[25:0]       <<2                CONCAT
+
+              1                                    32                   5          5
+                                                                                       0        1        RegDst
+                                                                                                                          X
+                                                                                                                                                            2
+                                                                                                                                                                M
+              IorD           1                                                         MUX
+                                                                                            5              X           ALUSrcA      XXX                     1U
+                                                                                                                                                                X
+       PC                                                                                                                    Operation                      0
+                        MemWrite                                     RN1       RN2     WN                                            3
+              0M                                                                                                         0M
+               U
+              1X
+                     ADDR                   M                           Registers RD1                                     U                              PCSource
+                                            D             1M                                              A              1X                Zero
+                          Memory                           U       WD                                                               ALU                     X
+                                    RD      R             0X                                                                                       ALU
+                                                                                                                                                   OUT
+                     WD                                                                     RD2           B              0
+                          MemRead                      MemtoReg                                                    4     1M
+                                                                                                                           U
+                                                                                                                         2X
+                                                          X          RegWrite
+                                                                                                                         3
+                             0                                              0 EX                                       ALUSrcB
+                                                         immediate       16            32
+                                                                                   T                 <<2                 X
+                                                                                   N
+                                                                                   D
+
+
+
+
+                                                   Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Control Step (4):
+ALU Instruction (R-Type)
+      Reg[Rd] = ALUOut
+
+                                           0
+                                        IRWrite
+
+
+
+
+                                           I      Instruction I                                         jmpaddr               28                   32
+       0                                   R                                               5            I[25:0]       <<2                CONCAT
+     PCWr*                                                         rs         rt                   rd
+                                                                                                                                                           2
+             X                                    32                    5          5
+                                                                                       0
+                                                                                       MUX
+                                                                                               1        RegDst
+                                                                                                                         X                                     M
+             IorD
+                            0                                                              5              1           ALUSrcA
+                                                                                                                                   XXX
+                                                                                                                                                           1U
+                                                                                                                                                               X
+      PC                                                                                                                      Operation                    0
+                       MemWrite                                     RN1        RN2     WN                                           3
+             0M                                                                                                         0M
+              U     ADDR                   M                                                                             U                              PCSource
+             1X                                         0M              Registers RD1                                   1X                Zero
+                         Memory            D                                                             A
+                                   RD      R             U
+                                                        1X
+                                                                  WD                                                               ALU
+                                                                                                                                                  ALU
+                                                                                                                                                           X
+                                                                                                                                                  OUT
+                    WD                                                                     RD2           B              0
+                         MemRead                   MemtoReg                                                       4     1M
+                                                                                                                          U
+                                                                                                                        2X
+                                                         1          RegWrite                                            3
+
+                            0                                               1 EX 32                                   ALUSrcB
+                                                       immediate         16
+                                                                                   T                <<2
+                                                                                   N                                    X
+                                                                                   D
+
+
+
+
+                                                  Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Multicycle Execution Steps (5)
+Memory Read Completion (lw)
+    Reg[IR[20-16]] = MDR;
+
+                                       IRWrite   0
+
+                                          I      Instruction I                                         jmpaddr               28                   32
+      0                                   R                                               5            I[25:0]       <<2                CONCAT
+    PCWr*                                                         rs         rt                   rd
+            X                                    32
+                                                                                      0       1        RegDst
+                                                                                                                        X                                 2
+            IorD           0                                           5          5   MUX
+                                                                                          5              0           ALUSrcA      XXX                     1U
+                                                                                                                                                              M
+
+                                                                                                                                                              X
+     PC                                                                                                                     Operation                     0
+                      MemWrite                                     RN1        RN2     WN                                           3
+            0M                                                                                                         0M
+             U     ADDR                   M                                                                             U                              PCSource
+            1X
+                                          D            0M              Registers RD1                    A              1X                Zero
+                        Memory
+                                  RD      R             U
+                                                       1X
+                                                                 WD                                                               ALU                     X
+                                                                                                                                                 ALU
+                                                                                                                                                 OUT
+                   WD                                                                     RD2           B              0
+                        MemRead                   MemtoReg                                                       4     1M
+                                                                                                                         U
+                                                                                                                       2X
+                                                        0          RegWrite                                            3
+                           0
+                                                      immediate         16
+                                                                           1 EX 32                                   ALUSrcB
+                                                                                  T
+                                                                                  N
+                                                                                                   <<2                 X
+                                                                                  D
+
+
+
+
+                                                 Computer Architecture CS F342                                                                                    BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   35
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

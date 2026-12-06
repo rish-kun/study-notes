@@ -1,0 +1,287 @@
+{
+  "t01": {
+    "text": "Technology trends: Moore's law, feature size, transistor cost, uniprocessor performance",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t02": {
+    "text": "Five components of a computer, the instruction set as the hardware software interface, what computer architecture is",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t03": {
+    "text": "Defining performance: execution time, relative performance, clock cycle and the first performance equation",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t04": {
+    "text": "CPI, instruction count and the second performance equation; MIPS rate and its pitfalls",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t05": {
+    "text": "Benchmarks: SPEC CPU, CINT and CFP components, reporting results",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t06": {
+    "text": "Amdahl's law and its examples",
+    "units": [
+      "L1"
+    ],
+    "sections": []
+  },
+  "t07": {
+    "text": "MIPS arithmetic instructions, registers versus memory, the MIPS register set",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t08": {
+    "text": "Memory organization (byte addressing, words, alignment) and load and store instructions",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t09": {
+    "text": "Instruction encoding: R type and I type formats",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t10": {
+    "text": "Conditional branches and jumps: beq, bne, j, branch and jump address calculation",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t11": {
+    "text": "Constants and immediate operands, lui for large constants, logical and shift instructions, slt",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t12": {
+    "text": "Procedure call instructions (jal, jr, jalr), MIPS addressing modes, SPIM",
+    "units": [
+      "L4"
+    ],
+    "sections": []
+  },
+  "t13": {
+    "text": "Unsigned and two's complement integers, sign extension, addition, subtraction and overflow",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t14": {
+    "text": "Multiplication: shift add multiplier hardware and MIPS mult",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t15": {
+    "text": "Division hardware and MIPS div",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t16": {
+    "text": "IEEE 754 floating point: format, single and double precision range and precision, denormalized numbers, encoding of special values",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t17": {
+    "text": "Floating point addition and multiplication algorithms and hardware",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t18": {
+    "text": "MIPS floating point registers and instructions",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t19": {
+    "text": "Accurate arithmetic: guard, round and sticky bits, IEEE rounding modes",
+    "units": [
+      "L7"
+    ],
+    "sections": []
+  },
+  "t20": {
+    "text": "One bit logic unit with a multiplexor and the full adder",
+    "units": [
+      "L10"
+    ],
+    "sections": []
+  },
+  "t21": {
+    "text": "Building a 32 bit ALU: ripple carry, subtraction, slt support, equality test and zero detection",
+    "units": [
+      "L10"
+    ],
+    "sections": []
+  },
+  "t22": {
+    "text": "Processor implementation styles, combinational and state elements, the register file",
+    "units": [
+      "L12"
+    ],
+    "sections": []
+  },
+  "t23": {
+    "text": "Datapath pieces for instruction fetch, R type, load and store, and branch instructions",
+    "units": [
+      "L12"
+    ],
+    "sections": []
+  },
+  "t24": {
+    "text": "The complete single cycle datapath and the execution of add, lw, sw and beq",
+    "units": [
+      "L12"
+    ],
+    "sections": []
+  },
+  "t25": {
+    "text": "ALU control unit: ALUOp, funct field and ALU control bits",
+    "units": [
+      "L13"
+    ],
+    "sections": []
+  },
+  "t26": {
+    "text": "Main control unit: control signals, their truth table, the datapath executing j",
+    "units": [
+      "L13"
+    ],
+    "sections": []
+  },
+  "t27": {
+    "text": "Single cycle design problems: fixed versus variable clock period",
+    "units": [
+      "L13"
+    ],
+    "sections": []
+  },
+  "t28": {
+    "text": "The multicycle approach and datapath: shared memory, one ALU, internal registers",
+    "units": [
+      "L14"
+    ],
+    "sections": []
+  },
+  "t29": {
+    "text": "The five execution steps (fetch, decode and register fetch, execute, memory, write back) for each instruction class",
+    "units": [
+      "L14"
+    ],
+    "sections": []
+  },
+  "t30": {
+    "text": "Control signals asserted in each multicycle step",
+    "units": [
+      "L14"
+    ],
+    "sections": []
+  },
+  "t31": {
+    "text": "Finite state machine control for memory reference, R type, branch and jump instructions",
+    "units": [
+      "L16"
+    ],
+    "sections": []
+  },
+  "t32": {
+    "text": "CPI of a multicycle CPU for an instruction mix",
+    "units": [
+      "L16"
+    ],
+    "sections": []
+  },
+  "t33": {
+    "text": "Implementing the FSM: logic equations, next state truth tables, ROM versus PLA",
+    "units": [
+      "L16"
+    ],
+    "sections": []
+  },
+  "t34": {
+    "text": "Microprogrammed control: microinstructions, the microprogram, address select logic, trade offs",
+    "units": [
+      "L16"
+    ],
+    "sections": []
+  },
+  "t35": {
+    "text": "Exception handling in the multicycle control FSM",
+    "units": [
+      "L16"
+    ],
+    "sections": []
+  },
+  "t36": {
+    "text": "Pipelining concept, pipelined versus single cycle execution, MIPS designed for pipelining",
+    "units": [
+      "L18"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t37": {
+    "text": "Pipeline hazards: structural, control and data; reordering code to avoid stalls",
+    "units": [
+      "L18"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t38": {
+    "text": "The pipelined datapath with pipeline registers, stage by stage for load and store, the write register bug and its fix",
+    "units": [
+      "L18"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t39": {
+    "text": "Single clock cycle and multiple clock cycle pipeline diagrams",
+    "units": [
+      "L18"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  },
+  "t40": {
+    "text": "Pipeline control: control signals carried in pipeline registers, pipelined execution trace",
+    "units": [
+      "L18"
+    ],
+    "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
+    "sections": []
+  }
+}

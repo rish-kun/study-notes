@@ -1,0 +1,1539 @@
+{
+  "version": 1,
+  "course": {
+    "code": "CS F342",
+    "title": "Computer Architecture",
+    "folder": "/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/Comparc",
+    "unitWord": "Lecture"
+  },
+  "exam": {
+    "target": "Comprehensive",
+    "scope": "whole course, Lec 1 to Lec 43 (all 14 decks)"
+  },
+  "sources": [
+    {
+      "id": "s01",
+      "file": "lectures/Lec 1-3_Introduction and CPU Performance Measurement.pdf",
+      "md5": "58aa31981b47113485346b9fa88f9bce",
+      "role": "slides",
+      "pages": 46,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s02",
+      "file": "lectures/Lec 4-6_MIPS Instruction Set.pdf",
+      "md5": "b5032670bcd269450f92b7bcb8dd3df2",
+      "role": "slides",
+      "pages": 41,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s03",
+      "file": "lectures/Lec 7-8 Arithmetic for Computers.pdf",
+      "md5": "b723e6b41cf9cf0090534bb269610c9b",
+      "role": "slides",
+      "pages": 51,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s04",
+      "file": "lectures/Lec 10-11 ALU Design.pdf",
+      "md5": "ea62e1ab0730e4f330a34fe347d5a50a",
+      "role": "slides",
+      "pages": 14,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s05",
+      "file": "lectures/Lec 12-13 Single Cycle Datapath Implementation.pdf",
+      "md5": "d27f24d95db839b902f5118664911bf6",
+      "role": "slides",
+      "pages": 25,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s06",
+      "file": "lectures/Lec 13 Single Cycle Control Unit.pdf",
+      "md5": "c591c647336ab55fb30e1bef6e95b3f2",
+      "role": "slides",
+      "pages": 31,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s07",
+      "file": "lectures/Lec 14-15 Multicycle Datapath Implementation.pdf",
+      "md5": "c387f0e1519b0c910718a6d25853dfd2",
+      "role": "slides",
+      "pages": 35,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s08",
+      "file": "lectures/Lec 16-17 Multicycle Control.pdf",
+      "md5": "ff074934fd01f821fa78d6d04afcafbf",
+      "role": "slides",
+      "pages": 34,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s09",
+      "file": "lectures/Lec 18-20 Pipelined Architecture.pdf",
+      "md5": "8128eb818d91272d61628029627464cd",
+      "role": "slides",
+      "pages": 62,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s10",
+      "file": "lectures/Lec 21-25 Pipelined Hazards.pdf",
+      "md5": "48bcb2dc35aa8abd389894d63c24fc0d",
+      "role": "slides",
+      "pages": 49,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s11",
+      "file": "lectures/Lec-25-27 Branch Predictors.pdf",
+      "md5": "61c900eafb548fc9315000f457aff170",
+      "role": "slides",
+      "pages": 43,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s12",
+      "file": "lectures/Lec-30-36 Memory Hierarchy.pdf",
+      "md5": "874b1effc102e1d49e59f3462a4ca125",
+      "role": "slides",
+      "pages": 69,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s13",
+      "file": "lectures/Lec-37-41 Instruction Level Parallelism.pdf",
+      "md5": "251f75f00c1f89db8d5af273e3faa926",
+      "role": "slides",
+      "pages": 88,
+      "size": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": "s14",
+      "file": "lectures/Lec Instruction Level Parallelism-II.pdf",
+      "md5": "1e893842641b36b11849f888830a7158",
+      "role": "slides",
+      "pages": 27,
+      "size": [
+        960,
+        540
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "t01",
+      "text": "Technology trends: Moore's law, feature size, transistor cost, uniprocessor performance",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t02",
+      "text": "Five components of a computer, the instruction set as the hardware software interface, what computer architecture is",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t03",
+      "text": "Defining performance: execution time, relative performance, clock cycle and the first performance equation",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t04",
+      "text": "CPI, instruction count and the second performance equation; MIPS rate and its pitfalls",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t05",
+      "text": "Benchmarks: SPEC CPU, CINT and CFP components, reporting results",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t06",
+      "text": "Amdahl's law and its examples",
+      "lectures": "Lectures 1 to 3",
+      "units": [
+        "L1"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t07",
+      "text": "MIPS arithmetic instructions, registers versus memory, the MIPS register set",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t08",
+      "text": "Memory organization (byte addressing, words, alignment) and load and store instructions",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t09",
+      "text": "Instruction encoding: R type and I type formats",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t10",
+      "text": "Conditional branches and jumps: beq, bne, j, branch and jump address calculation",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t11",
+      "text": "Constants and immediate operands, lui for large constants, logical and shift instructions, slt",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t12",
+      "text": "Procedure call instructions (jal, jr, jalr), MIPS addressing modes, SPIM",
+      "lectures": "Lectures 4 to 6",
+      "units": [
+        "L4"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t13",
+      "text": "Unsigned and two's complement integers, sign extension, addition, subtraction and overflow",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t14",
+      "text": "Multiplication: shift add multiplier hardware and MIPS mult",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t15",
+      "text": "Division hardware and MIPS div",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t16",
+      "text": "IEEE 754 floating point: format, single and double precision range and precision, denormalized numbers, encoding of special values",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t17",
+      "text": "Floating point addition and multiplication algorithms and hardware",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t18",
+      "text": "MIPS floating point registers and instructions",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t19",
+      "text": "Accurate arithmetic: guard, round and sticky bits, IEEE rounding modes",
+      "lectures": "Lectures 7 and 8",
+      "units": [
+        "L7"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t20",
+      "text": "One bit logic unit with a multiplexor and the full adder",
+      "lectures": "Lectures 10 and 11",
+      "units": [
+        "L10"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t21",
+      "text": "Building a 32 bit ALU: ripple carry, subtraction, slt support, equality test and zero detection",
+      "lectures": "Lectures 10 and 11",
+      "units": [
+        "L10"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t22",
+      "text": "Processor implementation styles, combinational and state elements, the register file",
+      "lectures": "Lectures 12 and 13",
+      "units": [
+        "L12"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t23",
+      "text": "Datapath pieces for instruction fetch, R type, load and store, and branch instructions",
+      "lectures": "Lectures 12 and 13",
+      "units": [
+        "L12"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t24",
+      "text": "The complete single cycle datapath and the execution of add, lw, sw and beq",
+      "lectures": "Lectures 12 and 13",
+      "units": [
+        "L12"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t25",
+      "text": "ALU control unit: ALUOp, funct field and ALU control bits",
+      "lectures": "Lecture 13",
+      "units": [
+        "L13"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t26",
+      "text": "Main control unit: control signals, their truth table, the datapath executing j",
+      "lectures": "Lecture 13",
+      "units": [
+        "L13"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t27",
+      "text": "Single cycle design problems: fixed versus variable clock period",
+      "lectures": "Lecture 13",
+      "units": [
+        "L13"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t28",
+      "text": "The multicycle approach and datapath: shared memory, one ALU, internal registers",
+      "lectures": "Lectures 14 and 15",
+      "units": [
+        "L14"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t29",
+      "text": "The five execution steps (fetch, decode and register fetch, execute, memory, write back) for each instruction class",
+      "lectures": "Lectures 14 and 15",
+      "units": [
+        "L14"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t30",
+      "text": "Control signals asserted in each multicycle step",
+      "lectures": "Lectures 14 and 15",
+      "units": [
+        "L14"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t31",
+      "text": "Finite state machine control for memory reference, R type, branch and jump instructions",
+      "lectures": "Lectures 16 and 17",
+      "units": [
+        "L16"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t32",
+      "text": "CPI of a multicycle CPU for an instruction mix",
+      "lectures": "Lectures 16 and 17",
+      "units": [
+        "L16"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t33",
+      "text": "Implementing the FSM: logic equations, next state truth tables, ROM versus PLA",
+      "lectures": "Lectures 16 and 17",
+      "units": [
+        "L16"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t34",
+      "text": "Microprogrammed control: microinstructions, the microprogram, address select logic, trade offs",
+      "lectures": "Lectures 16 and 17",
+      "units": [
+        "L16"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t35",
+      "text": "Exception handling in the multicycle control FSM",
+      "lectures": "Lectures 16 and 17",
+      "units": [
+        "L16"
+      ],
+      "status": "in",
+      "derived": true
+    },
+    {
+      "id": "t36",
+      "text": "Pipelining concept, pipelined versus single cycle execution, MIPS designed for pipelining",
+      "lectures": "Lectures 18 to 20",
+      "units": [
+        "L18"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t37",
+      "text": "Pipeline hazards: structural, control and data; reordering code to avoid stalls",
+      "lectures": "Lectures 18 to 20",
+      "units": [
+        "L18"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t38",
+      "text": "The pipelined datapath with pipeline registers, stage by stage for load and store, the write register bug and its fix",
+      "lectures": "Lectures 18 to 20",
+      "units": [
+        "L18"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t39",
+      "text": "Single clock cycle and multiple clock cycle pipeline diagrams",
+      "lectures": "Lectures 18 to 20",
+      "units": [
+        "L18"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t40",
+      "text": "Pipeline control: control signals carried in pipeline registers, pipelined execution trace",
+      "lectures": "Lectures 18 to 20",
+      "units": [
+        "L18"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t41",
+      "text": "Data hazards: software solution versus hardware forwarding",
+      "lectures": "Lectures 21 to 25",
+      "units": [
+        "L21"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t42",
+      "text": "Hazard detection conditions, the forwarding unit and its multiplexor control",
+      "lectures": "Lectures 21 to 25",
+      "units": [
+        "L21"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t43",
+      "text": "Load use hazards: hazard detection unit, stalls and bubbles",
+      "lectures": "Lectures 21 to 25",
+      "units": [
+        "L21"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t44",
+      "text": "Control hazards: predict not taken, flushing, moving the branch decision to ID",
+      "lectures": "Lectures 21 to 25",
+      "units": [
+        "L21"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t45",
+      "text": "Data hazards for branches and the branch performance comparison",
+      "lectures": "Lectures 21 to 25",
+      "units": [
+        "L21"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t46",
+      "text": "Delayed branch technique and static branch prediction",
+      "lectures": "Lectures 25 to 27",
+      "units": [
+        "L25"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t47",
+      "text": "Dynamic prediction: one bit, two bit and n bit predictors",
+      "lectures": "Lectures 25 to 27",
+      "units": [
+        "L25"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t48",
+      "text": "Correlating (m,n) predictors and branch history table size",
+      "lectures": "Lectures 25 to 27",
+      "units": [
+        "L25"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t49",
+      "text": "Tournament predictors (Alpha 21264) and prediction accuracy",
+      "lectures": "Lectures 25 to 27",
+      "units": [
+        "L25"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t50",
+      "text": "Branch target buffer",
+      "lectures": "Lectures 25 to 27",
+      "units": [
+        "L25"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques"
+    },
+    {
+      "id": "t51",
+      "text": "Memory hierarchy, locality, SRAM review",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t52",
+      "text": "Cache design parameters and direct mapped caches: mapping, address subdivision, worked mapping examples",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t53",
+      "text": "Cache hits and misses, read and write policies, block size and miss rate",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t54",
+      "text": "Measuring and improving cache performance: memory stall cycles and effective CPI",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t55",
+      "text": "Fully associative and set associative mapping, associativity examples, replacement policy",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t56",
+      "text": "Multilevel caches, local versus global miss rates",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t57",
+      "text": "Sources of misses (3Cs) and techniques: victim cache, hardware prefetching, miss penalty reduction, non blocking caches, way prediction, inclusive versus exclusive caches",
+      "lectures": "Lectures 30 to 36",
+      "units": [
+        "L30"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 5: Memory Hierarchy in Computing Systems"
+    },
+    {
+      "id": "t58",
+      "text": "Instruction level parallelism and loop level parallelism; data, name (anti and output) and control dependences and the hazards they cause",
+      "lectures": "Lectures 37 to 41",
+      "units": [
+        "L37"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t59",
+      "text": "Compiler techniques: scheduling an FP loop, loop unrolling and its limits",
+      "lectures": "Lectures 37 to 41",
+      "units": [
+        "L37"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t60",
+      "text": "Dynamic scheduling: motivation and the Tomasulo organization (reservation stations, common data bus)",
+      "lectures": "Lectures 37 to 41",
+      "units": [
+        "L37"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t61",
+      "text": "Tomasulo's three stages and the cycle by cycle example",
+      "lectures": "Lectures 37 to 41",
+      "units": [
+        "L37"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t62",
+      "text": "Tomasulo loop example, drawbacks, and precise interrupts",
+      "lectures": "Lectures 37 to 41",
+      "units": [
+        "L37"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t63",
+      "text": "Hardware speculation and the reorder buffer",
+      "lectures": "Lectures 42 and 43",
+      "units": [
+        "L42"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t64",
+      "text": "Speculative Tomasulo: four steps and worked example",
+      "lectures": "Lectures 42 and 43",
+      "units": [
+        "L42"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t65",
+      "text": "Memory hazards and exceptions under speculation",
+      "lectures": "Lectures 42 and 43",
+      "units": [
+        "L42"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    },
+    {
+      "id": "t66",
+      "text": "Multiple issue: getting CPI below 1, static dual issue MIPS",
+      "lectures": "Lectures 42 and 43",
+      "units": [
+        "L42"
+      ],
+      "status": "in",
+      "derived": true,
+      "module": "Module 6: Advanced Concepts in Pipelining"
+    }
+  ],
+  "units": [
+    {
+      "id": "L1",
+      "n": 1,
+      "label": "Lectures 1 to 3",
+      "title": "Introduction and CPU Performance Measurement",
+      "deck": [
+        {
+          "source": "s01",
+          "pages": [
+            1,
+            46
+          ]
+        }
+      ],
+      "topics": [
+        "t01",
+        "t02",
+        "t03",
+        "t04",
+        "t05",
+        "t06"
+      ],
+      "parts": [
+        {
+          "file": "part1",
+          "slides": [
+            1,
+            46
+          ],
+          "prefix": "l1-"
+        }
+      ],
+      "weight": {
+        "slides": 0.075
+      }
+    },
+    {
+      "id": "L4",
+      "n": 4,
+      "label": "Lectures 4 to 6",
+      "title": "MIPS Instruction Set",
+      "deck": [
+        {
+          "source": "s02",
+          "pages": [
+            1,
+            41
+          ]
+        }
+      ],
+      "topics": [
+        "t07",
+        "t08",
+        "t09",
+        "t10",
+        "t11",
+        "t12"
+      ],
+      "parts": [
+        {
+          "file": "part2",
+          "slides": [
+            1,
+            41
+          ],
+          "prefix": "l4-"
+        }
+      ],
+      "weight": {
+        "slides": 0.067
+      }
+    },
+    {
+      "id": "L7",
+      "n": 7,
+      "label": "Lectures 7 and 8",
+      "title": "Arithmetic for Computers",
+      "deck": [
+        {
+          "source": "s03",
+          "pages": [
+            1,
+            51
+          ]
+        }
+      ],
+      "topics": [
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18",
+        "t19"
+      ],
+      "parts": [
+        {
+          "file": "part3",
+          "slides": [
+            1,
+            51
+          ],
+          "prefix": "l7-"
+        }
+      ],
+      "weight": {
+        "slides": 0.083
+      }
+    },
+    {
+      "id": "L10",
+      "n": 10,
+      "label": "Lectures 10 and 11",
+      "title": "ALU Design",
+      "deck": [
+        {
+          "source": "s04",
+          "pages": [
+            1,
+            14
+          ]
+        }
+      ],
+      "topics": [
+        "t20",
+        "t21"
+      ],
+      "parts": [
+        {
+          "file": "part4",
+          "slides": [
+            1,
+            14
+          ],
+          "prefix": "l10-"
+        }
+      ],
+      "weight": {
+        "slides": 0.023
+      }
+    },
+    {
+      "id": "L12",
+      "n": 12,
+      "label": "Lectures 12 and 13",
+      "title": "Single Cycle Datapath Implementation",
+      "deck": [
+        {
+          "source": "s05",
+          "pages": [
+            1,
+            25
+          ]
+        }
+      ],
+      "topics": [
+        "t22",
+        "t23",
+        "t24"
+      ],
+      "parts": [
+        {
+          "file": "part5",
+          "slides": [
+            1,
+            25
+          ],
+          "prefix": "l12-"
+        }
+      ],
+      "weight": {
+        "slides": 0.041
+      }
+    },
+    {
+      "id": "L13",
+      "n": 13,
+      "label": "Lecture 13",
+      "title": "Single Cycle Control Unit",
+      "deck": [
+        {
+          "source": "s06",
+          "pages": [
+            1,
+            31
+          ]
+        }
+      ],
+      "topics": [
+        "t25",
+        "t26",
+        "t27"
+      ],
+      "parts": [
+        {
+          "file": "part6",
+          "slides": [
+            1,
+            31
+          ],
+          "prefix": "l13-"
+        }
+      ],
+      "weight": {
+        "slides": 0.05
+      }
+    },
+    {
+      "id": "L14",
+      "n": 14,
+      "label": "Lectures 14 and 15",
+      "title": "Multicycle Datapath Implementation",
+      "deck": [
+        {
+          "source": "s07",
+          "pages": [
+            1,
+            35
+          ]
+        }
+      ],
+      "topics": [
+        "t28",
+        "t29",
+        "t30"
+      ],
+      "parts": [
+        {
+          "file": "part7",
+          "slides": [
+            1,
+            35
+          ],
+          "prefix": "l14-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 16 and 17",
+      "weight": {
+        "slides": 0.057
+      }
+    },
+    {
+      "id": "L16",
+      "n": 16,
+      "label": "Lectures 16 and 17",
+      "title": "Multicycle Control",
+      "deck": [
+        {
+          "source": "s08",
+          "pages": [
+            1,
+            34
+          ]
+        }
+      ],
+      "topics": [
+        "t31",
+        "t32",
+        "t33",
+        "t34",
+        "t35"
+      ],
+      "parts": [
+        {
+          "file": "part8",
+          "slides": [
+            1,
+            34
+          ],
+          "prefix": "l16-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 18 and 19",
+      "weight": {
+        "slides": 0.055
+      }
+    },
+    {
+      "id": "L18",
+      "n": 18,
+      "label": "Lectures 18 to 20",
+      "title": "Pipelined Architecture",
+      "deck": [
+        {
+          "source": "s09",
+          "pages": [
+            1,
+            62
+          ]
+        }
+      ],
+      "topics": [
+        "t36",
+        "t37",
+        "t38",
+        "t39",
+        "t40"
+      ],
+      "parts": [
+        {
+          "file": "part9",
+          "slides": [
+            1,
+            32
+          ],
+          "prefix": "l18a-"
+        },
+        {
+          "file": "part10",
+          "slides": [
+            33,
+            62
+          ],
+          "prefix": "l18b-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 20 to 23",
+      "weight": {
+        "slides": 0.101
+      }
+    },
+    {
+      "id": "L21",
+      "n": 21,
+      "label": "Lectures 21 to 25",
+      "title": "Pipelined Hazards",
+      "deck": [
+        {
+          "source": "s10",
+          "pages": [
+            1,
+            49
+          ]
+        }
+      ],
+      "topics": [
+        "t41",
+        "t42",
+        "t43",
+        "t44",
+        "t45"
+      ],
+      "parts": [
+        {
+          "file": "part11",
+          "slides": [
+            1,
+            34
+          ],
+          "prefix": "l21a-"
+        },
+        {
+          "file": "part12",
+          "slides": [
+            35,
+            49
+          ],
+          "prefix": "l21b-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 24 to 27",
+      "weight": {
+        "slides": 0.08
+      }
+    },
+    {
+      "id": "L25",
+      "n": 25,
+      "label": "Lectures 25 to 27",
+      "title": "Branch Predictors",
+      "deck": [
+        {
+          "source": "s11",
+          "pages": [
+            1,
+            43
+          ]
+        }
+      ],
+      "topics": [
+        "t46",
+        "t47",
+        "t48",
+        "t49",
+        "t50"
+      ],
+      "parts": [
+        {
+          "file": "part13",
+          "slides": [
+            1,
+            43
+          ],
+          "prefix": "l25-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 28 to 30",
+      "weight": {
+        "slides": 0.07
+      }
+    },
+    {
+      "id": "L30",
+      "n": 30,
+      "label": "Lectures 30 to 36",
+      "title": "Memory Hierarchy",
+      "deck": [
+        {
+          "source": "s12",
+          "pages": [
+            1,
+            69
+          ]
+        }
+      ],
+      "topics": [
+        "t51",
+        "t52",
+        "t53",
+        "t54",
+        "t55",
+        "t56",
+        "t57"
+      ],
+      "parts": [
+        {
+          "file": "part14",
+          "slides": [
+            1,
+            34
+          ],
+          "prefix": "l30a-"
+        },
+        {
+          "file": "part15",
+          "slides": [
+            35,
+            69
+          ],
+          "prefix": "l30b-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 31 to 37",
+      "weight": {
+        "slides": 0.112
+      }
+    },
+    {
+      "id": "L37",
+      "n": 37,
+      "label": "Lectures 37 to 41",
+      "title": "Instruction Level Parallelism I",
+      "deck": [
+        {
+          "source": "s13",
+          "pages": [
+            1,
+            88
+          ]
+        }
+      ],
+      "topics": [
+        "t58",
+        "t59",
+        "t60",
+        "t61",
+        "t62"
+      ],
+      "parts": [
+        {
+          "file": "part16",
+          "slides": [
+            1,
+            24
+          ],
+          "prefix": "l37a-"
+        },
+        {
+          "file": "part17",
+          "slides": [
+            25,
+            59
+          ],
+          "prefix": "l37b-"
+        },
+        {
+          "file": "part18",
+          "slides": [
+            60,
+            88
+          ],
+          "prefix": "l37c-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 38 to 41",
+      "weight": {
+        "slides": 0.143
+      }
+    },
+    {
+      "id": "L42",
+      "n": 42,
+      "label": "Lectures 42 and 43",
+      "title": "Instruction Level Parallelism II",
+      "deck": [
+        {
+          "source": "s14",
+          "pages": [
+            1,
+            27
+          ]
+        }
+      ],
+      "topics": [
+        "t63",
+        "t64",
+        "t65",
+        "t66"
+      ],
+      "parts": [
+        {
+          "file": "part19",
+          "slides": [
+            1,
+            27
+          ],
+          "prefix": "l42-"
+        }
+      ],
+      "handoutLectures": "LMS Lec 42 and 43",
+      "weight": {
+        "slides": 0.044
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "comparc-a",
+      "title": "Computer Architecture Notes: Lectures 1 to 20",
+      "html": "CompArch_Notes_L1_L20.html",
+      "units": [
+        "L1",
+        "L4",
+        "L7",
+        "L10",
+        "L12",
+        "L13",
+        "L14",
+        "L16",
+        "L18"
+      ],
+      "estimateMB": 15.3
+    },
+    {
+      "id": "comparc-b",
+      "title": "Computer Architecture Notes: Lectures 21 to 43",
+      "html": "CompArch_Notes_L21_L43.html",
+      "units": [
+        "L21",
+        "L25",
+        "L30",
+        "L37",
+        "L42"
+      ],
+      "estimateMB": 13.2
+    }
+  ],
+  "papers": [],
+  "ignored": [
+    {
+      "file": "labs/Lab1_Sheet_Final.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "labs/Lab_Sheet_2_Final.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "labs/Lab_Sheet_3_Final.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "labs/Lab4_sheet_aludesign.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "labs/Lab5_sheet_registerfile.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "labs/Lab_Sheet_6_Single_Cycle_Datapath_Final.pdf",
+      "role": "lab",
+      "reason": "lab sheet; user chose to leave the labs out of the lecture notes (2026-12-06)"
+    },
+    {
+      "file": "lab-exam-prep/Booklet1_Verilog_for_the_Lab.pdf",
+      "role": "revision",
+      "reason": "booklet made earlier; user chose to ignore (2026-12-06)"
+    },
+    {
+      "file": "lab-exam-prep/Booklet2_MIPS_ISA_ALU_Datapath.pdf",
+      "role": "revision",
+      "reason": "booklet made earlier; user chose to ignore (2026-12-06)"
+    },
+    {
+      "file": "lab-exam-prep/Booklet3_Pipelining_Prediction_Caches.pdf",
+      "role": "revision",
+      "reason": "booklet made earlier; user chose to ignore (2026-12-06)"
+    },
+    {
+      "file": "lab-exam-prep/Booklet4_Past_Papers_and_Mocks_Worked.pdf",
+      "role": "revision",
+      "reason": "booklet made earlier; user chose to ignore (2026-12-06)"
+    }
+  ],
+  "inventory": "/tmp/comparc-intake/inventory.json",
+  "precedence": "slides",
+  "writers": 3,
+  "decisions": [
+    {
+      "date": "2026-12-06",
+      "q": "Which exam?",
+      "a": "Whole course"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Lec Instruction Level Parallelism-II.pdf (CS G524 title slide)?",
+      "a": "Course LMS lists it as Lec 42-43, Module 6, after ILP-I: unit L42, placed last"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Booklets in lab-exam-prep?",
+      "a": "Ignore"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "No handout?",
+      "a": "Work from the decks in lecture order; topics derived from agendas and slide titles"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Lecture numbers",
+      "a": "Unit ids and labels follow the local file names; LMS numbering (from the course page screenshot) is recorded beside units L14 onward"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Approve the plan?",
+      "a": "Approved"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Pages",
+      "a": "Two pages, split at Lec 20: comparc-a (L1 to L18 decks) and comparc-b (L21 to L42 decks)"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Labs?",
+      "a": "Leave labs out"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Output folder",
+      "a": "Comparc/notes beside lectures/ (published HTML only)"
+    },
+    {
+      "date": "2026-12-06",
+      "q": "Slides versus instructor notes",
+      "a": "No instructor notes in the folder; precedence set to slides"
+    }
+  ],
+  "open": []
+}

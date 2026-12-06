@@ -1,0 +1,299 @@
+// Global keyboard shortcuts.
+//
+// Every single key action also has a modifier form (Alt, or Option on a Mac),
+// for readers whose browser extension (Vimium and similar) takes single keys.
+// Modifier forms are matched on event.code, so the character that Option
+// produces on a Mac keyboard does not matter.
+
+import { useEffect } from 'react';
+import { NAV_IDS } from './content';
+import { settings, toast, toggleFocus, toggleRevealAll, toggleTheme, ui } from './store';
+import type { UI } from './store';
+import { clearHighlight, goTo, jumpGoal, quietHover, setView } from './nav';
+import { goBack } from './linkNav';
+import {
+  HAS_SLIDES,
+  followReading,
+  markJump,
+  openSlidePeek,
+  slideState,
+  stepSlide,
+  toggleSlides,
+  toggleSlidesWindow,
+} from './slideSync';
+import { IS_MAC, MOD_ALT, MOD_CMD, altKey } from './keys';
+import { pinFigureOnLine, unpinAllOrRestore } from './pins';
+import { nudgeHeight, nudgeWidth, panelOpen, resetPanel } from './panel';
+import { cancelLanding } from './jump';
+import { togglePanelFocus } from './panelFocus';
+
+export function isTyping(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || !el.tagName) return false;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable;
+}
+
+// A control inside a "Try it" simulator, where single keys belong to the control.
+const CONTROL = 'input, select, textarea, button, [role="slider"], [contenteditable]:not([contenteditable="false"])';
+function inControl(target: EventTarget | null): boolean {
+  const el = target instanceof Element ? target : null;
+  if (!el || !el.closest('.tryit-body')) return false;
+  return !!el.closest(CONTROL);
+}
+
+type Action =
+  | 'next'
+  | 'prev'
+  | 'solutions'
+  | 'practice'
+  | 'revise'
+  | 'focus'
+  | 'theme'
+  | 'back'
+  | 'slides'
+  | 'slideNext'
+  | 'slidePrev'
+  | 'slideFollow'
+  | 'slideLarge'
+  | 'slidesWindow'
+  | 'pin'
+  | 'pinsClear';
+
+const SINGLE: Record<string, Action> = {
+  j: 'next',
+  k: 'prev',
+  s: 'solutions',
+  p: 'practice',
+  r: 'revise',
+  f: 'focus',
+  t: 'theme',
+  b: 'back',
+  l: 'slides',
+  ']': 'slideNext',
+  '[': 'slidePrev',
+  '.': 'slideFollow',
+  o: 'slideLarge',
+  d: 'pin',
+};
+
+const WITH_ALT: Record<string, Action> = {
+  KeyJ: 'next',
+  KeyK: 'prev',
+  KeyS: 'solutions',
+  KeyP: 'practice',
+  KeyR: 'revise',
+  KeyF: 'focus',
+  KeyT: 'theme',
+  KeyB: 'back',
+  KeyL: 'slides',
+  BracketRight: 'slideNext',
+  BracketLeft: 'slidePrev',
+  Period: 'slideFollow',
+  KeyO: 'slideLarge',
+  KeyD: 'pin',
+};
+
+const SLIDE_ACTIONS = new Set<Action>(['slides', 'slideNext', 'slidePrev', 'slideFollow', 'slideLarge', 'slidesWindow']);
+
+function toggleView(v: UI['view']) {
+  setView(ui.get().view === v ? 'notes' : v);
+}
+
+function step(d: number) {
+  if (ui.get().view !== 'notes') return;
+  // from the section a jump is still heading to (the active section follows
+  // only once it has settled), so a held j or k moves on each time
+  const g = jumpGoal();
+  const i = NAV_IDS.indexOf(g && NAV_IDS.includes(g) ? g : ui.get().active);
+  const next = NAV_IDS[Math.min(NAV_IDS.length - 1, Math.max(0, i + d))];
+  if (!next) return;
+  markJump(); // the slide commits on arrival, not after the scroll settles
+  goTo(next, { back: false }); // stepping in order is not a jump: no Back chip
+}
+
+// The slide keys act while the slides are shown (in the rail or the separate
+// window); otherwise they say how to show them.
+function slidesShown(viaAlt: boolean): boolean {
+  if (settings.get().slides || slideState.get().out) return true;
+  toast(`Slides are hidden. Press ${altKey('L')}${viaAlt ? '' : ' or l'} to show them`);
+  return false;
+}
+
+function run(a: Action, viaAlt: boolean) {
+  switch (a) {
+    case 'next':
+      step(1);
+      break;
+    case 'prev':
+      step(-1);
+      break;
+    case 'solutions':
+      toggleRevealAll();
+      break;
+    case 'practice':
+      toggleView('practice');
+      break;
+    case 'revise':
+      toggleView('revise');
+      break;
+    case 'theme':
+      toggleTheme();
+      break;
+    case 'focus':
+      toggleFocus(viaAlt ? 'alt' : 'key');
+      break;
+    case 'pin':
+      pinFigureOnLine();
+      break;
+    case 'pinsClear':
+      unpinAllOrRestore();
+      break;
+    case 'back':
+      markJump();
+      if (!goBack()) toast('Nothing to go back to');
+      break;
+    case 'slides':
+      toggleSlides();
+      break;
+    case 'slideNext':
+      if (slidesShown(viaAlt)) stepSlide(1);
+      break;
+    case 'slidePrev':
+      if (slidesShown(viaAlt)) stepSlide(-1);
+      break;
+    case 'slideFollow':
+      if (slidesShown(viaAlt)) followReading();
+      break;
+    case 'slideLarge':
+      if (slidesShown(viaAlt)) openSlidePeek();
+      break;
+    case 'slidesWindow':
+      toggleSlidesWindow();
+      break;
+  }
+}
+
+export { IS_MAC, MOD_ALT, MOD_CMD };
+
+export function useShortcuts(): void {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key;
+      const cmd = e.metaKey || e.ctrlKey;
+
+      // Ctrl or Cmd + K: search, from anywhere (also while typing)
+      if (cmd && !e.altKey && !e.shiftKey && (k.toLowerCase() === 'k' || e.code === 'KeyK')) {
+        e.preventDefault();
+        ui.set({ search: !ui.get().search, help: false, lightbox: null });
+        return;
+      }
+      // Ctrl or Cmd + /: the shortcut sheet
+      if (cmd && !e.altKey && e.code === 'Slash') {
+        if (isTyping(e.target)) return;
+        const help = ui.get().help;
+        if (!help && document.querySelector('dialog[open]')) return;
+        e.preventDefault();
+        ui.set({ help: !help, options: false });
+        return;
+      }
+      if (cmd) return;
+      if (isTyping(e.target)) return;
+      if (document.querySelector('dialog[open]')) return; // dialogs handle their own keys
+
+      // Alt or Option + letter
+      if (e.altKey) {
+        if (e.shiftKey) {
+          // Option Shift L: the slides to a separate window and back
+          if (e.code === 'KeyL' && HAS_SLIDES) {
+            e.preventDefault();
+            run('slidesWindow', true);
+          }
+          // Option Shift D: unpin all pinned diagrams, or bring them back
+          if (e.code === 'KeyD') {
+            e.preventDefault();
+            run('pinsClear', true);
+          }
+          // Option Shift P: keyboard focus into the side panel, and back to the reading position
+          if (e.code === 'KeyP') {
+            e.preventDefault();
+            togglePanelFocus();
+            return;
+          }
+          // Option Shift arrows and 0: the side panel's dividers (only while it is open)
+          if (panelOpen()) {
+            const act: Record<string, () => void> = {
+              ArrowLeft: () => nudgeWidth(-32),
+              ArrowRight: () => nudgeWidth(32),
+              ArrowUp: () => nudgeHeight(-32),
+              ArrowDown: () => nudgeHeight(32),
+              Digit0: resetPanel,
+            };
+            const f = act[e.code];
+            if (f) {
+              e.preventDefault();
+              f();
+            }
+          }
+          return;
+        }
+        const a = WITH_ALT[e.code];
+        if (!a) return;
+        if (SLIDE_ACTIONS.has(a) && !HAS_SLIDES) return;
+        e.preventDefault();
+        run(a, true);
+        return;
+      }
+
+      // leave single keys alone while a simulator control has focus (links
+      // and plain text inside a simulator do not count)
+      if (inControl(e.target) && k !== '?' && k !== '/') return;
+
+      // letters match whatever the case (Caps Lock), but not with Shift held
+      const a = k.length === 1 && !e.shiftKey ? SINGLE[k.toLowerCase()] : undefined;
+      if (a) {
+        if (SLIDE_ACTIONS.has(a) && !HAS_SLIDES) return;
+        run(a, false);
+        return;
+      }
+      // Shift L: the slides to a separate window and back
+      if (k === 'L' && e.shiftKey && HAS_SLIDES) {
+        run('slidesWindow', false);
+        return;
+      }
+      // Shift D: unpin all pinned diagrams, or bring them back
+      if (k === 'D' && e.shiftKey) {
+        run('pinsClear', false);
+        return;
+      }
+      switch (k) {
+        case '/':
+          e.preventDefault();
+          ui.set({ search: true });
+          break;
+        case '?':
+          e.preventDefault();
+          ui.set({ help: true, options: false });
+          break;
+        case 'g':
+          markJump();
+          quietHover();
+          cancelLanding('user'); // a jump still holding its place lets go
+          window.scrollTo(0, 0);
+          break;
+        case '+':
+        case '=':
+          settings.set((s) => ({ fs: Math.min(3, s.fs + 1) as 1 | 2 | 3 }));
+          break;
+        case '-':
+          settings.set((s) => ({ fs: Math.max(1, s.fs - 1) as 1 | 2 | 3 }));
+          break;
+        case 'Escape':
+          if (ui.get().drawer) ui.set({ drawer: false });
+          else if (!ui.get().options) clearHighlight();
+          break;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+}

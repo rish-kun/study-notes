@@ -1,0 +1,140 @@
+/* motion.css: owned by WP-L, loaded last. Shared motion tokens used by every
+   work package; the values belong to WP-L.
+
+   Every rule that moves something has a counterpart in the reduced motion
+   block at the end, which turns it off. The motion debug mode (?motion=debug)
+   switches those blocks off, so all of this can still be inspected there;
+   script driven motion (lib/motion.ts) follows the same rule. */
+:root {
+  --dur-1: 120ms;
+  --dur-2: 160ms;
+  --dur-3: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-std: ease;
+}
+
+/* ------------------------------------------------------------------ dialogs
+   One entrance for every dialog (search, help, figure peek, link peek): fade
+   with a 6px rise and a 0.985 scale, the backdrop fading in with it. The exit
+   is the reverse over --dur-1, played while the dialog carries data-closing
+   (Modal.tsx calls close() once it has finished). */
+
+.modal[open] {
+  animation: modal-in var(--dur-2) var(--ease-out) backwards;
+}
+.modal[open]::backdrop {
+  animation: backdrop-in var(--dur-2) var(--ease-std) backwards;
+}
+.modal[open][data-closing] {
+  pointer-events: none;
+  animation: modal-out var(--dur-1) ease-in forwards;
+}
+.modal[open][data-closing]::backdrop {
+  animation: backdrop-out var(--dur-1) ease-in forwards;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------- link hover card */
+
+@keyframes xcard-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+}
+@keyframes xcard-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+@keyframes xcard-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+/* ------------------------------------------------------ top bar notice
+   The Back chip and the resume note: a short fade with a 3px drop. */
+
+@keyframes topnote-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes topnote-out {
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* -------------------------------------------------------------- theme fade
+   html[data-theme-fade] is present for 220ms around a theme change (set by
+   lib/motion.ts). Only the page and its main surfaces fade, not every node,
+   to keep the switch cheap. The .app prefix outranks the shell's own
+   "transition: none" on the desktop sidebar. */
+
+html[data-theme-fade],
+html[data-theme-fade] body,
+html[data-theme-fade] .app :is(.topbar, .sidebar, .main, .callout, .qa, .fig-group, .table-wrap, .tryit, .modal) {
+  transition:
+    background-color 150ms var(--ease-std),
+    color 150ms var(--ease-std),
+    border-color 150ms var(--ease-std),
+    fill 150ms var(--ease-std);
+}
+
+/* ------------------------------------------------------- search hit flash
+   Shorter than the 2.6s of the base styles. */
+
+.flash {
+  animation-duration: 1.6s;
+}
+
+/* ------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .modal[open],
+  .modal[open]::backdrop,
+  .modal[open][data-closing],
+  .modal[open][data-closing]::backdrop,
+  .xcard,
+  .xcard[data-side='above'],
+  .xcard.is-closing,
+  .topnote-chip,
+  .topnote-chip.is-closing,
+  .flash {
+    animation: none;
+  }
+  .back-mini,
+  a.xref,
+  html[data-theme-fade],
+  html[data-theme-fade] body,
+  html[data-theme-fade] .app :is(.topbar, .sidebar, .main, .callout, .qa, .fig-group, .table-wrap, .tryit, .modal) {
+    transition: none;
+  }
+}

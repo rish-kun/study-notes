@@ -1,0 +1,560 @@
+                 Computer Architecture (CS F342)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+                                                    BITS Pilani
+                                                 Pilani Campus
+
+
+
+
+First Semester 2026-2027
+Lecture 1-3 [Course Introduction and CPU Performance
+Measurement]
+Today’s Agenda
+
+• Course Administration
+• Course Overview
+• Introduction
+• Computer Performance
+
+
+
+
+                                                                      3
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+  Course Administration
+
+• Lab Sessions
+ - Will be started from 18th AUG 2026
+• Evaluation Plan
+ - Midsem Exam [30%], Lab Exam [22%],
+ - Lab Participation [03%], Compre Exam [45%]
+
+
+
+
+                                                                                  4
+                                  Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Introduction
+
+• Rapidly Changing Field
+ - Vacuum tube -> transistor -> IC -> VLSI
+ - In less than 20 years there is 2000 times cost reduction
+ - During the same period the performance has gone up
+    by more than 2000 times
+
+
+
+
+                                                                               5
+                             Computer Architecture CS F342     BITS Pilani, Pilani Campus
+What is Moore’s Law?
+• Moore's Law was first postulated in 1965 by Gordon Moore, a
+  former CEO of Intel.
+                The number of transistors
+                in an integrated circuit will
+                double every two years.
+
+
+              “It can't continue forever. The nature of
+              exponentials is that you push them out and
+              eventually disaster happens.”
+ - Gordon Moore                   6
+                           Computer Architecture CS F342      BITS Pilani, Pilani Campus
+A Visualization of Moore’s Law [.1]
+
+
+
+
+                                                 We can see exponential
+                                                 relationship between the year
+                                                 of manufacture and the
+                                                 transistor count.
+
+                  Source: ourworldindata.org                                               7
+                           Computer Architecture CS F342                   BITS Pilani, Pilani Campus
+Moore’s Law Visualization [..2]
+
+
+
+
+                                                                       8
+                       Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Uniprocessor Performance (Single Core)
+
+
+
+
+                                                                     9
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Feature Size - Size of a transistor on a chip
+
+
+
+
+                   We are currently at 0.003 µm                           10
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Average Transistor Cost Per Year
+
+
+
+
+                                                                      11
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Five Components of a Computer
+
+
+
+
+                                                                    12
+                    Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Our Focus will be…
+
+• Things we’ll be learning:
+ - How computers work, what’s a good design, what’s not?
+ - How to make them?
+ - Issues affecting modern processors (e.g., caches, pipelines).
+ - The processor (CPU)…
+      • Datapath
+      • Control
+ - Implemented using millions of transistors
+ - Impossible to understand by looking at individual transistors
+ - We need…
+
+                                                                                     13
+                               Computer Architecture CS F342         BITS Pilani, Pilani Campus
+The Instruction Set: A Critical Interface
+
+
+
+
+   Modern Instruction Set Architectures:
+   80x86/Pentium/K6, PowerPC, DEC Alpha, MIPS, SPARC, HP                      14
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+What is Computer Architecture?
+
+             Instruction Set Architecture
+                           +
+               Machine Organization
+
+
+
+
+                                                                      15
+                      Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Course Outline
+
+• Performance issues
+• A specific instruction set architecture
+• Arithmetic and how to build an ALU
+• Constructing a processor to execute our instructions Pipelining
+  to improve performance
+• Memory: caches and virtual memory
+• I/O
+
+                                                                           16
+                         Computer Architecture CS F342     BITS Pilani, Pilani Campus
+Why Performance?
+
+• Performance is the key to understand underlying motivation for
+  the hardware and its organization.
+• Measure, report, and summarize performance to enable users to
+ - Make intelligent choices
+ - See through the marketing hype!
+• Why is some hardware better than others for different programs?
+• What factors of system performance are hardware related?
+ - (e.g., do we need a new machine, or a new operating system?)
+• How does the machine's instruction set affect performance?
+                                                                                   17
+                            Computer Architecture CS F342          BITS Pilani, Pilani Campus
+Defining Performance
+• Which airplane has the best performance?
+
+
+
+
+                                                                          18
+                          Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Computer Performance: TIME, TIME, TIME
+
+• Response Time (elapsed time, latency):
+ - How long does it take for my job to run?
+                                                                 Individual
+ - How long does it take to execute (start to finish) my job?   user
+ - How long must I wait for the database query?                 concerns…
+• Throughput:
+ - How many jobs can the machine run at once?
+ - What is the average execution rate?
+ - How much work is getting done?
+
+                                                                                   19
+                            Computer Architecture CS F342          BITS Pilani, Pilani Campus
+Execution Time
+
+• Elapsed time
+   • Total response time including all aspects
+   • Includes CPU time + Memory access time + Wait time (I/O, other
+     programs, etc.)
+• CPU time
+   • Time spent in processing a given job or task
+   • Does not count waiting for I/O or time spent running other programs
+   • Comprises user CPU time and system CPU time
+• Our focus: User CPU time (CPU execution time or, simply,
+  Execution Time)
+   • Time spent executing the lines of code that are in our program
+                                                                                           20
+                                Computer Architecture CS F342              BITS Pilani, Pilani Campus
+Relative Performance
+
+• Performance = 1/Execution time
+• Suppose “X is n times faster than Y”
+
+ Performance X / Performance Y
+      = Execution Time Y/ Execution Time X = n
+
+• Example: Time taken to run a program
+ - 10 sec on X, 15 sec on Y
+
+                                                                               21
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Clock Cycle
+
+• Instead of reporting execution time in seconds, we often use cycles
+• In computers, hardware events progress cycle by cycle
+
+
+
+
+• Cycle time (clock period): Duration of a clock cycle
+ - e.g., 250 ps = 0.25 ns = 250×10-12 sec
+• Clock rate (frequency): Cycles per second
+   • e.g., 10 GHz = 10 × 109 cycles/sec
+                                                                                   22
+                             Computer Architecture CS F342         BITS Pilani, Pilani Campus
+Performance Equation -I
+ seconds   cycles   seconds
+         =        
+ program program     cycle
+
+Equivalently
+CPU execution time =   CPU clock cycles  Clock cycle time
+for a program          for a program
+
+
+
+To improve performance, one can either:
+• Reduce the number of cycles for a program.
+• Reduce the clock cycle time.
+• Hardware designer must often trade off clock rate against clock cycle count.
+                                                                                             23
+                                     Computer Architecture CS F342           BITS Pilani, Pilani Campus
+Example
+
+• Computer A: 2 GHz clock, 10 sec CPU time
+• Designing Computer B
+  • Aim for 6 sec CPU time
+  • Can do faster clock, but causes 1.2 × clock cycles
+• How fast must Computer B clock be?
+
+
+
+
+                                                                            24
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+How many cycles are required for a program?
+
+• Can we assume number of cycles = number of instructions?
+
+
+                                                                1st instruction   2nd instruction   3rd instruction
+                                                                                                                      4th   5th     6th   ...
+                                                                                                                                                 time
+• Multiplication takes more time than addition.
+• Floating point operations take longer than integer ones.
+• Accessing memory takes more time than accessing registers.
+• Important point:
+ - Changing the cycle time often changes the number of cycles required for
+     various instructions because it means changing the hardware design.
+                                                                                                                                                  25
+                                Computer Architecture CS F342                                                                     BITS Pilani, Pilani Campus
+Terminology
+
+• A given program will require:
+ - Some number of instructions (machine instructions)
+ - Some number of cycles
+ - Some number of seconds
+
+• We have a vocabulary that relates these quantities:
+ - cycle time (seconds per cycle)
+ - clock rate (cycles per second)
+ - (average) CPI (cycles per instruction)
+      • A floating point intensive application might have a higher average CPI
+                                                                                                 26
+                                     Computer Architecture CS F342               BITS Pilani, Pilani Campus
+Performance Measure
+• Performance is determined by execution time
+
+• Can any of these variables be used as performance measure?
+ - # of cycles to execute program?
+ - # of cycles per second?
+ - average # of cycles per instruction?
+ - # of instructions in program?
+ - average # of instructions per second?
+
+
+
+                                                                               27
+                               Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Performance Equation - II
+CPU execution time     Instruction count  average CPI  Clock cycle time
+                   =
+for a program          for a program
+
+
+
+• Derive the above equation from Performance Equation I
+                seconds    cycles   seconds
+                        =         
+                program   program    cycle
+
+
+
+
+                                                                                            28
+                                      Computer Architecture CS F342         BITS Pilani, Pilani Campus
+CPI Example-1
+
+• For a program:
+  • Computer A has a clock cycle time of 10 ns and a CPI of 2.0
+  • Computer B has a clock cycle time of 20 ns and a CPI of 1.2
+  • Same Instruction Set
+• Which machine is faster for this program, and by how much?
+
+
+
+
+                                                                                  29
+                           Computer Architecture CS F342          BITS Pilani, Pilani Campus
+More on CPI
+• If different instruction classes take different numbers of cycles
+
+
+
+
+• Weighted average CPI
+
+
+
+
+                                                                             30
+                         Computer Architecture CS F342       BITS Pilani, Pilani Campus
+CPI Example-2
+• A compiler designer is trying to decide between two code sequences using
+  instructions in classes A, B, C for a particular computer.
+
+   Class                  A            B                  C
+   CPI for class          1            2                  3
+   IC in sequence 1       2            1                  2
+   IC in sequence 2       4            1                  1
+
+   Sequence 1: IC = 5                                          Sequence 2: IC = 6
+       ◼ Clock Cycles                                            ◼ Clock Cycles
+         = 2×1 + 1×2 + 2×3                                         = 4×1 + 1×2 + 1×3
+         = 10                                                      =9
+       ◼ Avg. CPI = 10/5 = 2.0                                   ◼ Avg. CPI = 9/6 = 1.5
+                                                                                                   31
+                               Computer Architecture CS F342                       BITS Pilani, Pilani Campus
+MIPS Rate
+
+• MIPS: Million of instructions per second
+• Specifies instruction execution rate
+
+
+
+
+• Faster computer have higher MIPS rating.
+
+
+
+
+                                                                            32
+                            Computer Architecture CS F342   BITS Pilani, Pilani Campus
+MIPS Rate Example
+
+• Which computer is faster for a given program?
+
+
+
+
+                                                                        33
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+CPI Example-2 (Revisit)
+• A compiler designer is trying to decide between two code sequences using
+  instructions in classes A, B, C for a particular computer.
+   Class                  A            B                  C
+   CPI for class          1            2                  3
+   IC in sequence 1       2            1                  2
+   IC in sequence 2       4            1                  1
+
+
+• Which code sequence executes the most instructions?
+• Which will be faster?
+• What is the CPI for each sequence?
+
+                                                                                             34
+                               Computer Architecture CS F342                 BITS Pilani, Pilani Campus
+Performance Summary
+
+
+
+
+• Performance depends on -
+• Algorithm: affects IC, possibly CPI
+• Programming language: affects IC, CPI
+• Compiler: affects IC, CPI
+• Instruction set architecture: affects IC, CPI, Tc
+                                                                           35
+                           Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Benchmarks
+
+• Performance best determined by running a real application
+ - Use programs typical of expected workload
+ - or, typical of expected class of applications
+     • e.g., compilers/editors, scientific applications, graphics, etc.
+
+
+• Benchmark suites
+ - Perfect Club: set of application codes
+ - Livermore Loops: 24 loop kernels
+ - Linpack: linear algebra package
+ - SPEC: mix of code from industry
+                                                                                          36
+                                 Computer Architecture CS F342            BITS Pilani, Pilani Campus
+SPEC (Standard Performance Evaluation
+Corporation)
+
+• Sponsored by industry but independent and self-managed -
+  trusted by code developers and machine vendors
+
+• Clear guides for testing, see www.spec.org
+
+• Regular updates (benchmarks are dropped and new ones added
+  periodically according to relevance)
+
+• Specialized benchmarks for particular classes of applications
+                                                                           37
+                         Computer Architecture CS F342     BITS Pilani, Pilani Campus
+SPEC History
+• First Round: SPEC CPU89
+ - 10 programs yielding a single number
+• Second Round: SPEC CPU92
+ - SPEC CINT92 (6 integer programs) and SPEC CFP92 (14 floating point programs)
+ - Compiler flags can be set differently for different programs
+• Third Round: SPEC CPU95
+ - New set of programs: SPEC CINT95 (8 integer programs) and SPEC CFP95 (10 floating
+     point)
+ - Single flag setting for all programs
+• Fourth Round: SPEC CPU2000
+ - New set of programs: SPEC CINT2000 (12 integer programs) and SPEC CFP2000 (14
+     floating point)
+ - Single flag setting for all programs
+ - Programs in C, C++, Fortran 77, and Fortran 90
+                                                                                                    38
+                                  Computer Architecture CS F342                     BITS Pilani, Pilani Campus
+CINT2000 (Integer component of SPEC
+CPU2000)
+
+
+
+
+                                                                    39
+                    Computer Architecture CS F342   BITS Pilani, Pilani Campus
+CFP2000 (Floating point component of
+SPEC CPU2000)
+
+
+
+
+                                                                     40
+                     Computer Architecture CS F342   BITS Pilani, Pilani Campus
+SPEC CPU Benchmark
+
+• SPEC CPU2006
+ - Elapsed time to execute a selection of programs
+     • Negligible I/O, so focuses on CPU performance
+ - Normalize relative to reference machine
+ - Summarize as geometric mean of performance ratios
+     • CINT2006 (integer) and CFP2006 (floating-point)
+
+
+
+
+                                                                              41
+                              Computer Architecture CS F342   BITS Pilani, Pilani Campus
+SPECfp2000 Execution times for SUN Ultra 5
+
+                                                        The choice of the reference
+                                                        computer is irrelevant when
+                                                        the comparisons are made
+                                                        as a ratio
+
+                                                        The ratio of the execution
+                                                        times is identical to the ratio
+                                                        of the SPECRatios
+
+                                                        The ratio of the geometric
+                                                        means is identical to the
+                                                        geometric mean of the
+                                                        performance ratios
+                                                                                           42
+                        Computer Architecture CS F342                      BITS Pilani, Pilani Campus
+Amdahl’s Law [.1]
+
+• Improving an aspect of a computer and expecting a
+  proportional improvement in overall performance
+
+
+
+
+                                                                        43
+                        Computer Architecture CS F342   BITS Pilani, Pilani Campus
+Amdahl’s Law [..2]
+• Speedup
+  = Perfnew/Perfold
+  = Exec_timeold/Exec_timenew
+         1
+  =                                                    Taffected
+      (1−𝑓)+
+             𝑓
+             𝑃
+                                    Timproved =                     + Tunaffected
+                                                improvemen t factor
+• Example-1
+ - Floating point (FP) instructions are improved to run two times faster, but
+     only 10% of actual instructions are FP. How much is the speedup?
+
+
+                                                                                                  44
+                                 Computer Architecture CS F342                    BITS Pilani, Pilani Campus
+Example-2
+• Suppose a program runs in 100 seconds on a machine, with
+  multiply responsible for 80 seconds of this time.
+• How much do we have to improve the speed of multiplication
+  if we want the program to run four times faster?
+
+• How much do we have to improve the speed of multiplication
+  to run the program 5 times faster?
+• Observation
+ - Performance improvement from using the faster mode is limited by
+    the fraction of the faster mode that can be applied.
+                                                                               45
+                          Computer Architecture CS F342        BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   46
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

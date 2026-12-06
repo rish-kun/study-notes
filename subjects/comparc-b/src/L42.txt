@@ -1,0 +1,490 @@
+                 Adv. Computer Architecture (CS
+                 G524)
+   BITS Pilani                                         Virendra S Shekhawat
+Pilani Campus
+                      Department of Computer Science and Information Systems
+Outline
+
+• Speculation
+• Speculative Tomasulo Example
+• Memory Aliases
+• Exceptions
+• VLIW
+• Increasing instruction bandwidth
+• Register Renaming vs. Reorder Buffer
+• Value Prediction
+
+
+                                         BITS Pilani, Pilani Campus
+Speculation for greater ILP
+
+• Greater ILP: Overcome control dependence by
+  hardware speculating on outcome of branches and
+  executing program as if guesses were correct
+ - Speculation  fetch, issue, and execute instructions as if branch
+     predictions were always correct
+ - Dynamic scheduling  only fetches and issues instructions
+
+
+• Essentially a data flow execution model: Operations
+  execute as soon as their operands are available
+
+                                                                         BITS Pilani, Pilani Campus
+Speculation for greater ILP
+
+ • Three components of HW-based speculation:
+   1. Dynamic branch prediction to choose which instructions to
+      execute
+   2. Speculation to allow execution of instructions before control
+      dependences are resolved
+      • Ability to undo effects of incorrectly speculated sequence
+   3. Dynamic scheduling to deal with scheduling of different
+      combinations of basic blocks
+
+
+
+                                                                     BITS Pilani, Pilani Campus
+Adding Speculation to Tomasulo
+
+• Must separate execution from allowing instruction to finish
+  or “commit”
+• This additional step called instruction commit
+• When an instruction is no longer speculative, allow it to
+  update the register file or memory
+• Requires additional set of buffers to hold results of
+  instructions that have finished execution but have not
+  committed
+• This reorder buffer (ROB) is also used to pass results among
+  instructions that may be speculated
+
+                                                                 BITS Pilani, Pilani Campus
+Reorder Buffer (ROB)
+
+• In Tomasulo’s algorithm, once an instruction writes its result,
+  any subsequently issued instructions will find result in the
+  register file
+• With speculation, the register file is not updated until the
+  instruction commits
+ - We know definitively that the instruction should execute
+• Thus, the ROB supplies operands in interval between
+  completion of instruction execution and instruction commit
+ - ROB is a source of operands for instructions, just as reservation stations (RS)
+     provide operands in Tomasulo’s algorithm
+ - ROB extends architectured registers like RS
+
+                                                                                BITS Pilani, Pilani Campus
+Reorder Buffer Entry
+
+• Each entry in the ROB contains four fields:
+  1. Instruction type
+     • A branch (has no destination result), a store (has a memory address destination),
+       or a register operation (ALU operation or load, which has register destinations)
+  2. Destination
+     • Register number (for loads and ALU operations) or memory address (for stores)
+       where the instruction result should be written
+  3. Value
+     • Value of instruction result until the instruction commits
+  4. Ready
+     • Indicates that instruction has completed execution, and the value is ready
+
+                                                                                  BITS Pilani, Pilani Campus
+Reorder Buffer operation
+
+• Holds instructions in FIFO order, exactly as issued
+• When instructions complete, results placed into ROB
+ - Supplies operands to other instruction between execution
+     complete & commit  more registers like RS
+ - Tag results with ROB buffer number instead of reservation station
+• Instructions commit values at head of ROB placed in
+  registers                                            Reorder
+                                                        Buffer
+• As a result, easy to undo                 FP
+                                            Op
+  speculated instructions                  Queue       FP Regs
+  on mispredicted branchesCommit path
+  or on exceptions
+                                                         Res Stations    Res Stations
+                                                           FP Adder       FP Adder
+
+                                                                                        BITS Pilani, Pilani Campus
+Recall: 4 Steps of Speculative Tomasulo
+Algorithm
+1.Issue-get instruction from FP Op Queue
+    If reservation station and reorder buffer slot free, issue instruction & send operands &
+    reorder buffer no. for destination (this stage sometimes called “dispatch”)
+2.Execution-operate on operands (EX)
+    When both operands ready then execute; if not ready, watch CDB for result; when
+    both in reservation station, execute; checks RAW
+3.Write result-finish execution (WB)
+    Write on Common Data Bus to all awaiting FUs
+    & reorder buffer; mark reservation station available.
+4.Commit-update register with reorder result
+  (sometimes called “graduation”)
+    When instruction at head of reorder buffer & result present, update register with
+    result (or store to memory) and remove instruction from reorder buffer.
+    Mis-predicted branch flushes reorder buffer
+
+                                                                                               BITS Pilani, Pilani Campus
+Speculative Tomasulo Example
+
+    LD        F0    10 R2
+    ADDD      F10   F4 F0
+    DIVD      F2    F10 F6
+    BNEZ      F2    Exit
+    LD        F4    0    R3
+    ADDD      F0    F4 F9
+    SD        F4    0    R3
+    …
+Exit:
+
+
+                               BITS Pilani, Pilani Campus
+       Tomasulo With Reorder buffer:
+                                                         Done?
+FP Op                                                           ROB7   Newest
+Queue                                                           ROB6
+                                                                ROB5
+
+   Reorder Buffer                                               ROB4
+                                                                ROB3
+                                                                ROB2   Oldest
+                           F0           LD F0,10(R2)      N     ROB1
+
+
+
+            Registers                                    To
+                                                       Memory
+Dest                                                    from
+                          Dest
+                                                       Memory
+                                                   Dest
+                    Reservation                     1 10+R2
+                      Stations
+        FP adders                 FP multipliers
+
+
+                                                                           BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                          Done?
+FP Op                                                          ROB7   Newest
+Queue                                                          ROB6
+                                                               ROB5
+
+  Reorder Buffer                                               ROB4
+                                                               ROB3
+                           F10           ADDD F10,F4,F0    N   ROB2   Oldest
+                            F0           LD F0,10(R2)      N   ROB1
+
+
+
+            Registers                                   To
+                                                      Memory
+Dest                                                   from
+                           Dest
+ 2 ADDD R(F4),ROB1                                    Memory
+                                                    Dest
+                     Reservation                     1 10+R2
+                       Stations
+        FP adders                  FP multipliers
+
+
+                                                                          BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                          Done?
+FP Op                                                          ROB7   Newest
+Queue                                                          ROB6
+                                                               ROB5
+
+  Reorder Buffer            F2           DIVD F2,F10,F6    N
+                                                               ROB4
+                                                               ROB3
+                           F10           ADDD F10,F4,F0    N   ROB2   Oldest
+                            F0           LD F0,10(R2)      N   ROB1
+
+
+
+            Registers                                   To
+                                                      Memory
+Dest                                                   from
+                           Dest
+ 2 ADDD R(F4),ROB1                                    Memory
+                            3 DIVD ROB2,R(F6)
+                                                    Dest
+                     Reservation                     1 10+R2
+                       Stations
+        FP adders                  FP multipliers
+
+
+                                                                          BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                         Done?
+FP Op                                                         ROB7   Newest
+Queue                      F0           ADDD F0,F4,F6     N   ROB6
+                           F4           LD F4,0(R3)       N   ROB5
+
+  Reorder Buffer           --
+                           F2
+                                        BNEZ F2,<…>
+                                        DIVD F2,F10,F6
+                                                          N
+                                                          N
+                                                              ROB4
+                                                              ROB3
+                          F10           ADDD F10,F4,F0    N   ROB2   Oldest
+                           F0           LD F0,10(R2)      N   ROB1
+
+
+
+            Registers                                  To
+                                                     Memory
+Dest                                                  from
+                          Dest
+ 2 ADDD R(F4),ROB1                                   Memory
+ 6 ADDD ROB5, R(F6)        3 DIVD ROB2,R(F6)
+                                                   Dest
+                    Reservation                     1 10+R2
+                      Stations                      5 0+R3
+        FP adders                 FP multipliers
+
+
+                                                                         BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                      Done?
+FP Op                      -- ROB5      ST 0(R3),F4    N ROB7   Newest
+Queue                      F0           ADDD F0,F4,F6  N ROB6
+                           F4           LD F4,0(R3)    N ROB5
+
+  Reorder Buffer           --
+                           F2
+                                        BNEZ F2,<…>    N ROB4
+                                        DIVD F2,F10,F6 N ROB3
+                          F10           ADDD F10,F4,F0 N ROB2
+                                                                Oldest
+                           F0           LD F0,10(R2)   N ROB1
+
+
+
+            Registers                                  To
+                                                     Memory
+Dest                                                  from
+                          Dest
+ 2 ADDD R(F4),ROB1                                   Memory
+ 6 ADDD ROB5, R(F6)        3 DIVD ROB2,R(F6)
+                                                   Dest
+                    Reservation                     1 10+R2
+                      Stations                      5 0+R3
+        FP adders                 FP multipliers
+
+
+                                                                    BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                      Done?
+FP Op                      -- M[10]     ST 0(R3),F4    Y ROB7   Newest
+Queue                      F0           ADDD F0,F4,F6  N ROB6
+                           F4 M[10]     LD F4,0(R3)    Y ROB5
+
+  Reorder Buffer           --
+                           F2
+                                        BNEZ F2,<…>    N ROB4
+                                        DIVD F2,F10,F6 N ROB3
+                          F10           ADDD F10,F4,F0 N ROB2
+                                                                Oldest
+                           F0           LD F0,10(R2)   N ROB1
+
+
+
+            Registers                                  To
+                                                     Memory
+Dest                                                  from
+                          Dest
+ 2 ADDD R(F4),ROB1                                   Memory
+ 6 ADDD M[10],R(F6)        3 DIVD ROB2,R(F6)
+                                                   Dest
+                    Reservation                     1 10+R2
+                      Stations
+        FP adders                 FP multipliers
+
+
+                                                                    BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                    Done?
+FP Op                       -- M[10] ST 0(R3),F4     Y ROB7    Newest
+Queue                       F0 <val2> ADDD F0,F4,F6 Ex ROB6
+                            F4 M[10] LD F4,0(R3)     Y ROB5
+
+  Reorder Buffer            --
+                            F2
+                                      BNEZ F2,<…>    N ROB4
+                                      DIVD F2,F10,F6 N ROB3
+                           F10        ADDD F10,F4,F0 N ROB2
+                                                               Oldest
+                            F0        LD F0,10(R2)   N ROB1
+
+
+
+            Registers                                   To
+                                                      Memory
+Dest                                                   from
+                           Dest
+ 2 ADDD R(F4),ROB1                                    Memory
+                            3 DIVD ROB2,R(F6)
+                                                    Dest
+                     Reservation                     1 10+R2
+                       Stations
+        FP adders                  FP multipliers
+
+
+                                                                   BITS Pilani, Pilani Campus
+     Tomasulo With Reorder buffer:
+                                                    Done?
+FP Op                       -- M[10] ST 0(R3),F4     Y ROB7    Newest
+Queue                       F0 <val2> ADDD F0,F4,F6 Ex ROB6
+                            F4 M[10] LD F4,0(R3)     Y ROB5
+
+  Reorder Buffer            --
+                            F2
+                                      BNEZ F2,<…>    N ROB4
+                                      DIVD F2,F10,F6 N ROB3
+                           F10        ADDD F10,F4,F0 N ROB2
+                                                               Oldest
+What about memory           F0        LD F0,10(R2)   N ROB1
+   hazards???
+            Registers                                   To
+                                                      Memory
+Dest                                                   from
+                           Dest
+ 2 ADDD R(F4),ROB1                                    Memory
+                            3 DIVD ROB2,R(F6)
+                                                    Dest
+                     Reservation                     1 10+R2
+                       Stations
+        FP adders                  FP multipliers
+
+
+                                                                   BITS Pilani, Pilani Campus
+Notes
+
+• If a branch is mispredicted, recovery is done by flushing the ROB
+  of all entries that appear after the mispredicted branch
+ - Entries before the branch are allowed to continue
+ - Restart the fetch at the correct branch successor
+
+
+• When an instruction commits or is flushed from the ROB then
+  the corresponding slots become available for subsequent
+  instructions
+
+
+
+                                                                      BITS Pilani, Pilani Campus
+Avoiding Memory Hazards
+
+• WAW and WAR hazards through memory are eliminated with
+  speculation because actual updating of memory occurs in order,
+ - When a store is at head of the ROB, and hence, no earlier loads or stores can
+    still be pending
+
+• RAW hazards through memory are maintained by two restrictions:
+   1. Not allowing a load to initiate the second step of its execution if any active ROB
+      entry occupied by a store has a Destination field that matches the value of the
+      Address field of the load, and
+   2. Maintaining the program order for the computation of an effective address of a
+      load with respect to all earlier stores.
+
+• These restrictions ensure that any load that accesses a memory
+  location written to by an earlier store cannot perform the memory
+  access until the store has written the data
+
+                                                                                       BITS Pilani, Pilani Campus
+Exceptions and Interrupts
+• Technique for both precise interrupts/exceptions and speculation:
+  in-order completion and in-order commit
+ - If we speculate and are wrong, need to back up and restart execution to
+     point at which we predicted incorrectly
+ - This is exactly same as need to do with precise exceptions
+
+• Exceptions are handled by not recognizing the exception until
+  instruction that caused it is ready to commit in ROB
+ - If a speculated instruction raises an exception, the exception is recorded in
+     the ROB
+ - This is why reorder buffers are used in all new processors
+
+
+
+                                                                                BITS Pilani, Pilani Campus
+Getting CPI < 1:
+Issuing Multiple Instructions (Ops)/Cycle
+  • Vector Processing: Explicit coding of independent loops as
+    operations on large vectors of numbers
+ - Multimedia instructions being added to many processors
+  • Superscalar: Varying no. instructions/cycle (1 to 8), scheduled
+    by compiler or by HW (Tomasulo)
+ - IBM PowerPC, Sun UltraSparc, DEC Alpha, Pentium 4
+  • (Very) Long Instruction Words (V)LIW:
+    Fixed number of instructions (4-16) scheduled by the compiler;
+    put ops into wide templates
+ - Intel Architecture-64 (IA-64) 64-bit address
+  • Parallel processing:
+ - Intel Core 2 Duo
+   Anticipated success of multiple instructions lead to
+    Instructions Per Clock cycle (IPC) vs. CPI
+                                                                         BITS Pilani, Pilani Campus
+Getting CPI below 1
+
+• CPI ≥ 1 if issue only 1 instruction every clock cycle
+• Multiple-issue processors come in 3 flavors:
+   1. Statically-scheduled superscalar processors,
+   2. Dynamically-scheduled superscalar processors, and
+   3. VLIW (very long instruction word) processors
+• Two types of superscalar processors issue varying numbers of
+  instructions per clock
+ - Use in-order execution if they are statically scheduled, or
+ - Out-of-order execution if they are dynamically scheduled
+• VLIW processors, in contrast, issue a fixed number of instructions
+  formatted either as one large instruction or as a fixed instruction
+  packet with the parallelism among instructions explicitly indicated
+  by the instruction (Intel/HP Itanium)
+
+                                                                   BITS Pilani, Pilani Campus
+Issuing Multiple Instructions/Cycle
+
+• Superscalar MIPS: 2 instructions, 1 FP & 1 anything (non FP
+  arithmetic op)
+ - Fetch 64-bits/clock cycle
+ - More ports for register files
+  Type             PipeStages
+  Int. instruction   IF ID EX MEM WB
+  FP instruction     IF ID EX MEM WB
+  Int. instruction         IF ID EX MEM WB
+  FP instruction           IF ID EX MEM WB
+  Int. instruction               IF ID EX MEM WB
+  FP instruction                 IF ID EX MEM WB
+
+                                                           BITS Pilani, Pilani Campus
+Scheduling Static Multiple Issue
+
+• Compiler must remove some/all hazards
+ - Reorder instructions into issue packets
+ - No dependencies within a packet
+ - Possibly some dependencies between packets
+     • Varies between ISAs; compiler must know!
+ - Pad with nop if necessary
+
+
+
+
+                                                  BITS Pilani, Pilani Campus
+MIPS with Static Dual Issue
+
+
+
+
+                              BITS Pilani, Pilani Campus
+Thank You!
+
+
+
+
+                                                   27
+   Computer Architecture CS F342   BITS Pilani, Pilani Campus
+

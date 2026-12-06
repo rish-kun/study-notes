@@ -1,0 +1,12 @@
+{
+ "l4-r-encoding-bits": {
+  "part": "part2",
+  "caption": "Bit layout of the R-type encoding for adding registers 3 and 2 into register 4, showing the operand reorder and the 4-bit nibble regrouping for hexadecimal.",
+  "file": "l4-r-encoding-bits.svg"
+ },
+ "l4-r-vs-i-layout": {
+  "part": "part2",
+  "caption": "R-type and I-type 32-bit layouts aligned by bit position, showing shared upper fields and the 16-bit immediate field.",
+  "file": "l4-r-vs-i-layout.svg"
+ }
+}

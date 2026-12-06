@@ -1,0 +1,130 @@
+/* Styles of the datapath pack. Builds on the app's widgets.css (w-root,
+   w-grid, w-table, w-work, w-stats and so on); every class here carries the
+   prefix w-dp- and every colour comes from the shared tokens. Marks never
+   rely on colour alone: stalls are dashed, flushes struck through, the
+   current row and cycle are bold with an outline. */
+
+.w-dp-lines p {
+  margin: 0;
+}
+.w-dp-lines p + p,
+.w-dp-lines p + ul {
+  margin-top: 0.35rem;
+}
+
+.w-dp-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+.w-dp-table td,
+.w-dp-table th {
+  white-space: nowrap;
+}
+.w-dp-table td.w-mono {
+  font-size: 0.82rem;
+}
+
+.w-dp-row-on > * {
+  font-weight: 600;
+  background: var(--accent-soft);
+}
+.w-dp-row-on > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.w-dp-tag {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.w-dp-fp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.w-dp-player [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* pipeline diagram */
+.w-dp-area {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.w-dp-pipe td.w-dp-cell {
+  min-width: 2.6rem;
+  font-size: 0.8rem;
+}
+.w-dp-pipe .w-grid-head {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.w-dp-cell.w-dp-stall {
+  color: var(--warn);
+  background: var(--warn-soft);
+  outline: 1px dashed var(--warn);
+  outline-offset: -3px;
+}
+.w-dp-cell.w-dp-flush {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.w-dp-col-on {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+th.w-dp-col-on .w-link-btn {
+  font-weight: 700;
+  color: var(--accent);
+}
+.w-dp-cc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-dp-cc-stage {
+  display: inline-block;
+  min-width: 2.4rem;
+  font-weight: 600;
+}
+.w-dp-inline-btn {
+  margin-left: 0.75rem;
+}
+
+/* two's complement adder */
+.w-dp-bits td,
+.w-dp-bits th {
+  min-width: 2rem;
+}
+.w-dp-carry-col {
+  color: var(--text-muted);
+  border-right: 1px solid var(--border) !important;
+}
+.w-dp-dim {
+  font-style: italic;
+}
+.w-dp-msb {
+  font-weight: 700;
+}
+.w-dp-sum > td {
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}
+
+/* multiply and divide registers */
+.w-dp-reg {
+  letter-spacing: 0.02em;
+}

@@ -1,0 +1,168 @@
+% Diagrams-only source for part2 (Lecture 4, MIPS Instruction Set).
+% Notes text lives only in web-content/part2.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l4-".
+
+\begin{diagram}{l4-r-encoding-bits}{Bit layout of the R-type encoding for adding registers 3 and 2 into register 4, showing the operand reorder and the 4-bit nibble regrouping for hexadecimal.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.49cm, y=1cm]
+  % Assembly callout above the bit strip
+  \node[anchor=base, font=\ttfamily\small] (opw) at (9.0, 3.65) {add};
+  \node[anchor=base, font=\ttfamily\small, fill=oklight, draw=okgreen, line width=0.6pt, rounded corners=2pt, inner sep=2.5pt] (oprd) at (11.2, 3.65) {\$4,};
+  \node[anchor=base, font=\ttfamily\small, fill=oklight, draw=okgreen, line width=0.6pt, rounded corners=2pt, inner sep=2.5pt] (oprs) at (13.4, 3.65) {\$3,};
+  \node[anchor=base, font=\ttfamily\small, fill=oklight, draw=okgreen, line width=0.6pt, rounded corners=2pt, inner sep=2.5pt] (oprt) at (15.5, 3.65) {\$2};
+
+  % Field shading behind the 32 bit cells (row 1: y = 1.15 to 1.85)
+  \fill[accentlight] (0, 1.15) rectangle (6, 1.85);
+  \fill[oklight]     (6, 1.15) rectangle (11, 1.85);
+  \fill[oklight]     (11, 1.15) rectangle (16, 1.85);
+  \fill[oklight]     (16, 1.15) rectangle (21, 1.85);
+  \fill[fillgray]    (21, 1.15) rectangle (26, 1.85);
+  \fill[accentlight] (26, 1.15) rectangle (32, 1.85);
+
+  % 32 bit grid for Row 1
+  \foreach \k/\b in {
+    0/0, 1/0, 2/0, 3/0, 4/0, 5/0,
+    6/0, 7/0, 8/0, 9/1, 10/1,
+    11/0, 12/0, 13/0, 14/1, 15/0,
+    16/0, 17/0, 18/1, 19/0, 20/0,
+    21/0, 22/0, 23/0, 24/0, 25/0,
+    26/1, 27/0, 28/0, 29/0, 30/0, 31/0
+  } {
+    \draw[gridgray, line width=0.5pt] (\k, 1.15) rectangle (\k+1, 1.85);
+    \node[ink] at (\k+0.5, 1.50) {\b};
+  }
+
+  % Coloured field outer borders for Row 1
+  \draw[accent,  line width=0.8pt] (0, 1.15) rectangle (6, 1.85);
+  \draw[okgreen, line width=0.8pt] (6, 1.15) rectangle (11, 1.85);
+  \draw[okgreen, line width=0.8pt] (11, 1.15) rectangle (16, 1.85);
+  \draw[okgreen, line width=0.8pt] (16, 1.15) rectangle (21, 1.85);
+  \draw[muted,   line width=0.8pt] (21, 1.15) rectangle (26, 1.85);
+  \draw[accent,  line width=0.8pt] (26, 1.15) rectangle (32, 1.85);
+
+  % Bit index labels at field edges
+  \node[anchor=south, ink] at (0.5, 1.90) {31};
+  \node[anchor=south east, ink, inner sep=1pt] at (5.92, 1.90) {26};
+  \node[anchor=south west, ink, inner sep=1pt] at (6.08, 1.90) {25};
+  \node[anchor=south east, ink, inner sep=1pt] at (10.92, 1.90) {21};
+  \node[anchor=south west, ink, inner sep=1pt] at (11.08, 1.90) {20};
+  \node[anchor=south east, ink, inner sep=1pt] at (15.92, 1.90) {16};
+  \node[anchor=south west, ink, inner sep=1pt] at (16.08, 1.90) {15};
+  \node[anchor=south east, ink, inner sep=1pt] at (20.92, 1.90) {11};
+  \node[anchor=south west, ink, inner sep=1pt] at (21.08, 1.90) {10};
+  \node[anchor=south east, ink, inner sep=1pt] at (25.92, 1.90) {6};
+  \node[anchor=south west, ink, inner sep=1pt] at (26.08, 1.90) {5};
+  \node[anchor=south, ink] at (31.5, 1.90) {0};
+
+  % Arrows from assembly operands to rs, rt, rd (non-crossing)
+  \draw[->, okgreen, line width=0.75pt, rounded corners=3pt]
+    (oprd.north) -- (11.2, 4.30) -- (18.5, 4.30) -- (18.5, 2.38);
+  \node[okgreen, anchor=south] at (15.0, 4.34) {\texttt{rd} = 4};
+
+  \draw[->, okgreen, line width=0.75pt, rounded corners=3pt]
+    (oprs.south) -- (13.4, 3.00) -- (8.5, 3.00) -- (8.5, 2.38);
+  \node[okgreen, anchor=south] at (10.5, 3.04) {\texttt{rs} = 3};
+
+  \draw[->, okgreen, line width=0.75pt, rounded corners=3pt]
+    (oprt.south) -- (15.5, 2.62) -- (13.5, 2.62) -- (13.5, 2.38);
+  \node[okgreen, anchor=west] at (15.7, 2.80) {\texttt{rt} = 2};
+
+  % Field span labels below Row 1
+  \draw[<->, accent,  line width=0.6pt] (0.15, 0.90) -- (5.85, 0.90);
+  \node[accent]  at (3.0, 0.62) {\texttt{opcode} (6)};
+  \draw[<->, okgreen, line width=0.6pt] (6.15, 0.90) -- (10.85, 0.90);
+  \node[okgreen] at (8.5, 0.62) {\texttt{rs} (5)};
+  \draw[<->, okgreen, line width=0.6pt] (11.15, 0.90) -- (15.85, 0.90);
+  \node[okgreen] at (13.5, 0.62) {\texttt{rt} (5)};
+  \draw[<->, okgreen, line width=0.6pt] (16.15, 0.90) -- (20.85, 0.90);
+  \node[okgreen] at (18.5, 0.62) {\texttt{rd} (5)};
+  \draw[<->, muted,   line width=0.6pt] (21.15, 0.90) -- (25.85, 0.90);
+  \node[muted]   at (23.5, 0.62) {\texttt{shamt} (5)};
+  \draw[<->, accent,  line width=0.6pt] (26.15, 0.90) -- (31.85, 0.90);
+  \node[accent]  at (29.0, 0.62) {\texttt{funct} (6)};
+
+  % Dashed vertical guides showing field boundaries crossing nibbles
+  \foreach \x in {6, 11, 16, 21, 26} {
+    \draw[muted, densely dashed, line width=0.5pt] (\x, 1.15) -- (\x, -0.15);
+  }
+
+  % Row 2: same 32 bits regrouped into eight 4-bit nibbles (y = -0.85 to -0.15)
+  \foreach \k/\b in {
+    0/0, 1/0, 2/0, 3/0, 4/0, 5/0,
+    6/0, 7/0, 8/0, 9/1, 10/1,
+    11/0, 12/0, 13/0, 14/1, 15/0,
+    16/0, 17/0, 18/1, 19/0, 20/0,
+    21/0, 22/0, 23/0, 24/0, 25/0,
+    26/1, 27/0, 28/0, 29/0, 30/0, 31/0
+  } {
+    \draw[gridgray, line width=0.5pt] (\k, -0.85) rectangle (\k+1, -0.15);
+    \node[ink] at (\k+0.5, -0.50) {\b};
+  }
+
+  % Alternating blue and grey nibble outlines
+  \foreach \g/\d/\col in {0/0/accent,1/0/muted,2/6/accent,3/2/muted,4/2/accent,5/0/muted,6/2/accent,7/0/muted} {
+    \pgfmathsetmacro{\xleft}{\g*4}
+    \pgfmathsetmacro{\xright}{\g*4+4}
+    \pgfmathsetmacro{\xmid}{\g*4+2}
+    \draw[\col, line width=1.1pt] (\xleft, -0.85) rectangle (\xright, -0.15);
+    \node[\col, font=\ttfamily\bfseries\small] at (\xmid, -1.22) {\d};
+  }
+
+  \node[ink] at (16.0, -1.85) {Grouped in fours: \textbf{\texttt{0x0062 2020}}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l4-r-vs-i-layout}{R-type and I-type 32-bit layouts aligned by bit position, showing shared upper fields and the 16-bit immediate field.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.45cm, y=1cm]
+  % Bit index ruler at top
+  \node[anchor=south, ink] at (0.5, 3.05) {31};
+  \node[anchor=south east, ink, inner sep=1pt] at (5.90, 3.05) {26};
+  \node[anchor=south west, ink, inner sep=1pt] at (6.10, 3.05) {25};
+  \node[anchor=south east, ink, inner sep=1pt] at (10.90, 3.05) {21};
+  \node[anchor=south west, ink, inner sep=1pt] at (11.10, 3.05) {20};
+  \node[anchor=south east, ink, inner sep=1pt] at (15.90, 3.05) {16};
+  \node[anchor=south west, ink, inner sep=1pt] at (16.10, 3.05) {15};
+  \node[anchor=south east, ink, inner sep=1pt] at (20.90, 3.05) {11};
+  \node[anchor=south west, ink, inner sep=1pt] at (21.10, 3.05) {10};
+  \node[anchor=south east, ink, inner sep=1pt] at (25.90, 3.05) {6};
+  \node[anchor=south west, ink, inner sep=1pt] at (26.10, 3.05) {5};
+  \node[anchor=south, ink] at (31.5, 3.05) {0};
+
+  % Row 1: R-type (y = 2.05 to 2.95)
+  \node[anchor=east, ink, font=\sffamily\bfseries\small] at (-0.6, 2.50) {R-type};
+  \draw[fill=accentlight, draw=accent,  line width=0.8pt, rounded corners=2pt] (0,  2.05) rectangle (6,  2.95);
+  \draw[fill=oklight,     draw=okgreen, line width=0.8pt, rounded corners=2pt] (6,  2.05) rectangle (11, 2.95);
+  \draw[fill=oklight,     draw=okgreen, line width=0.8pt, rounded corners=2pt] (11, 2.05) rectangle (16, 2.95);
+  \draw[fill=oklight,     draw=okgreen, line width=0.8pt, rounded corners=2pt] (16, 2.05) rectangle (21, 2.95);
+  \draw[fill=fillgray,    draw=muted,   line width=0.8pt, rounded corners=2pt] (21, 2.05) rectangle (26, 2.95);
+  \draw[fill=accentlight, draw=accent,  line width=0.8pt, rounded corners=2pt] (26, 2.05) rectangle (32, 2.95);
+
+  \node[accent,  align=center] at (3.0,  2.50) {\texttt{opcode}\\6 bits};
+  \node[okgreen, align=center] at (8.5,  2.50) {\texttt{rs}\\5 bits};
+  \node[okgreen, align=center] at (13.5, 2.50) {\texttt{rt}\\5 bits};
+  \node[okgreen, align=center] at (18.5, 2.50) {\texttt{rd}\\5 bits};
+  \node[muted,   align=center] at (23.5, 2.50) {\texttt{shamt}\\5 bits};
+  \node[accent,  align=center] at (29.0, 2.50) {\texttt{funct}\\6 bits};
+
+  % Dashed vertical alignment guides between R-type and I-type
+  \foreach \x in {0, 6, 11, 16, 32} {
+    \draw[muted, densely dashed, line width=0.6pt] (\x, 2.05) -- (\x, 0.90);
+  }
+
+  % Middle comparison callouts
+  \node[okgreen, fill=oklight, draw=okgreen, line width=0.5pt, rounded corners=2pt, inner sep=2.5pt] at (8.0, 1.48) {Bits 31 to 16: same field positions};
+  \node[amber,   fill=amberlight, draw=amber, line width=0.5pt, rounded corners=2pt, inner sep=2.5pt] at (24.0, 1.48) {Bits 15 to 0: $5 + 5 + 6 = 16$ bits merged};
+
+  % Row 2: I-type (y = 0.00 to 0.90)
+  \node[anchor=east, ink, font=\sffamily\bfseries\small] at (-0.6, 0.45) {I-type};
+  \draw[fill=accentlight, draw=accent,  line width=0.8pt, rounded corners=2pt] (0,  0.00) rectangle (6,  0.90);
+  \draw[fill=oklight,     draw=okgreen, line width=0.8pt, rounded corners=2pt] (6,  0.00) rectangle (11, 0.90);
+  \draw[fill=oklight,     draw=okgreen, line width=0.8pt, rounded corners=2pt] (11, 0.00) rectangle (16, 0.90);
+  \draw[fill=amberlight,  draw=amber,   line width=0.8pt, rounded corners=2pt] (16, 0.00) rectangle (32, 0.90);
+
+  \node[accent,  align=center] at (3.0,  0.45) {\texttt{opcode}\\6 bits};
+  \node[okgreen, align=center] at (8.5,  0.45) {\texttt{rs}\\5 bits};
+  \node[okgreen, align=center] at (13.5, 0.45) {\texttt{rt}\\5 bits};
+  \node[amber,   align=center] at (24.0, 0.45) {Immediate Value (signed offset)\\16 bits};
+\end{tikzpicture}
+\end{diagram}
