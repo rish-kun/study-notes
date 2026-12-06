@@ -1,5 +1,6 @@
 {
   "slug": "comparc-b",
   "title": "Computer Architecture",
-  "subtitle": "Lectures 21, 25, 30, 37 and 42"
+  "subtitle": "Lectures 21 to 43",
+  "continues": "comparc-a"
 }

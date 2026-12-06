@@ -1,0 +1,93 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part14",
+ "label": "neon",
+ "created": "2026-12-06T18:09:56.814Z",
+ "files": {
+  "diagrams/index.json": "8e63ce995f8c01c1522c14593b7037285103bb1fa61c40186f853f3ecaca68ac",
+  "diagrams/l30a-address-split.svg": "71984563dd8bae568394cd75e7c358654991769e9929be4b1a1e0a13f413cc0a",
+  "diagrams/l30a-block-size-chart.svg": "72dde30c65f35a16be4ffed872aec8ec02768d50453257b8f4ac4f082c15bd3e",
+  "diagrams/l30a-cache-position.svg": "b9db35e7c856e056fa635ce361ed37d1ab2dd1ca60795b4099017fe91a454b57",
+  "diagrams/l30a-dm-trace.svg": "aa4c971e971311087f4ef4365a6df047a7c25d6e6abab30b6dfcc0d3e1f5f473",
+  "diagrams/l30a-hierarchy-pyramid.svg": "d34426cf87e67fa5ae6d971e70bfe168364d8a22c409a01636c72386d6d67c9c",
+  "diagrams/l30a-locality-trace.svg": "0e63dbbe2cc401b74eeb2e337d449788d961a65023eb52e3a85bdb6ec698d3ee",
+  "diagrams/l30a-memory-organisations.svg": "96098e8f7893153a7308bec41b0d4f3e655e709a079c5f609cbf740bb9af9097",
+  "diagrams/l30a-mips-subdivision.svg": "2e0621fb0acb5c19b30b9349a15d1fb3dea72b8f1f76d2fcda1556fd37941902",
+  "diagrams/l30a-modulo-mapping.svg": "1c139c5e58d29c116b4e155a118a53101aab3b33b739a5f8c53f5c4e83fc1c8a",
+  "diagrams/l30a-multiword-cache.svg": "6b1756bb765b9d859e70d224f16e123c64d24c14039d35f8fe950cac4809494e",
+  "diagrams/l30a-sram-cell.svg": "9c111afcc9fbbdb0e06191c07141a15e653ef7a8e225454c75f67630b61922fd",
+  "diagrams/l30a-stall-breakdown.svg": "72781ccca04da110db622ac0fc64114f54a2af99864743e779aa4b8a1c46fa02",
+  "diagrams/l30a-write-policies.svg": "b34a1141891b7f4dc310a7070379619cf2d141bcb880f5874303169c0c5c0a12",
+  "part14.md": "56d1220c5e7f411b88529e135cc6635979f80647038cc2be4426819ea53ed8af",
+  "part14.tex": "761fbc867073dc9943ea76b50f7889e1e2a3b707afae97925192a6c7b9dd241f"
+ },
+ "diagrams": {
+  "l30a-hierarchy-pyramid": {
+   "part": "part14",
+   "caption": "The memory hierarchy: blocks move between adjacent levels (left), and levels grow larger, slower and cheaper per bit with distance from the CPU (right; redraws Slide 3).",
+   "file": "l30a-hierarchy-pyramid.svg"
+  },
+  "l30a-locality-trace": {
+   "part": "part14",
+   "caption": "Addresses accessed over four iterations of a loop that sums an array: repeated instruction fetches show temporal locality (blue), and consecutive array reads show spatial locality (green; notes' drawing).",
+   "file": "l30a-locality-trace.svg"
+  },
+  "l30a-sram-cell": {
+   "part": "part14",
+   "caption": "A six-transistor SRAM cell: two cross-coupled inverters store one bit at nodes X and Y, while access transistors T1 and T2 connect the latch to bit lines b and b' when the word line is high (redraws Slide 6).",
+   "file": "l30a-sram-cell.svg"
+  },
+  "l30a-cache-position": {
+   "part": "part14",
+   "caption": "Position of the cache between the CPU and main memory: (a) a single cache with word and block transfers, and (b) a three-level cache organisation (redraws Slide 7).",
+   "file": "l30a-cache-position.svg"
+  },
+  "l30a-modulo-mapping": {
+   "part": "part14",
+   "caption": "Direct mapping of 32 memory blocks into an 8-entry cache: grey blocks (ending in 001) map to entry 001, and amber blocks (ending in 101) map to entry 101 (redraws Slide 11).",
+   "file": "l30a-modulo-mapping.svg"
+  },
+  "l30a-dm-trace": {
+   "part": "part14",
+   "caption": "Final contents of the 8-entry direct mapped cache after all eight references of Slides 13 to 17, showing each valid entry's arrival step and the single replacement at entry 010.",
+   "file": "l30a-dm-trace.svg"
+  },
+  "l30a-address-split": {
+   "part": "part14",
+   "caption": "General direct mapped address split of Slide 18 (top, widths s - r, r and w) and the Exercise 1 format of Slide 19 (bottom, 8 tag bits, 5 line bits and 3 byte offset bits).",
+   "file": "l30a-address-split.svg"
+  },
+  "l30a-mips-subdivision": {
+   "part": "part14",
+   "caption": "MIPS-style direct mapped cache with 1024 one-word entries (Slide 20): the 10-bit index picks one entry, the comparator checks the 20-bit tag and the AND gate checks the valid bit to assert Hit.",
+   "file": "l30a-mips-subdivision.svg"
+  },
+  "l30a-write-policies": {
+   "part": "part14",
+   "caption": "Comparing write through with a 4-word write buffer (left) against write back (right), where modified blocks go to main memory only when replaced (redraws Slide 24).",
+   "file": "l30a-write-policies.svg"
+  },
+  "l30a-multiword-cache": {
+   "part": "part14",
+   "caption": "Direct mapped cache with 4K four-word blocks (Slide 25): the 12-bit index selects one entry, and the 2-bit block offset drives a multiplexor that chooses one of the four 32-bit words.",
+   "file": "l30a-multiword-cache.svg"
+  },
+  "l30a-block-size-chart": {
+   "part": "part14",
+   "caption": "Miss rate against block size for five cache sizes (about; redraws Slide 27). Miss rate first drops with spatial locality, then rises for small caches when blocks become too few.",
+   "file": "l30a-block-size-chart.svg"
+  },
+  "l30a-memory-organisations": {
+   "part": "part14",
+   "caption": "Three main memory organisations for a 4-word block and their miss penalties from Slide 29: one-word-wide (65 cycles), wide memory and bus (17 cycles), and four interleaved banks on a one-word bus (20 cycles).",
+   "file": "l30a-memory-organisations.svg"
+  },
+  "l30a-stall-breakdown": {
+   "part": "part14",
+   "caption": "Stacked CPI breakdown for the three cases of Slides 32 to 34: base execution CPI (blue), instruction cache stalls (amber) and data cache stalls (red).",
+   "file": "l30a-stall-breakdown.svg"
+  }
+ },
+ "borrowed": []
+}

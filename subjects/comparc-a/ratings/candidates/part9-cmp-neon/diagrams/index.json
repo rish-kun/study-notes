@@ -1,0 +1,72 @@
+{
+ "l18a-laundry": {
+  "part": "part9",
+  "caption": "Not-pipelined versus pipelined laundry schedules for loads A to D, each taking four 30-minute stages (wash, dry, fold, store).",
+  "file": "l18a-laundry.svg"
+ },
+ "l18a-single-vs-pipelined": {
+  "part": "part9",
+  "caption": "Single-cycle timing (8 ns clock, 24 ns total) versus pipelined timing (2 ns clock, 14 ns total) for three MIPS load instructions.",
+  "file": "l18a-single-vs-pipelined.svg"
+ },
+ "l18a-structural-memory": {
+  "part": "part9",
+  "caption": "Four pipelined load instructions sharing one single-port memory, showing the structural hazard between the first load Data access and the fourth load Instruction fetch at 6 to 8 ns.",
+  "file": "l18a-structural-memory.svg"
+ },
+ "l18a-control-stall": {
+  "part": "part9",
+  "caption": "Control hazard handled by stalling: one bubble sits between beq and lw while beq computes its outcome in ID, creating a 4 ns fetch gap.",
+  "file": "l18a-control-stall.svg"
+ },
+ "l18a-predict-not-taken": {
+  "part": "part9",
+  "caption": "Predict branch not taken: zero penalty when not taken (top), versus flushing lw into bubbles and fetching the target or when taken (bottom).",
+  "file": "l18a-predict-not-taken.svg"
+ },
+ "l18a-delayed-branch": {
+  "part": "part9",
+  "caption": "Delayed branch schedule: add fills the branch delay slot right after beq, keeping fetches 2 ns apart with no bubble.",
+  "file": "l18a-delayed-branch.svg"
+ },
+ "l18a-forwarding": {
+  "part": "part9",
+  "caption": "Data hazard between add and sub: waiting for WB requires a backward red arrow (8 ns to 6 ns), whereas green forwarding delivers the sum from EX to EX at 6 ns.",
+  "file": "l18a-forwarding.svg"
+ },
+ "l18a-load-use": {
+  "part": "part9",
+  "caption": "Load-use data hazard between lw and sub: impossible backward path without a stall (top), and valid MEM-to-EX forwarding after one bubble (bottom).",
+  "file": "l18a-load-use.svg"
+ },
+ "l18a-reorder-code": {
+  "part": "part9",
+  "caption": "Cycle-by-cycle schedules for Slide 15: original code takes 9 cycles due to one load-use bubble between the second lw and first sw (top), while reordered code finishes in 8 cycles (bottom).",
+  "file": "l18a-reorder-code.svg"
+ },
+ "l18a-five-stages": {
+  "part": "part9",
+  "caption": "The single-cycle datapath sliced into five stages (IF, ID, EX, MEM, WB), with the two right-to-left feedback paths drawn in red.",
+  "file": "l18a-five-stages.svg"
+ },
+ "l18a-pipeline-registers": {
+  "part": "part9",
+  "caption": "The five-stage pipelined datapath with tall pipeline registers IF/ID (64 bits), ID/EX (128 bits), EX/MEM (97 bits), and MEM/WB (64 bits) placed between stages.",
+  "file": "l18a-pipeline-registers.svg"
+ },
+ "l18a-load-stages": {
+  "part": "part9",
+  "caption": "Five compact stage panels for lw (IF through WB), showing active units and pipeline register read (right half) and write (left half) shading in blue.",
+  "file": "l18a-load-stages.svg"
+ },
+ "l18a-write-register-fix": {
+  "part": "part9",
+  "caption": "The write-register bug versus the fix: (a) Write register wired straight from IF/ID in red gives a later instruction's register number; (b) piping the 5-bit number through ID/EX, EX/MEM, and MEM/WB in green delivers lw's own destination in WB.",
+  "file": "l18a-write-register-fix.svg"
+ },
+ "l18a-corrected-datapath": {
+  "part": "part9",
+  "caption": "Corrected pipelined datapath from Slide 32: the 5-bit destination register number travels in green through ID/EX (133 bits), EX/MEM (102 bits), and MEM/WB (69 bits) back to WN.",
+  "file": "l18a-corrected-datapath.svg"
+ }
+}

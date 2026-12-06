@@ -1,0 +1,917 @@
+% Diagrams-only source for part9 comparison copy (L18 slides 1 to 32, prefix l18a-).
+% Notes text lives only in drafts/part9-neon.md; ids and captions match exactly.
+
+\begin{diagram}{l18a-laundry}{Not-pipelined versus pipelined laundry schedules for loads A to D, each taking four 30-minute stages (wash, dry, fold, store).}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  % Legend at top
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.25cm, minimum height=0.45cm, text=accent, font=\sffamily\footnotesize\bfseries] at (3.0, 8.20) {Wash};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=1.25cm, minimum height=0.45cm, text=okgreen, font=\sffamily\footnotesize\bfseries] at (4.6, 8.20) {Dry};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=1.25cm, minimum height=0.45cm, text=amber, font=\sffamily\footnotesize\bfseries] at (6.2, 8.20) {Fold};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=1.25cm, minimum height=0.45cm, text=violet, font=\sffamily\footnotesize\bfseries] at (7.8, 8.20) {Store};
+  \node[anchor=west, text=muted] at (8.7, 8.20) {(30 min each)};
+
+  % Top panel: Not pipelined
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0.0, 7.45) {Not pipelined (8 hours)};
+  \draw[->, ink, line width=0.7pt] (1.6, 6.65) -- (13.6, 6.65);
+  \foreach \h/\lbl in {0/6 PM, 1/7, 2/8, 3/9, 4/10, 5/11, 6/12, 7/1, 8/2 AM} {
+    \pgfmathsetmacro{\tx}{1.6 + \h*1.44}
+    \draw[ink, line width=0.6pt] (\tx, 6.65) -- (\tx, 6.55);
+    \node[above, text=ink] at (\tx, 6.68) {\lbl};
+  }
+  \foreach \r/\lbl/\s in {0/A/0, 1/B/4, 2/C/8, 3/D/12} {
+    \pgfmathsetmacro{\ry}{6.02 - \r*0.62}
+    \node[anchor=east, font=\sffamily\small\bfseries, text=ink] at (1.35, \ry) {\lbl};
+    \pgfmathsetmacro{\xzero}{1.6 + \s*0.72}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt, line width=0.65pt] (\xzero, \ry-0.23) rectangle (\xzero+0.72, \ry+0.23);
+    \node[text=accent] at (\xzero+0.36, \ry) {W};
+    \draw[okgreen, fill=oklight, rounded corners=1.5pt, line width=0.65pt] (\xzero+0.72, \ry-0.23) rectangle (\xzero+1.44, \ry+0.23);
+    \node[text=okgreen] at (\xzero+1.08, \ry) {D};
+    \draw[amber, fill=amberlight, rounded corners=1.5pt, line width=0.65pt] (\xzero+1.44, \ry-0.23) rectangle (\xzero+2.16, \ry+0.23);
+    \node[text=amber] at (\xzero+1.80, \ry) {F};
+    \draw[violet, fill=violetlight, rounded corners=1.5pt, line width=0.65pt] (\xzero+2.16, \ry-0.23) rectangle (\xzero+2.88, \ry+0.23);
+    \node[text=violet] at (\xzero+2.52, \ry) {S};
+  }
+  \draw[warnred, dashed, line width=0.8pt] (13.12, 3.80) -- (13.12, 6.55);
+  \node[below, font=\sffamily\footnotesize\bfseries, text=warnred] at (13.12, 3.80) {Done: 2 AM};
+
+  % Bottom panel: Pipelined
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0.0, 3.35) {Pipelined (3.5 hours)};
+  \draw[->, ink, line width=0.7pt] (1.6, 2.55) -- (13.6, 2.55);
+  \foreach \h/\lbl in {0/6 PM, 1/7, 2/8, 3/9, 4/10, 5/11, 6/12, 7/1, 8/2 AM} {
+    \pgfmathsetmacro{\tx}{1.6 + \h*1.44}
+    \draw[ink, line width=0.6pt] (\tx, 2.55) -- (\tx, 2.45);
+    \node[above, text=ink] at (\tx, 2.58) {\lbl};
+  }
+  \foreach \r/\lbl/\s in {0/A/0, 1/B/1, 2/C/2, 3/D/3} {
+    \pgfmathsetmacro{\ry}{1.92 - \r*0.62}
+    \node[anchor=east, font=\sffamily\small\bfseries, text=ink] at (1.35, \ry) {\lbl};
+    \pgfmathsetmacro{\xzero}{1.6 + \s*0.72}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt, line width=0.65pt] (\xzero, \ry-0.23) rectangle (\xzero+0.72, \ry+0.23);
+    \node[text=accent] at (\xzero+0.36, \ry) {W};
+    \draw[okgreen, fill=oklight, rounded corners=1.5pt, line width=0.65pt] (\xzero+0.72, \ry-0.23) rectangle (\xzero+1.44, \ry+0.23);
+    \node[text=okgreen] at (\xzero+1.08, \ry) {D};
+    \draw[amber, fill=amberlight, rounded corners=1.5pt, line width=0.65pt] (\xzero+1.44, \ry-0.23) rectangle (\xzero+2.16, \ry+0.23);
+    \node[text=amber] at (\xzero+1.80, \ry) {F};
+    \draw[violet, fill=violetlight, rounded corners=1.5pt, line width=0.65pt] (\xzero+2.16, \ry-0.23) rectangle (\xzero+2.88, \ry+0.23);
+    \node[text=violet] at (\xzero+2.52, \ry) {S};
+  }
+  \draw[okgreen, dashed, line width=0.8pt] (6.64, -0.32) -- (6.64, 2.45);
+  \node[below, font=\sffamily\footnotesize\bfseries, text=okgreen] at (6.64, -0.32) {Done: 9:30 PM};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-single-vs-pipelined}{Single-cycle timing (8 ns clock, 24 ns total) versus pipelined timing (2 ns clock, 14 ns total) for three MIPS load instructions.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{2.55}
+  \def\sc{0.50}
+
+  % Top panel: Single-cycle
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0.0, 7.22) {Single-cycle (8 ns clock)};
+  \draw[->, ink, line width=0.7pt] (\xzero, 6.42) -- (\xzero+12.45, 6.42) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14,16,18,20,22,24} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 6.42) -- (\tx, 6.32);
+    \node[above] at (\tx, 6.45) {\t};
+  }
+
+  \foreach \idx/\lbl/\st in {0/{lw \$1, 100(\$0)}/0, 1/{lw \$2, 200(\$0)}/8, 2/{lw \$3, 300(\$0)}/16} {
+    \pgfmathsetmacro{\ry}{5.70 - \idx*0.92}
+    \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, \ry) {\lbl};
+    \pgfmathsetmacro{\bx}{\xzero + \st*\sc}
+    \draw[accent, fill=accentlight, line width=0.65pt] (\bx, \ry-0.28) rectangle (\bx+2*\sc, \ry+0.28);
+    \node[text=ink] at (\bx+1*\sc, \ry) {IF};
+    \draw[okgreen, fill=oklight, line width=0.65pt] (\bx+2*\sc, \ry-0.28) rectangle (\bx+3*\sc, \ry+0.28);
+    \node[text=ink] at (\bx+2.5*\sc, \ry) {R};
+    \draw[amber, fill=amberlight, line width=0.65pt] (\bx+3*\sc, \ry-0.28) rectangle (\bx+5*\sc, \ry+0.28);
+    \node[text=ink] at (\bx+4*\sc, \ry) {ALU};
+    \draw[violet, fill=violetlight, line width=0.65pt] (\bx+5*\sc, \ry-0.28) rectangle (\bx+7*\sc, \ry+0.28);
+    \node[text=ink] at (\bx+6*\sc, \ry) {Data};
+    \draw[okgreen, fill=oklight, line width=0.65pt] (\bx+7*\sc, \ry-0.28) rectangle (\bx+8*\sc, \ry+0.28);
+    \node[text=ink] at (\bx+7.5*\sc, \ry) {R};
+    \draw[<->, muted, line width=0.6pt] (\bx, \ry-0.42) -- (\bx+8*\sc, \ry-0.42) node[midway, below, text=muted] {8 ns};
+  }
+  \draw[warnred, dashed, line width=0.75pt] (\xzero+24*\sc, 3.35) -- (\xzero+24*\sc, 6.32);
+  \node[below, font=\sffamily\footnotesize\bfseries, text=warnred] at (\xzero+24*\sc, 3.35) {24 ns};
+
+  % Bottom panel: Pipelined
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0.0, 2.92) {Pipelined (2 ns clock; R = 1 ns Reg inside a 2 ns slot)};
+  \draw[->, ink, line width=0.7pt] (\xzero, 2.12) -- (\xzero+12.45, 2.12) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 2.12) -- (\tx, 2.02);
+    \node[above] at (\tx, 2.15) {\t};
+  }
+
+  \foreach \idx/\lbl/\st in {0/{lw \$1, 100(\$0)}/0, 1/{lw \$2, 200(\$0)}/2, 2/{lw \$3, 300(\$0)}/4} {
+    \pgfmathsetmacro{\ry}{1.42 - \idx*0.76}
+    \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, \ry) {\lbl};
+    \pgfmathsetmacro{\bx}{\xzero + \st*\sc}
+    \draw[accent, fill=accentlight, line width=0.65pt] (\bx, \ry-0.27) rectangle (\bx+2*\sc, \ry+0.27);
+    \node[text=ink] at (\bx+1*\sc, \ry) {IF};
+    \draw[gridgray, dashed, line width=0.55pt] (\bx+2*\sc, \ry-0.27) rectangle (\bx+4*\sc, \ry+0.27);
+    \draw[okgreen, fill=oklight, line width=0.65pt] (\bx+3*\sc, \ry-0.27) rectangle (\bx+4*\sc, \ry+0.27);
+    \node[text=ink] at (\bx+3.5*\sc, \ry) {R};
+    \draw[amber, fill=amberlight, line width=0.65pt] (\bx+4*\sc, \ry-0.27) rectangle (\bx+6*\sc, \ry+0.27);
+    \node[text=ink] at (\bx+5*\sc, \ry) {ALU};
+    \draw[violet, fill=violetlight, line width=0.65pt] (\bx+6*\sc, \ry-0.27) rectangle (\bx+8*\sc, \ry+0.27);
+    \node[text=ink] at (\bx+7*\sc, \ry) {Data};
+    \draw[gridgray, dashed, line width=0.55pt] (\bx+8*\sc, \ry-0.27) rectangle (\bx+10*\sc, \ry+0.27);
+    \draw[okgreen, fill=oklight, line width=0.65pt] (\bx+8*\sc, \ry-0.27) rectangle (\bx+9*\sc, \ry+0.27);
+    \node[text=ink] at (\bx+8.5*\sc, \ry) {R};
+  }
+  \foreach \s in {4,6,8,10,12} {
+    \pgfmathsetmacro{\sx}{\xzero + \s*\sc}
+    \draw[<->, muted, line width=0.6pt] (\sx, -0.58) -- (\sx+2*\sc, -0.58) node[midway, below, text=muted] {2 ns};
+  }
+  \draw[okgreen, dashed, line width=0.75pt] (\xzero+14*\sc, -0.82) -- (\xzero+14*\sc, 2.02);
+  \node[right, font=\sffamily\footnotesize\bfseries, text=okgreen] at (\xzero+14.15*\sc, 0.65) {Done: 14 ns};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-structural-memory}{Four pipelined load instructions sharing one single-port memory, showing the structural hazard between the first load Data access and the fourth load Instruction fetch at 6 to 8 ns.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{2.65}
+  \def\sc{0.68}
+  \draw[->, ink, line width=0.7pt] (\xzero, 4.45) -- (\xzero+16.5*\sc, 4.45) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14,16} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 4.45) -- (\tx, 4.35);
+    \node[above] at (\tx, 4.48) {\t};
+  }
+
+  \fill[warnlight!55] (\xzero+6*\sc, 0.35) rectangle (\xzero+8*\sc, 4.28);
+
+  \foreach \idx/\lbl/\st in {0/{lw \$1, 100(\$0)}/0, 1/{lw \$2, 200(\$0)}/2, 2/{lw \$3, 300(\$0)}/4, 3/{lw \$4, 400(\$0)}/6} {
+    \pgfmathsetmacro{\ry}{3.72 - \idx*0.96}
+    \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, \ry) {\lbl};
+    \pgfmathsetmacro{\bx}{\xzero + \st*\sc}
+    \ifnum\idx=3
+      \draw[warnred, fill=warnlight, line width=1.1pt] (\bx, \ry-0.36) rectangle (\bx+2*\sc, \ry+0.36);
+      \node[text=warnred, font=\sffamily\footnotesize\bfseries, align=center] at (\bx+1*\sc, \ry) {Instr.\\fetch};
+    \else
+      \draw[ink, fill=fillgray, line width=0.65pt] (\bx, \ry-0.36) rectangle (\bx+2*\sc, \ry+0.36);
+      \node[text=ink, align=center] at (\bx+1*\sc, \ry) {Instr.\\fetch};
+    \fi
+    \draw[gridgray, dashed, line width=0.55pt] (\bx+2*\sc, \ry-0.36) rectangle (\bx+4*\sc, \ry+0.36);
+    \draw[ink, line width=0.65pt] (\bx+3*\sc, \ry-0.36) rectangle (\bx+4*\sc, \ry+0.36);
+    \node[text=ink] at (\bx+3.5*\sc, \ry) {Reg};
+    \draw[ink, line width=0.65pt] (\bx+4*\sc, \ry-0.36) rectangle (\bx+6*\sc, \ry+0.36);
+    \node[text=ink] at (\bx+5*\sc, \ry) {ALU};
+    \ifnum\idx=0
+      \draw[warnred, fill=warnlight, line width=1.1pt] (\bx+6*\sc, \ry-0.36) rectangle (\bx+8*\sc, \ry+0.36);
+      \node[text=warnred, font=\sffamily\footnotesize\bfseries, align=center] at (\bx+7*\sc, \ry) {Data\\access};
+    \else
+      \draw[ink, fill=fillgray, line width=0.65pt] (\bx+6*\sc, \ry-0.36) rectangle (\bx+8*\sc, \ry+0.36);
+      \node[text=ink, align=center] at (\bx+7*\sc, \ry) {Data\\access};
+    \fi
+    \draw[gridgray, dashed, line width=0.55pt] (\bx+8*\sc, \ry-0.36) rectangle (\bx+10*\sc, \ry+0.36);
+    \draw[ink, line width=0.65pt] (\bx+8*\sc, \ry-0.36) rectangle (\bx+9*\sc, \ry+0.36);
+    \node[text=ink] at (\bx+8.5*\sc, \ry) {Reg};
+  }
+
+  \draw[<->, warnred, line width=1.2pt] (\xzero+7*\sc, 3.34) to[out=-15, in=15] (\xzero+7*\sc, 1.22);
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, font=\sffamily\footnotesize\bfseries, text=warnred, align=center] (shbox) at (\xzero+13.4*\sc, 3.72) {Structural hazard\\(1 memory port, 6 to 8 ns)};
+  \draw[->, warnred, line width=0.85pt] (shbox.west) to[out=165, in=25] (\xzero+7.8*\sc, 4.08);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-control-stall}{Control hazard handled by stalling: one bubble sits between beq and lw while beq computes its outcome in ID, creating a 4 ns fetch gap.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{2.65}
+  \def\sc{0.68}
+  \draw[->, ink, line width=0.7pt] (\xzero, 3.75) -- (\xzero+16.5*\sc, 3.75) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14,16} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 3.75) -- (\tx, 3.65);
+    \node[above] at (\tx, 3.78) {\t};
+  }
+
+  % Row 1: add
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, 2.95) {add \$4, \$5, \$6};
+  \draw[ink, line width=0.65pt] (\xzero, 2.60) rectangle (\xzero+2*\sc, 3.30); \node[align=center] at (\xzero+1*\sc, 2.95) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+2*\sc, 2.60) rectangle (\xzero+4*\sc, 3.30);
+  \draw[ink, line width=0.65pt] (\xzero+3*\sc, 2.60) rectangle (\xzero+4*\sc, 3.30); \node at (\xzero+3.5*\sc, 2.95) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+4*\sc, 2.60) rectangle (\xzero+6*\sc, 3.30); \node at (\xzero+5*\sc, 2.95) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+6*\sc, 2.60) rectangle (\xzero+8*\sc, 3.30); \node at (\xzero+7*\sc, 2.95) {Data};
+  \draw[gridgray, dashed] (\xzero+8*\sc, 2.60) rectangle (\xzero+10*\sc, 3.30);
+  \draw[ink, line width=0.65pt] (\xzero+8*\sc, 2.60) rectangle (\xzero+9*\sc, 3.30); \node at (\xzero+8.5*\sc, 2.95) {Reg};
+
+  % Row 2: beq
+  \node[anchor=east, font=\ttfamily\footnotesize\bfseries, text=amber] at (\xzero-0.12, 1.98) {beq \$1, \$2, 40};
+  \draw[ink, line width=0.65pt] (\xzero+2*\sc, 1.63) rectangle (\xzero+4*\sc, 2.33); \node[align=center] at (\xzero+3*\sc, 1.98) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+4*\sc, 1.63) rectangle (\xzero+6*\sc, 2.33);
+  \draw[accent, fill=accentlight, line width=0.95pt] (\xzero+5*\sc, 1.63) rectangle (\xzero+6*\sc, 2.33); \node[text=accent, font=\sffamily\footnotesize\bfseries] at (\xzero+5.5*\sc, 1.98) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+6*\sc, 1.63) rectangle (\xzero+8*\sc, 2.33); \node at (\xzero+7*\sc, 1.98) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+8*\sc, 1.63) rectangle (\xzero+10*\sc, 2.33); \node at (\xzero+9*\sc, 1.98) {Data};
+  \draw[gridgray, dashed] (\xzero+10*\sc, 1.63) rectangle (\xzero+12*\sc, 2.33);
+  \draw[ink, line width=0.65pt] (\xzero+10*\sc, 1.63) rectangle (\xzero+11*\sc, 2.33); \node at (\xzero+10.5*\sc, 1.98) {Reg};
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, text=accent, font=\sffamily\footnotesize\bfseries, align=left] (idnote) at (\xzero+13.4*\sc, 2.92) {Branch decided in ID\\(with added hardware)};
+  \draw[->, accent, line width=0.8pt] (idnote.west) to[out=185, in=35] (\xzero+5.85*\sc, 2.35);
+
+  % Row 3: bubble + lw
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, 1.00) {lw \$3, 300(\$0)};
+  \draw[muted, fill=fillgray, dashed, rounded corners=4pt, line width=0.8pt] (\xzero+4.08*\sc, 0.65) rectangle (\xzero+5.92*\sc, 1.35);
+  \node[text=muted, font=\sffamily\footnotesize\bfseries] at (\xzero+5*\sc, 1.00) {bubble};
+  \draw[ink, line width=0.65pt] (\xzero+6*\sc, 0.65) rectangle (\xzero+8*\sc, 1.35); \node[align=center] at (\xzero+7*\sc, 1.00) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+8*\sc, 0.65) rectangle (\xzero+10*\sc, 1.35);
+  \draw[ink, line width=0.65pt] (\xzero+9*\sc, 0.65) rectangle (\xzero+10*\sc, 1.35); \node at (\xzero+9.5*\sc, 1.00) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+10*\sc, 0.65) rectangle (\xzero+12*\sc, 1.35); \node at (\xzero+11*\sc, 1.00) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+12*\sc, 0.65) rectangle (\xzero+14*\sc, 1.35); \node at (\xzero+13*\sc, 1.00) {Data};
+  \draw[gridgray, dashed] (\xzero+14*\sc, 0.65) rectangle (\xzero+16*\sc, 1.35);
+  \draw[ink, line width=0.65pt] (\xzero+14*\sc, 0.65) rectangle (\xzero+15*\sc, 1.35); \node at (\xzero+14.5*\sc, 1.00) {Reg};
+
+  \draw[<->, muted, line width=0.7pt] (\xzero, 0.25) -- (\xzero+2*\sc, 0.25) node[midway, below] {2 ns};
+  \draw[<->, warnred, line width=0.95pt] (\xzero+2*\sc, 0.25) -- (\xzero+6*\sc, 0.25) node[midway, below, font=\sffamily\footnotesize\bfseries, text=warnred] {4 ns (1 cycle stall)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-predict-not-taken}{Predict branch not taken: zero penalty when not taken (top), versus flushing lw into bubbles and fetching the target or when taken (bottom).}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{2.65}
+  \def\sc{0.68}
+
+  % Top panel: Prediction success
+  \node[anchor=west, font=\sffamily\small\bfseries, text=okgreen] at (0.0, 8.65) {Prediction success (branch not taken: 0 cycles lost)};
+  \draw[->, ink, line width=0.7pt] (\xzero, 7.82) -- (\xzero+16.4*\sc, 7.82) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14,16} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 7.82) -- (\tx, 7.72);
+    \node[above] at (\tx, 7.85) {\t};
+  }
+  \foreach \idx/\lbl/\st in {0/{add \$4, \$5, \$6}/0, 1/{beq \$1, \$2, 40}/2, 2/{lw \$3, 300(\$0)}/4} {
+    \pgfmathsetmacro{\ry}{7.10 - \idx*0.90}
+    \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, \ry) {\lbl};
+    \pgfmathsetmacro{\bx}{\xzero + \st*\sc}
+    \draw[ink, line width=0.65pt] (\bx, \ry-0.33) rectangle (\bx+2*\sc, \ry+0.33); \node[align=center] at (\bx+1*\sc, \ry) {Instr.\\fetch};
+    \draw[gridgray, dashed] (\bx+2*\sc, \ry-0.33) rectangle (\bx+4*\sc, \ry+0.33);
+    \draw[ink, line width=0.65pt] (\bx+3*\sc, \ry-0.33) rectangle (\bx+4*\sc, \ry+0.33); \node at (\bx+3.5*\sc, \ry) {Reg};
+    \draw[ink, line width=0.65pt] (\bx+4*\sc, \ry-0.33) rectangle (\bx+6*\sc, \ry+0.33); \node at (\bx+5*\sc, \ry) {ALU};
+    \draw[ink, line width=0.65pt] (\bx+6*\sc, \ry-0.33) rectangle (\bx+8*\sc, \ry+0.33); \node at (\bx+7*\sc, \ry) {Data};
+    \draw[gridgray, dashed] (\bx+8*\sc, \ry-0.33) rectangle (\bx+10*\sc, \ry+0.33);
+    \draw[ink, line width=0.65pt] (\bx+8*\sc, \ry-0.33) rectangle (\bx+9*\sc, \ry+0.33); \node at (\bx+8.5*\sc, \ry) {Reg};
+  }
+  \draw[<->, okgreen, line width=0.9pt] (\xzero+2*\sc, 4.72) -- (\xzero+4*\sc, 4.72) node[midway, below, font=\sffamily\footnotesize\bfseries, text=okgreen] {2 ns};
+
+  % Bottom panel: Prediction failure
+  \node[anchor=west, font=\sffamily\small\bfseries, text=warnred] at (0.0, 4.02) {Prediction failure (branch taken: flush lw, 1 cycle lost)};
+  \draw[->, ink, line width=0.7pt] (\xzero, 3.22) -- (\xzero+16.4*\sc, 3.22) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14,16} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 3.22) -- (\tx, 3.12);
+    \node[above] at (\tx, 3.25) {\t};
+  }
+  \foreach \idx/\lbl/\st in {0/{add \$4, \$5, \$6}/0, 1/{beq \$1, \$2, 40}/2} {
+    \pgfmathsetmacro{\ry}{2.52 - \idx*0.86}
+    \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, \ry) {\lbl};
+    \pgfmathsetmacro{\bx}{\xzero + \st*\sc}
+    \draw[ink, line width=0.65pt] (\bx, \ry-0.32) rectangle (\bx+2*\sc, \ry+0.32); \node[align=center] at (\bx+1*\sc, \ry) {Instr.\\fetch};
+    \draw[gridgray, dashed] (\bx+2*\sc, \ry-0.32) rectangle (\bx+4*\sc, \ry+0.32);
+    \draw[ink, line width=0.65pt] (\bx+3*\sc, \ry-0.32) rectangle (\bx+4*\sc, \ry+0.32); \node at (\bx+3.5*\sc, \ry) {Reg};
+    \draw[ink, line width=0.65pt] (\bx+4*\sc, \ry-0.32) rectangle (\bx+6*\sc, \ry+0.32); \node at (\bx+5*\sc, \ry) {ALU};
+    \draw[ink, line width=0.65pt] (\bx+6*\sc, \ry-0.32) rectangle (\bx+8*\sc, \ry+0.32); \node at (\bx+7*\sc, \ry) {Data};
+    \draw[gridgray, dashed] (\bx+8*\sc, \ry-0.32) rectangle (\bx+10*\sc, \ry+0.32);
+    \draw[ink, line width=0.65pt] (\bx+8*\sc, \ry-0.32) rectangle (\bx+9*\sc, \ry+0.32); \node at (\bx+8.5*\sc, \ry) {Reg};
+  }
+  \node[anchor=east, font=\sffamily\footnotesize, text=muted] at (\xzero-0.12, 0.84) {flushed \texttt{lw}};
+  \foreach \s in {4,6,8,10,12} {
+    \pgfmathsetmacro{\bx}{\xzero + \s*\sc}
+    \draw[muted, fill=fillgray, dashed, rounded corners=4pt, line width=0.75pt] (\bx+0.06, 0.56) rectangle (\bx+2*\sc-0.06, 1.12);
+    \node[text=muted] at (\bx+1*\sc, 0.84) {bubble};
+  }
+  \node[anchor=east, font=\ttfamily\footnotesize\bfseries, text=accent] at (\xzero-0.12, -0.02) {or \$7, \$8, \$9};
+  \pgfmathsetmacro{\bx}{\xzero + 6*\sc}
+  \draw[accent, fill=accentlight, line width=0.75pt] (\bx, -0.34) rectangle (\bx+2*\sc, 0.30); \node[text=accent, align=center] at (\bx+1*\sc, -0.02) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\bx+2*\sc, -0.34) rectangle (\bx+4*\sc, 0.30);
+  \draw[ink, line width=0.65pt] (\bx+3*\sc, -0.34) rectangle (\bx+4*\sc, 0.30); \node at (\bx+3.5*\sc, -0.02) {Reg};
+  \draw[ink, line width=0.65pt] (\bx+4*\sc, -0.34) rectangle (\bx+6*\sc, 0.30); \node at (\bx+5*\sc, -0.02) {ALU};
+  \draw[ink, line width=0.65pt] (\bx+6*\sc, -0.34) rectangle (\bx+8*\sc, 0.30); \node at (\bx+7*\sc, -0.02) {Data};
+  \draw[gridgray, dashed] (\bx+8*\sc, -0.34) rectangle (\bx+10*\sc, 0.30);
+  \draw[ink, line width=0.65pt] (\bx+8*\sc, -0.34) rectangle (\bx+9*\sc, 0.30); \node at (\bx+8.5*\sc, -0.02) {Reg};
+
+  \draw[<->, warnred, line width=0.95pt] (\xzero+2*\sc, -0.64) -- (\xzero+6*\sc, -0.64) node[midway, below, font=\sffamily\footnotesize\bfseries, text=warnred] {4 ns (1 cycle lost)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-delayed-branch}{Delayed branch schedule: add fills the branch delay slot right after beq, keeping fetches 2 ns apart with no bubble.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{3.05}
+  \def\sc{0.72}
+  \draw[->, ink, line width=0.7pt] (\xzero, 3.80) -- (\xzero+14.5*\sc, 3.80) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 3.80) -- (\tx, 3.70);
+    \node[above] at (\tx, 3.83) {\t};
+  }
+
+  % Row 1: beq
+  \node[anchor=east, font=\ttfamily\footnotesize\bfseries, text=amber] at (\xzero-0.12, 3.00) {beq \$1, \$2, 40};
+  \draw[ink, line width=0.65pt] (\xzero, 2.65) rectangle (\xzero+2*\sc, 3.35); \node[align=center] at (\xzero+1*\sc, 3.00) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+2*\sc, 2.65) rectangle (\xzero+4*\sc, 3.35);
+  \draw[ink, line width=0.65pt] (\xzero+3*\sc, 2.65) rectangle (\xzero+4*\sc, 3.35); \node at (\xzero+3.5*\sc, 3.00) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+4*\sc, 2.65) rectangle (\xzero+6*\sc, 3.35); \node at (\xzero+5*\sc, 3.00) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+6*\sc, 2.65) rectangle (\xzero+8*\sc, 3.35); \node at (\xzero+7*\sc, 3.00) {Data};
+  \draw[gridgray, dashed] (\xzero+8*\sc, 2.65) rectangle (\xzero+10*\sc, 3.35);
+  \draw[ink, line width=0.65pt] (\xzero+8*\sc, 2.65) rectangle (\xzero+9*\sc, 3.35); \node at (\xzero+8.5*\sc, 3.00) {Reg};
+
+  % Row 2: add in branch delay slot
+  \node[anchor=east, align=right, text=okgreen] at (\xzero-0.12, 1.98) {\texttt{\textbf{add \$4, \$5, \$6}}\\(branch delay slot)};
+  \draw[okgreen, fill=oklight, line width=0.85pt] (\xzero+2*\sc, 1.63) rectangle (\xzero+4*\sc, 2.33); \node[text=okgreen, font=\sffamily\footnotesize\bfseries, align=center] at (\xzero+3*\sc, 1.98) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+4*\sc, 1.63) rectangle (\xzero+6*\sc, 2.33);
+  \draw[ink, line width=0.65pt] (\xzero+5*\sc, 1.63) rectangle (\xzero+6*\sc, 2.33); \node at (\xzero+5.5*\sc, 1.98) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+6*\sc, 1.63) rectangle (\xzero+8*\sc, 2.33); \node at (\xzero+7*\sc, 1.98) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+8*\sc, 1.63) rectangle (\xzero+10*\sc, 2.33); \node at (\xzero+9*\sc, 1.98) {Data};
+  \draw[gridgray, dashed] (\xzero+10*\sc, 1.63) rectangle (\xzero+12*\sc, 2.33);
+  \draw[ink, line width=0.65pt] (\xzero+10*\sc, 1.63) rectangle (\xzero+11*\sc, 2.33); \node at (\xzero+10.5*\sc, 1.98) {Reg};
+
+  % Row 3: lw
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.12, 0.96) {lw \$3, 300(\$0)};
+  \draw[ink, line width=0.65pt] (\xzero+4*\sc, 0.61) rectangle (\xzero+6*\sc, 1.31); \node[align=center] at (\xzero+5*\sc, 0.96) {Instr.\\fetch};
+  \draw[gridgray, dashed] (\xzero+6*\sc, 0.61) rectangle (\xzero+8*\sc, 1.31);
+  \draw[ink, line width=0.65pt] (\xzero+7*\sc, 0.61) rectangle (\xzero+8*\sc, 1.31); \node at (\xzero+7.5*\sc, 0.96) {Reg};
+  \draw[ink, line width=0.65pt] (\xzero+8*\sc, 0.61) rectangle (\xzero+10*\sc, 1.31); \node at (\xzero+9*\sc, 0.96) {ALU};
+  \draw[ink, line width=0.65pt] (\xzero+10*\sc, 0.61) rectangle (\xzero+12*\sc, 1.31); \node at (\xzero+11*\sc, 0.96) {Data};
+  \draw[gridgray, dashed] (\xzero+12*\sc, 0.61) rectangle (\xzero+14*\sc, 1.31);
+  \draw[ink, line width=0.65pt] (\xzero+12*\sc, 0.61) rectangle (\xzero+13*\sc, 1.31); \node at (\xzero+12.5*\sc, 0.96) {Reg};
+
+  \draw[<->, okgreen, line width=0.85pt] (\xzero, 0.25) -- (\xzero+1.95*\sc, 0.25) node[midway, below, text=okgreen, font=\sffamily\footnotesize\bfseries] {2 ns};
+  \draw[<->, okgreen, line width=0.85pt] (\xzero+2.05*\sc, 0.25) -- (\xzero+4*\sc, 0.25) node[midway, below, text=okgreen, font=\sffamily\footnotesize\bfseries] {2 ns};
+  \node[anchor=west, text=okgreen, font=\sffamily\footnotesize\bfseries] at (\xzero+4.3*\sc, 0.12) {(no bubble)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-forwarding}{Data hazard between add and sub: waiting for WB requires a backward red arrow (8 ns to 6 ns), whereas green forwarding delivers the sum from EX to EX at 6 ns.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{3.0}
+  \def\sc{0.85}
+  \draw[->, ink, line width=0.7pt] (\xzero, 3.65) -- (\xzero+12.6*\sc, 3.65) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 3.65) -- (\tx, 3.55);
+    \node[above] at (\tx, 3.68) {\t};
+  }
+
+  % Row 1: add $s0, $t0, $t1
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.18, 2.65) {add \textbf{\$s0}, \$t0, \$t1};
+  \fill[accentlight] (\xzero+0.85, 2.30) rectangle (\xzero+1.45, 3.00);
+  \draw[ink, line width=0.65pt] (\xzero+0.25, 2.30) rectangle (\xzero+1.45, 3.00);
+  \node at (\xzero+0.85, 2.65) {IF};
+  \draw[ink, line width=0.6pt] (\xzero+1.45, 2.65) -- (\xzero+1.95, 2.65);
+  \fill[accentlight] (\xzero+2.55, 2.30) rectangle (\xzero+3.15, 3.00);
+  \draw[ink, line width=0.65pt] (\xzero+1.95, 2.30) rectangle (\xzero+3.15, 3.00);
+  \node at (\xzero+2.55, 2.65) {ID};
+  \draw[ink, line width=0.6pt] (\xzero+3.15, 2.65) -- (\xzero+3.75, 2.65);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+3.75, 3.10) -- (\xzero+5.00, 2.86) -- (\xzero+5.00, 2.44) -- (\xzero+3.75, 2.20) -- (\xzero+3.75, 2.52) -- (\xzero+4.05, 2.65) -- (\xzero+3.75, 2.78) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=accent] at (\xzero+4.48, 2.65) {EX};
+  \draw[ink, line width=0.6pt] (\xzero+5.00, 2.65) -- (\xzero+5.35, 2.65);
+  \draw[ink, line width=0.65pt] (\xzero+5.35, 2.30) rectangle (\xzero+6.55, 3.00);
+  \node[text=muted] at (\xzero+5.95, 2.65) {MEM};
+  \draw[ink, line width=0.6pt] (\xzero+6.55, 2.65) -- (\xzero+7.05, 2.65);
+  \fill[accentlight] (\xzero+7.05, 2.30) rectangle (\xzero+7.65, 3.00);
+  \draw[ink, line width=0.65pt] (\xzero+7.05, 2.30) rectangle (\xzero+8.25, 3.00);
+  \node at (\xzero+7.65, 2.65) {WB};
+
+  % Row 2: sub $t2, $s0, $t3
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.18, 0.85) {sub \$t2, \textbf{\$s0}, \$t3};
+  \fill[accentlight] (\xzero+2.55, 0.50) rectangle (\xzero+3.15, 1.20);
+  \draw[ink, line width=0.65pt] (\xzero+1.95, 0.50) rectangle (\xzero+3.15, 1.20);
+  \node at (\xzero+2.55, 0.85) {IF};
+  \draw[ink, line width=0.6pt] (\xzero+3.15, 0.85) -- (\xzero+3.65, 0.85);
+  \fill[accentlight] (\xzero+4.25, 0.50) rectangle (\xzero+4.85, 1.20);
+  \draw[ink, line width=0.65pt] (\xzero+3.65, 0.50) rectangle (\xzero+4.85, 1.20);
+  \node at (\xzero+4.25, 0.85) {ID};
+  \draw[ink, line width=0.6pt] (\xzero+4.85, 0.85) -- (\xzero+5.45, 0.85);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+5.45, 1.30) -- (\xzero+6.70, 1.06) -- (\xzero+6.70, 0.64) -- (\xzero+5.45, 0.40) -- (\xzero+5.45, 0.72) -- (\xzero+5.75, 0.85) -- (\xzero+5.45, 0.98) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=accent] at (\xzero+6.18, 0.85) {EX};
+  \draw[ink, line width=0.6pt] (\xzero+6.70, 0.85) -- (\xzero+7.05, 0.85);
+  \draw[ink, line width=0.65pt] (\xzero+7.05, 0.50) rectangle (\xzero+8.25, 1.20);
+  \node[text=muted] at (\xzero+7.65, 0.85) {MEM};
+  \draw[ink, line width=0.6pt] (\xzero+8.25, 0.85) -- (\xzero+8.75, 0.85);
+  \fill[accentlight] (\xzero+8.75, 0.50) rectangle (\xzero+9.35, 1.20);
+  \draw[ink, line width=0.65pt] (\xzero+8.75, 0.50) rectangle (\xzero+9.95, 1.20);
+  \node at (\xzero+9.35, 0.85) {WB};
+
+  \draw[->, okgreen, line width=1.35pt] (\xzero+5.12, 2.65) -- (\xzero+5.42, 1.12);
+  \fill[okgreen] (\xzero+5.12, 2.65) circle (2pt);
+  \node[anchor=east, text=okgreen, font=\sffamily\footnotesize\bfseries, align=right] at (\xzero+4.95, 1.75) {Forwarding\\(EX to EX, 6 ns)};
+
+  \draw[->, warnred, line width=1.35pt] (\xzero+7.05, 2.45) -- (\xzero+5.45, 1.05);
+  \fill[warnred] (\xzero+7.05, 2.45) circle (2pt);
+  \node[anchor=west, text=warnred, font=\sffamily\footnotesize\bfseries, align=left] at (\xzero+6.95, 1.75) {Without forwarding\\(backward: 8 ns to 6 ns)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-load-use}{Load-use data hazard between lw and sub: impossible backward path without a stall (top), and valid MEM-to-EX forwarding after one bubble (bottom).}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{3.0}
+  \def\sc{0.76}
+
+  % Top panel: Without stall
+  \node[anchor=west, font=\sffamily\small\bfseries, text=warnred] at (0.0, 8.20) {Without a stall: forwarding from MEM (8 ns) to EX (6 ns) goes backward in time};
+  \draw[->, ink, line width=0.7pt] (\xzero, 7.36) -- (\xzero+14.4*\sc, 7.36) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 7.36) -- (\tx, 7.26);
+    \node[above] at (\tx, 7.39) {\t};
+  }
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.15, 6.50) {lw \textbf{\$s0}, 20(\$t1)};
+  \fill[accentlight] (\xzero+0.76, 6.20) rectangle (\xzero+1.32, 6.80);
+  \draw[ink, line width=0.65pt] (\xzero+0.20, 6.20) rectangle (\xzero+1.32, 6.80); \node at (\xzero+0.76, 6.50) {IF};
+  \draw[ink] (\xzero+1.32, 6.50) -- (\xzero+1.72, 6.50);
+  \fill[accentlight] (\xzero+2.28, 6.20) rectangle (\xzero+2.84, 6.80);
+  \draw[ink, line width=0.65pt] (\xzero+1.72, 6.20) rectangle (\xzero+2.84, 6.80); \node at (\xzero+2.28, 6.50) {ID};
+  \draw[ink] (\xzero+2.84, 6.50) -- (\xzero+3.24, 6.50);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+3.24, 6.88) -- (\xzero+4.36, 6.68) -- (\xzero+4.36, 6.32) -- (\xzero+3.24, 6.12) -- (\xzero+3.24, 6.39) -- (\xzero+3.50, 6.50) -- (\xzero+3.24, 6.61) -- cycle;
+  \node[text=accent, font=\sffamily\footnotesize\bfseries] at (\xzero+3.90, 6.50) {EX};
+  \draw[ink] (\xzero+4.36, 6.50) -- (\xzero+4.76, 6.50);
+  \fill[accentlight] (\xzero+5.32, 6.20) rectangle (\xzero+5.88, 6.80);
+  \draw[ink, line width=0.65pt] (\xzero+4.76, 6.20) rectangle (\xzero+5.88, 6.80); \node at (\xzero+5.32, 6.50) {MEM};
+  \draw[ink] (\xzero+5.88, 6.50) -- (\xzero+6.28, 6.50);
+  \fill[accentlight] (\xzero+6.28, 6.20) rectangle (\xzero+6.84, 6.80);
+  \draw[ink, line width=0.65pt] (\xzero+6.28, 6.20) rectangle (\xzero+7.40, 6.80); \node at (\xzero+6.84, 6.50) {WB};
+
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.15, 5.18) {sub \$t2, \textbf{\$s0}, \$t3};
+  \fill[accentlight] (\xzero+2.28, 4.88) rectangle (\xzero+2.84, 5.48);
+  \draw[ink, line width=0.65pt] (\xzero+1.72, 4.88) rectangle (\xzero+2.84, 5.48); \node at (\xzero+2.28, 5.18) {IF};
+  \draw[ink] (\xzero+2.84, 5.18) -- (\xzero+3.24, 5.18);
+  \fill[accentlight] (\xzero+3.80, 4.88) rectangle (\xzero+4.36, 5.48);
+  \draw[ink, line width=0.65pt] (\xzero+3.24, 4.88) rectangle (\xzero+4.36, 5.48); \node at (\xzero+3.80, 5.18) {ID};
+  \draw[ink] (\xzero+4.36, 5.18) -- (\xzero+4.76, 5.18);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+4.76, 5.56) -- (\xzero+5.88, 5.36) -- (\xzero+5.88, 5.00) -- (\xzero+4.76, 4.80) -- (\xzero+4.76, 5.07) -- (\xzero+5.02, 5.18) -- (\xzero+4.76, 5.29) -- cycle;
+  \node[text=accent, font=\sffamily\footnotesize\bfseries] at (\xzero+5.42, 5.18) {EX};
+  \draw[ink] (\xzero+5.88, 5.18) -- (\xzero+6.28, 5.18);
+  \draw[ink, line width=0.65pt] (\xzero+6.28, 4.88) rectangle (\xzero+7.40, 5.48); \node[text=muted] at (\xzero+6.84, 5.18) {MEM};
+  \draw[ink] (\xzero+7.40, 5.18) -- (\xzero+7.80, 5.18);
+  \fill[accentlight] (\xzero+7.80, 4.88) rectangle (\xzero+8.36, 5.48);
+  \draw[ink, line width=0.65pt] (\xzero+7.80, 4.88) rectangle (\xzero+8.92, 5.48); \node at (\xzero+8.36, 5.18) {WB};
+
+  \draw[->, warnred, line width=1.35pt] (\xzero+6.02, 6.50) -- (\xzero+4.74, 5.38);
+  \fill[warnred] (\xzero+6.02, 6.50) circle (2pt);
+  \node[anchor=west, text=warnred, font=\sffamily\footnotesize\bfseries] at (\xzero+7.75, 6.50) {Impossible (backward)};
+
+  % Bottom panel: With 1-cycle stall
+  \node[anchor=west, font=\sffamily\small\bfseries, text=okgreen] at (0.0, 4.28) {With one stall cycle: MEM-to-EX forwarding delivers \$s0 at 8 ns};
+  \draw[->, ink, line width=0.7pt] (\xzero, 3.48) -- (\xzero+14.4*\sc, 3.48) node[right] {Time (ns)};
+  \foreach \t in {0,2,4,6,8,10,12,14} {
+    \pgfmathsetmacro{\tx}{\xzero + \t*\sc}
+    \draw[ink, line width=0.55pt] (\tx, 3.48) -- (\tx, 3.38);
+    \node[above] at (\tx, 3.51) {\t};
+  }
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.15, 2.68) {lw \textbf{\$s0}, 20(\$t1)};
+  \fill[accentlight] (\xzero+0.76, 2.38) rectangle (\xzero+1.32, 2.98);
+  \draw[ink, line width=0.65pt] (\xzero+0.20, 2.38) rectangle (\xzero+1.32, 2.98); \node at (\xzero+0.76, 2.68) {IF};
+  \draw[ink] (\xzero+1.32, 2.68) -- (\xzero+1.72, 2.68);
+  \fill[accentlight] (\xzero+2.28, 2.38) rectangle (\xzero+2.84, 2.98);
+  \draw[ink, line width=0.65pt] (\xzero+1.72, 2.38) rectangle (\xzero+2.84, 2.98); \node at (\xzero+2.28, 2.68) {ID};
+  \draw[ink] (\xzero+2.84, 2.68) -- (\xzero+3.24, 2.68);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+3.24, 3.06) -- (\xzero+4.36, 2.86) -- (\xzero+4.36, 2.50) -- (\xzero+3.24, 2.30) -- (\xzero+3.24, 2.57) -- (\xzero+3.50, 2.68) -- (\xzero+3.24, 2.79) -- cycle;
+  \node[text=accent, font=\sffamily\footnotesize\bfseries] at (\xzero+3.90, 2.68) {EX};
+  \draw[ink] (\xzero+4.36, 2.68) -- (\xzero+4.76, 2.68);
+  \fill[accentlight] (\xzero+5.32, 2.38) rectangle (\xzero+5.88, 2.98);
+  \draw[ink, line width=0.65pt] (\xzero+4.76, 2.38) rectangle (\xzero+5.88, 2.98); \node at (\xzero+5.32, 2.68) {MEM};
+  \draw[ink] (\xzero+5.88, 2.68) -- (\xzero+6.28, 2.68);
+  \fill[accentlight] (\xzero+6.28, 2.38) rectangle (\xzero+6.84, 2.98);
+  \draw[ink, line width=0.65pt] (\xzero+6.28, 2.38) rectangle (\xzero+7.40, 2.98); \node at (\xzero+6.84, 2.68) {WB};
+
+  \node[anchor=east, font=\sffamily\footnotesize, text=muted] at (\xzero-0.15, 1.66) {1-cycle stall};
+  \foreach \s in {2,4,6,8,10} {
+    \pgfmathsetmacro{\bx}{\xzero + \s*\sc + 0.14}
+    \draw[muted, fill=fillgray, dashed, rounded corners=4pt, line width=0.75pt] (\bx, 1.38) rectangle (\bx+1.24, 1.94);
+    \node[text=muted] at (\bx+0.62, 1.66) {bubble};
+  }
+
+  \node[anchor=east, font=\ttfamily\footnotesize, text=ink] at (\xzero-0.15, 0.58) {sub \$t2, \textbf{\$s0}, \$t3};
+  \fill[accentlight] (\xzero+3.80, 0.28) rectangle (\xzero+4.36, 0.88);
+  \draw[ink, line width=0.65pt] (\xzero+3.24, 0.28) rectangle (\xzero+4.36, 0.88); \node at (\xzero+3.80, 0.58) {IF};
+  \draw[ink] (\xzero+4.36, 0.58) -- (\xzero+4.76, 0.58);
+  \fill[accentlight] (\xzero+5.32, 0.28) rectangle (\xzero+5.88, 0.88);
+  \draw[ink, line width=0.65pt] (\xzero+4.76, 0.28) rectangle (\xzero+5.88, 0.88); \node at (\xzero+5.32, 0.58) {ID};
+  \draw[ink] (\xzero+5.88, 0.58) -- (\xzero+6.28, 0.58);
+  \draw[ink, fill=accentlight, line width=0.65pt] (\xzero+6.28, 0.96) -- (\xzero+7.40, 0.76) -- (\xzero+7.40, 0.40) -- (\xzero+6.28, 0.20) -- (\xzero+6.28, 0.47) -- (\xzero+6.54, 0.58) -- (\xzero+6.28, 0.69) -- cycle;
+  \node[text=accent, font=\sffamily\footnotesize\bfseries] at (\xzero+6.94, 0.58) {EX};
+  \draw[ink] (\xzero+7.40, 0.58) -- (\xzero+7.80, 0.58);
+  \draw[ink, line width=0.65pt] (\xzero+7.80, 0.28) rectangle (\xzero+8.92, 0.88); \node[text=muted] at (\xzero+8.36, 0.58) {MEM};
+  \draw[ink] (\xzero+8.92, 0.58) -- (\xzero+9.32, 0.58);
+  \fill[accentlight] (\xzero+9.32, 0.28) rectangle (\xzero+9.88, 0.88);
+  \draw[ink, line width=0.65pt] (\xzero+9.32, 0.28) rectangle (\xzero+10.44, 0.88); \node at (\xzero+9.88, 0.58) {WB};
+
+  \draw[->, okgreen, line width=1.4pt] (\xzero+6.02, 2.68) -- (\xzero+6.26, 0.80);
+  \fill[okgreen] (\xzero+6.02, 2.68) circle (2pt);
+  \node[anchor=west, text=okgreen, font=\sffamily\footnotesize\bfseries] at (\xzero+7.75, 2.68) {Forwarding (MEM to EX)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-reorder-code}{Cycle-by-cycle schedules for Slide 15: original code takes 9 cycles due to one load-use bubble between the second lw and first sw (top), while reordered code finishes in 8 cycles (bottom).}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \def\xzero{3.10}
+  \def\cw{1.15}
+
+  % Top grid: Original (9 cycles)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=warnred] at (0.0, 6.45) {Original code (9 cycles: 1 load-use stall)};
+  \foreach \c in {1,...,9} {
+    \pgfmathsetmacro{\cx}{\xzero + (\c-0.5)*\cw}
+    \node[font=\sffamily\footnotesize\bfseries, text=accent] at (\cx, 5.95) {CC \c};
+  }
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 5.35) {lw \$t0, 0(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 4.72) {lw \$t2, 4(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 4.09) {sw \$t2, 0(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 3.46) {sw \$t0, 4(\$t1)};
+
+  \foreach \c/\s in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt] (\bx, 5.10) rectangle (\bx+\cw-0.10, 5.60);
+    \node at (\bx+0.5*\cw-0.05, 5.35) {\s};
+  }
+  \foreach \c/\s in {2/IF, 3/ID, 4/EX, 5/MEM, 6/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt] (\bx, 4.47) rectangle (\bx+\cw-0.10, 4.97);
+    \node at (\bx+0.5*\cw-0.05, 4.72) {\s};
+  }
+  \foreach \c/\s in {3/IF, 4/ID, 6/EX, 7/MEM, 8/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[amber, fill=amberlight, rounded corners=1.5pt] (\bx, 3.84) rectangle (\bx+\cw-0.10, 4.34);
+    \node at (\bx+0.5*\cw-0.05, 4.09) {\s};
+  }
+  \pgfmathsetmacro{\bubx}{\xzero + 4*\cw + 0.05}
+  \draw[muted, fill=fillgray, dashed, rounded corners=2pt, line width=0.8pt] (\bubx, 3.84) rectangle (\bubx+\cw-0.10, 4.34);
+  \node[text=muted, font=\sffamily\footnotesize\bfseries] at (\bubx+0.5*\cw-0.05, 4.09) {bubble};
+  \foreach \c/\s in {5/IF, 6/ID, 7/EX, 8/MEM, 9/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[amber, fill=amberlight, rounded corners=1.5pt] (\bx, 3.21) rectangle (\bx+\cw-0.10, 3.71);
+    \node at (\bx+0.5*\cw-0.05, 3.46) {\s};
+  }
+
+  % Bottom grid: Reordered (8 cycles)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=okgreen] at (0.0, 2.58) {Reordered code (8 cycles: 0 stalls)};
+  \foreach \c in {1,...,8} {
+    \pgfmathsetmacro{\cx}{\xzero + (\c-0.5)*\cw}
+    \node[font=\sffamily\footnotesize\bfseries, text=accent] at (\cx, 2.08) {CC \c};
+  }
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 1.50) {lw \$t0, 0(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize] at (\xzero-0.12, 0.87) {lw \$t2, 4(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize\bfseries, text=okgreen] at (\xzero-0.12, 0.24) {sw \$t0, 4(\$t1)};
+  \node[anchor=east, font=\ttfamily\footnotesize\bfseries, text=okgreen] at (\xzero-0.12, -0.39) {sw \$t2, 0(\$t1)};
+
+  \foreach \c/\s in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt] (\bx, 1.25) rectangle (\bx+\cw-0.10, 1.75);
+    \node at (\bx+0.5*\cw-0.05, 1.50) {\s};
+  }
+  \foreach \c/\s in {2/IF, 3/ID, 4/EX, 5/MEM, 6/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[accent, fill=accentlight, rounded corners=1.5pt] (\bx, 0.62) rectangle (\bx+\cw-0.10, 1.12);
+    \node at (\bx+0.5*\cw-0.05, 0.87) {\s};
+  }
+  \foreach \c/\s in {3/IF, 4/ID, 5/EX, 6/MEM, 7/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[okgreen, fill=oklight, rounded corners=1.5pt] (\bx, -0.01) rectangle (\bx+\cw-0.10, 0.49);
+    \node at (\bx+0.5*\cw-0.05, 0.24) {\s};
+  }
+  \foreach \c/\s in {4/IF, 5/ID, 6/EX, 7/MEM, 8/WB} {
+    \pgfmathsetmacro{\bx}{\xzero + (\c-1)*\cw + 0.05}
+    \draw[okgreen, fill=oklight, rounded corners=1.5pt] (\bx, -0.64) rectangle (\bx+\cw-0.10, -0.14);
+    \node at (\bx+0.5*\cw-0.05, -0.39) {\s};
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-five-stages}{The single-cycle datapath sliced into five stages (IF, ID, EX, MEM, WB), with the two right-to-left feedback paths drawn in red.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \foreach \x in {3.25, 7.25, 10.55, 13.45} {
+    \draw[accent, dashed, line width=1.0pt] (\x, 0.35) -- (\x, 6.25);
+  }
+  \node[font=\sffamily\small\bfseries, text=accent] at (1.60, 0.05) {IF};
+  \node[font=\sffamily\small\bfseries, text=accent] at (5.25, 0.05) {ID};
+  \node[font=\sffamily\small\bfseries, text=accent] at (8.90, 0.05) {EX};
+  \node[font=\sffamily\small\bfseries, text=accent] at (12.00, 0.05) {MEM};
+  \node[font=\sffamily\small\bfseries, text=accent] at (14.35, 0.05) {WB};
+
+  % IF stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.50cm, minimum height=0.85cm] (pcmux) at (1.10, 5.45) {M};
+  \node[draw=ink, rounded corners=2pt, minimum width=0.55cm, minimum height=1.20cm, font=\sffamily\footnotesize\bfseries] (pc) at (0.68, 3.05) {PC};
+  \draw[ink, fill=fillgray, line width=0.7pt] (2.00, 5.20) -- (2.90, 4.92) -- (2.90, 4.22) -- (2.00, 3.94) -- (2.00, 4.44) -- (2.25, 4.57) -- (2.00, 4.70) -- cycle;
+  \node at (2.55, 4.57) {Add};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.50cm, minimum height=1.50cm, align=center] (im) at (2.25, 2.70) {Instr.\\Memory};
+  \node[anchor=east] at (1.88, 4.20) {4};
+  \draw[->, ink, line width=0.7pt] (1.88, 4.20) -- (2.00, 4.20);
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (im.west |- pc.east);
+  \draw[->, ink, line width=0.7pt] (1.20, 3.05) |- (2.00, 4.90);
+  \draw[->, ink, line width=0.7pt] (2.90, 4.57) -- (3.08, 4.57) |- (1.35, 5.25);
+  \draw[->, ink, line width=0.7pt] (pcmux.west) -- (0.18, 5.45) |- (pc.west);
+
+  % ID stage (wider Register File so port names never touch title)
+  \draw[ink, rounded corners=2pt, line width=0.7pt] (4.10, 2.08) rectangle (6.85, 3.82);
+  \node[align=center] at (5.52, 2.95) {Reg.\\File};
+  \node[anchor=west, text=muted] at (4.15, 3.55) {RN1};
+  \node[anchor=west, text=muted] at (4.15, 3.15) {RN2};
+  \node[anchor=west, text=muted] at (4.15, 2.75) {WN};
+  \node[anchor=west, text=muted] at (4.15, 2.35) {WD};
+  \node[anchor=east, text=muted] at (6.80, 3.40) {RD1};
+  \node[anchor=east, text=muted] at (6.80, 2.55) {RD2};
+  \node[draw=ink, ellipse, minimum width=1.35cm, minimum height=0.68cm] (se) at (5.48, 1.35) {EXTND};
+
+  \draw[ink, line width=0.7pt] (im.east) -- (3.72, 2.70);
+  \draw[->, ink, line width=0.7pt] (3.72, 2.70) |- (4.10, 3.55);
+  \draw[->, ink, line width=0.7pt] (3.72, 2.70) |- (4.10, 3.15);
+  \draw[->, ink, line width=0.7pt] (3.72, 2.70) |- (4.10, 2.75);
+  \draw[->, ink, line width=0.7pt] (3.72, 2.70) |- (se.west);
+
+  % EX stage
+  \node[draw=ink, ellipse, minimum width=0.85cm, minimum height=0.55cm] (sl2) at (8.15, 4.12) {$\ll 2$};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.25, 5.30) -- (10.15, 5.02) -- (10.15, 4.32) -- (9.25, 4.04) -- (9.25, 4.54) -- (9.50, 4.67) -- (9.25, 4.80) -- cycle;
+  \node at (9.80, 4.67) {Add};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.45cm, minimum height=0.90cm] (alumux) at (8.15, 2.40) {M};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.05, 3.55) -- (10.15, 3.22) -- (10.15, 2.28) -- (9.05, 1.95) -- (9.05, 2.60) -- (9.35, 2.75) -- (9.05, 2.90) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries] at (9.72, 2.75) {ALU};
+
+  \draw[->, ink, line width=0.7pt] (3.08, 4.57) -- (9.25, 4.95);
+  \draw[->, ink, line width=0.7pt] (6.85, 3.40) -- (9.05, 3.30);
+  \draw[->, ink, line width=0.7pt] (6.85, 2.55) -- (alumux.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (se.east) -| (7.55, 2.15) -- (alumux.west |- 0, 2.15);
+  \draw[->, ink, line width=0.7pt] (7.55, 2.15) |- (sl2.west);
+  \draw[->, ink, line width=0.7pt] (sl2.east) -- (9.25, 4.30);
+  \draw[->, ink, line width=0.7pt] (alumux.east) -- (9.05, 2.40);
+
+  % MEM stage
+  \node[draw=ink, rounded corners=2pt, minimum width=1.80cm, minimum height=1.55cm, align=center] (dm) at (12.15, 2.45) {Data\\Memory};
+  \draw[->, ink, line width=0.7pt] (10.15, 3.05) -- (10.95, 3.05) node[midway, above, text=muted] {Zero};
+  \draw[->, ink, line width=0.7pt] (10.15, 2.65) -- (dm.west |- 0, 2.65);
+  \draw[->, ink, line width=0.7pt] (7.70, 2.55) |- (10.85, 1.85) -- (dm.west |- 0, 1.85);
+
+  % WB stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.50cm, minimum height=1.00cm] (wbmux) at (14.35, 2.45) {M};
+  \draw[->, ink, line width=0.7pt] (dm.east |- 0, 2.65) -- (wbmux.west |- 0, 2.65);
+  \draw[->, ink, line width=0.7pt] (10.75, 2.65) |- (13.75, 1.35) |- (wbmux.west |- 0, 2.15);
+
+  % Right-to-left feedback paths in red
+  \draw[->, warnred, line width=1.25pt] (10.15, 4.67) -- (10.85, 4.67) |- (1.35, 5.70);
+  \node[above, text=warnred, font=\sffamily\footnotesize\bfseries] at (6.2, 5.72) {Right-to-left: branch target to PC};
+  \draw[->, warnred, line width=1.25pt] (wbmux.east) -- (15.00, 2.45) |- (3.55, 0.72) |- (4.10, 2.35);
+  \node[below, text=warnred, font=\sffamily\footnotesize\bfseries] at (9.4, 0.70) {Right-to-left: WB write data to Register File};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-pipeline-registers}{The five-stage pipelined datapath with tall pipeline registers IF/ID (64 bits), ID/EX (128 bits), EX/MEM (97 bits), and MEM/WB (64 bits) placed between stages.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.15cm] (ifid) at (3.35, 3.15) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.15cm] (idex) at (7.15, 3.15) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.15cm] (exmem) at (10.65, 3.15) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.15cm] (memwb) at (13.55, 3.15) {};
+
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (ifid.north) {IF/ID};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (idex.north) {ID/EX};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (exmem.north) {EX/MEM};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (memwb.north) {MEM/WB};
+
+  % Width labels placed clear of all wires
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (3.60, 5.20) {64 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (7.40, 5.20) {128 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (11.20, 5.20) {97 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (13.80, 5.20) {64 bits};
+
+  % IF stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.45cm, minimum height=0.80cm] (pcmux) at (1.05, 5.45) {M};
+  \node[draw=ink, rounded corners=2pt, minimum width=0.52cm, minimum height=1.15cm, font=\sffamily\footnotesize\bfseries] (pc) at (0.65, 2.95) {PC};
+  \draw[ink, fill=fillgray, line width=0.7pt] (1.95, 5.05) -- (2.82, 4.78) -- (2.82, 4.12) -- (1.95, 3.85) -- (1.95, 4.33) -- (2.20, 4.45) -- (1.95, 4.57) -- cycle;
+  \node at (2.48, 4.45) {Add};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.42cm, minimum height=1.45cm, align=center] (im) at (2.18, 2.65) {Instr.\\Mem};
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (im.west |- pc.east);
+  \draw[->, ink, line width=0.7pt] (1.15, 2.95) |- (1.95, 4.78);
+  \draw[->, ink, line width=0.7pt] (1.78, 4.12) node[left] {4} -- (1.95, 4.12);
+  \draw[->, ink, line width=0.7pt] (2.82, 4.45) -- (ifid.west |- 0, 4.45);
+  \draw[->, ink, line width=0.7pt] (2.98, 4.45) |- (1.28, 5.25);
+  \draw[->, ink, line width=0.7pt] (pcmux.west) -- (0.15, 5.45) |- (pc.west);
+  \draw[->, ink, line width=0.7pt] (im.east) -- (ifid.west |- 0, 2.65);
+
+  % ID stage
+  \node[draw=ink, rounded corners=2pt, minimum width=2.05cm, minimum height=1.65cm, align=center] (rf) at (5.45, 2.95) {Register\\File};
+  \node[draw=ink, ellipse, minimum width=1.25cm, minimum height=0.65cm] (se) at (5.45, 1.35) {EXTND};
+  \draw[->, ink, line width=0.7pt] (ifid.east |- 0, 4.45) -- (idex.west |- 0, 4.45);
+  \draw[ink, line width=0.7pt] (ifid.east |- 0, 2.65) -- (3.95, 2.65);
+  \draw[->, ink, line width=0.7pt] (3.95, 2.65) |- (rf.west |- 0, 3.45);
+  \draw[->, ink, line width=0.7pt] (3.95, 2.65) |- (rf.west |- 0, 3.05);
+  \draw[->, ink, line width=0.7pt] (3.95, 2.65) |- (rf.west |- 0, 2.65);
+  \draw[->, ink, line width=0.7pt] (3.95, 2.65) |- (se.west);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 3.35) -- (idex.west |- 0, 3.35);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.50) -- (idex.west |- 0, 2.50);
+  \draw[->, ink, line width=0.7pt] (se.east) -- (idex.west |- 0, 1.35);
+
+  % EX stage
+  \node[draw=ink, ellipse, minimum width=0.80cm, minimum height=0.52cm] (sl2) at (8.10, 3.92) {$\ll 2$};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.15, 4.95) -- (10.02, 4.68) -- (10.02, 4.02) -- (9.15, 3.75) -- (9.15, 4.23) -- (9.40, 4.35) -- (9.15, 4.47) -- cycle;
+  \node at (9.68, 4.35) {Add};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.45cm, minimum height=0.85cm] (alumux) at (8.10, 2.35) {M};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.02, 3.45) -- (10.02, 3.15) -- (10.02, 2.25) -- (9.02, 1.95) -- (9.02, 2.57) -- (9.28, 2.70) -- (9.02, 2.83) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries] at (9.62, 2.70) {ALU};
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 4.45) -- (9.15, 4.65);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 3.35) -- (9.02, 3.25);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 2.50) -- (alumux.west |- 0, 2.50);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 1.35) -| (7.60, 2.10) -- (alumux.west |- 0, 2.10);
+  \draw[->, ink, line width=0.7pt] (7.60, 2.10) |- (sl2.west);
+  \draw[->, ink, line width=0.7pt] (sl2.east) -- (9.15, 4.05);
+  \draw[->, ink, line width=0.7pt] (alumux.east) -- (9.02, 2.35);
+  \draw[->, ink, line width=0.7pt] (10.02, 4.35) -- (exmem.west |- 0, 4.35);
+  \draw[->, ink, line width=0.7pt] (10.02, 3.00) -- (exmem.west |- 0, 3.00) node[midway, above, text=muted] {Z};
+  \draw[->, ink, line width=0.7pt] (10.02, 2.55) -- (exmem.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (7.75, 2.50) |- (exmem.west |- 0, 1.65);
+
+  % MEM stage
+  \node[draw=ink, rounded corners=2pt, minimum width=1.65cm, minimum height=1.50cm, align=center] (dm) at (12.15, 2.30) {Data\\Mem};
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 4.35) -- (11.08, 4.35) |- (1.28, 5.65);
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 2.55) -- (dm.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 1.65) -- (dm.west |- 0, 1.85);
+  \draw[->, ink, line width=0.7pt] (dm.east |- 0, 2.55) -- (memwb.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (11.02, 2.55) |- (memwb.west |- 0, 1.20);
+
+  % WB stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.48cm, minimum height=0.95cm] (wbmux) at (14.52, 2.25) {M};
+  \draw[->, ink, line width=0.7pt] (memwb.east |- 0, 2.55) -- (wbmux.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (memwb.east |- 0, 1.20) -| (14.05, 1.95) -- (wbmux.west |- 0, 1.95);
+  \draw[->, ink, line width=0.7pt] (wbmux.east) -- (15.10, 2.25) |- (4.15, 0.35) |- (rf.west |- 0, 2.30);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-load-stages}{Five compact stage panels for lw (IF through WB), showing active units and pipeline register read (right half) and write (left half) shading in blue.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \newcommand{\lwpanel}[5]{
+    \begin{scope}[shift={(#1,#2)}]
+      \draw[gridgray, rounded corners=3pt, line width=0.65pt] (0,0) rectangle (4.85, 2.35);
+      \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=accent] at (0.12, 2.08) {#3};
+      \node[anchor=east, text=muted] at (4.73, 2.08) {#4};
+      % Pipeline regs at x = 0.96, 1.88, 2.94, 3.96 (width 0.18, y 0.25..1.72)
+      \ifnum#5=1
+        \fill[accentlight] (0.48, 0.52) rectangle (0.82, 1.38);
+        \fill[accentlight] (0.96, 0.25) rectangle (1.05, 1.72);
+      \fi
+      \ifnum#5=2
+        \fill[accentlight] (1.05, 0.25) rectangle (1.14, 1.72);
+        \fill[accentlight] (1.50, 0.62) rectangle (1.76, 1.48);
+        \fill[accentlight] (1.88, 0.25) rectangle (1.97, 1.72);
+      \fi
+      \ifnum#5=3
+        \fill[accentlight] (1.97, 0.25) rectangle (2.06, 1.72);
+        \fill[accentlight] (2.18, 0.62) rectangle (2.82, 1.42);
+        \fill[accentlight] (2.94, 0.25) rectangle (3.03, 1.72);
+      \fi
+      \ifnum#5=4
+        \fill[accentlight] (3.03, 0.25) rectangle (3.12, 1.72);
+        \fill[accentlight] (3.54, 0.52) rectangle (3.84, 1.38);
+        \fill[accentlight] (3.96, 0.25) rectangle (4.05, 1.72);
+      \fi
+      \ifnum#5=5
+        \fill[accentlight] (4.05, 0.25) rectangle (4.14, 1.72);
+        \fill[accentlight] (4.28, 0.68) rectangle (4.64, 1.32);
+        \fill[accentlight] (1.24, 0.62) rectangle (1.50, 1.48);
+      \fi
+      \draw[ink, line width=0.55pt] (0.14, 0.52) rectangle (0.82, 1.38); \node at (0.48, 0.95) {IM};
+      \draw[ink, line width=0.55pt] (1.24, 0.62) rectangle (1.76, 1.48); \node at (1.50, 1.05) {RF};
+      \draw[ink, line width=0.55pt] (2.18, 0.62) rectangle (2.82, 1.42); \node at (2.50, 1.02) {ALU};
+      \draw[ink, line width=0.55pt] (3.24, 0.52) rectangle (3.84, 1.38); \node at (3.54, 0.95) {DM};
+      \draw[ink, rounded corners=1.5pt, line width=0.55pt] (4.28, 0.68) rectangle (4.64, 1.32); \node at (4.46, 1.00) {M};
+      \foreach \rx in {0.96, 1.88, 2.94, 3.96} {
+        \draw[accent, line width=0.6pt] (\rx, 0.25) rectangle (\rx+0.18, 1.72);
+      }
+      \ifnum#5=5
+        \draw[->, accent, line width=0.8pt] (4.46, 0.68) |- (1.50, 0.34) -- (1.50, 0.62);
+      \fi
+    \end{scope}
+  }
+  \lwpanel{0.0}{2.65}{1. IF}{PC+4, fetch}{1}
+  \lwpanel{5.10}{2.65}{2. ID}{Read \$t1, ext 20}{2}
+  \lwpanel{10.20}{2.65}{3. EX}{1000+20=1020}{3}
+  \lwpanel{2.55}{0.0}{4. MEM}{Read Mem=55}{4}
+  \lwpanel{7.65}{0.0}{5. WB}{Write 55 to RF}{5}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-write-register-fix}{The write-register bug versus the fix: (a) Write register wired straight from IF/ID in red gives a later instruction's register number; (b) piping the 5-bit number through ID/EX, EX/MEM, and MEM/WB in green delivers lw's own destination in WB.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  % Panel (a): Bug
+  \node[anchor=west, font=\sffamily\small\bfseries, text=warnred] at (0.0, 7.65) {(a) Buggy datapath (Slide 26): Write register wired from IF/ID};
+  \foreach \x/\lbl in {1.2/{IF/ID}, 5.2/{ID/EX}, 8.6/{EX/MEM}, 11.8/{MEM/WB}} {
+    \node[draw=accent, fill=accentlight, minimum width=0.38cm, minimum height=2.25cm] at (\x, 5.45) {};
+    \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (\x, 6.62) {\lbl};
+  }
+  \node[draw=ink, rounded corners=2pt, minimum width=2.20cm, minimum height=1.55cm, align=center] (rf1) at (3.25, 5.60) {Register\\File};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.15cm, minimum height=0.90cm] (alu1) at (6.90, 5.60) {ALU};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.35cm, minimum height=1.10cm, align=center] (dm1) at (10.20, 5.60) {Data\\Mem};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.48cm, minimum height=0.85cm] (mux1) at (12.95, 5.60) {M};
+
+  \draw[->, ink, line width=0.75pt] (12.00, 5.60) -- (mux1.west);
+  \draw[->, ink, line width=0.75pt] (mux1.east) -- (13.55, 5.60) |- (1.80, 4.40) |- (rf1.west |- 0, 5.08);
+  \node[below, text=muted] at (10.35, 4.35) {Write data (from lw in WB)};
+
+  \draw[->, warnred, line width=1.35pt] (1.39, 5.52) -- (rf1.west |- 0, 5.52);
+  \draw[warnred, line width=0.9pt] (1.80, 5.52) circle (0.28cm);
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, text=warnred, font=\sffamily\footnotesize\bfseries, align=center] (bugbox) at (3.35, 3.82) {Wrong register number\\(from later instruction in ID)};
+  \draw[->, warnred, line width=0.85pt] (bugbox.north west) to[out=135, in=-120] (1.62, 5.28);
+
+  % Panel (b): Fix
+  \node[anchor=west, font=\sffamily\small\bfseries, text=okgreen] at (0.0, 2.78) {(b) Fixed datapath (Slide 27): 5-bit destination carried to MEM/WB};
+  \foreach \x/\lbl in {1.2/{IF/ID}, 5.2/{ID/EX}, 8.6/{EX/MEM}, 11.8/{MEM/WB}} {
+    \node[draw=accent, fill=accentlight, minimum width=0.38cm, minimum height=2.25cm] at (\x, 0.90) {};
+    \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (\x, 2.08) {\lbl};
+  }
+  \node[draw=ink, rounded corners=2pt, minimum width=2.20cm, minimum height=1.55cm, align=center] (rf2) at (3.25, 1.07) {Register\\File};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.15cm, minimum height=0.90cm] (alu2) at (6.90, 1.07) {ALU};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.35cm, minimum height=1.10cm, align=center] (dm2) at (10.20, 1.07) {Data\\Mem};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.48cm, minimum height=0.85cm] (mux2) at (12.95, 1.07) {M};
+
+  \draw[->, ink, line width=0.75pt] (12.00, 1.07) -- (mux2.west);
+  \draw[->, ink, line width=0.75pt] (mux2.east) -- (13.55, 1.07) |- (1.85, -0.70) |- (rf2.west |- 0, 0.55);
+  \node[below, text=muted] at (9.6, -0.73) {Write data (from MEM/WB)};
+
+  \draw[->, okgreen, line width=1.35pt] (1.39, 0.99) -- (1.58, 0.99) |- (5.01, -0.07);
+  \draw[->, okgreen, line width=1.35pt] (5.39, -0.07) -- (8.41, -0.07);
+  \draw[->, okgreen, line width=1.35pt] (8.79, -0.07) -- (11.61, -0.07);
+  \draw[->, okgreen, line width=1.35pt] (11.99, -0.07) -- (12.45, -0.07) |- (1.68, -0.39) |- (rf2.west |- 0, 0.93);
+  \node[above, text=okgreen, font=\sffamily\footnotesize\bfseries] at (6.90, -0.03) {5-bit destination};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-corrected-datapath}{Corrected pipelined datapath from Slide 32: the 5-bit destination register number travels in green through ID/EX (133 bits), EX/MEM (102 bits), and MEM/WB (69 bits) back to WN.}
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth]
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.35cm] (ifid) at (3.35, 3.05) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.35cm] (idex) at (7.15, 3.05) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.35cm] (exmem) at (10.65, 3.05) {};
+  \node[draw=accent, fill=accentlight, line width=1.0pt, minimum width=0.38cm, minimum height=5.35cm] (memwb) at (13.55, 3.05) {};
+
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (ifid.north) {IF/ID};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (idex.north) {ID/EX};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (exmem.north) {EX/MEM};
+  \node[above, font=\sffamily\footnotesize\bfseries, text=accent] at (memwb.north) {MEM/WB};
+
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (3.60, 5.20) {64 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (7.40, 5.20) {133 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (11.20, 5.20) {102 bits};
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (13.80, 5.20) {69 bits};
+
+  % IF stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.45cm, minimum height=0.80cm] (pcmux) at (1.05, 5.45) {M};
+  \node[draw=ink, rounded corners=2pt, minimum width=0.52cm, minimum height=1.15cm, font=\sffamily\footnotesize\bfseries] (pc) at (0.65, 2.95) {PC};
+  \draw[ink, fill=fillgray, line width=0.7pt] (1.95, 5.05) -- (2.82, 4.78) -- (2.82, 4.12) -- (1.95, 3.85) -- (1.95, 4.33) -- (2.20, 4.45) -- (1.95, 4.57) -- cycle;
+  \node at (2.48, 4.45) {Add};
+  \node[draw=ink, rounded corners=2pt, minimum width=1.42cm, minimum height=1.45cm, align=center] (im) at (2.18, 2.65) {Instr.\\Mem};
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (im.west |- pc.east);
+  \draw[->, ink, line width=0.7pt] (1.15, 2.95) |- (1.95, 4.78);
+  \draw[->, ink, line width=0.7pt] (1.78, 4.12) node[left] {4} -- (1.95, 4.12);
+  \draw[->, ink, line width=0.7pt] (2.82, 4.45) -- (ifid.west |- 0, 4.45);
+  \draw[->, ink, line width=0.7pt] (2.98, 4.45) |- (1.28, 5.25);
+  \draw[->, ink, line width=0.7pt] (pcmux.west) -- (0.15, 5.45) |- (pc.west);
+  \draw[->, ink, line width=0.7pt] (im.east) -- (ifid.west |- 0, 2.65);
+
+  % ID stage
+  \draw[ink, rounded corners=2pt, line width=0.7pt] (4.35, 2.12) rectangle (6.55, 3.78);
+  \node[align=center] at (5.68, 2.95) {Register\\File};
+  \node[anchor=west, text=okgreen, font=\sffamily\footnotesize\bfseries] at (4.40, 2.68) {WN};
+  \node[draw=ink, ellipse, minimum width=1.25cm, minimum height=0.65cm] (se) at (5.45, 1.35) {EXTND};
+  \draw[->, ink, line width=0.7pt] (ifid.east |- 0, 4.45) -- (idex.west |- 0, 4.45);
+  \draw[ink, line width=0.7pt] (ifid.east |- 0, 2.65) -- (3.85, 2.65);
+  \draw[->, ink, line width=0.7pt] (3.85, 2.65) |- (4.35, 3.45);
+  \draw[->, ink, line width=0.7pt] (3.85, 2.65) |- (4.35, 3.08);
+  \draw[->, ink, line width=0.7pt] (3.85, 2.65) |- (se.west);
+  \draw[->, ink, line width=0.7pt] (6.55, 3.35) -- (idex.west |- 0, 3.35);
+  \draw[->, ink, line width=0.7pt] (6.55, 2.50) -- (idex.west |- 0, 2.50);
+  \draw[->, ink, line width=0.7pt] (se.east) -- (idex.west |- 0, 1.35);
+
+  % EX stage
+  \node[draw=ink, ellipse, minimum width=0.80cm, minimum height=0.52cm] (sl2) at (8.10, 3.92) {$\ll 2$};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.15, 4.95) -- (10.02, 4.68) -- (10.02, 4.02) -- (9.15, 3.75) -- (9.15, 4.23) -- (9.40, 4.35) -- (9.15, 4.47) -- cycle;
+  \node at (9.68, 4.35) {Add};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.45cm, minimum height=0.85cm] (alumux) at (8.10, 2.35) {M};
+  \draw[ink, fill=fillgray, line width=0.7pt] (9.02, 3.45) -- (10.02, 3.15) -- (10.02, 2.25) -- (9.02, 1.95) -- (9.02, 2.57) -- (9.28, 2.70) -- (9.02, 2.83) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries] at (9.62, 2.70) {ALU};
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 4.45) -- (9.15, 4.65);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 3.35) -- (9.02, 3.25);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 2.50) -- (alumux.west |- 0, 2.50);
+  \draw[->, ink, line width=0.7pt] (idex.east |- 0, 1.35) -| (7.60, 2.10) -- (alumux.west |- 0, 2.10);
+  \draw[->, ink, line width=0.7pt] (7.60, 2.10) |- (sl2.west);
+  \draw[->, ink, line width=0.7pt] (sl2.east) -- (9.15, 4.05);
+  \draw[->, ink, line width=0.7pt] (alumux.east) -- (9.02, 2.35);
+  \draw[->, ink, line width=0.7pt] (10.02, 4.35) -- (exmem.west |- 0, 4.35);
+  \draw[->, ink, line width=0.7pt] (10.02, 3.00) -- (exmem.west |- 0, 3.00) node[midway, above, text=muted] {Z};
+  \draw[->, ink, line width=0.7pt] (10.02, 2.55) -- (exmem.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (7.75, 2.50) |- (exmem.west |- 0, 1.65);
+
+  % MEM stage
+  \node[draw=ink, rounded corners=2pt, minimum width=1.65cm, minimum height=1.50cm, align=center] (dm) at (12.15, 2.30) {Data\\Mem};
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 4.35) -- (11.08, 4.35) |- (1.28, 5.65);
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 2.55) -- (dm.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (exmem.east |- 0, 1.65) -- (dm.west |- 0, 1.85);
+  \draw[->, ink, line width=0.7pt] (dm.east |- 0, 2.55) -- (memwb.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (11.02, 2.55) |- (memwb.west |- 0, 1.20);
+
+  % WB stage
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.48cm, minimum height=0.95cm] (wbmux) at (14.52, 2.25) {M};
+  \draw[->, ink, line width=0.7pt] (memwb.east |- 0, 2.55) -- (wbmux.west |- 0, 2.55);
+  \draw[->, ink, line width=0.7pt] (memwb.east |- 0, 1.20) -| (14.05, 1.95) -- (wbmux.west |- 0, 1.95);
+  \draw[->, ink, line width=0.7pt] (wbmux.east) -- (15.10, 2.25) |- (4.18, -0.35) |- (4.35, 2.28);
+
+  % Green 5-bit destination register wire
+  \draw[->, okgreen, line width=1.35pt] (3.85, 1.35) |- (idex.west |- 0, 0.58);
+  \draw[->, okgreen, line width=1.35pt] (idex.east |- 0, 0.58) -- (exmem.west |- 0, 0.58);
+  \draw[->, okgreen, line width=1.35pt] (exmem.east |- 0, 0.58) -- (memwb.west |- 0, 0.58);
+  \draw[->, okgreen, line width=1.35pt] (memwb.east |- 0, 0.58) -- (14.15, 0.58) |- (4.00, 0.05) |- (4.35, 2.68);
+  \node[below, text=okgreen, font=\sffamily\footnotesize\bfseries] at (9.40, -0.45) {Green: 5-bit destination register number (+5 bits in ID/EX, EX/MEM, MEM/WB)};
+\end{tikzpicture}
+\end{diagram}

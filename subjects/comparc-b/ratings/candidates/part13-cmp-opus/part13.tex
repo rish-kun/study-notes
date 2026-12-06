@@ -1,0 +1,472 @@
+% Diagrams-only source for part13 (Lecture 25, Branch Predictors).
+% Notes text lives only in web-content/part13.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l25-".
+% Hues: blue = entry being read, green = correct prediction, red = misprediction,
+% amber = the moved or jumping item; charts of measured data use violet, amber, grey.
+
+\begin{diagram}{l25-delay-slot-choices}{The three places a compiler can take a delay slot filler from: before the branch, the branch target, or the fall-through path (notes' drawing; slide 3 has no figure).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  code/.style={font=\ttfamily\small, anchor=west, inner sep=2pt},
+  slot/.style={draw=amber, dashed, line width=0.8pt, rounded corners=2pt, minimum width=3.9cm, minimum height=0.55cm, anchor=west},
+  moved/.style={draw=amber, fill=amberlight, line width=0.7pt, rounded corners=2pt, font=\ttfamily\small, anchor=west, inner sep=2pt}]
+  % panel (a)
+  \node[font=\sffamily\small\bfseries, anchor=west] at (0,0.9) {(a) From before the branch};
+  \node[moved] (a1) at (0,0) {add \$s1,\$s2,\$s3};
+  \node[code] (a2) at (0,-0.7) {beq \$s4,\$zero,L};
+  \node[slot] (as) at (0,-1.4) {};
+  \node[amber, anchor=west] at (0.1,-1.4) {delay slot};
+  \node[code] at (0,-2.1) {...};
+  \draw[->, amber, line width=0.8pt] (a1.east) to[out=0, in=0, looseness=1.2] (as.east);
+  % panel (b)
+  \begin{scope}[xshift=5.4cm]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (0,0.9) {(b) From the target};
+  \node[code] at (0,0) {beq \$s4,\$zero,L};
+  \node[slot] (bs) at (0,-0.7) {};
+  \node[amber, anchor=west] at (0.1,-0.7) {delay slot};
+  \node[code] at (0,-1.4) {...};
+  \node[moved] (b4) at (0,-2.1) {L: sub \$t4,\$t5,\$t6};
+  \draw[->, amber, line width=0.8pt] (b4.east) to[out=0, in=0, looseness=1.0] (bs.east);
+  \end{scope}
+  % panel (c)
+  \begin{scope}[xshift=10.8cm]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (0,0.9) {(c) From the fall-through};
+  \node[code] at (0,0) {beq \$s4,\$zero,L};
+  \node[slot] (cs) at (0,-0.7) {};
+  \node[amber, anchor=west] at (0.1,-0.7) {delay slot};
+  \node[moved] (c3) at (0,-1.4) {or \$t7,\$t8,\$t9};
+  \node[code] at (0,-2.1) {...};
+  \node[code] at (0,-2.8) {L: sub \$t4,\$t5,\$t6};
+  \draw[->, amber, line width=0.8pt] (c3.east) to[out=0, in=0, looseness=1.4] (cs.east);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-bht-indexing}{A 1K-entry branch history table indexed by bits 11 to 2 of the branch address (slide 5).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.8cm, minimum height=0.55cm, inner sep=0pt}]
+  % BHT
+  \node[cell] (t0) at (0,0) {1};
+  \node[cell, below=0pt of t0] (t1) {0};
+  \node[cell, below=0pt of t1, minimum height=0.9cm] (t2) {$\vdots$};
+  \node[cell, below=0pt of t2, fill=accentlight, draw=accent, line width=0.8pt] (t3) {1};
+  \node[cell, below=0pt of t3, minimum height=0.9cm] (t4) {$\vdots$};
+  \node[cell, below=0pt of t4] (t5) {1};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=0.6pt] ([xshift=-4pt]t0.north west) -- ([xshift=-4pt]t5.south west) node[midway, left=7pt, align=center] {1K-entry\\BHT};
+  \node[anchor=south] (pb) at (0,0.9) {prediction bit};
+  \draw[->, line width=0.6pt] (pb.south) -- (t0.north);
+  % address bits, split into three parts
+  \node[anchor=west, inner sep=1pt] (aA) at (3.0,-0.55) {$a_{31}a_{30}\ldots$};
+  \node[anchor=west, inner sep=1pt, text=accent] (aB) at (aA.east) {$a_{11}\ldots a_{2}$};
+  \node[anchor=west, inner sep=1pt] (aC) at (aB.east) {$a_{1}a_{0}$};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, accent, line width=0.8pt] (aB.south west) -- (aB.south east) coordinate[midway] (br);
+  \draw[->, accent, line width=0.8pt] ($(br)+(0,-0.15)$) to[out=-90, in=0] node[pos=0.7, below=2pt] {10-bit index} (t3.east);
+  % instruction memory
+  \node[cell, minimum width=3.4cm, anchor=west] (m1) at ($(aC.east)+(0.3,0)$) {branch instruction};
+  \node[cell, minimum width=3.4cm, above=0pt of m1] (m0) {};
+  \node[cell, minimum width=3.4cm, below=0pt of m1, minimum height=0.9cm] (m2) {};
+  \node[below=2pt of m2] (m3) {$\vdots$};
+  \node[cell, minimum width=3.4cm, below=2pt of m3] (m4) {};
+  \node[below=2pt of m4] {Instruction memory};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-one-bit-loop}{The 1-bit predictor on the loop branch of slide 6 over two runs: the bit before each iteration and whether the prediction was right.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  hitc/.style={draw=okgreen, fill=oklight, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  missc/.style={draw=warnred, fill=warnlight, line width=0.9pt, minimum size=0.75cm, inner sep=0pt}]
+  \node[anchor=east] at (-0.2,0.9) {Iteration};
+  \node[anchor=east] at (-0.2,0.35) {Outcome};
+  \foreach \i in {1,...,10} {
+    \node at (\i*0.85,0.9) {\i};
+  }
+  \foreach \i in {1,...,9} { \node at (\i*0.85,0.35) {T}; }
+  \node at (10*0.85,0.35) {NT};
+  \foreach \r/\y in {1/-0.4, 2/-1.3} {
+    \node[anchor=east] at (-0.2,\y) {Run \r};
+    \node[missc] at (1*0.85,\y) {0};
+    \foreach \i in {2,...,9} { \node[hitc] at (\i*0.85,\y) {1}; }
+    \node[missc] at (10*0.85,\y) {1};
+  }
+  \node[hitc, minimum size=0.45cm] at (0.4,-2.3) {};
+  \node[anchor=west] at (0.7,-2.3) {right};
+  \node[missc, minimum size=0.45cm] at (2.4,-2.3) {};
+  \node[anchor=west] at (2.7,-2.3) {wrong};
+  \node[anchor=west] at (4.2,-2.3) {number in a cell: the bit before that iteration};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-two-bit-fsm}{The 2-bit predictor as the slide 7 figure draws it: four states, with taken and not taken arrows.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={ellipse, draw=ink, line width=0.7pt, minimum width=3.2cm, minimum height=1.1cm, align=center}]
+  \node[st, fill=accentlight] (s11) at (0,0) {Predict taken\\11};
+  \node[st, fill=accentlight] (s10) at (6.5,0) {Predict taken\\10};
+  \node[st, fill=fillgray] (s01) at (0,-3) {Predict not taken\\01};
+  \node[st, fill=fillgray] (s00) at (6.5,-3) {Predict not taken\\00};
+  \draw[->, line width=0.7pt] (s11.115) to[out=115, in=65, looseness=5] node[above] {Taken} (s11.65);
+  \draw[->, line width=0.7pt] ([yshift=0.15cm]s11.east) -- node[above] {Not taken} ([yshift=0.15cm]s10.west);
+  \draw[->, line width=0.7pt, dashed] ([yshift=-0.2cm]s10.west) -- node[below] {Taken} ([yshift=-0.2cm]s11.east);
+  \draw[->, amber, line width=1.0pt] (s10.south) -- node[right] {Not taken} (s00.north);
+  \draw[->, amber, line width=1.0pt, dashed] (s01.north) -- node[left] {Taken} (s11.south);
+  \draw[->, line width=0.7pt] ([yshift=0.15cm]s01.east) -- node[above] {Not taken} ([yshift=0.15cm]s00.west);
+  \draw[->, line width=0.7pt, dashed] ([yshift=-0.2cm]s00.west) -- node[below] {Taken} ([yshift=-0.2cm]s01.east);
+  \draw[->, line width=0.7pt] (s00.-65) to[out=-65, in=-115, looseness=5] node[below] {Not taken} (s00.-115);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-2bit}{Misprediction frequency of a 4096-entry and an unlimited 2-bit buffer on ten SPEC89 benchmarks (slides 8 and 9).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.5cm, y=1.25cm]
+  \foreach \v in {0,2,...,18} {
+    \draw[gridgray, line width=0.4pt] (\v,0.4) -- (\v,-9.5);
+    \node[below] at (\v,-9.5) {\v\%};
+  }
+  \node[below=14pt] at (9,-9.5) {Frequency of mispredictions};
+  \foreach \name/\a/\b [count=\i from 0] in {nasa7/1/0, matrix300/0/0, tomcatv/1/0, doduc/5/5, spice/9/9, fpppp/9/9, gcc/12/11, espresso/5/5, eqntott/18/18, li/10/10} {
+    \node[anchor=east] at (-0.2,-\i) {\name};
+    \fill[violet] (0,-\i+0.29) rectangle (\a,-\i+0.02);
+    \node[anchor=west] at (\a,-\i+0.155) {\a\%};
+    \fill[fillgray, draw=muted] (0,-\i-0.02) rectangle (\b,-\i-0.29);
+    \node[anchor=west, muted] at (\b,-\i-0.155) {\b\%};
+  }
+  \draw[ink, line width=0.6pt] (0,0.4) -- (0,-9.5);
+  \fill[violet] (19.8,-2.0) rectangle (20.4,-2.2);
+  \node[anchor=west] at (20.5,-2.1) {4096 entries};
+  \fill[fillgray, draw=muted] (19.8,-2.45) rectangle (20.4,-2.65);
+  \node[anchor=west] at (20.5,-2.55) {unlimited entries};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-n-bit-counter}{A 3-bit saturating counter: the values 0 to 7, the threshold at 4, and the moves on taken and not taken branches.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, minimum size=0.9cm, inner sep=0pt}]
+  \foreach \v in {0,...,7} {
+    \pgfmathsetmacro{\xx}{\v*1.4}
+    \ifnum\v<4
+      \node[box, fill=fillgray] (b\v) at (\xx,0) {\v};
+    \else
+      \node[box, fill=amberlight, draw=amber] (b\v) at (\xx,0) {\v};
+    \fi
+  }
+  \foreach \v [evaluate=\v as \w using int(\v+1)] in {0,...,6} {
+    \draw[->, line width=0.7pt] (b\v.north east) to[out=40, in=140] (b\w.north west);
+    \draw[->, line width=0.7pt] (b\w.south west) to[out=-140, in=-40] (b\v.south east);
+  }
+  \draw[->, line width=0.7pt] (b7.20) to[out=20, in=-20, looseness=6] (b7.-20);
+  \draw[->, line width=0.7pt] (b0.-160) to[out=-160, in=160, looseness=6] (b0.160);
+  \node at ($(b3)!0.5!(b4)+(0,1.05)$) {taken: $X + 1$};
+  \node at ($(b3)!0.5!(b4)+(0,-1.05)$) {not taken: $X - 1$};
+  \node at ($(b7)+(0.2,1.05)$) {taken at 7: stays 7};
+  \node at ($(b0)+(-0.2,1.05)$) {not taken at 0: stays 0};
+  \draw[warnred, dashed, line width=0.8pt] ($(b3)!0.5!(b4)+(0,0.6)$) -- ($(b3)!0.5!(b4)+(0,-0.6)$);
+  \node[warnred] at ($(b3)!0.5!(b4)+(0,-1.75)$) {threshold $2^{n-1} = 4$};
+  \node[muted] at ($(b1)+(0,-1.75)$) {predict not taken};
+  \node[amber] at ($(b6)+(0,-1.75)$) {predict taken};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-one-one-predictor}{One branch's two 1-bit predictors, X for "previous branch not taken" and Y for "previous branch taken", with the last branch's result choosing one (slide 15).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.7cm, minimum height=0.45cm, inner sep=0pt}]
+  \foreach \t/\x in {X/0, Y/3.6} {
+    \foreach \r in {0,...,6} {
+      \ifnum\r=3
+        \node[cell, fill=accentlight, draw=accent, line width=0.8pt] (\t\r) at (\x,-\r*0.45) {};
+      \else
+        \node[cell] (\t\r) at (\x,-\r*0.45) {};
+      \fi
+    }
+  }
+  \node[above=2pt of X0, align=center] {Table X\\used if last\\branch not taken};
+  \node[above=2pt of Y0, align=center] {Table Y\\used if last\\branch taken};
+  \node[align=center, accent] (ba) at (1.8,-1.35) {branch\\address};
+  \draw[->, accent, line width=0.8pt] (ba.west) -- (X3.east);
+  \draw[->, accent, line width=0.8pt] (ba.east) -- (Y3.west);
+  % mux
+  \draw[fill=fillgray, draw=ink, line width=0.7pt] (0.2,-4.0) -- (3.4,-4.0) -- (2.9,-4.7) -- (0.7,-4.7) -- cycle;
+  \node at (1.8,-4.35) {MUX};
+  \draw[->, line width=0.7pt] (X6.south) -- (0.6,-4.0);
+  \draw[->, line width=0.7pt] (Y6.south) -- (3.0,-4.0);
+  \node[anchor=west] (lb) at (4.5,-4.35) {last branch result};
+  \draw[->, line width=0.7pt] (lb.west) -- (3.15,-4.35);
+  \draw[->, line width=0.7pt] (1.8,-4.7) -- (1.8,-5.4) node[below] {branch prediction};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-mn-predictor}{A (2,2) predictor with 16 rows: 4 address bits pick a row, the 2-bit global history register picks a column (slides 17 and 19).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=1.1cm, y=0.36cm]
+  \foreach \c in {0,...,3} {
+    \foreach \r in {0,...,15} {
+      \ifnum\r=5
+        \ifnum\c=2
+          \filldraw[fill=accent!45, draw=accent, line width=0.8pt] (\c,-\r) rectangle (\c+1,-\r-1);
+        \else
+          \filldraw[fill=accentlight, draw=ink, line width=0.5pt] (\c,-\r) rectangle (\c+1,-\r-1);
+        \fi
+      \else
+        \ifnum\c=2
+          \filldraw[fill=accentlight, draw=ink, line width=0.5pt] (\c,-\r) rectangle (\c+1,-\r-1);
+        \else
+          \draw[ink, line width=0.5pt] (\c,-\r) rectangle (\c+1,-\r-1);
+        \fi
+      \fi
+    }
+  }
+  \foreach \c/\lab in {0/00, 1/01, 2/10, 3/11} { \node[above] at (\c+0.5,0) {\lab}; }
+  \node[above=12pt] at (2,0) {history pattern (one column each)};
+  \node[anchor=east, align=right] (ad) at (-0.9,-5.5) {4 address bits\\pick 1 of 16 rows};
+  \draw[->, accent, line width=0.8pt] (ad.east) -- (0,-5.5);
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt] (4.15,0) -- (4.15,-16) node[midway, right=7pt, align=left] {$2^4 = 16$\\rows};
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=1.4cm] (ghr) at (2.5,-19.2) {GHR: 10};
+  \draw[->, accent, line width=0.8pt] (ghr.north) -- (2.5,-16);
+  \node[anchor=west] at (3.3,-19.2) {picks the column};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-correlating}{Misprediction frequency of a 4096-entry 2-bit BHT, an unlimited 2-bit BHT and a 1024-row (2,2) BHT on ten SPEC89 benchmarks (slide 20).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.5cm, y=1.45cm]
+  \foreach \v in {0,2,...,18} {
+    \draw[gridgray, line width=0.4pt] (\v,0.45) -- (\v,-9.55);
+    \node[below] at (\v,-9.55) {\v\%};
+  }
+  \node[below=14pt] at (9,-9.55) {Frequency of mispredictions};
+  \foreach \name/\a/\b/\c [count=\i from 0] in {nasa7/1/0/1, matrix300/0/0/0, tomcatv/1/0/1, doduc/5/5/5, spice/9/9/6, fpppp/9/9/6, gcc/12/11/11, espresso/5/5/4, eqntott/18/18/6, li/10/10/5} {
+    \node[anchor=east] at (-0.2,-\i) {\name};
+    \fill[violet] (0,-\i+0.38) rectangle (\a,-\i+0.14);
+    \node[anchor=west] at (\a,-\i+0.26) {\a};
+    \fill[fillgray, draw=muted] (0,-\i+0.12) rectangle (\b,-\i-0.12);
+    \node[anchor=west, muted] at (\b,-\i) {\b};
+    \fill[amberlight, draw=amber] (0,-\i-0.14) rectangle (\c,-\i-0.38);
+    \node[anchor=west, amber] at (\c,-\i-0.26) {\c};
+  }
+  \draw[ink, line width=0.6pt] (0,0.45) -- (0,-9.55);
+  \fill[violet] (19.8,-2.0) rectangle (20.4,-2.17);
+  \node[anchor=west] at (20.5,-2.08) {4096 entries, 2-bit};
+  \fill[fillgray, draw=muted] (19.8,-2.4) rectangle (20.4,-2.57);
+  \node[anchor=west] at (20.5,-2.48) {unlimited, 2-bit};
+  \fill[amberlight, draw=amber] (19.8,-2.8) rectangle (20.4,-2.97);
+  \node[anchor=west] at (20.5,-2.88) {1024 rows, (2,2)};
+  \node[anchor=west, muted] at (19.8,-3.35) {numbers in \%};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-alpha-tournament}{The Alpha 21264 tournament predictor: (a) the local, global and choice tables feeding one multiplexor; (b) the selector's state diagram (slides 23 to 25).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  tbl/.style={draw=ink, line width=0.7pt, rounded corners=2pt, align=center, minimum height=2.0cm, minimum width=2.3cm},
+  st/.style={ellipse, draw=ink, line width=0.7pt, minimum width=2.6cm, minimum height=0.9cm, align=center}]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (-2.4,2.4) {(a) Structure};
+  \node[tbl, fill=violetlight] (lht) at (0.6,0) {Local\\history table\\1,024 $\times$\\10 bits};
+  \node[tbl, fill=violetlight] (lp) at (3.6,0) {Local\\predict\\1,024 $\times$\\3 bits};
+  \node[tbl, fill=fillgray] (gp) at (7.0,0) {Global\\predict\\4,096 $\times$\\2 bits};
+  \node[tbl, fill=violet!35] (cp) at (10.4,0) {Choice\\predict\\4,096 $\times$\\2 bits};
+  \node[anchor=east, align=right] (pc) at (-1.4,1.4) {Program\\counter};
+  \draw[->, line width=0.7pt] (pc.east) -| (lht.north);
+  \draw[->, line width=0.7pt] (lht.south) |- node[pos=0.75, below] {10 bits} ($(lp.south)+(-0.6,-0.6)$) -- ($(lp.south)+(-0.6,0)$);
+  \node[draw=ink, fill=fillgray, minimum width=2.2cm] (gh) at (8.7,2.4) {Global history};
+  \draw[line width=0.7pt] (gh.south) -- node[right] {12 bits} (8.7,1.35);
+  \draw[->, line width=0.7pt] (8.7,1.35) -| (gp.north);
+  \draw[->, line width=0.7pt] (8.7,1.35) -| (cp.north);
+  % mux
+  \draw[fill=fillgray, draw=ink, line width=0.7pt] (3.4,-2.2) -- (7.6,-2.2) -- (7.0,-2.9) -- (4.0,-2.9) -- cycle;
+  \node at (5.5,-2.55) {MUX};
+  \draw[->, line width=0.7pt] (lp.south) ++(0.4,0) -- ($(lp.south)+(0.4,-1.2)$) node[pos=0.5, right] {local} -- (4.0,-2.2);
+  \draw[->, line width=0.7pt] (gp.south) -- ($(gp.south)+(0,-1.2)$) node[pos=0.5, right] {global};
+  \draw[->, line width=0.7pt] (cp.south) |- node[pos=0.75, below] {choice} (7.3,-2.55);
+  \draw[->, line width=0.7pt] (5.5,-2.9) -- (5.5,-3.5) node[below] {final prediction};
+  % panel b
+  \begin{scope}[yshift=-7.4cm, xshift=2.6cm]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (-5.0,2.2) {(b) Selector};
+  \node[anchor=west] at (-5.0,1.7) {pair on an arrow:};
+  \node[anchor=west] at (-5.0,1.25) {(1 right, 2 right)};
+  \node[st, fill=violetlight] (u1s) at (0,0) {strong\\use 1};
+  \node[st, fill=violetlight!50] (u1w) at (0,-2.5) {weak\\use 1};
+  \node[st, fill=amberlight!50] (u2w) at (5,-2.5) {weak\\use 2};
+  \node[st, fill=amberlight] (u2s) at (5,0) {strong\\use 2};
+  \draw[->, line width=0.7pt] (u1s.115) to[out=115, in=65, looseness=5] node[above] {00, 10, 11} (u1s.65);
+  \draw[->, line width=0.7pt] (u2s.115) to[out=115, in=65, looseness=5] node[above] {00, 01, 11} (u2s.65);
+  \draw[->, line width=0.7pt] (u1w.-115) to[out=-115, in=-65, looseness=5] node[below] {00, 11} (u1w.-65);
+  \draw[->, line width=0.7pt] (u2w.-115) to[out=-115, in=-65, looseness=5] node[below] {00, 11} (u2w.-65);
+  \draw[->, line width=0.7pt] ([xshift=0.25cm]u1s.south) -- node[right] {01} ([xshift=0.25cm]u1w.north);
+  \draw[->, line width=0.7pt] ([xshift=-0.25cm]u1w.north) -- node[left] {10} ([xshift=-0.25cm]u1s.south);
+  \draw[->, line width=0.7pt] ([xshift=-0.25cm]u2s.south) -- node[left] {10} ([xshift=-0.25cm]u2w.north);
+  \draw[->, line width=0.7pt] ([xshift=0.25cm]u2w.north) -- node[right] {01} ([xshift=0.25cm]u2s.south);
+  \draw[->, line width=0.7pt] ([yshift=0.15cm]u1w.east) -- node[above] {01} ([yshift=0.15cm]u2w.west);
+  \draw[->, line width=0.7pt] ([yshift=-0.15cm]u2w.west) -- node[below] {10} ([yshift=-0.15cm]u1w.east);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-tournament-example}{The tournament example of slide 26 with the rows read by branch 1 (address 100100, GHR 110) marked.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, line width=0.6pt, minimum width=0.95cm, minimum height=0.48cm, inner sep=0pt, font=\sffamily\small},
+  hc/.style={c, fill=accentlight, draw=accent, line width=1.0pt}]
+  \def\lht{{"010","100","001","000","011","110","000","100"}}
+  \def\lpt{{"01","01","11","10","00","00","10","01"}}
+  \def\gpt{{"01","11","10","11","00","01","10","01"}}
+  \def\cpt{{"00","11","10","10","01","11","01","10"}}
+  \foreach \r in {0,...,7} {
+    \pgfmathsetmacro{\y}{-\r*0.48}
+    \node[muted] at (-0.9,\y) {\r};
+    \pgfmathparse{\lht[\r]}\edef\v{\pgfmathresult}
+    \ifnum\r=4 \node[hc] (L\r) at (0,\y) {\v}; \else \node[c] (L\r) at (0,\y) {\v}; \fi
+    \pgfmathparse{\lpt[\r]}\edef\v{\pgfmathresult}
+    \ifnum\r=3 \node[hc] (P\r) at (2.8,\y) {\v}; \else \node[c] (P\r) at (2.8,\y) {\v}; \fi
+    \pgfmathparse{\gpt[\r]}\edef\v{\pgfmathresult}
+    \ifnum\r=6 \node[hc] (G\r) at (7.6,\y) {\v}; \else \node[c] (G\r) at (7.6,\y) {\v}; \fi
+    \pgfmathparse{\cpt[\r]}\edef\v{\pgfmathresult}
+    \ifnum\r=6 \node[hc] (C\r) at (10.4,\y) {\v}; \else \node[c] (C\r) at (10.4,\y) {\v}; \fi
+  }
+  \node[above=3pt of L0] {LHT};
+  \node[above=3pt of P0] {LPT};
+  \node[above=3pt of G0] {GPT};
+  \node[above=3pt of C0] {CPT};
+  \node[muted, above=3pt] at (-0.9,0) {row};
+  % address
+  \node[anchor=east] (ad) at (-1.4,-1.92) {address 100\textbf{100}};
+  \node[anchor=east, accent] at (-1.4,-2.45) {low bits 100 = 4};
+  \draw[->, accent, line width=0.9pt] (ad.east) -- (L4.west);
+  \draw[->, accent, line width=0.9pt] (L4.east) -- (1.35,-1.92) |- (P3.west);
+  \node[accent] at (1.4,-0.95) {011 = 3};
+  % GHR above, between the GPT and CPT
+  \node[draw=accent, fill=accentlight, line width=0.9pt] (ghr) at (9.0,1.3) {GHR 110 = 6};
+  \draw[->, accent, line width=0.9pt] ([xshift=-0.35cm]ghr.south) |- (G6.east);
+  \draw[->, accent, line width=0.9pt] ([xshift=0.35cm]ghr.south) |- (C6.west);
+  % mux
+  \draw[fill=fillgray, draw=ink, line width=0.7pt] (3.9,-4.3) -- (6.7,-4.3) -- (6.2,-4.95) -- (4.4,-4.95) -- cycle;
+  \node at (5.3,-4.62) {MUX};
+  \draw[->, line width=0.7pt] (P3.east) -| (4.4,-4.3);
+  \draw[->, line width=0.7pt] (G6.west) -| (6.2,-4.3);
+  \node[anchor=east] at (4.35,-3.75) {local: 1};
+  \node[anchor=west] at (6.25,-3.75) {global: 1};
+  \draw[->, line width=0.7pt] (C6.east) -- (11.4,-2.88) |- node[pos=0.75, below] {CPT 01: use global} (6.45,-4.62);
+  \draw[->, line width=0.7pt] (5.3,-4.95) -- (5.3,-5.6) node[below] {prediction: taken};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-tournament}{Prediction accuracy of profile-based, 2-bit counter and tournament predictors on six SPEC89 benchmarks (slide 38).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.1cm, y=1.45cm]
+  \foreach \v in {0,20,...,100} {
+    \draw[gridgray, line width=0.4pt] (\v,0.45) -- (\v,-5.55);
+    \node[below] at (\v,-5.55) {\v\%};
+  }
+  \node[below=14pt] at (50,-5.55) {Prediction accuracy};
+  \foreach \name/\a/\b/\c [count=\i from 0] in {tomcatv/99/99/100, doduc/95/84/97, fpppp/86/82/98, li/88/77/98, espresso/86/82/96, gcc/88/70/94} {
+    \node[anchor=east] at (-2,-\i) {\name};
+    \fill[amberlight, draw=amber] (0,-\i+0.38) rectangle (\a,-\i+0.14);
+    \node[anchor=west, amber] at (\a,-\i+0.26) {\a};
+    \fill[fillgray, draw=muted] (0,-\i+0.12) rectangle (\b,-\i-0.12);
+    \node[anchor=west, muted] at (\b,-\i) {\b};
+    \fill[violet] (0,-\i-0.14) rectangle (\c,-\i-0.38);
+    \node[anchor=west, violet] at (\c,-\i-0.26) {\c};
+  }
+  \draw[ink, line width=0.6pt] (0,0.45) -- (0,-5.55);
+  \fill[amberlight, draw=amber] (114,-1.0) rectangle (120,-1.17);
+  \node[anchor=west] at (121,-1.08) {profile-based};
+  \fill[fillgray, draw=muted] (114,-1.4) rectangle (120,-1.57);
+  \node[anchor=west] at (121,-1.48) {2-bit counter};
+  \fill[violet] (114,-1.8) rectangle (120,-1.97);
+  \node[anchor=west] at (121,-1.88) {tournament};
+  \node[anchor=west, muted] at (114,-2.35) {numbers in \%};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-size}{Conditional branch misprediction rate against total predictor size for local 2-bit, correlating (2,2) and tournament predictors (slide 39).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.085cm, y=0.55cm]
+  \foreach \v in {0,1,...,10} {
+    \draw[gridgray, line width=0.4pt, dotted] (0,\v) -- (128,\v);
+    \node[left] at (0,\v) {\v\%};
+  }
+  \foreach \v in {0,16,...,128} {
+    \node[below] at (\v,0) {\v};
+  }
+  \draw[ink, line width=0.6pt] (0,0) -- (128,0);
+  \draw[ink, line width=0.6pt] (0,0) -- (0,10);
+  \node[below=16pt] at (64,0) {Total predictor size (Kbits)};
+  \node[rotate=90] at (-15,5) {Misprediction rate};
+  \draw[muted, line width=1.0pt] plot[smooth, tension=0.5] coordinates {(0,9.0) (2,7.5) (8,7.2) (32,6.7) (128,6.7)};
+  \draw[amber, line width=1.0pt] plot[smooth, tension=0.5] coordinates {(0,8.2) (2,5.9) (8,4.5) (32,4.0) (128,3.7)};
+  \draw[violet, line width=1.0pt] plot[smooth, tension=0.5] coordinates {(0,7.7) (2,4.9) (8,3.7) (32,3.4) (128,2.7)};
+  \foreach \p in {(0,9.0),(2,7.5),(8,7.2),(32,6.7),(128,6.7)} { \fill[muted] \p circle (2pt); }
+  \foreach \p in {(0,8.2),(2,5.9),(8,4.5),(32,4.0),(128,3.7)} { \fill[amber] \p circle (2pt); }
+  \foreach \p in {(0,7.7),(2,4.9),(8,3.7),(32,3.4),(128,2.7)} { \fill[violet] \p circle (2pt); }
+  \node[muted, above] at (70,6.8) {Local, 2-bit counters};
+  \node[amber, above] at (70,4.0) {Correlating, (2,2)};
+  \node[violet, below] at (70,3.1) {Tournament};
+  \node[right, muted] at (128,6.7) {6.7\%};
+  \node[right, amber] at (128,3.7) {3.7\%};
+  \node[right, violet] at (128,2.7) {2.7\%};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-btb}{The branch target buffer: (a) the structure of slide 41 with tag comparators, the hit signal and the target multiplexors; (b) the fetch flow and the four penalty cases of slide 42.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  f/.style={draw=ink, line width=0.6pt, minimum height=0.55cm, inner sep=2pt},
+  cmp/.style={draw=ink, fill=white, line width=0.6pt, circle, inner sep=1pt, minimum size=0.5cm},
+  box/.style={draw=ink, line width=0.7pt, rounded corners=2pt, align=center, inner sep=4pt},
+  dec/.style={draw=ink, line width=0.7pt, diamond, aspect=2.2, align=center, inner sep=1pt}]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (-2.4,1.8) {(a) Structure};
+  \node[f, fill=accentlight] (ba) at (0.8,1.0) {Branch address};
+  % BTB entries: target then tag, as on the slide
+  \foreach \n/\x in {1/3.0, 2/5.8, 3/9.6} {
+    \node[f, minimum width=1.4cm, anchor=west] (t\n) at (\x,0) {target};
+    \node[f, minimum width=0.9cm, right=0pt of t\n] (g\n) {tag};
+  }
+  \node at (8.5,0) {$\cdots$};
+  \node[above=4pt] at (7.2,0.3) {Branch target buffer};
+  % comparators under the tags
+  \foreach \n in {1,2,3} {
+    \node[cmp] (c\n) at ($(g\n)+(0,-1.4)$) {$=$};
+    \draw[->, line width=0.6pt] (g\n.south) -- (c\n.north);
+  }
+  % address: down to the adder, and a bus to each comparator
+  \draw[accent, line width=0.8pt] (ba.south) -- (0.8,-0.75);
+  \fill[accent] (0.8,-0.75) circle (2pt);
+  \draw[accent, line width=0.8pt] (0.8,-0.75) -- (11.0,-0.75);
+  \foreach \xx/\n in {4.4/1, 7.2/2, 11.0/3} {
+    \draw[->, accent, line width=0.7pt] (\xx,-0.75) |- (c\n.west);
+  }
+  % OR over the comparators
+  \node[box, fill=fillgray] (or) at (12.7,-2.1) {OR};
+  \foreach \n in {1,2,3} { \draw[line width=0.6pt] (c\n.south) |- (12.1,-2.1); }
+  \draw[->, line width=0.6pt] (12.1,-2.1) -- (or.west);
+  \draw[->, line width=0.7pt] (or.south) -- ++(0,-0.5) node[below] {BTB hit?};
+  % taken-target mux
+  \draw[fill=fillgray, draw=ink, line width=0.7pt] (3.2,-3.0) -- (11.0,-3.0) -- (10.5,-3.6) -- (3.7,-3.6) -- cycle;
+  \node at (7.1,-3.3) {taken-target MUX};
+  \foreach \n in {1,2,3} { \draw[->, line width=0.6pt] (t\n.south) -- (t\n.south |- 0,-3.0); }
+  % not taken adder
+  \node[box, fill=fillgray] (add) at (0.8,-2.0) {address $+$\\instruction size};
+  \draw[->, accent, line width=0.8pt] (0.8,-0.75) -- (add.north);
+  % final mux
+  \draw[fill=fillgray, draw=ink, line width=0.7pt] (0.2,-4.4) -- (7.8,-4.4) -- (7.3,-5.0) -- (0.7,-5.0) -- cycle;
+  \node at (0.9,-4.7) {0};
+  \node at (7.0,-4.7) {1};
+  \draw[->, line width=0.7pt] (add.south) -- node[left, align=right] {not taken\\target} (0.8,-4.4);
+  \draw[->, line width=0.7pt] (7.1,-3.6) -- node[right] {taken target} (7.1,-4.4);
+  \node[box, fill=violetlight] (dp) at (-1.5,-4.7) {Branch\\direction\\predictor};
+  \draw[->, line width=0.7pt] (dp.east) -- (0.45,-4.7);
+  \draw[->, line width=0.7pt] (4.0,-5.0) -- (4.0,-5.6) node[below] {branch target};
+  % panel b
+  \begin{scope}[yshift=-9.4cm]
+  \node[font=\sffamily\small\bfseries, anchor=west] at (-2.4,2.1) {(b) Fetch flow and penalties};
+  \node[box, fill=accentlight] (pc) at (-1.6,-0.6) {PC};
+  \node[dec] (hit) at (1.0,-0.6) {BTB\\hit?};
+  \node[box] (ft) at (5.0,0.8) {fetch from\\stored target};
+  \node[box] (fn) at (5.0,-2.0) {fetch PC $+$ 4};
+  \node[dec] (a1) at (8.4,0.8) {taken?};
+  \node[dec] (a2) at (8.4,-2.0) {taken?};
+  \node[box, draw=okgreen, fill=oklight] (r1) at (11.8,1.5) {0 cycles};
+  \node[box, draw=warnred, fill=warnlight] (r2) at (11.8,0.1) {2 cycles};
+  \node[box, draw=warnred, fill=warnlight] (r3) at (11.8,-1.3) {2 cycles};
+  \node[box, draw=okgreen, fill=oklight] (r4) at (11.8,-2.7) {0 cycles};
+  \draw[->, line width=0.7pt] (pc) -- (hit);
+  \draw[->, line width=0.7pt] (hit.north) |- node[pos=0.25, left] {yes} (ft.west);
+  \draw[->, line width=0.7pt] (hit.south) |- node[pos=0.25, left] {no} (fn.west);
+  \draw[->, line width=0.7pt] (ft) -- (a1);
+  \draw[->, line width=0.7pt] (fn) -- (a2);
+  \draw[->, line width=0.7pt] (a1.north) |- node[pos=0.25, left] {yes} (r1.west);
+  \draw[->, line width=0.7pt] (a1.south) |- node[pos=0.25, left] {no} (r2.west);
+  \draw[->, line width=0.7pt] (a2.north) |- node[pos=0.25, left] {yes} (r3.west);
+  \draw[->, line width=0.7pt] (a2.south) |- node[pos=0.25, left] {no} (r4.west);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}

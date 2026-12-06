@@ -1,0 +1,67 @@
+{
+ "l30a-hierarchy-pyramid": {
+  "part": "part14",
+  "caption": "The memory hierarchy: a block is copied between two neighbouring levels (left), and the levels grow larger and slower away from the CPU (right) (slide 3).",
+  "file": "l30a-hierarchy-pyramid.svg"
+ },
+ "l30a-locality-trace": {
+  "part": "part14",
+  "caption": "The addresses used by the loop sum += a[i] over time: the loop instructions repeat (temporal locality) and a[0] to a[3] climb through neighbouring addresses (spatial locality) (notes' drawing).",
+  "file": "l30a-locality-trace.svg"
+ },
+ "l30a-sram-cell": {
+  "part": "part14",
+  "caption": "One SRAM cell: two cross-connected inverters hold the bit, and T1 and T2 connect it to the bit lines b and b' when the word line is raised (slide 6).",
+  "file": "l30a-sram-cell.svg"
+ },
+ "l30a-cache-position": {
+  "part": "part14",
+  "caption": "Where the cache sits: words move between the CPU and the cache, blocks between the cache and main memory (a); some machines use three levels of cache (b) (slide 7).",
+  "file": "l30a-cache-position.svg"
+ },
+ "l30a-modulo-mapping": {
+  "part": "part14",
+  "caption": "A direct mapped cache of 8 blocks and a memory of 32 blocks: blocks 1, 9, 17 and 25 (grey) all map to entry 001, and blocks 5, 13, 21 and 29 (amber) to entry 101 (slide 11).",
+  "file": "l30a-modulo-mapping.svg"
+ },
+ "l30a-dm-trace": {
+  "part": "part14",
+  "caption": "The 8-block direct mapped cache after each of the eight references of slides 13 to 17: the tag held by each entry, with the entry used by each reference marked green for a hit and red for a miss.",
+  "file": "l30a-dm-trace.svg"
+ },
+ "l30a-address-split": {
+  "part": "part14",
+  "caption": "A direct mapped address in three fields: the tag (s minus r bits), the line field or index (r bits) and the word field or offset (w bits) (slide 18).",
+  "file": "l30a-address-split.svg"
+ },
+ "l30a-mips-subdivision": {
+  "part": "part14",
+  "caption": "A direct mapped cache with 1024 one-word blocks: the index selects one entry, a comparator checks its tag, and Hit needs the valid bit as well (slide 20).",
+  "file": "l30a-mips-subdivision.svg"
+ },
+ "l30a-write-policies": {
+  "part": "part14",
+  "caption": "Write through sends every write to memory through a 4-word write buffer (left); write back keeps writes in the cache and sends a block to memory only when it is replaced (right) (slide 24).",
+  "file": "l30a-write-policies.svg"
+ },
+ "l30a-multiword-cache": {
+  "part": "part14",
+  "caption": "A direct mapped cache with 4K entries of 4 words: the index selects an entry, the tag check gives Hit, and a multiplexor uses the block offset to pick one word (slide 25).",
+  "file": "l30a-multiword-cache.svg"
+ },
+ "l30a-block-size-chart": {
+  "part": "part14",
+  "caption": "Miss rate against block size for five cache sizes, with values read from the chart on slide 27.",
+  "file": "l30a-block-size-chart.svg"
+ },
+ "l30a-memory-organisations": {
+  "part": "part14",
+  "caption": "Three ways to connect main memory to the cache: one word wide (a), four words wide (b), and four interleaved one-word banks sharing a one-word bus (c) (slide 29).",
+  "file": "l30a-memory-organisations.svg"
+ },
+ "l30a-stall-breakdown": {
+  "part": "part14",
+  "caption": "CPI split into the base CPI (blue) and memory stall cycles per instruction (red) for the three machines of slides 32 to 34.",
+  "file": "l30a-stall-breakdown.svg"
+ }
+}

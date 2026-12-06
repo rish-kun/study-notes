@@ -52,6 +52,8 @@ export const LECTURES: { id: LectureId; n: number; label: string; title: string 
 // Words for the subject (config.ui): the top bar brand and the name of one
 // slide deck ("Lecture", or "Week", "Chapter", ...).
 export const BRAND: string = project.ui?.brand ?? project.pageTitle;
+// The next page of a course split over several pages, or null.
+export const CONTINUE_TO: { label: string; title: string; site: string; file: string } | null = project.continueTo ?? null;
 export const UNIT_LABEL: string = project.ui?.unit ?? 'Lecture';
 
 // Legend of trace tables (cells marked **F**:x and **H**:x). The words belong

@@ -130,6 +130,28 @@ ok('CLI add refuses a shared prefix with exit 1', p.status === 1 && /already use
 p = cli('check');
 ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p.stdout);
 
+// a course split over two pages: one card, the second page saved beside the first
+{
+  r = addSubject(repo, 'arch-a', write('Arch_L1.html', page('archanotes')), { title: 'Architecture', subtitle: 'Lectures 1 to 43', date: '2026-12-07' });
+  ok('add the first page of a split course', r.errors.length === 0, r.errors.join('; '));
+  r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', subtitle: 'Lectures 21 to 43', continues: 'arch-a', date: '2026-12-07' });
+  ok('add the second page with continues', r.errors.length === 0, r.errors.join('; '));
+  const home = fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8');
+  ok('the second page has no card of its own', (home.match(/<h2><a href="arch-/g) || []).length === 1 && !home.includes('href="arch-b/"'));
+  ok('the card saves both pages under their own names', home.includes('download="Arch_L1.html">Save part 1') && home.includes('download="Arch_L2.html">Save part 2'));
+  ok('check passes with a split course', checkSite(repo).errors.length === 0, checkSite(repo).errors.join('; '));
+  r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', date: '2026-12-07' });
+  ok('a later add keeps continues', r.errors.length === 0 && readManifest(repo).subjects.find((x) => x.slug === 'arch-b')?.continues === 'arch-a');
+  r = addSubject(repo, 'arch-c', write('Arch_L3.html', page('archcnotes')), { title: 'Architecture', continues: 'arch-a' });
+  ok('two pages cannot continue the same page', r.errors.some((e) => /already continues/.test(e)));
+  r = addSubject(repo, 'arch-c', write('Arch_L3.html', page('archcnotes')), { title: 'Architecture', continues: 'nope' });
+  ok('continues must name a subject', r.errors.some((e) => /no subject "nope"/.test(e)));
+  r = removeSubject(repo, 'arch-a');
+  ok('the first page cannot be removed while another continues it', r.errors.some((e) => /continues "arch-a"/.test(e)));
+  r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', continues: 'none', date: '2026-12-07' });
+  ok('continues none clears it', r.errors.length === 0 && readManifest(repo).subjects.find((x) => x.slug === 'arch-b')?.continues === undefined && fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8').includes('href="arch-b/"'));
+}
+
 fs.rmSync(root, { recursive: true, force: true });
 console.log(`site.check: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

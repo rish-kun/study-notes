@@ -1,0 +1,72 @@
+{
+ "l18a-laundry": {
+  "part": "part9",
+  "caption": "The laundry analogy of Slide 3: four loads done one after another (top, 6 pm to 2 am) and overlapped (bottom, 6 pm to 9:30 pm).",
+  "file": "l18a-laundry.svg"
+ },
+ "l18a-single-vs-pipelined": {
+  "part": "part9",
+  "caption": "Slide 4 redrawn: three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).",
+  "file": "l18a-single-vs-pipelined.svg"
+ },
+ "l18a-structural-memory": {
+  "part": "part9",
+  "caption": "Slide 8 redrawn: with one memory, the data access of lw \\$1 and the fetch of lw \\$4 both need the memory from 6 to 8 ns.",
+  "file": "l18a-structural-memory.svg"
+ },
+ "l18a-control-stall": {
+  "part": "part9",
+  "caption": "Slide 9 redrawn: the pipeline stalls one cycle after beq until the branch outcome is known at the end of its ID stage.",
+  "file": "l18a-control-stall.svg"
+ },
+ "l18a-predict-not-taken": {
+  "part": "part9",
+  "caption": "Slide 10 redrawn: predict branch not taken when the guess is right (top) and when it is wrong and lw is flushed (bottom).",
+  "file": "l18a-predict-not-taken.svg"
+ },
+ "l18a-delayed-branch": {
+  "part": "part9",
+  "caption": "Slide 11 redrawn: beq followed by add in the branch delay slot, so no cycle is lost.",
+  "file": "l18a-delayed-branch.svg"
+ },
+ "l18a-forwarding": {
+  "part": "part9",
+  "caption": "Slide 12 redrawn: the result of add reaches sub too late through the register file (red) but in time by forwarding (green).",
+  "file": "l18a-forwarding.svg"
+ },
+ "l18a-load-use": {
+  "part": "part9",
+  "caption": "Slides 13 and 14 redrawn: without a stall the loaded value would have to go back in time (top); one stall lets forwarding deliver it (bottom).",
+  "file": "l18a-load-use.svg"
+ },
+ "l18a-reorder-code": {
+  "part": "part9",
+  "caption": "The code of Slide 15 cycle by cycle: the original order with one stall (top, 9 cycles) and the reordered code with none (bottom, 8 cycles).",
+  "file": "l18a-reorder-code.svg"
+ },
+ "l18a-five-stages": {
+  "part": "part9",
+  "caption": "The single-cycle datapath of Slides 17 and 18 in block form, cut into the five stages IF, ID, EX, MEM and WB; the two paths that run right to left are red.",
+  "file": "l18a-five-stages.svg"
+ },
+ "l18a-pipeline-registers": {
+  "part": "part9",
+  "caption": "The datapath of Slide 20 with the four pipeline registers IF/ID, ID/EX, EX/MEM and MEM/WB and their widths in bits.",
+  "file": "l18a-pipeline-registers.svg"
+ },
+ "l18a-load-stages": {
+  "part": "part9",
+  "caption": "The load of Slides 22 to 26, one row per cycle: the units it uses are blue, with the right half for a read and the left half for a write.",
+  "file": "l18a-load-stages.svg"
+ },
+ "l18a-write-register-fix": {
+  "part": "part9",
+  "caption": "The write register bug of Slide 26 (left) and the corrected datapath for the load of Slide 27 (right).",
+  "file": "l18a-write-register-fix.svg"
+ },
+ "l18a-corrected-datapath": {
+  "part": "part9",
+  "caption": "The corrected datapath of Slide 32: the 5-bit destination register number travels through ID/EX, EX/MEM and MEM/WB, which grow to 133, 102 and 69 bits.",
+  "file": "l18a-corrected-datapath.svg"
+ }
+}

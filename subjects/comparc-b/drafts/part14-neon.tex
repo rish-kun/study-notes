@@ -1,0 +1,684 @@
+% Diagrams-only source for part14 (Lecture 30, Memory Hierarchy, slides 1 to 34).
+% Notes text lives only in drafts/part14-neon.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l30a-".
+
+\begin{diagram}{l30a-hierarchy-pyramid}{The memory hierarchy: blocks move between adjacent levels (left), and levels grow larger, slower and cheaper per bit with distance from the CPU (right; redraws Slide 3).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: Processor, upper level, lower level
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=2.4cm, minimum height=0.72cm, font=\sffamily\bfseries\small, text=accent] (proc) at (2.1, 4.35) {Processor};
+
+  % Upper level box with grid
+  \draw[draw=ink, fill=fillgray, line width=0.75pt, rounded corners=2pt] (0.85, 2.40) rectangle (3.35, 3.30);
+  \foreach \x in {1.15, 1.45, 1.75} {
+    \draw[muted, line width=0.5pt] (\x, 2.40) -- (\x, 3.30);
+  }
+  \foreach \y in {2.625, 2.85, 3.075} {
+    \draw[muted, line width=0.5pt] (1.15, \y) -- (1.75, \y);
+  }
+  \filldraw[fill=amber, draw=ink, line width=0.55pt] (1.15, 3.075) rectangle (1.45, 3.30);
+  \node[ink, font=\sffamily\scriptsize, align=left] at (2.55, 2.85) {Upper\\level};
+
+  % Lower level box with grid
+  \draw[draw=ink, fill=fillgray, line width=0.75pt, rounded corners=2pt] (0.25, 0.35) rectangle (3.95, 1.65);
+  \foreach \x in {1.50, 1.80, 2.10, 2.40, 2.70} {
+    \draw[muted, line width=0.5pt] (\x, 0.35) -- (\x, 1.65);
+  }
+  \foreach \y in {0.61, 0.87, 1.13, 1.39} {
+    \draw[muted, line width=0.5pt] (1.50, \y) -- (2.70, \y);
+  }
+  \filldraw[fill=amber, draw=ink, line width=0.55pt] (2.10, 0.87) rectangle (2.40, 1.13);
+  \node[ink, font=\sffamily\scriptsize, align=left] at (3.32, 1.00) {Lower\\level};
+
+  % Bidirectional arrows
+  \draw[<->, ink, line width=0.9pt] (2.1, 3.98) -- (2.1, 3.32);
+  \draw[<->, ink, line width=0.9pt] (2.1, 2.38) -- (2.1, 1.67);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (2.25, 2.02) {Data transferred};
+
+  % Callout to amber block
+  \draw[->, amber, line width=0.75pt] (4.45, 3.70) -- (1.47, 3.22);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=left, anchor=west] at (4.48, 3.70) {Block of data\\(unit of copy)};
+
+  % Right panel: Hierarchy pyramid
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.58cm, font=\sffamily\bfseries\small, text=accent] (cpu) at (10.1, 4.75) {CPU};
+  \draw[<->, ink, line width=0.85pt] (10.1, 4.44) -- (10.1, 3.92);
+
+  % Pyramid tiers (apex at 10.1, 3.88; base from 7.2 to 13.0 at y=0.50)
+  % Level 1: y = 3.88 down to 3.04
+  \fill[oklight] (10.1, 3.88) -- (9.38, 3.04) -- (10.82, 3.04) -- cycle;
+  % Level 2: y = 3.04 down to 2.20
+  \fill[accentlight] (9.38, 3.04) -- (8.66, 2.20) -- (11.54, 2.20) -- (10.82, 3.04) -- cycle;
+  % Dots tier: y = 2.20 down to 1.35
+  \fill[fillgray] (8.66, 2.20) -- (7.93, 1.35) -- (12.27, 1.35) -- (11.54, 2.20) -- cycle;
+  % Level n: y = 1.35 down to 0.50
+  \fill[amberlight] (7.93, 1.35) -- (7.20, 0.50) -- (13.00, 0.50) -- (12.27, 1.35) -- cycle;
+
+  % Pyramid outlines
+  \draw[ink, line width=0.85pt] (10.1, 3.88) -- (7.20, 0.50) -- (13.00, 0.50) -- cycle;
+  \draw[ink, line width=0.65pt] (9.38, 3.04) -- (10.82, 3.04);
+  \draw[ink, line width=0.65pt] (8.66, 2.20) -- (11.54, 2.20);
+  \draw[ink, line width=0.65pt] (7.93, 1.35) -- (12.27, 1.35);
+
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (10.1, 3.24) {Level 1};
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (10.1, 2.62) {Level 2};
+  \node[muted, font=\sffamily\bfseries\small] at (10.1, 1.78) {$\cdot\ \cdot\ \cdot$};
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (10.1, 0.92) {Level $n$};
+
+  % Left labels on pyramid
+  \node[okgreen, font=\sffamily\scriptsize, align=right, anchor=east] at (8.95, 3.35) {Faster, smaller,\\costlier per bit};
+  \node[amber, font=\sffamily\scriptsize, align=right, anchor=east] at (7.45, 0.92) {Slower, larger,\\cheaper per bit};
+
+  % Right vertical arrow
+  \draw[->, ink, line width=0.85pt] (13.35, 3.85) -- (13.35, 0.52);
+  \node[ink, font=\sffamily\scriptsize, align=left, anchor=west] at (13.50, 2.20) {Increasing distance\\from CPU in\\access time};
+
+  % Bottom width arrow
+  \draw[<->, ink, line width=0.85pt] (7.20, 0.12) -- (13.00, 0.12);
+  \node[ink, font=\sffamily\scriptsize, anchor=north] at (10.1, 0.06) {Size of memory at each level};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-locality-trace}{Addresses accessed over four iterations of a loop that sums an array: repeated instruction fetches show temporal locality (blue), and consecutive array reads show spatial locality (green; notes' drawing).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Axes
+  \draw[->, ink, line width=0.8pt] (0.6, 0.4) -- (13.2, 0.4) node[right, font=\sffamily\scriptsize] {Time (iteration)};
+  \draw[->, ink, line width=0.8pt] (0.6, 0.4) -- (0.6, 5.2) node[above, font=\sffamily\scriptsize] {Memory address};
+
+  % Iteration guide lines and labels
+  \foreach \i/\x in {0/2.0, 1/4.8, 2/7.6, 3/10.4} {
+    \draw[gridgray, dashed, line width=0.5pt] (\x, 0.4) -- (\x, 4.9);
+    \node[muted, font=\sffamily\scriptsize] at (\x+1.1, 0.10) {Iteration \i};
+  }
+  \draw[gridgray, dashed, line width=0.5pt] (12.8, 0.4) -- (12.8, 4.9);
+
+  % Instruction band (temporal locality)
+  \fill[accentlight, opacity=0.7] (0.7, 3.45) rectangle (12.8, 4.45);
+  \node[accent, font=\sffamily\scriptsize, align=right, anchor=east] at (0.50, 3.95) {Loop\\code};
+  \foreach \x in {2.0, 4.8, 7.6, 10.4} {
+    \draw[accent, line width=1.1pt] (\x+0.1, 3.65) -- (\x+0.7, 3.95) -- (\x+1.3, 4.25);
+    \fill[accent] (\x+0.1, 3.65) circle (2.2pt);
+    \fill[accent] (\x+0.7, 3.95) circle (2.2pt);
+    \fill[accent] (\x+1.3, 4.25) circle (2.2pt);
+  }
+  \node[accent, font=\sffamily\bfseries\scriptsize, fill=accentlight, rounded corners=2pt, inner sep=2.5pt, anchor=west] at (1.0, 4.78) {Temporal locality: same loop instructions fetched every iteration};
+
+  % Data staircase (spatial locality)
+  \fill[oklight, opacity=0.7] (0.7, 0.80) rectangle (12.8, 2.75);
+  \node[okgreen, font=\sffamily\scriptsize, align=right, anchor=east] at (0.50, 1.78) {Array\\\texttt{a[0..3]}};
+
+  \coordinate (a0) at (2.8, 1.05);
+  \coordinate (a1) at (5.6, 1.50);
+  \coordinate (a2) at (8.4, 1.95);
+  \coordinate (a3) at (11.2, 2.40);
+
+  \draw[okgreen, line width=1.1pt] (a0) -- (a1) -- (a2) -- (a3);
+  \foreach \pt/\lbl in {a0/a[0], a1/a[1], a2/a[2], a3/a[3]} {
+    \fill[okgreen] (\pt) circle (2.8pt);
+    \node[okgreen, font=\ttfamily\scriptsize, anchor=south east] at ($(\pt)+(-0.05, 0.08)$) {\lbl};
+  }
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, fill=oklight, rounded corners=2pt, inner sep=2.5pt, anchor=west] at (1.0, 2.95) {Spatial locality: consecutive addresses \texttt{a[0]}, \texttt{a[1]}, \texttt{a[2]}, \texttt{a[3]}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-sram-cell}{A six-transistor SRAM cell: two cross-coupled inverters store one bit at nodes X and Y, while access transistors T1 and T2 connect the latch to bit lines b and b' when the word line is high (redraws Slide 6).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Bit lines b and b'
+  \draw[ink, line width=1.0pt] (1.6, 0.6) -- (1.6, 4.5);
+  \draw[ink, line width=1.0pt] (9.2, 0.6) -- (9.2, 4.5);
+  \node[accent, font=\sffamily\bfseries\small, anchor=south] at (1.6, 4.55) {$b$};
+  \node[accent, font=\sffamily\bfseries\small, anchor=south] at (9.2, 4.55) {$b'$};
+
+  % Word line
+  \draw[violet, line width=1.0pt] (0.9, 1.35) -- (10.2, 1.35);
+  \node[violet, font=\sffamily\bfseries\scriptsize, anchor=west] at (10.25, 1.35) {Word line};
+
+  % Access transistor T1 (amber)
+  \draw[amber, line width=0.95pt] (1.6, 2.90) -- (2.35, 2.90) -- (2.35, 2.68) -- (2.95, 2.68) -- (2.95, 2.90) -- (3.70, 2.90);
+  \draw[amber, line width=1.1pt] (2.35, 2.52) -- (2.95, 2.52);
+  \draw[violet, line width=0.85pt] (2.65, 2.52) -- (2.65, 1.35);
+  \fill[violet] (2.65, 1.35) circle (2pt);
+  \fill[ink] (1.6, 2.90) circle (2pt);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=south] at (2.65, 2.96) {$T_1$};
+
+  % Access transistor T2 (amber)
+  \draw[amber, line width=0.95pt] (7.10, 2.90) -- (7.85, 2.90) -- (7.85, 2.68) -- (8.45, 2.68) -- (8.45, 2.90) -- (9.20, 2.90);
+  \draw[amber, line width=1.1pt] (7.85, 2.52) -- (8.45, 2.52);
+  \draw[violet, line width=0.85pt] (8.15, 2.52) -- (8.15, 1.35);
+  \fill[violet] (8.15, 1.35) circle (2pt);
+  \fill[ink] (9.20, 2.90) circle (2pt);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=south] at (8.15, 2.96) {$T_2$};
+
+  % Cross-coupled inverter loop (nodes X and Y)
+  \fill[accent] (3.70, 2.90) circle (2.2pt);
+  \fill[accent] (7.10, 2.90) circle (2.2pt);
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (3.82, 2.90) {$X$};
+  \node[accent, font=\sffamily\bfseries\small, anchor=east] at (6.98, 2.90) {$Y$};
+
+  % Top inverter (pointing right)
+  \draw[accent, line width=0.95pt] (3.70, 2.90) -- (3.70, 3.70) -- (4.85, 3.70);
+  \draw[accent, fill=accentlight, line width=0.95pt] (4.85, 3.35) -- (4.85, 4.05) -- (5.65, 3.70) -- cycle;
+  \draw[accent, fill=white, line width=0.85pt] (5.77, 3.70) circle (0.11cm);
+  \draw[accent, line width=0.95pt] (5.88, 3.70) -- (7.10, 3.70) -- (7.10, 2.90);
+
+  % Bottom inverter (pointing left)
+  \draw[accent, line width=0.95pt] (7.10, 2.90) -- (7.10, 2.10) -- (5.95, 2.10);
+  \draw[accent, fill=accentlight, line width=0.95pt] (5.95, 1.75) -- (5.95, 2.45) -- (5.15, 2.10) -- cycle;
+  \draw[accent, fill=white, line width=0.85pt] (5.03, 2.10) circle (0.11cm);
+  \draw[accent, line width=0.95pt] (4.92, 2.10) -- (3.70, 2.10) -- (3.70, 2.90);
+
+  % Latch label
+  \node[muted, font=\sffamily\scriptsize] at (5.40, 4.30) {Cross-coupled inverters (4 transistors)};
+
+  % Sense/Write circuits box at bottom
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=3pt] (1.1, -0.25) rectangle (9.7, 0.55);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (5.40, 0.15) {Sense / Write circuits (monitor $b$ and $b'$ on read)};
+  \draw[<->, muted, line width=0.65pt] (1.8, 0.85) -- (9.0, 0.85) node[midway, fill=white, inner sep=2pt, font=\sffamily\scriptsize, text=muted] {Bit lines};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-cache-position}{Position of the cache between the CPU and main memory: (a) a single cache with word and block transfers, and (b) a three-level cache organisation (redraws Slide 7).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Panel (a): Single cache
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=west] at (0.0, 4.65) {(a) Single cache};
+  \node[draw=accent, fill=accentlight, line width=0.85pt, rounded corners=2pt, minimum width=1.9cm, minimum height=0.95cm, font=\sffamily\bfseries\small, text=accent] (cpuA) at (1.3, 3.60) {CPU};
+  \node[draw=okgreen, fill=oklight, line width=0.85pt, rounded corners=2pt, minimum width=2.1cm, minimum height=0.95cm, font=\sffamily\bfseries\small, text=okgreen] (cacheA) at (5.4, 3.60) {Cache};
+  \node[draw=muted, fill=fillgray, line width=0.85pt, rounded corners=2pt, minimum width=3.1cm, minimum height=1.35cm, font=\sffamily\bfseries\small, text=ink] (memA) at (10.3, 3.60) {Main Memory};
+
+  % Arrows in (a)
+  \draw[->, accent, line width=0.85pt] (2.28, 3.78) -- (4.32, 3.78);
+  \draw[<-, accent, line width=0.85pt] (2.28, 3.42) -- (4.32, 3.42);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (3.30, 3.92) {Word transfer};
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, anchor=north] at (3.30, 3.32) {Fast};
+
+  \draw[->, amber, line width=0.85pt] (6.48, 3.78) -- (8.72, 3.78);
+  \draw[<-, amber, line width=0.85pt] (6.48, 3.42) -- (8.72, 3.42);
+  \node[amber, font=\sffamily\scriptsize, anchor=south] at (7.60, 3.92) {Block transfer};
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=north] at (7.60, 3.32) {Slow};
+
+  % Panel (b): Three-level cache
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=west] at (0.0, 2.20) {(b) Three-level cache organisation};
+  \node[draw=accent, fill=accentlight, line width=0.85pt, rounded corners=2pt, minimum width=1.6cm, minimum height=0.85cm, font=\sffamily\bfseries\small, text=accent] (cpuB) at (1.1, 1.05) {CPU};
+  \node[draw=okgreen, fill=oklight, line width=0.85pt, rounded corners=2pt, minimum width=1.85cm, minimum height=0.95cm, font=\sffamily\bfseries\scriptsize, align=center, text=okgreen] (l1) at (3.8, 1.05) {Level 1\\(L1) cache};
+  \node[draw=okgreen, fill=oklight, line width=0.85pt, rounded corners=2pt, minimum width=1.85cm, minimum height=1.15cm, font=\sffamily\bfseries\scriptsize, align=center, text=okgreen] (l2) at (6.65, 1.05) {Level 2\\(L2) cache};
+  \node[draw=okgreen, fill=oklight, line width=0.85pt, rounded corners=2pt, minimum width=1.85cm, minimum height=1.35cm, font=\sffamily\bfseries\scriptsize, align=center, text=okgreen] (l3) at (9.50, 1.05) {Level 3\\(L3) cache};
+  \node[draw=muted, fill=fillgray, line width=0.85pt, rounded corners=2pt, minimum width=2.0cm, minimum height=1.70cm, font=\sffamily\bfseries\scriptsize, align=center, text=ink] (memB) at (12.45, 1.05) {Main\\Memory};
+
+  \foreach \xa/\xb/\lbl/\clr in {1.92/2.85/{Fastest}/okgreen, 4.75/5.70/{Fast}/okgreen, 7.60/8.55/{Less\\fast}/amber, 10.45/11.42/{Slow}/warnred} {
+    \draw[->, ink, line width=0.75pt] (\xa, 1.20) -- (\xb, 1.20);
+    \draw[<-, ink, line width=0.75pt] (\xa, 0.90) -- (\xb, 0.90);
+    \node[\clr, font=\sffamily\bfseries\scriptsize, align=center, anchor=north] at ({(\xa+\xb)/2}, 0.78) {\lbl};
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-modulo-mapping}{Direct mapping of 32 memory blocks into an 8-entry cache: grey blocks (ending in 001) map to entry 001, and amber blocks (ending in 101) map to entry 101 (redraws Slide 11).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Cache bar at top: 8 slots of width 0.65cm each, centered at x=6.8 (from 4.2 to 9.4)
+  \node[accent, font=\sffamily\bfseries\small] at (6.8, 5.55) {Cache (8 entries)};
+  \foreach \i/\bits in {0/000, 1/001, 2/010, 3/011, 4/100, 5/101, 6/110, 7/111} {
+    \pgfmathsetmacro{\x}{4.2 + \i*0.65}
+    \ifnum\i=1
+      \fill[diaggray] (\x, 3.45) rectangle (\x+0.65, 4.50);
+    \fi
+    \ifnum\i=5
+      \fill[amberlight] (\x, 3.45) rectangle (\x+0.65, 4.50);
+      \draw[amber, line width=0.9pt] (\x, 3.45) rectangle (\x+0.65, 4.50);
+    \fi
+    \draw[ink, line width=0.7pt] (\x, 3.45) rectangle (\x+0.65, 4.50);
+    \node[ink, font=\ttfamily\scriptsize, rotate=90, anchor=west] at (\x+0.325, 4.55) {\bits};
+  }
+
+  % Memory bar at bottom: 32 slots of width 0.42cm each, from x=0.08 to 13.52
+  \foreach \i in {0,...,31} {
+    \pgfmathsetmacro{\x}{0.08 + \i*0.42}
+    \pgfmathsetmacro{\m}{int(mod(\i,8))}
+    \ifnum\m=1
+      \fill[diaggray] (\x, 0.70) rectangle (\x+0.42, 1.75);
+    \fi
+    \ifnum\m=5
+      \fill[amberlight] (\x, 0.70) rectangle (\x+0.42, 1.75);
+    \fi
+    \draw[ink, line width=0.6pt] (\x, 0.70) rectangle (\x+0.42, 1.75);
+  }
+
+  % Labels and arrows for grey blocks (1, 9, 17, 25 -> cache slot 1 at x=5.175)
+  \foreach \i/\lbl in {1/00001, 9/01001, 17/10001, 25/11001} {
+    \pgfmathsetmacro{\x}{0.08 + \i*0.42 + 0.21}
+    \fill[muted] (\x, 1.22) circle (2.2pt);
+    \draw[->, muted, line width=0.95pt] (\x, 1.22) -- (5.175, 3.45);
+    \node[muted, font=\ttfamily\scriptsize, anchor=north] at (\x, 0.62) {\lbl};
+  }
+
+  % Labels and arrows for amber blocks (5, 13, 21, 29 -> cache slot 5 at x=7.775)
+  \foreach \i/\lbl in {5/00101, 13/01101, 21/10101, 29/11101} {
+    \pgfmathsetmacro{\x}{0.08 + \i*0.42 + 0.21}
+    \fill[amber] (\x, 1.22) circle (2.2pt);
+    \draw[->, amber, line width=0.95pt] (\x, 1.22) -- (7.775, 3.45);
+    \node[amber, font=\ttfamily\scriptsize, anchor=north] at (\x, 0.62) {\lbl};
+  }
+
+  \node[ink, font=\sffamily\bfseries\small] at (6.8, -0.05) {Main Memory (32 blocks)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-dm-trace}{Final contents of the 8-entry direct mapped cache after all eight references of Slides 13 to 17, showing each valid entry's arrival step and the single replacement at entry 010.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Column positions: Index [0..1.4], V [1.4..2.3], Tag [2.3..3.6], Data [3.6..6.7], History [6.7..13.9]
+  \def\rh{0.56}
+  % Header row
+  \fill[accentlight] (0, 8*\rh) rectangle (13.9, 9*\rh);
+  \draw[accent, line width=0.85pt] (0, 8*\rh) rectangle (13.9, 9*\rh);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (0.70, 8.5*\rh) {Index};
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (1.85, 8.5*\rh) {V};
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (2.95, 8.5*\rh) {Tag};
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (5.15, 8.5*\rh) {Data};
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (10.30, 8.5*\rh) {Trace history};
+
+  % Rows (row 0 at top y=7*\rh down to row 7 at y=0)
+  \foreach \r/\idx/\v/\tag/\dat/\hist/\bg/\fg in {
+    7/000/Y/10/{Mem[10000]}/{Loaded at step 5 (addr 16); hit at step 7}/oklight/okgreen,
+    6/001/N/{}/{}/{Never used}/fillgray/muted,
+    5/010/Y/10/{Mem[10010]}/{Replaced addr 26 (step 2) at step 8 (addr 18)}/warnlight/warnred,
+    4/011/Y/00/{Mem[00011]}/{Loaded at step 6 (addr 3)}/oklight/okgreen,
+    3/100/N/{}/{}/{Never used}/fillgray/muted,
+    2/101/N/{}/{}/{Never used}/fillgray/muted,
+    1/110/Y/10/{Mem[10110]}/{Loaded at step 1 (addr 22); hit at step 3}/oklight/okgreen,
+    0/111/N/{}/{}/{Never used}/fillgray/{muted}%
+  } {
+    \fill[\bg] (0, \r*\rh) rectangle (13.9, \r*\rh+\rh);
+    \draw[gridgray, line width=0.55pt] (0, \r*\rh) rectangle (13.9, \r*\rh+\rh);
+    \node[\fg, font=\ttfamily\scriptsize] at (0.70, \r*\rh+0.5*\rh) {\idx};
+    \node[\fg, font=\sffamily\bfseries\scriptsize] at (1.85, \r*\rh+0.5*\rh) {\v};
+    \node[\fg, font=\ttfamily\scriptsize] at (2.95, \r*\rh+0.5*\rh) {\tag};
+    \node[\fg, font=\ttfamily\scriptsize] at (5.15, \r*\rh+0.5*\rh) {\dat};
+    \node[\fg, font=\sffamily\scriptsize, anchor=west] at (6.88, \r*\rh+0.5*\rh) {\hist};
+  }
+
+  % Vertical dividers and outer frame
+  \foreach \x in {1.4, 2.3, 3.6, 6.7} {
+    \draw[gridgray, line width=0.55pt] (\x, 0) -- (\x, 9*\rh);
+  }
+  \draw[ink, line width=0.8pt] (0, 0) rectangle (13.9, 9*\rh);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-address-split}{General direct mapped address split of Slide 18 (top, widths s - r, r and w) and the Exercise 1 format of Slide 19 (bottom, 8 tag bits, 5 line bits and 3 byte offset bits).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top bar: general Slide 18 format
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=west] at (0.0, 4.90) {General format (Slide 18): total width $s + w$ bits};
+
+  % Brace over Tag + Line = s bits
+  \draw[decorate, decoration={brace, amplitude=5pt}, ink, line width=0.75pt] (0.0, 3.85) -- (9.0, 3.85)
+    node[midway, above=6pt, font=\sffamily\scriptsize, text=ink] {Memory block number ($s$ most significant bits)};
+
+  \filldraw[fill=amberlight, draw=amber, line width=0.85pt] (0.0, 2.95) rectangle (5.2, 3.75);
+  \node[amber, font=\sffamily\bfseries\small] at (2.6, 3.45) {Tag};
+  \node[amber, font=\sffamily\scriptsize] at (2.6, 3.15) {$s - r$ bits};
+
+  \filldraw[fill=accentlight, draw=accent, line width=0.85pt] (5.2, 2.95) rectangle (9.0, 3.75);
+  \node[accent, font=\sffamily\bfseries\small] at (7.1, 3.45) {Line (Index)};
+  \node[accent, font=\sffamily\scriptsize] at (7.1, 3.15) {$r$ bits ($2^r$ entries)};
+
+  \filldraw[fill=oklight, draw=okgreen, line width=0.85pt] (9.0, 2.95) rectangle (12.0, 3.75);
+  \node[okgreen, font=\sffamily\bfseries\small] at (10.5, 3.45) {Word / Byte};
+  \node[okgreen, font=\sffamily\scriptsize] at (10.5, 3.15) {$w$ bits};
+
+  % Bottom bar: Exercise 1 (Slide 19): 16 bits = 8 + 5 + 3
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=west] at (0.0, 2.10) {Exercise 1 (Slide 19): 16-bit byte address, 32 lines, 8-byte blocks};
+
+  \filldraw[fill=amberlight, draw=amber, line width=0.85pt] (0.0, 0.90) rectangle (6.0, 1.70);
+  \node[amber, font=\sffamily\bfseries\small] at (3.0, 1.40) {Tag (8 bits)};
+  \node[amber, font=\sffamily\scriptsize] at (3.0, 1.10) {bits 15 to 8};
+
+  \filldraw[fill=accentlight, draw=accent, line width=0.85pt] (6.0, 0.90) rectangle (9.75, 1.70);
+  \node[accent, font=\sffamily\bfseries\small] at (7.875, 1.40) {Line (5 bits)};
+  \node[accent, font=\sffamily\scriptsize] at (7.875, 1.10) {bits 7 to 3};
+
+  \filldraw[fill=oklight, draw=okgreen, line width=0.85pt] (9.75, 0.90) rectangle (12.0, 1.70);
+  \node[okgreen, font=\sffamily\bfseries\small] at (10.875, 1.40) {Offset (3)};
+  \node[okgreen, font=\sffamily\scriptsize] at (10.875, 1.10) {bits 2 to 0};
+
+  % Example address below Exercise 1 bar
+  \node[amber, font=\ttfamily\scriptsize] at (3.0, 0.45) {1100 0011 (0xC3)};
+  \node[accent, font=\ttfamily\scriptsize] at (7.875, 0.45) {00110 (line 6)};
+  \node[okgreen, font=\ttfamily\scriptsize] at (10.875, 0.45) {100 (byte 4)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-mips-subdivision}{MIPS-style direct mapped cache with 1024 one-word entries (Slide 20): the 10-bit index picks one entry, the comparator checks the 20-bit tag and the AND gate checks the valid bit to assert Hit.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Address bar at top
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (7.9, 6.95) {32-bit address (showing bit positions)};
+  \filldraw[fill=amberlight, draw=amber, line width=0.8pt] (4.7, 5.95) rectangle (8.3, 6.50);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (6.5, 6.22) {Tag (20)};
+  \node[muted, font=\sffamily\scriptsize] at (6.5, 6.66) {31 \dots 12};
+
+  \filldraw[fill=accentlight, draw=accent, line width=0.8pt] (8.3, 5.95) rectangle (10.3, 6.50);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (9.3, 6.22) {Index (10)};
+  \node[muted, font=\sffamily\scriptsize] at (9.3, 6.66) {11 \dots 2};
+
+  \filldraw[fill=fillgray, draw=muted, line width=0.8pt] (10.3, 5.95) rectangle (11.3, 6.50);
+  \node[muted, font=\sffamily\scriptsize] at (10.8, 6.22) {Byte};
+  \node[muted, font=\sffamily\scriptsize] at (10.8, 6.66) {1 0};
+  \node[muted, font=\sffamily\scriptsize] at (10.8, 5.72) {(ignored)};
+
+  % Cache table (x = 4.6 to 11.4, y = 2.0 to 4.9)
+  \node[muted, font=\sffamily\bfseries\scriptsize] at (4.10, 5.10) {Index};
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (5.00, 5.10) {V};
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (6.50, 5.10) {Tag (20 bits)};
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (9.50, 5.10) {Data (32 bits)};
+
+  % Draw table rows
+  \foreach \r in {0,...,6} {
+    \pgfmathsetmacro{\y}{2.05 + \r*0.40}
+    \ifnum\r=3
+      \fill[accentlight] (4.65, \y) rectangle (11.35, \y+0.40);
+    \fi
+    \draw[ink, line width=0.6pt] (4.65, \y) rectangle (11.35, \y+0.40);
+  }
+  % Vertical lines inside table
+  \draw[ink, line width=0.7pt] (5.35, 2.05) -- (5.35, 4.85);
+  \draw[ink, line width=0.7pt] (7.65, 2.05) -- (7.65, 4.85);
+
+  % Row index labels
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 4.65) {0};
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 4.25) {1};
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 3.85) {\dots};
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 3.05) {\dots};
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 2.65) {1022};
+  \node[muted, font=\ttfamily\scriptsize] at (4.10, 2.25) {1023};
+
+  % Index wire from address to highlighted row (y=3.45)
+  \draw[->, accent, line width=1.0pt] (9.30, 5.95) -- (9.30, 5.45) -- (3.10, 5.45) -- (3.10, 3.45) -- (4.63, 3.45);
+  \node[accent, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (6.0, 5.45) {10-bit index selects one entry};
+
+  % Tap dots in selected row (y=3.45)
+  \fill[ink] (5.00, 3.45) circle (2.2pt);
+  \fill[amber] (6.50, 3.45) circle (2.2pt);
+  \fill[okgreen] (9.50, 3.45) circle (2.2pt);
+
+  % Comparator circle
+  \node[draw=amber, fill=amberlight, circle, line width=0.9pt, minimum size=0.72cm, font=\sffamily\bfseries\small, text=amber] (cmp) at (6.50, 1.05) {$=$};
+  % Stored tag down to comparator
+  \draw[->, amber, line width=0.95pt] (6.50, 3.45) -- (cmp.north);
+  \node[amber, font=\sffamily\scriptsize, anchor=west] at (6.60, 1.72) {20};
+  % Address tag around left to comparator
+  \draw[->, amber, line width=0.95pt] (6.50, 5.95) -- (6.50, 5.68) -- (2.15, 5.68) -- (2.15, 1.05) -- (cmp.west);
+  \node[amber, font=\sffamily\scriptsize, anchor=west] at (2.25, 2.50) {Tag (20)};
+
+  % AND gate
+  \draw[draw=okgreen, fill=oklight, line width=0.9pt] (4.85, 0.25) -- (4.85, -0.15) arc (180:360:0.45cm and 0.35cm) -- (5.75, 0.25) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (5.30, -0.05) {AND};
+
+  % Valid wire into AND gate
+  \draw[->, ink, line width=0.85pt] (5.00, 3.45) -- (5.00, 0.25);
+  % Comparator output into AND gate
+  \draw[->, amber, line width=0.85pt] (cmp.south) -- (6.50, 0.50) -- (5.58, 0.50) -- (5.58, 0.25);
+
+  % Hit output up to left
+  \draw[->, okgreen, line width=1.05pt] (5.30, -0.50) -- (5.30, -0.82) -- (1.15, -0.82) -- (1.15, 5.95);
+  \node[okgreen, font=\sffamily\bfseries\small, anchor=south] at (1.15, 6.00) {Hit};
+
+  % Data output up to right
+  \draw[->, okgreen, line width=1.05pt] (9.50, 3.45) -- (9.50, 1.05) -- (12.75, 1.05) -- (12.75, 5.95);
+  \node[okgreen, font=\sffamily\scriptsize, anchor=west] at (9.60, 1.55) {32 bits};
+  \node[okgreen, font=\sffamily\bfseries\small, anchor=south] at (12.75, 6.00) {Data};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-write-policies}{Comparing write through with a 4-word write buffer (left) against write back (right), where modified blocks go to main memory only when replaced (redraws Slide 24).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: Write through + 4-word write buffer
+  \draw[gridgray, dashed, line width=0.7pt, rounded corners=4pt] (0.0, 0.0) rectangle (6.2, 5.15);
+  \node[accent, font=\sffamily\bfseries\small] at (3.1, 4.82) {Write through with write buffer};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.5cm, minimum height=0.62cm, font=\sffamily\bfseries\scriptsize, text=accent] (cpu1) at (1.35, 3.95) {CPU};
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, minimum width=1.7cm, minimum height=0.70cm, font=\sffamily\bfseries\scriptsize, text=okgreen] (c1) at (4.65, 3.95) {Cache};
+
+  % 4-word write buffer
+  \draw[draw=amber, fill=amberlight, line width=0.85pt, rounded corners=2pt] (2.45, 2.05) rectangle (5.65, 2.65);
+  \foreach \x in {3.25, 4.05, 4.85} {
+    \draw[amber, line width=0.6pt] (\x, 2.05) -- (\x, 2.65);
+  }
+  \node[amber, font=\sffamily\scriptsize] at (2.85, 2.35) {W1};
+  \node[amber, font=\sffamily\scriptsize] at (3.65, 2.35) {W2};
+  \node[amber, font=\sffamily\scriptsize] at (4.45, 2.35) {W3};
+  \node[amber, font=\sffamily\scriptsize] at (5.25, 2.35) {W4};
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=right, anchor=north east] at (3.92, 1.98) {Write buffer\\(4 words)};
+  \node[muted, font=\sffamily\scriptsize, align=left, anchor=west] at (0.25, 2.35) {CPU stalls\\only if full};
+
+  \node[draw=muted, fill=fillgray, line width=0.8pt, rounded corners=2pt, minimum width=2.8cm, minimum height=0.72cm, font=\sffamily\bfseries\scriptsize, text=ink] (m1) at (4.05, 0.65) {Main Memory};
+
+  % Arrows in left panel
+  \draw[->, accent, line width=0.9pt] (cpu1.east) -- (c1.west) node[midway, above, font=\sffamily\scriptsize, text=accent] {Write};
+  \draw[->, amber, line width=0.9pt] (4.65, 3.59) -- (4.65, 2.68) node[midway, left, font=\sffamily\scriptsize, text=amber] {Every write};
+  \draw[->, warnred, line width=0.9pt] (4.05, 2.05) -- (m1.north) node[midway, right, font=\sffamily\scriptsize, text=warnred] {Drains slowly};
+
+  % Right panel: Write back
+  \draw[gridgray, dashed, line width=0.7pt, rounded corners=4pt] (6.8, 0.0) rectangle (13.0, 5.15);
+  \node[okgreen, font=\sffamily\bfseries\small] at (9.9, 4.82) {Write back};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.5cm, minimum height=0.62cm, font=\sffamily\bfseries\scriptsize, text=accent] (cpu2) at (8.15, 3.95) {CPU};
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, minimum width=2.0cm, minimum height=0.75cm, font=\sffamily\bfseries\scriptsize, align=center, text=okgreen] (c2) at (11.25, 3.95) {Cache\\(updated only)};
+
+  \node[draw=muted, fill=fillgray, line width=0.8pt, rounded corners=2pt, minimum width=2.8cm, minimum height=0.72cm, font=\sffamily\bfseries\scriptsize, text=ink] (m2) at (10.85, 0.72) {Main Memory};
+
+  % Arrows in right panel
+  \draw[->, accent, line width=0.9pt] (cpu2.east) -- (c2.west) node[midway, above, font=\sffamily\scriptsize, text=accent] {Write};
+  \draw[->, warnred, dashed, line width=1.0pt] (11.25, 3.56) -- (11.25, 1.10);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, align=left, anchor=east] at (11.05, 2.35) {Write entire block\\only on replacement};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-multiword-cache}{Direct mapped cache with 4K four-word blocks (Slide 25): the 12-bit index selects one entry, and the 2-bit block offset drives a multiplexor that chooses one of the four 32-bit words.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Address bar at top
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (7.4, 7.15) {32-bit address (showing bit positions)};
+  \filldraw[fill=amberlight, draw=amber, line width=0.8pt] (3.4, 6.20) rectangle (6.2, 6.72);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (4.8, 6.46) {Tag (16)};
+  \node[muted, font=\sffamily\scriptsize] at (4.8, 6.88) {31 \dots 16};
+
+  \filldraw[fill=accentlight, draw=accent, line width=0.8pt] (6.2, 6.20) rectangle (8.4, 6.72);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (7.3, 6.46) {Index (12)};
+  \node[muted, font=\sffamily\scriptsize] at (7.3, 6.88) {15 \dots 4};
+
+  \filldraw[fill=violetlight, draw=violet, line width=0.8pt] (8.4, 6.20) rectangle (9.8, 6.72);
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (9.1, 6.46) {Blk (2)};
+  \node[muted, font=\sffamily\scriptsize] at (9.1, 6.88) {3 2};
+
+  \filldraw[fill=fillgray, draw=muted, line width=0.8pt] (9.8, 6.20) rectangle (10.9, 6.72);
+  \node[muted, font=\sffamily\scriptsize] at (10.35, 6.46) {Byte};
+  \node[muted, font=\sffamily\scriptsize] at (10.35, 6.88) {1 0};
+
+  % Cache table (x = 3.2 to 11.4, y = 2.45 to 4.85)
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (3.55, 5.10) {V};
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (4.65, 5.10) {Tag (16)};
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (8.40, 5.10) {Data (128 bits = four 32-bit words)};
+
+  \foreach \r in {0,...,5} {
+    \pgfmathsetmacro{\y}{2.45 + \r*0.40}
+    \ifnum\r=2
+      \fill[accentlight] (3.20, \y) rectangle (11.40, \y+0.40);
+    \fi
+    \draw[ink, line width=0.6pt] (3.20, \y) rectangle (11.40, \y+0.40);
+  }
+  % Vertical dividers: V | Tag | W0 | W1 | W2 | W3
+  \foreach \x in {3.90, 5.40, 6.90, 8.40, 9.90} {
+    \draw[ink, line width=0.65pt] (\x, 2.45) -- (\x, 4.85);
+  }
+  \node[muted, font=\sffamily\scriptsize, align=left, anchor=west] at (11.50, 3.65) {4K\\entries};
+
+  % Index wire to row r=2 (y=3.45)
+  \draw[->, accent, line width=0.95pt] (7.30, 6.20) -- (7.30, 5.60) -- (2.25, 5.60) -- (2.25, 3.45) -- (3.18, 3.45);
+  \node[accent, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (4.8, 5.60) {Index (12)};
+
+  % Tap dots in selected row (y=3.45)
+  \fill[ink] (3.55, 3.45) circle (2pt);
+  \fill[amber] (4.65, 3.45) circle (2pt);
+  \foreach \wx in {6.15, 7.65, 9.15, 10.65} {
+    \fill[okgreen] (\wx, 3.45) circle (2pt);
+  }
+
+  % Comparator and AND gate
+  \node[draw=amber, fill=amberlight, circle, line width=0.9pt, minimum size=0.68cm, font=\sffamily\bfseries\small, text=amber] (cmp) at (4.65, 1.35) {$=$};
+  \draw[->, amber, line width=0.9pt] (4.65, 3.45) -- (cmp.north);
+  \draw[->, amber, line width=0.9pt] (4.80, 6.20) -- (4.80, 5.88) -- (1.55, 5.88) -- (1.55, 1.35) -- (cmp.west);
+
+  \draw[draw=okgreen, fill=oklight, line width=0.9pt] (3.30, 0.50) -- (3.30, 0.12) arc (180:360:0.42cm and 0.30cm) -- (4.14, 0.50) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (3.72, 0.22) {AND};
+  \draw[->, ink, line width=0.8pt] (3.55, 3.45) -- (3.55, 0.50);
+  \draw[->, amber, line width=0.8pt] (cmp.south) -- (4.65, 0.72) -- (3.96, 0.72) -- (3.96, 0.50);
+
+  % Hit output
+  \draw[->, okgreen, line width=1.0pt] (3.72, -0.18) -- (3.72, -0.50) -- (0.70, -0.50) -- (0.70, 6.20);
+  \node[okgreen, font=\sffamily\bfseries\small, anchor=south] at (0.70, 6.25) {Hit};
+
+  % 4-to-1 Mux
+  \node[draw=violet, fill=violetlight, line width=0.9pt, rounded corners=8pt, minimum width=2.2cm, minimum height=0.65cm, font=\sffamily\bfseries\scriptsize, text=violet] (mux) at (8.40, 0.95) {4-to-1 Mux};
+  \draw[->, okgreen, line width=0.85pt] (6.15, 3.45) -- (6.15, 1.75) -- (7.65, 1.75) -- (7.65, 1.29);
+  \draw[->, okgreen, line width=0.85pt] (7.65, 3.45) -- (7.65, 1.98) -- (8.15, 1.98) -- (8.15, 1.29);
+  \draw[->, okgreen, line width=0.85pt] (9.15, 3.45) -- (9.15, 1.98) -- (8.65, 1.98) -- (8.65, 1.29);
+  \draw[->, okgreen, line width=0.85pt] (10.65, 3.45) -- (10.65, 1.75) -- (9.15, 1.75) -- (9.15, 1.29);
+  \node[okgreen, font=\sffamily\scriptsize] at (6.50, 2.15) {32};
+  \node[okgreen, font=\sffamily\scriptsize] at (10.95, 2.15) {32};
+
+  % Block offset select line to Mux
+  \draw[->, violet, line width=0.95pt] (9.10, 6.20) -- (9.10, 5.75) -- (12.50, 5.75) -- (12.50, 0.95) -- (mux.east);
+  \node[violet, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (11.15, 5.75) {Block offset (2)};
+
+  % Data out
+  \draw[->, okgreen, line width=1.0pt] (mux.south) -- (8.40, 0.05) -- (13.30, 0.05) -- (13.30, 6.20);
+  \node[okgreen, font=\sffamily\scriptsize, anchor=north] at (10.85, 0.00) {Selected word (32 bits)};
+  \node[okgreen, font=\sffamily\bfseries\small, anchor=south] at (13.30, 6.25) {Data};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-block-size-chart}{Miss rate against block size for five cache sizes (about; redraws Slide 27). Miss rate first drops with spatial locality, then rises for small caches when blocks become too few.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    width=12.4cm, height=6.4cm,
+    xlabel={Block size (bytes)},
+    ylabel={Miss rate (\%)},
+    symbolic x coords={4, 16, 64, 256},
+    xtick=data,
+    ymin=0, ymax=42,
+    ytick={0, 5, 10, 15, 20, 25, 30, 35, 40},
+    ymajorgrids=true,
+    grid style={gridgray, line width=0.45pt},
+    axis line style={ink, line width=0.75pt},
+    tick style={ink},
+    label style={font=\sffamily\bfseries\scriptsize, color=ink},
+    tick label style={font=\sffamily\scriptsize, color=ink},
+    legend pos=north east,
+    legend style={font=\sffamily\scriptsize, draw=gridgray, fill=white, rounded corners=2pt, cells={anchor=west}}
+  ]
+    \addplot[amber, line width=1.2pt, mark=square*, mark size=2.3pt]
+      coordinates {(4, 37.5) (16, 22.0) (64, 18.5) (256, 27.0)};
+    \addlegendentry{1 KB}
+
+    \addplot[accent, line width=1.2pt, mark=*, mark size=2.2pt]
+      coordinates {(4, 16.0) (16, 10.0) (64, 7.5) (256, 8.0)};
+    \addlegendentry{8 KB}
+
+    \addplot[warnred, line width=1.2pt, mark=triangle*, mark size=2.5pt]
+      coordinates {(4, 11.5) (16, 6.0) (64, 5.0) (256, 6.0)};
+    \addlegendentry{16 KB}
+
+    \addplot[violet, line width=1.2pt, mark=diamond*, mark size=2.5pt]
+      coordinates {(4, 5.5) (16, 3.0) (64, 2.0) (256, 2.0)};
+    \addlegendentry{64 KB}
+
+    \addplot[okgreen, line width=1.2pt, mark=pentagon*, mark size=2.4pt]
+      coordinates {(4, 2.5) (16, 1.0) (64, 1.0) (256, 1.0)};
+    \addlegendentry{256 KB}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-memory-organisations}{Three main memory organisations for a 4-word block and their miss penalties from Slide 29: one-word-wide (65 cycles), wide memory and bus (17 cycles), and four interleaved banks on a one-word bus (20 cycles).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % (a) One-word-wide (x center = 1.8)
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.58cm, font=\sffamily\bfseries\scriptsize, text=accent] (cpuA) at (1.8, 5.95) {CPU};
+  \draw[<->, ink, line width=0.8pt] (1.8, 5.62) -- (1.8, 5.05);
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.68cm, font=\sffamily\bfseries\scriptsize, text=okgreen] (cA) at (1.8, 4.68) {Cache};
+  \draw[<->, ink, line width=0.8pt] (1.8, 4.30) -- (1.8, 3.74);
+  \node[draw=muted, fill=fillgray, line width=0.75pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.52cm, font=\sffamily\scriptsize, text=ink] (bA) at (1.8, 3.44) {1-w Bus};
+  \draw[<->, ink, line width=0.8pt] (1.8, 3.14) -- (1.8, 2.55);
+  \node[draw=warnred, fill=warnlight, line width=0.85pt, rounded corners=2pt, minimum width=1.4cm, minimum height=1.35cm, font=\sffamily\bfseries\scriptsize, align=center, text=warnred] (mA) at (1.8, 1.82) {Memory\\(1 word)};
+  \node[ink, font=\sffamily\bfseries\scriptsize, align=center] at (1.8, 0.58) {(a) One-word-wide};
+  \node[warnred, font=\sffamily\bfseries\scriptsize] at (1.8, 0.16) {65 cycles};
+
+  % (b) Wide memory (x center = 6.2)
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.58cm, font=\sffamily\bfseries\scriptsize, text=accent] (cpuB) at (6.2, 5.95) {CPU};
+  \draw[<->, ink, line width=0.8pt] (6.2, 5.62) -- (6.2, 5.20);
+  \node[draw=violet, fill=violetlight, line width=0.8pt, rounded corners=2pt, minimum width=2.9cm, minimum height=0.45cm, font=\sffamily\bfseries\scriptsize, text=violet] (muxB) at (6.2, 4.94) {Multiplexor};
+  \draw[<->, ink, line width=0.8pt] (6.2, 4.68) -- (6.2, 4.26);
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, minimum width=3.4cm, minimum height=0.58cm, font=\sffamily\bfseries\scriptsize, text=okgreen] (cB) at (6.2, 3.94) {4-word Cache};
+  \draw[<->, ink, line width=0.85pt] (6.2, 3.62) -- (6.2, 3.20);
+  \node[draw=muted, fill=fillgray, line width=0.8pt, rounded corners=2pt, minimum width=3.4cm, minimum height=0.52cm, font=\sffamily\scriptsize, text=ink] (bB) at (6.2, 2.90) {4-word Bus};
+  \draw[<->, ink, line width=0.85pt] (6.2, 2.60) -- (6.2, 2.20);
+  \node[draw=okgreen, fill=oklight, line width=0.85pt, rounded corners=2pt, minimum width=3.4cm, minimum height=1.18cm, font=\sffamily\bfseries\scriptsize, align=center, text=okgreen] (mB) at (6.2, 1.56) {Wide Memory\\(4 words)};
+  \node[ink, font=\sffamily\bfseries\scriptsize, align=center] at (6.2, 0.58) {(b) Wide memory \& bus};
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (6.2, 0.16) {17 cycles};
+
+  % (c) Interleaved memory (x center = 11.4)
+  \node[draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, minimum width=1.4cm, minimum height=0.58cm, font=\sffamily\bfseries\scriptsize, text=accent] (cpuC) at (11.4, 5.95) {CPU};
+  \draw[<->, ink, line width=0.8pt] (11.4, 5.62) -- (11.4, 5.05);
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, minimum width=1.5cm, minimum height=0.68cm, font=\sffamily\bfseries\scriptsize, text=okgreen] (cC) at (11.4, 4.68) {Cache};
+  \draw[<->, ink, line width=0.8pt] (11.4, 4.30) -- (11.4, 3.74);
+  \node[draw=muted, fill=fillgray, line width=0.75pt, rounded corners=2pt, minimum width=1.7cm, minimum height=0.52cm, font=\sffamily\scriptsize, text=ink] (bC) at (11.4, 3.44) {1-word Bus};
+
+  % Horizontal bus bar feeding 4 banks
+  \draw[ink, line width=1.0pt] (9.55, 2.75) -- (13.25, 2.75);
+  \draw[<->, ink, line width=0.8pt] (11.4, 3.14) -- (11.4, 2.75);
+
+  \foreach \k/\bx in {0/9.85, 1/10.88, 2/11.92, 3/12.95} {
+    \draw[->, amber, line width=0.75pt] (\bx, 2.75) -- (\bx, 2.38);
+    \node[draw=amber, fill=amberlight, line width=0.8pt, rounded corners=2pt, minimum width=0.88cm, minimum height=1.18cm, font=\sffamily\bfseries\scriptsize, align=center, text=amber] at (\bx, 1.74) {Bank\\\k};
+  }
+  \node[ink, font=\sffamily\bfseries\scriptsize, align=center] at (11.4, 0.58) {(c) Interleaved (4 banks)};
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (11.4, 0.16) {20 cycles};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-stall-breakdown}{Stacked CPI breakdown for the three cases of Slides 32 to 34: base execution CPI (blue), instruction cache stalls (amber) and data cache stalls (red).}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    ybar stacked,
+    bar width=1.65cm,
+    width=12.0cm, height=6.4cm,
+    ylabel={Cycles per instruction (CPI)},
+    symbolic x coords={Case 1: Base 2, Case 2: Base 1, Case 3: 2x clock},
+    xtick=data,
+    ymin=0, ymax=5.6,
+    ytick={0, 1, 2, 3, 4, 5},
+    ymajorgrids=true,
+    grid style={gridgray, line width=0.45pt},
+    axis line style={ink, line width=0.75pt},
+    tick style={ink},
+    label style={font=\sffamily\bfseries\scriptsize, color=ink},
+    tick label style={font=\sffamily\scriptsize, color=ink},
+    enlarge x limits=0.25,
+    nodes near coords,
+    every node near coord/.append style={font=\sffamily\bfseries\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=3, /pgf/number format/fixed zerofill},
+    legend style={at={(0.5, 1.04)}, anchor=south, legend columns=3, font=\sffamily\scriptsize, draw=gridgray, fill=white, rounded corners=2pt, column sep=8pt},
+    after end axis/.code={
+      \node[ink, font=\sffamily\bfseries\scriptsize, anchor=south] at (axis cs:Case 1: Base 2, 3.44) {Total 3.376};
+      \node[ink, font=\sffamily\bfseries\scriptsize, anchor=south] at (axis cs:Case 2: Base 1, 2.44) {Total 2.376};
+      \node[ink, font=\sffamily\bfseries\scriptsize, anchor=south] at (axis cs:Case 3: 2x clock, 4.82) {Total 4.752};
+    }
+  ]
+    \addplot[draw=accent, fill=accentlight, line width=0.8pt, every node near coord/.append style={text=accent}]
+      coordinates {(Case 1: Base 2, 2.000) (Case 2: Base 1, 1.000) (Case 3: 2x clock, 2.000)};
+    \addlegendentry{Base CPI}
+
+    \addplot[draw=amber, fill=amberlight, line width=0.8pt, every node near coord/.append style={text=amber}]
+      coordinates {(Case 1: Base 2, 0.800) (Case 2: Base 1, 0.800) (Case 3: 2x clock, 1.600)};
+    \addlegendentry{I-cache stalls}
+
+    \addplot[draw=warnred, fill=warnlight, line width=0.8pt, every node near coord/.append style={text=warnred}]
+      coordinates {(Case 1: Base 2, 0.576) (Case 2: Base 1, 0.576) (Case 3: 2x clock, 1.152)};
+    \addlegendentry{D-cache stalls}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}

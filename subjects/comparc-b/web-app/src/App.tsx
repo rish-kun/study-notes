@@ -1,6 +1,6 @@
 import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { DOC, LECTURES } from './lib/content';
+import { CONTINUE_TO, DOC, LECTURES } from './lib/content';
 import type { Chapter } from './lib/content';
 import { settings, ui, useStore } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
@@ -93,11 +93,26 @@ const Article = memo(function Article() {
       {!empty && (
         <footer className="doc-foot flow">
           <p>End of the notes. Switch to Revise for the recap cards and formulas, or to Practice to drill every question in one list.</p>
+          {CONTINUE_TO && <ContinueLink to={CONTINUE_TO} />}
         </footer>
       )}
     </>
   );
 });
+
+// The next page of a split course: on the site it is a sibling folder, and a
+// saved or published copy sits in the same folder under its own file name.
+function ContinueLink({ to }: { to: NonNullable<typeof CONTINUE_TO> }) {
+  const href = typeof location !== 'undefined' && location.protocol === 'file:' ? to.file : to.site;
+  return (
+    <p className="doc-next">
+      <a className="doc-next-link" href={href}>
+        <span className="doc-next-label">{to.label}</span>
+        <span className="doc-next-title">{to.title}</span>
+      </a>
+    </p>
+  );
+}
 
 /* --------------------------------------------------------------------- app */
 

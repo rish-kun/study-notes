@@ -10,6 +10,11 @@
 // Usage (from anywhere; the repo is the folder above skill/, or --repo <dir>):
 //   node <skill>/scripts/site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"]
 //        [--expect <sha256 printed by publish.ts>] [--storage-prefix <prefix>] [--date YYYY-MM-DD]
+//        [--continues <slug> | --continues none]
+//        --continues: this page is the next page of subject <slug> (a course split over
+//        several pages). It gets no card of its own on the home page: the first page's
+//        card opens the course and offers every page for saving. Kept on a later add
+//        unless --continues is given again ("none" clears it).
 //   node <skill>/scripts/site.ts check
 //   node <skill>/scripts/site.ts list
 //   node <skill>/scripts/site.ts render          # rewrite docs/index.html from the manifest
@@ -43,6 +48,7 @@ export interface Subject {
   updated: string; // YYYY-MM-DD
   storagePrefix: string;
   source: string; // file name of the released page it was copied from
+  continues?: string; // slug of the page this one follows (a split course); no card of its own
 }
 export interface Manifest {
   version: 1;
@@ -90,26 +96,48 @@ const niceSize = (b: number) => (b >= MB ? `${(b / MB).toFixed(1)} MB` : `${Math
 export const order = (a: Subject, b: Subject) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug);
 
 /** The home page: self-contained (no external request), light and dark, laptop first, deterministic for a given manifest. */
+/** The pages of the course whose first page is `first`, in reading order (each later page names the one before it in `continues`). */
+export function coursePages(m: Manifest, first: Subject): Subject[] {
+  const pages = [first];
+  for (;;) {
+    const next = m.subjects.find((s) => s.continues === pages[pages.length - 1].slug);
+    if (!next || pages.includes(next)) return pages;
+    pages.push(next);
+  }
+}
+
 export function renderIndex(m: Manifest): string {
-  const subjects = [...m.subjects].sort(order);
-  const cards = subjects
+  // one card per course: a page that continues another is listed on the first page's card
+  const firsts = m.subjects.filter((s) => !s.continues);
+  const courses = firsts.map((s) => {
+    const pages = coursePages(m, s);
+    const updated = pages.map((p) => p.updated).sort().pop()!;
+    return { s, pages, updated, bytes: pages.reduce((n, p) => n + p.bytes, 0) };
+  });
+  courses.sort((a, b) => order({ ...a.s, updated: a.updated }, { ...b.s, updated: b.updated }));
+  const saveLinks = (pages: Subject[]) =>
+    pages.length === 1
+      ? `<a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(pages[0].source || `${pages[0].slug}-notes.html`)}">Save for offline</a>`
+      : pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(p.source || `${p.slug}-notes.html`)}">Save part ${i + 1}</a>`).join('');
+  const cards = courses
     .map(
-      (s) => `    <li class="card">
+      ({ s, pages, updated, bytes }) => `    <li class="card">
       <h2><a href="${esc(s.slug)}/">${esc(s.title)}</a></h2>
       ${s.subtitle ? `<p class="sub">${esc(s.subtitle)}</p>` : '<p class="sub"></p>'}
-      <p class="meta"><span>${niceSize(s.bytes)}</span><span>Updated <time datetime="${esc(s.updated)}">${niceDate(s.updated)}</time></span></p>
-      <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a><a class="save" href="${esc(s.slug)}/index.html" download="${esc(s.slug)}-notes.html">Save for offline</a></p>
+      <p class="meta"><span>${niceSize(bytes)}</span>${pages.length > 1 ? `<span>${pages.length} parts, each linked to the next</span>` : ''}<span>Updated <time datetime="${esc(updated)}">${niceDate(updated)}</time></span></p>
+      <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a>${saveLinks(pages)}</p>
     </li>`,
     )
     .join('\n');
-  const latest = subjects[0]?.updated;
+  const subjects = courses;
+  const latest = courses.map((c) => c.updated).sort().pop();
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Offline study pages, one per subject: notes that explain from basics beside the lecture slides.">
+<meta name="description" content="Offline study notes for each subject: notes that explain from basics beside the lecture slides.">
 <title>Study notes</title>
 <style>
   :root {
@@ -156,12 +184,12 @@ export function renderIndex(m: Manifest): string {
   <header>
     <p class="kicker">Study notes</p>
     <h1>Course notes that explain from basics</h1>
-    <p class="lead">One page per subject: every topic explained step by step, worked numericals, practice questions with full solutions, and the lecture slide beside the notes as you read.</p>
+    <p class="lead">Every subject in one place: every topic explained step by step, worked numericals, practice questions with full solutions, and the lecture slide beside the notes as you read.</p>
   </header>
 ${subjects.length ? `  <ul class="grid">\n${cards}\n  </ul>` : '  <p class="empty">No subjects yet.</p>'}
   <section class="how">
     <h2>Reading offline</h2>
-    <p>Each subject is one self-contained file with its slides, figures and maths inside. Use "Save for offline" and open the saved file in any browser; it needs no connection.</p>
+    <p>Each subject is self-contained, with its slides, figures and maths inside. A long course comes in parts, and each part ends with a button to the next. Use the save buttons and open the saved file in any browser; it needs no connection. Save every part of a course into one folder so the button to the next part works offline.</p>
     <p>Your place, solved questions and pins are kept in this browser only, separately for each subject.</p>
   </section>
   <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
@@ -177,6 +205,7 @@ export interface AddOptions {
   expect?: string;
   storagePrefix?: string;
   date?: string;
+  continues?: string; // slug, or 'none' to clear; undefined keeps the current value
 }
 export interface Result {
   errors: string[];
@@ -227,6 +256,12 @@ export function addSubject(repo: string, slug: string, file: string, o: AddOptio
     if (owner) r.errors.push(`storage prefix "${prefix}" is already used by subject "${owner.slug}" (${owner.title}); every subject shares one origin, so two would overwrite each other's saved progress. Give this page another storagePrefix, or add it as "${owner.slug}" if it is a new edition of that subject`);
   }
   const old = m.subjects.find((s) => s.slug === slug);
+  const continues = o.continues === undefined ? old?.continues : o.continues === 'none' || o.continues === '' ? undefined : o.continues;
+  if (continues !== undefined) {
+    if (continues === slug) r.errors.push(`--continues ${continues}: a page cannot continue itself`);
+    else if (!m.subjects.some((s) => s.slug === continues)) r.errors.push(`--continues ${continues}: no subject "${continues}" in docs/subjects.json (add the first page first)`);
+    else if (m.subjects.some((s) => s.slug !== slug && s.continues === continues)) r.errors.push(`--continues ${continues}: another page already continues "${continues}"`);
+  }
   if (old && prefix && old.storagePrefix !== prefix) r.warnings.push(`subject "${slug}" used storage prefix "${old.storagePrefix}"; the new page uses "${prefix}", so readers lose their saved progress`);
   if (r.errors.length) return r;
 
@@ -234,7 +269,7 @@ export function addSubject(repo: string, slug: string, file: string, o: AddOptio
   fs.mkdirSync(path.join(repo, 'docs', slug), { recursive: true });
   fs.copyFileSync(abs, path.join(repo, 'docs', rel));
   fs.chmodSync(path.join(repo, 'docs', rel), 0o644); // a plain file in git, whatever the source's mode
-  const entry: Subject = { slug, title: o.title.trim(), subtitle: (o.subtitle || '').trim(), path: rel, bytes: buf.length, sha256: hash, updated: date, storagePrefix: prefix, source: path.basename(abs) };
+  const entry: Subject = { slug, title: o.title.trim(), subtitle: (o.subtitle || '').trim(), path: rel, bytes: buf.length, sha256: hash, updated: date, storagePrefix: prefix, source: path.basename(abs), ...(continues ? { continues } : {}) };
   m.subjects = [...m.subjects.filter((s) => s.slug !== slug), entry];
   writeManifest(repo, m);
   fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
@@ -248,6 +283,11 @@ export function removeSubject(repo: string, slug: string): Result {
   const m = readManifest(repo);
   if (!m.subjects.some((s) => s.slug === slug)) {
     r.errors.push(`no subject "${slug}" in docs/subjects.json`);
+    return r;
+  }
+  const follower = m.subjects.find((s) => s.continues === slug);
+  if (follower) {
+    r.errors.push(`subject "${follower.slug}" continues "${slug}"; remove it first, or add it again with --continues none`);
     return r;
   }
   m.subjects = m.subjects.filter((s) => s.slug !== slug);
@@ -285,6 +325,10 @@ export function checkSite(repo: string): Result {
   for (const s of m.subjects) {
     if (slugs.has(s.slug)) r.errors.push(`subject "${s.slug}" is listed twice`);
     slugs.add(s.slug);
+    if (s.continues !== undefined) {
+      if (s.continues === s.slug || !m.subjects.some((o) => o.slug === s.continues)) r.errors.push(`subject "${s.slug}" continues "${s.continues}", which is not another subject in docs/subjects.json`);
+      if (m.subjects.filter((o) => o.continues === s.continues).length > 1) r.errors.push(`more than one subject continues "${s.continues}"`);
+    }
     if (s.path !== `${s.slug}/index.html`) r.errors.push(`subject "${s.slug}": path ${s.path} is not ${s.slug}/index.html`);
     const f = path.join(docs, s.path);
     if (!fs.existsSync(f)) {
@@ -345,7 +389,7 @@ function main() {
       else flags.set(argv[i], argv[++i]);
     } else pos.push(argv[i]);
   }
-  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] | check | list | render | remove <slug>   [--repo <dir>]';
+  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] [--continues <slug>|none] | check | list | render | remove <slug>   [--repo <dir>]';
   const repo = flags.get('--repo') ? path.resolve(flags.get('--repo')!) : defaultRepo();
   if (!repo) {
     console.error('site.ts: no site repo found (the skill is not inside a repo with skill/ and docs/); pass --repo <dir>');
@@ -362,7 +406,7 @@ function main() {
       console.error(usage);
       process.exit(2);
     }
-    const r = addSubject(repo, a, b, { title: flags.get('--title') || '', subtitle: flags.get('--subtitle'), expect: flags.get('--expect'), storagePrefix: flags.get('--storage-prefix'), date: flags.get('--date') });
+    const r = addSubject(repo, a, b, { title: flags.get('--title') || '', subtitle: flags.get('--subtitle'), expect: flags.get('--expect'), storagePrefix: flags.get('--storage-prefix'), date: flags.get('--date'), continues: flags.has('--continues') ? flags.get('--continues') || 'none' : undefined });
     print(r);
     if (r.errors.length) {
       console.log(`site.ts add: ${r.errors.length} error(s); nothing was written`);
@@ -388,7 +432,7 @@ function main() {
     if (!fs.existsSync(manifestFile(repo))) writeManifest(repo, { version: 1, subjects: [] });
     console.log('ok    docs/index.html written');
   } else if (cmd === 'list') {
-    for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}`);
+    for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}${s.continues ? `\tcontinues ${s.continues}` : ''}`);
   } else if (cmd === 'check') {
     const r = checkSite(repo);
     print(r);

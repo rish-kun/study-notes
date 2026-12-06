@@ -55,6 +55,14 @@ export interface PartDef {
   idPrefix: string; // 'p3-': every explicit id, diagram id and question id in the file starts with it ('' = legacy rule)
 }
 
+/** The next page of a course split over several pages (shown as a button at the end of the notes). */
+export interface ContinueTo {
+  label: string; // button text, for example 'Continue to next section'
+  title: string; // what the next page holds, for example 'Lectures 21 to 43'
+  site: string; // relative address on the study-notes site, for example '../comparc-b/'
+  file: string; // file name of the next released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
+}
+
 /** Words the page shows for the subject (all optional). */
 export interface UiText {
   brand?: string; // top bar brand, default: pageTitle
@@ -130,6 +138,8 @@ export interface ProjectConfig {
   pageTitle: string;
   docTitle: string;
   output: { html: string; pdf?: string }; // file name written into paths.output
+  /** Optional: the page that follows this one when a course is split over several pages; a button at the end of the notes opens it. */
+  continueTo?: ContinueTo;
   lectures: LectureDef[]; // in reading order
   /** Documents with a coverage duty besides the decks (instructor notes); see SourceDef. */
   sources?: SourceDef[];

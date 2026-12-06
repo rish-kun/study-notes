@@ -1,0 +1,99 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part9",
+ "label": "opus",
+ "created": "2026-12-06T18:09:28.389Z",
+ "files": {
+  "diagrams/index.json": "baebbadb4adb2948e0b8280978fa918a79670aa3fa404e02d4da18cf6b76cf6e",
+  "diagrams/l18a-control-stall.svg": "5902dcef1af857737431cb79df555f9ebfb6c357e5ce50bf8546e242c9b1911a",
+  "diagrams/l18a-corrected-datapath.svg": "49a3771b202a4db2d6e7d408fdd7927cdf94442cd9fc790ffc96f0b3bab58602",
+  "diagrams/l18a-delayed-branch.svg": "e135fde2f2bafb24bd3ba49651b4b04e90d2c078da42be93c47ad9bee20432be",
+  "diagrams/l18a-five-stages.svg": "b81268d2f17fe8578c434b6d4e151ec5b79418da337e9f293d284dd3b74243c5",
+  "diagrams/l18a-forwarding.svg": "5753572d6e30d6288d63ceddf9640075cb7cf9352eac28a2995cea865cb8083a",
+  "diagrams/l18a-laundry.svg": "38ea2bf506f9314bb829cf6854bf2cd5990509c7b6ff2a50c87cc8d78562edcd",
+  "diagrams/l18a-load-stages.svg": "0783fcdff3899977c8a5f9d68c9a0d9b9ea4f9c9dcdc76990c209b85074cbc85",
+  "diagrams/l18a-load-use.svg": "f9f60ac732b95e4b6a946df3255776c5504ae0feb1042d8813057c8587a74c99",
+  "diagrams/l18a-pipeline-registers.svg": "519f8b37eff7fed0be381fc7082d478451dcbd559d677ff52f083a50bbce45fb",
+  "diagrams/l18a-predict-not-taken.svg": "1fa8b5eabf271d52436fd9cb5430de0cbbd769d414b8f155bec680565077ad78",
+  "diagrams/l18a-reorder-code.svg": "177d1f6f30921a2fd0a99b7cce2f4cd1ca4dea69586f757f32711067720bac0c",
+  "diagrams/l18a-single-vs-pipelined.svg": "512c1bda97d4d6574e06cfa59695c9c4e39f57db2cbece0fd94df0acacf6adbd",
+  "diagrams/l18a-structural-memory.svg": "714406f98af6b2c80f7310e81b037e7c34a95b6c7fd0d0e7b83c5ae78de6d7ee",
+  "diagrams/l18a-write-register-fix.svg": "5b3f017952ae3530000d6088ee6cf51e18d61d4441e3ff10768341ffed9265e3",
+  "part9.md": "be9293ed7fddbe0a71e951ad48c3ffb2f5b2585dcb23ccfebb040e6577c36127",
+  "part9.tex": "bf5797c8fd055197ca2d3d41150865fff62f768ff92ec4a4255e9ded299cd385"
+ },
+ "diagrams": {
+  "l18a-laundry": {
+   "part": "part9",
+   "caption": "The laundry analogy of Slide 3: four loads done one after another (top, 6 pm to 2 am) and overlapped (bottom, 6 pm to 9:30 pm).",
+   "file": "l18a-laundry.svg"
+  },
+  "l18a-single-vs-pipelined": {
+   "part": "part9",
+   "caption": "Slide 4 redrawn: three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).",
+   "file": "l18a-single-vs-pipelined.svg"
+  },
+  "l18a-structural-memory": {
+   "part": "part9",
+   "caption": "Slide 8 redrawn: with one memory, the data access of lw \\$1 and the fetch of lw \\$4 both need the memory from 6 to 8 ns.",
+   "file": "l18a-structural-memory.svg"
+  },
+  "l18a-control-stall": {
+   "part": "part9",
+   "caption": "Slide 9 redrawn: the pipeline stalls one cycle after beq until the branch outcome is known at the end of its ID stage.",
+   "file": "l18a-control-stall.svg"
+  },
+  "l18a-predict-not-taken": {
+   "part": "part9",
+   "caption": "Slide 10 redrawn: predict branch not taken when the guess is right (top) and when it is wrong and lw is flushed (bottom).",
+   "file": "l18a-predict-not-taken.svg"
+  },
+  "l18a-delayed-branch": {
+   "part": "part9",
+   "caption": "Slide 11 redrawn: beq followed by add in the branch delay slot, so no cycle is lost.",
+   "file": "l18a-delayed-branch.svg"
+  },
+  "l18a-forwarding": {
+   "part": "part9",
+   "caption": "Slide 12 redrawn: the result of add reaches sub too late through the register file (red) but in time by forwarding (green).",
+   "file": "l18a-forwarding.svg"
+  },
+  "l18a-load-use": {
+   "part": "part9",
+   "caption": "Slides 13 and 14 redrawn: without a stall the loaded value would have to go back in time (top); one stall lets forwarding deliver it (bottom).",
+   "file": "l18a-load-use.svg"
+  },
+  "l18a-reorder-code": {
+   "part": "part9",
+   "caption": "The code of Slide 15 cycle by cycle: the original order with one stall (top, 9 cycles) and the reordered code with none (bottom, 8 cycles).",
+   "file": "l18a-reorder-code.svg"
+  },
+  "l18a-five-stages": {
+   "part": "part9",
+   "caption": "The single-cycle datapath of Slides 17 and 18 in block form, cut into the five stages IF, ID, EX, MEM and WB; the two paths that run right to left are red.",
+   "file": "l18a-five-stages.svg"
+  },
+  "l18a-pipeline-registers": {
+   "part": "part9",
+   "caption": "The datapath of Slide 20 with the four pipeline registers IF/ID, ID/EX, EX/MEM and MEM/WB and their widths in bits.",
+   "file": "l18a-pipeline-registers.svg"
+  },
+  "l18a-load-stages": {
+   "part": "part9",
+   "caption": "The load of Slides 22 to 26, one row per cycle: the units it uses are blue, with the right half for a read and the left half for a write.",
+   "file": "l18a-load-stages.svg"
+  },
+  "l18a-write-register-fix": {
+   "part": "part9",
+   "caption": "The write register bug of Slide 26 (left) and the corrected datapath for the load of Slide 27 (right).",
+   "file": "l18a-write-register-fix.svg"
+  },
+  "l18a-corrected-datapath": {
+   "part": "part9",
+   "caption": "The corrected datapath of Slide 32: the 5-bit destination register number travels through ID/EX, EX/MEM and MEM/WB, which grow to 133, 102 and 69 bits.",
+   "file": "l18a-corrected-datapath.svg"
+  }
+ },
+ "borrowed": []
+}

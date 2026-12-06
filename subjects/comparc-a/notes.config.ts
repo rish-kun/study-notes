@@ -16,6 +16,12 @@ const config: ProjectConfig = {
   output: {
     html: "CompArch_Notes_L1_L20.html"
   },
+  continueTo: {
+    label: "Continue to next section",
+    title: "Lectures 21 to 43: pipeline hazards, branch prediction, caches and instruction level parallelism",
+    site: "../comparc-b/",
+    file: "CompArch_Notes_L21_L43.html"
+  },
   ui: {
     brand: "Computer Architecture Notes",
     subject: "Computer Architecture",

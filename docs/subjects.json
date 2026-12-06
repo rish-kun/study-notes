@@ -4,24 +4,25 @@
     {
       "slug": "comparc-a",
       "title": "Computer Architecture",
-      "subtitle": "Lectures 1, 4, 7, 10, 12, 13, 14, 16 and 18",
+      "subtitle": "Lectures 1 to 43",
       "path": "comparc-a/index.html",
-      "bytes": 20769865,
-      "sha256": "144a7c82798e48d583fba09c4f71dd22ababefc3ab135794929f5658f1346f0c",
-      "updated": "2026-12-06",
+      "bytes": 20770897,
+      "sha256": "5ffee4511e581e5436a55f952ab35cab5c54f853e6a65e8e0a6c227f331f5f3c",
+      "updated": "2026-12-07",
       "storagePrefix": "comparcanotes",
       "source": "CompArch_Notes_L1_L20.html"
     },
     {
       "slug": "comparc-b",
       "title": "Computer Architecture",
-      "subtitle": "Lectures 21, 25, 30, 37 and 42",
+      "subtitle": "Lectures 21 to 43",
       "path": "comparc-b/index.html",
       "bytes": 17304075,
       "sha256": "352dfcf3e08a23c4fb3965621ed0298e6e27df23883983a2337e9fe02f4c1cae",
-      "updated": "2026-12-06",
+      "updated": "2026-12-07",
       "storagePrefix": "comparcbnotes",
-      "source": "CompArch_Notes_L21_L43.html"
+      "source": "CompArch_Notes_L21_L43.html",
+      "continues": "comparc-a"
     },
     {
       "slug": "os",

@@ -1,0 +1,99 @@
+{
+ "kind": "notes-candidate",
+ "version": 1,
+ "part": "part13",
+ "label": "neon",
+ "created": "2026-12-06T18:07:59.107Z",
+ "files": {
+  "diagrams/index.json": "e49c8c916a0bbf0e7a4973ca2ccec73c60fa833c5903e11d888c720d8b04103c",
+  "diagrams/l25-accuracy-2bit.svg": "616943e12ab954aa34ed52caebdd3f7bda8c07b48d5f03db0e9d1ef7afcabc43",
+  "diagrams/l25-accuracy-correlating.svg": "1fb1dda18e5f6f9e06d556a0055ec0b16624923203ea1445cb5f980a404bce4f",
+  "diagrams/l25-accuracy-size.svg": "ba8941eb67ce8e4de444113f0f11a720064e048d4b2825dd1282f3227da97d79",
+  "diagrams/l25-accuracy-tournament.svg": "2deba7386980934309b16650eabc4eadbf05eaac648b64443d5a8ee22791db54",
+  "diagrams/l25-alpha-tournament.svg": "1f847e86ff77aefe97ec52f92be76c9cc122237fd84b93d1ad36bb72e4dc7ba5",
+  "diagrams/l25-bht-indexing.svg": "3fd2ef08c6fa616248ceb3971a3d26abc4ed6ca23d0a18d43b51fb5c9b85e970",
+  "diagrams/l25-btb.svg": "f3f286c31582caffbc68c895fcaf97cced6121999dcb0806139693a6b5ace5c2",
+  "diagrams/l25-delay-slot-choices.svg": "f7f285f3cc825d580eef5e4223e0860d6324cbe8d93b8bd1fbb449299ad392de",
+  "diagrams/l25-mn-predictor.svg": "0e49e4cf896e5b45f98b1a6e1c9d553cb9c14fd3bad47c657eaf4d48385db2a3",
+  "diagrams/l25-n-bit-counter.svg": "e75c9f24bb3d27bcb16750c6ec384f7a717afcd561e2ed862d0714b7cd841ebe",
+  "diagrams/l25-one-bit-loop.svg": "f7e3db6f0d95f18d9982b81d0723d919b737bdebd3743965577d2ab239cd74fe",
+  "diagrams/l25-one-one-predictor.svg": "22118c0c452583a57d6d865cf60dd97701c45dd227d63b1c775ae09772c399a3",
+  "diagrams/l25-tournament-example.svg": "3368d8232618951ddf5e148a1fa0c1264f51a6754bc7fd96cf022405ed98c44e",
+  "diagrams/l25-two-bit-fsm.svg": "28be3403de77c8abbb950ae4ed21211b3103e27d6fd068bbd48ce5e2e3cbc7ef",
+  "part13.md": "1514ea835c85076096146c2f84b4b23848b1d346381cfc232532a3b657e49ce8",
+  "part13.tex": "7ccfc6e2d4ed04110dd34444457e40974f7b2f64b7750bd373f8b2825d1be6c5"
+ },
+ "diagrams": {
+  "l25-delay-slot-choices": {
+   "part": "part13",
+   "caption": "Three ways to fill a branch delay slot: from before the branch, from the branch target, and from the fall-through path.",
+   "file": "l25-delay-slot-choices.svg"
+  },
+  "l25-bht-indexing": {
+   "part": "part13",
+   "caption": "Indexing a 1K-entry 1-bit branch history table with address bits $a_{11}$ to $a_2$ of the branch instruction.",
+   "file": "l25-bht-indexing.svg"
+  },
+  "l25-one-bit-loop": {
+   "part": "part13",
+   "caption": "The 1-bit predictor across one 10-iteration loop run, showing the two mispredictions (red) and eight hits (green).",
+   "file": "l25-one-bit-loop.svg"
+  },
+  "l25-two-bit-fsm": {
+   "part": "part13",
+   "caption": "The four-state 2-bit predictor machine from Slide 7, where two wrong guesses in a row are needed to flip the predicted direction.",
+   "file": "l25-two-bit-fsm.svg"
+  },
+  "l25-accuracy-2bit": {
+   "part": "part13",
+   "caption": "Misprediction frequency of a 4096-entry 2-bit buffer (blue) versus an unlimited 2-bit buffer (grey) on SPEC89 benchmarks.",
+   "file": "l25-accuracy-2bit.svg"
+  },
+  "l25-n-bit-counter": {
+   "part": "part13",
+   "caption": "A 3-bit saturating counter showing values 0 to 3 (predict not taken), the threshold at 4, and values 4 to 7 (predict taken).",
+   "file": "l25-n-bit-counter.svg"
+  },
+  "l25-one-one-predictor": {
+   "part": "part13",
+   "caption": "A (1,1) correlating predictor selecting between two 1-bit tables (T1 for not taken, T2 for taken) using the previous branch outcome.",
+   "file": "l25-one-one-predictor.svg"
+  },
+  "l25-mn-predictor": {
+   "part": "part13",
+   "caption": "A (2,2) correlating predictor with 16 rows selected by 4 address bits and 4 columns chosen by the 2-bit global history register.",
+   "file": "l25-mn-predictor.svg"
+  },
+  "l25-accuracy-correlating": {
+   "part": "part13",
+   "caption": "Misprediction frequency of 4096-entry 2-bit (red), unlimited 2-bit (green), and 1024-row (2,2) correlating (blue) predictors on SPEC89 benchmarks.",
+   "file": "l25-accuracy-correlating.svg"
+  },
+  "l25-alpha-tournament": {
+   "part": "part13",
+   "caption": "The Alpha 21264 tournament predictor: (a) its four-table organisation and (b) its four-state selector machine.",
+   "file": "l25-alpha-tournament.svg"
+  },
+  "l25-tournament-example": {
+   "part": "part13",
+   "caption": "Initial tables of the worked tournament example (Slide 26) with Branch 1's four lookup entries shaded in blue.",
+   "file": "l25-tournament-example.svg"
+  },
+  "l25-accuracy-tournament": {
+   "part": "part13",
+   "caption": "Prediction accuracy of profile-based (amber), 2-bit counter (red), and tournament (blue) predictors on six SPEC89 benchmarks.",
+   "file": "l25-accuracy-tournament.svg"
+  },
+  "l25-accuracy-size": {
+   "part": "part13",
+   "caption": "Conditional branch misprediction rate versus total predictor size (0 to 128 Kbits) for local 2-bit (blue), correlating (2,2) (violet), and tournament (green) predictors.",
+   "file": "l25-accuracy-size.svg"
+  },
+  "l25-btb": {
+   "part": "part13",
+   "caption": "The branch target buffer: (a) its cache-like tag and target hardware (Slide 41) and (b) the fetch decision flow leading to the four penalty cases (Slide 42).",
+   "file": "l25-btb.svg"
+  }
+ },
+ "borrowed": []
+}

@@ -1,0 +1,697 @@
+% Diagrams-only source for part13 (Neon comparison copy). Notes text lives only in drafts/part13-neon.md.
+
+\begin{diagram}{l25-delay-slot-choices}{Three ways to fill a branch delay slot: from before the branch, from the branch target, and from the fall-through path.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \tikzset{
+    panel/.style={draw=gridgray, fill=fillgray, rounded corners=3pt, line width=0.6pt},
+    codebox/.style={draw=ink!60, fill=white, rounded corners=2pt, line width=0.5pt, minimum width=4.4cm, minimum height=0.55cm, anchor=west, inner xsep=5pt, align=left},
+    moved/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt, minimum width=4.4cm, minimum height=0.55cm, anchor=west, inner xsep=5pt, align=left},
+    slot/.style={draw=okgreen, fill=oklight, dashed, rounded corners=2pt, line width=0.7pt, minimum width=4.4cm, minimum height=0.55cm, anchor=west, inner xsep=5pt, align=left}
+  }
+
+  % Panel (a): From before
+  \draw[panel] (0,0) rectangle (4.9,4.3);
+  \node[font=\sffamily\bfseries\small, text=accent] at (2.45,3.95) {(a) From before branch};
+  \node[moved] (a1) at (0.25,3.2) {\texttt{add \$s1,\$s2,\$s3}};
+  \node[codebox] (a2) at (0.25,2.5) {\texttt{beq \$s4,\$zero,L}};
+  \node[slot] (a3) at (0.25,1.8) {delay slot (filled)};
+  \draw[->, accent, line width=0.8pt] (a1.east) to[out=-20, in=20] (a3.east);
+  \node[text width=4.3cm, align=center, text=muted] at (2.45,0.75) {Always safe if branch\\does not depend on it};
+
+  % Panel (b): From target
+  \draw[panel] (5.3,0) rectangle (10.2,4.3);
+  \node[font=\sffamily\bfseries\small, text=accent] at (7.75,3.95) {(b) From branch target};
+  \node[codebox] (b1) at (5.55,3.2) {\texttt{beq \$s4,\$zero,L}};
+  \node[slot] (b2) at (5.55,2.5) {delay slot (filled)};
+  \node[moved] (b3) at (5.55,1.65) {\texttt{L: sub \$t4,\$t5,\$t6}};
+  \draw[->, accent, line width=0.8pt] (b3.east) to[out=20, in=-20] (b2.east);
+  \node[text width=4.3cm, align=center, text=muted] at (7.75,0.75) {Best if usually taken;\\safe if harmless when NT};
+
+  % Panel (c): From fall-through
+  \draw[panel] (10.6,0) rectangle (15.5,4.3);
+  \node[font=\sffamily\bfseries\small, text=accent] at (13.05,3.95) {(c) From fall-through};
+  \node[codebox] (c1) at (10.85,3.2) {\texttt{beq \$s4,\$zero,L}};
+  \node[slot] (c2) at (10.85,2.5) {delay slot (filled)};
+  \node[moved] (c3) at (10.85,1.65) {\texttt{or \$t7,\$t8,\$t9}};
+  \draw[->, accent, line width=0.8pt] (c3.east) to[out=20, in=-20] (c2.east);
+  \node[text width=4.3cm, align=center, text=muted] at (13.05,0.75) {Best if usually not taken;\\safe if harmless when T};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-bht-indexing}{Indexing a 1K-entry 1-bit branch history table with address bits $a_{11}$ to $a_2$ of the branch instruction.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % BHT on the left
+  \node[font=\sffamily\bfseries\small, text=ink] at (1.5,4.3) {1K-entry BHT};
+  \draw[ink, line width=0.7pt] (0.9,0.2) rectangle (2.1,3.9);
+  \draw[ink, line width=0.5pt] (0.9,3.3) -- (2.1,3.3);
+  \draw[ink, line width=0.5pt] (0.9,2.7) -- (2.1,2.7);
+  \draw[ink, line width=0.5pt] (0.9,0.8) -- (2.1,0.8);
+  % Highlighted indexed row
+  \fill[accentlight] (0.9,1.75) rectangle (2.1,2.25);
+  \draw[accent, line width=0.8pt] (0.9,1.75) rectangle (2.1,2.25);
+  \node at (1.5,3.6) {1};
+  \node at (1.5,3.0) {0};
+  \node[text=accent, font=\sffamily\bfseries\small] at (1.5,2.0) {1};
+  \node[text=muted] at (1.5,1.3) {$\vdots$};
+  \node at (1.5,0.5) {1};
+
+  % Brace on left of BHT
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, ink, line width=0.6pt]
+    (0.7,3.9) -- (0.7,0.2) node[midway, left=6pt, align=right] {$2^{10} = 1024$\\entries};
+
+  % Label for prediction bit
+  \node[right] (pbit) at (2.8,3.6) {prediction bit (1 = T, 0 = NT)};
+  \draw[->, ink, line width=0.6pt] (pbit.west) -- (2.15,3.6);
+
+  % Branch address box in the middle
+  \node[font=\sffamily\bfseries\small, text=ink] at (7.4,2.85) {32-bit branch address};
+  \draw[ink, line width=0.6pt, fill=fillgray] (5.0,2.05) rectangle (6.6,2.55);
+  \node at (5.8,2.3) {$a_{31}\dots a_{12}$};
+  \draw[accent, line width=0.8pt, fill=accentlight] (6.6,2.05) rectangle (8.4,2.55);
+  \node[text=accent, font=\sffamily\bfseries\small] at (7.5,2.3) {$a_{11}\dots a_2$};
+  \draw[ink, line width=0.6pt, fill=fillgray] (8.4,2.05) rectangle (9.6,2.55);
+  \node at (9.0,2.3) {$a_1 a_0$};
+  \node[text=muted, align=center] at (9.0,1.5) {always 00\\(word aligned)};
+
+  % Curved arrow for 10-bit index
+  \draw[->, accent, line width=0.9pt] (7.5,2.0) to[out=-110, in=0] (2.18,2.0);
+  \node[text=accent, font=\sffamily\bfseries\small] at (4.7,0.95) {10-bit index};
+
+  % Instruction memory on the right
+  \node[font=\sffamily\bfseries\small, text=ink] at (12.6,4.3) {Instruction memory};
+  \draw[ink, line width=0.7pt] (10.9,0.2) rectangle (14.3,3.9);
+  \draw[ink, line width=0.5pt] (10.9,3.2) -- (14.3,3.2);
+  \fill[accentlight] (10.9,2.05) rectangle (14.3,2.55);
+  \draw[accent, line width=0.7pt] (10.9,2.05) rectangle (14.3,2.55);
+  \node[text=accent] at (12.6,2.3) {branch instruction};
+  \draw[ink, line width=0.5pt] (10.9,0.8) -- (14.3,0.8);
+  \node[text=muted] at (12.6,1.45) {$\vdots$};
+  \draw[->, ink, line width=0.6pt] (10.9,2.3) -- (9.65,2.3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-one-bit-loop}{The 1-bit predictor across one 10-iteration loop run, showing the two mispredictions (red) and eight hits (green).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Row labels on the left
+  \node[anchor=east, font=\sffamily\bfseries\small] at (-0.15,2.55) {Iteration};
+  \node[anchor=east] at (-0.15,1.95) {Bit before};
+  \node[anchor=east] at (-0.15,1.35) {Pred / Actual};
+  \node[anchor=east] at (-0.15,0.75) {Result};
+  \node[anchor=east] at (-0.15,0.15) {Bit after};
+
+  \foreach \i/\b/\p/\a/\r/\na/\col/\fillcol in {
+    1/0/N/T/Miss/1/warnred/warnlight,
+    2/1/T/T/Hit/1/okgreen/oklight,
+    3/1/T/T/Hit/1/okgreen/oklight,
+    4/1/T/T/Hit/1/okgreen/oklight,
+    5/1/T/T/Hit/1/okgreen/oklight,
+    6/1/T/T/Hit/1/okgreen/oklight,
+    7/1/T/T/Hit/1/okgreen/oklight,
+    8/1/T/T/Hit/1/okgreen/oklight,
+    9/1/T/T/Hit/1/okgreen/oklight,
+    10/1/T/N/Miss/0/warnred/warnlight%
+  } {
+    \pgfmathsetmacro{\x}{(\i-1)*1.32}
+    \draw[gridgray, fill=fillgray, line width=0.5pt] (\x,2.28) rectangle (\x+1.26,2.82);
+    \node[font=\sffamily\bfseries\small] at (\x+0.63,2.55) {\i};
+
+    \draw[gridgray, fill=white, line width=0.5pt] (\x,1.68) rectangle (\x+1.26,2.22);
+    \node at (\x+0.63,1.95) {\b};
+
+    \draw[gridgray, fill=white, line width=0.5pt] (\x,1.08) rectangle (\x+1.26,1.62);
+    \node at (\x+0.63,1.35) {\p{} / \a};
+
+    \draw[\col, fill=\fillcol, line width=0.7pt] (\x,0.48) rectangle (\x+1.26,1.02);
+    \node[text=\col, font=\sffamily\bfseries\small] at (\x+0.63,0.75) {\r};
+
+    \draw[gridgray, fill=white, line width=0.5pt] (\x,-0.12) rectangle (\x+1.26,0.42);
+    \node at (\x+0.63,0.15) {\na};
+  }
+
+  % Wrap-around note from bit 0 back to next run
+  \draw[->, warnred, line width=0.7pt, dashed] (12.51,-0.12) -- (12.51,-0.55) -- (0.63,-0.55) -- (0.63,-0.15);
+  \node[fill=white, inner sep=2pt, text=warnred] at (6.57,-0.55) {Next loop run starts with bit 0 again (causes Iteration 1 miss)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-two-bit-fsm}{The four-state 2-bit predictor machine from Slide 7, where two wrong guesses in a row are needed to flip the predicted direction.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \tikzset{
+    taken/.style={ellipse, draw=okgreen, fill=oklight, line width=0.8pt, minimum width=3.2cm, minimum height=1.35cm, align=center},
+    nottaken/.style={ellipse, draw=warnred, fill=warnlight, line width=0.8pt, minimum width=3.2cm, minimum height=1.35cm, align=center}
+  }
+
+  \node[taken] (s11) at (0,2.8) {\textbf{Predict taken}\\11};
+  \node[taken] (s10) at (6.4,2.8) {\textbf{Predict taken}\\10};
+  \node[nottaken] (s01) at (0,0) {\textbf{Predict not taken}\\01};
+  \node[nottaken] (s00) at (6.4,0) {\textbf{Predict not taken}\\00};
+
+  % Self loops
+  \draw[->, okgreen, line width=0.8pt] (s11.north west) .. controls (-1.2,4.3) and (1.2,4.3) .. (s11.north east) node[midway, above] {Taken};
+  \draw[->, warnred, line width=0.8pt] (s00.south west) .. controls (5.2,-1.5) and (7.6,-1.5) .. (s00.south east) node[midway, below] {Not taken};
+
+  % Horizontal transitions top
+  \draw[->, warnred, line width=0.8pt] ($(s11.east)+(0,0.18)$) -- ($(s10.west)+(0,0.18)$) node[midway, above] {Not taken};
+  \draw[->, okgreen, line width=0.8pt] ($(s10.west)+(0,-0.18)$) -- ($(s11.east)+(0,-0.18)$) node[midway, below] {Taken};
+
+  % Horizontal transitions bottom
+  \draw[->, warnred, line width=0.8pt] ($(s01.east)+(0,0.18)$) -- ($(s00.west)+(0,0.18)$) node[midway, above] {Not taken};
+  \draw[->, okgreen, line width=0.8pt] ($(s00.west)+(0,-0.18)$) -- ($(s01.east)+(0,-0.18)$) node[midway, below] {Taken};
+
+  % Vertical jump transitions (Slide 7 specific!)
+  \draw[->, warnred, line width=0.9pt] (s10.south) -- (s00.north) node[midway, right=4pt, align=left] {Not taken\\(jumps to 00)};
+  \draw[->, okgreen, line width=0.9pt] (s01.north) -- (s11.south) node[midway, left=4pt, align=right] {Taken\\(jumps to 11)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-2bit}{Misprediction frequency of a 4096-entry 2-bit buffer (blue) versus an unlimited 2-bit buffer (grey) on SPEC89 benchmarks.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    xbar,
+    width=12.8cm,
+    height=9.2cm,
+    bar width=5.5pt,
+    enlarge y limits=0.08,
+    xmin=0, xmax=21,
+    xtick={0,2,4,6,8,10,12,14,16,18,20},
+    xticklabel={\pgfmathprintnumber{\tick}\%},
+    xlabel={Frequency of mispredictions},
+    symbolic y coords={li,eqntott,espresso,gcc,fpppp,spice,doduc,tomcatv,matrix300,nasa7},
+    ytick=data,
+    xmajorgrids=true,
+    grid style={gridgray, dashed},
+    legend style={at={(0.98,0.97)}, anchor=north east, draw=gridgray, fill=white, font=\sffamily\small},
+    nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\sffamily\footnotesize, text=ink}
+  ]
+    \addplot[fill=accent, draw=accent] coordinates {
+      (10,li) (18,eqntott) (5,espresso) (12,gcc)
+      (9,fpppp) (9,spice) (5,doduc) (1,tomcatv) (0,matrix300) (1,nasa7)
+    };
+    \addplot[fill=gridgray, draw=muted] coordinates {
+      (10,li) (18,eqntott) (5,espresso) (11,gcc)
+      (9,fpppp) (9,spice) (5,doduc) (0,tomcatv) (0,matrix300) (0,nasa7)
+    };
+    \legend{4096 entries (2-bit), Unlimited entries (2-bit)}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-n-bit-counter}{A 3-bit saturating counter showing values 0 to 3 (predict not taken), the threshold at 4, and values 4 to 7 (predict taken).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Background regions
+  \fill[warnlight, rounded corners=3pt] (-0.5,-0.85) rectangle (5.9,1.25);
+  \fill[oklight, rounded corners=3pt] (6.3,-0.85) rectangle (12.7,1.25);
+  \node[text=warnred, font=\sffamily\bfseries\small] at (2.7,0.95) {Predict not taken ($X < 4$)};
+  \node[text=okgreen, font=\sffamily\bfseries\small] at (9.5,0.95) {Predict taken ($X \ge 4$)};
+
+  % Threshold dashed line
+  \draw[accent, dashed, line width=0.9pt] (6.1,-1.1) -- (6.1,1.6);
+  \node[text=accent, font=\sffamily\bfseries\small, above] at (6.1,1.6) {Threshold $2^{n-1} = 2^2 = 4$};
+
+  % Nodes 0..7
+  \foreach \v/\b/\col/\fcol in {
+    0/000/warnred/white,
+    1/001/warnred/white,
+    2/010/warnred/white,
+    3/011/warnred/white,
+    4/100/okgreen/white,
+    5/101/okgreen/white,
+    6/110/okgreen/white,
+    7/111/okgreen/white%
+  } {
+    \pgfmathsetmacro{\x}{\v*1.7 + 0.15}
+    \node[draw=\col, fill=\fcol, rounded corners=2pt, line width=0.7pt, minimum width=1.15cm, minimum height=0.85cm, align=center] (n\v) at (\x,0) {\textbf{\v}\\\texttt{\b}};
+  }
+
+  % Step arrows between adjacent states
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,1,2,3,4,5,6} {
+    \draw[->, okgreen, line width=0.6pt] ($(n\i.east)+(0,0.14)$) -- ($(n\j.west)+(0,0.14)$);
+    \draw[->, warnred, line width=0.6pt] ($(n\j.west)+(0,-0.14)$) -- ($(n\i.east)+(0,-0.14)$);
+  }
+
+  % Saturation loops at 0 and 7
+  \draw[->, warnred, line width=0.7pt] (n0.south west) .. controls (-0.85,-1.25) and (0.35,-1.25) .. (n0.south east) node[midway, below=1pt] {NT (min 0)};
+  \draw[->, okgreen, line width=0.7pt] (n7.south west) .. controls (11.55,-1.25) and (12.75,-1.25) .. (n7.south east) node[midway, below=1pt] {T (max $2^3 - 1 = 7$)};
+
+  % Legend line at bottom
+  \node[text=okgreen] at (3.2,-1.95) {Top green arrows: Taken ($X + 1$)};
+  \node[text=warnred] at (9.1,-1.95) {Bottom red arrows: Not taken ($X - 1$)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-one-one-predictor}{A (1,1) correlating predictor selecting between two 1-bit tables (T1 for not taken, T2 for taken) using the previous branch outcome.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Branch address input
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, minimum width=2.8cm, minimum height=0.65cm] (addr) at (0,2.5) {Branch address};
+
+  % Table T1 (X: prev NT)
+  \node[font=\sffamily\bfseries\small, text=accent] at (4.2,4.45) {Table T1 (X)};
+  \node[text=muted] at (4.2,4.05) {if previous NT};
+  \draw[ink, line width=0.7pt] (3.4,1.2) rectangle (5.0,3.7);
+  \foreach \y in {1.7,2.2,2.7,3.2} {
+    \draw[gridgray, line width=0.5pt] (3.4,\y) -- (5.0,\y);
+  }
+  \fill[accentlight] (3.4,2.2) rectangle (5.0,2.7);
+  \draw[accent, line width=0.8pt] (3.4,2.2) rectangle (5.0,2.7);
+  \node at (4.2,3.45) {1};
+  \node at (4.2,2.95) {0};
+  \node[text=accent, font=\sffamily\bfseries\small] at (4.2,2.45) {X bit};
+  \node[text=muted] at (4.2,1.95) {$\vdots$};
+  \node at (4.2,1.45) {0};
+
+  % Table T2 (Y: prev T)
+  \node[font=\sffamily\bfseries\small, text=violet] at (7.4,4.45) {Table T2 (Y)};
+  \node[text=muted] at (7.4,4.05) {if previous T};
+  \draw[ink, line width=0.7pt] (6.6,1.2) rectangle (8.2,3.7);
+  \foreach \y in {1.7,2.2,2.7,3.2} {
+    \draw[gridgray, line width=0.5pt] (6.6,\y) -- (8.2,\y);
+  }
+  \fill[violetlight] (6.6,2.2) rectangle (8.2,2.7);
+  \draw[violet, line width=0.8pt] (6.6,2.2) rectangle (8.2,2.7);
+  \node at (7.4,3.45) {0};
+  \node at (7.4,2.95) {1};
+  \node[text=violet, font=\sffamily\bfseries\small] at (7.4,2.45) {Y bit};
+  \node[text=muted] at (7.4,1.95) {$\vdots$};
+  \node at (7.4,1.45) {1};
+
+  % Address arrow to both tables
+  \draw[->, ink, line width=0.7pt] (addr.east) -- (3.35,2.5);
+  \draw[->, ink, line width=0.7pt] (2.4,2.5) -- (2.4,0.85) -- (5.8,0.85) -- (5.8,2.45) -- (6.55,2.45);
+
+  % MUX trapezoid
+  \draw[okgreen, fill=oklight, line width=0.8pt] (3.6,0.3) -- (8.0,0.3) -- (7.2,-0.4) -- (4.4,-0.4) -- cycle;
+  \node[font=\sffamily\bfseries\small, text=okgreen] at (5.8,-0.05) {MUX};
+
+  % Arrows into MUX
+  \draw[->, accent, line width=0.8pt] (4.2,1.2) -- (4.2,0.32);
+  \draw[->, violet, line width=0.8pt] (7.4,1.2) -- (7.4,0.32);
+
+  % Previous branch outcome control
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.7pt, align=center] (prev) at (11.2,-0.05) {1-bit global history\\(last branch result)};
+  \draw[->, amber, line width=0.8pt] (prev.west) -- (7.6,-0.05);
+
+  % Final output
+  \draw[->, okgreen, line width=0.9pt] (5.8,-0.4) -- (5.8,-1.15) node[below, text=ink, font=\sffamily\bfseries\small] {1-bit branch prediction};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-mn-predictor}{A (2,2) correlating predictor with 16 rows selected by 4 address bits and 4 columns chosen by the 2-bit global history register.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Address input
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, align=center, minimum width=2.7cm] (addr) at (0,2.6) {4 low-order\\branch address bits};
+
+  % Four 2-bit BHT columns
+  \foreach \col/\ghr/\x/\sel in {0/00/3.2/0, 1/01/5.2/0, 2/10/7.2/1, 3/11/9.2/0} {
+    \node[font=\sffamily\bfseries\small, text=ink] at (\x+0.65,4.55) {GHR = \ghr};
+    \draw[ink, line width=0.7pt] (\x,1.2) rectangle (\x+1.3,4.2);
+    \foreach \y in {1.7,2.2,2.7,3.2,3.7} {
+      \draw[gridgray, line width=0.5pt] (\x,\y) -- (\x+1.3,\y);
+    }
+    % Selected row across all 4 tables
+    \ifnum\sel=1
+      \fill[accentlight] (\x,2.2) rectangle (\x+1.3,2.7);
+      \draw[accent, line width=0.9pt] (\x,2.2) rectangle (\x+1.3,2.7);
+      \node[text=accent, font=\sffamily\bfseries\small] at (\x+0.65,2.45) {10};
+    \else
+      \fill[fillgray] (\x,2.2) rectangle (\x+1.3,2.7);
+      \draw[ink!70, line width=0.6pt] (\x,2.2) rectangle (\x+1.3,2.7);
+      \node at (\x+0.65,2.45) {01};
+    \fi
+    \node at (\x+0.65,3.95) {10};
+    \node at (\x+0.65,3.45) {11};
+    \node[text=muted] at (\x+0.65,2.95) {$\vdots$};
+    \node[text=muted] at (\x+0.65,1.95) {$\vdots$};
+    \node at (\x+0.65,1.45) {00};
+    % Arrow down to MUX
+    \ifnum\sel=1
+      \draw[->, accent, line width=0.9pt] (\x+0.65,1.2) -- (\x+0.65,0.32);
+    \else
+      \draw[->, ink, line width=0.6pt] (\x+0.65,1.2) -- (\x+0.65,0.32);
+    \fi
+  }
+
+  % Row count brace on right
+  \draw[decorate, decoration={brace, amplitude=5pt}, ink, line width=0.6pt]
+    (10.75,4.2) -- (10.75,1.2) node[midway, right=6pt, align=left] {$2^4 = 16$ rows\\($64$ total 2-bit\\counters)};
+
+  % Address line into tables
+  \draw[->, ink, line width=0.7pt] (addr.east) -- (3.15,2.6);
+
+  % MUX trapezoid
+  \draw[okgreen, fill=oklight, line width=0.8pt] (3.0,0.3) -- (10.7,0.3) -- (9.8,-0.45) -- (3.9,-0.45) -- cycle;
+  \node[font=\sffamily\bfseries\small, text=okgreen] at (6.85,-0.08) {4-to-1 MUX (selects one 2-bit counter)};
+
+  % GHR shift register
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, align=center] (ghrbox) at (12.8,-0.08) {2-bit GHR\\\texttt{10}};
+  \draw[->, amber, line width=0.8pt] (ghrbox.west) -- (10.25,-0.08);
+
+  % Output
+  \draw[->, accent, line width=0.9pt] (6.85,-0.45) -- (6.85,-1.2) node[below, text=ink, font=\sffamily\bfseries\small] {2-bit prediction (selected column)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-correlating}{Misprediction frequency of 4096-entry 2-bit (red), unlimited 2-bit (green), and 1024-row (2,2) correlating (blue) predictors on SPEC89 benchmarks.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    ybar,
+    width=14.8cm,
+    height=7.6cm,
+    bar width=6pt,
+    enlarge x limits=0.07,
+    ymin=0, ymax=21,
+    ytick={0,2,4,6,8,10,12,14,16,18,20},
+    yticklabel={\pgfmathprintnumber{\tick}\%},
+    ylabel={Frequency of mispredictions},
+    symbolic x coords={nasa7,matrix300,tomcatv,doduc,spice,fpppp,gcc,espresso,eqntott,li},
+    xtick=data,
+    x tick label style={rotate=30, anchor=east},
+    ymajorgrids=true,
+    grid style={gridgray, dashed},
+    legend style={at={(0.02,0.97)}, anchor=north west, draw=gridgray, fill=white, font=\sffamily\small}
+  ]
+    \addplot[fill=warnred, draw=warnred] coordinates {
+      (nasa7,1) (matrix300,0) (tomcatv,1) (doduc,5) (spice,9)
+      (fpppp,9) (gcc,12) (espresso,5) (eqntott,18) (li,10)
+    };
+    \addplot[fill=okgreen, draw=okgreen] coordinates {
+      (nasa7,0) (matrix300,0) (tomcatv,0) (doduc,5) (spice,9)
+      (fpppp,9) (gcc,11) (espresso,5) (eqntott,18) (li,10)
+    };
+    \addplot[fill=accent, draw=accent, nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%}, every node near coord/.append style={font=\sffamily\footnotesize, text=accent, xshift=3pt, yshift=1pt}] coordinates {
+      (nasa7,1) (matrix300,0) (tomcatv,1) (doduc,5) (spice,6)
+      (fpppp,6) (gcc,11) (espresso,4) (eqntott,6) (li,5)
+    };
+    \legend{{4096-row 2-bit (8K bits)}, {Unlimited 2-bit}, {1024-row (2,2) correlating (8K bits)}}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-alpha-tournament}{The Alpha 21264 tournament predictor: (a) its four-table organisation and (b) its four-state selector machine.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Panel (a): Hardware structure
+  \node[font=\sffamily\bfseries\small, text=accent] at (4.4,5.4) {(a) Alpha 21264 four-table organisation (29K bits total)};
+
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, align=center] (pc) at (0.6,4.55) {PC};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.7pt, minimum width=2.0cm, minimum height=2.1cm, align=center] (lht) at (1.5,2.55) {\textbf{Local}\\\textbf{History}\\\textbf{Table}\\$1\text{K} \times 10$};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.7pt, minimum width=1.65cm, minimum height=2.1cm, align=center] (lpt) at (3.95,2.55) {\textbf{Local}\\\textbf{Predict}\\$1\text{K} \times 3$};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt, minimum width=1.65cm, minimum height=2.1cm, align=center] (gpt) at (6.05,2.55) {\textbf{Global}\\\textbf{Predict}\\$4\text{K} \times 2$};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.7pt, minimum width=1.75cm, minimum height=2.1cm, align=center] (cpt) at (8.25,2.55) {\textbf{Choice}\\\textbf{Predict}\\$4\text{K} \times 2$};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, minimum width=2.4cm, minimum height=0.55cm] (ghr) at (7.15,4.55) {12-bit Global History};
+
+  % Wiring in panel (a)
+  \draw[->, ink, line width=0.7pt] (pc.south) |- (0.5,2.55);
+  \draw[->, violet, line width=0.7pt] (lht.south) -- (1.5,1.15) -- (2.8,1.15) -- (2.8,2.55) -- (lpt.west);
+  \node[text=violet, font=\sffamily\footnotesize] at (2.15,0.92) {10 bits};
+  \draw[->, ink, line width=0.7pt] (ghr.south) -- (7.15,3.95) -| (gpt.north);
+  \draw[->, ink, line width=0.7pt] (7.15,3.95) -| (cpt.north);
+  \node[text=muted, font=\sffamily\footnotesize, right] at (7.2,4.08) {12};
+
+  % MUX
+  \draw[okgreen, fill=oklight, line width=0.8pt] (3.4,0.65) -- (6.6,0.65) -- (6.0,0.0) -- (4.0,0.0) -- cycle;
+  \node[font=\sffamily\bfseries\small, text=okgreen] at (5.0,0.32) {MUX};
+  \draw[->, violet, line width=0.7pt] (lpt.south) -- (3.95,0.68);
+  \draw[->, accent, line width=0.7pt] (gpt.south) -- (6.05,0.68);
+  \draw[->, amber, line width=0.8pt] (cpt.south) |- (6.3,0.32);
+  \draw[->, okgreen, line width=0.8pt] (5.0,0.0) -- (5.0,-0.65) node[below, text=ink, font=\sffamily\bfseries\small] {Final prediction};
+
+  % Panel (b): Selector FSM
+  \node[font=\sffamily\bfseries\small, text=accent] at (12.8,5.4) {(b) Selector state machine};
+  \node[text=muted, font=\sffamily\footnotesize] at (12.8,4.95) {Label = (P1 right, P2 right)};
+
+  \tikzset{
+    p1/.style={ellipse, draw=okgreen, fill=oklight, line width=0.7pt, minimum width=1.85cm, minimum height=0.85cm, align=center},
+    p2/.style={ellipse, draw=amber, fill=amberlight, line width=0.7pt, minimum width=1.85cm, minimum height=0.85cm, align=center}
+  }
+  \node[p1] (u1s) at (11.1,3.3) {\textbf{Use 1}\\(strong)};
+  \node[p1] (u1w) at (11.1,1.15) {\textbf{Use 1}\\(weak)};
+  \node[p2] (u2s) at (14.5,3.3) {\textbf{Use 2}\\(strong)};
+  \node[p2] (u2w) at (14.5,1.15) {\textbf{Use 2}\\(weak)};
+
+  % Self loops
+  \draw[->, ink, line width=0.6pt] (u1s.north west) .. controls (10.4,4.55) and (11.8,4.55) .. (u1s.north east) node[midway, above] {00, 10, 11};
+  \draw[->, ink, line width=0.6pt] (u2s.north west) .. controls (13.8,4.55) and (15.2,4.55) .. (u2s.north east) node[midway, above] {00, 01, 11};
+  \draw[->, ink, line width=0.6pt] (u1w.south west) .. controls (10.4,-0.05) and (11.8,-0.05) .. (u1w.south east) node[midway, below] {00, 11};
+  \draw[->, ink, line width=0.6pt] (u2w.south west) .. controls (13.8,-0.05) and (15.2,-0.05) .. (u2w.south east) node[midway, below] {00, 11};
+
+  % Vertical transitions
+  \draw[->, amber, line width=0.7pt] ($(u1s.south)+(0.18,0)$) -- ($(u1w.north)+(0.18,0)$) node[midway, right] {01};
+  \draw[->, okgreen, line width=0.7pt] ($(u1w.north)+(-0.18,0)$) -- ($(u1s.south)+(-0.18,0)$) node[midway, left] {10};
+  \draw[->, okgreen, line width=0.7pt] ($(u2s.south)+(0.18,0)$) -- ($(u2w.north)+(0.18,0)$) node[midway, right] {10};
+  \draw[->, amber, line width=0.7pt] ($(u2w.north)+(-0.18,0)$) -- ($(u2s.south)+(-0.18,0)$) node[midway, left] {01};
+
+  % Horizontal crossing between weak states
+  \draw[->, amber, line width=0.8pt] ($(u1w.east)+(0,0.14)$) -- ($(u2w.west)+(0,0.14)$) node[midway, above] {01};
+  \draw[->, okgreen, line width=0.8pt] ($(u2w.west)+(0,-0.14)$) -- ($(u1w.east)+(0,-0.14)$) node[midway, below] {10};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-tournament-example}{Initial tables of the worked tournament example (Slide 26) with Branch 1's four lookup entries shaded in blue.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\rh{0.44}
+
+  % Titles
+  \node[font=\sffamily\bfseries\small] at (2.25,4.1) {$8 \times 3$ LHT};
+  \node[font=\sffamily\bfseries\small] at (4.45,4.1) {$8 \times 2$ LPT};
+  \node[font=\sffamily\bfseries\small] at (11.15,4.1) {$8 \times 2$ GPT};
+  \node[font=\sffamily\bfseries\small] at (13.75,4.1) {$8 \times 2$ CPT};
+
+  % Draw LHT (x=1.6..2.9) and LPT (x=3.9..5.0)
+  \foreach \r/\lh/\lp in {
+    0/010/01, 1/100/01, 2/001/11, 3/000/10,
+    4/011/00, 5/110/00, 6/000/10, 7/100/01%
+  } {
+    \pgfmathsetmacro{\y}{3.4 - \r*\rh}
+    \node[anchor=east, text=muted, font=\sffamily\footnotesize] at (1.5,\y+0.22) {\r};
+    % LHT cell (highlight row 4)
+    \ifnum\r=4
+      \fill[accentlight] (1.6,\y) rectangle (2.9,\y+\rh);
+      \draw[accent, line width=0.9pt] (1.6,\y) rectangle (2.9,\y+\rh);
+      \node[text=accent, font=\sffamily\bfseries\small] at (2.25,\y+0.22) {\texttt{\lh}};
+    \else
+      \draw[gridgray, fill=white, line width=0.5pt] (1.6,\y) rectangle (2.9,\y+\rh);
+      \node at (2.25,\y+0.22) {\texttt{\lh}};
+    \fi
+    % LPT cell (highlight row 3)
+    \ifnum\r=3
+      \fill[accentlight] (3.9,\y) rectangle (5.0,\y+\rh);
+      \draw[accent, line width=0.9pt] (3.9,\y) rectangle (5.0,\y+\rh);
+      \node[text=accent, font=\sffamily\bfseries\small] at (4.45,\y+0.22) {\texttt{\lp}};
+    \else
+      \draw[gridgray, fill=white, line width=0.5pt] (3.9,\y) rectangle (5.0,\y+\rh);
+      \node at (4.45,\y+0.22) {\texttt{\lp}};
+    \fi
+  }
+
+  % Draw GPT (x=10.6..11.7) and CPT (x=13.2..14.3)
+  \foreach \r/\gp/\cp in {
+    0/01/00, 1/11/11, 2/10/10, 3/11/10,
+    4/00/01, 5/01/11, 6/10/01, 7/01/10%
+  } {
+    \pgfmathsetmacro{\y}{3.4 - \r*\rh}
+    \node[anchor=east, text=muted, font=\sffamily\footnotesize] at (10.5,\y+0.22) {\r};
+    % GPT cell (highlight row 6)
+    \ifnum\r=6
+      \fill[accentlight] (10.6,\y) rectangle (11.7,\y+\rh);
+      \draw[accent, line width=0.9pt] (10.6,\y) rectangle (11.7,\y+\rh);
+      \node[text=accent, font=\sffamily\bfseries\small] at (11.15,\y+0.22) {\texttt{\gp}};
+    \else
+      \draw[gridgray, fill=white, line width=0.5pt] (10.6,\y) rectangle (11.7,\y+\rh);
+      \node at (11.15,\y+0.22) {\texttt{\gp}};
+    \fi
+    % CPT cell (highlight row 6)
+    \ifnum\r=6
+      \fill[accentlight] (13.2,\y) rectangle (14.3,\y+\rh);
+      \draw[accent, line width=0.9pt] (13.2,\y) rectangle (14.3,\y+\rh);
+      \node[text=accent, font=\sffamily\bfseries\small] at (13.75,\y+0.22) {\texttt{\cp}};
+    \else
+      \draw[gridgray, fill=white, line width=0.5pt] (13.2,\y) rectangle (14.3,\y+\rh);
+      \node at (13.75,\y+0.22) {\texttt{\cp}};
+    \fi
+  }
+
+  % Branch 1 address input pointing to LHT[4]
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt, align=center] (b1) at (-0.15,1.86) {Branch 1\\100\textbf{100}\\(row 4)};
+  \draw[->, accent, line width=0.8pt] (b1.east) -- (1.58,1.86);
+
+  % LHT[4] -> LPT[3]
+  \draw[->, accent, line width=0.8pt] (2.9,1.86) -- (3.4,1.86) -- (3.4,2.30) -- (3.88,2.30);
+
+  % MUX in the middle
+  \draw[okgreen, fill=oklight, line width=0.8pt] (6.2,2.0) -- (8.6,2.0) -- (8.1,1.3) -- (6.7,1.3) -- cycle;
+  \node[font=\sffamily\bfseries\small, text=okgreen] at (7.4,1.65) {MUX};
+
+  % LPT[3] -> MUX
+  \draw[->, accent, line width=0.8pt] (5.0,2.30) -- (6.8,2.30) -- (6.8,2.02);
+  \node[above, text=accent, font=\sffamily\footnotesize] at (5.9,2.34) {LP bit = 1};
+
+  % GPT[6] -> MUX (route left of row numbers cleanly)
+  \draw[->, accent, line width=0.8pt] (10.6,0.98) -- (10.52,0.98) -- (10.52,0.68) -- (9.85,0.68) -- (9.85,2.52) -- (8.0,2.52) -- (8.0,2.02);
+  \node[above, text=accent, font=\sffamily\footnotesize] at (8.9,2.56) {GP bit = 1};
+
+  % CPT[6] -> MUX select
+  \draw[->, accent, line width=0.8pt] (13.2,0.98) -- (12.45,0.98) -- (12.45,-0.12) -- (9.35,-0.12) -- (9.35,1.65) -- (8.38,1.65);
+  \node[below, text=accent, font=\sffamily\footnotesize] at (9.85,-0.16) {selects GP (01)};
+
+  % GHR box at bottom right pointing up cleanly to GPT and CPT
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt] (ghr) at (12.45,-1.25) {\textbf{GHR = \texttt{110}} (row 6)};
+  \draw[amber, line width=0.8pt] (ghr.north) -- (12.45,-0.55);
+  \draw[->, amber, line width=0.8pt] (12.45,-0.55) -| (11.15,0.32);
+  \draw[->, amber, line width=0.8pt] (12.45,-0.55) -| (13.75,0.32);
+
+  % Final output
+  \draw[->, okgreen, line width=0.9pt] (7.4,1.3) -- (7.4,0.42) node[below, text=ink, font=\sffamily\bfseries\small] {Branch prediction};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-tournament}{Prediction accuracy of profile-based (amber), 2-bit counter (red), and tournament (blue) predictors on six SPEC89 benchmarks.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    xbar,
+    width=13.0cm,
+    height=9.0cm,
+    bar width=5.5pt,
+    enlarge y limits=0.11,
+    xmin=0, xmax=112,
+    xtick={0,20,40,60,80,100},
+    xticklabel={\pgfmathprintnumber{\tick}\%},
+    xlabel={Branch prediction accuracy},
+    symbolic y coords={gcc,espresso,li,fpppp,doduc,tomcatv},
+    ytick=data,
+    xmajorgrids=true,
+    grid style={gridgray, dashed},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, draw=gridgray, fill=white, font=\sffamily\small, /tikz/every even column/.append style={column sep=8pt}},
+    nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\sffamily\footnotesize, text=ink}
+  ]
+    \addplot[fill=accent, draw=accent] coordinates {
+      (94,gcc) (96,espresso) (98,li) (98,fpppp) (97,doduc) (100,tomcatv)
+    };
+    \addplot[fill=warnred, draw=warnred] coordinates {
+      (70,gcc) (82,espresso) (77,li) (82,fpppp) (84,doduc) (99,tomcatv)
+    };
+    \addplot[fill=amber, draw=amber] coordinates {
+      (88,gcc) (86,espresso) (88,li) (86,fpppp) (95,doduc) (99,tomcatv)
+    };
+    \legend{Tournament, 2-bit counter, Profile-based}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-accuracy-size}{Conditional branch misprediction rate versus total predictor size (0 to 128 Kbits) for local 2-bit (blue), correlating (2,2) (violet), and tournament (green) predictors.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{axis}[
+    width=13.5cm,
+    height=7.5cm,
+    xmin=0, xmax=132,
+    ymin=0, ymax=10,
+    xtick={0,8,16,24,32,40,48,56,64,72,80,88,96,104,112,120,128},
+    ytick={0,1,2,3,4,5,6,7,8,9,10},
+    yticklabel={\pgfmathprintnumber{\tick}\%},
+    xlabel={Total predictor size (Kbits)},
+    ylabel={Conditional branch misprediction rate},
+    ymajorgrids=true,
+    grid style={gridgray, dashed},
+    legend style={at={(0.98,0.96)}, anchor=north east, draw=gridgray, fill=white, font=\sffamily\small}
+  ]
+    \addplot[accent, line width=1.1pt, mark=diamond*, mark size=2.2pt, smooth] coordinates {
+      (0.5,9.0) (2,7.5) (8,7.2) (32,6.7) (128,6.7)
+    };
+    \addplot[violet, line width=1.1pt, mark=square*, mark size=2.0pt, smooth] coordinates {
+      (0.5,8.2) (2,5.9) (8,4.5) (32,4.0) (128,3.7)
+    };
+    \addplot[okgreen, line width=1.1pt, mark=triangle*, mark size=2.3pt, smooth] coordinates {
+      (0.5,7.7) (2,4.9) (8,3.7) (32,3.4) (128,2.7)
+    };
+    \legend{{Local 2-bit counters}, {Correlating (2,2) scheme}, {Tournament}}
+  \end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l25-btb}{The branch target buffer: (a) its cache-like tag and target hardware (Slide 41) and (b) the fetch decision flow leading to the four penalty cases (Slide 42).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Panel (a): BTB Hardware
+  \node[font=\sffamily\bfseries\small, text=accent] at (4.5,6.0) {(a) BTB hardware structure (Slide 41)};
+
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt] (pc) at (1.4,5.3) {Branch Address (PC)};
+
+  % Direction predictor
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.7pt, minimum width=2.2cm, minimum height=1.35cm, align=center] (dp) at (1.1,3.55) {Branch\\Direction\\Predictor};
+
+  % BTB table box
+  \draw[accent, fill=accentlight!40, rounded corners=2pt, line width=0.7pt] (3.4,3.1) rectangle (8.9,5.15);
+  \node[font=\sffamily\bfseries\small, text=accent] at (6.15,4.85) {Branch Target Buffer};
+  % One row of entries: target | tag | target | tag | ...
+  \draw[ink, fill=white, line width=0.5pt] (3.65,3.75) rectangle (4.7,4.35) node[midway] {target};
+  \draw[ink, fill=fillgray, line width=0.5pt] (4.7,3.75) rectangle (5.45,4.35) node[midway] {tag};
+  \draw[ink, fill=white, line width=0.5pt] (5.45,3.75) rectangle (6.5,4.35) node[midway] {target};
+  \draw[ink, fill=fillgray, line width=0.5pt] (6.5,3.75) rectangle (7.25,4.35) node[midway] {tag};
+  \node[text=muted] at (7.65,4.05) {$\dots$};
+  \draw[ink, fill=white, line width=0.5pt] (8.0,3.75) rectangle (8.7,4.35) node[midway, font=\sffamily\footnotesize] {entry};
+
+  % Comparators
+  \node[draw=ink, fill=fillgray, minimum width=0.55cm, minimum height=0.4cm] (c1) at (5.08,2.4) {$=$};
+  \node[draw=ink, fill=fillgray, minimum width=0.55cm, minimum height=0.4cm] (c2) at (6.88,2.4) {$=$};
+
+  % OR gate
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.7pt, minimum width=0.9cm, minimum height=0.55cm] (or) at (7.85,1.35) {OR};
+
+  % Target MUX
+  \draw[accent, fill=accentlight, line width=0.7pt] (4.0,1.5) -- (6.2,1.5) -- (5.8,1.0) -- (4.4,1.0) -- cycle;
+  \node[font=\sffamily\footnotesize, text=accent] at (5.1,1.25) {MUX};
+
+  % Adder (PC + instruction size)
+  \node[draw=ink, fill=fillgray, trapezium, trapezium angle=70, shape border rotate=180, minimum width=0.8cm, minimum height=0.5cm, inner sep=1pt] (add) at (2.8,2.1) {$+$};
+  \node[font=\sffamily\footnotesize, text=muted, left=2pt of add, align=right] {instr.\\size};
+
+  % Final MUX
+  \draw[okgreen, fill=oklight, line width=0.8pt] (2.4,0.45) -- (4.2,0.45) -- (3.85,-0.15) -- (2.75,-0.15) -- cycle;
+  \node[font=\sffamily\footnotesize] at (2.9,0.25) {0};
+  \node[font=\sffamily\footnotesize] at (3.7,0.25) {1};
+
+  % Wiring Panel (a)
+  \draw[->, ink, line width=0.6pt] (pc.south) -- (1.4,4.65) -| (dp.north);
+  \draw[->, ink, line width=0.6pt] (1.4,4.65) -- (2.8,4.65) -- (2.8,4.05) -- (3.4,4.05);
+  \draw[->, ink, line width=0.6pt] (2.8,4.05) -- (add.north);
+  \draw[->, ink, line width=0.6pt] (2.8,2.82) -| (c1.north);
+  \draw[->, ink, line width=0.6pt] (2.8,2.82) -| (c2.north);
+  \draw[->, ink, line width=0.6pt] (5.08,3.75) -- (c1.north);
+  \draw[->, ink, line width=0.6pt] (6.88,3.75) -- (c2.north);
+  \draw[->, accent, line width=0.6pt] (4.18,3.75) -- (4.18,1.52);
+  \draw[->, accent, line width=0.6pt] (5.98,3.75) -- (5.98,1.52);
+  \draw[->, amber, line width=0.6pt] (c1.south) |- (or.west);
+  \draw[->, amber, line width=0.6pt] (c2.south) |- (or.north);
+  \draw[->, amber, line width=0.6pt] (c1.south) -- (5.08,1.82) -- (6.35,1.82) -- (6.35,1.25) -- (6.02,1.25);
+  \draw[->, amber, line width=0.7pt] (or.south) -- (7.85,0.6) node[below, font=\sffamily\bfseries\footnotesize, text=amber] {BTB Hit?};
+  \draw[->, ink, line width=0.6pt] (add.south) -- (2.8,0.48);
+  \node[font=\sffamily\footnotesize, text=muted, left] at (2.75,1.05) {not-taken};
+  \draw[->, accent, line width=0.7pt] (5.1,1.0) |- (3.7,0.72) -- (3.7,0.48);
+  \node[font=\sffamily\footnotesize, text=accent, below] at (5.0,0.68) {taken-target};
+  \draw[->, violet, line width=0.7pt] (dp.south) |- (2.55,0.15);
+  \draw[->, okgreen, line width=0.8pt] (3.3,-0.15) -- (3.3,-0.65) node[below, font=\sffamily\bfseries\small, text=ink] {Next PC (Branch Target)};
+
+  % Panel (b): Fetch decision flow (notes addition for Slide 42)
+  \node[font=\sffamily\bfseries\small, text=accent] at (12.8,6.0) {(b) Fetch flow and penalties (Slide 42)};
+
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, align=center] (f1) at (12.8,5.15) {Send PC to I-memory and BTB};
+  \node[draw=amber, fill=amberlight, diamond, aspect=2.1, line width=0.7pt, inner sep=1.5pt, align=center] (f2) at (12.8,3.95) {BTB hit?};
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.6pt, align=center] (fyes) at (10.9,2.6) {Predict taken;\\fetch BTB target};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.6pt, align=center] (fno) at (14.6,2.6) {No BTB entry;\\fetch PC + 4};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.7pt, align=center, font=\sffamily\footnotesize] (o1) at (10.1,0.9) {Actual T\\0 cycles};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.7pt, align=center, font=\sffamily\footnotesize] (o2) at (11.75,0.9) {Actual NT\\2 cycles};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.7pt, align=center, font=\sffamily\footnotesize] (o3) at (13.75,0.9) {Actual T\\2 cycles};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.7pt, align=center, font=\sffamily\footnotesize] (o4) at (15.45,0.9) {Actual NT\\0 cycles};
+
+  \draw[->, ink, line width=0.6pt] (f1.south) -- (f2.north);
+  \draw[->, accent, line width=0.7pt] (f2.west) -| (fyes.north) node[pos=0.25, above, font=\sffamily\footnotesize] {Yes};
+  \draw[->, ink, line width=0.7pt] (f2.east) -| (fno.north) node[pos=0.25, above, font=\sffamily\footnotesize] {No};
+  \draw[->, okgreen, line width=0.7pt] (fyes.south) -- (o1.north);
+  \draw[->, warnred, line width=0.7pt] (fyes.south) -- (o2.north);
+  \draw[->, warnred, line width=0.7pt] (fno.south) -- (o3.north);
+  \draw[->, okgreen, line width=0.7pt] (fno.south) -- (o4.north);
+\end{tikzpicture}
+\end{diagram}

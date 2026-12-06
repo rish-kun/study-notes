@@ -1,0 +1,72 @@
+{
+ "l25-delay-slot-choices": {
+  "part": "part13",
+  "caption": "The three places a compiler can take a delay slot filler from: before the branch, the branch target, or the fall-through path (notes' drawing; slide 3 has no figure).",
+  "file": "l25-delay-slot-choices.svg"
+ },
+ "l25-bht-indexing": {
+  "part": "part13",
+  "caption": "A 1K-entry branch history table indexed by bits 11 to 2 of the branch address (slide 5).",
+  "file": "l25-bht-indexing.svg"
+ },
+ "l25-one-bit-loop": {
+  "part": "part13",
+  "caption": "The 1-bit predictor on the loop branch of slide 6 over two runs: the bit before each iteration and whether the prediction was right.",
+  "file": "l25-one-bit-loop.svg"
+ },
+ "l25-two-bit-fsm": {
+  "part": "part13",
+  "caption": "The 2-bit predictor as the slide 7 figure draws it: four states, with taken and not taken arrows.",
+  "file": "l25-two-bit-fsm.svg"
+ },
+ "l25-accuracy-2bit": {
+  "part": "part13",
+  "caption": "Misprediction frequency of a 4096-entry and an unlimited 2-bit buffer on ten SPEC89 benchmarks (slides 8 and 9).",
+  "file": "l25-accuracy-2bit.svg"
+ },
+ "l25-n-bit-counter": {
+  "part": "part13",
+  "caption": "A 3-bit saturating counter: the values 0 to 7, the threshold at 4, and the moves on taken and not taken branches.",
+  "file": "l25-n-bit-counter.svg"
+ },
+ "l25-one-one-predictor": {
+  "part": "part13",
+  "caption": "One branch's two 1-bit predictors, X for \"previous branch not taken\" and Y for \"previous branch taken\", with the last branch's result choosing one (slide 15).",
+  "file": "l25-one-one-predictor.svg"
+ },
+ "l25-mn-predictor": {
+  "part": "part13",
+  "caption": "A (2,2) predictor with 16 rows: 4 address bits pick a row, the 2-bit global history register picks a column (slides 17 and 19).",
+  "file": "l25-mn-predictor.svg"
+ },
+ "l25-accuracy-correlating": {
+  "part": "part13",
+  "caption": "Misprediction frequency of a 4096-entry 2-bit BHT, an unlimited 2-bit BHT and a 1024-row (2,2) BHT on ten SPEC89 benchmarks (slide 20).",
+  "file": "l25-accuracy-correlating.svg"
+ },
+ "l25-alpha-tournament": {
+  "part": "part13",
+  "caption": "The Alpha 21264 tournament predictor: (a) the local, global and choice tables feeding one multiplexor; (b) the selector's state diagram (slides 23 to 25).",
+  "file": "l25-alpha-tournament.svg"
+ },
+ "l25-tournament-example": {
+  "part": "part13",
+  "caption": "The tournament example of slide 26 with the rows read by branch 1 (address 100100, GHR 110) marked.",
+  "file": "l25-tournament-example.svg"
+ },
+ "l25-accuracy-tournament": {
+  "part": "part13",
+  "caption": "Prediction accuracy of profile-based, 2-bit counter and tournament predictors on six SPEC89 benchmarks (slide 38).",
+  "file": "l25-accuracy-tournament.svg"
+ },
+ "l25-accuracy-size": {
+  "part": "part13",
+  "caption": "Conditional branch misprediction rate against total predictor size for local 2-bit, correlating (2,2) and tournament predictors (slide 39).",
+  "file": "l25-accuracy-size.svg"
+ },
+ "l25-btb": {
+  "part": "part13",
+  "caption": "The branch target buffer: (a) the structure of slide 41 with tag comparators, the hit signal and the target multiplexors; (b) the fetch flow and the four penalty cases of slide 42.",
+  "file": "l25-btb.svg"
+ }
+}
