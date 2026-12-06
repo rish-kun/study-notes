@@ -1,0 +1,81 @@
+/* Styles of the perf-isa pack. Builds on the app's widgets.css (w-root,
+   w-work, w-stats, w-table, ...); every class here carries the prefix w-pi-
+   and every colour comes from the shared tokens. */
+.w-pi-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+ul.w-pi-steps {
+  list-style: disc;
+}
+.w-pi-steps > li + li {
+  margin-top: 0.3rem;
+}
+
+/* two machines side by side when there is room */
+.w-pi-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+.w-pi-machine {
+  padding: 0.6rem 0.75rem 0.7rem;
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-r);
+}
+.w-pi-machine > legend {
+  padding: 0 0.3rem;
+}
+
+/* bit patterns: one run per field, the borders shown by a gap and a tint */
+.w-pi-bits {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.35rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.w-pi-bitgroup {
+  padding: 0.05rem 0.3rem;
+  background: var(--surface);
+  border: 1px solid var(--w-line);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.w-pi-bitgroup:nth-child(even) {
+  background: var(--accent-soft);
+}
+.w-pi-k {
+  font-weight: 600;
+}
+
+/* field table of the encoder: one column per field */
+.w-pi-fields td {
+  text-align: center;
+  white-space: nowrap;
+}
+.w-pi-fields tbody th {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.w-pi-fname {
+  font-weight: 600;
+}
+.w-pi-bincell {
+  letter-spacing: 0.02em;
+}
+.w-pi-reg {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* mix table */
+.w-pi-table td {
+  white-space: nowrap;
+}
+.w-pi-total > * {
+  font-weight: 600;
+  border-top: 1px solid var(--border);
+}

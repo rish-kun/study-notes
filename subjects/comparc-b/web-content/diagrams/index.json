@@ -1,1 +1,467 @@
-{}
+{
+ "l21b-branch-in-mem-datapath": {
+  "part": "part12",
+  "caption": "Unoptimized five-stage pipeline from Slides 35 and 36: the branch target adder sits in EX and the Branch AND Zero gate decides PCSrc in MEM, leaving three sequential instructions behind a branch.",
+  "file": "l21b-branch-in-mem-datapath.svg"
+ },
+ "l21b-predict-not-taken-mem": {
+  "part": "part12",
+  "caption": "Nine-cycle predict-not-taken timeline with MEM-stage branch resolution (Slide 37): when beq at address 40 is taken, three sequential instructions (44, 48, 52) are flushed before lw at 72 fetches in CC5.",
+  "file": "l21b-predict-not-taken-mem.svg"
+ },
+ "l21b-branch-in-id-datapath": {
+  "part": "part12",
+  "caption": "Optimized pipelined datapath from Slides 38 to 40: moving the shift-left-2 branch target adder and fast equality comparator (=) into ID lets IF.Flush clear only one instruction in IF/ID.",
+  "file": "l21b-branch-in-id-datapath.svg"
+ },
+ "l21b-branch-taken-cc3-cc4": {
+  "part": "part12",
+  "caption": "Two-cycle snapshot of the ID-resolved branch-taken example (Slides 41 to 43): Clock 3 evaluates beq in ID and asserts IF.Flush; Clock 4 replaces and with a nop bubble and fetches lw from address 72.",
+  "file": "l21b-branch-taken-cc3-cc4.svg"
+ },
+ "l21b-branch-data-fwd": {
+  "part": "part12",
+  "caption": "Data hazards for branches with zero stalls (Slide 44): results from the 3rd preceding ALU (MEM/WB) and 2nd preceding ALU (EX/MEM) forward directly into the ID comparator in CC5.",
+  "file": "l21b-branch-data-fwd.svg"
+ },
+ "l21b-branch-data-1stall": {
+  "part": "part12",
+  "caption": "One-stall-cycle data hazard for branches (Slide 45): when beq depends on a 2nd preceding load or immediately preceding ALU, beq stalls one cycle in ID before forwarding from MEM/WB and EX/MEM in CC5.",
+  "file": "l21b-branch-data-1stall.svg"
+ },
+ "l21b-branch-data-2stalls": {
+  "part": "part12",
+  "caption": "Two-stall-cycle data hazard for branches (Slide 46): when beq immediately follows a load writing a comparison register, beq stalls twice in ID until MEM/WB forwards the loaded word in CC5.",
+  "file": "l21b-branch-data-2stalls.svg"
+ },
+ "l21b-perf-comparison-chart": {
+  "part": "part12",
+  "caption": "Average instruction time comparison across single-cycle (8.00 ns), multicycle (8.04 ns), and pipelined (2.365 ns exact; 2.36 ns slide rounded) datapaths on the Slide 47 and 48 gcc mix.",
+  "file": "l21b-perf-comparison-chart.svg"
+ },
+ "l25-delay-slot-choices": {
+  "part": "part13",
+  "caption": "The three places a compiler can take a delay slot filler from: before the branch, the branch target, or the fall-through path (notes' drawing; slide 3 has no figure).",
+  "file": "l25-delay-slot-choices.svg"
+ },
+ "l25-bht-indexing": {
+  "part": "part13",
+  "caption": "A 1K-entry branch history table indexed by bits 11 to 2 of the branch address (slide 5).",
+  "file": "l25-bht-indexing.svg"
+ },
+ "l25-one-bit-loop": {
+  "part": "part13",
+  "caption": "The 1-bit predictor on the loop branch of slide 6 over two runs: the bit before each iteration and whether the prediction was right.",
+  "file": "l25-one-bit-loop.svg"
+ },
+ "l25-two-bit-fsm": {
+  "part": "part13",
+  "caption": "The 2-bit predictor as the slide 7 figure draws it: four states, with taken and not taken arrows.",
+  "file": "l25-two-bit-fsm.svg"
+ },
+ "l25-accuracy-2bit": {
+  "part": "part13",
+  "caption": "Misprediction frequency of a 4096-entry and an unlimited 2-bit buffer on ten SPEC89 benchmarks (slides 8 and 9).",
+  "file": "l25-accuracy-2bit.svg"
+ },
+ "l25-n-bit-counter": {
+  "part": "part13",
+  "caption": "A 3-bit saturating counter: the values 0 to 7, the threshold at 4, and the moves on taken and not taken branches.",
+  "file": "l25-n-bit-counter.svg"
+ },
+ "l25-one-one-predictor": {
+  "part": "part13",
+  "caption": "One branch's two 1-bit predictors, X for \"previous branch not taken\" and Y for \"previous branch taken\", with the last branch's result choosing one (slide 15).",
+  "file": "l25-one-one-predictor.svg"
+ },
+ "l25-mn-predictor": {
+  "part": "part13",
+  "caption": "A (2,2) predictor with 16 rows: 4 address bits pick a row, the 2-bit global history register picks a column (slides 17 and 19).",
+  "file": "l25-mn-predictor.svg"
+ },
+ "l25-accuracy-correlating": {
+  "part": "part13",
+  "caption": "Misprediction frequency of a 4096-entry 2-bit BHT, an unlimited 2-bit BHT and a 1024-row (2,2) BHT on ten SPEC89 benchmarks (slide 20).",
+  "file": "l25-accuracy-correlating.svg"
+ },
+ "l25-alpha-tournament": {
+  "part": "part13",
+  "caption": "The Alpha 21264 tournament predictor: (a) the local, global and choice tables feeding one multiplexor; (b) the selector's state diagram (slides 23 to 25).",
+  "file": "l25-alpha-tournament.svg"
+ },
+ "l25-tournament-example": {
+  "part": "part13",
+  "caption": "The tournament example of slide 26 with the rows read by branch 1 (address 100100, GHR 110) marked.",
+  "file": "l25-tournament-example.svg"
+ },
+ "l25-accuracy-tournament": {
+  "part": "part13",
+  "caption": "Prediction accuracy of profile-based, 2-bit counter and tournament predictors on six SPEC89 benchmarks (slide 38).",
+  "file": "l25-accuracy-tournament.svg"
+ },
+ "l25-accuracy-size": {
+  "part": "part13",
+  "caption": "Conditional branch misprediction rate against total predictor size for local 2-bit, correlating (2,2) and tournament predictors (slide 39).",
+  "file": "l25-accuracy-size.svg"
+ },
+ "l25-btb": {
+  "part": "part13",
+  "caption": "The branch target buffer: (a) the structure of slide 41 with tag comparators, the hit signal and the target multiplexors; (b) the fetch flow and the four penalty cases of slide 42.",
+  "file": "l25-btb.svg"
+ },
+ "l21a-data-hazards-l21-4": {
+  "part": "part11",
+  "caption": "Slide 4 on a multiple clock cycle diagram: one arrow from the register write of the first instruction to each later read of the same register.",
+  "file": "l21a-data-hazards-l21-4.svg"
+ },
+ "l21a-software-nops": {
+  "part": "part11",
+  "caption": "Slide 5 with two nops after the first instruction: the multiple clock cycle diagram of the seven instructions.",
+  "file": "l21a-software-nops.svg"
+ },
+ "l21a-hazard-conditions": {
+  "part": "part11",
+  "caption": "The four hazard conditions of slide 8 as comparators between ID/EX, EX/MEM and MEM/WB, with the two extra tests on the instruction ahead.",
+  "file": "l21a-hazard-conditions.svg"
+ },
+ "l21a-forwarding-paths": {
+  "part": "part11",
+  "caption": "Slide 9: the program of slide 4 with forwarding, where the second and third instructions take the new value from EX/MEM and from MEM/WB.",
+  "file": "l21a-forwarding-paths.svg"
+ },
+ "l21a-forwarding-ex-muxes": {
+  "part": "part11",
+  "caption": "Slide 10: the EX stage before forwarding, and after it, with two 3-input multiplexors in front of the ALU and the forwarding unit that drives them.",
+  "file": "l21a-forwarding-ex-muxes.svg"
+ },
+ "l21a-datapath-forwarding": {
+  "part": "part11",
+  "caption": "Slide 14: the pipelined datapath with the forwarding unit and its control wires; branch hardware and the ALUSrc multiplexor are left out.",
+  "file": "l21a-datapath-forwarding.svg"
+ },
+ "l21a-forwarding-trace": {
+  "part": "part11",
+  "caption": "Slides 15 to 19: which instruction is in each stage in CC3 to CC6, with the forwards into EX drawn as arrows.",
+  "file": "l21a-forwarding-trace.svg"
+ },
+ "l21a-load-use-hazard": {
+  "part": "part11",
+  "caption": "Slide 20: a load and the four instructions after it, with no stall; the arrow to the next instruction goes back in time.",
+  "file": "l21a-load-use-hazard.svg"
+ },
+ "l21a-hazard-detection-datapath": {
+  "part": "part11",
+  "caption": "Slide 24: the pipelined datapath with both the forwarding unit and the hazard detection unit; branch hardware is left out.",
+  "file": "l21a-hazard-detection-datapath.svg"
+ },
+ "l21a-stall-bubble-views": {
+  "part": "part11",
+  "caption": "Slides 26 and 27: the same one-cycle stall drawn as an extra nop row (a) and as instructions that wait in ID and IF (b).",
+  "file": "l21a-stall-bubble-views.svg"
+ },
+ "l21a-stalling-trace": {
+  "part": "part11",
+  "caption": "Slides 28 to 34: which instruction is in each stage in CC2 to CC7, with the stall, the bubble and the forwards into EX.",
+  "file": "l21a-stalling-trace.svg"
+ },
+ "l30b-dm-conflict": {
+  "part": "part15",
+  "caption": "Blocks 0 and 8 both map to entry 0 of an 8-entry direct mapped cache, while the other seven entries stay empty (notes' drawing; slide 35 has no figure).",
+  "file": "l30b-dm-conflict.svg"
+ },
+ "l30b-fa-organisation": {
+  "part": "part15",
+  "caption": "A fully associative lookup for the slide 37 cache: the 14-bit tag is compared with the tags of all 512 entries at once, one comparator per entry (redraws slides 36 and 38).",
+  "file": "l30b-fa-organisation.svg"
+ },
+ "l30b-sa-organisation": {
+  "part": "part15",
+  "caption": "A k-way set associative lookup: the set field picks one row of k entries, k comparators check the tag, and a multiplexor passes the data of the way that hit (redraws slides 39 and 41).",
+  "file": "l30b-sa-organisation.svg"
+ },
+ "l30b-associativity-spectrum": {
+  "part": "part15",
+  "caption": "An 8-entry cache at four degrees of associativity, with the entries that block 12 may use shaded (combines slides 43 and 44).",
+  "file": "l30b-associativity-spectrum.svg"
+ },
+ "l30b-associativity-traces": {
+  "part": "part15",
+  "caption": "The reference list 0, 8, 0, 6, 8 on the three caches of slide 45: hit or miss at each step, and the final contents of each cache (slides 46 to 48).",
+  "file": "l30b-associativity-traces.svg"
+ },
+ "l30b-four-way-hardware": {
+  "part": "part15",
+  "caption": "The 4-way set associative cache of slide 49: 256 sets, four comparators of 22 bits, AND gates with the valid bits, an OR gate for Hit and a 4-to-1 multiplexor for Data.",
+  "file": "l30b-four-way-hardware.svg"
+ },
+ "l30b-associativity-chart": {
+  "part": "part15",
+  "caption": "Miss rate against associativity for eight cache sizes, SPEC92, 32-byte blocks (redraws slide 50).",
+  "file": "l30b-associativity-chart.svg"
+ },
+ "l30b-two-level-cache": {
+  "part": "part15",
+  "caption": "The two-level example of slides 54 and 55: an L1 miss that hits in L2 costs 10 cycles, and a miss in both levels costs 100 more cycles for main memory.",
+  "file": "l30b-two-level-cache.svg"
+ },
+ "l30b-victim-cache": {
+  "part": "part15",
+  "caption": "The victim cache of slide 62: a small buffer beside the data array, with its own tag comparator, checked before lower level memory.",
+  "file": "l30b-victim-cache.svg"
+ },
+ "l30b-critical-word-first": {
+  "part": "part15",
+  "caption": "Filling a 4-word block when the CPU wants word 2: wait for the whole block, early restart, and critical word first (notes' drawing and numbers).",
+  "file": "l30b-critical-word-first.svg"
+ },
+ "l30b-hit-under-miss": {
+  "part": "part15",
+  "caption": "Load A misses for 10 cycles; a blocking cache makes the hits of B and C wait, a non-blocking cache serves them during the miss (notes' drawing and numbers).",
+  "file": "l30b-hit-under-miss.svg"
+ },
+ "l30b-way-prediction": {
+  "part": "part15",
+  "caption": "Way prediction in one set of a 4-way cache: the first access compares only the predicted way; a wrong guess needs a second access to the other three.",
+  "file": "l30b-way-prediction.svg"
+ },
+ "l30b-inclusive-exclusive": {
+  "part": "part15",
+  "caption": "Inclusive (top row) and exclusive (bottom row) cache levels after each step of slide 68.",
+  "file": "l30b-inclusive-exclusive.svg"
+ },
+ "l30a-hierarchy-pyramid": {
+  "part": "part14",
+  "caption": "The memory hierarchy: a block is copied between two neighbouring levels (left), and the levels grow larger and slower away from the CPU (right) (slide 3).",
+  "file": "l30a-hierarchy-pyramid.svg"
+ },
+ "l30a-locality-trace": {
+  "part": "part14",
+  "caption": "The addresses used by the loop sum += a[i] over time: the loop instructions repeat (temporal locality) and a[0] to a[3] climb through neighbouring addresses (spatial locality) (notes' drawing).",
+  "file": "l30a-locality-trace.svg"
+ },
+ "l30a-sram-cell": {
+  "part": "part14",
+  "caption": "One SRAM cell: two cross-connected inverters hold the bit, and T1 and T2 connect it to the bit lines b and b' when the word line is raised (slide 6).",
+  "file": "l30a-sram-cell.svg"
+ },
+ "l30a-cache-position": {
+  "part": "part14",
+  "caption": "Where the cache sits: words move between the CPU and the cache, blocks between the cache and main memory (a); some machines use three levels of cache (b) (slide 7).",
+  "file": "l30a-cache-position.svg"
+ },
+ "l30a-modulo-mapping": {
+  "part": "part14",
+  "caption": "A direct mapped cache of 8 blocks and a memory of 32 blocks: blocks 1, 9, 17 and 25 (grey) all map to entry 001, and blocks 5, 13, 21 and 29 (amber) to entry 101 (slide 11).",
+  "file": "l30a-modulo-mapping.svg"
+ },
+ "l30a-dm-trace": {
+  "part": "part14",
+  "caption": "The 8-block direct mapped cache after each of the eight references of slides 13 to 17: the tag held by each entry, with the entry used by each reference marked green for a hit and red for a miss.",
+  "file": "l30a-dm-trace.svg"
+ },
+ "l30a-address-split": {
+  "part": "part14",
+  "caption": "A direct mapped address in three fields: the tag (s minus r bits), the line field or index (r bits) and the word field or offset (w bits) (slide 18).",
+  "file": "l30a-address-split.svg"
+ },
+ "l30a-mips-subdivision": {
+  "part": "part14",
+  "caption": "A direct mapped cache with 1024 one-word blocks: the index selects one entry, a comparator checks its tag, and Hit needs the valid bit as well (slide 20).",
+  "file": "l30a-mips-subdivision.svg"
+ },
+ "l30a-write-policies": {
+  "part": "part14",
+  "caption": "Write through sends every write to memory through a 4-word write buffer (left); write back keeps writes in the cache and sends a block to memory only when it is replaced (right) (slide 24).",
+  "file": "l30a-write-policies.svg"
+ },
+ "l30a-multiword-cache": {
+  "part": "part14",
+  "caption": "A direct mapped cache with 4K entries of 4 words: the index selects an entry, the tag check gives Hit, and a multiplexor uses the block offset to pick one word (slide 25).",
+  "file": "l30a-multiword-cache.svg"
+ },
+ "l30a-block-size-chart": {
+  "part": "part14",
+  "caption": "Miss rate against block size for five cache sizes, with values read from the chart on slide 27.",
+  "file": "l30a-block-size-chart.svg"
+ },
+ "l30a-memory-organisations": {
+  "part": "part14",
+  "caption": "Three ways to connect main memory to the cache: one word wide (a), four words wide (b), and four interleaved one-word banks sharing a one-word bus (c) (slide 29).",
+  "file": "l30a-memory-organisations.svg"
+ },
+ "l30a-stall-breakdown": {
+  "part": "part14",
+  "caption": "CPI split into the base CPI (blue) and memory stall cycles per instruction (red) for the three machines of slides 32 to 34.",
+  "file": "l30a-stall-breakdown.svg"
+ },
+ "l37a-pipeline-cpi": {
+  "part": "part16",
+  "caption": "Pipeline CPI as a sum: the ideal CPI of 1 plus the stall cycles per instruction of the small case (structural 0, data 0.3, control 0.15).",
+  "file": "l37a-pipeline-cpi.svg"
+ },
+ "l37a-basic-blocks": {
+  "part": "part16",
+  "caption": "A short program cut into four basic blocks: a block starts at a label or right after a branch or jump, and ends at a branch, a jump or just before a label (notes' drawing).",
+  "file": "l37a-basic-blocks.svg"
+ },
+ "l37a-dependence-graph": {
+  "part": "part16",
+  "caption": "The fragments of slides 7, 9 and 10 as dependence graphs: solid blue arrows are true dependences (RAW), dashed amber arrows anti-dependences (WAR), dashed violet arrows output dependences (WAW).",
+  "file": "l37a-dependence-graph.svg"
+ },
+ "l37a-control-dependence": {
+  "part": "part16",
+  "caption": "Slide 14's code with its two paths: the branch skips the two dashed instructions when taken; the amber arrow moves the subtract above the branch, and the green mark shows the only read of the register it writes.",
+  "file": "l37a-control-dependence.svg"
+ },
+ "l37a-loop-schedules": {
+  "part": "part16",
+  "caption": "One iteration of the add-a-scalar loop before scheduling (9 cycles, slide 18) and after (7 cycles, slide 19): green is work on the element, blue is loop overhead, grey is a stall.",
+  "file": "l37a-loop-schedules.svg"
+ },
+ "l37a-unroll-loop-pair": {
+  "part": "part16",
+  "caption": "The pair of loops for n iterations unrolled k times: the original body runs n mod k times, then the unrolled body of k copies runs n / k times, rounded down.",
+  "file": "l37a-unroll-loop-pair.svg"
+ },
+ "l37a-unrolled-schedules": {
+  "part": "part16",
+  "caption": "One trip of the loop unrolled four times: in program order (27 cycles, slide 20) and scheduled (14 cycles, slide 22); green is work on an element, blue is loop overhead, grey is a stall.",
+  "file": "l37a-unrolled-schedules.svg"
+ },
+ "l37a-cycles-per-element": {
+  "part": "part16",
+  "caption": "Clock cycles per element for the four versions of the add-a-scalar loop: as written 9, scheduled 7, unrolled four times 6.75, unrolled and scheduled 3.5.",
+  "file": "l37a-cycles-per-element.svg"
+ },
+ "l37c-loop-listing": {
+  "part": "part18",
+  "caption": "The loop body written out for iterations 1 and 2, with the address each load and store uses and the data flow inside each iteration (notes' drawing from slide 60).",
+  "file": "l37c-loop-listing.svg"
+ },
+ "l37c-loop-snapshot-cycle8": {
+  "part": "part18",
+  "caption": "The load buffers, multiply stations, store buffers and register result status at cycle 8, with an arrow from each waiting entry to the station it names (redraws slide 69).",
+  "file": "l37c-loop-snapshot-cycle8.svg"
+ },
+ "l37c-loop-snapshot-cycle10": {
+  "part": "part18",
+  "caption": "The tables at cycle 10: Load1 has written M[80] into Mult1, which starts with Time 4, while iteration 2's load completes three cycles later than its 1-cycle hit would give (redraws slide 71).",
+  "file": "l37c-loop-snapshot-cycle10.svg"
+ },
+ "l37c-loop-snapshot-cycle16": {
+  "part": "part18",
+  "caption": "The tables at cycle 16: both stores hold their products, Mult2 is free, and iteration 3's multiply has finally issued into Mult1, where it waits for Load3 (redraws slide 77).",
+  "file": "l37c-loop-snapshot-cycle16.svg"
+ },
+ "l37c-loop-timeline": {
+  "part": "part18",
+  "caption": "The loop example as a timeline over cycles 1 to 20: issue, waiting, executing and writing for every instruction of iterations 1 to 4, with the stalled issue of iteration 3's multiply (notes' drawing from slides 62 to 81).",
+  "file": "l37c-loop-timeline.svg"
+ },
+ "l37c-renaming-iterations": {
+  "part": "part18",
+  "caption": "Register renaming across iterations: the station that F0 and F4 name in the register result status over cycles 1 to 20, coloured by iteration (notes' drawing from slides 62 to 81).",
+  "file": "l37c-renaming-iterations.svg"
+ },
+ "l37c-inorder-commit": {
+  "part": "part18",
+  "caption": "In-order issue, out-of-order execution and completion, and in-order commit, drawn for the six instructions of the earlier example (notes' drawing for slides 84 to 86).",
+  "file": "l37c-inorder-commit.svg"
+ },
+ "l37c-tomasulo-summary": {
+  "part": "part18",
+  "caption": "Tomasulo's machine in one picture: register names replaced by station tags, operands buffered in the stations, and results broadcast on the common data bus (notes' drawing for slide 87).",
+  "file": "l37c-tomasulo-summary.svg"
+ },
+ "l37b-static-vs-dynamic-flow": {
+  "part": "part17",
+  "caption": "Slide 26's flowchart: what a statically scheduled pipeline does with a data hazard, and the stall that dynamic scheduling attacks.",
+  "file": "l37b-static-vs-dynamic-flow.svg"
+ },
+ "l37b-stall-blocks": {
+  "part": "part17",
+  "caption": "Slide 28's three instructions over time: in order, the subtract waits behind the stalled add; out of order, it runs during the divide.",
+  "file": "l37b-stall-blocks.svg"
+ },
+ "l37b-issue-read-operands": {
+  "part": "part17",
+  "caption": "Slide 29's split: the single ID stage of the five stage pipeline becomes Issue followed by Read operands, with a place to wait between them.",
+  "file": "l37b-issue-read-operands.svg"
+ },
+ "l37b-tomasulo-organization": {
+  "part": "part17",
+  "caption": "Slide 32's Tomasulo organisation: the FP op queue, FP registers, load and store buffers, the add and multiply reservation stations in front of their units, and the common data bus.",
+  "file": "l37b-tomasulo-organization.svg"
+ },
+ "l37b-reservation-station-entry": {
+  "part": "part17",
+  "caption": "One reservation station entry with every field of slide 33 named, filled for Add1 holding ADD.D F6,F0,F8, with the register result status below it.",
+  "file": "l37b-reservation-station-entry.svg"
+ },
+ "l37b-three-stages-flow": {
+  "part": "part17",
+  "caption": "The three stages of slide 34 as a flow: Issue needs a free station, Execute needs both operands, and Write result broadcasts on the CDB to every waiting station and register.",
+  "file": "l37b-three-stages-flow.svg"
+ },
+ "l37b-snapshot-cycle6": {
+  "part": "part17",
+  "caption": "The three tables of slide 43 after cycle 6, with an arrow from each tag in Qj to the station it names.",
+  "file": "l37b-snapshot-cycle6.svg"
+ },
+ "l37b-snapshot-cycle16": {
+  "part": "part17",
+  "caption": "The three tables of slide 53 after cycle 16: every instruction has written except the divide, which has just received its last operand.",
+  "file": "l37b-snapshot-cycle16.svg"
+ },
+ "l37b-example-timeline": {
+  "part": "part17",
+  "caption": "The six instructions of the example on a time line: waiting, executing and writing, cycles 1 to 16, then a break, then cycles 55 to 57.",
+  "file": "l37b-example-timeline.svg"
+ },
+ "l37b-war-renaming": {
+  "part": "part17",
+  "caption": "Register F6 in the example: Load1 writes it, SUBD and DIVD copy its value at issue, ADDD renames it to Add2 and writes it in cycle 11, and DIVD still uses its own copy.",
+  "file": "l37b-war-renaming.svg"
+ },
+ "l42-speculation-components": {
+  "part": "part19",
+  "caption": "The three parts of hardware speculation (slide 4): the branch predictor chooses the path, speculation runs it before the branch is decided and can undo it, and dynamic scheduling orders instructions from several basic blocks.",
+  "file": "l42-speculation-components.svg"
+ },
+ "l42-tomasulo-rob": {
+  "part": "part19",
+  "caption": "Tomasulo's machine with a reorder buffer (slides 8 and 11): instructions enter the reorder buffer and the reservation stations in order, results return over the common data bus into both, and only the head of the reorder buffer writes the registers or memory.",
+  "file": "l42-tomasulo-rob.svg"
+ },
+ "l42-rob-entry": {
+  "part": "part19",
+  "caption": "One reorder buffer entry with its four fields (slide 7), filled for the load LD F0,10(R2) just after it issues, and the four columns in which the snapshot slides print an entry.",
+  "file": "l42-rob-entry.svg"
+ },
+ "l42-four-steps": {
+  "part": "part19",
+  "caption": "The four steps of speculative Tomasulo (slide 9) as a flow, with the condition for each step and the flush that a mispredicted branch causes at commit.",
+  "file": "l42-four-steps.svg"
+ },
+ "l42-rob-snapshots": {
+  "part": "part19",
+  "caption": "The reorder buffer, stations and load buffer after the eighth snapshot (slides 17 and 18): ROB5 and ROB7 are ready and ROB6 shows Ex, but the head ROB1 is not done, so nothing can commit.",
+  "file": "l42-rob-snapshots.svg"
+ },
+ "l42-mispredict-flush": {
+  "part": "part19",
+  "caption": "Recovery from the mispredicted BNEZ: the entries after the branch, ROB5 to ROB7, are flushed, the entries before it continue, and fetch restarts at Exit.",
+  "file": "l42-mispredict-flush.svg"
+ },
+ "l42-dual-issue-pipeline": {
+  "part": "part19",
+  "caption": "The dual-issue MIPS pipeline of slide 24: an integer instruction and a floating point instruction enter IF together in every cycle, so three pairs finish in cycles 5, 6 and 7.",
+  "file": "l42-dual-issue-pipeline.svg"
+ },
+ "l42-static-dual-issue": {
+  "part": "part19",
+  "caption": "MIPS with static dual issue (slide 26, simplified): one packet holds an ALU or branch instruction (blue slot) and a load or store (violet slot), with a second ALU for addresses, a second sign-extend unit and a register file with four read and two write ports.",
+  "file": "l42-static-dual-issue.svg"
+ }
+}

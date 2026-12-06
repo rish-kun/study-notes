@@ -2,12 +2,288 @@
 % Notes text lives only in web-content/part19.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l42-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part19
-% Check the TikZ alone with: tex/build-part.sh part19 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l42-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: reorder buffer drawings: blue = head, green = ready (Done Y),
+% amber = Ex, red = flushed, grey = not done; common data bus green, commit
+% path blue; dual issue: blue = ALU or branch slot (integer rows), violet =
+% load or store slot (floating point rows).
+
+\begin{diagram}{l42-speculation-components}{The three parts of hardware speculation (slide 4): the branch predictor chooses the path, speculation runs it before the branch is decided and can undo it, and dynamic scheduling orders instructions from several basic blocks.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  part/.style={rounded corners=3pt, line width=0.8pt, align=center, text width=3.7cm, minimum height=2.5cm}]
+  \node[part, draw=accent, fill=accentlight] (p) at (0,0) {\textbf{1. Dynamic branch}\\\textbf{prediction}\\[3pt]chooses which\\instructions to execute};
+  \node[part, draw=okgreen, fill=oklight] (s) at (5.9,0) {\textbf{2. Speculation}\\[3pt]executes them before\\the branch is decided;\\can undo a wrongly\\speculated sequence};
+  \node[part, draw=violet, fill=violetlight] (d) at (11.8,0) {\textbf{3. Dynamic}\\\textbf{scheduling}\\[3pt]orders instructions\\from several basic\\blocks};
+  \draw[->, ink, line width=0.7pt] (p.east) -- node[above, align=center] {guessed\\path} (s.west);
+  \draw[->, ink, line width=0.7pt] (s.east) -- node[above, align=center] {instructions\\from both\\sides} (d.west);
+  \draw[->, warnred, dashed, line width=0.8pt] (d.south) to[out=-150, in=-30] node[below] {undo if the guess was wrong} (s.south);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-tomasulo-rob}{Tomasulo's machine with a reorder buffer (slides 8 and 11): instructions enter the reorder buffer and the reservation stations in order, results return over the common data bus into both, and only the head of the reorder buffer writes the registers or memory.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.7pt]
+  % instruction queue
+  \draw[ink, fill=fillgray] (0,7.3) rectangle (2.2,8.1);
+  \foreach \x in {0.44,0.88,1.32,1.76} { \draw[ink] (\x,7.3) -- (\x,8.1); }
+  \node[above] at (1.1,8.1) {FP op queue};
+  % reorder buffer
+  \def\rx{4.2}
+  \foreach \i in {1,...,7} {
+    \pgfmathsetmacro{\y}{4.9+(\i-1)*0.45}
+    \draw[ink, fill=fillgray] (\rx,\y) rectangle (10.5,\y+0.45);
+    \node at (\rx+0.55,\y+0.225) {ROB\i};
+  }
+  \draw[accent, line width=1.3pt] (\rx,4.9) rectangle (10.5,5.35);
+  \foreach \x in {5.3,6.3,7.7,9.7} { \draw[ink] (\x,4.9) -- (\x,8.05); }
+  \node[above] at (\rx+0.55,8.05) {Entry};
+  \node[above] at (5.8,8.05) {Dest};
+  \node[above] at (7.0,8.05) {Value};
+  \node[above] at (8.7,8.05) {Instruction};
+  \node[above] at (10.1,8.05) {Done?};
+  \node[font=\sffamily\small\bfseries] at (2.4,6.3) {Reorder buffer};
+  \node[anchor=west] at (10.6,7.83) {tail (newest)};
+  \node[anchor=west, text=accent] at (10.6,5.12) {head (oldest)};
+  \draw[->] (2.2,7.7) -- (\rx,7.7);
+  % registers and commit path
+  \draw[ink, fill=fillgray] (5.5,3.4) rectangle (9.5,4.3);
+  \node at (7.5,3.85) {Registers};
+  \draw[->, accent, line width=1.1pt] (7.5,4.9) -- (7.5,4.3);
+  \draw[->, accent, line width=1.1pt] (7.5,4.62) -- (12.2,4.62) -- (12.2,4.0) node[below, text=ink] {to memory};
+  \node[text=accent, anchor=east] at (7.4,4.6) {commit path};
+  % issue lines
+  \draw[->, muted] (1.0,7.3) -- (1.0,2.62);
+  \draw[->, muted] (1.0,3.0) -- (6.1,3.0) -- (6.1,2.62);
+  \draw[->, muted] (6.1,3.0) -- (9.5,3.0) -- (9.5,2.62);
+  \node[text=muted, anchor=south west] at (1.05,3.0) {issue};
+  % adder stations
+  \foreach \j in {0,1,2} { \draw[ink, fill=fillgray] (0,1.8+\j*0.27) rectangle (3.4,2.07+\j*0.27); }
+  \draw[ink] (0.6,1.8) -- (0.6,2.61);
+  \node[above] at (0.3,2.61) {Dest};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.2cm] (fa) at (1.6,0.8) {FP adders};
+  \draw[->] (1.6,1.8) -- (fa.north);
+  % multiplier stations
+  \foreach \j in {0,1} { \draw[ink, fill=fillgray] (4.4,1.8+\j*0.27) rectangle (7.8,2.07+\j*0.27); }
+  \draw[ink] (5.0,1.8) -- (5.0,2.34);
+  \node[above] at (4.7,2.34) {Dest};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.6cm] (fm) at (6.0,0.8) {FP multipliers};
+  \draw[->] (6.0,1.8) -- (fm.north);
+  \node[align=center] at (3.9,3.55) {reservation\\stations};
+  % load buffer
+  \foreach \j in {0,1,2} { \draw[ink, fill=fillgray] (9.0,1.8+\j*0.27) rectangle (11.0,2.07+\j*0.27); }
+  \draw[ink] (9.5,1.8) -- (9.5,2.61);
+  \node[anchor=east] at (9.0,2.2) {Dest};
+  \draw[->] (10.0,3.7) node[above] {from memory} -- (10.0,2.62);
+  \node[anchor=west] at (11.05,2.2) {load buffer};
+  % common data bus
+  \draw[okgreen, line width=1.6pt] (0,0) -- (12.9,0);
+  \draw[->, okgreen, line width=1.1pt] (fa.south) -- (1.6,0);
+  \draw[->, okgreen, line width=1.1pt] (fm.south) -- (6.0,0);
+  \draw[->, okgreen, line width=1.1pt] (10.0,1.8) -- (10.0,0);
+  \draw[->, okgreen, line width=1.1pt] (3.0,0) -- (3.0,1.8);
+  \draw[->, okgreen, line width=1.1pt] (7.4,0) -- (7.4,1.8);
+  \draw[->, okgreen, line width=1.1pt] (12.9,0) -- (12.9,6.47) -- (10.5,6.47);
+  \node[text=okgreen, anchor=north] at (11.4,0) {common data bus};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-rob-entry}{One reorder buffer entry with its four fields (slide 7), filled for the load LD F0,10(R2) just after it issues, and the four columns in which the snapshot slides print an entry.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  field/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=2pt, align=center, text width=3.2cm, minimum height=1.3cm},
+  col/.style={draw=ink, fill=fillgray, line width=0.7pt, align=center, text width=3.2cm, minimum height=1.1cm}]
+  \node[anchor=west, font=\sffamily\small\bfseries] at (-1.8,4.0) {As slide 7 defines it};
+  \node[field] (t) at (0,3.0) {\textbf{instruction type}\\register operation\\(a load)};
+  \node[field] (d) at (3.8,3.0) {\textbf{destination}\\\texttt{F0}};
+  \node[field] (v) at (7.6,3.0) {\textbf{value}\\\textcolor{muted}{empty}};
+  \node[field] (r) at (11.4,3.0) {\textbf{ready}\\N};
+  \node[anchor=west, font=\sffamily\small\bfseries] at (-1.8,-1.0) {As slides 11 to 18 print it};
+  \node[col] (cd) at (0,0) {\textbf{Dest}\\\texttt{F0}};
+  \node[col] (cv) at (3.8,0) {\textbf{Value}\\\textcolor{muted}{blank}};
+  \node[col] (ci) at (7.6,0) {\textbf{Instruction}\\\texttt{LD F0,10(R2)}};
+  \node[col] (cn) at (11.4,0) {\textbf{Done?}\\N};
+  \draw[->, ink, line width=0.7pt] (t.south) -- (ci.north);
+  \draw[->, ink, line width=0.7pt] (d.south) -- (cd.north);
+  \draw[->, ink, line width=0.7pt] (v.south) -- (cv.north);
+  \draw[->, ink, line width=0.7pt] (r.south) -- (cn.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-four-steps}{The four steps of speculative Tomasulo (slide 9) as a flow, with the condition for each step and the flush that a mispredicted branch causes at commit.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stp/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=3pt, align=center, text width=2.6cm, minimum height=1.0cm},
+  cond/.style={align=center, text width=3.4cm, anchor=north}]
+  \node[stp] (i) at (0,0) {\textbf{1. Issue}};
+  \node[stp] (e) at (4.0,0) {\textbf{2. Execute}};
+  \node[stp] (w) at (8.0,0) {\textbf{3. Write result}};
+  \node[stp, draw=okgreen, fill=oklight] (c) at (12.0,0) {\textbf{4. Commit}};
+  \draw[->, ink, line width=0.7pt] (i) -- (e);
+  \draw[->, ink, line width=0.7pt] (e) -- (w);
+  \draw[->, ink, line width=0.7pt] (w) -- (c);
+  \node[cond] at (0,-0.7) {needs a free station and a free reorder buffer slot};
+  \node[cond] at (4.0,-0.7) {both operands present; else watch the bus};
+  \node[cond] at (8.0,-0.7) {result to the bus and the reorder buffer; station marked free};
+  \node[cond] at (12.0,-0.7) {only at the head, when the result is present};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, align=center, text width=2.2cm, minimum height=0.9cm] (rm) at (12.6,2.4) {registers and memory};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, align=center, text width=3.0cm, minimum height=0.9cm] (rob) at (6.8,2.4) {reorder buffer};
+  \draw[->, okgreen, line width=0.9pt] (12.6,0.5) -- node[right] {write} (rm.south);
+  \draw[->, ink, line width=0.7pt] (8.0,0.5) -- (8.0,1.95);
+  \draw[->, warnred, dashed, line width=0.8pt] (11.0,0.5) -- (11.0,2.4) -- (rob.east);
+  \node[anchor=north, text=warnred, align=center] at (9.7,2.3) {mispredicted\\branch: flush};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-rob-snapshots}{The reorder buffer, stations and load buffer after the eighth snapshot (slides 17 and 18): ROB5 and ROB7 are ready and ROB6 shows Ex, but the head ROB1 is not done, so nothing can commit.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\rh{0.5}
+  \foreach \i/\d/\v/\ins/\dn/\fc in {
+      1/F0//{LD F0,10(R2)}/N/fillgray,
+      2/F10//{ADDD F10,F4,F0}/N/fillgray,
+      3/F2//{DIVD F2,F10,F6}/N/fillgray,
+      4/{-{}-}//{BNEZ F2,<...>}/N/fillgray,
+      5/F4/M[10]/{LD F4,0(R3)}/Y/oklight,
+      6/F0/<val2>/{ADDD F0,F4,F6}/Ex/amberlight,
+      7/{-{}-}/M[10]/{ST 0(R3),F4}/Y/oklight} {
+    \pgfmathsetmacro{\y}{(\i-1)*\rh}
+    \fill[\fc] (0,\y) rectangle (8.6,\y+\rh);
+    \draw[ink, line width=0.6pt] (0,\y) rectangle (8.6,\y+\rh);
+    \node at (0.6,\y+0.25) {ROB\i};
+    \node[font=\ttfamily\small] at (1.75,\y+0.25) {\d};
+    \node[font=\ttfamily\small] at (3.15,\y+0.25) {\v};
+    \node[font=\ttfamily\small] at (5.75,\y+0.25) {\ins};
+    \node[font=\ttfamily\small] at (8.05,\y+0.25) {\dn};
+  }
+  \foreach \x in {1.2,2.3,4.0,7.5} { \draw[ink, line width=0.6pt] (\x,0) -- (\x,3.5); }
+  \draw[accent, line width=1.6pt] (0,0) rectangle (8.6,0.5);
+  \node[above] at (0.6,3.5) {Entry};
+  \node[above] at (1.75,3.5) {Dest};
+  \node[above] at (3.15,3.5) {Value};
+  \node[above] at (5.75,3.5) {Instruction};
+  \node[above] at (8.05,3.5) {Done?};
+  \node[anchor=west] at (8.8,3.25) {tail (newest)};
+  \node[anchor=west, text=accent] at (8.8,0.25) {head (oldest): not done};
+  % stations
+  \node[anchor=west] at (0,-0.7) {add station};
+  \draw[ink, fill=fillgray] (0,-1.5) rectangle (4.2,-1.0);
+  \draw[ink] (0.5,-1.5) -- (0.5,-1.0); \draw[ink] (1.6,-1.5) -- (1.6,-1.0);
+  \node[font=\ttfamily\small] at (0.25,-1.25) {2};
+  \node[font=\ttfamily\small] at (1.05,-1.25) {ADDD};
+  \node[font=\ttfamily\small] at (2.9,-1.25) {R(F4),ROB1};
+  \node[anchor=west] at (4.6,-0.7) {multiply station};
+  \draw[ink, fill=fillgray] (4.6,-1.5) rectangle (8.8,-1.0);
+  \draw[ink] (5.1,-1.5) -- (5.1,-1.0); \draw[ink] (6.2,-1.5) -- (6.2,-1.0);
+  \node[font=\ttfamily\small] at (4.85,-1.25) {3};
+  \node[font=\ttfamily\small] at (5.65,-1.25) {DIVD};
+  \node[font=\ttfamily\small] at (7.5,-1.25) {ROB2,R(F6)};
+  \node[anchor=west] at (9.2,-0.7) {load buffer};
+  \draw[ink, fill=fillgray] (9.2,-1.5) rectangle (11.4,-1.0);
+  \draw[ink] (9.7,-1.5) -- (9.7,-1.0);
+  \node[font=\ttfamily\small] at (9.45,-1.25) {1};
+  \node[font=\ttfamily\small] at (10.55,-1.25) {10+R2};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-mispredict-flush}{Recovery from the mispredicted BNEZ: the entries after the branch, ROB5 to ROB7, are flushed, the entries before it continue, and fetch restarts at Exit.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\rh{0.55}
+  \foreach \i/\ins/\fc in {1/{LD F0,10(R2)}/fillgray, 2/{ADDD F10,F4,F0}/fillgray, 3/{DIVD F2,F10,F6}/fillgray, 4/{BNEZ F2,Exit}/fillgray!0, 5/{LD F4,0(R3)}/warnlight, 6/{ADDD F0,F4,F6}/warnlight, 7/{SD F4,0(R3)}/warnlight} {
+    \pgfmathsetmacro{\y}{(\i-1)*\rh}
+    \fill[\fc] (0,\y) rectangle (5.2,\y+\rh);
+    \draw[ink, line width=0.6pt] (0,\y) rectangle (5.2,\y+\rh);
+    \node at (0.6,\y+0.275) {ROB\i};
+    \node[font=\ttfamily\small] at (3.2,\y+0.275) {\ins};
+  }
+  \draw[ink, line width=0.6pt] (1.2,0) -- (1.2,3.85);
+  \foreach \i in {5,6,7} {
+    \pgfmathsetmacro{\y}{(\i-1)*\rh}
+    \draw[warnred, line width=0.9pt] (1.3,\y+0.08) -- (5.1,\y+\rh-0.08);
+    \draw[warnred, line width=0.9pt] (1.3,\y+\rh-0.08) -- (5.1,\y+0.08);
+  }
+  \draw[decorate, decoration={brace, amplitude=6pt}, warnred, line width=0.8pt] (5.4,3.85) -- (5.4,2.2) node[midway, right=8pt, align=left, text=warnred] {after the branch:\\flushed, nothing written};
+  \draw[decorate, decoration={brace, amplitude=6pt}, muted, line width=0.8pt] (5.4,1.65) -- (5.4,0) node[midway, right=8pt, align=left, text=ink] {before the branch:\\continue and commit in order};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, align=center, text width=3.4cm] (f) at (-2.6,4.4) {instruction fetch\\restarts at \texttt{Exit}};
+  \draw[->, accent, line width=0.9pt] (0,1.925) -- (-2.6,1.925) -- (f.south);
+  \node[anchor=north east] at (-0.1,1.85) {mispredicted branch};
+  \node[anchor=north] at (0.6,-0.05) {oldest};
+  \node[anchor=south] at (0.6,3.9) {newest};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-dual-issue-pipeline}{The dual-issue MIPS pipeline of slide 24: an integer instruction and a floating point instruction enter IF together in every cycle, so three pairs finish in cycles 5, 6 and 7.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\cw{1.45}
+  \def\rh{0.62}
+  \foreach \c in {1,...,7} { \node[font=\sffamily\small\bfseries] at (\c*\cw,0.55) {\c}; }
+  \node[anchor=east, font=\sffamily\small\bfseries] at (0.4,0.55) {clock cycle};
+  \foreach \r/\lab/\dr/\fl/\p in {0/Integer instruction/accent/accentlight/0, 1/FP instruction/violet/violetlight/0, 2/Integer instruction/accent/accentlight/1, 3/FP instruction/violet/violetlight/1, 4/Integer instruction/accent/accentlight/2, 5/FP instruction/violet/violetlight/2} {
+    \pgfmathsetmacro{\y}{-\r*\rh}
+    \node[anchor=east, text=\dr] at (0.4,\y) {\lab};
+    \foreach \s/\st in {0/IF,1/ID,2/EX,3/MEM,4/WB} {
+      \pgfmathsetmacro{\x}{(\p+\s+1)*\cw}
+      \node[draw=\dr, fill=\fl, line width=0.7pt, rounded corners=2pt, minimum width=1.25cm, minimum height=0.48cm] at (\x,\y) {\st};
+    }
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l42-static-dual-issue}{MIPS with static dual issue (slide 26, simplified): one packet holds an ALU or branch instruction (blue slot) and a load or store (violet slot), with a second ALU for addresses, a second sign-extend unit and a register file with four read and two write ports.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.7pt, x=0.9cm]
+  % pipeline registers
+  \foreach \x/\lab in {4.6/{IF/ID}, 9.0/{ID/EX}, 11.9/{EX/MEM}, 15.0/{MEM/WB}} {
+    \draw[muted, fill=gridgray] (\x,0) rectangle (\x+0.3,4.7);
+    \node[below, text=muted] at (\x+0.15,0) {\lab};
+  }
+  % PC multiplexor, PC, instruction memory
+  \node[draw=ink, rounded corners=6pt, minimum width=0.5cm, minimum height=1.4cm, align=center, inner sep=1pt] (mux) at (0.7,2.6) {M\\u\\x};
+  \draw[->] (-0.4,2.6) node[left] {80000180} -- (mux.west);
+  \node[draw=ink, minimum width=0.6cm, minimum height=0.6cm] (pc) at (1.7,2.6) {PC};
+  \draw[->] (mux.east) -- (pc.west);
+  \node[draw=ink, fill=fillgray, align=center, minimum width=1.6cm, minimum height=2.0cm] (im) at (3.2,2.6) {Instruction\\memory};
+  \draw[->] (pc.east) -- (im.west);
+  \draw[->, accent, line width=0.9pt] (4.0,3.0) -- (4.6,3.0);
+  \draw[->, violet, line width=0.9pt] (4.0,2.2) -- (4.6,2.2);
+  % PC + 4 adder
+  \node[draw=ink, minimum width=0.9cm, minimum height=0.6cm] (add4) at (3.2,4.3) {Add};
+  \draw[->] (1.7,2.9) -- (1.7,4.3) -- (add4.west);
+  \draw[->] (2.3,3.95) node[left] {4} -- (2.75,3.95);
+  \draw[->] (add4.east) -- (4.6,4.3);
+  \draw[->] (4.2,4.3) -- (4.2,5.3) -- (0.55,5.3) -- (0.55,3.3);
+  \node[above] at (2.4,5.3) {PC + 4};
+  % branch target adder (inputs not drawn)
+  \node[draw=ink, minimum width=1.8cm, minimum height=0.55cm] (bt) at (7.0,5.95) {branch target};
+  \draw[->] (bt.north) -- (7.0,6.5) -- (0.85,6.5) -- (0.85,3.3);
+  % register file
+  \node[draw=ink, fill=fillgray, align=center, minimum width=2.0cm, minimum height=2.4cm] (rf) at (7.0,3.1) {Registers};
+  \draw[->, accent, line width=0.9pt] (4.9,3.8) -- (6.0,3.8);
+  \draw[->, violet, line width=0.9pt] (4.9,2.5) -- (6.0,2.5);
+  \draw[->, accent, line width=0.9pt] (8.0,4.0) -- (9.0,4.0);
+  \draw[->, accent, line width=0.9pt] (8.0,3.5) -- (9.0,3.5);
+  \draw[->, violet, line width=0.9pt] (8.0,2.8) -- (9.0,2.8);
+  \draw[->, violet, line width=0.9pt] (8.0,2.3) -- (9.0,2.3);
+  % sign-extend units
+  \node[draw=accent, ellipse, align=center, inner sep=1pt, text=accent, font=\sffamily\scriptsize] (se1) at (6.6,1.1) {Sign-\\extend};
+  \node[draw=violet, ellipse, align=center, inner sep=1pt, text=violet, font=\sffamily\scriptsize] (se2) at (7.6,0.42) {Sign-\\extend};
+  \draw[->, accent, line width=0.9pt] (4.9,1.1) -- (se1.west);
+  \draw[->, violet, line width=0.9pt] (4.9,0.42) -- (se2.west);
+  \draw[->, accent, line width=0.9pt] (se1.east) -- (9.0,1.1);
+  \draw[->, violet, line width=0.9pt] (se2.east) -- (9.0,0.42);
+  % ALU slot (blue)
+  \node[draw=accent, fill=accentlight, line width=0.9pt, minimum width=0.9cm, minimum height=1.2cm] (alu) at (10.9,3.55) {ALU};
+  \draw[->, accent, line width=0.9pt] (9.3,4.0) -- (alu.west |- 0,4.0);
+  \draw[->, accent, line width=0.9pt] (9.3,3.5) -- (alu.west |- 0,3.5);
+  \draw[->, accent, line width=0.9pt] (9.3,1.1) -- (9.6,1.1) -- (9.6,3.1) -- (alu.west |- 0,3.1);
+  \draw[->, accent, line width=0.9pt] (alu.east) -- (11.9,3.55);
+  \draw[->, accent, line width=0.9pt] (12.2,3.55) -- (15.0,3.55);
+  % load or store slot (violet)
+  \node[draw=violet, fill=violetlight, line width=0.9pt, align=center, minimum width=0.9cm, minimum height=1.2cm] (aalu) at (10.9,1.15) {ALU};
+  \node[text=violet, font=\sffamily\scriptsize] at (10.9,0.32) {address};
+  \draw[->, violet, line width=0.9pt] (9.3,2.3) -- (10.0,2.3) -- (10.0,1.45) -- (aalu.west |- 0,1.45);
+  \draw[->, violet, line width=0.9pt] (9.3,0.42) -- (10.2,0.42) -- (10.2,0.85) -- (aalu.west |- 0,0.85);
+  \draw[->, violet, line width=0.9pt] (9.3,2.8) -- (11.9,2.8);
+  \draw[->, violet, line width=0.9pt] (aalu.east) -- (11.9,1.15);
+  \node[draw=violet, fill=violetlight, line width=0.9pt, align=center, minimum width=1.5cm, minimum height=1.6cm] (dm) at (13.4,1.4) {Data\\memory};
+  \draw[->, violet, line width=0.9pt] (12.2,1.15) -- (dm.west |- 0,1.15);
+  \draw[->, violet, line width=0.9pt] (12.2,2.8) -- (12.4,2.8) -- (12.4,1.85) -- (dm.west |- 0,1.85);
+  \draw[->, violet, line width=0.9pt] (dm.east) -- (15.0,1.4);
+  % write back: two write ports
+  \draw[->, accent, line width=0.9pt] (15.3,3.55) -- (15.6,3.55) -- (15.6,5.0) -- (7.4,5.0) -- (7.4,4.3);
+  \draw[->, violet, line width=0.9pt] (15.3,1.4) -- (15.9,1.4) -- (15.9,5.25) -- (6.6,5.25) -- (6.6,4.3);
+\end{tikzpicture}
+\end{diagram}

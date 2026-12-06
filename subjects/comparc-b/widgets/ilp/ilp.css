@@ -1,0 +1,104 @@
+/* Styles of the ilp pack. Builds on the app's widgets.css (w-root, w-table,
+   w-work, w-stats, w-player and so on); every class here carries the prefix
+   w-ilp- and every colour comes from the shared tokens. Marks never rely on
+   colour alone: stall rows are dashed and italic, the rows that changed in
+   the current cycle are bold with a bar, idle stations and committed
+   entries are muted. */
+
+.w-ilp-area {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.w-ilp-nums {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.w-ilp-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.w-ilp-table td,
+.w-ilp-table th {
+  white-space: nowrap;
+}
+.w-ilp-table td.w-mono,
+.w-ilp-table th.w-mono {
+  font-size: 0.82rem;
+}
+
+.w-ilp-caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 0.3rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.w-ilp-stall > * {
+  color: var(--warn);
+  background: var(--warn-soft);
+  font-style: italic;
+}
+.w-ilp-stall > td.w-mono {
+  outline: 1px dashed var(--warn);
+  outline-offset: -3px;
+}
+
+.w-ilp-row-on > * {
+  font-weight: 600;
+  background: var(--accent-soft);
+}
+.w-ilp-row-on > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.w-ilp-idle > *,
+.w-ilp-done > * {
+  color: var(--text-muted);
+}
+.w-ilp-done > td:last-child {
+  font-style: italic;
+}
+
+.w-ilp-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+.w-ilp-pair > .w-scroll {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.w-ilp-regs td,
+.w-ilp-regs th {
+  min-width: 3.2rem;
+  text-align: center;
+}
+.w-ilp-regs tbody th {
+  text-align: left;
+}
+.w-ilp-tag {
+  font-weight: 600;
+}
+
+.w-ilp-lines p {
+  margin: 0;
+}
+.w-ilp-events {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.w-ilp-player [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}

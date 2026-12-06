@@ -5,7 +5,12 @@
       "L21"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l21a-data-hazards",
+      "l21a-dependences",
+      "l21a-software-solution",
+      "l21a-forwarding-idea"
+    ]
   },
   "t42": {
     "text": "Hazard detection conditions, the forwarding unit and its multiplexor control",
@@ -13,7 +18,14 @@
       "L21"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l21a-forwarding-unit",
+      "l21a-hazard-conditions",
+      "l21a-forwarding-muxes",
+      "l21a-forwarding-rules",
+      "l21a-forwarding-datapath",
+      "l21a-forwarding-trace"
+    ]
   },
   "t43": {
     "text": "Load use hazards: hazard detection unit, stalls and bubbles",
@@ -21,7 +33,14 @@
       "L21"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l21a-hazard-detection-unit",
+      "l21a-load-use",
+      "l21a-stall-condition",
+      "l21a-stall-mechanics",
+      "l21a-stalling-trace",
+      "l21a-stalling-example"
+    ]
   },
   "t44": {
     "text": "Control hazards: predict not taken, flushing, moving the branch decision to ID",
@@ -29,7 +48,15 @@
       "L21"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l21b-control-hazards",
+      "l21b-branch-in-mem",
+      "l21b-predict-not-taken",
+      "l21b-branch-in-id",
+      "l21b-id-branch-hardware",
+      "l21b-if-flush",
+      "l21b-branch-taken-trace"
+    ]
   },
   "t45": {
     "text": "Data hazards for branches and the branch performance comparison",
@@ -37,7 +64,15 @@
       "L21"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l21b-branch-data-hazards",
+      "l21b-branch-fwd-0stall",
+      "l21b-branch-1stall",
+      "l21b-branch-2stalls",
+      "l21b-performance-comparison",
+      "l21b-perf-baselines",
+      "l21b-pipelined-cpi"
+    ]
   },
   "t46": {
     "text": "Delayed branch technique and static branch prediction",
@@ -45,7 +80,11 @@
       "L25"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l25-static-techniques",
+      "l25-delayed-branch",
+      "l25-static-prediction"
+    ]
   },
   "t47": {
     "text": "Dynamic prediction: one bit, two bit and n bit predictors",
@@ -53,7 +92,12 @@
       "L25"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l25-one-bit-predictor",
+      "l25-two-bit-predictor",
+      "l25-two-bit-accuracy",
+      "l25-n-bit-counters"
+    ]
   },
   "t48": {
     "text": "Correlating (m,n) predictors and branch history table size",
@@ -61,7 +105,12 @@
       "L25"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l25-correlating-predictors",
+      "l25-mn-predictors",
+      "l25-correlating-accuracy",
+      "l25-bht-size"
+    ]
   },
   "t49": {
     "text": "Tournament predictors (Alpha 21264) and prediction accuracy",
@@ -69,7 +118,12 @@
       "L25"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l25-tournament-predictors",
+      "l25-alpha-21264",
+      "l25-tournament-example",
+      "l25-prediction-accuracy"
+    ]
   },
   "t50": {
     "text": "Branch target buffer",
@@ -77,7 +131,9 @@
       "L25"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l25-branch-target-buffer"
+    ]
   },
   "t51": {
     "text": "Memory hierarchy, locality, SRAM review",
@@ -85,7 +141,12 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30a-hierarchy",
+      "l30a-why-hierarchy",
+      "l30a-locality",
+      "l30a-dram-sram"
+    ]
   },
   "t52": {
     "text": "Cache design parameters and direct mapped caches: mapping, address subdivision, worked mapping examples",
@@ -93,7 +154,17 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30a-cache-basics",
+      "l30a-cache-parameters",
+      "l30a-mapping-function",
+      "l30a-direct-mapped-cache",
+      "l30a-modulo-mapping",
+      "l30a-dm-trace",
+      "l30a-address-split",
+      "l30a-mips-subdivision",
+      "l30a-cache-bits"
+    ]
   },
   "t53": {
     "text": "Cache hits and misses, read and write policies, block size and miss rate",
@@ -101,7 +172,15 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30a-hits-misses",
+      "l30a-hit-miss-terms",
+      "l30a-read-miss",
+      "l30a-write-policies",
+      "l30a-larger-blocks",
+      "l30a-multiword-blocks",
+      "l30a-block-size-miss-rate"
+    ]
   },
   "t54": {
     "text": "Measuring and improving cache performance: memory stall cycles and effective CPI",
@@ -109,7 +188,12 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30a-memory-bandwidth",
+      "l30a-cache-performance",
+      "l30a-stall-cycles",
+      "l30a-performance-example"
+    ]
   },
   "t55": {
     "text": "Fully associative and set associative mapping, associativity examples, replacement policy",
@@ -117,7 +201,21 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30b-fully-associative",
+      "l30b-dm-limitation",
+      "l30b-fa-mapping",
+      "l30b-set-associative-mapping",
+      "l30b-sets-and-ways",
+      "l30b-two-way-split",
+      "l30b-k-way-organisation",
+      "l30b-associativity",
+      "l30b-placement-spectrum",
+      "l30b-associativity-example",
+      "l30b-four-way-hardware",
+      "l30b-associativity-chart",
+      "l30b-replacement"
+    ]
   },
   "t56": {
     "text": "Multilevel caches, local versus global miss rates",
@@ -125,7 +223,13 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30b-multilevel-caches",
+      "l30b-why-l2",
+      "l30b-two-level-example",
+      "l30b-local-global",
+      "l30b-real-caches"
+    ]
   },
   "t57": {
     "text": "Sources of misses (3Cs) and techniques: victim cache, hardware prefetching, miss penalty reduction, non blocking caches, way prediction, inclusive versus exclusive caches",
@@ -133,7 +237,17 @@
       "L30"
     ],
     "module": "Module 5: Memory Hierarchy in Computing Systems",
-    "sections": []
+    "sections": [
+      "l30b-three-cs",
+      "l30b-optimisations",
+      "l30b-victim-cache",
+      "l30b-prefetching",
+      "l30b-read-priority",
+      "l30b-early-restart",
+      "l30b-non-blocking",
+      "l30b-way-prediction",
+      "l30b-inclusive-exclusive"
+    ]
   },
   "t58": {
     "text": "Instruction level parallelism and loop level parallelism; data, name (anti and output) and control dependences and the hazards they cause",
@@ -141,7 +255,20 @@
       "L37"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l37a-ilp",
+      "l37a-pipeline-cpi",
+      "l37a-two-approaches",
+      "l37a-basic-blocks",
+      "l37a-data-dependences",
+      "l37a-true-dependence",
+      "l37a-anti-dependence",
+      "l37a-output-dependence",
+      "l37a-correctness",
+      "l37a-exception-behaviour",
+      "l37a-data-flow",
+      "l37a-control-dependence"
+    ]
   },
   "t59": {
     "text": "Compiler techniques: scheduling an FP loop, loop unrolling and its limits",
@@ -149,7 +276,17 @@
       "L37"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l37a-loop-scheduling",
+      "l37a-loop-latencies",
+      "l37a-loop-stalls",
+      "l37a-scheduled-loop",
+      "l37a-loop-unrolling",
+      "l37a-unroll-four",
+      "l37a-n-mod-k",
+      "l37a-unrolled-scheduled",
+      "l37a-unrolling-limits"
+    ]
   },
   "t60": {
     "text": "Dynamic scheduling: motivation and the Tomasulo organization (reservation stations, common data bus)",
@@ -157,7 +294,16 @@
       "L37"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l37b-why-dynamic",
+      "l37b-static-vs-dynamic",
+      "l37b-pass-the-stall",
+      "l37b-issue-read-operands",
+      "l37b-tomasulo",
+      "l37b-tomasulo-origin",
+      "l37b-tomasulo-organization",
+      "l37b-tags"
+    ]
   },
   "t61": {
     "text": "Tomasulo's three stages and the cycle by cycle example",
@@ -165,7 +311,15 @@
       "L37"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l37b-three-stages",
+      "l37b-example",
+      "l37b-example-setup",
+      "l37b-example-issue",
+      "l37b-example-quick",
+      "l37b-example-divide",
+      "l37b-example-lessons"
+    ]
   },
   "t62": {
     "text": "Tomasulo loop example, drawbacks, and precise interrupts",
@@ -173,7 +327,21 @@
       "L37"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l37b-drawbacks",
+      "l37c-loop-example",
+      "l37c-loop-setup",
+      "l37c-loop-issue",
+      "l37c-loads-return",
+      "l37c-loop-multiplies",
+      "l37c-loop-stores",
+      "l37c-register-renaming",
+      "l37c-precise-interrupts",
+      "l37c-ooo-completion",
+      "l37c-four-conditions",
+      "l37c-speculation-link",
+      "l37c-summary"
+    ]
   },
   "t63": {
     "text": "Hardware speculation and the reorder buffer",
@@ -181,7 +349,11 @@
       "L42"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l42-speculation",
+      "l42-speculative-tomasulo",
+      "l42-reorder-buffer"
+    ]
   },
   "t64": {
     "text": "Speculative Tomasulo: four steps and worked example",
@@ -189,7 +361,11 @@
       "L42"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l42-four-steps",
+      "l42-speculative-example",
+      "l42-mispredict-recovery"
+    ]
   },
   "t65": {
     "text": "Memory hazards and exceptions under speculation",
@@ -197,7 +373,10 @@
       "L42"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l42-memory-hazards",
+      "l42-exceptions"
+    ]
   },
   "t66": {
     "text": "Multiple issue: getting CPI below 1, static dual issue MIPS",
@@ -205,6 +384,11 @@
       "L42"
     ],
     "module": "Module 6: Advanced Concepts in Pipelining",
-    "sections": []
+    "sections": [
+      "l42-multiple-issue",
+      "l42-issue-flavours",
+      "l42-dual-issue-pipeline",
+      "l42-static-scheduling"
+    ]
   }
 }

@@ -1,13 +1,355 @@
-% Diagrams-only source for part18 (Lecture 37, Instruction Level Parallelism I (slides 60 to 88)).
+% Diagrams-only source for part18 (Lecture 37, Instruction Level Parallelism I, slides 60 to 88).
 % Notes text lives only in web-content/part18.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l37c-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part18
-% Check the TikZ alone with: tex/build-part.sh part18 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l37c-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: violet = iteration 1, green = iteration 2 (the slides use magenta and
+% green), unshaded = iteration 3, grey = iteration 4 or waiting, blue = a tag
+% that waits for a station or the CDB, amber = this cycle's CDB write or the
+% unexplained load delay, red = the stall at issue.
+
+\begin{diagram}{l37c-loop-listing}{The loop body written out for iterations 1 and 2, with the address each load and store uses and the data flow inside each iteration (notes' drawing from slide 60).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  insv/.style={draw=violet, fill=violetlight, line width=0.7pt, rounded corners=2pt, minimum width=3.9cm, minimum height=0.95cm, align=center, inner sep=2pt},
+  insg/.style={draw=okgreen, fill=oklight, line width=0.7pt, rounded corners=2pt, minimum width=3.9cm, minimum height=0.95cm, align=center, inner sep=2pt},
+  intg/.style={draw=muted, fill=fillgray, line width=0.6pt, rounded corners=2pt, minimum width=3.9cm, minimum height=0.95cm, align=center, inner sep=2pt}]
+  % iteration 1
+  \node[font=\sffamily\small\bfseries, text=violet] at (0,1.0) {Iteration 1 (\texttt{R1} = 80)};
+  \node[insv] (a1) at (0,0) {\texttt{LD F0 0 R1}\\ address $0 + 80 = 80$};
+  \node[insv] (a2) at (0,-1.7) {\texttt{MULTD F4 F0 F2}};
+  \node[insv] (a3) at (0,-3.4) {\texttt{SD F4 0 R1}\\ address 80};
+  \node[intg] (a4) at (0,-5.1) {\texttt{SUBI R1 R1 \#8}\\ \texttt{R1} becomes $80 - 8 = 72$};
+  \node[intg] (a5) at (0,-6.8) {\texttt{BNEZ R1 Loop}\\ 72 is not 0: back to Loop};
+  \draw[->, violet, line width=0.8pt] (a1) -- node[left] {\texttt{F0}} (a2);
+  \draw[->, violet, line width=0.8pt] (a2) -- node[left] {\texttt{F4}} (a3);
+  \draw[->, muted, line width=0.6pt] (a3) -- (a4);
+  \draw[->, muted, line width=0.6pt] (a4) -- (a5);
+  % iteration 2
+  \node[font=\sffamily\small\bfseries, text=okgreen] at (8,1.0) {Iteration 2 (\texttt{R1} = 72)};
+  \node[insg] (b1) at (8,0) {\texttt{LD F0 0 R1}\\ address $0 + 72 = 72$};
+  \node[insg] (b2) at (8,-1.7) {\texttt{MULTD F4 F0 F2}};
+  \node[insg] (b3) at (8,-3.4) {\texttt{SD F4 0 R1}\\ address 72};
+  \node[intg] (b4) at (8,-5.1) {\texttt{SUBI R1 R1 \#8}\\ \texttt{R1} becomes $72 - 8 = 64$};
+  \node[intg] (b5) at (8,-6.8) {\texttt{BNEZ R1 Loop}};
+  \draw[->, okgreen, line width=0.8pt] (b1) -- node[right] {\texttt{F0}} (b2);
+  \draw[->, okgreen, line width=0.8pt] (b2) -- node[right] {\texttt{F4}} (b3);
+  \draw[->, muted, line width=0.6pt] (b3) -- (b4);
+  \draw[->, muted, line width=0.6pt] (b4) -- (b5);
+  % same names
+  \draw[dashed, muted, line width=0.7pt] (a1.east) -- node[above] {both write \texttt{F0}} (b1.west);
+  \draw[dashed, muted, line width=0.7pt] (a2.east) -- node[above] {both write \texttt{F4}} (b2.west);
+  \draw[dashed, muted, line width=0.7pt] (a3.east) -- node[above] {both read \texttt{F4}} (b3.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-loop-snapshot-cycle8}{The load buffers, multiply stations, store buffers and register result status at cycle 8, with an arrow from each waiting entry to the station it names (redraws slide 69).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  tbl/.style={matrix of nodes, ampersand replacement=\&, nodes in empty cells, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+    nodes={draw=gridgray, line width=0.5pt, minimum height=0.58cm, inner sep=1pt, anchor=center},
+    row 1/.style={nodes={fill=fillgray, font=\sffamily\small\bfseries}}},
+  v1/.style={nodes={text=violet}}, v2/.style={nodes={text=okgreen}},
+  tag/.style={->, accent, line width=0.8pt}]
+  \matrix (st) at (0,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.25cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}, column 4/.style={nodes={minimum width=1.15cm}}] {
+    Name \& Busy \& Addr \& Fu \\
+    Store1 \& Yes \& 80 \& Mult1 \\
+    Store2 \& Yes \& 72 \& Mult2 \\
+    Store3 \& No \& \& \\
+  };
+  \matrix (mu) at (4.9,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.2cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=1.3cm}}, column 4/.style={nodes={minimum width=0.9cm}},
+    column 5/.style={nodes={minimum width=1.0cm}}, column 6/.style={nodes={minimum width=1.1cm}}] {
+    Name \& Busy \& Op \& Vj \& Vk \& Qj \\
+    Mult1 \& Yes \& MULTD \& \& R(F2) \& Load1 \\
+    Mult2 \& Yes \& MULTD \& \& R(F2) \& Load2 \\
+  };
+  \matrix (ld) at (12.25,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.2cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}] {
+    Name \& Busy \& Addr \\
+    Load1 \& Yes \& 80 \\
+    Load2 \& Yes \& 72 \\
+    Load3 \& No \& \\
+  };
+  \node[above=2pt of st.north, font=\sffamily\small\bfseries] {Store buffers};
+  \node[above=2pt of mu.north, font=\sffamily\small\bfseries] {Multiply stations};
+  \node[above=2pt of ld.north, font=\sffamily\small\bfseries] {Load buffers};
+  \matrix (rg) at (4.9,-3.1) [tbl, anchor=north west, row 2/.style={nodes={text=okgreen}},
+    column 1/.style={nodes={minimum width=1.2cm, text=ink}}, column 2/.style={nodes={minimum width=1.3cm}},
+    column 3/.style={nodes={minimum width=1.3cm}}] {
+    \texttt{R1} \& \texttt{F0} \& \texttt{F4} \\
+    72 \& Load2 \& Mult2 \\
+  };
+  \node[left=4pt of rg, align=right, font=\sffamily\small\bfseries] {Register result\\status, cycle 8};
+  % tags
+  \draw[tag] (st-2-4.east) -- (mu-2-1.west);
+  \draw[tag] (st-3-4.east) -- (mu-3-1.west);
+  \draw[tag] (mu-2-6.east) -- (ld-2-1.west);
+  \draw[tag] (mu-3-6.east) -- (ld-3-1.west);
+  \draw[tag, rounded corners=4pt] (rg-2-2.south) -- ++(0,-0.35) -| ($(ld-3-3.east)+(0.45,0)$) -- (ld-3-3.east);
+  \draw[tag, rounded corners=4pt] (rg-1-3.north) -- ++(0,0.4) -| (mu-3-1.south);
+  \node[anchor=north west, text=muted, align=left] at (-0.1,-4.75) {Add1 to Add3 are empty and not drawn. Time and Qk are empty this cycle.};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-loop-snapshot-cycle10}{The tables at cycle 10: Load1 has written M[80] into Mult1, which starts with Time 4, while iteration 2's load completes three cycles later than its 1-cycle hit would give (redraws slide 71).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  tbl/.style={matrix of nodes, ampersand replacement=\&, nodes in empty cells, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+    nodes={draw=gridgray, line width=0.5pt, minimum height=0.58cm, inner sep=1pt, anchor=center},
+    row 1/.style={nodes={fill=fillgray, font=\sffamily\small\bfseries}}},
+  v1/.style={nodes={text=violet}}, v2/.style={nodes={text=okgreen}},
+  tag/.style={->, accent, line width=0.8pt}]
+  % instruction status strip
+  \matrix (is) at (0,2.95) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.0cm}}, column 2/.style={nodes={minimum width=1.9cm}},
+    column 3/.style={nodes={minimum width=1.0cm}}, column 4/.style={nodes={minimum width=1.6cm}},
+    column 5/.style={nodes={minimum width=1.7cm}}] {
+    ITER \& Instruction \& Issue \& Exec Comp \& Write Result \\
+    1 \& LD \& 1 \& 9 \& 10 \\
+    2 \& LD \& 6 \& 10 \& \\
+  };
+  \draw[warnred, line width=1.1pt, rounded corners=2pt] ($(is-3-4.south west)+(0.06,0.06)$) rectangle ($(is-3-4.north east)+(-0.06,-0.06)$);
+  \node[anchor=west, text=warnred, align=left] at ($(is.east)+(0.3,-0.5)$) {stated 1 clock hit gives\\$6 + 1 = 7$; slide 71 shows 10};
+  \draw[->, warnred, line width=0.7pt] ($(is.east)+(0.3,-0.5)$) -- (is-3-4.east);
+  \matrix (st) at (0,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.25cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}, column 4/.style={nodes={minimum width=1.15cm}}] {
+    Name \& Busy \& Addr \& Fu \\
+    Store1 \& Yes \& 80 \& Mult1 \\
+    Store2 \& Yes \& 72 \& Mult2 \\
+    Store3 \& No \& \& \\
+  };
+  \matrix (mu) at (4.75,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=0.85cm}}, column 2/.style={nodes={minimum width=1.2cm}},
+    column 3/.style={nodes={minimum width=0.85cm}}, column 4/.style={nodes={minimum width=1.3cm}},
+    column 5/.style={nodes={minimum width=1.05cm}}, column 6/.style={nodes={minimum width=1.0cm}},
+    column 7/.style={nodes={minimum width=1.1cm}}] {
+    Time \& Name \& Busy \& Op \& Vj \& Vk \& Qj \\
+    4 \& Mult1 \& Yes \& MULTD \& M[80] \& R(F2) \& \\
+    \& Mult2 \& Yes \& MULTD \& \& R(F2) \& Load2 \\
+  };
+  \matrix (ld) at (13.0,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.2cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}] {
+    Name \& Busy \& Addr \\
+    Load1 \& No \& \\
+    Load2 \& Yes \& 72 \\
+    Load3 \& No \& \\
+  };
+  \node[above=2pt of st.north, font=\sffamily\small\bfseries] {Store buffers};
+  \node[above=2pt of mu.north, font=\sffamily\small\bfseries] {Multiply stations};
+  \node[above=2pt of ld.north, font=\sffamily\small\bfseries] {Load buffers};
+  \matrix (rg) at (4.75,-3.1) [tbl, anchor=north west, row 2/.style={nodes={text=okgreen}},
+    column 1/.style={nodes={minimum width=1.2cm, text=ink}}, column 2/.style={nodes={minimum width=1.3cm}},
+    column 3/.style={nodes={minimum width=1.3cm}}] {
+    \texttt{R1} \& \texttt{F0} \& \texttt{F4} \\
+    64 \& Load2 \& Mult2 \\
+  };
+  \node[left=4pt of rg, align=right, font=\sffamily\small\bfseries] {Register result\\status, cycle 10};
+  % CDB write of this cycle
+  \draw[->, amber, line width=1.1pt] (ld-2-1.west) -- (mu-2-7.east);
+  \node[anchor=north west, text=amber, align=left] at (-0.1,-4.75) {Amber arrow: Load1 writes M[80] on the CDB this cycle, and Mult1 takes it as Vj.};
+  % tags still waiting
+  \draw[tag] (st-2-4.east) -- (mu-2-1.west);
+  \draw[tag] (st-3-4.east) -- (mu-3-1.west);
+  \draw[tag] (mu-3-7.east) -- (ld-3-1.west);
+  \draw[tag, rounded corners=4pt] (rg-2-2.south) -- ++(0,-0.35) -| ($(ld-3-3.east)+(0.45,0)$) -- (ld-3-3.east);
+  \draw[tag, rounded corners=4pt] (rg-1-3.north) -- ++(0,0.4) -| (mu-3-2.south);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-loop-snapshot-cycle16}{The tables at cycle 16: both stores hold their products, Mult2 is free, and iteration 3's multiply has finally issued into Mult1, where it waits for Load3 (redraws slide 77).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  tbl/.style={matrix of nodes, ampersand replacement=\&, nodes in empty cells, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+    nodes={draw=gridgray, line width=0.5pt, minimum height=0.58cm, inner sep=1pt, anchor=center},
+    row 1/.style={nodes={fill=fillgray, font=\sffamily\small\bfseries}}},
+  v1/.style={nodes={text=violet}}, v2/.style={nodes={text=okgreen}},
+  tag/.style={->, accent, line width=0.8pt}]
+  \matrix (st) at (0,0) [tbl, anchor=north west, row 2/.style={v1}, row 3/.style={v2},
+    column 1/.style={nodes={minimum width=1.25cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}, column 4/.style={nodes={minimum width=1.6cm}}] {
+    Name \& Busy \& Addr \& Fu \\
+    Store1 \& Yes \& 80 \& {[80]*F2} \\
+    Store2 \& Yes \& 72 \& {[72]*F2} \\
+    Store3 \& No \& \& \\
+  };
+  \matrix (mu) at (5.25,0) [tbl, anchor=north west,
+    column 1/.style={nodes={minimum width=0.85cm}}, column 2/.style={nodes={minimum width=1.2cm}},
+    column 3/.style={nodes={minimum width=0.85cm}}, column 4/.style={nodes={minimum width=1.3cm}},
+    column 5/.style={nodes={minimum width=0.8cm}}, column 6/.style={nodes={minimum width=1.0cm}},
+    column 7/.style={nodes={minimum width=1.1cm}}] {
+    Time \& Name \& Busy \& Op \& Vj \& Vk \& Qj \\
+    4 \& Mult1 \& Yes \& MULTD \& \& R(F2) \& Load3 \\
+    \& Mult2 \& No \& \& \& \& \\
+  };
+  \matrix (ld) at (13.25,0) [tbl, anchor=north west,
+    column 1/.style={nodes={minimum width=1.2cm}}, column 2/.style={nodes={minimum width=0.85cm}},
+    column 3/.style={nodes={minimum width=0.75cm}}] {
+    Name \& Busy \& Addr \\
+    Load1 \& No \& \\
+    Load2 \& No \& \\
+    Load3 \& Yes \& 64 \\
+  };
+  \node[above=2pt of st.north, font=\sffamily\small\bfseries] {Store buffers};
+  \node[above=2pt of mu.north, font=\sffamily\small\bfseries] (mut) {Multiply stations};
+  \node[above=2pt of ld.north, font=\sffamily\small\bfseries] {Load buffers};
+  \node[above=1pt of mut, text=warnred, draw=warnred, fill=warnlight, rounded corners=2pt, inner sep=3pt] {iteration 3 \texttt{MULTD} could not issue in cycles 12 to 15};
+  \matrix (rg) at (5.25,-3.1) [tbl, anchor=north west,
+    column 1/.style={nodes={minimum width=1.2cm}}, column 2/.style={nodes={minimum width=1.3cm}},
+    column 3/.style={nodes={minimum width=1.3cm}}] {
+    \texttt{R1} \& \texttt{F0} \& \texttt{F4} \\
+    64 \& Load3 \& Mult1 \\
+  };
+  \node[left=4pt of rg, align=right, font=\sffamily\small\bfseries] {Register result\\status, cycle 16};
+  \draw[tag] (mu-2-7.east) -- (ld-4-1.west);
+  \draw[tag, rounded corners=4pt] (rg-2-2.south) -- ++(0,-0.35) -| ($(ld-4-3.east)+(0.45,0)$) -- (ld-4-3.east);
+  \draw[tag, rounded corners=4pt] (rg-1-3.north) -- ++(0,0.35) -| ($(mu-2-1.west)+(-0.35,0)$) -- (mu-2-1.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-loop-timeline}{The loop example as a timeline over cycles 1 to 20: issue, waiting, executing and writing for every instruction of iterations 1 to 4, with the stalled issue of iteration 3's multiply (notes' drawing from slides 62 to 81).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.55cm, y=0.48cm]
+  % helpers: cell c of row r spans x in [c-1, c], y in [-r, -r+1]
+  \def\cellfill#1#2#3{\fill[#3] (#2-1,-#1) rectangle (#2,-#1+1);}
+  % header
+  \foreach \c in {1,...,20} { \node at (\c-0.5,0.5) {\c}; }
+  \node[anchor=east, font=\sffamily\small\bfseries] at (-0.2,0.5) {cycle};
+  % row labels: row number / colour / text
+  \foreach \r/\col/\t in {1/violet/1: LD, 2/violet/1: MULTD, 3/violet/1: SD, 4/muted/1: SUBI, 5/muted/1: BNEZ,
+                          6/okgreen/2: LD, 7/okgreen/2: MULTD, 8/okgreen/2: SD, 9/muted/2: SUBI, 10/muted/2: BNEZ,
+                          11/ink/3: LD, 12/ink/3: MULTD, 13/ink/3: SD, 14/muted/3: SUBI, 15/muted/3: BNEZ, 16/muted/4: LD} {
+    \node[anchor=east, text=\col] at (-0.2,-\r+0.5) {\t};
+  }
+  % waiting (grey)
+  \foreach \r/\a/\b in {2/3/10, 3/4/15, 7/8/11, 8/9/16, 11/12/20, 12/17/20, 13/18/20} {
+    \foreach \c in {\a,...,\b} { \cellfill{\r}{\c}{fillgray} }
+  }
+  % executing
+  \foreach \c in {2,...,9} { \cellfill{1}{\c}{violet!35} }
+  \foreach \c in {11,...,14} { \cellfill{2}{\c}{violet!35} }
+  \foreach \c in {16,...,18} { \cellfill{3}{\c}{violet!35} }
+  \cellfill{6}{7}{okgreen!35}
+  \foreach \c in {12,...,15} { \cellfill{7}{\c}{okgreen!35} }
+  \foreach \c in {17,...,19} { \cellfill{8}{\c}{okgreen!35} }
+  % unexplained delay of iteration 2's load
+  \fill[amberlight] (7,-6) rectangle (10,-5);
+  \fill[pattern=north east lines, pattern color=amber] (7,-6) rectangle (10,-5);
+  % stall at issue
+  \foreach \c in {12,...,15} { \cellfill{12}{\c}{warnlight} }
+  \draw[warnred, line width=0.9pt] (11,-12) rectangle (15,-11);
+  % grid
+  \draw[gridgray, line width=0.4pt] (0,0) grid (20,-16);
+  % issue and write marks
+  \foreach \r/\c in {1/1, 2/2, 3/3, 4/4, 5/5, 6/6, 7/7, 8/8, 9/9, 10/10, 11/11, 12/16, 13/17, 14/18, 15/19, 16/20} {
+    \node[font=\sffamily\small\bfseries] at (\c-0.5,-\r+0.5) {I};
+  }
+  \foreach \r/\c in {1/10, 2/15, 3/19, 6/11, 7/16, 8/20} {
+    \node[font=\sffamily\small\bfseries] at (\c-0.5,-\r+0.5) {W};
+  }
+  % notes
+  \node[anchor=west, text=warnred] at (20.3,-11.5) {no free station};
+  \node[anchor=west, text=amber] at (20.3,-5.5) {slides: completes 10};
+  \node[anchor=west, text=muted] at (20.3,-10.5) {no latency given};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-renaming-iterations}{Register renaming across iterations: the station that F0 and F4 name in the register result status over cycles 1 to 20, coloured by iteration (notes' drawing from slides 62 to 81).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.62cm, y=1cm]
+  \foreach \c in {1,...,20} { \node at (\c-0.5,0.45) {\c}; }
+  \node[anchor=east, font=\sffamily\small\bfseries] at (-0.2,0.45) {cycle};
+  \node[anchor=east, font=\sffamily\small\bfseries] at (-0.2,-0.5) {\texttt{F0} names};
+  \node[anchor=east, font=\sffamily\small\bfseries] at (-0.2,-1.9) {\texttt{F4} names};
+  \draw[gridgray, line width=0.4pt] (0,0) -- (20,0);
+  \foreach \c in {0,...,20} { \draw[gridgray, line width=0.3pt] (\c,0) -- (\c,0.1); }
+  % F0 bars: start, end (exclusive), fill, draw, label
+  \foreach \s/\e/\f/\d/\l in {1/6/violetlight/violet/Load1, 6/11/oklight/okgreen/Load2, 11/20/none/ink/Load3, 20/21/fillgray/muted/L1} {
+    \draw[fill=\f, draw=\d, line width=0.7pt, rounded corners=2pt] (\s-1,-0.85) rectangle (\e-1,-0.15);
+    \node at ({(\s+\e)/2-1},-0.5) {\l};
+  }
+  % F4 bars
+  \foreach \s/\e/\f/\d/\l in {2/7/violetlight/violet/Mult1, 7/16/oklight/okgreen/Mult2, 16/21/none/ink/Mult1} {
+    \draw[fill=\f, draw=\d, line width=0.7pt, rounded corners=2pt] (\s-1,-2.25) rectangle (\e-1,-1.55);
+    \node at ({(\s+\e)/2-1},-1.9) {\l};
+  }
+  % cycle 10 note
+  \draw[->, accent, line width=0.8pt] (9.5,-1.25) -- (9.5,-0.9);
+  \node[anchor=west, text=accent] at (9.7,-1.2) {cycle 10: Load1's \texttt{M[80]} goes to Mult1, not to \texttt{F0}};
+  % legend
+  \node[anchor=north west, text=muted] at (0,-2.6) {violet: iteration 1 \quad green: iteration 2 \quad unshaded: iteration 3 \quad grey (L1 = Load1): iteration 4};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-inorder-commit}{In-order issue, out-of-order execution and completion, and in-order commit, drawn for the six instructions of the earlier example (notes' drawing for slides 84 to 86).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ib/.style={draw=accent, fill=accentlight, line width=0.7pt, rounded corners=2pt, minimum width=0.9cm, minimum height=0.7cm},
+  lane/.style={draw=gridgray, line width=0.5pt, rounded corners=3pt}]
+  \def\dx{1.6}
+  \draw[lane] (-0.6,0.6) rectangle (6*\dx-0.2,-0.6);
+  \draw[lane] (-0.6,-2.0) rectangle (6*\dx-0.2,-3.2);
+  \draw[lane] (-0.6,-4.6) rectangle (6*\dx-0.2,-5.8);
+  \node[anchor=east, align=right] at (-0.8,0) {Issue\\(in order)};
+  \node[anchor=east, align=right] at (-0.8,-2.6) {Execute and complete\\(out of order)};
+  \node[anchor=east, align=right] at (-0.8,-5.2) {Commit\\(in order)};
+  \foreach \i in {1,...,6} {
+    \node[ib] (t\i) at ({(\i-1)*\dx+0.3},0) {\i};
+    \node[ib] (c\i) at ({(\i-1)*\dx+0.3},-5.2) {\i};
+  }
+  % completion order 1, 2, 4, 6, 3, 5
+  \foreach \p/\i in {1/1, 2/2, 3/4, 4/6, 5/3, 6/5} {
+    \node[ib] (m\i) at ({(\p-1)*\dx+0.3},-2.6) {\i};
+  }
+  \foreach \i in {1,...,6} {
+    \draw[->, muted, line width=0.7pt] (t\i.south) -- (m\i.north);
+    \draw[->, muted, line width=0.7pt] (m\i.south) -- (c\i.north);
+  }
+  \node[anchor=west, text=muted] at (6*\dx,-1.3) {arrows cross};
+  \node[anchor=west, text=muted] at (6*\dx,-3.9) {arrows cross back};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37c-tomasulo-summary}{Tomasulo's machine in one picture: register names replaced by station tags, operands buffered in the stations, and results broadcast on the common data bus (notes' drawing for slide 87).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=2pt, minimum height=0.85cm, align=center, inner sep=3pt},
+  st/.style={box, fill=fillgray, minimum width=2.4cm},
+  badge/.style={circle, draw=accent, fill=accentlight, text=accent, font=\sffamily\small\bfseries, inner sep=1pt, minimum size=0.55cm}]
+  % top
+  \node[box, minimum width=2.6cm] (q) at (0.8,5.2) {FP op queue};
+  \node[box, minimum width=4.2cm, fill=accentlight, draw=accent] (rf) at (8.2,5.2) {FP registers\\ \small each name holds a value or a tag};
+  % stations
+  \node[st] (lb) at (0,3.0) {Load buffers};
+  \node[st] (sb) at (2.9,3.0) {Store buffers};
+  \node[st] (as) at (6.6,3.0) {Add stations\\ Vj Vk Qj Qk};
+  \node[st] (ms) at (10.4,3.0) {Mult stations\\ Vj Vk Qj Qk};
+  % units
+  \node[box, minimum width=2.6cm] (mem) at (1.45,1.2) {Memory};
+  \node[box, minimum width=2.0cm] (fa) at (7.0,1.2) {FP adders};
+  \node[box, minimum width=2.0cm] (fm) at (10.8,1.2) {FP multipliers};
+  % issue paths
+  \draw[->, muted, line width=0.7pt] (q.south) -- ++(0,-0.6) -| (lb.north);
+  \draw[->, muted, line width=0.7pt] (q.south) -- ++(0,-0.6) -| (sb.north);
+  \draw[->, muted, line width=0.7pt] (q.south) -- ++(0,-0.6) -| (as.north);
+  \draw[->, muted, line width=0.7pt] (q.south) -- ++(0,-0.6) -| (ms.north);
+  \draw[->, accent, line width=0.8pt] (rf.south) -- node[right, text=accent] {values or tags} (rf.south |- 0,4.2);
+  % units
+  \draw[<->, muted, line width=0.7pt] (lb.south) -- (lb.south |- mem.north);
+  \draw[->, muted, line width=0.7pt] (sb.south) -- (sb.south |- mem.north);
+  \draw[->, muted, line width=0.7pt] (fa.north |- as.south) -- (fa.north);
+  \draw[->, muted, line width=0.7pt] (fm.north |- ms.south) -- (fm.north);
+  % CDB
+  \draw[accent, line width=2pt] (-1.2,0) -- (13.2,0);
+  \node[anchor=north west, text=accent, font=\sffamily\small\bfseries] at (-1.2,-0.1) {Common data bus (CDB): result + source tag};
+  \draw[->, accent, line width=0.8pt] (mem.south) -- (mem.south |- 0,0.05);
+  \draw[->, accent, line width=0.8pt] (fa.south) -- (fa.south |- 0,0.05);
+  \draw[->, accent, line width=0.8pt] (fm.south) -- (fm.south |- 0,0.05);
+  \draw[->, accent, line width=0.8pt] (5.65,0) -- (5.65,2.57);
+  \draw[->, accent, line width=0.8pt] (9.45,0) -- (9.45,2.57);
+  \draw[->, accent, line width=0.8pt] (3.75,0) -- (3.75,2.57);
+  \draw[->, accent, line width=0.8pt, rounded corners=4pt] (13.2,0) -- (13.2,5.2) -- (rf.east);
+  % badges
+  \node[badge, anchor=south east] at (rf.north west) {1};
+  \node[badge, anchor=south west] at (ms.north east) {2};
+  \node[badge] at (12.6,0.45) {3};
+  \node[anchor=north west, align=left] at (-1.2,-0.7) {1 renaming: register names become station tags\quad 2 buffering: stations hold operand values\\3 broadcast: one result reaches every waiting station, buffer and register at once};
+\end{tikzpicture}
+\end{diagram}

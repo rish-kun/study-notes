@@ -2,12 +2,495 @@
 % Notes text lives only in web-content/part14.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l30a-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part14
-% Check the TikZ alone with: tex/build-part.sh part14 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l30a-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: green = hit, red = miss or replacement, blue = the field or entry being read,
+% amber = the block being followed; charts of measured data use one hue per series.
+
+\begin{diagram}{l30a-hierarchy-pyramid}{The memory hierarchy: a block is copied between two neighbouring levels (left), and the levels grow larger and slower away from the CPU (right) (slide 3).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, align=center}]
+  % left panel: processor, upper level, lower level
+  \node[box, minimum width=2.4cm, minimum height=0.6cm] (proc) at (1.5,4.2) {Processor};
+  \draw[line width=0.6pt] (0.6,2.4) rectangle (2.4,3.2);
+  \foreach \x in {0.9,1.2,...,2.15} \draw[gridgray, line width=0.5pt] (\x,2.4) -- (\x,3.2);
+  \draw[gridgray, line width=0.5pt] (0.6,2.8) -- (2.4,2.8);
+  \draw[line width=0.6pt] (0.6,2.4) rectangle (2.4,3.2);
+  \fill[amber] (0.92,2.82) rectangle (1.18,3.18);
+  \draw[line width=0.6pt] (0.0,0.0) rectangle (3.0,1.6);
+  \foreach \x in {0.3,0.6,...,2.75} \draw[gridgray, line width=0.5pt] (\x,0) -- (\x,1.6);
+  \foreach \y in {0.4,0.8,1.2} \draw[gridgray, line width=0.5pt] (0,\y) -- (3,\y);
+  \draw[line width=0.6pt] (0.0,0.0) rectangle (3.0,1.6);
+  \fill[amber] (2.12,0.42) rectangle (2.38,0.78);
+  \node[anchor=east] at (-0.1,2.8) {upper level};
+  \node[anchor=east] at (-0.1,0.8) {lower level};
+  \draw[<->, line width=0.6pt] (1.5,3.9) -- (1.5,3.2);
+  \draw[<->, line width=0.6pt] (1.5,2.4) -- (1.5,1.6) node[midway, right, align=left, font=\sffamily\footnotesize] {data are\\transferred};
+  \draw[->, amber, line width=0.7pt] (2.9,3.6) node[right, align=left, text=ink] {block of data\\(unit of data copy)} to[out=200, in=60] (1.1,3.2);
+  % right panel: pyramid
+  \begin{scope}[xshift=1.0cm]
+  \coordinate (apex) at (8.6,4.2);
+  \coordinate (bl) at (5.6,-0.4);
+  \coordinate (br) at (11.6,-0.4);
+  \draw[line width=0.7pt] (apex) -- (bl) -- (br) -- cycle;
+  \foreach \y in {3.2,2.2,1.2} {
+    \pgfmathsetmacro{\hw}{(4.2-\y)/4.6*3.0}
+    \draw[line width=0.6pt] ({8.6-\hw},\y) -- ({8.6+\hw},\y);
+  }
+  \node at (8.6,3.5) {Level 1};
+  \node at (8.6,2.65) {Level 2};
+  \node at (8.6,1.65) {$\cdots$};
+  \node at (8.6,0.35) {Level n};
+  \node (cpu) at (8.6,5.0) {CPU};
+  \draw[<->, line width=0.6pt] (cpu.south) -- (apex);
+  \draw[->, line width=0.6pt] (12.0,4.2) -- (12.0,-0.4);
+  \node[anchor=west, align=left, font=\sffamily\footnotesize] at (12.1,2.0) {increasing\\distance from\\the CPU in\\access time};
+  \draw[<->, line width=0.6pt] (5.6,-0.8) -- (11.6,-0.8) node[midway, below] {size of the memory at each level};
+  \node[anchor=east, align=right, font=\sffamily\footnotesize, text=accent] at (7.5,3.75) {faster, smaller,\\costlier per bit};
+  \node[anchor=east, align=right, font=\sffamily\footnotesize, text=muted] at (6.0,0.5) {slower, larger,\\cheaper per bit};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-locality-trace}{The addresses used by the loop sum += a[i] over time: the loop instructions repeat (temporal locality) and a[0] to a[3] climb through neighbouring addresses (spatial locality) (notes' drawing).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[->, line width=0.7pt] (0,0) -- (13.4,0);
+  \node[anchor=north east] at (13.4,-0.6) {time (accesses in order)};
+  \draw[->, line width=0.7pt] (0,0) -- (0,5.6) node[above] {address};
+  \foreach \i in {1,2,3,4} {
+    \pgfmathsetmacro{\bx}{0.6+(\i-1)*3.2}
+    \foreach \k in {0,1,2,3} {
+      \fill[accent] ({\bx+\k*0.55},{3.9+\k*0.35}) circle (0.09);
+    }
+    \pgfmathsetmacro{\dy}{0.8+(\i-1)*0.45}
+    \fill[amber] ({\bx+0.12},{\dy-0.1}) rectangle ({\bx+0.32},{\dy+0.1});
+    \node[font=\sffamily\footnotesize] at ({\bx+1.1},-0.35) {iteration \i};
+  }
+  \node[anchor=west, font=\sffamily\footnotesize, text=accent, align=left] at (0.1,5.25) {the 4 loop instructions: the same 4 addresses in every iteration};
+  \node[anchor=west, font=\sffamily\footnotesize, text=amber] at (0.75,1.15) {a[0]};
+  \node[anchor=west, font=\sffamily\footnotesize, text=amber] at (3.95,1.6) {a[1]};
+  \node[anchor=west, font=\sffamily\footnotesize, text=amber] at (7.15,2.05) {a[2]};
+  \node[anchor=west, font=\sffamily\footnotesize, text=amber] at (10.35,2.5) {a[3]};
+  \draw[amber, dashed, line width=0.6pt] (0.82,0.8) -- (4.02,1.25) -- (7.22,1.7) -- (10.42,2.15);
+  \node[anchor=west, font=\sffamily\footnotesize, align=left] at (11.0,3.2) {each a[i] is\\4 bytes above\\the one before};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-sram-cell}{One SRAM cell: two cross-connected inverters hold the bit, and T1 and T2 connect it to the bit lines b and b' when the word line is raised (slide 6).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  inv/.style={draw=ink, line width=0.7pt, isosceles triangle, isosceles triangle apex angle=60, minimum height=0.7cm, inner sep=0pt},
+  tr/.style={draw=accent, fill=accentlight, line width=0.7pt, minimum width=0.7cm, minimum height=0.45cm, rounded corners=1pt, inner sep=1pt}]
+  % bit lines
+  \draw[line width=0.8pt] (0,-0.6) -- (0,4.2) node[above] {$b$};
+  \draw[line width=0.8pt] (7,-0.6) -- (7,4.2) node[above] {$b'$};
+  % word line
+  \draw[line width=0.8pt, amber] (-0.6,0) -- (7.6,0) node[right, text=ink] {word line};
+  % transistors
+  \node[tr] (t1) at (1.2,2.2) {T1};
+  \node[tr] (t2) at (5.8,2.2) {T2};
+  \draw[line width=0.7pt] (0,2.2) -- (t1.west);
+  \draw[line width=0.7pt] (7,2.2) -- (t2.east);
+  \draw[line width=0.7pt, amber] (t1.south) -- (1.2,0);
+  \draw[line width=0.7pt, amber] (t2.south) -- (5.8,0);
+  \fill[amber] (1.2,0) circle (0.06);
+  \fill[amber] (5.8,0) circle (0.06);
+  \fill (0,2.2) circle (0.06);
+  \fill (7,2.2) circle (0.06);
+  % nodes X and Y
+  \coordinate (X) at (2.4,2.2);
+  \coordinate (Y) at (4.6,2.2);
+  \draw[line width=0.7pt] (t1.east) -- (X);
+  \draw[line width=0.7pt] (t2.west) -- (Y);
+  \fill (X) circle (0.06) node[below left] {X};
+  \fill (Y) circle (0.06) node[below right] {Y};
+  % upper inverter, pointing right
+  \node[inv] (i1) at (3.4,3.0) {};
+  \draw[line width=0.7pt] (i1.apex) ++(0.08,0) circle (0.08);
+  \draw[line width=0.7pt] (X) -- (2.4,3.0) -- (i1.west);
+  \draw[line width=0.7pt] ($(i1.apex)+(0.16,0)$) -- (4.6,3.0) -- (Y);
+  % lower inverter, pointing left
+  \node[inv, shape border rotate=180] (i2) at (3.6,1.4) {};
+  \draw[line width=0.7pt] (i2.apex) ++(-0.08,0) circle (0.08);
+  \draw[line width=0.7pt] (Y) -- (4.6,1.4) -- (i2.east);
+  \draw[line width=0.7pt] ($(i2.apex)+(-0.16,0)$) -- (2.4,1.4) -- (X);
+  % sense/write circuits
+  \draw[line width=0.6pt, rounded corners=2pt] (-0.5,-1.5) rectangle (7.5,-0.6);
+  \node at (3.5,-1.05) {sense/write circuits};
+  \draw[<->, line width=0.6pt] (0.1,-0.3) -- (6.9,-0.3) node[midway, fill=white, inner sep=1pt, font=\sffamily\footnotesize] {bit lines};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-cache-position}{Where the cache sits: words move between the CPU and the cache, blocks between the cache and main memory (a); some machines use three levels of cache (b) (slide 7).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.8cm, align=center},
+  cbox/.style={box, draw=okgreen, fill=oklight}]
+  % (a)
+  \node[box, minimum width=1.8cm, fill=fillgray] (cpu) at (0,0) {CPU};
+  \node[cbox, minimum width=1.8cm] (c) at (4,0) {Cache};
+  \node[box, minimum width=3.0cm, minimum height=1.6cm, fill=fillgray] (m) at (9,0) {Main memory};
+  \draw[->, line width=0.6pt] ([yshift=4pt]cpu.east) -- ([yshift=4pt]c.west);
+  \draw[<-, line width=0.6pt] ([yshift=-4pt]cpu.east) -- ([yshift=-4pt]c.west) node[midway, below=2pt] {fast};
+  \draw[->, line width=0.6pt] ([yshift=4pt]c.east) -- ([yshift=4pt]m.west);
+  \draw[<-, line width=0.6pt] ([yshift=-4pt]c.east) -- ([yshift=-4pt]m.west) node[midway, below=2pt] {slow};
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt] ([yshift=10pt]cpu.east) -- ([yshift=10pt]c.west) node[midway, above=5pt] {word transfer};
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt] ([yshift=10pt]c.east) -- ([yshift=10pt]m.west) node[midway, above=5pt] {block transfer};
+  \node[anchor=west] at (-0.9,-1.3) {(a) A single cache};
+  % (b)
+  \begin{scope}[yshift=-3.2cm]
+  \node[box, minimum width=1.4cm, fill=fillgray] (cpu2) at (0,0) {CPU};
+  \node[cbox, minimum width=1.9cm] (l1) at (2.6,0) {Level 1\\(L1) cache};
+  \node[cbox, minimum width=1.9cm] (l2) at (5.3,0) {Level 2\\(L2) cache};
+  \node[cbox, minimum width=1.9cm] (l3) at (8.0,0) {Level 3\\(L3) cache};
+  \node[box, minimum width=1.6cm, minimum height=1.6cm, fill=fillgray] (m2) at (10.6,0) {Main\\memory};
+  \foreach \a/\b/\t in {cpu2/l1/fastest, l1/l2/fast, l2/l3/less fast, l3/m2/slow} {
+    \draw[->, line width=0.6pt] ([yshift=4pt]\a.east) -- ([yshift=4pt]\b.west);
+    \draw[<-, line width=0.6pt] ([yshift=-4pt]\a.east) -- ([yshift=-4pt]\b.west);
+    \node[font=\sffamily\footnotesize] at ($(\a.east)!0.5!(\b.west)+(0,-0.75)$) {\t};
+  }
+  \node[anchor=west] at (-0.9,-1.4) {(b) A three-level cache organisation};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-modulo-mapping}{A direct mapped cache of 8 blocks and a memory of 32 blocks: blocks 1, 9, 17 and 25 (grey) all map to entry 001, and blocks 5, 13, 21 and 29 (amber) to entry 101 (slide 11).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % cache: 8 entries
+  \foreach \i [count=\n from 0] in {000,001,010,011,100,101,110,111} {
+    \pgfmathsetmacro{\x}{5.0+\n*0.6}
+    \ifnum\n=1 \fill[diaggray] (\x,3.0) rectangle ({\x+0.6},3.8); \fi
+    \ifnum\n=5 \fill[amberlight] (\x,3.0) rectangle ({\x+0.6},3.8); \draw[amber, line width=0.8pt] (\x,3.0) rectangle ({\x+0.6},3.8); \fi
+    \draw[line width=0.6pt] (\x,3.0) rectangle ({\x+0.6},3.8);
+    \node[rotate=90, anchor=west, font=\sffamily\footnotesize] at ({\x+0.3},3.88) {\i};
+  }
+  \node at (7.4,4.85) {Cache};
+  % memory: 32 blocks
+  \foreach \n in {0,...,31} {
+    \pgfmathsetmacro{\x}{0.2+\n*0.46}
+    \pgfmathtruncatemacro{\r}{mod(\n,8)}
+    \ifnum\r=1 \fill[diaggray] (\x,0) rectangle ({\x+0.46},0.8); \fi
+    \ifnum\r=5 \fill[amberlight] (\x,0) rectangle ({\x+0.46},0.8); \fi
+    \draw[line width=0.5pt] (\x,0) rectangle ({\x+0.46},0.8);
+  }
+  \foreach \n in {5,13,21,29} {
+    \pgfmathsetmacro{\x}{0.2+\n*0.46}
+    \draw[amber, line width=0.8pt] (\x,0) rectangle ({\x+0.46},0.8);
+  }
+  \node at (7.56,-0.95) {Memory};
+  % labels and arrows
+  \foreach \n/\lab in {1/00001,5/00101,9/01001,13/01101,17/10001,21/10101,25/11001,29/11101} {
+    \pgfmathsetmacro{\x}{0.2+\n*0.46+0.23}
+    \node[font=\sffamily\footnotesize] at (\x,-0.3) {\lab};
+    \fill (\x,0.4) circle (0.05);
+  }
+  \foreach \n in {1,9,17,25} {
+    \pgfmathsetmacro{\x}{0.2+\n*0.46+0.23}
+    \draw[->, line width=0.6pt, muted] (\x,0.4) -- (5.9,3.0);
+  }
+  \foreach \n in {5,13,21,29} {
+    \pgfmathsetmacro{\x}{0.2+\n*0.46+0.23}
+    \draw[->, line width=0.6pt, amber] (\x,0.4) -- (8.3,3.0);
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-dm-trace}{The 8-block direct mapped cache after each of the eight references of slides 13 to 17: the tag held by each entry, with the entry used by each reference marked green for a hit and red for a miss.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\cw{1.15}\def\ch{0.5}
+  \node[anchor=east] at (-0.1,{0.5*\ch}) {Reference};
+  \node[anchor=east] at (-0.1,{-0.5*\ch}) {Word address};
+  \foreach \r/\a in {1/22,2/26,3/22,4/26,5/16,6/3,7/16,8/18} {
+    \node at ({(\r-0.5)*\cw},{0.5*\ch}) {\r};
+    \node at ({(\r-0.5)*\cw},{-0.5*\ch}) {\a};
+  }
+  \foreach \i [count=\n from 0] in {000,001,010,011,100,101,110,111} {
+    \node[anchor=east] at (-0.1,{-(\n+1.5)*\ch-0.15}) {Index \i};
+  }
+  % cells: draw empty grid
+  \foreach \r in {1,...,8} \foreach \n in {0,...,7} {
+    \draw[gridgray, line width=0.5pt] ({(\r-1)*\cw},{-(\n+1)*\ch-0.15}) rectangle ({\r*\cw},{-(\n+2)*\ch-0.15});
+  }
+  % colour the cell used by each reference: col/row/hit(1) or miss(0)
+  \foreach \r/\n/\h in {1/6/0,2/2/0,3/6/1,4/2/1,5/0/0,6/3/0,7/0/1,8/2/0} {
+    \ifnum\h=1
+      \fill[hit] ({(\r-1)*\cw+0.02},{-(\n+1)*\ch-0.17}) rectangle ({\r*\cw-0.02},{-(\n+2)*\ch-0.13});
+    \else
+      \fill[fault] ({(\r-1)*\cw+0.02},{-(\n+1)*\ch-0.17}) rectangle ({\r*\cw-0.02},{-(\n+2)*\ch-0.13});
+    \fi
+  }
+  % tags held: row/first column/last column/tag
+  \foreach \n/\a/\b/\t in {6/1/8/10, 2/2/7/11, 2/8/8/10, 0/5/8/10, 3/6/8/00} {
+    \foreach \r in {\a,...,\b} {
+      \node at ({(\r-0.5)*\cw},{-(\n+1.5)*\ch-0.15}) {\t};
+    }
+  }
+  \node[anchor=east] at (-0.1,{-10.5*\ch-0.3}) {Result};
+  \foreach \r/\res/\c in {1/miss/warnred,2/miss/warnred,3/hit/okgreen,4/hit/okgreen,5/miss/warnred,6/miss/warnred,7/hit/okgreen,8/miss/warnred} {
+    \node[text=\c, font=\sffamily\small\bfseries] at ({(\r-0.5)*\cw},{-10.5*\ch-0.3}) {\res};
+  }
+  \node[anchor=west, font=\sffamily\footnotesize, align=left] at ({8*\cw+0.2},{-3.5*\ch-0.15}) {tag 11 replaced\\by tag 10};
+  \draw[->, warnred, line width=0.6pt] ({8*\cw+0.25},{-3.3*\ch-0.15}) -- ({8*\cw-0.05},{-3.5*\ch-0.15});
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-address-split}{A direct mapped address in three fields: the tag (s minus r bits), the line field or index (r bits) and the word field or offset (w bits) (slide 18).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[line width=0.7pt, fill=fillgray] (0,0) rectangle (4.5,0.8);
+  \draw[line width=0.7pt, fill=accentlight, draw=accent] (4.5,0) rectangle (8.7,0.8);
+  \draw[line width=0.7pt, fill=amberlight, draw=amber] (8.7,0) rectangle (12.9,0.8);
+  \node at (2.25,0.4) {Tag: $s - r$ bits};
+  \node at (6.6,0.4) {Line (index): $r$ bits};
+  \node at (10.8,0.4) {Word (offset): $w$ bits};
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt] (0,0.95) -- (8.7,0.95) node[midway, above=6pt] {$s$ bits: which memory block (the block address)};
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt] (0,1.75) -- (12.9,1.75) node[midway, above=6pt] {$s + w$ bits: the whole address};
+  \node[font=\sffamily\footnotesize, align=center] at (2.25,-0.75) {compared with the tag\\stored in that entry};
+  \node[font=\sffamily\footnotesize, align=center, text=accent] at (6.6,-0.75) {selects one of\\the $2^r$ entries};
+  \node[font=\sffamily\footnotesize, align=center, text=amber] at (10.8,-0.75) {picks the word\\inside the block};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-mips-subdivision}{A direct mapped cache with 1024 one-word blocks: the index selects one entry, a comparator checks its tag, and Hit needs the valid bit as well (slide 20).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % address bar
+  \draw[line width=0.7pt, fill=fillgray] (2,7) rectangle (7,7.6);
+  \draw[line width=0.7pt, draw=accent, fill=accentlight] (7,7) rectangle (10,7.6);
+  \draw[line width=0.7pt] (10,7) rectangle (11,7.6);
+  \node at (4.5,7.3) {Tag};
+  \node at (8.5,7.3) {Index};
+  \node[font=\sffamily\footnotesize] at (10.5,7.3) {Byte off.};
+  \node[font=\sffamily\footnotesize, anchor=south west] at (2,7.6) {31};
+  \node[font=\sffamily\footnotesize, anchor=south east] at (7,7.6) {12};
+  \node[font=\sffamily\footnotesize, anchor=south west] at (7,7.6) {11};
+  \node[font=\sffamily\footnotesize, anchor=south east] at (10,7.6) {2};
+  \node[font=\sffamily\footnotesize, anchor=south] at (10.5,7.6) {1\ 0};
+  \node[font=\sffamily\footnotesize] at (6,8.2) {Address (bit positions)};
+  % table
+  \def\rh{0.42}
+  \node[font=\sffamily\footnotesize] at (2.6,5.85) {Index};
+  \node[font=\sffamily\footnotesize] at (3.5,5.85) {Valid};
+  \node[font=\sffamily\footnotesize] at (5.05,5.85) {Tag};
+  \node[font=\sffamily\footnotesize] at (8.05,5.85) {Data};
+  \foreach \lab [count=\k from 0] in {0,1,2,$\vdots$,{},$\vdots$,1021,1022,1023} {
+    \pgfmathsetmacro{\yt}{5.6-\k*\rh}
+    \pgfmathsetmacro{\yb}{5.6-(\k+1)*\rh}
+    \ifnum\k=4
+      \fill[accentlight] (3.2,\yb) rectangle (9.8,\yt);
+      \draw[accent, line width=0.8pt] (3.2,\yb) rectangle (9.8,\yt);
+    \fi
+    \draw[line width=0.5pt] (3.2,\yb) rectangle (3.8,\yt);
+    \draw[line width=0.5pt] (3.8,\yb) rectangle (6.3,\yt);
+    \draw[line width=0.5pt] (6.3,\yb) rectangle (9.8,\yt);
+    \node[font=\sffamily\footnotesize] at (2.6,{(\yt+\yb)/2}) {\lab};
+  }
+  \pgfmathsetmacro{\ym}{5.6-4.5*\rh}
+  % index wire
+  \draw[->, accent, line width=0.8pt] (8.5,7) -- (8.5,6.3) -- (1.6,6.3) -- (1.6,\ym) -- (3.2,\ym);
+  \node[font=\sffamily\footnotesize, text=accent] at (8.75,6.6) {10};
+  % tag wire from address
+  \draw[line width=0.7pt] (2.4,7) -- (2.4,6.5) -- (1.0,6.5) -- (1.0,0.9) -- (4.75,0.9);
+  \node[font=\sffamily\footnotesize] at (2.65,6.75) {20};
+  % stored tag to comparator
+  \fill (5.05,\ym) circle (0.06);
+  \draw[line width=0.7pt] (5.05,\ym) -- (5.05,1.2);
+  \node[font=\sffamily\footnotesize] at (5.3,1.6) {20};
+  \draw[line width=0.7pt, fill=white] (5.05,0.9) circle (0.3);
+  \node at (5.05,0.9) {$=$};
+  % valid to AND
+  \fill (3.5,\ym) circle (0.06);
+  \draw[line width=0.7pt] (3.5,\ym) -- (3.5,0.2) -- (4.1,0.2) -- (4.1,-0.25);
+  \draw[line width=0.7pt] (5.05,0.6) -- (5.05,0.2) -- (4.5,0.2) -- (4.5,-0.25);
+  \node[draw=ink, line width=0.7pt, rounded corners=6pt, minimum width=1.0cm, minimum height=0.5cm, font=\sffamily\footnotesize] (and) at (4.3,-0.5) {AND};
+  \draw[->, okgreen, line width=0.8pt] (and.south) -- (4.3,-1.1) -- (0.4,-1.1) -- (0.4,7.9) node[above, text=ink] {Hit};
+  % data out
+  \fill (8.05,\ym) circle (0.06);
+  \draw[->, line width=0.7pt] (8.05,\ym) -- (8.05,1.0) -- (11.4,1.0) -- (11.4,7.9) node[above] {Data};
+  \node[font=\sffamily\footnotesize] at (8.3,1.4) {32};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-write-policies}{Write through sends every write to memory through a 4-word write buffer (left); write back keeps writes in the cache and sends a block to memory only when it is replaced (right) (slide 24).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.8cm, minimum width=2.2cm, align=center}]
+  % write through
+  \node[font=\sffamily\small\bfseries] at (2.4,4.9) {Write through};
+  \node[box, fill=fillgray] (cpu) at (0.9,4.0) {CPU};
+  \node[box, draw=okgreen, fill=oklight] (c) at (0.9,2.2) {Cache};
+  \node[box, fill=fillgray] (m) at (2.4,-0.6) {Main memory};
+  \draw[->, line width=0.7pt] (cpu) -- (c) node[midway, left] {write};
+  % write buffer: 4 slots
+  \foreach \k in {0,1,2,3} {
+    \draw[line width=0.6pt, draw=accent, fill=accentlight] ({3.0+\k*0.55},2.0) rectangle ({3.55+\k*0.55},2.5);
+  }
+  \node[font=\sffamily\footnotesize, align=center] at (4.1,3.0) {write buffer\\(4 words)};
+  \draw[->, line width=0.7pt] (cpu.east) -- (3.0,4.0) -- (3.0,2.5);
+  \node[font=\sffamily\footnotesize, align=left, anchor=west] at (3.1,3.75) {every write also};
+  \draw[->, line width=0.7pt] (5.2,2.0) -- (5.2,-0.6) -- (m.east);
+  \node[font=\sffamily\footnotesize, align=left, anchor=west] at (5.3,1.2) {one word at a time,\\at memory speed};
+  % write back
+  \begin{scope}[xshift=8.6cm]
+  \node[font=\sffamily\small\bfseries] at (1.6,4.9) {Write back};
+  \node[box, fill=fillgray] (cpu2) at (1.6,4.0) {CPU};
+  \node[box, draw=okgreen, fill=oklight] (c2) at (1.6,2.2) {Cache};
+  \node[box, fill=fillgray] (m2) at (1.6,-0.6) {Main memory};
+  \draw[->, line width=0.7pt] (cpu2) -- (c2) node[midway, left] {write};
+  \draw[->, line width=0.7pt, dashed, warnred] (c2) -- (m2) node[midway, right, align=left, text=ink, font=\sffamily\footnotesize] {the whole block, only\\when it is replaced};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-multiword-cache}{A direct mapped cache with 4K entries of 4 words: the index selects an entry, the tag check gives Hit, and a multiplexor uses the block offset to pick one word (slide 25).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % address bar
+  \draw[line width=0.7pt, fill=fillgray] (2,7) rectangle (6,7.6);
+  \draw[line width=0.7pt, draw=accent, fill=accentlight] (6,7) rectangle (9.5,7.6);
+  \draw[line width=0.7pt, draw=amber, fill=amberlight] (9.5,7) rectangle (11,7.6);
+  \draw[line width=0.7pt] (11,7) rectangle (12.2,7.6);
+  \node at (4,7.3) {Tag};
+  \node at (7.75,7.3) {Index};
+  \node[font=\sffamily\footnotesize, align=center] at (10.25,7.3) {Block off.};
+  \node[font=\sffamily\footnotesize] at (11.6,7.3) {Byte off.};
+  \foreach \x/\t/\a in {2/31/south west,6/16/south east,6/15/south west,9.5/4/south east,9.5/3/south west,11/2/south east,11/1/south west} {
+    \node[font=\sffamily\footnotesize, anchor=\a] at (\x,7.6) {\t};
+  }
+  \node[font=\sffamily\footnotesize, anchor=south east] at (12.2,7.6) {0};
+  % table
+  \def\rh{0.42}
+  \node[font=\sffamily\footnotesize] at (2.95,5.85) {V};
+  \node[font=\sffamily\footnotesize] at (4.05,5.85) {Tag};
+  \foreach \w in {0,1,2,3} \node[font=\sffamily\footnotesize] at ({5.75+\w*1.8},5.85) {word \w};
+  \foreach \k in {0,...,6} {
+    \pgfmathsetmacro{\yt}{5.6-\k*\rh}
+    \pgfmathsetmacro{\yb}{5.6-(\k+1)*\rh}
+    \ifnum\k=3
+      \fill[accentlight] (2.7,\yb) rectangle (12.05,\yt);
+      \draw[accent, line width=0.8pt] (2.7,\yb) rectangle (12.05,\yt);
+    \fi
+    \draw[line width=0.5pt] (2.7,\yb) rectangle (3.2,\yt);
+    \draw[line width=0.5pt] (3.2,\yb) rectangle (4.85,\yt);
+    \foreach \w in {0,1,2,3} \draw[line width=0.5pt] ({4.85+\w*1.8},\yb) rectangle ({6.65+\w*1.8},\yt);
+  }
+  \node[font=\sffamily\footnotesize, anchor=west] at (12.15,4.1) {4K};
+  \node[font=\sffamily\footnotesize, anchor=west] at (12.15,3.75) {entries};
+  \pgfmathsetmacro{\ym}{5.6-3.5*\rh}
+  % index wire
+  \draw[->, accent, line width=0.8pt] (7.75,7) -- (7.75,6.3) -- (1.6,6.3) -- (1.6,\ym) -- (2.7,\ym);
+  \node[font=\sffamily\footnotesize, text=accent] at (8.0,6.6) {12};
+  % tag wire
+  \draw[line width=0.7pt] (2.4,7) -- (2.4,6.5) -- (1.0,6.5) -- (1.0,1.6) -- (3.75,1.6);
+  \node[font=\sffamily\footnotesize] at (2.65,6.75) {16};
+  \fill (4.05,\ym) circle (0.06);
+  \draw[line width=0.7pt] (4.05,\ym) -- (4.05,1.9);
+  \draw[line width=0.7pt, fill=white] (4.05,1.6) circle (0.3);
+  \node at (4.05,1.6) {$=$};
+  \fill (2.95,\ym) circle (0.06);
+  \draw[line width=0.7pt] (2.95,\ym) -- (2.95,0.9) -- (3.4,0.9) -- (3.4,0.55);
+  \draw[line width=0.7pt] (4.05,1.3) -- (4.05,0.9) -- (3.8,0.9) -- (3.8,0.55);
+  \node[draw=ink, line width=0.7pt, rounded corners=6pt, minimum width=1.0cm, minimum height=0.5cm, font=\sffamily\footnotesize] (and) at (3.6,0.3) {AND};
+  \draw[->, okgreen, line width=0.8pt] (and.south) -- (3.6,-0.3) -- (0.4,-0.3) -- (0.4,7.9) node[above, text=ink] {Hit};
+  % data words to mux
+  \draw[line width=0.7pt, fill=fillgray] (6.2,0.6) -- (11.4,0.6) -- (10.8,0.0) -- (6.8,0.0) -- cycle;
+  \node at (8.8,0.3) {Mux};
+  \foreach \w in {0,1,2,3} {
+    \pgfmathsetmacro{\xx}{5.75+\w*1.8}
+    \pgfmathsetmacro{\xm}{6.7+\w*1.4}
+    \fill (\xx,\ym) circle (0.06);
+    \draw[line width=0.7pt] (\xx,\ym) -- (\xx,1.4) -- (\xm,1.4) -- (\xm,0.6);
+    \node[font=\sffamily\footnotesize] at ({\xx+0.3},2.0) {32};
+  }
+  % block offset to mux select
+  \draw[->, amber, line width=0.8pt] (10.25,7) -- (10.25,6.45) -- (12.9,6.45) -- (12.9,0.3) -- (11.1,0.3);
+  \node[font=\sffamily\footnotesize, text=amber] at (10.5,6.7) {2};
+  % data out
+  \draw[->, line width=0.7pt] (8.8,0.0) -- (8.8,-0.7) node[below] {Data (32 bits)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-block-size-chart}{Miss rate against block size for five cache sizes, with values read from the chart on slide 27.}
+\begin{tikzpicture}[font=\sffamily\small]
+\begin{axis}[
+  width=12cm, height=7cm,
+  xmode=log, log basis x=2,
+  xtick={4,16,64,256}, xticklabels={4,16,64,256},
+  xlabel={Block size (bytes)}, ylabel={Miss rate (\%)},
+  ymin=0, ymax=40, ytick={0,5,10,15,20,25,30,35,40},
+  ymajorgrids, grid style={gridgray, line width=0.4pt},
+  legend style={at={(1.03,1)}, anchor=north west, draw=gridgray, font=\sffamily\small},
+  every axis plot/.append style={line width=0.9pt, mark size=2.2pt},
+  tick label style={font=\sffamily\small}, label style={font=\sffamily\small}]
+  \addplot[amber, mark=square*] coordinates {(4,37.5) (16,22) (64,18.5) (256,27)};
+  \addlegendentry{1 KB}
+  \addplot[violet, mark=*] coordinates {(4,16) (16,10) (64,7.5) (256,8)};
+  \addlegendentry{8 KB}
+  \addplot[muted, mark=triangle*] coordinates {(4,11.5) (16,6) (64,5) (256,6)};
+  \addlegendentry{16 KB}
+  \addplot[accent, mark=diamond*] coordinates {(4,5.5) (16,3) (64,2) (256,2)};
+  \addlegendentry{64 KB}
+  \addplot[okgreen, mark=pentagon*] coordinates {(4,2.5) (16,1) (64,1) (256,1)};
+  \addlegendentry{256 KB}
+\end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-memory-organisations}{Three ways to connect main memory to the cache: one word wide (a), four words wide (b), and four interleaved one-word banks sharing a one-word bus (c) (slide 29).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.6cm, align=center}]
+  % (a)
+  \node[box, minimum width=1.4cm, fill=fillgray] (a1) at (0,4.2) {CPU};
+  \node[box, minimum width=1.4cm, draw=okgreen, fill=oklight] (a2) at (0,3.0) {Cache};
+  \node[box, minimum width=1.4cm] (a3) at (0,1.8) {Bus};
+  \node[box, minimum width=1.4cm, minimum height=1.4cm, fill=amberlight, draw=amber] (a4) at (0,0.2) {Memory};
+  \foreach \u/\v in {a1/a2,a2/a3,a3/a4} \draw[<->, line width=0.6pt] (\u) -- (\v);
+  \node[align=center, font=\sffamily\footnotesize] at (0,-1.2) {(a) One word wide:\\one-word memory\\and bus};
+  % (b)
+  \begin{scope}[xshift=4.6cm]
+  \node[box, minimum width=1.4cm, fill=fillgray] (b1) at (0,4.2) {CPU};
+  \node[box, minimum width=4.0cm, minimum height=0.45cm, font=\sffamily\footnotesize] (bm) at (0,3.45) {Multiplexor};
+  \node[box, minimum width=4.0cm, draw=okgreen, fill=oklight] (b2) at (0,2.6) {Cache};
+  \node[box, minimum width=4.0cm] (b3) at (0,1.6) {Bus (4 words)};
+  \node[box, minimum width=4.0cm, minimum height=1.0cm, fill=amberlight, draw=amber] (b4) at (0,0.3) {Memory (4 words wide)};
+  \draw[<->, line width=0.6pt] (b1) -- (bm);
+  \draw[<->, line width=0.6pt] (bm) -- (b2);
+  \foreach \dx in {-1.5,-0.5,0.5,1.5} {
+    \draw[<->, line width=0.6pt] ($(b2.south)+(\dx,0)$) -- ($(b3.north)+(\dx,0)$);
+    \draw[<->, line width=0.6pt] ($(b3.south)+(\dx,0)$) -- ($(b4.north)+(\dx,0)$);
+  }
+  \node[align=center, font=\sffamily\footnotesize] at (0,-1.2) {(b) Wide: four-word\\memory and bus};
+  \end{scope}
+  % (c)
+  \begin{scope}[xshift=10.6cm]
+  \node[box, minimum width=1.4cm, fill=fillgray] (c1) at (0,4.2) {CPU};
+  \node[box, minimum width=1.4cm, draw=okgreen, fill=oklight] (c2) at (0,3.0) {Cache};
+  \node[box, minimum width=1.4cm] (c3) at (0,1.8) {Bus};
+  \draw[<->, line width=0.6pt] (c1) -- (c2);
+  \draw[<->, line width=0.6pt] (c2) -- (c3);
+  \draw[line width=0.7pt] (-2.4,1.15) -- (2.4,1.15);
+  \draw[line width=0.6pt] (c3.south) -- (0,1.15);
+  \foreach \k in {0,1,2,3} {
+    \pgfmathsetmacro{\x}{-1.8+\k*1.2}
+    \node[box, minimum width=1.05cm, minimum height=0.9cm, fill=amberlight, draw=amber, font=\sffamily\footnotesize] (bk\k) at (\x,0.2) {Bank\\\k};
+    \draw[line width=0.6pt] (\x,1.15) -- (bk\k.north);
+  }
+  \node[align=center, font=\sffamily\footnotesize] at (0,-1.2) {(c) Interleaved: four one-word\\banks share a one-word bus};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30a-stall-breakdown}{CPI split into the base CPI (blue) and memory stall cycles per instruction (red) for the three machines of slides 32 to 34.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \def\u{2.3}
+  \foreach \y/\base/\st/\lab in {2.4/2/1.376/{(1) CPI 2, penalty 40 cycles}, 1.2/1/1.376/{(2) CPI 1, penalty 40 cycles}, 0/2/2.752/{(3) CPI 2, penalty 80 cycles}} {
+    \fill[accentlight] (0,\y) rectangle ({\base*\u},{\y+0.7});
+    \draw[accent, line width=0.7pt] (0,\y) rectangle ({\base*\u},{\y+0.7});
+    \fill[warnlight] ({\base*\u},\y) rectangle ({(\base+\st)*\u},{\y+0.7});
+    \draw[warnred, line width=0.7pt] ({\base*\u},\y) rectangle ({(\base+\st)*\u},{\y+0.7});
+    \node at ({\base*\u/2},{\y+0.35}) {\base};
+    \node at ({(\base+\st/2)*\u},{\y+0.35}) {\st};
+    \node[anchor=east] at (-0.15,{\y+0.35}) {\lab};
+  }
+  \node[anchor=west] at ({3.376*\u+0.1},2.75) {3.376};
+  \node[anchor=west] at ({2.376*\u+0.1},1.55) {2.376};
+  \node[anchor=west] at ({4.752*\u+0.1},0.35) {4.752};
+  \draw[line width=0.6pt] (0,-0.25) -- ({5*\u},-0.25);
+  \foreach \t in {0,1,2,3,4,5} {
+    \draw[line width=0.6pt] ({\t*\u},-0.25) -- ({\t*\u},-0.35) node[below] {\t};
+  }
+  \node at ({2.5*\u},-1.0) {clock cycles per instruction (CPI)};
+\end{tikzpicture}
+\end{diagram}

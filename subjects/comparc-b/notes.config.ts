@@ -127,7 +127,11 @@ const config: ProjectConfig = {
     }
   ],
   widgetPacks: [
-    "./widgets/example"
+    "./widgets/example",
+    "./widgets/perf-isa",
+    "./widgets/datapath",
+    "./widgets/ilp",
+    "./widgets/memory-branch"
   ],
   slideBudgetMB: 9.0,
   maxHtmlMB: 17,
@@ -147,31 +151,48 @@ const config: ProjectConfig = {
   checks: {
     registry: {
       "part11.md": [
-        "l21a-pipelined-hazards"
+        "l21a-pipelined-hazards",
+        "l21a-forwarding-unit",
+        "l21a-hazard-detection-unit"
       ],
       "part12.md": [
-        "l21b-pipelined-hazards"
+        "l21b-pipelined-hazards",
+        "l21b-branch-in-id",
+        "l21b-performance-comparison"
       ],
       "part13.md": [
-        "l25-branch-predictors"
+        "l25-branch-predictors",
+        "l25-two-bit-predictor",
+        "l25-correlating-predictors"
       ],
       "part14.md": [
-        "l30a-memory-hierarchy"
+        "l30a-memory-hierarchy",
+        "l30a-direct-mapped-cache",
+        "l30a-cache-performance"
       ],
       "part15.md": [
-        "l30b-memory-hierarchy"
+        "l30b-memory-hierarchy",
+        "l30b-set-associative-mapping",
+        "l30b-multilevel-caches"
       ],
       "part16.md": [
-        "l37a-instruction-level-parallelism-i"
+        "l37a-instruction-level-parallelism-i",
+        "l37a-data-dependences",
+        "l37a-loop-unrolling"
       ],
       "part17.md": [
-        "l37b-instruction-level-parallelism-i"
+        "l37b-instruction-level-parallelism-i",
+        "l37b-tomasulo-organization",
+        "l37b-three-stages"
       ],
       "part18.md": [
-        "l37c-instruction-level-parallelism-i"
+        "l37c-instruction-level-parallelism-i",
+        "l37c-register-renaming",
+        "l37c-precise-interrupts"
       ],
       "part19.md": [
-        "l42-instruction-level-parallelism-ii"
+        "l42-instruction-level-parallelism-ii",
+        "l42-reorder-buffer"
       ]
     },
     verified: {},

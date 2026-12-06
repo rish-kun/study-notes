@@ -1,13 +1,443 @@
-% Diagrams-only source for part15 (Lecture 30, Memory Hierarchy (slides 35 to 69)).
+% Diagrams-only source for part15 (Lecture 30, Memory Hierarchy, slides 35 to 69).
 % Notes text lives only in web-content/part15.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l30b-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part15
-% Check the TikZ alone with: tex/build-part.sh part15 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l30b-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: green = hit or block just placed, red = miss or block thrown out,
+% blue = lines searched or selected; amber = a block that moves; charts use
+% amber and violet for alternating series.
+
+\begin{diagram}{l30b-dm-conflict}{Blocks 0 and 8 both map to entry 0 of an 8-entry direct mapped cache, while the other seven entries stay empty (notes' drawing; slide 35 has no figure).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cline/.style={draw=ink, line width=0.6pt, minimum width=2.8cm, minimum height=0.55cm, inner sep=0pt},
+  mem/.style={draw=ink, fill=fillgray, line width=0.6pt, minimum width=1.8cm, minimum height=0.6cm, rounded corners=2pt}]
+  \node[cline, fill=warnlight, draw=warnred, line width=0.9pt] (l0) at (0,0) {block 0 or block 8};
+  \foreach \i in {1,...,7} {
+    \node[cline, fill=fillgray, text=muted] (l\i) at (0,-0.55*\i) {empty};
+  }
+  \foreach \i in {0,...,7} { \node[anchor=west] at ($(l\i.east)+(0.1,0)$) {entry \i}; }
+  \node[above=3pt of l0, font=\sffamily\small\bfseries] {8-entry cache};
+  \node[mem] (b0) at (-5.2,0.6) {block 0};
+  \node[mem] (b8) at (-5.2,-1.6) {block 8};
+  \node[above=3pt of b0, font=\sffamily\small\bfseries] {Memory};
+  \draw[->, warnred, line width=0.8pt] (b0.east) -- node[above, sloped] {$0 \bmod 8 = 0$} (l0.west);
+  \draw[->, warnred, line width=0.8pt] (b8.east) -- node[below, sloped] {$8 \bmod 8 = 0$} (l0.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-fa-organisation}{A fully associative lookup for the slide 37 cache: the 14-bit tag is compared with the tags of all 512 entries at once, one comparator per entry (redraws slides 36 and 38).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  field/.style={draw=ink, line width=0.6pt, minimum height=0.6cm, inner sep=2pt},
+  tagc/.style={draw=ink, fill=fillgray, line width=0.6pt, minimum width=1.4cm, minimum height=0.55cm, inner sep=0pt},
+  datac/.style={draw=ink, line width=0.6pt, minimum width=2.8cm, minimum height=0.55cm, inner sep=0pt},
+  cmp/.style={draw=ink, circle, line width=0.6pt, minimum size=0.5cm, inner sep=0pt},
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.6cm, inner sep=3pt}]
+  % address
+  \node[field, minimum width=3.2cm, fill=accentlight, draw=accent] (atag) at (0.4,1.0) {Tag: 14 bits};
+  \node[field, minimum width=1.9cm, right=0pt of atag] (aword) {Word: 2 bits};
+  \node[above=2pt of atag.north east, font=\sffamily\small\bfseries] {Address (16 bits)};
+  % lines
+  \foreach \y/\n in {-1.0/0, -1.75/1, -3.25/511} {
+    \node[tagc] (t\n) at (1.6,\y) {tag};
+    \node[datac, right=0pt of t\n] (d\n) {entry \n: 4 words};
+    \node[cmp] (c\n) at (-0.1,\y) {$=$};
+    \draw[->, line width=0.6pt] (t\n.west) -- (c\n.east);
+    \draw[->, accent, line width=0.8pt] (-0.9,\y) -- (c\n.west);
+  }
+  \node at (1.6,-2.5) {$\vdots$};
+  \node at (3.7,-2.5) {$\vdots$};
+  \node at (-0.1,-2.5) {$\vdots$};
+  % tag bus
+  \draw[accent, line width=1.0pt] (-0.9,0.7) -- (-0.9,-3.25);
+  % outputs to OR
+  \foreach \n/\x in {0/-1.6, 1/-1.8, 511/-2.0} {
+    \draw[line width=0.6pt] (c\n.south) -- ++(0,-0.15) -| (\x,-4.3);
+  }
+  \node[box, minimum width=1.2cm] (or) at (-1.8,-4.6) {OR};
+  \draw[->, line width=0.7pt] (or.south) -- ++(0,-0.5) node[below] {Hit};
+  % word select
+  \node[box, align=center] (sel) at (7.2,-2.1) {pick 1 of\\4 words};
+  \draw[->, line width=0.6pt] (aword.east) -| (sel.north);
+  \foreach \n in {0,1,511} { \draw[->, line width=0.6pt, muted] (d\n.east) -- (sel.west); }
+  \draw[->, line width=0.7pt] (sel.south) -- ++(0,-0.7) node[below] {Data};
+  \node[anchor=east, text=muted, align=right] at (-2.3,-2.5) {512 entries,\\512 comparators};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-sa-organisation}{A k-way set associative lookup: the set field picks one row of k entries, k comparators check the tag, and a multiplexor passes the data of the way that hit (redraws slides 39 and 41).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  field/.style={draw=ink, line width=0.6pt, minimum height=0.6cm, inner sep=2pt},
+  tc/.style={draw=ink, fill=fillgray, line width=0.6pt, minimum width=0.8cm, minimum height=0.55cm, inner sep=0pt},
+  dc/.style={draw=ink, line width=0.6pt, minimum width=1.4cm, minimum height=0.55cm, inner sep=0pt},
+  cmp/.style={draw=ink, circle, line width=0.6pt, minimum size=0.5cm, inner sep=0pt},
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.6cm, inner sep=3pt}]
+  % address
+  \node[field, minimum width=2.2cm] (ftag) at (1.1,2.0) {Tag};
+  \node[field, minimum width=2.0cm, right=0pt of ftag, fill=accentlight, draw=accent] (fset) {Set};
+  \node[field, minimum width=1.4cm, right=0pt of fset] (fword) {Word};
+  \node[right=4pt of fword, font=\sffamily\small\bfseries] {Address};
+  % way headers
+  \foreach \x/\w in {0/Way 0, 2.6/Way 1, 6.2/Way $k-1$} { \node at (\x+0.7,0.75) {\w}; }
+  \node at (5.1,0.75) {$\cdots$};
+  % rows
+  \foreach \y/\s/\f in {0.2/Set 0/none, -0.35/Set 1/none} {
+    \node[anchor=east] at (-0.6,\y) {\s};
+    \foreach \x in {0,2.6,6.2} {
+      \node[tc] at (\x,\y) {};
+      \node[dc] at (\x+1.1,\y) {};
+    }
+    \node at (5.1,\y) {$\cdots$};
+  }
+  \node at (-1.2,-0.85) {$\vdots$};
+  \foreach \x in {0,2.6,6.2} { \node at (\x+0.5,-0.85) {$\vdots$}; }
+  \foreach \x/\n in {0/a,2.6/b,6.2/c} {
+    \node[tc, fill=accentlight, draw=accent, line width=0.8pt] (st\n) at (\x,-1.45) {tag};
+    \node[dc, fill=accentlight, draw=accent, line width=0.8pt] (sd\n) at (\x+1.1,-1.45) {data};
+  }
+  \node at (5.1,-1.45) {$\cdots$};
+  \node[anchor=east, text=accent] (setj) at (-0.6,-1.45) {selected set};
+  % set field to the selected row
+  \draw[->, accent, line width=0.8pt] (fset.north) -- ++(0,0.35) -| (-3.0,-1.45) -- (setj.west);
+  % tag bus
+  \draw[line width=0.9pt] (ftag.north) -- ++(0,0.6) -| (-3.4,-2.35) -- (6.6,-2.35);
+  \foreach \x/\n in {0/a,2.6/b,6.2/c} {
+    \node[cmp] (c\n) at (\x,-2.95) {$=$};
+    \draw[->, line width=0.6pt] (\x-0.45,-2.35) |- (c\n.west);
+    \draw[->, accent, line width=0.7pt] (st\n.south) -- (c\n.north);
+  }
+  \node at (5.1,-2.95) {$\cdots$};
+  % hit signals
+  \foreach \n in {a,b,c} {
+    \draw[line width=0.6pt] (c\n.south) -- ++(0,-0.45) node[circle, fill=ink, inner sep=1pt] {};
+  }
+  \draw[line width=0.6pt] (-1.8,-3.63) -- (9.4,-3.63);
+  \node[box, minimum width=1.2cm] (or) at (-1.8,-4.3) {OR};
+  \draw[line width=0.6pt] (-1.8,-3.63) -- (or.north);
+  \draw[->, line width=0.7pt] (or.south) -- ++(0,-0.45) node[below] {Hit};
+  % multiplexor
+  \node[box, minimum width=9.0cm] (mux) at (4.4,-5.0) {multiplexor: passes the data of the way that hit};
+  \foreach \n in {a,b,c} { \draw[->, line width=0.6pt] (sd\n.south) -- (sd\n.south |- mux.north); }
+  \draw[->, line width=0.6pt] (9.4,-3.63) |- (mux.east);
+  \draw[->, line width=0.7pt] (mux.south) -- ++(0,-0.45) node[below] {Data};
+  \node[anchor=west, text=muted] at (9.5,-3.4) {k comparator outputs};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-associativity-spectrum}{An 8-entry cache at four degrees of associativity, with the entries that block 12 may use shaded (combines slides 43 and 44).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cl/.style={draw=ink, line width=0.6pt, minimum width=0.55cm, minimum height=0.42cm, inner sep=0pt},
+  on/.style={cl, fill=accentlight, draw=accent, line width=0.9pt},
+  ttl/.style={font=\sffamily\small\bfseries, anchor=south west}]
+  % one-way
+  \node[ttl] at (-0.9,0.45) {One-way (direct mapped)};
+  \foreach \s in {0,...,7} {
+    \node[anchor=east] at (-0.35,-0.42*\s) {Set \s};
+    \ifnum\s=4 \node[on] at (0,-0.42*\s) {}; \else \node[cl] at (0,-0.42*\s) {}; \fi
+  }
+  \node[anchor=north west] at (-0.9,-3.25) {$12 \bmod 8 = 4$};
+  % two-way
+  \begin{scope}[xshift=4.6cm]
+  \node[ttl] at (-0.9,0.45) {Two-way};
+  \foreach \s in {0,...,3} {
+    \node[anchor=east] at (-0.35,-0.42*\s) {Set \s};
+    \foreach \w in {0,1} {
+      \ifnum\s=0 \node[on] at (0.55*\w,-0.42*\s) {}; \else \node[cl] at (0.55*\w,-0.42*\s) {}; \fi
+    }
+  }
+  \node[anchor=north west] at (-0.9,-1.6) {$12 \bmod 4 = 0$};
+  \end{scope}
+  % four-way
+  \begin{scope}[xshift=9.0cm]
+  \node[ttl] at (-0.9,0.45) {Four-way};
+  \foreach \s in {0,1} {
+    \node[anchor=east] at (-0.35,-0.42*\s) {Set \s};
+    \foreach \w in {0,...,3} {
+      \ifnum\s=0 \node[on] at (0.55*\w,-0.42*\s) {}; \else \node[cl] at (0.55*\w,-0.42*\s) {}; \fi
+    }
+  }
+  \node[anchor=north west] at (-0.9,-0.75) {$12 \bmod 2 = 0$};
+  \end{scope}
+  % eight-way
+  \begin{scope}[xshift=4.6cm, yshift=-3.3cm]
+  \node[ttl] at (-0.9,0.45) {Eight-way (fully associative)};
+  \node[anchor=east] at (-0.35,0) {Set 0};
+  \foreach \w in {0,...,7} { \node[on] at (0.55*\w,0) {}; }
+  \node[anchor=north west] at (-0.9,-0.35) {$12 \bmod 1 = 0$};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-associativity-traces}{The reference list 0, 8, 0, 6, 8 on the three caches of slide 45: hit or miss at each step, and the final contents of each cache (slides 46 to 48).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ms/.style={draw=warnred, fill=warnlight, line width=0.8pt, minimum width=0.7cm, minimum height=0.6cm, inner sep=0pt},
+  ht/.style={draw=okgreen, fill=oklight, line width=0.8pt, minimum width=0.7cm, minimum height=0.6cm, inner sep=0pt},
+  fc/.style={draw=ink, line width=0.6pt, minimum width=2.2cm, minimum height=0.6cm, inner sep=0pt},
+  ec/.style={fc, fill=fillgray, text=muted}]
+  % headers
+  \foreach \i in {1,...,5} { \node at (2.0+0.8*\i,0.75) {\i}; }
+  \node[anchor=west] at (2.4,1.2) {Reference (step)};
+  \node[anchor=west] at (6.8,1.2) {Final contents};
+  % direct mapped
+  \node[anchor=east, align=right] at (2.3,0) {Direct\\mapped};
+  \foreach \i/\b/\s in {1/0/ms,2/8/ms,3/0/ms,4/6/ms,5/8/ms} { \node[\s] at (2.0+0.8*\i,0) {\b}; }
+  \node[fc] at (7.9,0) {E0: 8, step 5};
+  \node[ec] at (10.1,0) {E1: empty};
+  \node[fc] at (12.3,0) {E2: 6, step 4};
+  \node[ec] at (14.5,0) {E3: empty};
+  % two-way
+  \node[anchor=east, align=right] at (2.3,-1.0) {2-way,\\LRU};
+  \foreach \i/\b/\s in {1/0/ms,2/8/ms,3/0/ht,4/6/ms,5/8/ms} { \node[\s] at (2.0+0.8*\i,-1.0) {\b}; }
+  \node[fc] at (7.9,-1.0) {S0: 8, step 5};
+  \node[fc] at (10.1,-1.0) {S0: 6, step 4};
+  \node[ec] at (12.3,-1.0) {S1: empty};
+  \node[ec] at (14.5,-1.0) {S1: empty};
+  % fully associative
+  \node[anchor=east, align=right] at (2.3,-2.0) {Fully\\associative};
+  \foreach \i/\b/\s in {1/0/ms,2/8/ms,3/0/ht,4/6/ms,5/8/ht} { \node[\s] at (2.0+0.8*\i,-2.0) {\b}; }
+  \node[fc] at (7.9,-2.0) {0, step 1};
+  \node[fc] at (10.1,-2.0) {8, step 2};
+  \node[fc] at (12.3,-2.0) {6, step 4};
+  \node[ec] at (14.5,-2.0) {empty};
+  \node[anchor=west, text=muted] at (6.8,-2.75) {E = entry, S = set};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-four-way-hardware}{The 4-way set associative cache of slide 49: 256 sets, four comparators of 22 bits, AND gates with the valid bits, an OR gate for Hit and a 4-to-1 multiplexor for Data.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  field/.style={draw=ink, line width=0.6pt, minimum height=0.6cm, inner sep=2pt},
+  vc/.style={draw=ink, line width=0.6pt, minimum width=0.4cm, minimum height=0.42cm, inner sep=0pt},
+  tc/.style={draw=ink, line width=0.6pt, minimum width=1.0cm, minimum height=0.42cm, inner sep=0pt},
+  dc/.style={draw=ink, line width=0.6pt, minimum width=1.4cm, minimum height=0.42cm, inner sep=0pt},
+  sel/.style={fill=accentlight, draw=accent, line width=0.8pt},
+  cmp/.style={draw=ink, circle, line width=0.6pt, minimum size=0.5cm, inner sep=0pt},
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.55cm, inner sep=3pt}]
+  % address
+  \node[field, minimum width=5.4cm] (ftag) at (4.6,2.2) {Tag: bits 31 to 10 (22)};
+  \node[field, minimum width=3.0cm, right=0pt of ftag, fill=accentlight, draw=accent] (fidx) {Index: 9 to 2 (8)};
+  \node[field, minimum width=1.6cm, right=0pt of fidx] (foff) {1 to 0};
+  % arrays
+  \foreach \k/\x in {0/0,1/3.6,2/7.2,3/10.8} {
+    \node at (\x,0.55) {V};
+    \node at (\x+0.7,0.55) {Tag};
+    \node at (\x+1.9,0.55) {Data};
+    \foreach \r/\y in {0/0.1,1/-0.32} {
+      \node[vc] at (\x,\y) {};
+      \node[tc] at (\x+0.7,\y) {};
+      \node[dc] at (\x+1.9,\y) {};
+    }
+    \node at (\x+0.7,-0.8) {$\vdots$};
+    \node[vc, sel] (v\k) at (\x,-1.3) {};
+    \node[tc, sel] (t\k) at (\x+0.7,-1.3) {};
+    \node[dc, sel] (d\k) at (\x+1.9,-1.3) {};
+  }
+  \node[anchor=east] at (-0.4,0.1) {0};
+  \node[anchor=east] at (-0.4,-0.32) {1};
+  \node[anchor=east, text=accent] (setl) at (-0.4,-1.3) {set};
+  % index to the selected row
+  \draw[->, accent, line width=0.8pt] (fidx.north) -- ++(0,0.3) -| (-1.6,-1.3) -- (setl.west);
+  \node[accent, anchor=east] at (-1.6,1.2) {8};
+  % tag bus
+  \draw[line width=0.9pt] (ftag.north) -- ++(0,0.55) -| (-2.1,-2.3) -- (12.2,-2.3);
+  \node[anchor=east] at (-2.1,0.6) {22};
+  \foreach \k/\x in {0/0,1/3.6,2/7.2,3/10.8} {
+    \node[cmp] (c\k) at (\x+0.7,-2.9) {$=$};
+    \draw[->, line width=0.6pt] (\x+1.15,-2.3) |- (c\k.east);
+    \draw[->, accent, line width=0.7pt] (t\k.south) -- (c\k.north);
+    \node[box, minimum width=0.9cm] (a\k) at (\x+0.45,-3.85) {AND};
+    \draw[->, line width=0.6pt] (c\k.south) -- (c\k.south |- a\k.north);
+    \draw[->, accent, line width=0.7pt] (v\k.south) -- (v\k.south |- a\k.north);
+    \draw[line width=0.6pt] (a\k.south) -- ++(0,-0.5) node[circle, fill=ink, inner sep=1pt] {};
+  }
+  % hit signals bundle
+  \draw[line width=0.6pt] (-1.2,-4.62) -- (13.3,-4.62);
+  \node[box, minimum width=1.0cm] (or) at (-1.2,-5.4) {OR};
+  \draw[->, line width=0.6pt] (-1.2,-4.62) -- (or.north);
+  \draw[->, line width=0.7pt] (or.south) -- ++(0,-0.45) node[below] {Hit};
+  % multiplexor
+  \node[box, minimum width=11.6cm] (mux) at (7.0,-5.4) {4-to-1 multiplexor};
+  \foreach \k in {0,1,2,3} { \draw[->, line width=0.6pt] (d\k.south) -- (d\k.south |- mux.north); }
+  \draw[->, line width=0.6pt] (13.3,-4.62) |- (mux.east);
+  \draw[->, line width=0.7pt] (mux.south) -- ++(0,-0.45) node[below] {Data (32 bits)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-associativity-chart}{Miss rate against associativity for eight cache sizes, SPEC92, 32-byte blocks (redraws slide 50).}
+\begin{tikzpicture}[font=\sffamily\small]
+\begin{axis}[width=11.5cm, height=8cm, xmin=0.7, xmax=4.3, ymin=0, ymax=15,
+  xtick={1,2,3,4}, xticklabels={One-way,Two-way,Four-way,Eight-way},
+  ytick={0,3,6,9,12,15}, yticklabel={\pgfmathprintnumber{\tick}\%},
+  ylabel={Miss rate}, xlabel={Associativity},
+  ymajorgrids, grid style={gridgray}, clip=false,
+  tick label style={font=\sffamily\small}, label style={font=\sffamily\small}]
+  \addplot[amber, line width=0.8pt, mark=square*] coordinates {(1,13)(2,11)(3,10)(4,9)};
+  \addplot[violet, line width=0.8pt, mark=square*] coordinates {(1,10)(2,8)(3,6)(4,5)};
+  \addplot[amber, line width=0.8pt, mark=*] coordinates {(1,7)(2,6)(3,5)(4,4)};
+  \addplot[violet, line width=0.8pt, mark=*] coordinates {(1,5)(2,4)(3,4)(4,3)};
+  \addplot[amber, line width=0.8pt, mark=diamond*] coordinates {(1,3)(2,2)(3,2)(4,2)};
+  \addplot[violet, line width=0.8pt, mark=diamond*] coordinates {(1,2)(2,1)(3,1)(4,1)};
+  \addplot[amber, line width=0.8pt, dashed] coordinates {(1,1)(2,1)(3,1)(4,1)};
+  \addplot[violet, line width=0.8pt] coordinates {(1,1)(2,1)(3,1)(4,1)};
+  \node[anchor=west, amber] at (axis cs:4.05,9) {1 KB};
+  \node[anchor=west, violet] at (axis cs:4.05,5) {2 KB};
+  \node[anchor=west, amber] at (axis cs:4.05,4) {4 KB};
+  \node[anchor=west, violet] at (axis cs:4.05,3) {8 KB};
+  \node[anchor=west, amber] at (axis cs:4.05,2) {16 KB};
+  \node[anchor=west] at (axis cs:4.05,0.9) {32, 64, 128 KB};
+\end{axis}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-two-level-cache}{The two-level example of slides 54 and 55: an L1 miss that hits in L2 costs 10 cycles, and a miss in both levels costs 100 more cycles for main memory.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=2pt, minimum height=1.1cm, inner sep=4pt, align=center}]
+  \node[box, minimum width=1.4cm] (cpu) at (0,0) {CPU};
+  \node[box, minimum width=1.6cm, fill=accentlight, draw=accent] (l1) at (3.0,0) {L1\\small, fast};
+  \node[box, minimum width=1.6cm, fill=accentlight, draw=accent] (l2) at (7.4,0) {L2\\20 ns};
+  \node[box, minimum width=2.0cm] (mem) at (12.0,0) {Main memory\\200 ns};
+  \draw[->, line width=0.8pt] (cpu) -- node[above, align=center] {all\\accesses} (l1);
+  \draw[->, warnred, line width=0.8pt] (l1) -- node[above, text=ink, align=center] {5\% of\\instructions} node[below, text=ink] {pay 10 cycles} (l2);
+  \draw[->, warnred, line width=0.8pt] (l2) -- node[above, text=ink, align=center] {2\% of\\instructions} node[below, text=ink] {pay 100 more} (mem);
+  \node[text=muted] at (6.0,-1.3) {clock cycle 2 ns, base CPI 1.0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-victim-cache}{The victim cache of slide 62: a small buffer beside the data array, with its own tag comparator, checked before lower level memory.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=2pt, inner sep=4pt, align=center},
+  cmp/.style={draw=ink, circle, line width=0.6pt, minimum size=0.6cm, inner sep=0pt}]
+  \node[box, minimum width=2.6cm, minimum height=1.7cm] (cpu) at (8.4,3.1) {};
+  \node[font=\sffamily\small\bfseries] at (8.4,3.7) {CPU};
+  \node[anchor=west] (addr) at (7.2,3.2) {Address};
+  \node (din) at (7.7,2.55) {Data in};
+  \node (dout) at (9.1,2.55) {Data out};
+  \node[box, minimum width=0.9cm, minimum height=2.4cm] (tag) at (0.6,0) {Tag};
+  \node[box, minimum width=1.5cm, minimum height=2.4cm] (data) at (2.8,0) {Data};
+  \node[box, minimum width=2.2cm, minimum height=0.6cm, fill=amberlight, draw=amber] (vic) at (5.6,0) {Victim cache};
+  \node[cmp] (vcmp) at (5.6,1.4) {$=?$};
+  \node[cmp] (tcmp) at (0.6,-2.0) {$=?$};
+  \node[box, minimum width=2.2cm, minimum height=0.6cm] (wb) at (9.1,-0.8) {Write buffer};
+  \node[box, minimum width=4.0cm, minimum height=0.6cm] (low) at (7.2,-2.6) {Lower level memory};
+  % address bus
+  \draw[line width=0.8pt] (cpu.west |- addr) -- (-0.6,3.2);
+  \draw[->, line width=0.6pt] (-0.6,3.2) |- (tcmp.west);
+  \draw[->, line width=0.6pt] (0.6,3.2) -- (tag.north);
+  \draw[->, line width=0.6pt] (2.4,3.2) -- (2.4,1.2);
+  \draw[->, line width=0.6pt] (5.6,3.2) -- (vcmp.north);
+  \draw[->, line width=0.6pt] (tag.south) -- (tcmp.north);
+  \draw[->, line width=0.6pt] (vic.north) -- (vcmp.south);
+  % data array and victim cache exchange
+  \draw[<->, amber, line width=1.0pt] (data.east) -- (vic.west);
+  % data out to the cache and the write buffer
+  \draw[->, line width=0.6pt] (9.1,2.2) -- (wb.north);
+  \draw[->, line width=0.6pt] (9.1,1.9) -| (3.2,1.2);
+  \draw[->, line width=0.6pt] (wb.south) -- (wb.south |- low.north);
+  % data to the CPU, and refill from lower level memory
+  \draw[->, line width=0.6pt] (data.south) -- ++(0,-0.4) -| (7.7,2.2);
+  \draw[->, line width=0.6pt] (low.north -| 6.4,0) -- (6.4,-1.6);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-critical-word-first}{Filling a 4-word block when the CPU wants word 2: wait for the whole block, early restart, and critical word first (notes' drawing and numbers).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  wd/.style={draw=ink, line width=0.6pt, minimum width=1.5cm, minimum height=0.6cm, inner sep=0pt},
+  want/.style={wd, fill=oklight, draw=okgreen, line width=0.9pt}]
+  \foreach \c/\i in {10/0,11/1,12/2,13/3} { \node at (4.0+1.6*\i,0.75) {cycle \c}; }
+  % whole block
+  \node[anchor=east] at (3.0,0) {Whole block};
+  \foreach \w/\i in {0/0,1/1,2/2,3/3} { \ifnum\w=2 \node[want] at (4.0+1.6*\i,0) {word \w}; \else \node[wd] at (4.0+1.6*\i,0) {word \w}; \fi }
+  \draw[->, accent, line width=1.0pt] (9.6,0.45) -- (9.6,-0.45) node[below, text=accent] {restart};
+  % early restart
+  \node[anchor=east] at (3.0,-1.5) {Early restart};
+  \foreach \w/\i in {0/0,1/1,2/2,3/3} { \ifnum\w=2 \node[want] at (4.0+1.6*\i,-1.5) {word \w}; \else \node[wd] at (4.0+1.6*\i,-1.5) {word \w}; \fi }
+  \draw[->, accent, line width=1.0pt] (8.0,-1.05) -- (8.0,-1.95) node[below, text=accent] {restart};
+  % critical word first
+  \node[anchor=east] at (3.0,-3.0) {Critical word first};
+  \foreach \w/\i in {2/0,3/1,0/2,1/3} { \ifnum\w=2 \node[want] at (4.0+1.6*\i,-3.0) {word \w}; \else \node[wd] at (4.0+1.6*\i,-3.0) {word \w}; \fi }
+  \draw[->, accent, line width=1.0pt] (4.8,-2.55) -- (4.8,-3.45) node[below, text=accent] {restart};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-hit-under-miss}{Load A misses for 10 cycles; a blocking cache makes the hits of B and C wait, a non-blocking cache serves them during the miss (notes' drawing and numbers).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  hc/.style={draw=okgreen, fill=oklight, line width=0.8pt, minimum width=0.7cm, minimum height=0.5cm, inner sep=0pt},
+  mb/.style={draw=warnred, fill=warnlight, line width=0.8pt, minimum height=0.5cm, inner sep=0pt}]
+  \foreach \c in {1,...,12} {
+    \node at (2.0+0.75*\c,0.7) {\c};
+    \draw[gridgray, line width=0.5pt] (2.0+0.75*\c-0.375,0.45) -- (2.0+0.75*\c-0.375,-3.6);
+  }
+  \draw[gridgray, line width=0.5pt] (2.0+0.75*12+0.375,0.45) -- (2.0+0.75*12+0.375,-3.6);
+  \node[anchor=west] at (2.4,1.15) {Cycle};
+  % blocking
+  \node[anchor=east] at (2.4,-0.45) {Blocking};
+  \node[mb, minimum width=7.5cm] at (2.0+0.75*5.5,0) {A: miss, waiting for memory};
+  \node[hc] at (2.0+0.75*11,-0.8) {B};
+  \node[hc] at (2.0+0.75*12,-0.8) {C};
+  % non-blocking
+  \node[anchor=east] at (2.4,-2.45) {Non-blocking};
+  \node[mb, minimum width=7.5cm] at (2.0+0.75*5.5,-2.0) {A: miss, waiting for memory};
+  \node[hc] at (2.0+0.75*2,-2.8) {B};
+  \node[hc] at (2.0+0.75*3,-2.8) {C};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-way-prediction}{Way prediction in one set of a 4-way cache: the first access compares only the predicted way; a wrong guess needs a second access to the other three.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  tc/.style={draw=ink, line width=0.6pt, minimum width=0.9cm, minimum height=0.6cm, inner sep=0pt},
+  dc/.style={draw=ink, line width=0.6pt, minimum width=1.4cm, minimum height=0.6cm, inner sep=0pt},
+  cmp/.style={draw=muted, text=muted, circle, line width=0.6pt, minimum size=0.55cm, inner sep=0pt},
+  pc/.style={draw=accent, fill=accentlight, circle, line width=0.9pt, minimum size=0.55cm, inner sep=0pt}]
+  \foreach \w in {0,1,2,3} {
+    \node at (2.6*\w+0.7,0.75) {Way \w};
+    \ifnum\w=2
+      \node[tc, fill=accentlight, draw=accent, line width=0.9pt] (t\w) at (2.6*\w,0) {tag};
+      \node[dc, fill=accentlight, draw=accent, line width=0.9pt] at (2.6*\w+1.15,0) {data};
+      \node[pc] (c\w) at (2.6*\w,-1.2) {$=$};
+      \draw[->, accent, line width=0.8pt] (t\w.south) -- (c\w.north);
+    \else
+      \node[tc] (t\w) at (2.6*\w,0) {tag};
+      \node[dc] at (2.6*\w+1.15,0) {data};
+      \node[cmp] (c\w) at (2.6*\w,-1.2) {$=$};
+      \draw[->, muted, line width=0.6pt] (t\w.south) -- (c\w.north);
+    \fi
+  }
+  \node[right=3pt of c2, text=accent] {1st access};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, amber, line width=0.8pt] (-0.35,-1.65) -- (2.95,-1.65);
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, amber, line width=0.8pt] (7.45,-1.65) -- (8.15,-1.65);
+  \node[text=amber, align=center] (sec) at (5.2,-3.0) {2nd access, only if\\the guess was wrong:\\ways 0, 1 and 3};
+  \draw[->, amber, dashed, line width=0.8pt] (c2.south) -- (sec.north);
+  \draw[->, amber, dashed, line width=0.8pt] (1.3,-1.95) |- (sec.west);
+  \draw[->, amber, dashed, line width=0.8pt] (7.8,-1.95) |- (sec.east);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l30b-inclusive-exclusive}{Inclusive (top row) and exclusive (bottom row) cache levels after each step of slide 68.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, line width=0.6pt, minimum width=0.9cm, minimum height=0.42cm, inner sep=0pt},
+  pp/.style={draw=accent, fill=accentlight, circle, line width=0.7pt, minimum size=0.5cm, inner sep=0pt}]
+  % \panel{x}{y}{l1a}{l1b}{l2a}{l2b}{caption}
+  \newcommand{\panel}[7]{
+    \node[pp] at (#1,#2) {P};
+    \node[anchor=east] at (#1-0.55,#2-0.95) {L1};
+    \node[c] at (#1,#2-0.75) {#3};
+    \node[c] at (#1,#2-1.17) {#4};
+    \node[anchor=east] at (#1-0.55,#2-2.3) {L2};
+    \node[c] at (#1,#2-1.75) {#5};
+    \node[c] at (#1,#2-2.17) {#6};
+    \node[c] at (#1,#2-2.59) {};
+    \node[c] at (#1,#2-3.01) {};
+    \node[align=center, anchor=north] at (#1,#2-3.35) {#7};
+  }
+  \node[anchor=west, font=\sffamily\small\bfseries] at (-1.2,0.6) {Inclusive};
+  \panel{0}{0}{}{}{}{}{(a) empty}
+  \panel{2.9}{0}{X}{}{X}{}{(b) read X:\\in L1 and L2}
+  \panel{5.8}{0}{X}{Y}{X}{Y}{(c) read Y:\\in L1 and L2}
+  \panel{8.7}{0}{}{Y}{X}{Y}{(d) evict X\\from L1}
+  \panel{11.6}{0}{}{}{X}{}{(e) evict Y\\from L2}
+  \draw[->, warnred, line width=0.9pt] (12.1,-2.17) to[out=0, in=0, looseness=1.6] node[right, text=warnred, align=left] {back\\invalidation} (12.1,-1.17);
+  \node[anchor=west, font=\sffamily\small\bfseries] at (-1.2,-4.6) {Exclusive};
+  \panel{0}{-5.2}{}{}{}{}{(a) empty}
+  \panel{2.9}{-5.2}{X}{}{}{}{(b) read X:\\in L1 only}
+  \panel{5.8}{-5.2}{X}{Y}{}{}{(c) read Y:\\in L1 only}
+  \panel{8.7}{-5.2}{}{Y}{X}{}{(d) evict X from\\L1, place in L2}
+  \draw[->, amber, line width=0.9pt] (9.2,-5.95) to[out=0, in=0, looseness=1.6] (9.2,-6.95);
+\end{tikzpicture}
+\end{diagram}

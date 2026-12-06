@@ -1,13 +1,419 @@
-% Diagrams-only source for part17 (Lecture 37, Instruction Level Parallelism I (slides 25 to 59)).
+% Diagrams-only source for part17 (Lecture 37, Instruction Level Parallelism I, slides 25 to 59).
 % Notes text lives only in web-content/part17.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l37b-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part17
-% Check the TikZ alone with: tex/build-part.sh part17 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l37b-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: red = an instruction held up, amber = executing (and the stations and
+% units, as on slide 32), violet = the CDB and its writes, blue = a tag whose
+% value is still awaited, green = a value that is ready, grey = free or idle.
+
+% ==========================================================================
+% Slide 26: the static pipeline flowchart
+% ==========================================================================
+\begin{diagram}{l37b-static-vs-dynamic-flow}{Slide 26's flowchart: what a statically scheduled pipeline does with a data hazard, and the stall that dynamic scheduling attacks.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum width=2.7cm, minimum height=0.95cm, align=center},
+  dia/.style={draw=ink, line width=0.6pt, diamond, aspect=1.7, inner sep=1.5pt, align=center}]
+\node[box] (s) at (0,0) {Static pipeline\\scheduling};
+\node[dia] (h) at (3.7,0) {Data\\hazard?};
+\node[dia] (b) at (7.6,0) {Bypass\\possible?};
+\node[box] (f) at (11.4,0) {Bypass or\\forwarding};
+\node[box, minimum width=3.0cm] (p) at (3.7,-2.9) {Pipeline\\processing};
+\node[box, draw=warnred, fill=warnlight, line width=0.8pt] (st) at (7.6,-2.9) {Stall\\instruction};
+\node[anchor=north, align=center, text=warnred] at (7.6,-3.55) {Dynamic scheduling reduces\\this stall via ILP};
+\draw[->, line width=0.7pt] (s) -- (h);
+\draw[->, line width=0.7pt] (h) -- node[above] {Yes} (b);
+\draw[->, line width=0.7pt] (b) -- node[above] {Yes} (f);
+\draw[->, line width=0.7pt] (h) -- node[right] {No} (p);
+\draw[->, line width=0.7pt] (b) -- node[right, pos=0.35] {No} (st);
+\draw[->, line width=0.7pt] (st) -- (p);
+\draw[->, line width=0.7pt] (f.south) -- (11.4,-1.75) -- (4.6,-1.75) -- (4.6,-2.42);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 28: in-order against out-of-order on three instructions
+% ==========================================================================
+\begin{diagram}{l37b-stall-blocks}{Slide 28's three instructions over time: in order, the subtract waits behind the stalled add; out of order, it runs during the divide.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+\def\rh{0.62}
+\def\sbar#1#2#3#4{\fill[#4!25] (#1,{#3-0.2}) rectangle (#2,{#3+0.2}); \draw[#4, line width=0.7pt] (#1,{#3-0.2}) rectangle (#2,{#3+0.2});}
+% upper panel: in order
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,0.75) {In order: SUBD waits behind the stalled ADDD};
+\foreach \y/\t in {0/DIVD,-1/ADDD,-2/SUBD}{\node[anchor=east, font=\ttfamily\small] at (2.1,{\y*\rh}) {\t};}
+\sbar{2.4}{10.4}{0}{amber}
+\sbar{2.9}{10.4}{-0.62}{warnred}
+\sbar{10.4}{11.4}{-0.62}{amber}
+\sbar{3.4}{10.9}{-1.24}{warnred}
+\sbar{10.9}{11.9}{-1.24}{amber}
+\draw[->, line width=0.6pt] (2.4,-1.75) -- (13.6,-1.75) node[right] {time};
+% lower panel: out of order
+\begin{scope}[yshift=-3.3cm]
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,0.75) {Out of order: SUBD runs during DIVD};
+\foreach \y/\t in {0/DIVD,-1/ADDD,-2/SUBD}{\node[anchor=east, font=\ttfamily\small] at (2.1,{\y*\rh}) {\t};}
+\sbar{2.4}{10.4}{0}{amber}
+\sbar{2.9}{10.4}{-0.62}{warnred}
+\sbar{10.4}{11.4}{-0.62}{amber}
+\sbar{3.4}{4.4}{-1.24}{amber}
+\draw[->, line width=0.6pt] (2.4,-1.75) -- (13.6,-1.75) node[right] {time};
+\end{scope}
+% legend
+\begin{scope}[yshift=-6.0cm]
+\sbar{2.4}{3.2}{0}{amber}\node[anchor=west] at (3.3,0) {executing};
+\sbar{5.6}{6.4}{0}{warnred}\node[anchor=west] at (6.5,0) {held up, waiting};
+\end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 29: ID split into Issue and Read operands
+% ==========================================================================
+\begin{diagram}{l37b-issue-read-operands}{Slide 29's split: the single ID stage of the five stage pipeline becomes Issue followed by Read operands, with a place to wait between them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum width=1.5cm, minimum height=0.8cm, align=center},
+  foc/.style={st, draw=accent, fill=accentlight}]
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,1.0) {Five stage pipeline: ID checks structural and data hazards};
+\node[st] (a1) at (0.8,0) {IF};
+\node[foc] (a2) at (3.0,0) {ID};
+\node[st] (a3) at (5.2,0) {EX};
+\node[st] (a4) at (7.4,0) {MEM};
+\node[st] (a5) at (9.6,0) {WB};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5}{\draw[->, line width=0.6pt] (\i) -- (\j);}
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,-1.3) {Dynamic scheduling: ID split in two};
+\node[st] (b1) at (0.8,-3.4) {IF};
+\node[foc] (b2) at (3.0,-3.4) {Issue};
+\node[draw=muted, dashed, line width=0.6pt, rounded corners=2pt, minimum width=3.7cm, minimum height=1.0cm] (w) at (6.6,-3.4) {};
+\node[anchor=north, text=muted] at (6.6,-3.95) {waiting area};
+\node[draw=warnred, fill=warnlight, rounded corners=2pt, font=\ttfamily\small] at (6.6,-3.4) {ADDD: waits for F0};
+\node[foc, minimum width=2.0cm] (b3) at (10.2,-3.4) {Read\\operands};
+\node[st] (b4) at (12.5,-3.4) {EX};
+\node[st] (b5) at (14.4,-3.4) {\dots};
+\draw[->, line width=0.6pt] (b1) -- (b2);
+\draw[->, line width=0.6pt] (b2) -- (w);
+\draw[->, line width=0.6pt] (w) -- (b3);
+\draw[->, line width=0.6pt] (b3) -- (b4);
+\draw[->, line width=0.6pt] (b4) -- (b5);
+\draw[->, okgreen, line width=0.9pt] (b2.north) .. controls (3.4,-2.2) and (9.8,-2.2) .. (b3.north);
+\node[font=\ttfamily\small, fill=white, inner sep=1pt] at (6.6,-2.38) {SUBD: F8, F14 ready};
+\node[anchor=north, align=center] at (3.0,-3.9) {decode, check\\structural hazards};
+\node[anchor=north, align=center] at (10.2,-3.9) {wait until no data\\hazard, then read};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 32: the Tomasulo organisation
+% ==========================================================================
+\begin{diagram}{l37b-tomasulo-organization}{Slide 32's Tomasulo organisation: the FP op queue, FP registers, load and store buffers, the add and multiply reservation stations in front of their units, and the common data bus.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum height=0.36cm, inner sep=0pt},
+  unit/.style={draw=amber, fill=amberlight, line width=0.7pt, rounded corners=2pt, minimum height=0.6cm, minimum width=2.3cm},
+  cdb/.style={violet, line width=1.4pt}]
+% load buffers
+\node at (1.9,7.45) {From Mem};
+\draw[->, line width=0.9pt] (1.9,7.2) -- (1.9,6.6);
+\node[anchor=south] at (1.9,6.55) {};
+\foreach \i in {1,...,6}{\node[cell, minimum width=1.4cm] (lb\i) at (1.9,{6.42-(\i-1)*0.36}) {};
+  \node[anchor=east, text=okgreen] at (1.15,{6.42-(\i-1)*0.36}) {Load\i};}
+\node[anchor=west] at (2.7,6.1) {Load buffers};
+% FP op queue
+\node[align=center] at (5.9,7.45) {FP op queue};
+\foreach \i in {1,...,5}{\node[cell, minimum width=1.5cm] (q\i) at (5.9,{7.05-(\i-1)*0.36}) {};}
+% FP registers
+\node at (9.6,7.45) {FP registers};
+\foreach \i in {1,...,4}{\node[cell, minimum width=3.0cm] (r\i) at (9.6,{7.05-(\i-1)*0.36}) {};}
+% store buffers
+\node[anchor=east] at (12.15,4.0) {Store buffers};
+\foreach \i in {1,...,3}{\node[cell, minimum width=1.4cm] (sb\i) at (12.9,{4.15-(\i-1)*0.36}) {};}
+\draw[->, line width=0.9pt] (12.9,3.25) -- (12.9,2.55) node[below] {To Mem};
+% add stations
+\foreach \i in {1,2,3}{\node[cell, fill=amberlight, minimum width=3.0cm] (as\i) at (4.6,{2.95-(\i-1)*0.36}) {};
+  \node[anchor=east, text=okgreen] at (3.05,{2.95-(\i-1)*0.36}) {Add\i};}
+% multiply stations
+\foreach \i in {1,2}{\node[cell, fill=amberlight, minimum width=2.6cm] (ms\i) at (9.4,{2.77-(\i-1)*0.36}) {};
+  \node[anchor=east, text=okgreen] at (8.05,{2.77-(\i-1)*0.36}) {Mult\i};}
+\node[align=center] at (7.1,1.55) {Reservation\\stations};
+% units
+\node[unit] (fa) at (4.6,0.75) {FP adders};
+\node[unit] (fm) at (9.4,0.75) {FP multipliers};
+\draw[->, line width=0.6pt] (4.0,2.05) -- (4.0,1.05);
+\draw[->, line width=0.6pt] (5.2,2.05) -- (5.2,1.05);
+\draw[->, line width=0.6pt] (8.8,2.41) -- (8.8,1.05);
+\draw[->, line width=0.6pt] (10.0,2.41) -- (10.0,1.05);
+% operand lines from the queue and the registers
+\draw[line width=0.6pt] (5.9,5.38) -- (5.9,3.75);
+\draw[line width=0.6pt] (3.6,3.75) -- (8.7,3.75);
+\draw[->, line width=0.6pt] (3.6,3.75) -- (3.6,3.13);
+\draw[->, line width=0.6pt] (8.7,3.75) -- (8.7,2.95);
+\draw[line width=0.6pt] (9.3,5.98) -- (9.3,3.45);
+\draw[line width=0.6pt] (5.2,3.45) -- (10.2,3.45);
+\draw[->, line width=0.6pt] (5.2,3.45) -- (5.2,3.13);
+\draw[->, line width=0.6pt] (10.2,3.45) -- (10.2,2.95);
+\draw[line width=0.6pt] (10.6,5.98) -- (10.6,4.95) -- (12.9,4.95);
+\draw[->, line width=0.6pt] (12.9,4.95) -- (12.9,4.33);
+% the CDB
+\draw[cdb] (1.0,-0.35) -- (14.3,-0.35);
+\node[text=violet, font=\sffamily\small\bfseries] at (7.2,-0.75) {Common data bus (CDB)};
+\draw[->, cdb] (1.9,4.42) -- (1.9,-0.35);
+\draw[->, cdb] (4.6,0.45) -- (4.6,-0.35);
+\draw[->, cdb] (9.4,0.45) -- (9.4,-0.35);
+\draw[->, cdb] (6.2,-0.35) -- (6.2,2.23);
+\draw[->, cdb] (10.8,-0.35) -- (10.8,2.23);
+\draw[cdb] (14.3,-0.35) -- (14.3,6.5);
+\draw[->, cdb] (14.3,3.79) -- (13.6,3.79);
+\draw[->, cdb] (14.3,6.5) -- (11.1,6.5);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 33: one reservation station entry
+% ==========================================================================
+\begin{diagram}{l37b-reservation-station-entry}{One reservation station entry with every field of slide 33 named, filled for Add1 holding ADD.D F6,F0,F8, with the register result status below it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  f/.style={draw=ink, line width=0.6pt, minimum width=1.95cm, minimum height=0.75cm, inner sep=1pt}]
+\foreach \x/\h in {0/Name,1/Busy,2/Op,3/Vj,4/Vk,5/Qj,6/Qk}{\node[font=\sffamily\small\bfseries] at ({\x*2.05},0.75) {\h};}
+\node[f] at (0,0) {Add1};
+\node[f] at (2.05,0) {Yes};
+\node[f, font=\ttfamily\small] at (4.10,0) {ADD.D};
+\node[f] at (6.15,0) {};
+\node[f, fill=oklight, draw=okgreen, font=\ttfamily\small] at (8.20,0) {R(F8)};
+\node[f, fill=accentlight, draw=accent] at (10.25,0) {Mult1};
+\node[f] at (12.30,0) {};
+\foreach \x/\t in {0/{station\\name},1/{holds an\\instruction?},2/{operation\\to do},3/{value of j:\\not known yet},4/{value of k:\\ready},5/{tag that will\\produce j},6/{empty:\\k is ready}}{
+  \node[anchor=north, align=center] at ({\x*2.05},-0.5) {\t};}
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=0.6pt] (5.2,-1.5) -- (9.2,-1.5) node[midway, below=6pt] {values};
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, line width=0.6pt] (9.3,-1.5) -- (13.3,-1.5) node[midway, below=6pt] {tags};
+% register result status
+\node[anchor=west, font=\sffamily\small\bfseries] at (-1.0,-2.75) {Register result status};
+\foreach \i/\r/\v in {0/F0/Mult1,1/F2/,2/F4/,3/F6/Add1,4/F8/}{
+  \node[font=\ttfamily\small] at ({\i*1.8+1.0},-3.3) {\r};
+  \node[draw=ink, line width=0.6pt, minimum width=1.7cm, minimum height=0.65cm] at ({\i*1.8+1.0},-3.9) {\v};}
+\node[draw=accent, fill=accentlight, line width=0.6pt, minimum width=1.7cm, minimum height=0.65cm] at (1.0,-3.9) {Mult1};
+\node[draw=accent, fill=accentlight, line width=0.6pt, minimum width=1.7cm, minimum height=0.65cm] at (6.4,-3.9) {Add1};
+\node at (9.9,-3.9) {\dots};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 34: the three stages
+% ==========================================================================
+\begin{diagram}{l37b-three-stages-flow}{The three stages of slide 34 as a flow: Issue needs a free station, Execute needs both operands, and Write result broadcasts on the CDB to every waiting station and register.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.7pt, rounded corners=3pt, minimum width=2.8cm, minimum height=1.0cm, align=center, font=\sffamily\small\bfseries},
+  tgt/.style={draw=violet, fill=violetlight, line width=0.6pt, rounded corners=2pt, minimum width=3.4cm, minimum height=0.9cm, align=center}]
+\node[draw=ink, line width=0.6pt, rounded corners=2pt, align=center] (q) at (0,0) {FP op\\queue};
+\node[stg] (i) at (3.2,0) {1. Issue};
+\node[stg, fill=amberlight, draw=amber] (e) at (7.4,0) {2. Execute};
+\node[stg] (w) at (11.6,0) {3. Write result};
+\draw[->, line width=0.7pt] (q) -- (i);
+\draw[->, line width=0.7pt] (i) -- (e);
+\draw[->, line width=0.7pt] (e) -- (w);
+\node[anchor=north, align=center] at (3.2,-0.65) {needs a free\\station of its kind};
+\node[anchor=north, align=center] at (7.4,-0.65) {needs both\\operands as values};
+\node[anchor=north, align=center] at (11.6,-0.65) {needs the CDB;\\frees the station};
+\draw[->, accent, line width=0.9pt] (6.6,0.5) .. controls (6.4,1.6) and (8.4,1.6) .. (8.2,0.5);
+\node[text=accent] at (7.4,1.55) {watch the CDB};
+% the CDB
+\draw[violet, line width=1.4pt] (11.6,-1.55) -- (11.6,-2.3);
+\draw[violet, line width=1.4pt] (2.6,-2.3) -- (12.6,-2.3);
+\node[anchor=east, text=violet, font=\sffamily\small\bfseries] at (11.4,-1.9) {CDB: data + source tag};
+\node[tgt] (t1) at (3.6,-3.6) {reservation stations\\compare Qj, Qk};
+\node[tgt] (t2) at (7.6,-3.6) {store buffers\\compare Qi};
+\node[tgt] (t3) at (11.6,-3.6) {registers compare\\result status};
+\draw[->, violet, line width=1.0pt] (3.6,-2.3) -- (t1);
+\draw[->, violet, line width=1.0pt] (7.6,-2.3) -- (t2);
+\draw[->, violet, line width=1.0pt] (11.6,-2.3) -- (t3);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 43: the three tables after cycle 6
+% ==========================================================================
+\begin{diagram}{l37b-snapshot-cycle6}{The three tables of slide 43 after cycle 6, with an arrow from each tag in Qj to the station it names.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=gridgray, line width=0.5pt, minimum height=0.5cm, inner sep=1pt},
+  hd/.style={font=\sffamily\small\bfseries},
+  tg/.style={fill=accentlight},
+  vl/.style={fill=oklight},
+  ex/.style={fill=amberlight},
+  fr/.style={fill=fillgray, text=muted}]
+% instruction status
+\node[anchor=west, hd] at (-0.2,0.75) {Instruction status};
+\foreach \x/\h in {0.85/Instr,2.3/Issue,3.4/Comp,4.5/Write}{\node[hd] at (\x,0.25) {\h};}
+\foreach \r/\n/\a/\b/\cc in {1/LD F6/1/3/4,2/LD F2/2/4/5,3/MULTD/3//,4/SUBD/4//,5/DIVD/5//,6/ADDD/6//}{
+  \node[c, minimum width=1.5cm, font=\ttfamily\small] at (0.85,{-0.5*\r}) {\n};
+  \node[c, minimum width=1.05cm] at (2.3,{-0.5*\r}) {\a};
+  \node[c, minimum width=1.05cm] at (3.4,{-0.5*\r}) {\b};
+  \node[c, minimum width=1.05cm] at (4.5,{-0.5*\r}) {\cc};}
+\node[anchor=west, text=muted] at (-0.2,-3.55) {Load1 to Load3: free};
+% reservation stations
+\begin{scope}[xshift=0.75cm]
+\node[anchor=west, hd] at (4.9,0.75) {Reservation stations};
+\foreach \x/\h in {5.25/Time,6.25/Name,7.2/Busy,8.25/Op,9.5/Vj,10.75/Vk,11.95/Qj,13.0/Qk}{\node[hd] at (\x,0.25) {\h};}
+\def\st#1#2#3#4#5#6#7#8#9{%
+  \node[c, minimum width=0.75cm, #9] at (5.25,{-0.5*#1}) {#2};
+  \node[c, minimum width=1.2cm, #9] (n#1) at (6.25,{-0.5*#1}) {#3};
+  \node[c, minimum width=0.75cm, #9] at (7.2,{-0.5*#1}) {#4};
+  \node[c, minimum width=1.3cm, #9, font=\ttfamily\small] at (8.25,{-0.5*#1}) {#5};
+  \node[c, minimum width=1.2cm, #9, font=\ttfamily\small] (vj#1) at (9.5,{-0.5*#1}) {#6};
+  \node[c, minimum width=1.2cm, #9, font=\ttfamily\small] (vk#1) at (10.75,{-0.5*#1}) {#7};
+  \node[c, minimum width=1.2cm, #9] (qj#1) at (11.95,{-0.5*#1}) {#8};
+  \node[c, minimum width=0.85cm, #9] (qk#1) at (13.0,{-0.5*#1}) {};}
+\st{1}{1}{Add1}{Yes}{SUBD}{M(A1)}{M(A2)}{}{ex}
+\st{2}{}{Add2}{Yes}{ADDD}{}{M(A2)}{Add1}{}
+\st{3}{}{Add3}{No}{}{}{}{}{fr}
+\st{4}{9}{Mult1}{Yes}{MULTD}{M(A2)}{R(F4)}{}{ex}
+\st{5}{}{Mult2}{Yes}{DIVD}{}{M(A1)}{Mult1}{}
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (9.5,-0.5) {M(A1)};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (10.75,-0.5) {M(A2)};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (10.75,-1.0) {M(A2)};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (9.5,-2.0) {M(A2)};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (10.75,-2.0) {R(F4)};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (10.75,-2.5) {M(A1)};
+\node[c, tg, minimum width=1.2cm] (qa) at (11.95,-1.0) {Add1};
+\node[c, tg, minimum width=1.2cm] (qm) at (11.95,-2.5) {Mult1};
+\draw[->, accent, line width=0.9pt] (qa.east) -- (13.75,-1.0) -- (13.75,-0.5) -- (13.43,-0.5);
+\draw[->, accent, line width=0.9pt] (qm.east) -- (14.1,-2.5) -- (14.1,-2.0) -- (13.43,-2.0);
+\end{scope}
+% register result status
+\node[anchor=west, hd] at (-0.2,-4.35) {Register result status};
+\node[anchor=west] at (4.2,-4.35) {Clock 6};
+\foreach \i/\r in {0/F0,1/F2,2/F4,3/F6,4/F8,5/F10,6/F12}{\node[font=\ttfamily\small] at ({\i*1.6+0.8},-4.9) {\r};
+  \node[c, minimum width=1.5cm] at ({\i*1.6+0.8},-5.45) {};}
+\node[font=\ttfamily\small] at (12.25,-4.9) {\dots\ F30};
+\node[c, tg, minimum width=1.5cm] at (0.8,-5.45) {Mult1};
+\node[c, vl, minimum width=1.5cm, font=\ttfamily\small] at (2.4,-5.45) {M(A2)};
+\node[c, tg, minimum width=1.5cm] at (5.6,-5.45) {Add2};
+\node[c, tg, minimum width=1.5cm] at (7.2,-5.45) {Add1};
+\node[c, tg, minimum width=1.5cm] at (8.8,-5.45) {Mult2};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 53: the three tables after cycle 16
+% ==========================================================================
+\begin{diagram}{l37b-snapshot-cycle16}{The three tables of slide 53 after cycle 16: every instruction has written except the divide, which has just received its last operand.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=gridgray, line width=0.5pt, minimum height=0.5cm, inner sep=1pt},
+  hd/.style={font=\sffamily\small\bfseries},
+  tg/.style={fill=accentlight},
+  vl/.style={fill=oklight},
+  ex/.style={fill=amberlight},
+  fr/.style={fill=fillgray, text=muted}]
+% instruction status
+\node[anchor=west, hd] at (-0.2,0.75) {Instruction status};
+\foreach \x/\h in {0.85/Instr,2.3/Issue,3.4/Comp,4.5/Write}{\node[hd] at (\x,0.25) {\h};}
+\foreach \r/\n/\a/\b/\cc in {1/LD F6/1/3/4,2/LD F2/2/4/5,3/MULTD/3/15/16,4/SUBD/4/7/8,5/DIVD/5//,6/ADDD/6/10/11}{
+  \node[c, minimum width=1.5cm, font=\ttfamily\small] at (0.85,{-0.5*\r}) {\n};
+  \node[c, minimum width=1.05cm] at (2.3,{-0.5*\r}) {\a};
+  \node[c, minimum width=1.05cm] at (3.4,{-0.5*\r}) {\b};
+  \node[c, minimum width=1.05cm] at (4.5,{-0.5*\r}) {\cc};}
+\node[anchor=west, text=muted] at (-0.2,-3.55) {Load1 to Load3: free};
+% reservation stations
+\begin{scope}[xshift=0.75cm]
+\node[anchor=west, hd] at (4.9,0.75) {Reservation stations};
+\foreach \x/\h in {5.25/Time,6.25/Name,7.2/Busy,8.25/Op,9.5/Vj,10.75/Vk,11.95/Qj,13.0/Qk}{\node[hd] at (\x,0.25) {\h};}
+\def\st#1#2#3#4#5#6#7#8#9{%
+  \node[c, minimum width=0.75cm, #9] at (5.25,{-0.5*#1}) {#2};
+  \node[c, minimum width=1.2cm, #9] at (6.25,{-0.5*#1}) {#3};
+  \node[c, minimum width=0.75cm, #9] at (7.2,{-0.5*#1}) {#4};
+  \node[c, minimum width=1.3cm, #9, font=\ttfamily\small] at (8.25,{-0.5*#1}) {#5};
+  \node[c, minimum width=1.2cm, #9, font=\ttfamily\small] at (9.5,{-0.5*#1}) {#6};
+  \node[c, minimum width=1.2cm, #9, font=\ttfamily\small] at (10.75,{-0.5*#1}) {#7};
+  \node[c, minimum width=1.2cm, #9] at (11.95,{-0.5*#1}) {#8};
+  \node[c, minimum width=0.85cm, #9] at (13.0,{-0.5*#1}) {};}
+\st{1}{}{Add1}{No}{}{}{}{}{fr}
+\st{2}{}{Add2}{No}{}{}{}{}{fr}
+\st{3}{}{Add3}{No}{}{}{}{}{fr}
+\st{4}{}{Mult1}{No}{}{}{}{}{fr}
+\st{5}{40}{Mult2}{Yes}{DIVD}{M*F4}{M(A1)}{}{ex}
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (9.5,-2.5) {M*F4};
+\node[c, vl, minimum width=1.2cm, font=\ttfamily\small] at (10.75,-2.5) {M(A1)};
+\end{scope}
+% register result status
+\node[anchor=west, hd] at (-0.2,-4.35) {Register result status};
+\node[anchor=west] at (4.2,-4.35) {Clock 16};
+\foreach \i/\r in {0/F0,1/F2,2/F4,3/F6,4/F8,5/F10,6/F12}{\node[font=\ttfamily\small] at ({\i*1.6+0.8},-4.9) {\r};
+  \node[c, minimum width=1.5cm] at ({\i*1.6+0.8},-5.45) {};}
+\node[font=\ttfamily\small] at (12.25,-4.9) {\dots\ F30};
+\node[c, vl, minimum width=1.5cm, font=\ttfamily\small] at (0.8,-5.45) {M*F4};
+\node[c, vl, minimum width=1.5cm, font=\ttfamily\small] at (2.4,-5.45) {M(A2)};
+\node[c, vl, minimum width=1.5cm, font=\ttfamily\small] at (5.6,-5.45) {(M-M+M)};
+\node[c, vl, minimum width=1.5cm, font=\ttfamily\small] at (7.2,-5.45) {(M-M)};
+\node[c, tg, minimum width=1.5cm] at (8.8,-5.45) {Mult2};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slides 38 to 57: the time line of the six instructions
+% ==========================================================================
+\begin{diagram}{l37b-example-timeline}{The six instructions of the example on a time line: waiting, executing and writing, cycles 1 to 16, then a break, then cycles 55 to 57.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+\def\w{0.65}\def\xo{2.6}\def\rh{0.62}\def\gap{0.9}
+% x of the centre of cycle c: cycles 1 to 16 directly, 55 to 57 after the gap
+\def\cx#1{\xo+(#1-1)*\w}
+\def\cy#1{\xo+16*\w+\gap+(#1-55)*\w}
+\foreach \c in {1,...,16}{\node[font=\sffamily\small] at ({\cx{\c}},0.55) {\c};}
+\foreach \c in {55,56,57}{\node[font=\sffamily\small] at ({\cy{\c}},0.55) {\c};}
+\node[text=muted] at ({\xo+15.5*\w+\gap/2},0.55) {\dots};
+% bars: #1 row, #2 from x, #3 to x, #4 colour
+\def\bx#1#2#3#4{\fill[#4!30] ({#2},{-#1*\rh-0.2}) rectangle ({#3},{-#1*\rh+0.2}); \draw[#4, line width=0.6pt] ({#2},{-#1*\rh-0.2}) rectangle ({#3},{-#1*\rh+0.2});}
+\def\iss#1#2{\fill[ink] ({\cx{#2}},{-#1*\rh}) circle (2.2pt);}
+\def\wr#1#2{\fill[violet] ({#2-0.2},{-#1*\rh-0.2}) rectangle ({#2+0.2},{-#1*\rh+0.2});}
+\foreach \r/\t in {0/LD F6,1/LD F2,2/MULTD,3/SUBD,4/DIVD,5/ADDD}{\node[anchor=east, font=\ttfamily\small] at ({\xo-0.45},{-\r*\rh}) {\t};}
+% LD F6: issue 1, execute 2 to 3, write 4
+\iss{0}{1}\bx{0}{\cx{2}-\w/2}{\cx{3}+\w/2}{amber}\wr{0}{\cx{4}}
+% LD F2: issue 2, execute 3 to 4, write 5
+\iss{1}{2}\bx{1}{\cx{3}-\w/2}{\cx{4}+\w/2}{amber}\wr{1}{\cx{5}}
+% MULTD: issue 3, wait 4 to 5, execute 6 to 15, write 16
+\iss{2}{3}\bx{2}{\cx{4}-\w/2}{\cx{5}+\w/2}{accent}\bx{2}{\cx{6}-\w/2}{\cx{15}+\w/2}{amber}\wr{2}{\cx{16}}
+% SUBD: issue 4, wait 5, execute 6 to 7, write 8
+\iss{3}{4}\bx{3}{\cx{5}-\w/2}{\cx{5}+\w/2}{accent}\bx{3}{\cx{6}-\w/2}{\cx{7}+\w/2}{amber}\wr{3}{\cx{8}}
+% DIVD: issue 5, wait 6 to 16, execute 17 to 56, write 57
+\iss{4}{5}\bx{4}{\cx{6}-\w/2}{\cx{16}+\w/2}{accent}\bx{4}{\cx{16}+\w/2}{\cy{56}+\w/2}{amber}\wr{4}{\cy{57}}
+% ADDD: issue 6, wait 7 to 8, execute 9 to 10, write 11
+\iss{5}{6}\bx{5}{\cx{7}-\w/2}{\cx{8}+\w/2}{accent}\bx{5}{\cx{9}-\w/2}{\cx{10}+\w/2}{amber}\wr{5}{\cx{11}}
+% break marks
+\foreach \s in {0,1}{\draw[muted, line width=0.6pt] ({\xo+15.5*\w+0.25+\s*0.25},0.3) -- ({\xo+15.5*\w+0.15+\s*0.25},-3.4);}
+\node[anchor=north, text=muted] at ({\xo+15.5*\w+\gap/2},-3.45) {17 to 54};
+% legend
+\begin{scope}[yshift=-4.3cm]
+\fill[ink] (\xo,0) circle (2.2pt); \node[anchor=west] at ({\xo+0.15},0) {issue};
+\bx{0}{\xo+1.5}{\xo+2.1}{accent}\node[anchor=west] at ({\xo+2.15},0) {waiting for a tag};
+\bx{0}{\xo+5.3}{\xo+5.9}{amber}\node[anchor=west] at ({\xo+5.95},0) {executing};
+\fill[violet] ({\xo+8.0},-0.2) rectangle ({\xo+8.4},0.2); \node[anchor=west] at ({\xo+8.45},0) {CDB write};
+\end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slides 41 to 57: register F6, its copies and the WAR hazard that never happens
+% ==========================================================================
+\begin{diagram}{l37b-war-renaming}{Register F6 in the example: Load1 writes it, SUBD and DIVD copy its value at issue, ADDD renames it to Add2 and writes it in cycle 11, and DIVD still uses its own copy.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+\def\w{0.65}\def\xo{3.1}\def\rh{0.85}\def\gap{0.9}
+\def\cx#1{\xo+(#1-1)*\w}
+\def\cy#1{\xo+16*\w+\gap+(#1-55)*\w}
+\foreach \c in {1,...,16}{\node at ({\cx{\c}},0.6) {\c};}
+\foreach \c in {55,56,57}{\node at ({\cy{\c}},0.6) {\c};}
+\node[text=muted] at ({\xo+15.5*\w+\gap/2},0.6) {\dots};
+\def\seg#1#2#3#4#5{\filldraw[draw=#4, fill=#4!20, line width=0.6pt] ({#2},{-#1*\rh-0.25}) rectangle ({#3},{-#1*\rh+0.25}); \node[font=\ttfamily\small] at ({((#2)+(#3))/2},{-#1*\rh}) {#5};}
+\foreach \r/\t in {0/{register F6},1/{Mult2 Vk (DIVD)},2/{Add1 Vj (SUBD)},3/{DIVD executes},4/{CDB write to F6}}{\node[anchor=east] at ({\xo-0.45},{-\r*\rh}) {\t};}
+% register F6
+\seg{0}{\cx{1}-\w/2}{\cx{3}+\w/2}{accent}{Load1}
+\seg{0}{\cx{4}-\w/2}{\cx{5}+\w/2}{okgreen}{M(A1)}
+\seg{0}{\cx{6}-\w/2}{\cx{10}+\w/2}{accent}{Add2}
+\seg{0}{\cx{11}-\w/2}{\cy{57}+\w/2}{okgreen}{(M-M+M)}
+% CDB writes into F6
+\fill[violet] ({\cx{4}-0.2},{-4*\rh-0.2}) rectangle ({\cx{4}+0.2},{-4*\rh+0.2});
+\node[anchor=west, font=\sffamily\small] at ({\cx{4}+0.3},{-4*\rh}) {Load1};
+\fill[violet] ({\cx{11}-0.2},{-4*\rh-0.2}) rectangle ({\cx{11}+0.2},{-4*\rh+0.2});
+\node[anchor=west, font=\sffamily\small] at ({\cx{11}+0.3},{-4*\rh}) {Add2 (ADDD)};
+% copies
+\seg{2}{\cx{4}-\w/2}{\cx{7}+\w/2}{okgreen}{M(A1)}
+\seg{1}{\cx{5}-\w/2}{\cy{56}+\w/2}{okgreen}{M(A1), the copy DIVD uses}
+\draw[->, okgreen, line width=0.9pt] ({\cx{4}},-0.25) -- ({\cx{4}},{-2*\rh+0.25});
+\draw[->, okgreen, line width=0.9pt] ({\cx{5}},-0.25) -- ({\cx{5}},{-\rh+0.25});
+% DIVD executes 17 to 56
+\seg{3}{\cx{16}+\w/2}{\cy{56}+\w/2}{amber}{17 to 56}
+\foreach \s in {0,1}{\draw[muted, line width=0.6pt] ({\xo+15.5*\w+0.25+\s*0.25},0.35) -- ({\xo+15.5*\w+0.15+\s*0.25},{-4*\rh-0.4});}
+\end{tikzpicture}
+\end{diagram}

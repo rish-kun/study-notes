@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "c1",
+    "section": "l21a-forwarding-rules",
+    "a": "L21-13: the MEM hazard condition's double data hazard exclusion (do not forward from MEM/WB when EX/MEM writes the same register) compares register numbers only",
+    "b": "The complete condition (Patterson and Hennessy) applies that exclusion only when EX/MEM.RegWrite is 1; without it a bubble after a load use stall, whose register field still names the load's destination, blocks the correct forwarding from MEM/WB",
+    "follows": "the complete condition with EX/MEM.RegWrite in the exclusion; every slide example gives the same result under both",
+    "note": "For lw $2 then add $3,$2,$2 after the stall, the printed rule gives ForwardA = ForwardB = 00 (stale $2) and the complete rule gives 01 and 01."
+  }
+]

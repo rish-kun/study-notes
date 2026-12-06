@@ -1,0 +1,995 @@
+% Diagrams-only source for part11 (Lecture 21, Pipelined Hazards, slides 1 to 34).
+% Notes text lives only in web-content/part11.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l21a-".
+
+% =========================================================================
+% Figure 1: L21-4 Five-instruction sequence with dependence arrows
+% =========================================================================
+\begin{diagram}{l21a-data-hazards-l21-4}{Multiple-clock-cycle pipeline diagram of the five-instruction sequence from Slide 4 showing backward red hazard arrows and forward green safe arrows from sub's WB stage.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.90, transform shape]
+  % Value of $2 header strip
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=ink] at (2.15, 5.25) {Clock cycle:};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=accent] at (2.15, 4.72) {Value of \texttt{\$2}:};
+  \foreach \c/\v/\col in {1/10/ink, 2/10/ink, 3/10/ink, 4/10/ink, 5/{10/-20}/warnred, 6/-20/okgreen, 7/-20/okgreen, 8/-20/okgreen, 9/-20/okgreen} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \node[font=\sffamily\scriptsize\bfseries, text=muted] at (\xc+0.55, 5.25) {CC \c};
+    \node[draw=gridgray, fill=fillgray, minimum width=1.12cm, minimum height=0.42cm, font=\sffamily\scriptsize\bfseries, text=\col] at (\xc+0.55, 4.72) {\v};
+  }
+
+  % Vertical dashed cycle guides
+  \foreach \c in {1,...,9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \draw[gridgray, densely dotted] (\xc, 0.25) -- (\xc, 4.45);
+  }
+
+  % Row 1: sub $2, $1, $3 (CC 1..5)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 3.90) {sub \$2,\$1,\$3};
+  \foreach \s/\lbl/\c in {0/IM/1, 1/Reg/2, 2/ALU/3, 3/DM/4, 4/Reg/5} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=4
+      \fill[amberlight] (\xc+0.12, 3.64) rectangle (\xc+0.56, 4.16);
+      \draw[amber, thick] (\xc+0.12, 3.64) rectangle (\xc+1.00, 4.16);
+      \node[font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.56, 3.90) {\lbl};
+    \else
+      \ifnum\s=0 \fill[diaggray] (\xc+0.56, 3.64) rectangle (\xc+1.00, 4.16); \fi
+      \ifnum\s=1 \fill[diaggray] (\xc+0.56, 3.64) rectangle (\xc+1.00, 4.16); \fi
+      \ifnum\s=2 \fill[fillgray] (\xc+0.12, 3.64) rectangle (\xc+1.00, 4.16); \fi
+      \draw[muted] (\xc+0.12, 3.64) rectangle (\xc+1.00, 4.16);
+      \node[font=\sffamily\scriptsize, text=ink] at (\xc+0.56, 3.90) {\lbl};
+    \fi
+  }
+  \coordinate (subWB) at ({2.2 + 4*1.25 + 0.42}, 3.64);
+
+  % Row 2: and $12, $2, $5 (CC 2..6)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 3.05) {and \$12,\$2,\$5};
+  \foreach \s/\lbl/\c in {0/IM/2, 1/Reg/3, 2/ALU/4, 3/DM/5, 4/Reg/6} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=1
+      \fill[warnlight] (\xc+0.56, 2.79) rectangle (\xc+1.00, 3.31);
+      \draw[warnred, thick] (\xc+0.12, 2.79) rectangle (\xc+1.00, 3.31);
+      \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.56, 3.05) {\lbl};
+    \else
+      \ifnum\s=0 \fill[diaggray] (\xc+0.56, 2.79) rectangle (\xc+1.00, 3.31); \fi
+      \ifnum\s=2 \fill[fillgray] (\xc+0.12, 2.79) rectangle (\xc+1.00, 3.31); \fi
+      \ifnum\s=4 \fill[diaggray] (\xc+0.12, 2.79) rectangle (\xc+0.56, 3.31); \fi
+      \draw[muted] (\xc+0.12, 2.79) rectangle (\xc+1.00, 3.31);
+      \node[font=\sffamily\scriptsize, text=ink] at (\xc+0.56, 3.05) {\lbl};
+    \fi
+  }
+  \coordinate (andID) at ({2.2 + 2*1.25 + 0.78}, 3.31);
+
+  % Row 3: or $13, $6, $2 (CC 3..7)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.20) {or \$13,\$6,\$2};
+  \foreach \s/\lbl/\c in {0/IM/3, 1/Reg/4, 2/ALU/5, 3/DM/6, 4/Reg/7} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=1
+      \fill[warnlight] (\xc+0.56, 1.94) rectangle (\xc+1.00, 2.46);
+      \draw[warnred, thick] (\xc+0.12, 1.94) rectangle (\xc+1.00, 2.46);
+      \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.56, 2.20) {\lbl};
+    \else
+      \ifnum\s=0 \fill[diaggray] (\xc+0.56, 1.94) rectangle (\xc+1.00, 2.46); \fi
+      \ifnum\s=2 \fill[fillgray] (\xc+0.12, 1.94) rectangle (\xc+1.00, 2.46); \fi
+      \ifnum\s=4 \fill[diaggray] (\xc+0.12, 1.94) rectangle (\xc+0.56, 2.46); \fi
+      \draw[muted] (\xc+0.12, 1.94) rectangle (\xc+1.00, 2.46);
+      \node[font=\sffamily\scriptsize, text=ink] at (\xc+0.56, 2.20) {\lbl};
+    \fi
+  }
+  \coordinate (orID) at ({2.2 + 3*1.25 + 0.78}, 2.46);
+
+  % Row 4: add $14, $2, $2 (CC 4..8)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 1.35) {add \$14,\$2,\$2};
+  \foreach \s/\lbl/\c in {0/IM/4, 1/Reg/5, 2/ALU/6, 3/DM/7, 4/Reg/8} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=1
+      \fill[oklight] (\xc+0.56, 1.09) rectangle (\xc+1.00, 1.61);
+      \draw[okgreen, thick] (\xc+0.12, 1.09) rectangle (\xc+1.00, 1.61);
+      \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.56, 1.35) {\lbl};
+    \else
+      \ifnum\s=0 \fill[diaggray] (\xc+0.56, 1.09) rectangle (\xc+1.00, 1.61); \fi
+      \ifnum\s=2 \fill[fillgray] (\xc+0.12, 1.09) rectangle (\xc+1.00, 1.61); \fi
+      \ifnum\s=4 \fill[diaggray] (\xc+0.12, 1.09) rectangle (\xc+0.56, 1.61); \fi
+      \draw[muted] (\xc+0.12, 1.09) rectangle (\xc+1.00, 1.61);
+      \node[font=\sffamily\scriptsize, text=ink] at (\xc+0.56, 1.35) {\lbl};
+    \fi
+  }
+  \coordinate (addID) at ({2.2 + 4*1.25 + 0.78}, 1.61);
+
+  % Row 5: sw $15, 100($2) (CC 5..9)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 0.50) {sw \$15,100(\$2)};
+  \foreach \s/\lbl/\c in {0/IM/5, 1/Reg/6, 2/ALU/7, 3/DM/8, 4/Reg/9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=1
+      \fill[oklight] (\xc+0.56, 0.24) rectangle (\xc+1.00, 0.76);
+      \draw[okgreen, thick] (\xc+0.12, 0.24) rectangle (\xc+1.00, 0.76);
+      \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.56, 0.50) {\lbl};
+    \else
+      \ifnum\s=0 \fill[diaggray] (\xc+0.56, 0.24) rectangle (\xc+1.00, 0.76); \fi
+      \ifnum\s=2 \fill[fillgray] (\xc+0.12, 0.24) rectangle (\xc+1.00, 0.76); \fi
+      \ifnum\s=3 \fill[diaggray] (\xc+0.12, 0.24) rectangle (\xc+0.56, 0.76); \fi
+      \draw[muted] (\xc+0.12, 0.24) rectangle (\xc+1.00, 0.76);
+      \node[font=\sffamily\scriptsize, text=ink] at (\xc+0.56, 0.50) {\lbl};
+    \fi
+  }
+  \coordinate (swID) at ({2.2 + 5*1.25 + 0.78}, 0.76);
+
+  % Dependence arrows
+  \draw[->, warnred, very thick] (subWB) -- (andID);
+  \draw[->, warnred, very thick] (subWB) -- (orID);
+  \draw[->, okgreen, very thick] (subWB) -- (addID);
+  \draw[->, okgreen, very thick] (subWB) -- (swID);
+
+  % Legend (well spaced)
+  \draw[->, warnred, very thick] (0.5, -0.35) -- (1.2, -0.35);
+  \node[anchor=west, text=warnred, font=\sffamily\scriptsize\bfseries] at (1.28, -0.35) {Backward in time = Data hazard (reads stale 10)};
+  \draw[->, okgreen, very thick] (8.1, -0.35) -- (8.8, -0.35);
+  \node[anchor=west, text=okgreen, font=\sffamily\scriptsize\bfseries] at (8.88, -0.35) {Same/forward = Safe (reads -20)};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 2: L21-5 Software solution inserting two nops
+% =========================================================================
+\begin{diagram}{l21a-software-nops}{Software hazard elimination from Slide 5: inserting two nops after sub delays and's ID stage to Clock Cycle 5 so every dependence runs vertically or forward, adding 2 cycles.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.88, transform shape]
+  % Cycle headers CC 1..11
+  \foreach \c in {1,...,11} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \node[font=\sffamily\scriptsize\bfseries, text=muted] at (\xc+0.48, 5.25) {CC \c};
+    \draw[gridgray, densely dotted] (\xc, 0.25) -- (\xc, 5.0);
+  }
+
+  % Row 1: sub $2, $1, $3 (CC 1..5)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 4.65) {sub \$2,\$1,\$3};
+  \foreach \s/\lbl/\c in {0/IF/1, 1/ID/2, 2/EX/3, 3/MEM/4, 4/WB/5} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \ifnum\s=4
+      \node[draw=amber, fill=amberlight, thick, minimum width=0.92cm, minimum height=0.44cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.48, 4.65) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.92cm, minimum height=0.44cm, text=ink] at (\xc+0.48, 4.65) {\lbl};
+    \fi
+  }
+  \coordinate (sWB) at ({2.2 + 4*1.08 + 0.35}, 4.43);
+
+  % Row 2: nop 1 (CC 2..6)
+  \node[anchor=east, font=\ttfamily\scriptsize\bfseries, text=amber] at (2.1, 4.00) {nop (sll \$0,\$0,0)};
+  \foreach \c in {2,3,4,5,6} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \node[draw=amber, dashed, fill=amberlight, minimum width=0.92cm, minimum height=0.44cm, text=amber] at (\xc+0.48, 4.00) {nop};
+  }
+
+  % Row 3: nop 2 (CC 3..7)
+  \node[anchor=east, font=\ttfamily\scriptsize\bfseries, text=amber] at (2.1, 3.35) {nop (sll \$0,\$0,0)};
+  \foreach \c in {3,4,5,6,7} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \node[draw=amber, dashed, fill=amberlight, minimum width=0.92cm, minimum height=0.44cm, text=amber] at (\xc+0.48, 3.35) {nop};
+  }
+
+  % Row 4: and $12, $2, $5 (CC 4..8)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.65) {and \$12,\$2,\$5};
+  \foreach \s/\lbl/\c in {0/IF/4, 1/ID/5, 2/EX/6, 3/MEM/7, 4/WB/8} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \ifnum\s=1
+      \node[draw=okgreen, fill=oklight, thick, minimum width=0.92cm, minimum height=0.44cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.48, 2.65) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.92cm, minimum height=0.44cm, text=ink] at (\xc+0.48, 2.65) {\lbl};
+    \fi
+  }
+  \coordinate (aID) at ({2.2 + 4*1.08 + 0.56}, 2.87);
+
+  % Row 5: or $13, $6, $2 (CC 5..9)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.00) {or \$13,\$6,\$2};
+  \foreach \s/\lbl/\c in {0/IF/5, 1/ID/6, 2/EX/7, 3/MEM/8, 4/WB/9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \ifnum\s=1
+      \node[draw=okgreen, fill=oklight, thick, minimum width=0.92cm, minimum height=0.44cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.48, 2.00) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.92cm, minimum height=0.44cm, text=ink] at (\xc+0.48, 2.00) {\lbl};
+    \fi
+  }
+  \coordinate (oID) at ({2.2 + 5*1.08 + 0.48}, 2.22);
+
+  % Row 6: add $14, $2, $2 (CC 6..10)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 1.35) {add \$14,\$2,\$2};
+  \foreach \s/\lbl/\c in {0/IF/6, 1/ID/7, 2/EX/8, 3/MEM/9, 4/WB/10} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \node[draw=muted, fill=fillgray, minimum width=0.92cm, minimum height=0.44cm, text=ink] at (\xc+0.48, 1.35) {\lbl};
+  }
+
+  % Row 7: sw $15, 100($2) (CC 7..11)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 0.70) {sw \$15,100(\$2)};
+  \foreach \s/\lbl/\c in {0/IF/7, 1/ID/8, 2/EX/9, 3/MEM/10, 4/WB/11} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.08}
+    \node[draw=muted, fill=fillgray, minimum width=0.92cm, minimum height=0.44cm, text=ink] at (\xc+0.48, 0.70) {\lbl};
+  }
+
+  % Safe vertical/forward arrows from sub WB (CC 5)
+  \draw[->, okgreen, very thick] (sWB) -- (aID);
+  \draw[->, okgreen, very thick] (sWB) -- (oID);
+
+  % Annotation callout cleanly placed in open top-right (CC 8..11)
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, align=left, font=\sffamily\scriptsize, text=ink] at (11.75, 4.30) {\textbf{\color{okgreen}Safe in CC 5:}\\ \texttt{sub} writes \texttt{\$2} (1st half),\\ \texttt{and} reads \texttt{\$2} (2nd half).\\ Cost: 9 $\to$ 11 cycles (+2 \texttt{nop}s).};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 3: L21-6 and L21-9 Data forwarding paths
+% =========================================================================
+\begin{diagram}{l21a-forwarding-paths}{Hardware forwarding on the five-instruction sequence from Slide 9: EX/MEM forwards -20 to and in CC 4 and MEM/WB forwards -20 to or in CC 5, so every dependence moves forward in time.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.90, transform shape]
+  % Value strips
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=ink] at (2.15, 5.85) {Clock cycle:};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=muted] at (2.15, 5.40) {Value of \texttt{\$2}:};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=amber] at (2.15, 4.95) {Value in \texttt{EX/MEM}:};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=okgreen] at (2.15, 4.50) {Value in \texttt{MEM/WB}:};
+
+  \foreach \c/\vr/\ve/\vm in {1/10/X/X, 2/10/X/X, 3/10/X/X, 4/10/-20/X, 5/{10/-20}/X/-20, 6/-20/X/X, 7/-20/X/X, 8/-20/X/X, 9/-20/X/X} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \node[font=\sffamily\scriptsize\bfseries, text=muted] at (\xc+0.55, 5.85) {CC \c};
+    \node[draw=gridgray, fill=fillgray, minimum width=1.12cm, minimum height=0.38cm, text=ink] at (\xc+0.55, 5.40) {\vr};
+    \ifnum\c=4
+      \node[draw=amber, fill=amberlight, thick, minimum width=1.12cm, minimum height=0.38cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.55, 4.95) {\ve};
+    \else
+      \node[draw=gridgray, fill=white, minimum width=1.12cm, minimum height=0.38cm, text=muted] at (\xc+0.55, 4.95) {\ve};
+    \fi
+    \ifnum\c=5
+      \node[draw=okgreen, fill=oklight, thick, minimum width=1.12cm, minimum height=0.38cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.55, 4.50) {\vm};
+    \else
+      \node[draw=gridgray, fill=white, minimum width=1.12cm, minimum height=0.38cm, text=muted] at (\xc+0.55, 4.50) {\vm};
+    \fi
+    \draw[gridgray, densely dotted] (\xc, 0.25) -- (\xc, 4.25);
+  }
+
+  % Row 1: sub $2, $1, $3
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 3.70) {sub \$2,\$1,\$3};
+  \foreach \s/\lbl/\c in {0/IM/1, 1/Reg/2, 2/ALU/3, 3/DM/4, 4/Reg/5} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=2
+      \node[draw=amber, fill=amberlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.55, 3.70) {\lbl};
+    \else
+      \ifnum\s=4
+        \node[draw=accent, fill=accentlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=accent] at (\xc+0.55, 3.70) {\lbl};
+      \else
+        \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 3.70) {\lbl};
+      \fi
+    \fi
+  }
+  \fill[amber] ({2.2 + 3*1.25 - 0.08}, 3.38) rectangle ({2.2 + 3*1.25 + 0.06}, 4.02);
+  \fill[okgreen] ({2.2 + 4*1.25 - 0.08}, 3.38) rectangle ({2.2 + 4*1.25 + 0.06}, 4.02);
+
+  % Row 2: and $12, $2, $5
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.85) {and \$12,\$2,\$5};
+  \foreach \s/\lbl/\c in {0/IM/2, 1/Reg/3, 2/ALU/4, 3/DM/5, 4/Reg/6} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=2
+      \node[draw=amber, fill=amberlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.55, 2.85) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 2.85) {\lbl};
+    \fi
+  }
+
+  % Row 3: or $13, $6, $2
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.00) {or \$13,\$6,\$2};
+  \foreach \s/\lbl/\c in {0/IM/3, 1/Reg/4, 2/ALU/5, 3/DM/6, 4/Reg/7} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=2
+      \node[draw=okgreen, fill=oklight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.55, 2.00) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 2.00) {\lbl};
+    \fi
+  }
+
+  % Row 4: add $14, $2, $2
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 1.15) {add \$14,\$2,\$2};
+  \foreach \s/\lbl/\c in {0/IM/4, 1/Reg/5, 2/ALU/6, 3/DM/7, 4/Reg/8} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \ifnum\s=1
+      \node[draw=accent, fill=accentlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=accent] at (\xc+0.55, 1.15) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 1.15) {\lbl};
+    \fi
+  }
+
+  % Row 5: sw $15, 100($2)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 0.35) {sw \$15,100(\$2)};
+  \foreach \s/\lbl/\c in {0/IM/5, 1/Reg/6, 2/ALU/7, 3/DM/8, 4/Reg/9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.25}
+    \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 0.35) {\lbl};
+  }
+
+  % Forward arrows!
+  \draw[->, amber, very thick] ({2.2 + 3*1.25 + 0.02}, 3.45) -- ({2.2 + 3*1.25 + 0.11}, 2.85);
+  \draw[->, okgreen, very thick] ({2.2 + 4*1.25 + 0.02}, 3.45) -- ({2.2 + 4*1.25 + 0.11}, 2.00);
+  \draw[->, accent, very thick] ({2.2 + 4*1.25 + 0.55}, 3.47) -- ({2.2 + 4*1.25 + 0.55}, 1.38);
+
+  % Callout legend
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, anchor=west, font=\sffamily\scriptsize, text=ink] at (0.3, -0.45) {\textbf{\color{amber}EX/MEM} $\to$ \texttt{and} ALU (CC 4)};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, anchor=west, font=\sffamily\scriptsize, text=ink] at (4.6, -0.45) {\textbf{\color{okgreen}MEM/WB} $\to$ \texttt{or} ALU (CC 5)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, anchor=west, font=\sffamily\scriptsize, text=ink] at (9.0, -0.45) {\textbf{\color{accent}Reg File} write/read in CC 5};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 4: L21-8 Hazard conditions 1a to 2b on pipeline registers
+% =========================================================================
+\begin{diagram}{l21a-hazard-conditions}{The four data-hazard register-match conditions (1a, 1b, 2a, 2b) from Slide 8 mapped onto ID/EX, EX/MEM and MEM/WB, plus the RegWrite and non-zero register guards.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.92, transform shape]
+  % Pipeline registers (widened for crisp titles)
+  \node[draw=accent, fill=accentlight, thick, rounded corners=2pt, minimum width=2.85cm, minimum height=2.9cm] (idex) at (0, 0) {};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=accent] at (idex.north) {\texttt{ID/EX} (in EX)};
+  \node[draw=accent, fill=white, minimum width=2.2cm, minimum height=0.52cm, text=ink] (rs) at (0, 0.35) {\texttt{RegisterRs}};
+  \node[draw=accent, fill=white, minimum width=2.2cm, minimum height=0.52cm, text=ink] (rt) at (0, -0.55) {\texttt{RegisterRt}};
+
+  \node[draw=amber, fill=amberlight, thick, rounded corners=2pt, minimum width=3.1cm, minimum height=2.9cm] (exmem) at (5.0, 0) {};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=amber] at (exmem.north) {\texttt{EX/MEM} (in MEM)};
+  \node[draw=amber, fill=white, minimum width=2.3cm, minimum height=0.52cm, text=ink] (exrw) at (5.0, 0.35) {\texttt{RegWrite = 1}};
+  \node[draw=amber, fill=white, minimum width=2.3cm, minimum height=0.52cm, text=ink] (exrd) at (5.0, -0.55) {\texttt{RegisterRd} $\neq 0$};
+
+  \node[draw=okgreen, fill=oklight, thick, rounded corners=2pt, minimum width=3.1cm, minimum height=2.9cm] (memwb) at (10.0, 0) {};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=okgreen] at (memwb.north) {\texttt{MEM/WB} (in WB)};
+  \node[draw=okgreen, fill=white, minimum width=2.3cm, minimum height=0.52cm, text=ink] (memrw) at (10.0, 0.35) {\texttt{RegWrite = 1}};
+  \node[draw=okgreen, fill=white, minimum width=2.3cm, minimum height=0.52cm, text=ink] (memrd) at (10.0, -0.55) {\texttt{RegisterRd} $\neq 0$};
+
+  % Comparison boxes below
+  \node[draw=amber, fill=amberlight, thick, rounded corners=3pt, align=left, text width=5.8cm, inner sep=6pt, text=ink] (c1) at (2.1, -2.75) {%
+    \textbf{\color{amber}EX Hazard (1 cycle apart, priority 1):}\\
+    \texttt{1a.} \texttt{EX/MEM.RegisterRd = ID/EX.RegisterRs} $\Rightarrow$ \texttt{ForwardA = 10}\\
+    \texttt{1b.} \texttt{EX/MEM.RegisterRd = ID/EX.RegisterRt} $\Rightarrow$ \texttt{ForwardB = 10}};
+
+  \node[draw=okgreen, fill=oklight, thick, rounded corners=3pt, align=left, text width=6.1cm, inner sep=6pt, text=ink] (c2) at (8.7, -2.75) {%
+    \textbf{\color{okgreen}MEM Hazard (2 cycles apart, if not EX hazard):}\\
+    \texttt{2a.} \texttt{MEM/WB.RegisterRd = ID/EX.RegisterRs} $\Rightarrow$ \texttt{ForwardA = 01}\\
+    \texttt{2b.} \texttt{MEM/WB.RegisterRd = ID/EX.RegisterRt} $\Rightarrow$ \texttt{ForwardB = 01}};
+
+  % Arrows connecting registers to condition boxes
+  \draw[->, amber, thick] (exrd.south) -- ++(0,-0.45) -| (c1.north east);
+  \draw[->, accent, thick] (rs.east) -- ++(0.45,0) |- (c1.north west);
+  \draw[->, accent, thick] (rt.south) -- ++(0,-0.55) -| (c1.north);
+  \draw[->, okgreen, thick] (memrd.south) -- ++(0,-0.55) -| (c2.north);
+  \draw[->, accent, thick, dashed] (rt.south) -- ++(0,-0.32) -| (c2.north west);
+
+  % Guard note
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, align=center, text width=12.4cm, inner sep=4pt, text=ink] at (5.3, 2.05) {%
+    \textbf{\color{warnred}Two mandatory guards on the producing instruction:} (1) \texttt{RegWrite = 1} (stores and branches never write a register) and (2) \texttt{RegisterRd} $\neq$ \texttt{\$0} (register \texttt{\$0} is hardwired to 0).};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 5: L21-10 Before vs After adding EX forwarding hardware
+% =========================================================================
+\begin{diagram}{l21a-forwarding-ex-muxes}{EX-stage datapath before and after adding forwarding hardware from Slide 10: two 3-to-1 ALU input multiplexors select between ID/EX (00), EX/MEM (10) and MEM/WB (01).}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.88, transform shape]
+  % Panel (a): Before forwarding
+  \node[anchor=west, font=\sffamily\small\bfseries, text=muted] at (-0.2, 5.45) {(a) Before adding forwarding hardware};
+  \node[draw=ink, fill=fillgray, minimum width=1.4cm, minimum height=1.5cm, align=center, text=ink] (regA) at (0.8, 3.85) {Register\\File};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.45cm, minimum height=1.85cm] (idexA) at (2.3, 3.85) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of idexA] {ID/EX};
+  \node[draw=ink, fill=amberlight, trapezium, trapezium left angle=70, trapezium right angle=70, shape border rotate=270, minimum width=1.3cm, minimum height=0.8cm, text=ink] (aluA) at (4.4, 3.85) {ALU};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.45cm, minimum height=1.85cm] (exmemA) at (6.0, 3.85) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of exmemA] {EX/MEM};
+  \node[draw=ink, fill=fillgray, minimum width=1.35cm, minimum height=1.5cm, align=center, text=ink] (dmA) at (7.6, 3.85) {Data\\Mem};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.45cm, minimum height=1.85cm] (memwbA) at (9.1, 3.85) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of memwbA] {MEM/WB};
+  \node[draw=ink, fill=white, rounded corners=4pt, minimum width=0.42cm, minimum height=0.95cm, align=center, text=ink] (wbmuxA) at (10.3, 3.85) {M\\u\\x};
+
+  \draw[->, ink] (regA.east |- 0,4.20) -- (idexA.west |- 0,4.20);
+  \draw[->, ink] (regA.east |- 0,3.50) -- (idexA.west |- 0,3.50);
+  \draw[->, ink] (idexA.east |- 0,4.20) -- (aluA.west |- 0,4.20);
+  \draw[->, ink] (idexA.east |- 0,3.50) -- (aluA.west |- 0,3.50);
+  \draw[->, ink] (aluA.east) -- (exmemA.west);
+  \draw[->, ink] (exmemA.east |- 0,4.05) -- (dmA.west |- 0,4.05);
+  \draw[->, ink] (dmA.east |- 0,4.05) -- (memwbA.west |- 0,4.05);
+  \draw[->, ink] (memwbA.east |- 0,4.05) -- (wbmuxA.west |- 0,4.05);
+  \draw[->, ink] (wbmuxA.east) -- ++(0.35,0) |- (0.8, 2.60) -- (regA.south);
+
+  % Panel (b): After adding forwarding
+  \node[anchor=west, font=\sffamily\small\bfseries, text=accent] at (-0.2, 2.05) {(b) After adding forwarding multiplexors and Forwarding unit};
+  \node[draw=ink, fill=fillgray, minimum width=1.4cm, minimum height=1.7cm, align=center, text=ink] (regB) at (0.8, 0.35) {Register\\File};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.52cm, minimum height=2.9cm] (idexB) at (2.3, -0.1) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of idexB] {ID/EX};
+
+  % Forwarding Muxes A and B
+  \node[draw=amber, fill=amberlight, thick, rounded corners=4pt, minimum width=0.52cm, minimum height=1.05cm, align=center, text=ink] (muxA) at (3.75, 0.85) {\tiny 00\\\tiny 01\\\tiny 10};
+  \node[draw=amber, fill=amberlight, thick, rounded corners=4pt, minimum width=0.52cm, minimum height=1.05cm, align=center, text=ink] (muxB) at (3.75, -0.45) {\tiny 00\\\tiny 01\\\tiny 10};
+
+  \node[draw=ink, fill=amberlight, trapezium, trapezium left angle=70, trapezium right angle=70, shape border rotate=270, minimum width=1.45cm, minimum height=0.85cm, text=ink] (aluB) at (5.45, 0.20) {ALU};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.50cm, minimum height=2.9cm] (exmemB) at (7.05, -0.1) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of exmemB] {EX/MEM};
+  \node[draw=ink, fill=fillgray, minimum width=1.35cm, minimum height=1.5cm, align=center, text=ink] (dmB) at (8.65, 0.20) {Data\\Mem};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.50cm, minimum height=2.9cm] (memwbB) at (10.15, -0.1) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of memwbB] {MEM/WB};
+  \node[draw=ink, fill=white, rounded corners=4pt, minimum width=0.45cm, minimum height=0.95cm, align=center, text=ink] (wbmuxB) at (11.25, 0.20) {M\\u\\x};
+
+  % Forwarding unit (fixed: text=violet instead of bare violet)
+  \node[draw=violet, fill=violetlight, thick, rounded corners=5pt, minimum width=2.2cm, minimum height=0.82cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (fu) at (5.45, -2.05) {Forwarding\\unit};
+
+  % Data wires
+  \draw[->, ink] (regB.east |- 0,0.85) -- (idexB.west |- 0,0.85);
+  \draw[->, ink] (regB.east |- 0,-0.15) -- (idexB.west |- 0,-0.15);
+  \draw[->, ink, thick] (idexB.east |- 0,1.12) -- (muxA.west |- 0,1.12);
+  \draw[->, ink, thick] (idexB.east |- 0,-0.18) -- (muxB.west |- 0,-0.18);
+  \draw[->, ink, thick] (muxA.east) -- (aluB.west |- muxA.east);
+  \draw[->, ink, thick] (muxB.east) -- (aluB.west |- muxB.east);
+  \draw[->, ink, thick] (aluB.east) -- (exmemB.west |- aluB.east);
+  \draw[->, ink] (exmemB.east |- 0,0.40) -- (dmB.west |- 0,0.40);
+  \draw[->, ink] (dmB.east |- 0,0.40) -- (memwbB.west |- 0,0.40);
+  \draw[->, ink] (memwbB.east |- 0,0.40) -- (wbmuxB.west |- 0,0.40);
+
+  % EX/MEM forwarding path (amber, 10 input)
+  \draw[->, amber, very thick] (7.55, 0.40) -- (7.55, -1.28) -- (3.12, -1.28) |- (muxA.west |- 0,0.58);
+  \draw[->, amber, very thick] (3.12, -1.28) |- (muxB.west |- 0,-0.72);
+  \fill[amber] (7.55, 0.40) circle (2pt);
+  \node[text=amber, font=\sffamily\tiny\bfseries, anchor=west] at (7.65, -1.28) {EX/MEM ALU result (10)};
+
+  % MEM/WB forwarding path (okgreen, 01 input)
+  \draw[->, okgreen, very thick] (wbmuxB.east) -- ++(0.35,0) |- (2.82, -2.75) -- (2.82, 0.85) -- (muxA.west |- 0,0.85);
+  \draw[->, okgreen, very thick] (2.82, -0.45) -- (muxB.west |- 0,-0.45);
+  \draw[->, okgreen, thick] (2.82, -2.75) -| (regB.south);
+  \node[text=okgreen, font=\sffamily\tiny\bfseries] at (8.7, -2.95) {MEM/WB write-back result (01)};
+
+  % Register number wires to Forwarding unit
+  \draw[->, violet, thick] (idexB.east |- 0,-1.05) -- ++(0.42,0) |- (fu.west |- 0,-1.85);
+  \node[text=violet, font=\sffamily\tiny] at (2.85, -0.92) {Rs};
+  \draw[->, violet, thick] (idexB.east |- 0,-1.35) -- ++(0.22,0) |- (fu.west |- 0,-2.22);
+  \node[text=violet, font=\sffamily\tiny] at (2.78, -1.49) {Rt};
+  \draw[->, violet, thick] (exmemB.south) |- (fu.east |- 0,-1.85);
+  \node[text=violet, font=\sffamily\tiny, anchor=west] at (7.15, -1.78) {EX/MEM.Rd};
+  \draw[->, violet, thick] (memwbB.south) |- (fu.east |- 0,-2.22);
+  \node[text=violet, font=\sffamily\tiny, anchor=west] at (7.15, -2.35) {MEM/WB.Rd};
+
+  % ForwardA and ForwardB control wires
+  \draw[->, violet, very thick] (fu.north) -- ++(0, 0.25) -| (muxB.south);
+  \node[text=violet, font=\sffamily\tiny\bfseries, anchor=west] at (3.88, -1.16) {ForwardB};
+  \draw[->, violet, very thick] (fu.north) ++(-0.55,0) |- (4.22, 0.22) -| (muxA.south);
+  \node[text=violet, font=\sffamily\tiny\bfseries, anchor=south] at (4.45, 0.25) {ForwardA};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 6: L21-11 ForwardA and ForwardB Multiplexor Control
+% =========================================================================
+\begin{diagram}{l21a-forward-mux-control}{Multiplexor control encoding for ForwardA and ForwardB from Slide 11: 00 selects ID/EX, 10 forwards from EX/MEM, and 01 forwards from MEM/WB.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.84, transform shape]
+  % Left side: Dual 3-to-1 Mux visual (fixed text= colors)
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.7cm, minimum height=0.5cm, font=\sffamily\scriptsize\bfseries, text=accent] (s00) at (0, 2.0) {\texttt{00}: \texttt{ID/EX}};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=1.7cm, minimum height=0.5cm, font=\sffamily\scriptsize\bfseries, text=amber] (s10) at (0, 1.1) {\texttt{10}: \texttt{EX/MEM}};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=1.7cm, minimum height=0.5cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (s01) at (0, 0.2) {\texttt{01}: \texttt{MEM/WB}};
+
+  \node[draw=violet, fill=violetlight, thick, rounded corners=5pt, minimum width=1.05cm, minimum height=2.2cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (mux) at (2.45, 1.1) {3-to-1\\ALU\\Mux};
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=1.4cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize\bfseries, text=ink] (aluin) at (4.25, 1.1) {ALU\\Operand\\(A or B)};
+
+  \draw[->, accent, thick] (s00.east) -- (mux.west |- s00.east);
+  \draw[->, amber, thick] (s10.east) -- (mux.west |- s10.east);
+  \draw[->, okgreen, thick] (s01.east) -- (mux.west |- s01.east);
+  \draw[->, ink, very thick] (mux.east) -- (aluin.west);
+  \draw[->, violet, very thick] (2.45, -0.65) -- (mux.south);
+  \node[text=violet, font=\sffamily\scriptsize\bfseries, align=center] at (2.45, -0.98) {\texttt{ForwardA} / \texttt{ForwardB}\\(2-bit select)};
+
+  % Right side: Control table matching Slide 11
+  \node[anchor=west, draw=gridgray, fill=white, rounded corners=2pt, inner sep=0pt, text=ink] at (5.35, 0.85) {%
+    \begin{tabular}{@{}l l l@{}}
+      \rowcolor{accentlight}\textbf{Mux control} & \textbf{Source} & \textbf{Operand selected} \\
+      \texttt{ForwardA = 00} & \texttt{ID/EX} & 1st ALU operand from Register File \\
+      \rowcolor{amberlight}\texttt{ForwardA = 10} & \texttt{EX/MEM} & 1st ALU operand from prior ALU result \\
+      \rowcolor{oklight}\texttt{ForwardA = 01} & \texttt{MEM/WB} & 1st ALU operand from Data Mem or earlier ALU \\
+      \texttt{ForwardB = 00} & \texttt{ID/EX} & 2nd ALU operand from Register File \\
+      \rowcolor{amberlight}\texttt{ForwardB = 10} & \texttt{EX/MEM} & 2nd ALU operand from prior ALU result \\
+      \rowcolor{oklight}\texttt{ForwardB = 01} & \texttt{MEM/WB} & 2nd ALU operand from Data Mem or earlier ALU \\
+    \end{tabular}};
+
+  % Bottom note on MEM/WB source
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, anchor=west, font=\sffamily\scriptsize, text=ink] at (5.35, -0.95) {\textbf{\color{okgreen}Note:} Whether \texttt{MEM/WB} supplies Data Memory or an earlier ALU result depends on the WB \texttt{MemtoReg} mux.};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 7: L21-14 Complete Datapath with Forwarding Hardware and Control
+% =========================================================================
+\begin{diagram}{l21a-datapath-forwarding}{Simplified pipelined datapath with forwarding unit and control signals from Slide 14 (branch hardware and ALUSrc omitted; handles R-type forwarding).}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.85, transform shape]
+  % Main pipeline stage hardware
+  \node[draw=ink, fill=fillgray, minimum width=0.55cm, minimum height=1.1cm, text=ink] (pc) at (0, 0.2) {PC};
+  \node[draw=ink, fill=fillgray, minimum width=1.15cm, minimum height=1.7cm, align=center, text=ink] (im) at (1.35, 0.2) {Instr.\\Mem};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.42cm, minimum height=3.6cm] (ifid) at (2.6, 0.0) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of ifid] {IF/ID};
+
+  \node[draw=amber, fill=amberlight, ellipse, minimum width=1.0cm, minimum height=1.1cm, font=\sffamily\scriptsize\bfseries, text=amber] (ctrl) at (4.3, 2.25) {Control};
+  \node[draw=ink, fill=fillgray, minimum width=1.35cm, minimum height=1.6cm, align=center, text=ink] (rf) at (4.3, 0.35) {Register\\File};
+
+  % ID/EX with control strips on top
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=3.1cm] (idex) at (5.9, -0.25) {};
+  \node[draw=amber, fill=amberlight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=amber] (idexEX) at (5.9, 1.52) {EX};
+  \node[draw=okgreen, fill=oklight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=okgreen] (idexM) at (5.9, 1.94) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=violet] (idexWB) at (5.9, 2.36) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of idexWB] {ID/EX};
+
+  % EX stage: MuxA, MuxB, RegDst Mux, ALU
+  \node[draw=amber, fill=amberlight, thick, rounded corners=3pt, minimum width=0.42cm, minimum height=0.95cm, align=center, text=ink] (mA) at (7.25, 0.90) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=amber, fill=amberlight, thick, rounded corners=3pt, minimum width=0.42cm, minimum height=0.95cm, align=center, text=ink] (mB) at (7.25, -0.35) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=ink, fill=white, rounded corners=3pt, minimum width=0.42cm, minimum height=0.72cm, align=center, text=ink] (mDst) at (7.25, -1.55) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=ink, fill=amberlight, trapezium, trapezium left angle=70, trapezium right angle=70, shape border rotate=270, minimum width=1.35cm, minimum height=0.78cm, text=ink] (alu) at (8.55, 0.28) {ALU};
+
+  % EX/MEM with control strips
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=3.1cm] (exmem) at (9.85, -0.25) {};
+  \node[draw=okgreen, fill=oklight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=okgreen] (exM) at (9.85, 1.52) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=violet] (exWB) at (9.85, 1.94) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of exWB] {EX/MEM};
+
+  % Data Mem
+  \node[draw=ink, fill=fillgray, minimum width=1.25cm, minimum height=1.55cm, align=center, text=ink] (dm) at (11.3, 0.25) {Data\\Mem};
+
+  % MEM/WB with control strip
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=3.1cm] (memwb) at (12.65, -0.25) {};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=violet] (memWB) at (12.65, 1.52) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of memWB] {MEM/WB};
+
+  % WB Mux
+  \node[draw=ink, fill=white, rounded corners=3pt, minimum width=0.42cm, minimum height=0.9cm, align=center, text=ink] (wbM) at (13.7, 0.25) {\tiny M\\\tiny u\\\tiny x};
+
+  % Forwarding unit
+  \node[draw=violet, fill=violetlight, thick, rounded corners=4pt, minimum width=2.0cm, minimum height=0.82cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (fu) at (8.55, -2.55) {Forwarding\\unit};
+
+  % Core horizontal datapath wires
+  \draw[->, ink] (pc.east) -- (im.west);
+  \draw[->, ink] (im.east) -- (ifid.west |- im.east);
+  \draw[->, ink] (ifid.east |- 0,0.75) -- (rf.west |- 0,0.75);
+  \draw[->, ink] (ifid.east |- 0,0.20) -- (rf.west |- 0,0.20);
+  \draw[->, ink] (ifid.east |- 0,0.75) ++(0.35,0) |- (ctrl.west);
+  \draw[->, amber] (ctrl.east) -- (idexM.west);
+  \draw[->, amber] (ctrl.east) ++(0.25,0) |- (idexWB.west);
+  \draw[->, amber] (ctrl.east) ++(0.25,0) |- (idexEX.west);
+  \draw[->, violet, thick] (idexWB.east) -- ++(0.35,0) |- (exWB.west);
+  \draw[->, okgreen] (idexM.east) -- ++(0.25,0) |- (exM.west);
+  \draw[->, violet, thick] (exWB.east) -- ++(0.45,0) |- (memWB.west);
+
+  % RF -> ID/EX -> MuxA/B -> ALU -> EX/MEM -> DM -> MEM/WB -> WBMux
+  \draw[->, ink] (rf.east |- 0,0.95) -- (idex.west |- 0,0.95);
+  \draw[->, ink] (rf.east |- 0,-0.15) -- (idex.west |- 0,-0.15);
+  \draw[->, ink] (idex.east |- 0,1.08) -- (mA.west |- 0,1.08);
+  \draw[->, ink] (idex.east |- 0,-0.15) -- (mB.west |- 0,-0.15);
+  \draw[->, ink] (mA.east) -- (alu.west |- mA.east);
+  \draw[->, ink] (mB.east) -- (alu.west |- mB.east);
+  \draw[->, ink] (alu.east) -- (exmem.west |- alu.east);
+  \draw[->, ink] (exmem.east |- 0,0.45) -- (dm.west |- 0,0.45);
+  \draw[->, ink] (dm.east |- 0,0.45) -- (memwb.west |- 0,0.45);
+  \draw[->, ink] (memwb.east |- 0,0.45) -- (wbM.west |- 0,0.45);
+
+  % Register numbers from IF/ID -> ID/EX (labels shifted cleanly right of RF write-back wire)
+  \draw[->, ink] (ifid.east |- 0,-0.88) -- (idex.west |- 0,-0.88) node[pos=0.72, above, font=\sffamily\tiny, text=ink] {IF/ID.Rs};
+  \draw[->, ink] (ifid.east |- 0,-1.25) -- (idex.west |- 0,-1.25) node[pos=0.72, above, font=\sffamily\tiny, text=ink] {IF/ID.Rt};
+  \draw[->, ink] (ifid.east |- 0,-1.65) -- (idex.west |- 0,-1.65) node[pos=0.72, above, font=\sffamily\tiny, text=ink] {IF/ID.Rd};
+
+  \draw[->, ink] (idex.east |- 0,-1.25) -- (mDst.west |- 0,-1.35);
+  \draw[->, ink] (idex.east |- 0,-1.65) -- (mDst.west |- 0,-1.72);
+  \draw[->, ink] (mDst.east) -- (exmem.west |- mDst.east);
+  \draw[->, ink] (exmem.east |- mDst.east) -- (memwb.west |- mDst.east);
+
+  % Inputs to Forwarding unit
+  \draw[->, violet, thick] (idex.east |- 0,-0.88) -- ++(0.32,0) |- (fu.west |- 0,-2.35);
+  \draw[->, violet, thick] (idex.east |- 0,-1.25) -- ++(0.18,0) |- (fu.west |- 0,-2.72);
+  \draw[->, violet, thick] (10.32, -1.55) |- (fu.east |- 0,-2.35);
+  \draw[->, violet, thick] (13.05, -1.55) |- (fu.east |- 0,-2.72);
+  \node[text=violet, font=\sffamily\tiny] at (11.45, -1.38) {EX/MEM.Rd};
+  \node[text=violet, font=\sffamily\tiny] at (11.45, -2.55) {MEM/WB.Rd};
+
+  % RegWrite taps from EX/MEM.WB and MEM/WB.WB into Forwarding unit
+  \draw[->, violet, dashed, thick] (exWB.east) ++(0.32,0) -- ++(0, -4.08) -- (fu.east |- 0,-2.14);
+  \draw[->, violet, dashed, thick] (memWB.east) ++(0.42,0) -- ++(0, -4.48) -- (fu.east |- 0,-2.90);
+
+  % ForwardA / ForwardB control outputs (route mA wire to right of mB so it never crosses mB)
+  \draw[->, violet, very thick] (fu.north) -- ++(0, 1.25) -| (mB.south);
+  \draw[->, violet, very thick] (fu.north) ++(-0.35,0) |- (7.68, 0.18) -| (mA.south east);
+
+  % Forwarding data feedback buses (EX/MEM amber, MEM/WB green)
+  \draw[->, amber, very thick] (10.38, 0.45) -- (10.38, -1.05) -- (6.65, -1.05) |- (mA.west |- 0,0.68);
+  \draw[->, amber, very thick] (6.65, -1.05) |- (mB.west |- 0,-0.58);
+  \draw[->, okgreen, very thick] (wbM.east) -- ++(0.28,0) |- (6.42, -3.28) -- (6.42, 0.90) -- (mA.west |- 0,0.90);
+  \draw[->, okgreen, very thick] (6.42, -0.35) -- (mB.west |- 0,-0.35);
+  \draw[->, okgreen, thick] (6.42, -3.28) -| (rf.south);
+
+  % Legend
+  \node[anchor=west, text=violet, font=\sffamily\scriptsize\bfseries] at (0.0, -3.58) {Dashed violet: \texttt{EX/MEM.RegWrite} and \texttt{MEM/WB.RegWrite} into Forwarding unit.};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 8: L21-15 to L21-19 Cycle-by-cycle forwarding trace
+% =========================================================================
+\begin{diagram}{l21a-forwarding-trace}{Cycle-by-cycle forwarding trace from Slides 15 to 19 (Clocks 3 to 6): CC 5 forwards both EX/MEM and MEM/WB into or, and CC 6 resolves the double data hazard on \$4 in favor of EX/MEM.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.90, transform shape]
+  % Table headers (fixed text=accent)
+  \foreach \x/\w/\lbl in {0.0/1.15/Clock, 1.20/2.10/IF, 3.35/2.10/ID, 5.50/2.30/EX (ALU), 7.85/2.15/MEM, 10.05/2.15/WB, 12.25/3.25/Forwarding action} {
+    \node[draw=accent, fill=accentlight, minimum width=\w cm, minimum height=0.52cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=accent] at (\x, 3.6) {\lbl};
+  }
+
+  % CC 3 (Slide 16)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.15cm, minimum height=0.78cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 2.88) {CC 3};
+  \node[draw=gridgray, fill=white, minimum width=2.10cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.20, 2.88) {or \$4,\$4,\$2};
+  \node[draw=gridgray, fill=white, minimum width=2.10cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.35, 2.88) {and \$4,\$2,\$5};
+  \node[draw=amber, fill=amberlight, thick, minimum width=2.30cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.50, 2.88) {sub \$2,\$1,\$3};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.15cm, minimum height=0.78cm, anchor=west, text=muted] at (7.85, 2.88) {before<1>};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.15cm, minimum height=0.78cm, anchor=west, text=muted] at (10.05, 2.88) {before<2>};
+  \node[draw=gridgray, fill=white, minimum width=3.25cm, minimum height=0.78cm, anchor=west, align=left, text=ink] at (12.25, 2.88) {\texttt{FwdA=00, FwdB=00}\\no hazard yet};
+
+  % CC 4 (Slide 17)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.15cm, minimum height=0.78cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 2.02) {CC 4};
+  \node[draw=gridgray, fill=white, minimum width=2.10cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.20, 2.02) {add \$9,\$4,\$2};
+  \node[draw=gridgray, fill=white, minimum width=2.10cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.35, 2.02) {or \$4,\$4,\$2};
+  \node[draw=amber, fill=amberlight, thick, minimum width=2.30cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.50, 2.02) {and \$4,\$2,\$5};
+  \node[draw=amber, fill=amberlight, minimum width=2.15cm, minimum height=0.78cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.85, 2.02) {sub \$2,...};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.15cm, minimum height=0.78cm, anchor=west, text=muted] at (10.05, 2.02) {before<1>};
+  \node[draw=amber, fill=amberlight, minimum width=3.25cm, minimum height=0.78cm, anchor=west, align=left, text=ink] at (12.25, 2.02) {\textbf{\color{amber}\texttt{FwdA=10}} (\texttt{\$2} EX/MEM)\\\texttt{FwdB=00}};
+
+  % CC 5 (Slide 18)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.15cm, minimum height=0.84cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 1.12) {CC 5};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.10cm, minimum height=0.84cm, anchor=west, text=muted] at (1.20, 1.12) {after<1>};
+  \node[draw=gridgray, fill=white, minimum width=2.10cm, minimum height=0.84cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.35, 1.12) {add \$9,\$4,\$2};
+  \node[draw=violet, fill=violetlight, thick, minimum width=2.30cm, minimum height=0.84cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.50, 1.12) {or \$4,\$4,\$2};
+  \node[draw=amber, fill=amberlight, minimum width=2.15cm, minimum height=0.84cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.85, 1.12) {and \$4,...};
+  \node[draw=okgreen, fill=oklight, minimum width=2.15cm, minimum height=0.84cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (10.05, 1.12) {sub \$2,...};
+  \node[draw=violet, fill=violetlight, minimum width=3.25cm, minimum height=0.84cm, anchor=west, align=left, text=ink] at (12.25, 1.12) {\textbf{\color{amber}\texttt{FwdA=10}} (\texttt{\$4} EX/MEM)\\\textbf{\color{okgreen}\texttt{FwdB=01}} (\texttt{\$2} MEM/WB)};
+
+  % CC 6 (Slide 19)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.15cm, minimum height=0.86cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 0.18) {CC 6};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.10cm, minimum height=0.86cm, anchor=west, text=muted] at (1.20, 0.18) {after<2>};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.10cm, minimum height=0.86cm, anchor=west, text=muted] at (3.35, 0.18) {after<1>};
+  \node[draw=warnred, fill=warnlight, thick, minimum width=2.30cm, minimum height=0.86cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.50, 0.18) {add \$9,\$4,\$2};
+  \node[draw=amber, fill=amberlight, thick, minimum width=2.15cm, minimum height=0.86cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.85, 0.18) {or \$4 (NEW)};
+  \node[draw=warnred, dashed, fill=fillgray, minimum width=2.15cm, minimum height=0.86cm, anchor=west, font=\ttfamily\scriptsize, text=muted] at (10.05, 0.18) {and \$4 (OLD)};
+  \node[draw=warnred, fill=warnlight, minimum width=3.25cm, minimum height=0.86cm, anchor=west, align=left, text=ink] at (12.25, 0.18) {\textbf{\color{warnred}\texttt{FwdA=10}} (\texttt{or} wins \texttt{\$4})\\\texttt{FwdB=00} (\texttt{\$2} in Reg)};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 9: L21-20 Load-use hazard (backward arrow even with forwarding)
+% =========================================================================
+\begin{diagram}{l21a-load-use-hazard}{Load-use hazard from Slide 20: lw produces \$2 only at the end of Data Memory (CC 4), so forwarding to and's EX stage (CC 4) would still go backward in time.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.90, transform shape]
+  % Cycle headers
+  \foreach \c in {1,...,9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \node[font=\sffamily\scriptsize\bfseries, text=muted] at (\xc+0.55, 4.65) {CC \c};
+    \draw[gridgray, densely dotted] (\xc, 0.25) -- (\xc, 4.42);
+  }
+
+  % Row 1: lw $2, 20($1)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 4.00) {lw \$2,20(\$1)};
+  \foreach \s/\lbl/\c in {0/IM/1, 1/Reg/2, 2/ALU/3, 3/DM/4, 4/Reg/5} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \ifnum\s=3
+      \node[draw=warnred, fill=warnlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.55, 4.00) {\lbl};
+    \else
+      \ifnum\s=4
+        \node[draw=okgreen, fill=oklight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.55, 4.00) {\lbl};
+      \else
+        \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 4.00) {\lbl};
+      \fi
+    \fi
+  }
+  \fill[warnred] ({2.2 + 4*1.22 - 0.08}, 3.68) rectangle ({2.2 + 4*1.22 + 0.06}, 4.32);
+
+  % Row 2: and $4, $2, $5
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 3.10) {and \$4,\$2,\$5};
+  \foreach \s/\lbl/\c in {0/IM/2, 1/Reg/3, 2/ALU/4, 3/DM/5, 4/Reg/6} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \ifnum\s=2
+      \node[draw=warnred, fill=warnlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.55, 3.10) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 3.10) {\lbl};
+    \fi
+  }
+  \fill[amber] ({2.2 + 4*1.22 - 0.08}, 2.78) rectangle ({2.2 + 4*1.22 + 0.06}, 3.42);
+
+  % Row 3: or $8, $2, $6
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 2.20) {or \$8,\$2,\$6};
+  \foreach \s/\lbl/\c in {0/IM/3, 1/Reg/4, 2/ALU/5, 3/DM/6, 4/Reg/7} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \ifnum\s=2
+      \node[draw=okgreen, fill=oklight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.55, 2.20) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 2.20) {\lbl};
+    \fi
+  }
+
+  % Row 4: add $9, $4, $2
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 1.30) {add \$9,\$4,\$2};
+  \foreach \s/\lbl/\c in {0/IM/4, 1/Reg/5, 2/ALU/6, 3/DM/7, 4/Reg/8} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \ifnum\s=2
+      \node[draw=amber, fill=amberlight, thick, minimum width=0.88cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.55, 1.30) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 1.30) {\lbl};
+    \fi
+  }
+
+  % Row 5: slt $1, $6, $7
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.1, 0.40) {slt \$1,\$6,\$7};
+  \foreach \s/\lbl/\c in {0/IM/5, 1/Reg/6, 2/ALU/7, 3/DM/8, 4/Reg/9} {
+    \pgfmathsetmacro{\xc}{2.2 + (\c-1)*1.22}
+    \node[draw=muted, fill=fillgray, minimum width=0.88cm, minimum height=0.46cm, text=ink] at (\xc+0.55, 0.40) {\lbl};
+  }
+
+  % Impossible backward arrow: lw MEM/WB (end of CC 4) -> and ALU (start of CC 4)
+  \draw[->, warnred, very thick] ({2.2 + 4*1.22 - 0.02}, 3.74) -- ({2.2 + 3*1.22 + 0.11}, 3.10);
+  % Legal forward arrows
+  \draw[->, okgreen, very thick] ({2.2 + 4*1.22 + 0.04}, 3.74) -- ({2.2 + 4*1.22 + 0.11}, 2.20);
+  \draw[->, okgreen, thick, dashed] ({2.2 + 4*1.22 + 0.55}, 3.77) -- ({2.2 + 4*1.22 + 0.55}, 1.53);
+  \draw[->, amber, very thick] ({2.2 + 4*1.22 + 0.04}, 2.86) -- ({2.2 + 5*1.22 + 0.11}, 1.30);
+
+  % Clean bottom callout banner (zero overlap)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, align=center, text width=12.6cm, inner sep=4pt, font=\sffamily\scriptsize, text=ink] at (6.7, -0.45) {%
+    \textbf{\color{warnred}Impossible backward forward:} \texttt{lw} produces \texttt{\$2} only at the end of \texttt{DM} (CC 4), yet \texttt{and} needs \texttt{\$2} at the start of \texttt{ALU} (CC 4). Hardware must \textbf{stall 1 cycle}.};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 10: L21-24 Datapath with Hazard Detection Unit and Forwarding Unit
+% =========================================================================
+\begin{diagram}{l21a-hazard-detection-datapath}{Pipelined datapath with both the Forwarding unit and the Hazard detection unit from Slide 24: on a load-use hazard, PCWrite and IF/IDWrite freeze IF and ID while a multiplexor zeroes ID/EX control.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.84, transform shape]
+  % Hazard Detection Unit at top-left (fixed text=warnred)
+  \node[draw=warnred, fill=warnlight, thick, rounded corners=5pt, minimum width=2.35cm, minimum height=0.92cm, align=center, font=\sffamily\scriptsize\bfseries, text=warnred] (hdu) at (4.5, 3.85) {Hazard detection\\unit};
+
+  % PC, IM, IF/ID
+  \node[draw=ink, fill=fillgray, minimum width=0.55cm, minimum height=1.1cm, text=ink] (pc) at (0, 0.2) {PC};
+  \node[draw=ink, fill=fillgray, minimum width=1.15cm, minimum height=1.7cm, align=center, text=ink] (im) at (1.35, 0.2) {Instr.\\Mem};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.44cm, minimum height=3.6cm] (ifid) at (2.6, 0.0) {};
+  \node[font=\sffamily\tiny\bfseries, text=accent, below=2pt of ifid] {IF/ID};
+
+  % Control + Stall 0-Mux + Register File
+  \node[draw=amber, fill=amberlight, ellipse, minimum width=0.95cm, minimum height=1.0cm, font=\sffamily\scriptsize\bfseries, text=amber] (ctrl) at (3.95, 2.05) {Control};
+  \node[draw=warnred, fill=warnlight, thick, rounded corners=3pt, minimum width=0.45cm, minimum height=1.05cm, align=center, font=\sffamily\tiny\bfseries, text=ink] (zmux) at (5.15, 1.95) {M\\u\\x};
+  \node[text=warnred, font=\sffamily\scriptsize\bfseries] at (4.55, 1.32) {0};
+  \draw[->, warnred, thick] (4.70, 1.32) -- (zmux.west |- 0,1.62);
+  \draw[->, amber, thick] (ctrl.east) -- (zmux.west |- ctrl.east);
+
+  \node[draw=ink, fill=fillgray, minimum width=1.35cm, minimum height=1.55cm, align=center, text=ink] (rf) at (4.35, 0.15) {Register\\File};
+
+  % ID/EX
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=2.9cm] (idex) at (6.2, -0.35) {};
+  \node[draw=amber, fill=amberlight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=amber] (idexEX) at (6.2, 1.32) {EX};
+  \node[draw=okgreen, fill=oklight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=okgreen] (idexM) at (6.2, 1.72) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=violet] (idexWB) at (6.2, 2.12) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of idexWB] {ID/EX};
+
+  % EX stage
+  \node[draw=amber, fill=amberlight, thick, rounded corners=3pt, minimum width=0.42cm, minimum height=0.88cm, align=center, text=ink] (mA) at (7.55, 0.80) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=amber, fill=amberlight, thick, rounded corners=3pt, minimum width=0.42cm, minimum height=0.88cm, align=center, text=ink] (mB) at (7.55, -0.35) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=ink, fill=white, rounded corners=3pt, minimum width=0.42cm, minimum height=0.68cm, align=center, text=ink] (mDst) at (7.55, -1.48) {\tiny M\\\tiny u\\\tiny x};
+  \node[draw=ink, fill=amberlight, trapezium, trapezium left angle=70, trapezium right angle=70, shape border rotate=270, minimum width=1.3cm, minimum height=0.75cm, text=ink] (alu) at (8.85, 0.22) {ALU};
+
+  % EX/MEM, DM, MEM/WB, WBMux
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=2.9cm] (exmem) at (10.1, -0.35) {};
+  \node[draw=okgreen, fill=oklight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=okgreen] (exM) at (10.1, 1.32) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=violet] (exWB) at (10.1, 1.72) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of exWB] {EX/MEM};
+
+  \node[draw=ink, fill=fillgray, minimum width=1.2cm, minimum height=1.5cm, align=center, text=ink] (dm) at (11.5, 0.20) {Data\\Mem};
+  \node[draw=accent, fill=accentlight, thick, minimum width=0.48cm, minimum height=2.9cm] (memwb) at (12.8, -0.35) {};
+  \node[draw=violet, fill=violetlight, minimum width=0.48cm, minimum height=0.40cm, font=\sffamily\tiny\bfseries, text=violet] (memWB) at (12.8, 1.32) {WB};
+  \node[font=\sffamily\tiny\bfseries, text=accent, above=2pt of memWB] {MEM/WB};
+  \node[draw=ink, fill=white, rounded corners=3pt, minimum width=0.42cm, minimum height=0.88cm, align=center, text=ink] (wbM) at (13.8, 0.20) {\tiny M\\\tiny u\\\tiny x};
+
+  % Forwarding unit
+  \node[draw=violet, fill=violetlight, thick, rounded corners=4pt, minimum width=1.9cm, minimum height=0.76cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (fu) at (8.85, -2.55) {Forwarding\\unit};
+
+  % Hazard Detection Unit 3 outputs (warnred)
+  \draw[->, warnred, very thick] (hdu.west |- 0,4.08) -| (pc.north) node[pos=0.75, left, font=\sffamily\tiny\bfseries, text=warnred] {PCWrite};
+  \draw[->, warnred, very thick] (hdu.west |- 0,3.62) -| (ifid.north) node[pos=0.75, left, font=\sffamily\tiny\bfseries, text=warnred] {IF/IDWrite};
+  \draw[->, warnred, very thick] (hdu.south east) ++(-0.15,0) |- (5.15, 2.85) -- (zmux.north);
+  \node[text=warnred, font=\sffamily\tiny\bfseries, anchor=west] at (5.24, 3.05) {stall mux};
+
+  % Hazard Detection Unit 4 inputs
+  \draw[->, okgreen, very thick] (idexM.east) -- ++(0.32,0) |- (hdu.east |- 0,4.08) node[pos=0.75, above right, font=\sffamily\tiny\bfseries, text=okgreen] {ID/EX.MemRead};
+  \draw[->, accent, thick] (ifid.east |- 0,0.65) ++(0.35,0) |- (3.15, 3.15) -- (3.15, 3.39);
+  \node[text=accent, font=\sffamily\tiny\bfseries, anchor=west] at (3.48, 3.00) {IF/ID.Rs, Rt};
+  \draw[->, warnred, thick] (idex.east |- 0,-1.18) -- ++(0.28,0) -- ++(0,-1.05) -| (3.42, 3.39);
+  \node[text=warnred, font=\sffamily\tiny\bfseries] at (4.9, -2.42) {ID/EX.RegisterRt};
+
+  % Control mux -> ID/EX control strips
+  \draw[->, amber, thick] (zmux.east) -- (idexM.west);
+  \draw[->, amber, thick] (zmux.east) ++(0.22,0) |- (idexWB.west);
+  \draw[->, amber, thick] (zmux.east) ++(0.22,0) |- (idexEX.west);
+
+  % Core horizontal datapath wires
+  \draw[->, ink] (pc.east) -- (im.west);
+  \draw[->, ink] (im.east) -- (ifid.west |- im.east);
+  \draw[->, ink] (ifid.east |- 0,0.65) -- (rf.west |- 0,0.65);
+  \draw[->, ink] (ifid.east |- 0,0.10) -- (rf.west |- 0,0.10);
+  \draw[->, ink] (ifid.east |- 0,0.65) ++(0.35,0) |- (ctrl.west);
+  \draw[->, ink] (rf.east |- 0,0.85) -- (idex.west |- 0,0.85);
+  \draw[->, ink] (rf.east |- 0,-0.20) -- (idex.west |- 0,-0.20);
+  \draw[->, ink] (idex.east |- 0,0.98) -- (mA.west |- 0,0.98);
+  \draw[->, ink] (idex.east |- 0,-0.20) -- (mB.west |- 0,-0.20);
+  \draw[->, ink] (mA.east) -- (alu.west |- mA.east);
+  \draw[->, ink] (mB.east) -- (alu.west |- mB.east);
+  \draw[->, ink] (alu.east) -- (exmem.west |- alu.east);
+  \draw[->, ink] (exmem.east |- 0,0.40) -- (dm.west |- 0,0.40);
+  \draw[->, ink] (dm.east |- 0,0.40) -- (memwb.west |- 0,0.40);
+  \draw[->, ink] (memwb.east |- 0,0.40) -- (wbM.west |- 0,0.40);
+
+  % Control propagation
+  \draw[->, violet] (idexWB.east) -- ++(0.30,0) |- (exWB.west);
+  \draw[->, okgreen] (idexM.east) -- ++(0.55,0) |- (exM.west);
+  \draw[->, violet] (exWB.east) -- ++(0.35,0) |- (memWB.west);
+
+  % Forwarding unit wires
+  \draw[->, violet] (idex.east |- 0,-0.88) -- ++(0.20,0) |- (fu.west |- 0,-2.35);
+  \draw[->, violet] (idex.east |- 0,-1.18) -- ++(0.10,0) |- (fu.west |- 0,-2.70);
+  \draw[->, ink] (idex.east |- 0,-1.18) -- (mDst.west |- 0,-1.28);
+  \draw[->, ink] (idex.east |- 0,-1.58) -- (mDst.west |- 0,-1.65);
+  \draw[->, ink] (mDst.east) -- (exmem.west |- mDst.east);
+  \draw[->, ink] (exmem.east |- mDst.east) -- (memwb.west |- mDst.east);
+  \draw[->, violet] (10.55, -1.48) |- (fu.east |- 0,-2.35);
+  \draw[->, violet] (13.15, -1.48) |- (fu.east |- 0,-2.70);
+  \draw[->, violet, thick] (fu.north) -- ++(0, 1.25) -| (mB.south);
+  \draw[->, violet, thick] (fu.north) ++(-0.35,0) |- (7.95, 0.16) -| (mA.south east);
+  \draw[->, amber, thick] (10.60, 0.40) -- (10.60, -0.95) -- (6.95, -0.95) |- (mA.west |- 0,0.58);
+  \draw[->, amber, thick] (6.95, -0.95) |- (mB.west |- 0,-0.55);
+  \draw[->, okgreen, thick] (wbM.east) -- ++(0.24,0) |- (6.75, -3.15) -- (6.75, 0.80) -- (mA.west |- 0,0.80);
+  \draw[->, okgreen, thick] (6.75, -0.35) -- (mB.west |- 0,-0.35);
+  \draw[->, okgreen] (6.75, -3.15) -| (rf.south);
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 11: L21-25, L21-26, L21-27 Stall and bubble diagram
+% =========================================================================
+\begin{diagram}{l21a-stall-bubble-views}{Inserting a 1-cycle bubble after lw from Slides 25 to 27: and repeats ID in CC 4, or repeats IF in CC 4, a bubble travels through EX/MEM/WB, and all forwarding arrows move forward in time.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.88, transform shape]
+  % Cycle headers CC 1..10
+  \foreach \c in {1,...,10} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \node[font=\sffamily\scriptsize\bfseries, text=muted] at (\xc+0.50, 5.25) {CC \c};
+    \draw[gridgray, densely dotted] (\xc, 0.20) -- (\xc, 5.00);
+  }
+
+  % Row 1: lw $2, 20($1) (CC 1..5)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.6, 4.65) {lw \$2,20(\$1)};
+  \foreach \s/\lbl/\c in {0/IM/1, 1/Reg/2, 2/ALU/3, 3/DM/4, 4/Reg/5} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \ifnum\s=3
+      \node[draw=okgreen, fill=oklight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.50, 4.65) {\lbl};
+    \else
+      \ifnum\s=4
+        \node[draw=accent, fill=accentlight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=accent] at (\xc+0.50, 4.65) {\lbl};
+      \else
+        \node[draw=muted, fill=fillgray, minimum width=0.86cm, minimum height=0.45cm, text=ink] at (\xc+0.50, 4.65) {\lbl};
+      \fi
+    \fi
+  }
+  \fill[okgreen] ({2.7 + 4*1.12 - 0.06}, 4.36) rectangle ({2.7 + 4*1.12 + 0.06}, 4.94);
+
+  % Row 2: bubble (CC 4 EX, CC 5 MEM, CC 6 WB)
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=warnred] at (2.6, 3.85) {bubble (nop)};
+  \foreach \lbl/\c in {EX/4, MEM/5, WB/6} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \node[draw=warnred, dashed, fill=warnlight, rounded corners=5pt, minimum width=0.90cm, minimum height=0.46cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.50, 3.85) {\lbl*};
+  }
+
+  % Row 3: and $4, $2, $5
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.6, 3.00) {and \$4,\$2,\$5};
+  \foreach \lbl/\c/\st in {IM/2/0, Reg/3/0, Reg/4/1, ALU/5/2, DM/6/0, Reg/7/0} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \ifnum\st=1
+      \node[draw=warnred, fill=warnlight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.50, 3.00) {ID stall};
+    \else
+      \ifnum\st=2
+        \node[draw=okgreen, fill=oklight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=okgreen] at (\xc+0.50, 3.00) {\lbl};
+      \else
+        \node[draw=muted, fill=fillgray, minimum width=0.86cm, minimum height=0.45cm, text=ink] at (\xc+0.50, 3.00) {\lbl};
+      \fi
+    \fi
+  }
+  \fill[amber] ({2.7 + 6*1.12 - 0.06}, 2.71) rectangle ({2.7 + 6*1.12 + 0.06}, 3.29);
+
+  % Row 4: or $8, $2, $6
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.6, 2.15) {or \$8,\$2,\$6};
+  \foreach \lbl/\c/\st in {IM/3/0, IM/4/1, Reg/5/3, ALU/6/0, DM/7/0, Reg/8/0} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \ifnum\st=1
+      \node[draw=warnred, fill=warnlight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (\xc+0.50, 2.15) {IF stall};
+    \else
+      \ifnum\st=3
+        \node[draw=accent, fill=accentlight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=accent] at (\xc+0.50, 2.15) {\lbl};
+      \else
+        \node[draw=muted, fill=fillgray, minimum width=0.86cm, minimum height=0.45cm, text=ink] at (\xc+0.50, 2.15) {\lbl};
+      \fi
+    \fi
+  }
+
+  % Row 5: add $9, $4, $2
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.6, 1.30) {add \$9,\$4,\$2};
+  \foreach \lbl/\c/\st in {IM/5/0, Reg/6/0, ALU/7/2, DM/8/0, Reg/9/0} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \ifnum\st=2
+      \node[draw=amber, fill=amberlight, thick, minimum width=0.86cm, minimum height=0.45cm, font=\sffamily\scriptsize\bfseries, text=amber] at (\xc+0.50, 1.30) {\lbl};
+    \else
+      \node[draw=muted, fill=fillgray, minimum width=0.86cm, minimum height=0.45cm, text=ink] at (\xc+0.50, 1.30) {\lbl};
+    \fi
+  }
+
+  % Row 6: slt $1, $6, $7 (CC 6..10)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (2.6, 0.45) {slt \$1,\$6,\$7};
+  \foreach \lbl/\c in {IM/6, Reg/7, ALU/8, DM/9, Reg/10} {
+    \pgfmathsetmacro{\xc}{2.7 + (\c-1)*1.12}
+    \node[draw=muted, fill=fillgray, minimum width=0.86cm, minimum height=0.45cm, text=ink] at (\xc+0.50, 0.45) {\lbl};
+  }
+
+  % All-forward arrows
+  \draw[->, okgreen, very thick] ({2.7 + 4*1.12 + 0.04}, 4.40) -- ({2.7 + 4*1.12 + 0.08}, 3.00);
+  \draw[->, accent, very thick] ({2.7 + 4*1.12 + 0.50}, 4.42) -- ({2.7 + 4*1.12 + 0.50}, 2.38);
+  \draw[->, amber, very thick] ({2.7 + 6*1.12 + 0.04}, 2.74) -- ({2.7 + 6*1.12 + 0.08}, 1.30);
+
+  % Legend (well spaced)
+  \node[anchor=west, font=\sffamily\scriptsize, text=okgreen] at (0.0, -0.35) {\textbf{Green:} \texttt{lw} \texttt{MEM/WB} $\to$ \texttt{and} ALU (CC 5)};
+  \node[anchor=west, font=\sffamily\scriptsize, text=accent] at (5.1, -0.35) {\textbf{Blue:} \texttt{lw} WB $\to$ \texttt{or} ID (CC 5)};
+  \node[anchor=west, font=\sffamily\scriptsize, text=amber] at (9.3, -0.35) {\textbf{Amber:} \texttt{and} \texttt{MEM/WB} $\to$ \texttt{add} ALU (CC 7)};
+\end{tikzpicture}
+\end{diagram}
+
+% =========================================================================
+% Figure 12: L21-28 to L21-34 Cycle-by-cycle stalling + forwarding trace
+% =========================================================================
+\begin{diagram}{l21a-stalling-trace}{Six-cycle stalling and forwarding trace from Slides 28 to 34 (Clocks 2 to 7): CC 3 detects the load-use hazard, CC 4 inserts the bubble, and CC 5 to CC 7 forward every remaining operand.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth, scale=0.84, transform shape]
+  % Headers (fixed text=accent, widened right column)
+  \foreach \x/\w/\lbl in {0.0/1.05/Clock, 1.10/2.05/IF, 3.20/2.05/ID, 5.30/2.15/EX, 7.50/1.95/MEM, 9.50/1.95/WB, 11.50/4.65/Hazard detection and forwarding} {
+    \node[draw=accent, fill=accentlight, minimum width=\w cm, minimum height=0.50cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=accent] at (\x, 5.15) {\lbl};
+  }
+
+  % CC 2 (Slide 29)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.05cm, minimum height=0.68cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 4.48) {CC 2};
+  \node[draw=gridgray, fill=white, minimum width=2.05cm, minimum height=0.68cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.10, 4.48) {and \$4,\$2,\$5};
+  \node[draw=accent, fill=accentlight, minimum width=2.05cm, minimum height=0.68cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.20, 4.48) {lw \$2,20(\$1)};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.15cm, minimum height=0.68cm, anchor=west, text=muted] at (5.30, 4.48) {before<1>};
+  \node[draw=gridgray, fill=fillgray, minimum width=1.95cm, minimum height=0.68cm, anchor=west, text=muted] at (7.50, 4.48) {before<2>};
+  \node[draw=gridgray, fill=fillgray, minimum width=1.95cm, minimum height=0.68cm, anchor=west, text=muted] at (9.50, 4.48) {before<3>};
+  \node[draw=gridgray, fill=white, minimum width=4.65cm, minimum height=0.68cm, anchor=west, align=left, text=ink] at (11.50, 4.48) {\texttt{lw} decodes (\texttt{WB=11, MemRead=1}); no stall};
+
+  % CC 3 (Slide 30)
+  \node[draw=warnred, fill=warnlight, thick, minimum width=1.05cm, minimum height=0.76cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=warnred] at (0.0, 3.68) {CC 3};
+  \node[draw=warnred, fill=warnlight, minimum width=2.05cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.10, 3.68) {or \$4,\$4,\$2};
+  \node[draw=warnred, fill=warnlight, thick, minimum width=2.05cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.20, 3.68) {and \$4,\$2,\$5};
+  \node[draw=warnred, fill=warnlight, thick, minimum width=2.15cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.30, 3.68) {lw \$2,20(\$1)};
+  \node[draw=gridgray, fill=fillgray, minimum width=1.95cm, minimum height=0.76cm, anchor=west, text=muted] at (7.50, 3.68) {before<1>};
+  \node[draw=gridgray, fill=fillgray, minimum width=1.95cm, minimum height=0.76cm, anchor=west, text=muted] at (9.50, 3.68) {before<2>};
+  \node[draw=warnred, fill=warnlight, thick, minimum width=4.65cm, minimum height=0.76cm, anchor=west, align=left, text=ink] at (11.50, 3.68) {\textbf{\color{warnred}STALL!} \texttt{MemRead=1, Rt=Rs=\$2};\\\texttt{PCWrite=0, IF/IDWrite=0, ctrl=0}};
+
+  % CC 4 (Slide 31)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.05cm, minimum height=0.72cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 2.86) {CC 4};
+  \node[draw=warnred, dashed, fill=warnlight, minimum width=2.05cm, minimum height=0.72cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.10, 2.86) {or (repeat)};
+  \node[draw=warnred, dashed, fill=warnlight, minimum width=2.05cm, minimum height=0.72cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.20, 2.86) {and (repeat)};
+  \node[draw=warnred, dashed, fill=warnlight, thick, minimum width=2.15cm, minimum height=0.72cm, anchor=west, align=center, font=\sffamily\scriptsize\bfseries, text=warnred] at (5.30, 2.86) {bubble\\(WB=00)};
+  \node[draw=accent, fill=accentlight, minimum width=1.95cm, minimum height=0.72cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.50, 2.86) {lw \$2,...};
+  \node[draw=gridgray, fill=fillgray, minimum width=1.95cm, minimum height=0.72cm, anchor=west, text=muted] at (9.50, 2.86) {before<1>};
+  \node[draw=gridgray, fill=white, minimum width=4.65cm, minimum height=0.72cm, anchor=west, align=left, text=ink] at (11.50, 2.86) {\texttt{lw} reads Data Mem; \texttt{and}/\texttt{or} hold};
+
+  % CC 5 (Slide 32)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.05cm, minimum height=0.74cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 2.05) {CC 5};
+  \node[draw=gridgray, fill=white, minimum width=2.05cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (1.10, 2.05) {add \$9,\$4,\$2};
+  \node[draw=accent, fill=accentlight, minimum width=2.05cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.20, 2.05) {or \$4,\$4,\$2};
+  \node[draw=okgreen, fill=oklight, thick, minimum width=2.15cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.30, 2.05) {and \$4,\$2,\$5};
+  \node[draw=warnred, dashed, fill=warnlight, minimum width=1.95cm, minimum height=0.74cm, anchor=west, text=warnred] at (7.50, 2.05) {bubble};
+  \node[draw=okgreen, fill=oklight, thick, minimum width=1.95cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (9.50, 2.05) {lw \$2,...};
+  \node[draw=okgreen, fill=oklight, minimum width=4.65cm, minimum height=0.74cm, anchor=west, align=left, text=ink] at (11.50, 2.05) {\textbf{\color{okgreen}\texttt{FwdA=01}} (\texttt{\$2} MEM/WB $\to$ \texttt{and});\\\texttt{lw} writes \texttt{\$2} (1st half), \texttt{or} reads (2nd)};
+
+  % CC 6 (Slide 33)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.05cm, minimum height=0.74cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 1.23) {CC 6};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.05cm, minimum height=0.74cm, anchor=west, text=muted] at (1.10, 1.23) {after<1>*};
+  \node[draw=gridgray, fill=white, minimum width=2.05cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (3.20, 1.23) {add \$9,\$4,\$2};
+  \node[draw=amber, fill=amberlight, thick, minimum width=2.15cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.30, 1.23) {or \$4,\$4,\$2};
+  \node[draw=amber, fill=amberlight, minimum width=1.95cm, minimum height=0.74cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.50, 1.23) {and \$4,...};
+  \node[draw=warnred, dashed, fill=warnlight, minimum width=1.95cm, minimum height=0.74cm, anchor=west, text=warnred] at (9.50, 1.23) {bubble};
+  \node[draw=amber, fill=amberlight, minimum width=4.65cm, minimum height=0.74cm, anchor=west, align=left, text=ink] at (11.50, 1.23) {\textbf{\color{amber}\texttt{FwdA=10}} (\texttt{\$4} EX/MEM $\to$ \texttt{or});\\\texttt{FwdB=00} (\texttt{\$2} already read in CC 5)};
+
+  % CC 7 (Slide 34)
+  \node[draw=gridgray, fill=fillgray, minimum width=1.05cm, minimum height=0.76cm, anchor=west, font=\sffamily\scriptsize\bfseries, text=ink] at (0.0, 0.40) {CC 7};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.05cm, minimum height=0.76cm, anchor=west, text=muted] at (1.10, 0.40) {after<2>*};
+  \node[draw=gridgray, fill=fillgray, minimum width=2.05cm, minimum height=0.76cm, anchor=west, text=muted] at (3.20, 0.40) {after<1>*};
+  \node[draw=violet, fill=violetlight, thick, minimum width=2.15cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (5.30, 0.40) {add \$9,\$4,\$2};
+  \node[draw=amber, fill=amberlight, thick, minimum width=1.95cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=ink] at (7.50, 0.40) {or \$4 (NEW)};
+  \node[draw=warnred, dashed, fill=fillgray, minimum width=1.95cm, minimum height=0.76cm, anchor=west, font=\ttfamily\scriptsize, text=muted] at (9.50, 0.40) {and \$4 (OLD)};
+  \node[draw=violet, fill=violetlight, minimum width=4.65cm, minimum height=0.76cm, anchor=west, align=left, text=ink] at (11.50, 0.40) {\textbf{\color{violet}\texttt{FwdA=10}} (\texttt{or} wins \texttt{\$4} over \texttt{and});\\\texttt{FwdB=00} (\texttt{\$2} read in CC 6)};
+\end{tikzpicture}
+\end{diagram}

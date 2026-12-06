@@ -1,13 +1,436 @@
-% Diagrams-only source for part12 (Lecture 21, Pipelined Hazards (slides 35 to 49)).
+% Diagrams-only source for part12 (Lecture 21, Pipelined Hazards, slides 35 to 49).
 % Notes text lives only in web-content/part12.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l21b-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part12
-% Check the TikZ alone with: tex/build-part.sh part12 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l21b-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l21b-branch-in-mem-datapath}{Unoptimized five-stage pipeline from Slides 35 and 36: the branch target adder sits in EX and the Branch AND Zero gate decides PCSrc in MEM, leaving three sequential instructions behind a branch.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Stage headers
+  \foreach \x/\lbl in {1.3/IF, 4.3/ID, 7.6/EX, 10.6/MEM, 12.9/WB} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\x, 5.60) {\lbl};
+  }
+
+  % Pipeline registers
+  \foreach \x/\lbl in {2.75/{IF/ID}, 5.85/{ID/EX}, 9.25/{EX/MEM}, 11.85/{MEM/WB}} {
+    \draw[fill=fillgray, draw=muted, line width=0.85pt] (\x-0.22, 0.45) rectangle (\x+0.22, 4.65);
+    \node[ink, font=\sffamily\bfseries\tiny, anchor=south] at (\x, 4.68) {\lbl};
+  }
+
+  % IF stage: PC MUX, PC, IM
+  \draw[fill=violetlight, draw=violet, line width=0.8pt, rounded corners=4pt] (0.10, 3.65) rectangle (0.55, 4.55);
+  \node[violet, font=\sffamily\scriptsize, align=center] at (0.325, 4.10) {M\\U\\X};
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=2pt] (0.75, 1.85) rectangle (1.15, 2.95);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.95, 2.40) {PC};
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (1.40, 1.55) rectangle (2.35, 3.20);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (1.875, 2.375) {Instr\\Mem};
+  \draw[->, violet, line width=0.8pt] (0.55, 4.10) -- (0.95, 4.10) -- (0.95, 2.95);
+  \draw[->, okgreen, line width=0.8pt] (1.15, 2.40) -- (1.40, 2.40);
+  \draw[->, accent, line width=0.8pt] (2.35, 2.40) -- (2.53, 2.40);
+  \node[muted, font=\sffamily\tiny] at (1.85, 3.85) {PC + 4};
+  \draw[->, muted, line width=0.7pt] (1.40, 3.65) -- (0.55, 3.65);
+
+  % ID stage: RegFile + Sign-extend
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (3.55, 1.95) rectangle (5.05, 3.45);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (4.30, 2.70) {Register\\File};
+  \draw[fill=accentlight, draw=accent, line width=0.75pt] (4.30, 1.05) ellipse (0.65cm and 0.35cm);
+  \node[accent, font=\sffamily\tiny] at (4.30, 1.05) {Sign-ext};
+  \draw[->, ink, line width=0.75pt] (2.97, 2.70) -- (3.55, 2.70);
+  \draw[->, ink, line width=0.75pt] (2.97, 1.05) -- (3.65, 1.05);
+  \draw[->, okgreen, line width=0.75pt] (5.05, 3.00) -- (5.63, 3.00);
+  \draw[->, okgreen, line width=0.75pt] (5.05, 2.35) -- (5.63, 2.35);
+  \draw[->, accent, line width=0.75pt] (4.95, 1.05) -- (5.63, 1.05);
+
+  % EX stage: Branch Target Adder (highlighted violet) + Main ALU
+  \draw[fill=violetlight, draw=violet, line width=1.15pt, rounded corners=3pt] (6.80, 3.45) rectangle (8.45, 4.45);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (7.625, 3.95) {Branch\\Adder (EX)};
+  \draw[->, violet, line width=0.85pt] (6.07, 4.15) -- (6.80, 4.15);
+  \draw[->, violet, line width=0.85pt] (6.07, 1.05) -- (6.45, 1.05) |- (6.80, 3.70);
+  \draw[->, violet, line width=0.9pt] (8.45, 3.95) -- (9.03, 3.95);
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt]
+    (7.05, 2.95) -- (8.25, 2.55) -- (8.25, 1.65) -- (7.05, 1.25) -- (7.05, 1.95) -- (7.38, 2.10) -- (7.05, 2.25) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (7.78, 2.10) {ALU};
+  \draw[->, okgreen, line width=0.75pt] (6.07, 2.65) -- (7.05, 2.65);
+  \draw[->, okgreen, line width=0.75pt] (6.07, 1.65) -- (7.05, 1.65);
+  \draw[->, warnred, line width=0.9pt] (8.25, 2.40) -- node[above, font=\sffamily\tiny, warnred] {Zero} (9.03, 2.40);
+  \draw[->, amber, line width=0.8pt] (8.25, 1.85) -- (9.03, 1.85);
+
+  % MEM stage: Branch AND Zero gate (highlighted red) + Data Mem
+  \draw[fill=warnlight, draw=warnred, line width=1.1pt, rounded corners=3pt] (9.95, 2.85) rectangle (11.20, 3.65);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, align=center] at (10.575, 3.25) {Branch\\\& Zero};
+  \draw[->, warnred, line width=0.85pt] (9.47, 3.45) -- (9.95, 3.45);
+  \draw[->, warnred, line width=0.85pt] (9.47, 2.40) -- (9.70, 2.40) |- (9.95, 3.05);
+
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (9.95, 1.15) rectangle (11.20, 2.25);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (10.575, 1.70) {Data\\Mem};
+  \draw[->, amber, line width=0.75pt] (9.47, 1.85) -- (9.95, 1.85);
+  \draw[->, accent, line width=0.75pt] (11.20, 1.70) -- (11.63, 1.70);
+
+  % WB stage: WB MUX
+  \draw[fill=oklight, draw=okgreen, line width=0.8pt, rounded corners=4pt] (12.45, 1.25) rectangle (12.95, 2.15);
+  \node[okgreen, font=\sffamily\scriptsize, align=center] at (12.70, 1.70) {W\\B};
+  \draw[->, accent, line width=0.75pt] (12.07, 1.70) -- (12.45, 1.70);
+
+  % Long feedback wires from MEM back to IF PC MUX
+  \draw[->, warnred, line width=1.05pt, rounded corners=4pt]
+    (11.20, 3.25) -- (11.32, 3.25) -- (11.32, 6.10) -- (0.325, 6.10) -- (0.325, 4.55);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt] at (6.0, 6.10) {PCSrc decided late in MEM (3 instructions behind branch)};
+
+  \draw[->, violet, line width=0.95pt, rounded corners=4pt]
+    (9.47, 3.95) -- (9.65, 3.95) -- (9.65, 5.22) -- (-0.25, 5.22) -- (-0.25, 4.30) -- (0.10, 4.30);
+  \node[violet, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (4.3, 5.22) {Target address};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-predict-not-taken-mem}{Nine-cycle predict-not-taken timeline with MEM-stage branch resolution (Slide 37): when beq at address 40 is taken, three sequential instructions (44, 48, 52) are flushed before lw at 72 fetches in CC5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=1.18cm, y=0.82cm]
+  % Cycle headers
+  \foreach \c in {1,...,9} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 5.65) {CC \c};
+    \draw[gridgray, line width=0.45pt] (\c+1.3, 0.35) -- (\c+1.3, 5.35);
+  }
+  \draw[gridgray, line width=0.45pt] (11.3, 0.35) -- (11.3, 5.35);
+
+  % Instruction labels
+  \node[ink,     font=\ttfamily\scriptsize, anchor=east] at (2.15, 4.8) {40: beq \$1,\$3,7};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 3.8) {44: and \$12,\$2,\$5};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 2.8) {48: or  \$13,\$6,\$2};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 1.8) {52: add \$14,\$2,\$2};
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (2.15, 0.8) {72: lw  \$4,50(\$7)};
+
+  % Row 1: beq (CC1..CC5)
+  \foreach \c/\st in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \draw[accent, fill=accentlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 4.48) rectangle (\c+2.22, 5.12);
+    \node[accent, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 4.80) {\st};
+  }
+  % Highlight CC4 MEM decision box
+  \draw[warnred, line width=1.4pt, rounded corners=2pt] (5.38, 4.48) rectangle (6.22, 5.12);
+
+  % Row 2: and (CC2..CC4 flushed)
+  \foreach \c/\st in {2/IF, 3/ID, 4/EX} {
+    \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 3.48) rectangle (\c+2.22, 4.12);
+    \node[warnred, font=\sffamily\scriptsize] at (\c+1.8, 3.80) {\st};
+  }
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (6.40, 3.80) {flushed (1)};
+
+  % Row 3: or (CC3..CC4 flushed)
+  \foreach \c/\st in {3/IF, 4/ID} {
+    \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 2.48) rectangle (\c+2.22, 3.12);
+    \node[warnred, font=\sffamily\scriptsize] at (\c+1.8, 2.80) {\st};
+  }
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (6.40, 2.80) {flushed (2)};
+
+  % Row 4: add (CC4 flushed)
+  \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (5.38, 1.48) rectangle (6.22, 2.12);
+  \node[warnred, font=\sffamily\scriptsize] at (5.80, 1.80) {IF};
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (6.40, 1.80) {flushed (3)};
+
+  % Row 5: lw at target 72 (CC5..CC9)
+  \foreach \c/\st in {5/IF, 6/ID, 7/EX, 8/MEM, 9/WB} {
+    \draw[okgreen, fill=oklight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 0.48) rectangle (\c+2.22, 1.12);
+    \node[okgreen, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 0.80) {\st};
+  }
+
+  % Branch decision arrow from CC4 MEM to CC5 IF
+  \draw[->, amber, line width=1.35pt] (6.22, 4.60) -- (6.30, 4.60) -- (6.30, 0.80) -- (6.38, 0.80);
+  \node[amber, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=east] at (5.30, 0.80) {Target 72 = 44 + 28};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-branch-in-id-datapath}{Optimized pipelined datapath from Slides 38 to 40: moving the shift-left-2 branch target adder and fast equality comparator (=) into ID lets IF.Flush clear only one instruction in IF/ID.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Stage labels
+  \foreach \x/\lbl in {1.3/IF, 4.7/ID, 8.2/EX, 10.9/MEM, 13.0/WB} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\x, 5.60) {\lbl};
+  }
+
+  % Pipeline registers
+  \foreach \x/\lbl in {2.75/{IF/ID}, 6.75/{ID/EX}, 9.65/{EX/MEM}, 12.05/{MEM/WB}} {
+    \draw[fill=fillgray, draw=muted, line width=0.85pt] (\x-0.20, 0.45) rectangle (\x+0.20, 4.65);
+    \node[ink, font=\sffamily\bfseries\tiny, anchor=south] at (\x, 4.68) {\lbl};
+  }
+
+  % IF stage
+  \draw[fill=violetlight, draw=violet, line width=0.85pt, rounded corners=4pt] (0.10, 3.60) rectangle (0.55, 4.50);
+  \node[violet, font=\sffamily\scriptsize, align=center] at (0.325, 4.05) {M\\U\\X};
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=2pt] (0.75, 1.85) rectangle (1.15, 2.95);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.95, 2.40) {PC};
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (1.40, 1.55) rectangle (2.35, 3.20);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (1.875, 2.375) {Instr\\Mem};
+  \draw[->, violet, line width=0.8pt] (0.55, 4.05) -- (0.95, 4.05) -- (0.95, 2.95);
+  \draw[->, okgreen, line width=0.8pt] (1.15, 2.40) -- (1.40, 2.40);
+  \draw[->, accent, line width=0.8pt] (2.35, 2.40) -- (2.55, 2.40);
+
+  % ID stage: Branch Adder + Shift-left-2 + RegFile + Fast '=' Comparator + Control
+  \draw[fill=violetlight, draw=violet, line width=1.1pt, rounded corners=3pt] (4.55, 3.70) rectangle (5.95, 4.65);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (5.25, 4.175) {Branch\\Adder (ID)};
+  \draw[fill=violetlight, draw=violet, line width=0.8pt] (3.75, 3.45) ellipse (0.48cm and 0.30cm);
+  \node[violet, font=\sffamily\tiny] at (3.75, 3.45) {$\ll 2$};
+  \draw[->, violet, line width=0.85pt] (2.95, 4.35) -- (4.55, 4.35);
+  \draw[->, violet, line width=0.85pt] (4.23, 3.45) |- (4.55, 3.92);
+
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (3.45, 1.65) rectangle (4.85, 3.00);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (4.15, 2.325) {Register\\File};
+  \draw[fill=warnlight, draw=warnred, line width=1.1pt] (5.65, 2.325) circle (0.38cm);
+  \node[warnred, font=\sffamily\bfseries\small] at (5.65, 2.325) {=};
+  \draw[->, okgreen, line width=0.8pt] (4.85, 2.65) -- (6.55, 2.65);
+  \draw[->, okgreen, line width=0.8pt] (4.85, 2.00) -- (6.55, 2.00);
+  \draw[->, warnred, line width=0.8pt] (5.15, 2.65) |- (5.27, 2.48);
+  \draw[->, warnred, line width=0.8pt] (5.15, 2.00) |- (5.27, 2.18);
+
+  % Sign extend in ID
+  \draw[fill=accentlight, draw=accent, line width=0.75pt] (3.90, 0.90) ellipse (0.60cm and 0.30cm);
+  \node[accent, font=\sffamily\tiny] at (3.90, 0.90) {Sign-ext};
+  \draw[->, ink, line width=0.75pt] (2.95, 2.325) -- (3.45, 2.325);
+  \draw[->, ink, line width=0.75pt] (2.95, 0.90) -- (3.30, 0.90);
+  \draw[->, accent, line width=0.75pt] (4.50, 0.90) -- (6.55, 0.90);
+  \draw[->, violet, line width=0.75pt] (4.65, 0.90) -- (4.65, 1.35) -- (3.20, 1.35) |- (3.27, 3.45);
+
+  % Target feedback from ID Branch Adder to IF PC MUX
+  \draw[->, violet, line width=1.0pt, rounded corners=4pt]
+    (5.95, 4.175) -- (6.22, 4.175) -- (6.22, 5.20) -- (-0.25, 5.20) -- (-0.25, 4.25) -- (0.10, 4.25);
+
+  % IF.Flush + PCSrc from ID '=' comparator back to IF/ID and PC MUX
+  \draw[->, warnred, line width=1.1pt, rounded corners=4pt]
+    (5.65, 2.705) -- (5.65, 3.18) -- (6.38, 3.18) -- (6.38, 6.05) -- (0.325, 6.05) -- (0.325, 4.50);
+  \draw[->, warnred, line width=1.1pt] (2.40, 6.05) -- (2.40, 4.50) -- (2.55, 4.50);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt] at (3.65, 6.05) {IF.Flush \& PCSrc (from ID)};
+
+  % EX stage: Forwarding MUXes + ALU
+  \draw[fill=amberlight, draw=amber, line width=0.9pt]
+    (7.65, 2.85) -- (8.80, 2.45) -- (8.80, 1.65) -- (7.65, 1.25) -- (7.65, 1.90) -- (7.95, 2.05) -- (7.65, 2.20) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.35, 2.05) {ALU};
+  \draw[->, okgreen, line width=0.75pt] (6.95, 2.55) -- (7.65, 2.55);
+  \draw[->, okgreen, line width=0.75pt] (6.95, 1.60) -- (7.65, 1.60);
+  \draw[->, amber, line width=0.8pt] (8.80, 2.05) -- (9.45, 2.05);
+
+  % MEM stage: Data Mem
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (10.25, 1.45) rectangle (11.45, 2.55);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (10.85, 2.00) {Data\\Mem};
+  \draw[->, amber, line width=0.75pt] (9.85, 2.05) -- (10.25, 2.05);
+  \draw[->, accent, line width=0.75pt] (11.45, 2.00) -- (11.85, 2.00);
+
+  % WB stage: WB MUX
+  \draw[fill=oklight, draw=okgreen, line width=0.8pt, rounded corners=4pt] (12.60, 1.55) rectangle (13.10, 2.45);
+  \node[okgreen, font=\sffamily\scriptsize, align=center] at (12.85, 2.00) {W\\B};
+  \draw[->, accent, line width=0.75pt] (12.25, 2.00) -- (12.60, 2.00);
+
+  % Caption note inside bottom right
+  \node[muted, font=\sffamily\scriptsize, anchor=east] at (13.15, 0.15) {Simplified view (Slide 40): ID forwarding wires omitted};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-branch-taken-cc3-cc4}{Two-cycle snapshot of the ID-resolved branch-taken example (Slides 41 to 43): Clock 3 evaluates beq in ID and asserts IF.Flush; Clock 4 replaces and with a nop bubble and fetches lw from address 72.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top panel: Clock 3
+  \draw[fill=fillgray!45, draw=muted, line width=0.75pt, rounded corners=4pt] (0.0, 3.20) rectangle (13.5, 6.25);
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (0.25, 5.92) {Clock 3: \texttt{beq} resolved taken in ID, \texttt{IF.Flush = 1}};
+
+  \foreach \x/\st/\txt/\col/\fcol in {%
+    1.35/IF/{\texttt{and \$12,\$2,\$5}\\PC = 44}/warnred/warnlight,%
+    4.05/ID/{\texttt{beq \$1,\$3,7}\\target = 72\\\$1 = \$3}/violet/violetlight,%
+    6.75/EX/{\texttt{sub \$10,\$4,\$8}\\ALU: \$4 - \$8}/amber/amberlight,%
+    9.45/MEM/{\texttt{before<1>}\\MEM stage}/muted/white,%
+    12.15/WB/{\texttt{before<2>}\\WB stage}/muted/white%
+  } {
+    \draw[\col, fill=\fcol, line width=0.9pt, rounded corners=3pt] (\x-1.15, 3.90) rectangle (\x+1.15, 5.45);
+    \node[\col, font=\sffamily\bfseries\scriptsize] at (\x, 5.20) {\st};
+    \node[ink, font=\sffamily\scriptsize, align=center] at (\x, 4.48) {\txt};
+  }
+  \draw[->, warnred, line width=1.05pt] (4.05, 3.90) -- (4.05, 3.45) -- (1.35, 3.45) -- (1.35, 3.90);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, fill=fillgray!45, inner sep=1pt] at (2.70, 3.45) {IF.Flush clears IF/ID};
+
+  % Transition arrow between Clock 3 and Clock 4
+  \draw[->, accent, line width=1.15pt] (6.75, 3.20) -- node[right, font=\sffamily\scriptsize, accent] {Next clock edge: \texttt{PC <- 72}, \texttt{IF/ID <- 0}} (6.75, 2.65);
+
+  % Bottom panel: Clock 4
+  \draw[fill=fillgray!45, draw=muted, line width=0.75pt, rounded corners=4pt] (0.0, 0.0) rectangle (13.5, 2.65);
+  \node[okgreen, font=\sffamily\bfseries\small, anchor=west] at (0.25, 2.32) {Clock 4: \texttt{lw} fetched at target 72, flushed \texttt{and} becomes a \texttt{nop} bubble};
+
+  \foreach \x/\st/\txt/\col/\fcol in {%
+    1.35/IF/{\texttt{lw \$4,50(\$7)}\\PC = 72}/okgreen/oklight,%
+    4.05/ID/{\textbf{Bubble (nop)}\\from IF.Flush}/warnred/warnlight,%
+    6.75/EX/{\texttt{beq \$1,\$3,7}\\passes through}/violet/violetlight,%
+    9.45/MEM/{\texttt{sub \$10,...}\\dest = \$10}/amber/amberlight,%
+    12.15/WB/{\texttt{before<1>}\\WB stage}/muted/white%
+  } {
+    \draw[\col, fill=\fcol, line width=0.9pt, rounded corners=3pt] (\x-1.15, 0.35) rectangle (\x+1.15, 1.90);
+    \node[\col, font=\sffamily\bfseries\scriptsize] at (\x, 1.65) {\st};
+    \node[ink, font=\sffamily\scriptsize, align=center] at (\x, 0.93) {\txt};
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-branch-data-fwd}{Data hazards for branches with zero stalls (Slide 44): results from the 3rd preceding ALU (MEM/WB) and 2nd preceding ALU (EX/MEM) forward directly into the ID comparator in CC5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=1.22cm, y=0.88cm]
+  \foreach \c in {1,...,8} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 4.60) {CC \c};
+    \draw[gridgray, line width=0.45pt] (\c+1.3, 0.40) -- (\c+1.3, 4.35);
+  }
+  \draw[gridgray, line width=0.45pt] (10.3, 0.40) -- (10.3, 4.35);
+
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (2.15, 3.85) {add \$1, \$2, \$3};
+  \node[accent,  font=\ttfamily\scriptsize, anchor=east] at (2.15, 2.85) {add \$4, \$5, \$6};
+  \node[muted,   font=\ttfamily\scriptsize, anchor=east] at (2.15, 1.85) {independent instr};
+  \node[violet,  font=\ttfamily\scriptsize, anchor=east] at (2.15, 0.85) {beq \$1, \$4, target};
+
+  % Row 1: add $1 (CC1..CC5)
+  \foreach \c/\st in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \draw[okgreen, fill=oklight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 3.55) rectangle (\c+2.22, 4.15);
+    \node[okgreen, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 3.85) {\st};
+  }
+  % Row 2: add $4 (CC2..CC6)
+  \foreach \c/\st in {2/IF, 3/ID, 4/EX, 5/MEM, 6/WB} {
+    \draw[accent, fill=accentlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 2.55) rectangle (\c+2.22, 3.15);
+    \node[accent, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 2.85) {\st};
+  }
+  % Row 3: independent (CC3..CC7)
+  \foreach \c/\st in {3/IF, 4/ID, 5/EX, 6/MEM, 7/WB} {
+    \draw[muted, fill=fillgray, line width=0.65pt, rounded corners=2pt] (\c+1.38, 1.55) rectangle (\c+2.22, 2.15);
+    \node[muted, font=\sffamily\scriptsize] at (\c+1.8, 1.85) {\st};
+  }
+  % Row 4: beq (CC4..CC8)
+  \foreach \c/\st in {4/IF, 5/ID, 6/EX, 7/MEM, 8/WB} {
+    \draw[violet, fill=violetlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 0.55) rectangle (\c+2.22, 1.15);
+    \node[violet, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 0.85) {\st};
+  }
+
+  % Pipeline register bars between CC4 and CC5
+  \draw[amber, fill=amber, line width=0.5pt] (6.26, 3.45) rectangle (6.34, 4.25);
+  \draw[amber, fill=amber, line width=0.5pt] (6.26, 2.45) rectangle (6.34, 3.25);
+
+  % Forwarding arrows into CC5 ID of beq
+  \draw[->, okgreen, line width=1.2pt] (6.34, 3.65) -- (6.60, 1.15);
+  \draw[->, accent,  line width=1.2pt] (6.34, 2.65) -- (6.80, 1.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (7.45, 3.85) {MEM/WB -> ID (\$1)};
+  \node[accent,  font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (8.45, 2.85) {EX/MEM -> ID (\$4)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-branch-data-1stall}{One-stall-cycle data hazard for branches (Slide 45): when beq depends on a 2nd preceding load or immediately preceding ALU, beq stalls one cycle in ID before forwarding from MEM/WB and EX/MEM in CC5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=1.22cm, y=0.88cm]
+  \foreach \c in {1,...,8} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 4.60) {CC \c};
+    \draw[gridgray, line width=0.45pt] (\c+1.3, 0.40) -- (\c+1.3, 4.35);
+  }
+  \draw[gridgray, line width=0.45pt] (10.3, 0.40) -- (10.3, 4.35);
+
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (2.15, 3.85) {lw  \$1, addr};
+  \node[accent,  font=\ttfamily\scriptsize, anchor=east] at (2.15, 2.85) {add \$4, \$5, \$6};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 1.85) {beq (stalled)};
+  \node[violet,  font=\ttfamily\scriptsize, anchor=east] at (2.15, 0.85) {beq \$1, \$4, target};
+
+  % Row 1: lw $1 (CC1..CC5)
+  \foreach \c/\st in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \draw[okgreen, fill=oklight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 3.55) rectangle (\c+2.22, 4.15);
+    \node[okgreen, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 3.85) {\st};
+  }
+  % Row 2: add $4 (CC2..CC6)
+  \foreach \c/\st in {2/IF, 3/ID, 4/EX, 5/MEM, 6/WB} {
+    \draw[accent, fill=accentlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 2.55) rectangle (\c+2.22, 3.15);
+    \node[accent, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 2.85) {\st};
+  }
+  % Row 3: beq stalled (CC3 IF, CC4 ID, CC5..CC7 bubble)
+  \foreach \c/\st in {3/IF, 4/ID} {
+    \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 1.55) rectangle (\c+2.22, 2.15);
+    \node[warnred, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 1.85) {\st};
+  }
+  \foreach \c in {5, 6, 7} {
+    \draw[warnred, fill=warnlight, densely dashed, line width=0.75pt, rounded corners=4pt] (\c+1.38, 1.55) rectangle (\c+2.22, 2.15);
+    \node[warnred, font=\sffamily\scriptsize] at (\c+1.8, 1.85) {bub};
+  }
+  % Row 4: beq resumes in CC5 ID..CC8 WB
+  \foreach \c/\st in {5/ID, 6/EX, 7/MEM, 8/WB} {
+    \draw[violet, fill=violetlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 0.55) rectangle (\c+2.22, 1.15);
+    \node[violet, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 0.85) {\st};
+  }
+
+  % Pipeline register bars between CC4 and CC5
+  \draw[amber, fill=amber, line width=0.5pt] (6.26, 3.45) rectangle (6.34, 4.25);
+  \draw[amber, fill=amber, line width=0.5pt] (6.26, 2.45) rectangle (6.34, 3.25);
+
+  % Forwarding arrows into CC5 ID of beq
+  \draw[->, okgreen, line width=1.2pt] (6.34, 3.65) -- (6.60, 1.15);
+  \draw[->, accent,  line width=1.2pt] (6.34, 2.65) -- (6.80, 1.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (7.45, 3.85) {MEM/WB -> ID (\$1)};
+  \node[accent,  font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (8.45, 2.85) {EX/MEM -> ID (\$4)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-branch-data-2stalls}{Two-stall-cycle data hazard for branches (Slide 46): when beq immediately follows a load writing a comparison register, beq stalls twice in ID until MEM/WB forwards the loaded word in CC5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=1.22cm, y=0.88cm]
+  \foreach \c in {1,...,8} {
+    \node[muted, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 4.60) {CC \c};
+    \draw[gridgray, line width=0.45pt] (\c+1.3, 0.40) -- (\c+1.3, 4.35);
+  }
+  \draw[gridgray, line width=0.45pt] (10.3, 0.40) -- (10.3, 4.35);
+
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (2.15, 3.85) {lw  \$1, addr};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 2.85) {beq (stall 1)};
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (2.15, 1.85) {beq (stall 2)};
+  \node[violet,  font=\ttfamily\scriptsize, anchor=east] at (2.15, 0.85) {beq \$1, \$0, target};
+
+  % Row 1: lw $1 (CC1..CC5)
+  \foreach \c/\st in {1/IF, 2/ID, 3/EX, 4/MEM, 5/WB} {
+    \draw[okgreen, fill=oklight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 3.55) rectangle (\c+2.22, 4.15);
+    \node[okgreen, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 3.85) {\st};
+  }
+  % Row 2: stall 1 (CC2 IF, CC3 ID, CC4..CC6 bub)
+  \foreach \c/\st in {2/IF, 3/ID} {
+    \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 2.55) rectangle (\c+2.22, 3.15);
+    \node[warnred, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 2.85) {\st};
+  }
+  \foreach \c in {4, 5, 6} {
+    \draw[warnred, fill=warnlight, densely dashed, line width=0.75pt, rounded corners=4pt] (\c+1.38, 2.55) rectangle (\c+2.22, 3.15);
+    \node[warnred, font=\sffamily\scriptsize] at (\c+1.8, 2.85) {bub};
+  }
+  % Row 3: stall 2 (CC4 ID, CC5..CC7 bub)
+  \draw[warnred, fill=warnlight, line width=0.75pt, rounded corners=2pt] (5.38, 1.55) rectangle (6.22, 2.15);
+  \node[warnred, font=\sffamily\bfseries\scriptsize] at (5.80, 1.85) {ID};
+  \foreach \c in {5, 6, 7} {
+    \draw[warnred, fill=warnlight, densely dashed, line width=0.75pt, rounded corners=4pt] (\c+1.38, 1.55) rectangle (\c+2.22, 2.15);
+    \node[warnred, font=\sffamily\scriptsize] at (\c+1.8, 1.85) {bub};
+  }
+  % Row 4: beq resumes in CC5 ID..CC8 WB
+  \foreach \c/\st in {5/ID, 6/EX, 7/MEM, 8/WB} {
+    \draw[violet, fill=violetlight, line width=0.75pt, rounded corners=2pt] (\c+1.38, 0.55) rectangle (\c+2.22, 1.15);
+    \node[violet, font=\sffamily\bfseries\scriptsize] at (\c+1.8, 0.85) {\st};
+  }
+
+  % MEM/WB bar and forwarding arrow into CC5 ID
+  \draw[amber, fill=amber, line width=0.5pt] (6.26, 3.45) rectangle (6.34, 4.25);
+  \draw[->, okgreen, line width=1.25pt] (6.34, 3.65) -- (6.72, 1.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (7.45, 3.85) {MEM/WB -> ID (\$1 ready in CC5)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21b-perf-comparison-chart}{Average instruction time comparison across single-cycle (8.00 ns), multicycle (8.04 ns), and pipelined (2.365 ns exact; 2.36 ns slide rounded) datapaths on the Slide 47 and 48 gcc mix.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % X axis: 0 to 10 ns mapped to x = 2.6 to 11.6 (0.9 cm per ns)
+  \draw[->, muted, line width=0.8pt] (2.6, 0.55) -- (11.9, 0.55);
+  \foreach \v in {0, 2, 4, 6, 8, 10} {
+    \draw[gridgray, densely dashed, line width=0.5pt] (2.6+\v*0.9, 0.55) -- (2.6+\v*0.9, 4.15);
+    \draw[muted, line width=0.7pt] (2.6+\v*0.9, 0.45) -- (2.6+\v*0.9, 0.55);
+    \node[muted, font=\sffamily\scriptsize, anchor=north] at (2.6+\v*0.9, 0.42) {\v\ ns};
+  }
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (7.1, -0.15) {Average instruction execution time (ns, shorter is faster)};
+
+  % Bar 1: Single-cycle (8.00 ns -> width 7.20 cm)
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=east] at (2.45, 3.55) {Single-cycle};
+  \draw[fill=warnlight, draw=warnred, line width=0.95pt, rounded corners=2pt] (2.6, 3.20) rectangle (9.80, 3.90);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (2.80, 3.55) {CPI = 1.00, T = 8 ns};
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (9.95, 3.55) {8.00 ns};
+
+  % Bar 2: Multicycle (8.04 ns -> width 7.236 cm)
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=east] at (2.45, 2.35) {Multicycle};
+  \draw[fill=amberlight, draw=amber, line width=0.95pt, rounded corners=2pt] (2.6, 2.00) rectangle (9.836, 2.70);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west] at (2.80, 2.35) {CPI = 4.02, T = 2 ns};
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west] at (9.95, 2.35) {8.04 ns};
+
+  % Bar 3: Pipelined (2.365 ns -> width 2.1285 cm)
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=east] at (2.45, 1.15) {Pipelined};
+  \draw[fill=oklight, draw=okgreen, line width=1.05pt, rounded corners=2pt] (2.6, 0.80) rectangle (4.7285, 1.50);
+  \node[okgreen, font=\sffamily\bfseries\tiny] at (3.66, 1.15) {1.1825, 2 ns};
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, fill=white, inner sep=1.5pt, anchor=west] at (4.88, 1.15) {2.365 ns exact (2.36 ns slide) | 3.38x vs single, 3.40x vs multi};
+\end{tikzpicture}
+\end{diagram}

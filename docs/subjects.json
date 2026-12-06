@@ -13,6 +13,17 @@
       "source": "CompArch_Notes_L1_L20.html"
     },
     {
+      "slug": "comparc-b",
+      "title": "Computer Architecture",
+      "subtitle": "Lectures 21, 25, 30, 37 and 42",
+      "path": "comparc-b/index.html",
+      "bytes": 17304075,
+      "sha256": "352dfcf3e08a23c4fb3965621ed0298e6e27df23883983a2337e9fe02f4c1cae",
+      "updated": "2026-12-06",
+      "storagePrefix": "comparcbnotes",
+      "source": "CompArch_Notes_L21_L43.html"
+    },
+    {
       "slug": "os",
       "title": "Operating Systems",
       "subtitle": "Lectures 3 to 9",

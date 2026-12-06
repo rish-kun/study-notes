@@ -1,0 +1,123 @@
+/* Styles of the memory-branch pack. Builds on the app's widgets.css (w-root,
+   w-work, w-stats, w-table and so on); every class here carries the prefix
+   w-mb- and every colour comes from the shared tokens. Marks never rely on
+   colour alone: a miss or misprediction is also written out in its cell,
+   the current row is bold with an outline, a new block carries a tag. */
+
+.w-mb-lines p {
+  margin: 0;
+}
+.w-mb-lines p + p {
+  margin-top: 0.35rem;
+}
+
+.w-mb-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+.w-mb-steps > li + li {
+  margin-top: 0.3rem;
+}
+
+.w-mb-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-mb-plain > li + li {
+  margin-top: 0.2rem;
+}
+
+.w-mb-table td,
+.w-mb-table th {
+  white-space: nowrap;
+}
+.w-mb-table td.w-mono {
+  font-size: 0.82rem;
+}
+.w-mb-num {
+  text-align: right !important;
+}
+
+/* a long table scrolls inside its own box */
+.w-mb-tall {
+  max-height: 26rem;
+  overflow-y: auto;
+}
+
+.w-mb-ok {
+  color: var(--ok);
+}
+.w-mb-bad {
+  font-weight: 600;
+  color: var(--warn);
+}
+.w-mb-row-miss > * {
+  background: var(--warn-soft);
+}
+.w-mb-row-on > * {
+  font-weight: 600;
+  background: var(--accent-soft);
+}
+.w-mb-row-on > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.w-mb-row-new > * {
+  background: var(--ok-soft);
+}
+.w-mb-row-new > :first-child {
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+.w-mb-used {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.w-mb-tag {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.w-mb-player [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* an address cut into fields: bits (or widths) above, the field name below */
+.w-mb-fields {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.w-mb-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: 0.2rem 0.45rem 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--w-line);
+  border-radius: 3px;
+}
+.w-mb-field:nth-child(even) {
+  background: var(--accent-soft);
+}
+.w-mb-field-bits {
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.w-mb-field-name {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}

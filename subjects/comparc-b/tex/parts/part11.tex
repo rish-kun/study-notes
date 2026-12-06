@@ -1,13 +1,570 @@
-% Diagrams-only source for part11 (Lecture 21, Pipelined Hazards (slides 1 to 34)).
+% Diagrams-only source for part11 (Lecture 21, Pipelined Hazards, slides 1 to 34).
 % Notes text lives only in web-content/part11.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l21a-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part11
-% Check the TikZ alone with: tex/build-part.sh part11 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l21a-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: red = a path back in time or blocked, green = a path that works,
+% grey = a nop or a bubble, blue = the stage or item in focus.
+
+% ==========================================================================
+% Slide 4: the five instructions with their dependence arrows
+% ==========================================================================
+\begin{diagram}{l21a-data-hazards-l21-4}{Slide 4 on a multiple clock cycle diagram: one arrow from the register write of the first instruction to each later read of the same register.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.6pt, rounded corners=1.5pt, minimum width=0.9cm, minimum height=0.5cm, inner sep=1pt, fill=white}]
+\def\cw{1.25}\def\xo{3.7}\def\rh{0.95}
+\def\prow#1#2#3{%
+  \node[anchor=east, font=\ttfamily\small] at ({\xo-0.7},{-(#1-1)*\rh}) {#3};
+  \foreach \k/\s in {0/IM,1/Reg,2/ALU,3/DM,4/Reg}{%
+    \node[stg] (r#1s\k) at ({\xo+(#2+\k-1)*\cw},{-(#1-1)*\rh}) {\s};}%
+  \foreach \k in {0,1,2,3}{%
+    \fill[gridgray] ({\xo+(#2+\k-1)*\cw+\cw/2-0.04},{-(#1-1)*\rh-0.3}) rectangle ++(0.08,0.6);}%
+}
+\foreach \c in {1,...,9}{\node at ({\xo+(\c-1)*\cw},1.5) {CC\c};}
+\node[anchor=east] at ({\xo-0.7},0.9) {value of \texttt{\$2}:};
+\foreach \c in {1,2,3,4}{\node at ({\xo+(\c-1)*\cw},0.9) {10};}
+\node at ({\xo+4*\cw},0.9) {10/$-20$};
+\foreach \c in {6,7,8,9}{\node at ({\xo+(\c-1)*\cw},0.9) {$-20$};}
+\prow{1}{1}{sub \$2, \$1, \$3}
+\prow{2}{2}{and \$12, \$2, \$5}
+\prow{3}{3}{or \ \$13, \$6, \$2}
+\prow{4}{4}{add \$14, \$2, \$2}
+\prow{5}{5}{sw \ \$15, 100(\$2)}
+\draw[->, warnred, line width=1pt] (r1s4.south) -- (r2s1.north);
+\draw[->, warnred, line width=1pt] (r1s4.south) -- (r3s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r4s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r5s1.north);
+\draw[->, warnred, line width=1pt] ({\xo-0.3},-4.95) -- ++(0.8,0) node[right, text=ink] {back in time: a data hazard};
+\draw[->, okgreen, line width=1pt] ({\xo+5.4},-4.95) -- ++(0.8,0) node[right, text=ink] {same or a later cycle: works};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 5: two nops after sub
+% ==========================================================================
+\begin{diagram}{l21a-software-nops}{Slide 5 with two nops after the first instruction: the multiple clock cycle diagram of the seven instructions.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.6pt, rounded corners=1.5pt, minimum width=0.82cm, minimum height=0.48cm, inner sep=1pt, fill=white},
+  nopst/.style={draw=muted, dashed, line width=0.6pt, rounded corners=1.5pt, minimum width=0.82cm, minimum height=0.48cm, inner sep=1pt, fill=fillgray, text=muted}]
+\def\cw{1.1}\def\xo{3.5}\def\rh{0.82}
+\def\prow#1#2#3#4{%
+  \node[anchor=east, font=\ttfamily\small] at ({\xo-0.6},{-(#1-1)*\rh}) {#3};
+  \foreach \k/\s in {0/IM,1/Reg,2/ALU,3/DM,4/Reg}{%
+    \node[#4] (r#1s\k) at ({\xo+(#2+\k-1)*\cw},{-(#1-1)*\rh}) {\s};}%
+  \foreach \k in {0,1,2,3}{%
+    \fill[gridgray] ({\xo+(#2+\k-1)*\cw+\cw/2-0.04},{-(#1-1)*\rh-0.28}) rectangle ++(0.08,0.56);}%
+}
+\foreach \c in {1,...,11}{\node at ({\xo+(\c-1)*\cw},0.75) {CC\c};}
+\prow{1}{1}{sub \$2, \$1, \$3}{stg}
+\prow{2}{2}{nop}{nopst}
+\prow{3}{3}{nop}{nopst}
+\prow{4}{4}{and \$12, \$2, \$5}{stg}
+\prow{5}{5}{or \ \$13, \$6, \$2}{stg}
+\prow{6}{6}{add \$14, \$2, \$2}{stg}
+\prow{7}{7}{sw \ \$15, 100(\$2)}{stg}
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r4s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r5s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r6s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r7s1.north);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 8: the four hazard conditions as comparators
+% ==========================================================================
+\begin{diagram}{l21a-hazard-conditions}{The four hazard conditions of slide 8 as comparators between ID/EX, EX/MEM and MEM/WB, with the two extra tests on the instruction ahead.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.6pt,
+  fld/.style={draw=ink, fill=white, rounded corners=1.5pt, minimum width=3.3cm, minimum height=0.55cm, font=\ttfamily\small},
+  cmp/.style={circle, draw=ink, fill=accentlight, minimum size=0.6cm, inner sep=0pt}]
+% ID/EX box
+\draw[rounded corners=3pt, fill=accentlight, draw=accent] (-0.2,-4.9) rectangle (3.9,0.6);
+\node[anchor=north west, align=left] at (-0.1,0.55) {\textbf{ID/EX}: the reader,\\ the instruction in EX};
+\node[fld] (rs) at (1.85,-0.75) {RegisterRs};
+\node[fld] (rt) at (1.85,-3.6) {RegisterRt};
+% EX/MEM box
+\draw[rounded corners=3pt, fill=fillgray, draw=muted] (9.0,-1.95) rectangle (13.6,0.6);
+\node[anchor=north west, align=left] at (9.1,0.55) {\textbf{EX/MEM}: one ahead, in MEM};
+\node[fld] (exrd) at (11.3,-0.55) {RegisterRd};
+\node[align=left, anchor=north west] at (9.1,-1.0) {forward only if \texttt{RegWrite} = 1\\ and \texttt{RegisterRd} $\neq$ 0};
+% MEM/WB box
+\draw[rounded corners=3pt, fill=fillgray, draw=muted] (9.0,-5.15) rectangle (13.6,-2.6);
+\node[anchor=north west, align=left] at (9.1,-2.65) {\textbf{MEM/WB}: two ahead, in WB};
+\node[fld] (wbrd) at (11.3,-3.75) {RegisterRd};
+\node[align=left, anchor=north west] at (9.1,-4.2) {forward only if \texttt{RegWrite} = 1\\ and \texttt{RegisterRd} $\neq$ 0};
+% comparators
+\node[cmp] (c1a) at (6.4,0.0) {$=$};  \node[above=1pt of c1a] {\textbf{1a}};
+\node[cmp] (c1b) at (6.4,-1.4) {$=$}; \node[above=1pt of c1b] {\textbf{1b}};
+\node[cmp] (c2a) at (6.4,-2.9) {$=$}; \node[above=1pt of c2a] {\textbf{2a}};
+\node[cmp] (c2b) at (6.4,-4.3) {$=$}; \node[above=1pt of c2b] {\textbf{2b}};
+% wires from the reader's two source fields
+\draw[->] (rs.east) -- (4.6,-0.75) |- (c1a.west);
+\draw[->] (4.6,-0.75) |- (c2a.west);
+\fill (4.6,-0.75) circle (1.5pt);
+\draw[->] (rt.east) -- (5.2,-3.6) |- (c1b.west);
+\draw[->] (5.2,-3.6) |- (c2b.west);
+\fill (5.2,-3.6) circle (1.5pt);
+% wires from the two destination fields
+\draw[->] (exrd.west) -- (8.0,-0.55) |- (c1a.east);
+\draw[->] (8.0,-0.55) |- (c1b.east);
+\fill (8.0,-0.55) circle (1.5pt);
+\draw[->] (wbrd.west) -- (8.4,-3.75) |- (c2a.east);
+\draw[->] (8.4,-3.75) |- (c2b.east);
+\fill (8.4,-3.75) circle (1.5pt);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 9: forwarding paths on the slide 4 program
+% ==========================================================================
+\begin{diagram}{l21a-forwarding-paths}{Slide 9: the program of slide 4 with forwarding, where the second and third instructions take the new value from EX/MEM and from MEM/WB.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.6pt, rounded corners=1.5pt, minimum width=0.9cm, minimum height=0.5cm, inner sep=1pt, fill=white}]
+\def\cw{1.25}\def\xo{3.7}\def\rh{0.95}\def\yo{-0.4}
+\def\prow#1#2#3{%
+  \node[anchor=east, font=\ttfamily\small] at ({\xo-0.7},{\yo-(#1-1)*\rh}) {#3};
+  \foreach \k/\s in {0/IM,1/Reg,2/ALU,3/DM,4/Reg}{%
+    \node[stg] (r#1s\k) at ({\xo+(#2+\k-1)*\cw},{\yo-(#1-1)*\rh}) {\s};}%
+  \foreach \k in {0,1,2,3}{%
+    \fill[gridgray] ({\xo+(#2+\k-1)*\cw+\cw/2-0.04},{\yo-(#1-1)*\rh-0.3}) rectangle ++(0.08,0.6);}%
+}
+\foreach \c in {1,...,9}{\node at ({\xo+(\c-1)*\cw},1.95) {CC\c};}
+\node[anchor=east] at ({\xo-0.7},1.45) {\texttt{\$2} in the register file:};
+\node[anchor=east] at ({\xo-0.7},1.0) {EX/MEM:};
+\node[anchor=east] at ({\xo-0.7},0.55) {MEM/WB:};
+\foreach \c in {1,2,3,4}{\node at ({\xo+(\c-1)*\cw},1.45) {10};}
+\node at ({\xo+4*\cw},1.45) {10/$-20$};
+\foreach \c in {6,7,8,9}{\node at ({\xo+(\c-1)*\cw},1.45) {$-20$};}
+\foreach \c in {1,2,3,5,6,7,8,9}{\node[text=muted] at ({\xo+(\c-1)*\cw},1.0) {X};}
+\node[text=okgreen] at ({\xo+3*\cw},1.0) {$\mathbf{-20}$};
+\foreach \c in {1,2,3,4,6,7,8,9}{\node[text=muted] at ({\xo+(\c-1)*\cw},0.55) {X};}
+\node[text=okgreen] at ({\xo+4*\cw},0.55) {$\mathbf{-20}$};
+\prow{1}{1}{sub \$2, \$1, \$3}
+\prow{2}{2}{and \$12, \$2, \$5}
+\prow{3}{3}{or \ \$13, \$6, \$2}
+\prow{4}{4}{add \$14, \$2, \$2}
+\prow{5}{5}{sw \ \$15, 100(\$2)}
+% EX/MEM bar of sub (after its ALU, CC3) to the ALU of and (CC4)
+\draw[->, okgreen, line width=1pt] ({\xo+2*\cw+\cw/2},{\yo-0.3}) -- (r2s2.west);
+% MEM/WB bar of sub (after its DM, CC4) to the ALU of or (CC5)
+\draw[->, okgreen, line width=1pt] ({\xo+3*\cw+\cw/2},{\yo-0.3}) -- (r3s2.west);
+% register file write to the reads of add and sw
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r4s1.north);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r5s1.north);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 10: the EX stage before and after forwarding
+% ==========================================================================
+\begin{diagram}{l21a-forwarding-ex-muxes}{Slide 10: the EX stage before forwarding, and after it, with two 3-input multiplexors in front of the ALU and the forwarding unit that drives them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.6pt,
+  blk/.style={draw=ink, fill=white, rounded corners=2pt, align=center},
+  barst/.style={draw=ink, fill=gridgray},
+  muxs/.style={draw=ink, fill=white, rounded corners=4pt, minimum width=0.34cm, minimum height=1.3cm, inner sep=0pt},
+  fwd/.style={okgreen, line width=0.9pt}]
+% ==== (a) before ====
+\node[anchor=west, font=\sffamily\small\bfseries] at (-0.6,3.4) {(a) Before forwarding};
+\draw[barst] (0.9,-0.6) rectangle (1.15,2.7); \node at (1.02,2.95) {ID/EX};
+\draw[fill=white] (4.6,2.4) -- (5.4,1.8) -- (5.4,0.3) -- (4.6,-0.3) -- (4.6,0.8) -- (4.8,1.05) -- (4.6,1.3) -- cycle;
+\node at (5.05,1.05) {ALU};
+\draw[->] (-0.4,1.9) node[left] {Rs value} -- (0.9,1.9); \draw[->] (1.15,1.9) -- (4.6,1.9);
+\draw[->] (-0.4,0.0) node[left] {Rt value} -- (0.9,0.0); \draw[->] (1.15,0.0) -- (4.6,0.0);
+\draw[barst] (6.0,-0.6) rectangle (6.25,2.7); \node at (6.12,2.95) {EX/MEM};
+\draw[->] (5.4,1.05) -- (6.0,1.05);
+\node[blk, minimum width=1.3cm, minimum height=1.6cm] (dma) at (7.55,1.05) {Data\\memory};
+\draw[->] (6.25,1.05) -- (6.9,1.05);
+\draw[barst] (8.8,-0.6) rectangle (9.05,2.7); \node at (8.92,2.95) {MEM/WB};
+\draw[->] (8.2,1.3) -- (8.8,1.3);
+\draw[->] (6.25,-0.3) -- (8.8,-0.3);
+\node[muxs, minimum height=2.0cm] (wa) at (9.6,0.5) {};
+\draw[->] (9.05,1.3) -- (9.43,1.3); \draw[->] (9.05,-0.3) -- (9.43,-0.3);
+\draw[->] (9.77,0.5) -- (10.4,0.5) node[right, align=left] {to the\\ registers};
+% ==== (b) after ====
+\begin{scope}[yshift=-5.6cm]
+\node[anchor=west, font=\sffamily\small\bfseries] at (-0.6,3.4) {(b) After forwarding};
+\draw[barst] (0.9,-3.1) rectangle (1.15,2.7); \node at (1.02,2.95) {ID/EX};
+\node[muxs] (ma) at (3.6,1.9) {};
+\node[muxs] (mb) at (3.6,0.0) {};
+\draw[fill=white] (4.6,2.4) -- (5.4,1.8) -- (5.4,0.3) -- (4.6,-0.3) -- (4.6,0.8) -- (4.8,1.05) -- (4.6,1.3) -- cycle;
+\node at (5.05,1.05) {ALU};
+\draw[->] (-0.4,2.3) node[left] {Rs value} -- (0.9,2.3); \draw[->] (1.15,2.3) -- (3.43,2.3);
+\draw[->] (-0.4,0.4) node[left] {Rt value} -- (0.9,0.4); \draw[->] (1.15,0.4) -- (3.43,0.4);
+\foreach \y/\t in {2.3/00,1.9/10,1.5/01,0.4/00,0.0/10,-0.4/01}{\node[anchor=south east, inner sep=1pt] at (3.42,\y) {\t};}
+\draw[->] (3.77,1.9) -- (4.6,1.9);
+\draw[->] (3.77,0.0) -- (4.6,0.0);
+\draw[barst] (6.0,-3.1) rectangle (6.25,2.7); \node at (6.12,2.95) {EX/MEM};
+\draw[->] (5.4,1.05) -- (6.0,1.05);
+\node[blk, minimum width=1.3cm, minimum height=1.6cm] (dmb) at (7.55,1.05) {Data\\memory};
+\draw[->] (6.25,1.05) -- (6.9,1.05);
+\draw[barst] (8.8,-3.1) rectangle (9.05,2.7); \node at (8.92,2.95) {MEM/WB};
+\draw[->] (8.2,1.3) -- (8.8,1.3);
+\draw[->] (6.25,-0.6) -- (8.8,-0.6);
+\node[muxs, minimum height=2.2cm] (wb) at (9.6,0.35) {};
+\draw[->] (9.05,1.3) -- (9.43,1.3); \draw[->] (9.05,-0.6) -- (9.43,-0.6);
+\draw[->] (9.77,0.35) -- (10.4,0.35) node[right, align=left] {to the\\ registers};
+% forward from EX/MEM into input 10
+\draw[->, fwd] (6.55,-0.6) -- (6.55,-1.2) -- (2.9,-1.2) -- (2.9,1.9) -- (3.43,1.9);
+\draw[->, fwd] (2.9,0.0) -- (3.43,0.0);
+\fill[okgreen] (6.55,-0.6) circle (1.8pt); \fill[okgreen] (2.9,0.0) circle (1.8pt);
+% forward from MEM/WB (after the rightmost multiplexor) into input 01
+\draw[->, fwd] (10.1,0.35) -- (10.1,-1.55) -- (2.5,-1.55) -- (2.5,1.5) -- (3.43,1.5);
+\draw[->, fwd] (2.5,-0.4) -- (3.43,-0.4);
+\fill[okgreen] (10.1,0.35) circle (1.8pt); \fill[okgreen] (2.5,-0.4) circle (1.8pt);
+% forwarding unit
+\node[blk, fill=amberlight, draw=amber, minimum width=2.4cm, minimum height=0.8cm] (fu) at (4.6,-2.6) {Forwarding unit};
+\draw[->] (1.15,-2.4) -- node[above, pos=0.15] {Rs} (3.4,-2.4);
+\draw[->] (1.15,-2.8) -- node[below, pos=0.15] {Rt} (3.4,-2.8);
+\draw[->] (6.0,-2.4) -- (5.8,-2.4);
+\draw (6.25,-2.4) -- (8.8,-2.4); \node[anchor=south] at (7.5,-2.4) {EX/MEM.RegisterRd};
+\draw[->] (8.92,-3.1) -- (8.92,-3.4) -- (5.9,-3.4) -- (5.9,-2.8) -- (5.8,-2.8);
+\node[anchor=north] at (7.4,-3.4) {MEM/WB.RegisterRd};
+\draw[->, accent, line width=0.9pt] (4.2,-2.2) -- (4.2,0.95) -- (3.6,0.95) -- (3.6,1.25);
+\draw[->, violet, line width=0.9pt] (3.6,-2.2) -- (3.6,-0.65);
+\node[anchor=west, text=accent] at (4.25,-1.9) {ForwardA};
+\node[anchor=east, text=violet] at (3.55,-1.9) {ForwardB};
+\end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 14: the datapath with the forwarding unit
+% ==========================================================================
+\begin{diagram}{l21a-datapath-forwarding}{Slide 14: the pipelined datapath with the forwarding unit and its control wires; branch hardware and the ALUSrc multiplexor are left out.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.6pt,
+  blk/.style={draw=ink, fill=white, rounded corners=2pt, align=center},
+  barst/.style={draw=ink, fill=gridgray},
+  fld/.style={draw=amber, fill=amberlight, minimum width=0.55cm, minimum height=0.5cm, inner sep=0pt, font=\sffamily\small},
+  muxs/.style={draw=ink, fill=white, rounded corners=4pt, minimum width=0.34cm, minimum height=1.1cm, inner sep=0pt},
+  fwd/.style={okgreen, line width=0.9pt},
+  ctl/.style={amber, line width=0.7pt}]
+% IF stage
+\node[blk, minimum width=0.5cm, minimum height=1.0cm, inner sep=1pt] (pc) at (0.25,1.1) {PC};
+\node[blk, minimum width=1.3cm, minimum height=1.8cm] (im) at (1.45,1.1) {Instr.\\memory};
+\draw[->] (pc.east) -- (im.west);
+\draw[barst] (2.5,-2.6) rectangle (2.75,2.7); \node at (2.62,2.95) {IF/ID};
+\draw[->] (2.1,1.1) -- (2.5,1.1);
+% ID stage
+\node[blk, minimum width=1.6cm, minimum height=2.4cm] (reg) at (4.5,1.2) {Registers};
+\node[ellipse, draw=amber, fill=amberlight, minimum width=1.3cm, minimum height=0.75cm] (ctrl) at (4.5,3.6) {Control};
+\draw[->] (2.75,2.0) -- (3.7,2.0);
+\draw[->] (2.75,1.4) -- (3.7,1.4);
+\draw[->] (3.05,2.0) |- (ctrl.west); \fill (3.05,2.0) circle (1.5pt);
+\draw[barst] (6.2,-2.6) rectangle (6.45,2.7);
+\node[fld] (idex) at (6.32,2.95) {EX}; \node[fld] (idm) at (6.32,3.45) {M}; \node[fld] (idwb) at (6.32,3.95) {WB};
+\node at (6.32,4.45) {ID/EX};
+\draw[->, ctl] (ctrl.east) -- (5.75,3.6);
+\draw[->, ctl] (5.75,3.6) |- (idm.west); \draw[->, ctl] (5.75,3.6) |- (idwb.west); \draw[->, ctl] (5.75,3.6) |- (idex.west);
+\draw[->] (5.3,2.2) -- (6.2,2.2);
+\draw[->] (5.3,0.6) -- (6.2,0.6);
+\foreach \y/\t in {-0.9/Rs,-1.35/Rt,-1.8/Rt,-2.25/Rd}{%
+  \draw[->] (2.75,\y) -- (6.2,\y); \node[anchor=south west, inner sep=1pt] at (2.8,\y) {\t};}
+% EX stage
+\node[muxs] (ma) at (7.9,1.85) {};
+\node[muxs] (mb) at (7.9,0.25) {};
+\draw[->] (6.45,2.2) -- (7.73,2.2);
+\draw[->] (6.45,0.6) -- (7.73,0.6);
+\draw[fill=white] (9.0,2.4) -- (9.8,1.8) -- (9.8,0.4) -- (9.0,-0.2) -- (9.0,0.85) -- (9.2,1.1) -- (9.0,1.35) -- cycle;
+\node at (9.45,1.1) {ALU};
+\draw[->] (8.07,1.85) -- (9.0,1.85);
+\draw[->] (8.07,0.25) -- (9.0,0.25);
+\node[muxs, minimum height=0.8cm] (md) at (9.3,-2.0) {};
+\draw[->] (6.45,-1.8) -- (9.13,-1.8);
+\draw[->] (6.45,-2.25) -- (9.13,-2.25);
+% EX/MEM
+\draw[barst] (10.6,-2.6) rectangle (10.85,2.7);
+\node[fld] (exm) at (10.72,2.95) {M}; \node[fld] (exwb) at (10.72,3.45) {WB};
+\node at (10.72,4.3) {EX/MEM};
+\draw[->, ctl] (idm.east) -- (10.2,3.45) |- (exm.west);
+\draw[->, ctl] (idwb.east) -- (10.3,3.95) |- (exwb.west);
+\draw[->] (9.8,1.1) -- (10.6,1.1);
+\draw[->] (9.47,-2.0) -- (10.6,-2.0);
+% MEM stage
+\node[blk, minimum width=1.3cm, minimum height=1.8cm] (dm) at (12.55,1.1) {Data\\memory};
+\draw[->] (10.85,1.1) -- (11.9,1.1);
+\draw[barst] (13.75,-2.6) rectangle (14.0,2.7);
+\node[fld] (mwb) at (13.87,2.95) {WB};
+\node at (13.87,3.8) {MEM/WB};
+\draw[->, ctl] (exwb.east) -- (13.3,3.45) |- (mwb.west);
+\draw[->] (13.2,1.4) -- (13.75,1.4);
+\draw[->] (10.85,-0.4) -- (13.75,-0.4);
+\draw[->] (10.85,-2.0) -- (13.75,-2.0);
+% WB stage
+\node[muxs, minimum height=2.2cm] (mw) at (14.6,0.5) {};
+\draw[->] (14.0,1.4) -- (14.43,1.4);
+\draw[->] (14.0,-0.4) -- (14.43,-0.4);
+\draw[->, fwd] (14.77,0.5) -- (15.2,0.5) -- (15.2,-4.6) -- (3.3,-4.6) -- (3.3,0.4) -- (3.7,0.4);
+% forwards into the ALU multiplexors: 01 from MEM/WB, 10 from EX/MEM
+\draw[->, fwd] (7.05,-4.6) -- (7.05,1.5) -- (7.73,1.5);
+\draw[->, fwd] (7.05,-0.1) -- (7.73,-0.1);
+\fill[okgreen] (7.05,-4.6) circle (1.8pt); \fill[okgreen] (7.05,-0.1) circle (1.8pt);
+\draw[->, fwd] (11.4,-0.4) -- (11.4,-4.3) -- (7.3,-4.3) -- (7.3,1.85) -- (7.73,1.85);
+\draw[->, fwd] (7.3,0.25) -- (7.73,0.25);
+\fill[okgreen] (11.4,-0.4) circle (1.8pt); \fill[okgreen] (7.3,0.25) circle (1.8pt);
+% forwarding unit
+\node[blk, fill=amberlight, draw=amber, minimum width=1.8cm, minimum height=1.2cm] (fu) at (8.5,-3.2) {Forwarding\\unit};
+\draw[->] (6.45,-0.9) -- (6.65,-0.9) -- (6.65,-2.95) -- (7.6,-2.95);
+\draw[->] (6.45,-1.35) -- (6.85,-1.35) -- (6.85,-3.35) -- (7.6,-3.35);
+\draw[->] (11.65,-2.0) -- (11.65,-2.75) -- (9.4,-2.75);
+\fill (11.65,-2.0) circle (1.5pt);
+\draw[->, ctl] (11.0,3.45) -- (11.15,3.45) -- (11.15,-3.0) -- (9.4,-3.0);
+\fill[amber] (11.15,3.45) circle (1.5pt);
+\draw[->] (14.0,-2.0) -- (14.25,-2.0) -- (14.25,-3.3) -- (9.4,-3.3);
+\draw[->, ctl] (mwb.east) -- (14.45,2.95) -- (14.45,-3.55) -- (9.4,-3.55);
+\draw[->, accent, line width=0.9pt] (8.9,-2.6) -- (8.9,1.05) -- (7.9,1.05) -- (7.9,1.3);
+\draw[->, violet, line width=0.9pt] (8.6,-2.6) -- (8.6,-0.55) -- (7.9,-0.55) -- (7.9,-0.3);
+\node[anchor=west, text=accent] at (8.95,-0.75) {ForwardA};
+\node[anchor=west, text=violet] at (8.95,-1.2) {ForwardB};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slides 15 to 19: forwarding trace, stages against clock cycles
+% ==========================================================================
+\begin{diagram}{l21a-forwarding-trace}{Slides 15 to 19: which instruction is in each stage in CC3 to CC6, with the forwards into EX drawn as arrows.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=gridgray, fill=white, rounded corners=1.5pt, minimum width=2.3cm, minimum height=0.55cm, inner sep=1pt},
+  excell/.style={cell, draw=accent, fill=accentlight},
+  arr/.style={->, okgreen, line width=1pt},
+  blk/.style={->, warnred, dashed, line width=1pt}]
+\def\cw{3.3}\def\rh{1.35}
+\foreach \r/\s in {0/IF,1/ID,2/EX,3/MEM,4/WB}{\node[anchor=east] at (-0.1,{-\r*\rh}) {\textbf{\s}};}
+\foreach \c/\n in {0/3,1/4,2/5,3/6}{\node at ({1.3+\c*\cw},0.75) {\textbf{CC\n}};}
+\def\cl#1#2#3#4{\node[#4] (c#1#2) at ({1.3+#1*\cw},{-#2*\rh}) {#3};}
+% CC3
+\cl{0}{0}{\texttt{or}}{cell}\cl{0}{1}{\texttt{and}}{cell}\cl{0}{2}{\texttt{sub}}{excell}\cl{0}{3}{before$\langle 1\rangle$}{cell}\cl{0}{4}{before$\langle 2\rangle$}{cell}
+% CC4
+\cl{1}{0}{\texttt{add}}{cell}\cl{1}{1}{\texttt{or}}{cell}\cl{1}{2}{\texttt{and}}{excell}\cl{1}{3}{\texttt{sub}}{cell}\cl{1}{4}{before$\langle 1\rangle$}{cell}
+% CC5
+\cl{2}{0}{after$\langle 1\rangle$}{cell}\cl{2}{1}{\texttt{add}}{cell}\cl{2}{2}{\texttt{or}}{excell}\cl{2}{3}{\texttt{and}}{cell}\cl{2}{4}{\texttt{sub}}{cell}
+% CC6
+\cl{3}{0}{after$\langle 2\rangle$}{cell}\cl{3}{1}{after$\langle 1\rangle$}{cell}\cl{3}{2}{\texttt{add}}{excell}\cl{3}{3}{\texttt{or}}{cell}\cl{3}{4}{\texttt{and}}{cell}
+% CC4: A from EX/MEM
+\draw[arr] ([xshift=-0.85cm]c13.north) -- ([xshift=-0.85cm]c12.south);
+\node[anchor=west] at ([xshift=-0.8cm, yshift=-0.67cm]c12.center) {A = 10};
+% CC5: A from EX/MEM, B from MEM/WB
+\draw[arr] ([xshift=-0.85cm]c23.north) -- ([xshift=-0.85cm]c22.south);
+\node[anchor=west] at ([xshift=-0.8cm, yshift=-0.67cm]c22.center) {A = 10};
+\draw[arr] (c24.east) -- ++(0.25,0) |- (c22.east);
+\node[anchor=east] at ([xshift=1.1cm, yshift=-0.67cm]c23.center) {B = 01};
+% CC6: A from EX/MEM; the MEM/WB match is blocked
+\draw[arr] ([xshift=-0.85cm]c33.north) -- ([xshift=-0.85cm]c32.south);
+\node[anchor=west] at ([xshift=-0.8cm, yshift=-0.67cm]c32.center) {A = 10};
+\draw[blk] (c34.west) -- ++(-0.25,0) |- (c32.west);
+\node[text=warnred, font=\sffamily\bfseries\large, fill=white, inner sep=0pt] at ($(c33.west)+(-0.25,0)$) {$\times$};
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 20: the load-use hazard
+% ==========================================================================
+\begin{diagram}{l21a-load-use-hazard}{Slide 20: a load and the four instructions after it, with no stall; the arrow to the next instruction goes back in time.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.6pt, rounded corners=1.5pt, minimum width=0.9cm, minimum height=0.5cm, inner sep=1pt, fill=white}]
+\def\cw{1.25}\def\xo{3.7}\def\rh{0.95}
+\def\prow#1#2#3{%
+  \node[anchor=east, font=\ttfamily\small] at ({\xo-0.7},{-(#1-1)*\rh}) {#3};
+  \foreach \k/\s in {0/IM,1/Reg,2/ALU,3/DM,4/Reg}{%
+    \node[stg] (r#1s\k) at ({\xo+(#2+\k-1)*\cw},{-(#1-1)*\rh}) {\s};}%
+  \foreach \k in {0,1,2,3}{%
+    \fill[gridgray] ({\xo+(#2+\k-1)*\cw+\cw/2-0.04},{-(#1-1)*\rh-0.3}) rectangle ++(0.08,0.6);}%
+}
+\foreach \c in {1,...,9}{\node at ({\xo+(\c-1)*\cw},0.8) {CC\c};}
+\prow{1}{1}{lw \ \$2, 20(\$1)}
+\prow{2}{2}{and \$4, \$2, \$5}
+\prow{3}{3}{or \ \$8, \$2, \$6}
+\prow{4}{4}{add \$9, \$4, \$2}
+\prow{5}{5}{slt \$1, \$6, \$7}
+% MEM/WB bar of lw (end of CC4)
+\draw[->, warnred, line width=1pt] ({\xo+3*\cw+\cw/2},-0.3) -- (r2s2.west);
+\draw[->, okgreen, line width=1pt] ({\xo+3*\cw+\cw/2},-0.3) -- (r3s2.west);
+\draw[->, okgreen, line width=1pt] (r1s4.south) -- (r4s1.north);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slide 24: the datapath with the hazard detection unit
+% ==========================================================================
+\begin{diagram}{l21a-hazard-detection-datapath}{Slide 24: the pipelined datapath with both the forwarding unit and the hazard detection unit; branch hardware is left out.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, line width=0.6pt,
+  blk/.style={draw=ink, fill=white, rounded corners=2pt, align=center},
+  barst/.style={draw=ink, fill=gridgray},
+  fld/.style={draw=amber, fill=amberlight, minimum width=0.55cm, minimum height=0.5cm, inner sep=0pt, font=\sffamily\small},
+  muxs/.style={draw=ink, fill=white, rounded corners=4pt, minimum width=0.34cm, minimum height=1.1cm, inner sep=0pt},
+  fwd/.style={okgreen, line width=0.9pt},
+  ctl/.style={amber, line width=0.7pt},
+  hz/.style={warnred, line width=0.9pt}]
+% IF stage
+\node[blk, minimum width=0.5cm, minimum height=1.0cm, inner sep=1pt] (pc) at (0.25,1.1) {PC};
+\node[blk, minimum width=1.3cm, minimum height=1.8cm] (im) at (1.45,1.1) {Instr.\\memory};
+\draw[->] (pc.east) -- (im.west);
+\draw[barst] (2.5,-2.6) rectangle (2.75,2.7); \node at (2.62,-2.85) {IF/ID};
+\draw[->] (2.1,1.1) -- (2.5,1.1);
+% ID stage
+\node[blk, minimum width=1.6cm, minimum height=2.4cm] (reg) at (4.5,1.2) {Registers};
+\node[ellipse, draw=amber, fill=amberlight, minimum width=1.3cm, minimum height=0.75cm] (ctrl) at (4.3,3.6) {Control};
+\draw[->] (2.75,2.0) -- (3.7,2.0);
+\draw[->] (2.75,1.4) -- (3.7,1.4);
+\draw[->] (3.05,2.0) |- (ctrl.west); \fill (3.05,2.0) circle (1.5pt);
+\node[muxs, minimum height=0.9cm] (mc) at (5.4,3.6) {};
+\draw[->, ctl] (ctrl.east) -- (mc.west);
+\draw[->] (5.0,2.85) node[left, inner sep=1pt] {0} -- (5.0,3.35) -- (5.23,3.35);
+\draw[barst] (6.2,-2.6) rectangle (6.45,2.7);
+\node[fld] (idex) at (6.32,2.95) {EX}; \node[fld] (idm) at (6.32,3.45) {M}; \node[fld] (idwb) at (6.32,3.95) {WB};
+\node at (6.32,4.45) {ID/EX};
+\draw[->, ctl] (mc.east) -- (5.85,3.6);
+\draw[->, ctl] (5.85,3.6) |- (idm.west); \draw[->, ctl] (5.85,3.6) |- (idwb.west); \draw[->, ctl] (5.85,3.6) |- (idex.west);
+\draw[->] (5.3,2.2) -- (6.2,2.2);
+\draw[->] (5.3,0.6) -- (6.2,0.6);
+\foreach \y/\t in {-0.9/Rs,-1.35/Rt,-1.8/Rt,-2.25/Rd}{%
+  \draw[->] (2.75,\y) -- (6.2,\y); \node[anchor=south west, inner sep=1pt] at (2.8,\y) {\t};}
+% hazard detection unit and its wires
+\node[blk, fill=warnlight, draw=warnred, minimum width=3.2cm, minimum height=0.8cm] (hdu) at (4.0,5.3) {Hazard detection unit};
+\draw[->, hz] (hdu.west) -- (0.25,5.3) -- (pc.north);
+\node[anchor=south, text=warnred] at (1.2,5.3) {PCWrite};
+\draw[->, hz] (2.62,4.9) -- (2.62,2.7);
+\node[anchor=east, text=warnred] at (2.55,3.9) {IF/IDWrite};
+\draw[->, hz] (5.4,4.9) -- (mc.north);
+\draw[->] (2.75,2.5) -- (3.45,2.5) -- (3.45,4.9);
+\draw[->, ctl] (6.6,3.45) -- (6.8,3.45) -- (6.8,5.5) -- (5.6,5.5);
+\fill[amber] (6.8,3.45) circle (1.5pt);
+\node[anchor=south, text=amber] at (7.6,5.5) {ID/EX.MemRead};
+\draw[->] (6.55,-1.8) -- (6.55,-4.9) -- (5.75,-4.9) -- (5.75,5.1) -- (5.6,5.1);
+\fill (6.55,-1.8) circle (1.5pt);
+\node[anchor=north] at (4.4,-4.9) {ID/EX.RegisterRt};
+% EX stage
+\node[muxs] (ma) at (7.9,1.85) {};
+\node[muxs] (mb) at (7.9,0.25) {};
+\draw[->] (6.45,2.2) -- (7.73,2.2);
+\draw[->] (6.45,0.6) -- (7.73,0.6);
+\draw[fill=white] (9.0,2.4) -- (9.8,1.8) -- (9.8,0.4) -- (9.0,-0.2) -- (9.0,0.85) -- (9.2,1.1) -- (9.0,1.35) -- cycle;
+\node at (9.45,1.1) {ALU};
+\draw[->] (8.07,1.85) -- (9.0,1.85);
+\draw[->] (8.07,0.25) -- (9.0,0.25);
+\node[muxs, minimum height=0.8cm] (md) at (9.3,-2.0) {};
+\draw[->] (6.45,-1.8) -- (9.13,-1.8);
+\draw[->] (6.45,-2.25) -- (9.13,-2.25);
+% EX/MEM
+\draw[barst] (10.6,-2.6) rectangle (10.85,2.7);
+\node[fld] (exm) at (10.72,2.95) {M}; \node[fld] (exwb) at (10.72,3.45) {WB};
+\node at (10.72,4.3) {EX/MEM};
+\draw[->, ctl] (6.8,3.45) -- (10.2,3.45) |- (exm.west);
+\draw[->, ctl] (idwb.east) -- (10.3,3.95) |- (exwb.west);
+\draw[->] (9.8,1.1) -- (10.6,1.1);
+\draw[->] (9.47,-2.0) -- (10.6,-2.0);
+% MEM stage
+\node[blk, minimum width=1.3cm, minimum height=1.8cm] (dm) at (12.55,1.1) {Data\\memory};
+\draw[->] (10.85,1.1) -- (11.9,1.1);
+\draw[barst] (13.75,-2.6) rectangle (14.0,2.7);
+\node[fld] (mwb) at (13.87,2.95) {WB};
+\node at (13.87,3.8) {MEM/WB};
+\draw[->, ctl] (exwb.east) -- (13.3,3.45) |- (mwb.west);
+\draw[->] (13.2,1.4) -- (13.75,1.4);
+\draw[->] (10.85,-0.4) -- (13.75,-0.4);
+\draw[->] (10.85,-2.0) -- (13.75,-2.0);
+% WB stage
+\node[muxs, minimum height=2.2cm] (mw) at (14.6,0.5) {};
+\draw[->] (14.0,1.4) -- (14.43,1.4);
+\draw[->] (14.0,-0.4) -- (14.43,-0.4);
+\draw[->, fwd] (14.77,0.5) -- (15.2,0.5) -- (15.2,-4.6) -- (3.3,-4.6) -- (3.3,0.4) -- (3.7,0.4);
+\draw[->, fwd] (7.05,-4.6) -- (7.05,1.5) -- (7.73,1.5);
+\draw[->, fwd] (7.05,-0.1) -- (7.73,-0.1);
+\fill[okgreen] (7.05,-4.6) circle (1.8pt); \fill[okgreen] (7.05,-0.1) circle (1.8pt);
+\draw[->, fwd] (11.4,-0.4) -- (11.4,-4.3) -- (7.3,-4.3) -- (7.3,1.85) -- (7.73,1.85);
+\draw[->, fwd] (7.3,0.25) -- (7.73,0.25);
+\fill[okgreen] (11.4,-0.4) circle (1.8pt); \fill[okgreen] (7.3,0.25) circle (1.8pt);
+% forwarding unit
+\node[blk, fill=amberlight, draw=amber, minimum width=1.8cm, minimum height=1.2cm] (fu) at (8.5,-3.2) {Forwarding\\unit};
+\draw[->] (6.45,-0.9) -- (6.65,-0.9) -- (6.65,-2.95) -- (7.6,-2.95);
+\draw[->] (6.45,-1.35) -- (6.85,-1.35) -- (6.85,-3.35) -- (7.6,-3.35);
+\draw[->] (11.65,-2.0) -- (11.65,-2.75) -- (9.4,-2.75);
+\fill (11.65,-2.0) circle (1.5pt);
+\draw[->, ctl] (11.0,3.45) -- (11.15,3.45) -- (11.15,-3.0) -- (9.4,-3.0);
+\fill[amber] (11.15,3.45) circle (1.5pt);
+\draw[->] (14.0,-2.0) -- (14.25,-2.0) -- (14.25,-3.3) -- (9.4,-3.3);
+\draw[->, ctl] (mwb.east) -- (14.45,2.95) -- (14.45,-3.55) -- (9.4,-3.55);
+\draw[->, accent, line width=0.9pt] (8.9,-2.6) -- (8.9,1.05) -- (7.9,1.05) -- (7.9,1.3);
+\draw[->, violet, line width=0.9pt] (8.6,-2.6) -- (8.6,-0.55) -- (7.9,-0.55) -- (7.9,-0.3);
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slides 26 and 27: two views of the bubble
+% ==========================================================================
+\begin{diagram}{l21a-stall-bubble-views}{Slides 26 and 27: the same one-cycle stall drawn as an extra nop row (a) and as instructions that wait in ID and IF (b).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  stg/.style={draw=ink, line width=0.6pt, rounded corners=1.5pt, minimum width=0.85cm, minimum height=0.48cm, inner sep=1pt, fill=white},
+  bub/.style={draw=muted, dashed, line width=0.6pt, rounded corners=1.5pt, minimum width=0.85cm, minimum height=0.48cm, inner sep=1pt, fill=gridgray, text=muted},
+  held/.style={stg, draw=warnred, line width=1.2pt}]
+\def\cw{1.12}\def\xo{4.6}\def\rh{0.8}
+\def\bx#1#2#3#4#5{\node[#5] at ({\xo+(#2-1)*\cw},{#4-(#1-1)*\rh}) {#3};}
+\def\lab#1#2#3{\node[anchor=east] at ({\xo-0.6},{#3-(#1-1)*\rh}) {#2};}
+\def\nrow#1#2#3{% normal row: row, start cycle, y offset
+  \foreach \k/\s in {0/IM,1/Reg,2/ALU,3/DM,4/Reg}{\bx{#1}{#2+\k}{\s}{#3}{stg}}}
+% ==== (a) ====
+\def\Y{0}
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,1.25) {(a) Slide 26: the stall drawn as an extra row};
+\foreach \c in {1,...,10}{\node at ({\xo+(\c-1)*\cw},0.65) {CC\c};}
+\lab{1}{\texttt{lw \$2, 20(\$1)}}{\Y} \nrow{1}{1}{\Y}
+\lab{2}{\texttt{and} becomes nop}{\Y}
+\bx{2}{2}{IM}{\Y}{stg}\bx{2}{3}{Reg}{\Y}{stg}\bx{2}{4}{ALU}{\Y}{bub}\bx{2}{5}{DM}{\Y}{bub}\bx{2}{6}{Reg}{\Y}{bub}
+\lab{3}{\texttt{and \$4, \$2, \$5}}{\Y} \nrow{3}{3}{\Y}
+\lab{4}{\texttt{or \ \$8, \$2, \$6}}{\Y} \nrow{4}{4}{\Y}
+\lab{5}{\texttt{add \$9, \$4, \$2}}{\Y} \nrow{5}{5}{\Y}
+% ==== (b) ====
+\def\Y{-5.2}
+\node[anchor=west, font=\sffamily\small\bfseries] at (0,-3.95) {(b) Slide 27: the instructions wait in place};
+\foreach \c in {1,...,10}{\node at ({\xo+(\c-1)*\cw},-4.55) {CC\c};}
+\lab{1}{\texttt{lw \$2, 20(\$1)}}{\Y} \nrow{1}{1}{\Y}
+\lab{2}{\texttt{and} becomes nop}{\Y}
+\bx{2}{2}{IM}{\Y}{stg}\bx{2}{3}{Reg}{\Y}{stg}\bx{2}{4}{ALU}{\Y}{bub}\bx{2}{5}{DM}{\Y}{bub}\bx{2}{6}{Reg}{\Y}{bub}
+\lab{3}{\texttt{and} stalled in ID}{\Y}
+\bx{3}{4}{Reg}{\Y}{held}\bx{3}{5}{ALU}{\Y}{stg}\bx{3}{6}{DM}{\Y}{stg}\bx{3}{7}{Reg}{\Y}{stg}
+\lab{4}{\texttt{or} stalled in IF}{\Y}
+\bx{4}{3}{IM}{\Y}{stg}\bx{4}{4}{IM}{\Y}{held}\bx{4}{5}{Reg}{\Y}{stg}\bx{4}{6}{ALU}{\Y}{stg}\bx{4}{7}{DM}{\Y}{stg}\bx{4}{8}{Reg}{\Y}{stg}
+\lab{5}{\texttt{add \$9, \$4, \$2}}{\Y} \nrow{5}{5}{\Y}
+\end{tikzpicture}
+\end{diagram}
+
+% ==========================================================================
+% Slides 28 to 34: stalling trace, stages against clock cycles
+% ==========================================================================
+\begin{diagram}{l21a-stalling-trace}{Slides 28 to 34: which instruction is in each stage in CC2 to CC7, with the stall, the bubble and the forwards into EX.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=gridgray, fill=white, rounded corners=1.5pt, minimum width=1.8cm, minimum height=0.55cm, inner sep=1pt},
+  excell/.style={cell, draw=accent, fill=accentlight},
+  heldc/.style={cell, draw=warnred, line width=1.2pt},
+  bubc/.style={cell, draw=muted, dashed, fill=gridgray, text=muted},
+  arr/.style={->, okgreen, line width=1pt},
+  blk/.style={->, warnred, dashed, line width=1pt}]
+\def\cw{2.35}\def\rh{1.35}
+\foreach \r/\s in {0/IF,1/ID,2/EX,3/MEM,4/WB}{\node[anchor=east] at (-0.1,{-\r*\rh}) {\textbf{\s}};}
+\foreach \c/\n in {0/2,1/3,2/4,3/5,4/6,5/7}{\node at ({1.05+\c*\cw},0.75) {\textbf{CC\n}};}
+\def\cl#1#2#3#4{\node[#4] (c#1#2) at ({1.05+#1*\cw},{-#2*\rh}) {#3};}
+% CC2
+\cl{0}{0}{\texttt{and}}{cell}\cl{0}{1}{\texttt{lw}}{cell}\cl{0}{2}{before$\langle 1\rangle$}{excell}\cl{0}{3}{before$\langle 2\rangle$}{cell}\cl{0}{4}{before$\langle 3\rangle$}{cell}
+% CC3: the stall
+\cl{1}{0}{\texttt{or}}{heldc}\cl{1}{1}{\texttt{and}}{heldc}\cl{1}{2}{\texttt{lw}}{excell}\cl{1}{3}{before$\langle 1\rangle$}{cell}\cl{1}{4}{before$\langle 2\rangle$}{cell}
+% CC4
+\cl{2}{0}{\texttt{or} again}{cell}\cl{2}{1}{\texttt{and} again}{cell}\cl{2}{2}{bubble}{bubc}\cl{2}{3}{\texttt{lw}}{cell}\cl{2}{4}{before$\langle 1\rangle$}{cell}
+% CC5
+\cl{3}{0}{\texttt{add}}{cell}\cl{3}{1}{\texttt{or}}{cell}\cl{3}{2}{\texttt{and}}{excell}\cl{3}{3}{bubble}{bubc}\cl{3}{4}{\texttt{lw}}{cell}
+% CC6
+\cl{4}{0}{\texttt{slt}}{cell}\cl{4}{1}{\texttt{add}}{cell}\cl{4}{2}{\texttt{or}}{excell}\cl{4}{3}{\texttt{and}}{cell}\cl{4}{4}{bubble}{bubc}
+% CC7
+\cl{5}{0}{after$\langle 2\rangle$}{cell}\cl{5}{1}{\texttt{slt}}{cell}\cl{5}{2}{\texttt{add}}{excell}\cl{5}{3}{\texttt{or}}{cell}\cl{5}{4}{\texttt{and}}{cell}
+% CC3: the stall test compares the load in EX with the instruction in ID
+\draw[->, warnred, line width=1pt] ([xshift=0.6cm]c12.north) -- ([xshift=0.6cm]c11.south);
+\node[anchor=east, text=warnred] at ([xshift=0.55cm, yshift=-0.67cm]c11.center) {stall};
+% CC5: A from MEM/WB (the load), routed past the bubble
+\draw[arr] (c34.west) -- ++(-0.22,0) |- (c32.west);
+\node[anchor=west] at ([xshift=-0.75cm, yshift=-0.67cm]c32.center) {A = 01};
+% CC6: A from EX/MEM
+\draw[arr] ([xshift=-0.65cm]c43.north) -- ([xshift=-0.65cm]c42.south);
+\node[anchor=west] at ([xshift=-0.6cm, yshift=-0.67cm]c42.center) {A = 10};
+% CC7: A from EX/MEM; the MEM/WB match is blocked
+\draw[arr] ([xshift=-0.65cm]c53.north) -- ([xshift=-0.65cm]c52.south);
+\node[anchor=west] at ([xshift=-0.6cm, yshift=-0.67cm]c52.center) {A = 10};
+\draw[blk] (c54.west) -- ++(-0.22,0) |- (c52.west);
+\node[text=warnred, font=\sffamily\bfseries\large, fill=white, inner sep=0pt] at ($(c53.west)+(-0.22,0)$) {$\times$};
+\end{tikzpicture}
+\end{diagram}
+

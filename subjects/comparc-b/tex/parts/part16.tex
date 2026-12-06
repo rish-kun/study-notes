@@ -2,12 +2,206 @@
 % Notes text lives only in web-content/part16.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l37a-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part16
-% Check the TikZ alone with: tex/build-part.sh part16 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l37a-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+% Hues: green = work on an element (and the ideal CPI), blue = loop overhead,
+% grey = stall; dependence graph: blue = true, amber = anti, violet = output;
+% amber also marks a moved instruction; bar chart in violet.
+
+\begin{diagram}{l37a-pipeline-cpi}{Pipeline CPI as a sum: the ideal CPI of 1 plus the stall cycles per instruction of the small case (structural 0, data 0.3, control 0.15).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=8cm]
+  % axis
+  \draw[->, ink, line width=0.7pt] (0,0) -- (1.68,0) node[right] {cycles per instruction};
+  \foreach \v in {0, 0.5, 1, 1.5} {
+    \draw[ink, line width=0.6pt] (\v,0) -- (\v,-0.12) node[below] {\v};
+  }
+  % bar
+  \fill[oklight] (0,0.3) rectangle (1,1.1);
+  \draw[okgreen, line width=0.8pt] (0,0.3) rectangle (1,1.1);
+  \node at (0.5,0.7) {ideal pipeline CPI: 1};
+  \fill[gridgray] (1,0.3) rectangle (1.3,1.1);
+  \draw[muted, line width=0.8pt] (1,0.3) rectangle (1.3,1.1);
+  \node at (1.15,0.7) {data};
+  \fill[fillgray] (1.3,0.3) rectangle (1.45,1.1);
+  \fill[pattern=north east lines, pattern color=muted] (1.3,0.3) rectangle (1.45,1.1);
+  \draw[muted, line width=0.8pt] (1.3,0.3) rectangle (1.45,1.1);
+  % labels above
+  \draw[muted, line width=0.6pt] (1.15,1.1) -- (1.15,1.45) node[above, text=ink] {data hazard stalls: 0.3};
+  \draw[muted, line width=0.6pt] (1.375,1.1) -- (1.5,1.95) node[above, text=ink] {control stalls: 0.15};
+  \node[anchor=west, text=muted] at (0,1.6) {structural stalls: 0 (no width)};
+  % total marker
+  \draw[ink, dashed, line width=0.6pt] (1.45,1.1) -- (1.45,-0.12);
+  \node[below, font=\sffamily\small\bfseries] at (1.45,-0.45) {1.45};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-basic-blocks}{A short program cut into four basic blocks: a block starts at a label or right after a branch or jump, and ends at a branch, a jump or just before a label (notes' drawing).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  bb/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=3pt, font=\ttfamily\small, align=left, anchor=north west, inner sep=5pt, text width=4.6cm},
+  tag/.style={font=\sffamily\small\bfseries, text=accent}]
+  \node[bb] (b1) at (0,0) {\phantom{L1: }DADDU R1,R2,R3\\\phantom{L1: }BEQZ\ \ R1,L1};
+  \node[bb] (b2) at (0,-1.7) {\phantom{L1: }DSUBU R4,R5,R6\\\phantom{L1: }DADDU R7,R4,R8\\\phantom{L1: }J\ \ \ \ \ L2};
+  \node[bb] (b3) at (0,-4.0) {L1: OR\ \ \ \ R9,R2,R3\\\phantom{L1: }DADDU R7,R9,R1};
+  \node[bb] (b4) at (0,-5.8) {L2: DSUBU R10,R7,R1};
+  \node[tag, anchor=north east] at ([xshift=-3pt,yshift=-3pt]b1.north east) {B1};
+  \node[tag, anchor=north east] at ([xshift=-3pt,yshift=-3pt]b2.north east) {B2};
+  \node[tag, anchor=north east] at ([xshift=-3pt,yshift=-3pt]b3.north east) {B3};
+  \node[tag, anchor=north east] at ([xshift=-3pt,yshift=-3pt]b4.north east) {B4};
+  % edges
+  \draw[->, ink, line width=0.7pt] (b1.south) -- node[right] {not taken} (b2.north);
+  \draw[->, ink, line width=0.7pt] (b1.east) to[out=0, in=0, looseness=0.9] node[right] {taken (to L1)} (b3.east);
+  \draw[->, ink, line width=0.7pt] ([yshift=-4pt]b2.south west) to[out=200, in=160, looseness=1.1] node[left, pos=0.55] {jump (to L2)} (b4.west);
+  \draw[->, ink, line width=0.7pt] (b3.south) -- node[right] {falls through} (b4.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-dependence-graph}{The fragments of slides 7, 9 and 10 as dependence graphs: solid blue arrows are true dependences (RAW), dashed amber arrows anti-dependences (WAR), dashed violet arrows output dependences (WAW).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ins/.style={draw=ink, line width=0.6pt, rounded corners=2pt, font=\ttfamily\small, minimum width=3.0cm, minimum height=0.6cm},
+  tru/.style={->, accent, line width=0.9pt},
+  ant/.style={->, amber, line width=0.9pt, dashed},
+  wdep/.style={->, violet, line width=0.9pt, dashed},
+  ttl/.style={font=\sffamily\small\bfseries}]
+  % panel (a): slide 7 chain
+  \node[ttl] at (1.5,1.0) {(a) slide 7};
+  \node[ins] (aI) at (1.5,0) {I: add r2,r3,r4};
+  \node[ins] (aK) at (1.5,-1.6) {K: add r1,r2,r3};
+  \node[ins] (aJ) at (1.5,-3.2) {J: sub r4,r1,r3};
+  \draw[tru] (aI.south) -- node[left] {r2, RAW} (aK.north);
+  \draw[tru] (aK.south) -- node[left] {r1, RAW} (aJ.north);
+  \draw[ant] (aI.east) to[out=0, in=0, looseness=0.9] node[right, align=left] {r4,\\WAR} (aJ.east);
+  % panel (b): slide 9
+  \begin{scope}[xshift=5.6cm]
+  \node[ttl] at (1.5,1.0) {(b) slide 9};
+  \node[ins] (bI) at (1.5,0) {I: sub r4,r1,r3};
+  \node[ins] (bJ) at (1.5,-1.6) {J: add r1,r2,r3};
+  \node[ins] (bK) at (1.5,-3.2) {K: mul r6,r1,r7};
+  \draw[ant] (bI.south) -- node[right] {r1, WAR} (bJ.north);
+  \draw[tru] (bJ.south) -- node[right] {r1, RAW} (bK.north);
+  \end{scope}
+  % panel (c): slide 10
+  \begin{scope}[xshift=10.8cm]
+  \node[ttl] at (1.5,1.0) {(c) slide 10};
+  \node[ins] (cI) at (1.5,0) {I: sub r1,r4,r3};
+  \node[ins] (cJ) at (1.5,-1.6) {J: add r1,r2,r3};
+  \node[ins] (cK) at (1.5,-3.2) {K: mul r6,r1,r7};
+  \draw[wdep] (cI.south) -- node[right] {r1, WAW} (cJ.north);
+  \draw[tru] (cJ.south) -- node[right] {r1, RAW} (cK.north);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-control-dependence}{Slide 14's code with its two paths: the branch skips the two dashed instructions when taken; the amber arrow moves the subtract above the branch, and the green mark shows the only read of the register it writes.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ins/.style={draw=ink, line width=0.6pt, rounded corners=2pt, font=\ttfamily\small, minimum width=4.4cm, minimum height=0.6cm, align=left},
+  cd/.style={ins, dashed}]
+  \node[ins] (i1) at (0,0) {\phantom{skip: }DADDU R1,R2,R3};
+  \node[ins] (i2) at (0,-1.1) {\phantom{skip: }BEQZ\ \ R12,skip};
+  \node[cd] (i3) at (0,-2.2) {\phantom{skip: }DSUBU R4,R5,R6};
+  \node[cd] (i4) at (0,-3.3) {\phantom{skip: }DADDU R5,R4,R9};
+  \node[ins] (i5) at (0,-4.4) {skip: OR\ \ \ \ R7,R8,R9};
+  % fall-through path
+  \draw[->, ink, line width=0.6pt] (i1) -- (i2);
+  \draw[->, ink, line width=0.6pt] (i2) -- node[right, pos=0.4, font=\sffamily\small] {} (i3);
+  \draw[->, ink, line width=0.6pt] (i3) -- (i4);
+  \draw[->, ink, line width=0.6pt] (i4) -- (i5);
+  \node[anchor=west, text=muted] at ([xshift=2pt]$(i2.south)!0.5!(i3.north)$) {not taken};
+  % taken path
+  \draw[->, ink, line width=0.8pt] (i2.east) to[out=0, in=0, looseness=1.3] node[right] {taken} (i5.east);
+  % move arrow
+  \draw[->, amber, line width=1.0pt] (i3.west) to[out=180, in=180, looseness=1.4] node[left, align=right, text=amber] {move\\above\\the branch} ($(i1.west)!0.5!(i2.west)$);
+  % R4 read mark
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, anchor=west] (m) at (5.6,-3.3) {reads R4};
+  \draw[okgreen, line width=0.8pt] (m.west) -- (i4.east);
+  \node[anchor=west, text=muted, align=left] at (5.6,-4.4) {reads R8, R9 only};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-loop-schedules}{One iteration of the add-a-scalar loop before scheduling (9 cycles, slide 18) and after (7 cycles, slide 19): green is work on the element, blue is loop overhead, grey is a stall.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  kw/.style={draw=okgreen, fill=oklight, line width=0.7pt, rounded corners=2pt, font=\ttfamily\small, minimum width=4.0cm, minimum height=0.5cm},
+  ko/.style={draw=accent, fill=accentlight, line width=0.7pt, rounded corners=2pt, font=\ttfamily\small, minimum width=4.0cm, minimum height=0.5cm},
+  ks/.style={draw=muted, fill=gridgray, line width=0.7pt, rounded corners=2pt, font=\sffamily\small, minimum width=4.0cm, minimum height=0.5cm},
+  num/.style={font=\sffamily\small, anchor=east, text=muted}]
+  \node[font=\sffamily\small\bfseries] at (2.0,0.7) {As written (slide 18)};
+  \foreach \c/\k/\t in {1/kw/{L.D F0,0(R1)}, 2/ks/{stall}, 3/kw/{ADD.D F4,F0,F2}, 4/ks/{stall}, 5/ks/{stall}, 6/kw/{S.D F4,0(R1)}, 7/ko/{DADDUI R1,R1,-8}, 8/ks/{stall}, 9/ko/{BNEZ R1,Loop}} {
+    \node[\k] (L\c) at (2.0,-0.65*\c+0.65) {\t};
+    \node[num] at (-0.1,-0.65*\c+0.65) {\c};
+  }
+  \node[font=\sffamily\small\bfseries] at (9.0,0.7) {Scheduled (slide 19)};
+  \foreach \c/\k/\t in {1/kw/{L.D F0,0(R1)}, 2/ko/{DADDUI R1,R1,-8}, 3/kw/{ADD.D F4,F0,F2}, 4/ks/{stall}, 5/ks/{stall}, 6/kw/{S.D F4,8(R1)}, 7/ko/{BNEZ R1,Loop}} {
+    \node[\k] (R\c) at (9.0,-0.65*\c+0.65) {\t};
+    \node[num] at (6.9,-0.65*\c+0.65) {\c};
+  }
+  \draw[->, amber, line width=0.9pt, dashed] (L7.east) to[out=0, in=180] (6.3,-0.65) -- (R2.west);
+  \node[font=\sffamily\small, text=muted] at (2.0,-6.3) {9 cycles: 5 instructions, 4 stalls};
+  \node[font=\sffamily\small, text=muted] at (9.0,-6.3) {7 cycles: 5 instructions, 2 stalls};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-unroll-loop-pair}{The pair of loops for n iterations unrolled k times: the original body runs n mod k times, then the unrolled body of k copies runs n / k times, rounded down.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  lp/.style={draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=3pt, minimum width=6.0cm, align=center, inner sep=6pt},
+  cp/.style={draw=okgreen, fill=white, line width=0.6pt, rounded corners=2pt, minimum width=4.2cm, minimum height=0.45cm}]
+  \node (start) at (0,1.2) {loop starts with n known};
+  \node[lp, minimum height=1.2cm] (l1) at (0,0) {first loop: the original body\\(one element per trip)};
+  \node[lp, minimum height=3.1cm] (l2) at (0,-2.95) {};
+  \node[font=\sffamily\small] at (0,-1.75) {second loop: the unrolled body};
+  \node[cp] at (0,-2.3) {copy 1};
+  \node[cp] at (0,-2.85) {copy 2};
+  \node at (0,-3.3) {$\vdots$};
+  \node[cp] at (0,-3.75) {copy k};
+  \node[font=\sffamily\small] at (0,-4.15) {then one decrement and one branch};
+  \node (end) at (0,-5.3) {after the loops};
+  \draw[->, ink, line width=0.7pt] (start) -- (l1);
+  \draw[->, ink, line width=0.7pt] (l1) -- (l2);
+  \draw[->, ink, line width=0.7pt] (l2) -- (end);
+  \draw[->, ink, line width=0.8pt] ([yshift=-0.3cm]l1.east) -- ++(0.6,0) |- node[right, pos=0.25, align=left] {runs\\n mod k times} ([yshift=0.3cm]l1.east);
+  \draw[->, ink, line width=0.8pt] ([yshift=-1.0cm]l2.east) -- ++(0.6,0) |- node[right, pos=0.25, align=left] {runs n / k times,\\rounded down} ([yshift=1.0cm]l2.east);
+  \node[text=muted, anchor=east, align=right] at (-3.4,0) {n = 10, k = 4:\\10 mod 4 = 2 trips};
+  \node[text=muted, anchor=east, align=right] at (-3.4,-2.9) {n = 10, k = 4:\\10 / 4 = 2 trips,\\8 elements};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-unrolled-schedules}{One trip of the loop unrolled four times: in program order (27 cycles, slide 20) and scheduled (14 cycles, slide 22); green is work on an element, blue is loop overhead, grey is a stall.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  kw/.style={draw=okgreen, fill=oklight, line width=0.6pt, rounded corners=2pt, font=\ttfamily\small, minimum width=4.2cm, minimum height=0.42cm, inner sep=1pt},
+  ko/.style={draw=accent, fill=accentlight, line width=0.6pt, rounded corners=2pt, font=\ttfamily\small, minimum width=4.2cm, minimum height=0.42cm, inner sep=1pt},
+  ks/.style={draw=muted, fill=gridgray, line width=0.6pt, rounded corners=2pt, font=\sffamily\small, minimum width=4.2cm, minimum height=0.42cm, inner sep=1pt},
+  num/.style={font=\sffamily\small, anchor=east, text=muted}]
+  \node[font=\sffamily\small\bfseries] at (2.1,0.6) {In program order (slide 20)};
+  \foreach \c/\k/\t in {1/kw/{L.D F0,0(R1)}, 2/ks/{stall}, 3/kw/{ADD.D F4,F0,F2}, 4/ks/{stall}, 5/ks/{stall}, 6/kw/{S.D F4,0(R1)},
+                        7/kw/{L.D F6,-8(R1)}, 8/ks/{stall}, 9/kw/{ADD.D F8,F6,F2}, 10/ks/{stall}, 11/ks/{stall}, 12/kw/{S.D F8,-8(R1)},
+                        13/kw/{L.D F10,-16(R1)}, 14/ks/{stall}, 15/kw/{ADD.D F12,F10,F2}, 16/ks/{stall}, 17/ks/{stall}, 18/kw/{S.D F12,-16(R1)},
+                        19/kw/{L.D F14,-24(R1)}, 20/ks/{stall}, 21/kw/{ADD.D F16,F14,F2}, 22/ks/{stall}, 23/ks/{stall}, 24/kw/{S.D F16,-24(R1)},
+                        25/ko/{DADDUI R1,R1,\#-32}, 26/ks/{stall}, 27/ko/{BNEZ R1,Loop}} {
+    \node[\k] at (2.1,-0.5*\c+0.5) {\t};
+    \node[num] at (-0.1,-0.5*\c+0.5) {\c};
+  }
+  \node[font=\sffamily\small\bfseries] at (9.4,0.6) {Scheduled (slide 22)};
+  \foreach \c/\k/\t in {1/kw/{L.D F0,0(R1)}, 2/kw/{L.D F6,-8(R1)}, 3/kw/{L.D F10,-16(R1)}, 4/kw/{L.D F14,-24(R1)},
+                        5/kw/{ADD.D F4,F0,F2}, 6/kw/{ADD.D F8,F6,F2}, 7/kw/{ADD.D F12,F10,F2}, 8/kw/{ADD.D F16,F14,F2},
+                        9/kw/{S.D F4,0(R1)}, 10/kw/{S.D F8,-8(R1)}, 11/kw/{S.D F12,-16(R1)}, 12/ko/{DSUBUI R1,R1,\#32},
+                        13/kw/{S.D F16,8(R1)}, 14/ko/{BNEZ R1,Loop}} {
+    \node[\k] at (9.4,-0.5*\c+0.5) {\t};
+    \node[num] at (7.2,-0.5*\c+0.5) {\c};
+  }
+  \node[font=\sffamily\small, text=muted, align=center] at (9.4,-7.6) {14 cycles for 4 elements:\\3.5 per element, no stall};
+  \node[font=\sffamily\small, text=muted, align=center] at (2.1,-14.0) {27 cycles for 4 elements:\\6.75 per element, 13 stalls};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l37a-cycles-per-element}{Clock cycles per element for the four versions of the add-a-scalar loop: as written 9, scheduled 7, unrolled four times 6.75, unrolled and scheduled 3.5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, y=0.6cm]
+  \draw[->, ink, line width=0.7pt] (0,0) -- (0,10.3) node[above] {cycles per element};
+  \draw[ink, line width=0.7pt] (0,0) -- (10.6,0);
+  \foreach \v in {0,3,6,9} {
+    \draw[gridgray, line width=0.5pt] (0,\v) -- (10.6,\v);
+    \draw[ink, line width=0.6pt] (-0.12,\v) -- (0,\v) node[left=3pt] {\v};
+  }
+  \foreach \x/\h/\lab/\name in {1.3/9/9/{as written\\(slide 18)}, 3.9/7/7/{scheduled\\(slide 19)}, 6.5/6.75/6.75/{unrolled 4 times\\(slide 20)}, 9.1/3.5/3.5/{unrolled and\\scheduled (slide 22)}} {
+    \fill[violetlight] (\x-0.8,0) rectangle (\x+0.8,\h);
+    \draw[violet, line width=0.8pt] (\x-0.8,0) rectangle (\x+0.8,\h);
+    \node[above, font=\sffamily\small\bfseries] at (\x,\h) {\lab};
+    \node[below, align=center] at (\x,-0.1) {\name};
+  }
+\end{tikzpicture}
+\end{diagram}
