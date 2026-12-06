@@ -2,12 +2,625 @@
 % Notes text lives only in web-content/part9.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l18a-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part9
-% Check the TikZ alone with: tex/build-part.sh part9 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l18a-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l18a-laundry}{The laundry analogy of Slide 3: four loads done one after another (top, 6 pm to 2 am) and overlapped (bottom, 6 pm to 9:30 pm).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\w{0.8}
+  % top panel: not pipelined
+  \node[anchor=west, font=\sffamily\bfseries] at (-1.6, 6.3) {Not pipelined};
+  \draw[->, ink, line width=0.7pt] (0, 5.3) -- (16*\w+0.4, 5.3) node[right] {time};
+  \foreach \h/\lab in {0/6 pm, 2/7, 4/8, 6/9, 8/10, 10/11, 12/12, 14/1, 16/2 am} {
+    \draw[ink, line width=0.6pt] (\h*\w, 5.22) -- (\h*\w, 5.38);
+    \node[above, font=\sffamily\small] at (\h*\w, 5.35) {\lab};
+  }
+  \foreach \r/\name in {0/A, 1/B, 2/C, 3/D} {
+    \pgfmathsetmacro{\y}{4.7-0.6*\r}
+    \node[anchor=east] at (-0.2, \y) {\name};
+    \pgfmathsetmacro{\s}{4*\r}
+    \fill[accentlight, draw=accent, line width=0.6pt] (\s*\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[oklight, draw=okgreen, line width=0.6pt] (\s*\w+\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[amberlight, draw=amber, line width=0.6pt] (\s*\w+2*\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[violetlight, draw=violet, line width=0.6pt] (\s*\w+3*\w, \y-0.22) rectangle ++(\w, 0.44);
+  }
+  \draw[warnred, line width=0.8pt, dashed] (16*\w, 5.1) -- (16*\w, 2.6);
+  \node[below, text=warnred] at (16*\w, 2.6) {ends 2 am};
+  % bottom panel: pipelined
+  \node[anchor=west, font=\sffamily\bfseries] at (-1.6, 2.0) {Pipelined};
+  \draw[->, ink, line width=0.7pt] (0, 1.0) -- (16*\w+0.4, 1.0) node[right] {time};
+  \foreach \h/\lab in {0/6 pm, 2/7, 4/8, 6/9, 8/10, 10/11, 12/12, 14/1, 16/2 am} {
+    \draw[ink, line width=0.6pt] (\h*\w, 0.92) -- (\h*\w, 1.08);
+    \node[above, font=\sffamily\small] at (\h*\w, 1.05) {\lab};
+  }
+  \foreach \r/\name in {0/A, 1/B, 2/C, 3/D} {
+    \pgfmathsetmacro{\y}{0.4-0.6*\r}
+    \node[anchor=east] at (-0.2, \y) {\name};
+    \pgfmathsetmacro{\s}{\r}
+    \fill[accentlight, draw=accent, line width=0.6pt] (\s*\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[oklight, draw=okgreen, line width=0.6pt] (\s*\w+\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[amberlight, draw=amber, line width=0.6pt] (\s*\w+2*\w, \y-0.22) rectangle ++(\w, 0.44);
+    \fill[violetlight, draw=violet, line width=0.6pt] (\s*\w+3*\w, \y-0.22) rectangle ++(\w, 0.44);
+  }
+  \draw[okgreen, line width=0.8pt, dashed] (7*\w, 0.8) -- (7*\w, -1.7);
+  \node[below, text=okgreen] at (7*\w, -1.7) {ends 9:30 pm};
+  % legend
+  \foreach \i/\c/\cl/\lab in {0/accent/accentlight/wash, 1/okgreen/oklight/dry, 2/amber/amberlight/fold, 3/violet/violetlight/store} {
+    \fill[\cl, draw=\c, line width=0.6pt] (8.2+1.6*\i, -0.6) rectangle ++(0.4, 0.3);
+    \node[anchor=west] at (8.65+1.6*\i, -0.45) {\lab};
+  }
+  \node[anchor=west, text=muted] at (8.2, -1.05) {each block is 30 minutes};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-single-vs-pipelined}{Slide 4 redrawn: three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.52}
+  % top: single cycle
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.0, 4.75) {Single cycle};
+  \draw[->, ink, line width=0.7pt] (0, 4.2) -- (24*\u+0.4, 4.2) node[right] {ns};
+  \foreach \t in {0,2,...,24} {
+    \draw[ink, line width=0.6pt] (\t*\u, 4.12) -- (\t*\u, 4.28);
+    \node[above, font=\sffamily\small] at (\t*\u, 4.25) {\t};
+  }
+  \foreach \r/\ins in {0/{lw \$1, 100(\$0)}, 1/{lw \$2, 200(\$0)}, 2/{lw \$3, 300(\$0)}} {
+    \pgfmathsetmacro{\y}{3.5-0.85*\r}
+    \pgfmathsetmacro{\s}{8*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[align=center, font=\sffamily\small, inner sep=0pt] at (\s*\u+\u, \y) {IF};
+    \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\u, \y-0.32) rectangle ++(\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+2.5*\u, \y) {R};
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u+3*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+4*\u, \y) {ALU};
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u+5*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+6*\u, \y) {Data};
+    \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+7*\u, \y-0.32) rectangle ++(\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+7.5*\u, \y) {R};
+  }
+  \draw[<->, muted, line width=0.6pt] (0, 2.45) -- (8*\u, 2.45) node[midway, below] {8 ns cycle};
+  \node[text=warnred, anchor=west] at (24*\u+0.05, 1.8) {24 ns};
+  % bottom: pipelined
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.0, 0.95) {Pipelined};
+  \draw[->, ink, line width=0.7pt] (0, 0.4) -- (24*\u+0.4, 0.4) node[right] {ns};
+  \foreach \t in {0,2,...,24} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.32) -- (\t*\u, 0.48);
+    \node[above, font=\sffamily\small] at (\t*\u, 0.45) {\t};
+  }
+  \foreach \r/\ins in {0/{lw \$1, 100(\$0)}, 1/{lw \$2, 200(\$0)}, 2/{lw \$3, 300(\$0)}} {
+    \pgfmathsetmacro{\y}{-0.3-0.85*\r}
+    \pgfmathsetmacro{\s}{2*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    % 2 ns slots, outlined in grey
+    \foreach \k in {0,...,4} { \draw[gridgray, line width=0.6pt] (\s*\u+2*\k*\u, \y-0.32) rectangle ++(2*\u, 0.64); }
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+\u, \y) {IF};
+    \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+3*\u, \y-0.32) rectangle ++(\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+3.5*\u, \y) {R};
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u+4*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+5*\u, \y) {ALU};
+    \draw[ink, line width=0.6pt, fill=accentlight] (\s*\u+6*\u, \y-0.32) rectangle ++(2*\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+7*\u, \y) {Data};
+    \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+8*\u, \y-0.32) rectangle ++(\u, 0.64);
+    \node[font=\sffamily\small, inner sep=0pt] at (\s*\u+8.5*\u, \y) {R};
+  }
+  \foreach \k in {0,...,6} { \draw[<->, muted, line width=0.6pt] (2*\k*\u+0.03, -2.65) -- (2*\k*\u+2*\u-0.03, -2.65); }
+  \node[text=muted, anchor=west] at (14*\u+0.1, -2.65) {2 ns slots};
+  \node[text=okgreen, anchor=west] at (14*\u+0.1, -2.0) {14 ns};
+  % key
+  \node[anchor=west, text=muted] at (-3.0, -3.3) {IF = instruction fetch, R = Reg (register read or write), Data = data access};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-structural-memory}{Slide 8 redrawn: with one memory, the data access of lw \$1 and the fetch of lw \$4 both need the memory from 6 to 8 ns.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.62}
+  \draw[->, ink, line width=0.7pt] (0, 0.7) -- (16*\u+0.4, 0.7) node[right] {ns};
+  \foreach \t in {0,2,...,16} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.62) -- (\t*\u, 0.78);
+    \node[above] at (\t*\u, 0.75) {\t};
+  }
+  \foreach \r/\ins in {0/{lw \$1, 100(\$0)}, 1/{lw \$2, 200(\$0)}, 2/{lw \$3, 300(\$0)}, 3/{lw \$4, 400(\$0)}} {
+    \pgfmathsetmacro{\y}{-0.75*\r}
+    \pgfmathsetmacro{\s}{2*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  % clash
+  \draw[warnred, line width=0.8pt, fill=warnlight] (6*\u, -0.28) rectangle ++(2*\u, 0.56);
+  \node[text=warnred] at (7*\u, 0) {MEM};
+  \draw[warnred, line width=0.8pt, fill=warnlight] (6*\u, -2.25-0.28) rectangle ++(2*\u, 0.56);
+  \node[text=warnred] at (7*\u, -2.25) {IF};
+  \draw[<->, warnred, line width=0.8pt] (7*\u+0.45, -0.32) to[bend left=35] (7*\u+0.45, -2.2);
+  \node[text=warnred, anchor=west, align=left] at (9.9, -1.25) {one memory,\\two requests\\in cycle 4};
+  \draw[warnred, line width=0.6pt, dashed] (6*\u, 0.55) -- (6*\u, -2.7);
+  \draw[warnred, line width=0.6pt, dashed] (8*\u, 0.55) -- (8*\u, -2.7);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-control-stall}{Slide 9 redrawn: the pipeline stalls one cycle after beq until the branch outcome is known at the end of its ID stage.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.62}
+  \draw[->, ink, line width=0.7pt] (0, 0.7) -- (16*\u+0.4, 0.7) node[right] {ns};
+  \foreach \t in {0,2,...,16} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.62) -- (\t*\u, 0.78);
+    \node[above] at (\t*\u, 0.75) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{add \$4, \$5, \$6}/0, 1/{beq \$1, \$2, 40}/2, 2/{lw \$3, 300(\$0)}/6} {
+    \pgfmathsetmacro{\y}{-0.8*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  % beq ID in blue (decision)
+  \draw[accent, line width=0.8pt, fill=accentlight] (4*\u, -0.8-0.28) rectangle ++(2*\u, 0.56);
+  \node[text=accent] at (5*\u, -0.8) {ID};
+  % bubble
+  \draw[muted, line width=0.6pt, fill=gridgray] (5*\u, -1.6) ellipse (0.6 and 0.27);
+  \node[text=ink] at (5*\u, -1.6) {bubble};
+  % decision arrow
+  \draw[->, accent, line width=0.8pt] (6*\u, -1.08) -- (6*\u, -1.32);
+  \node[text=accent, anchor=west, align=left] at (16*\u+0.2, -0.8) {decision ready\\at 6 ns};
+  % gap
+  \draw[<->, amber, line width=0.8pt] (2*\u, -2.25) -- (6*\u, -2.25) node[midway, below] {4 ns};
+  \draw[<->, muted, line width=0.6pt] (6*\u, -2.25) -- (8*\u, -2.25) node[midway, below] {2 ns};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-predict-not-taken}{Slide 10 redrawn: predict branch not taken when the guess is right (top) and when it is wrong and lw is flushed (bottom).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.62}
+  % top: guess right
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.4, 1.7) {Guess right: branch not taken};
+  \draw[->, ink, line width=0.7pt] (0, 0.7) -- (16*\u+0.4, 0.7) node[right] {ns};
+  \foreach \t in {0,2,...,16} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.62) -- (\t*\u, 0.78);
+    \node[above] at (\t*\u, 0.75) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{add \$4, \$5, \$6}/0, 1/{beq \$1, \$2, 40}/2, 2/{lw \$3, 300(\$0)}/4} {
+    \pgfmathsetmacro{\y}{-0.75*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  % bottom: guess wrong
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.4, -2.0) {Guess wrong: branch taken};
+  \draw[->, ink, line width=0.7pt] (0, -3.0) -- (16*\u+0.4, -3.0) node[right] {ns};
+  \foreach \t in {0,2,...,16} {
+    \draw[ink, line width=0.6pt] (\t*\u, -3.08) -- (\t*\u, -2.92);
+    \node[above] at (\t*\u, -2.95) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{add \$4, \$5, \$6}/0, 1/{beq \$1, \$2, 40}/2, 3/{or \$7, \$8, \$9}/6} {
+    \pgfmathsetmacro{\y}{-3.7-0.75*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  \node[anchor=east, font=\ttfamily\small] at (-0.15, -5.2) {lw (flushed)};
+  \foreach \i in {0,...,4} {
+    \draw[muted, line width=0.6pt, fill=gridgray] (4*\u+2*\i*\u+\u, -5.2) ellipse (0.5 and 0.22);
+  }
+  \node[anchor=west, text=muted] at (14*\u+0.2, -5.2) {five bubbles};
+  \draw[<->, amber, line width=0.8pt] (2*\u, -6.6) -- (6*\u, -6.6) node[midway, below] {4 ns};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-delayed-branch}{Slide 11 redrawn: beq followed by add in the branch delay slot, so no cycle is lost.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.62}
+  \draw[->, ink, line width=0.7pt] (0, 0.7) -- (14*\u+0.4, 0.7) node[right] {ns};
+  \foreach \t in {0,2,...,14} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.62) -- (\t*\u, 0.78);
+    \node[above] at (\t*\u, 0.75) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{beq \$1, \$2, 40}/0, 1/{add \$4, \$5, \$6}/2, 2/{lw \$3, 300(\$0)}/4} {
+    \pgfmathsetmacro{\y}{-0.8*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  \draw[accent, line width=0.8pt, fill=accentlight] (2*\u, -0.28) rectangle ++(2*\u, 0.56);
+  \node[text=accent] at (3*\u, 0) {ID};
+  \draw[okgreen, line width=0.8pt] (2*\u, -0.8-0.28) rectangle ++(2*\u, 0.56);
+  \node[anchor=east, text=okgreen] at (-0.15, -1.25) {(branch delay slot)};
+  \draw[->, accent, line width=0.8pt] (4*\u, -0.3) -- (4*\u, -1.32);
+  \node[text=accent, anchor=west] at (14*\u+0.2, 0) {decision ready at 4 ns};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-forwarding}{Slide 12 redrawn: the result of add reaches sub too late through the register file (red) but in time by forwarding (green).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.75}
+  \draw[->, ink, line width=0.7pt] (0, 0.75) -- (12*\u+0.4, 0.75) node[right] {ns};
+  \foreach \t in {0,2,...,12} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.67) -- (\t*\u, 0.83);
+    \node[above] at (\t*\u, 0.8) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{add \$s0, \$t0, \$t1}/0, 1/{sub \$t2, \$s0, \$t3}/2} {
+    \pgfmathsetmacro{\y}{-1.3*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    % ID read: right half shaded; WB write: left half shaded
+    \fill[accentlight] (\s*\u+3*\u, \y-0.3) rectangle ++(\u, 0.6);
+    \fill[accentlight] (\s*\u+8*\u, \y-0.3) rectangle ++(\u, 0.6);
+    \fill[accentlight] (\s*\u+4*\u, \y-0.3) rectangle ++(2*\u, 0.6);
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt] (\s*\u+2*\i*\u, \y-0.3) rectangle ++(2*\u, 0.6);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  % green: end of add EX (6 ns) straight down to start of sub EX (6 ns)
+  \draw[->, okgreen, line width=1.0pt] (6*\u, -0.3) -- (6*\u, -1.0);
+  \node[text=okgreen, anchor=east] at (6*\u-0.1, -0.65) {forwarding};
+  % red: from add WB (8 ns) back to sub EX (6 ns)
+  \draw[->, warnred, line width=1.0pt] (8*\u+0.05, -0.3) -- (6*\u+0.12, -1.0);
+  \node[text=warnred, anchor=west] at (8*\u+0.1, -0.65) {back in time};
+  \node[anchor=west, text=muted] at (-3.3, -2.15) {blue: unit in use; left half = write, right half = read};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-load-use}{Slides 13 and 14 redrawn: without a stall the loaded value would have to go back in time (top); one stall lets forwarding deliver it (bottom).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\u{0.62}
+  % top: no stall
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.3, 1.7) {Without a stall};
+  \draw[->, ink, line width=0.7pt] (0, 0.7) -- (14*\u+0.4, 0.7) node[right] {ns};
+  \foreach \t in {0,2,...,14} {
+    \draw[ink, line width=0.6pt] (\t*\u, 0.62) -- (\t*\u, 0.78);
+    \node[above] at (\t*\u, 0.75) {\t};
+  }
+  \foreach \r/\ins/\s in {0/{lw \$s0, 20(\$t1)}/0, 1/{sub \$t2, \$s0, \$t3}/2} {
+    \pgfmathsetmacro{\y}{-1.1*\r}
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, \y) {\ins};
+    \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+      \draw[ink, line width=0.6pt, fill=fillgray] (\s*\u+2*\i*\u, \y-0.28) rectangle ++(2*\u, 0.56);
+      \node at (\s*\u+2*\i*\u+\u, \y) {\lab};
+    }
+  }
+  \draw[->, warnred, line width=1.0pt] (8*\u, -0.3) -- (6*\u+0.1, -0.82);
+  \node[text=warnred, anchor=west] at (8*\u+0.15, -0.55) {back in time: impossible};
+  % bottom: one stall
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.3, -1.9) {With one stall};
+  \draw[->, ink, line width=0.7pt] (0, -2.9) -- (14*\u+0.4, -2.9) node[right] {ns};
+  \foreach \t in {0,2,...,14} {
+    \draw[ink, line width=0.6pt] (\t*\u, -2.98) -- (\t*\u, -2.82);
+    \node[above] at (\t*\u, -2.85) {\t};
+  }
+  \node[anchor=east, font=\ttfamily\small] at (-0.15, -3.6) {lw \$s0, 20(\$t1)};
+  \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+    \draw[ink, line width=0.6pt, fill=fillgray] (2*\i*\u, -3.6-0.28) rectangle ++(2*\u, 0.56);
+    \node at (2*\i*\u+\u, -3.6) {\lab};
+  }
+  \foreach \i in {0,...,4} {
+    \draw[muted, line width=0.6pt, fill=gridgray] (2*\u+2*\i*\u+\u, -4.35) ellipse (0.5 and 0.22);
+  }
+  \node[anchor=east, text=muted] at (-0.15, -4.35) {bubbles};
+  \node[anchor=east, font=\ttfamily\small] at (-0.15, -5.1) {sub \$t2, \$s0, \$t3};
+  \foreach \lab [count=\i from 0] in {IF,ID,EX,MEM,WB} {
+    \draw[ink, line width=0.6pt, fill=fillgray] (4*\u+2*\i*\u, -5.1-0.28) rectangle ++(2*\u, 0.56);
+    \node at (4*\u+2*\i*\u+\u, -5.1) {\lab};
+  }
+  \draw[->, okgreen, line width=1.0pt] (8*\u, -3.9) -- (8*\u, -4.82);
+  \node[text=okgreen, anchor=west] at (14*\u+0.2, -4.6) {forwarded in time};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-reorder-code}{The code of Slide 15 cycle by cycle: the original order with one stall (top, 9 cycles) and the reordered code with none (bottom, 8 cycles).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \def\c{1.15}
+  % top grid
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.4, 0.75) {Original order};
+  \foreach \k in {1,...,9} { \node at (\k*\c-0.5*\c, 0.3) {\k}; }
+  \node[anchor=east, text=muted] at (-0.15, 0.3) {cycle};
+  % rows: label, list of (cycle,stage,style)
+  \foreach \r/\ins in {0/{lw \$t0, 0(\$t1)}, 1/{lw \$t2, 4(\$t1)}, 2/{sw \$t2, 0(\$t1)}, 3/{sw \$t0, 4(\$t1)}} {
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, -0.6*\r-0.3) {\ins};
+  }
+  \foreach \r/\k/\lab in {0/1/IF,0/2/ID,0/3/EX,0/4/MEM,0/5/WB,
+                          1/2/IF,1/3/ID,1/4/EX,1/5/MEM,1/6/WB,
+                          2/3/IF,2/4/ID,2/6/EX,2/7/MEM,2/8/WB,
+                          3/4/IF,3/6/ID,3/7/EX,3/8/MEM,3/9/WB} {
+    \draw[ink, line width=0.6pt, fill=fillgray] (\k*\c-\c, -0.6*\r-0.55) rectangle ++(\c, 0.5);
+    \node at (\k*\c-0.5*\c, -0.6*\r-0.3) {\lab};
+  }
+  \foreach \r/\k/\lab in {2/5/ID, 3/5/IF} {
+    \draw[muted, line width=0.6pt, fill=gridgray] (\k*\c-\c, -0.6*\r-0.55) rectangle ++(\c, 0.5);
+    \node[text=ink] at (\k*\c-0.5*\c, -0.6*\r-0.3) {\lab\ wait};
+  }
+  \draw[->, okgreen, line width=0.9pt] (5*\c-0.15, -0.82) -- (5*\c+0.15, -1.38);
+  % bottom grid
+  \node[anchor=west, font=\sffamily\bfseries] at (-3.4, -3.05) {Reordered};
+  \foreach \k in {1,...,9} { \node at (\k*\c-0.5*\c, -3.5) {\k}; }
+  \node[anchor=east, text=muted] at (-0.15, -3.5) {cycle};
+  \foreach \r/\ins in {0/{lw \$t0, 0(\$t1)}, 1/{lw \$t2, 4(\$t1)}, 2/{sw \$t0, 4(\$t1)}, 3/{sw \$t2, 0(\$t1)}} {
+    \node[anchor=east, font=\ttfamily\small] at (-0.15, -3.8-0.6*\r-0.3) {\ins};
+  }
+  \foreach \r/\k/\lab in {0/1/IF,0/2/ID,0/3/EX,0/4/MEM,0/5/WB,
+                          1/2/IF,1/3/ID,1/4/EX,1/5/MEM,1/6/WB,
+                          2/3/IF,2/4/ID,2/5/EX,2/6/MEM,2/7/WB,
+                          3/4/IF,3/5/ID,3/6/EX,3/7/MEM,3/8/WB} {
+    \draw[ink, line width=0.6pt, fill=fillgray] (\k*\c-\c, -3.8-0.6*\r-0.55) rectangle ++(\c, 0.5);
+    \node at (\k*\c-0.5*\c, -3.8-0.6*\r-0.3) {\lab};
+  }
+  % lw $t0 MEM (cycle 4) -> sw $t0 EX (cycle 5); lw $t2 MEM (cycle 5) -> sw $t2 EX (cycle 6)
+  \draw[->, okgreen, line width=0.9pt] (4*\c-0.15, -4.12) .. controls (4*\c+0.1, -4.6) .. (4*\c+0.15, -5.18);
+  \draw[->, okgreen, line width=0.9pt] (5*\c-0.15, -4.72) .. controls (5*\c+0.1, -5.2) .. (5*\c+0.15, -5.78);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-five-stages}{The single-cycle datapath of Slides 17 and 18 in block form, cut into the five stages IF, ID, EX, MEM and WB; the two paths that run right to left are red.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, box/.style={draw=ink, line width=0.7pt, fill=fillgray, rounded corners=2pt, align=center}, w/.style={->, ink, line width=0.7pt}]
+  \foreach \a/\b/\lab/\f in {-1.5/3.6/IF/accentlight, 3.6/7.2/ID/fillgray, 7.2/10.0/EX/accentlight, 10.0/12.6/MEM/fillgray, 12.6/14.1/WB/accentlight} {
+    \fill[\f] (\a, -1.25) rectangle (\b, 6.45);
+    \node[font=\sffamily\bfseries, text=accent] at ({(\a+\b)/2}, -1.6) {\lab};
+  }
+  \foreach \x in {3.6, 7.2, 10.0, 12.6} { \draw[accent, line width=0.8pt, dashed] (\x, -1.25) -- (\x, 6.45); }
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.5cm, minimum height=1.0cm, inner sep=1pt] (mux1) at (-0.75, 2.5) {M};
+  \node[box, minimum width=0.7cm, minimum height=1.2cm] (pc) at (0.2, 2.5) {PC};
+  \node[box, minimum width=1.9cm, minimum height=1.8cm] (im) at (2.2, 2.3) {Instruction\\memory};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (add4) at (1.5, 4.6) {Add};
+  \node[left] at (0.55, 4.45) {4};
+  \draw[w] (0.55, 4.45) -- (1.05, 4.45);
+  \node[box, minimum width=2.1cm, minimum height=2.4cm] (rf) at (5.65, 2.4) {};
+  \node at (5.65, 0.92) {Register file};
+  \node[anchor=west] at (4.6, 3.3) {RN1};
+  \node[anchor=west] at (4.6, 2.7) {RN2};
+  \node[anchor=east] at (6.7, 3.0) {RD1};
+  \node[anchor=east] at (6.7, 1.8) {RD2};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, ellipse, minimum width=1.2cm, minimum height=0.5cm, inner sep=1pt] (se) at (5.65, 0.1) {EXTND};
+  \node[box, minimum width=1.0cm, minimum height=1.6cm] (alu) at (8.95, 2.4) {ALU};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (addb) at (8.95, 4.75) {Add};
+  \node[box, minimum width=1.6cm, minimum height=1.8cm] (dm) at (11.3, 1.75) {Data\\memory};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.45cm, minimum height=0.9cm, inner sep=1pt] (mux3) at (13.3, 1.6) {M};
+  \node[anchor=west] at (4.6, 2.1) {WN};
+  \node[anchor=west] at (4.6, 1.5) {WD};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.45cm, minimum height=0.9cm, inner sep=1pt] (mux2) at (7.85, 1.6) {M};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, ellipse, minimum width=0.8cm, minimum height=0.5cm, inner sep=1pt] (sl) at (7.85, 4.0) {<<2};
+  % IF
+  \draw[w] (mux1.east) -- (pc.west);
+  \draw[w] (pc.east) -- (im.west |- pc.east);
+  \draw[w] (0.75, 2.5) |- (1.05, 4.75);
+  \draw[ink, line width=0.7pt] (add4.east) -- (3.3, 4.6) -- (3.3, 5.5);
+  \draw[w] (3.3, 4.9) -- (8.5, 4.9);
+  \draw[w] (3.3, 5.5) -- (-1.25, 5.5) -- (-1.25, 2.75) -- (-1.0, 2.75);
+  % ID
+  \draw[ink, line width=0.7pt] (3.15, 3.0) -- (3.95, 3.0);
+  \draw[ink, line width=0.7pt] (3.95, 3.3) -- (3.95, 0.1);
+  \draw[w] (3.95, 3.3) -- (4.6, 3.3);
+  \draw[w] (3.95, 2.7) -- (4.6, 2.7);
+  \draw[w] (3.95, 2.1) -- (4.6, 2.1);
+  \draw[w] (3.95, 0.1) -- (se.west);
+  % EX
+  \draw[w] (6.7, 3.0) -- (8.45, 3.0);
+  \draw[w] (6.7, 1.8) -- (7.625, 1.8);
+  \draw[w] (7.55, 1.8) |- (10.5, 1.1);
+  \draw[ink, line width=0.7pt] (se.east) -- (7.4, 0.1) -- (7.4, 3.5);
+  \draw[w] (7.4, 1.4) -- (7.625, 1.4);
+  \draw[w] (7.4, 3.5) -| (sl.south);
+  \draw[w] (sl.east) -- (8.3, 4.0) |- (8.5, 4.55);
+  \draw[w] (mux2.east) -- (8.45, 1.6);
+  \draw[w] (9.45, 2.0) -- (10.5, 2.0);
+  \draw[w] (9.45, 2.85) -- (10.5, 2.85);
+  \node[anchor=east] at (9.45, 2.85) {Zero};
+  % MEM and WB
+  \draw[w] (12.1, 1.9) -- (13.075, 1.9);
+  \draw[w] (9.7, 2.0) -- (9.7, 0.3) -- (12.9, 0.3) -- (12.9, 1.3) -- (13.075, 1.3);
+  % right-to-left paths (red)
+  \draw[->, warnred, line width=1.0pt] (mux3.east) -- (13.8, 1.6) -- (13.8, -0.55) -- (4.25, -0.55) -- (4.25, 1.5) -- (4.6, 1.5);
+  \draw[->, warnred, line width=1.0pt] (addb.east) -- (9.65, 4.75) -- (9.65, 6.0) -- (-0.75, 6.0) -- (mux1.north);
+  \node[text=warnred, anchor=south] at (4.6, 6.0) {branch target back to the PC};
+  \node[text=warnred, anchor=north] at (9.0, -0.55) {write data back to the register file};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-pipeline-registers}{The datapath of Slide 20 with the four pipeline registers IF/ID, ID/EX, EX/MEM and MEM/WB and their widths in bits.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, box/.style={draw=ink, line width=0.7pt, fill=fillgray, rounded corners=2pt, align=center}, w/.style={->, ink, line width=0.7pt}, bar/.style={draw=amber, line width=0.8pt, fill=amberlight}]
+  \foreach \x/\lab/\wid in {3.6/IF\slash ID/64, 7.2/ID\slash EX/128, 10.0/EX\slash MEM/97, 12.6/MEM\slash WB/64} {
+    \draw[bar] (\x-0.18, -0.25) rectangle (\x+0.18, 5.35);
+    \node[font=\sffamily\bfseries, text=amber] at (\x, -1.05) {\lab};
+    \node[font=\sffamily\bfseries, text=amber] at (\x, 5.8) {\wid\ bits};
+  }
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.5cm, minimum height=1.0cm, inner sep=1pt] (mux1) at (-0.75, 2.5) {M};
+  \node[box, minimum width=0.7cm, minimum height=1.2cm] (pc) at (0.2, 2.5) {PC};
+  \node[box, minimum width=1.9cm, minimum height=1.8cm] (im) at (2.2, 2.3) {Instruction\\memory};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (add4) at (1.5, 4.6) {Add};
+  \node[left] at (0.55, 4.45) {4};
+  \draw[w] (0.55, 4.45) -- (1.05, 4.45);
+  \node[box, minimum width=2.1cm, minimum height=2.4cm] (rf) at (5.65, 2.4) {};
+  \node at (5.65, 0.92) {Register file};
+  \node[anchor=west] at (4.6, 3.3) {RN1};
+  \node[anchor=west] at (4.6, 2.7) {RN2};
+  \node[anchor=east] at (6.7, 3.0) {RD1};
+  \node[anchor=east] at (6.7, 1.8) {RD2};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, ellipse, minimum width=1.2cm, minimum height=0.5cm, inner sep=1pt] (se) at (5.65, 0.1) {EXTND};
+  \node[box, minimum width=1.0cm, minimum height=1.6cm] (alu) at (8.95, 2.4) {ALU};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (addb) at (8.95, 4.75) {Add};
+  \node[box, minimum width=1.6cm, minimum height=1.8cm] (dm) at (11.3, 1.75) {Data\\memory};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.45cm, minimum height=0.9cm, inner sep=1pt] (mux3) at (13.3, 1.6) {M};
+  \node[anchor=west] at (4.6, 2.1) {WN};
+  \node[anchor=west] at (4.6, 1.5) {WD};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.45cm, minimum height=0.9cm, inner sep=1pt] (mux2) at (7.85, 1.6) {M};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, ellipse, minimum width=0.8cm, minimum height=0.5cm, inner sep=1pt] (sl) at (7.85, 4.0) {<<2};
+  % IF -> IF/ID
+  \draw[w] (mux1.east) -- (pc.west);
+  \draw[w] (pc.east) -- (im.west |- pc.east);
+  \draw[w] (0.75, 2.5) |- (1.05, 4.75);
+  \draw[w] (add4.east) -- (3.42, 4.6);
+  \draw[w] (3.15, 3.0) -- (3.42, 3.0);
+  \draw[w] (3.2, 4.6) -- (3.2, 5.55) -- (-1.25, 5.55) -- (-1.25, 2.75) -- (-1.0, 2.75);
+  % IF/ID -> ID -> ID/EX
+  \draw[w] (3.78, 4.6) -- (7.02, 4.6);
+  \draw[ink, line width=0.7pt] (3.78, 3.0) -- (3.95, 3.0);
+  \draw[ink, line width=0.7pt] (3.95, 3.3) -- (3.95, 0.1);
+  \draw[w] (3.95, 3.3) -- (4.6, 3.3);
+  \draw[w] (3.95, 2.7) -- (4.6, 2.7);
+  \draw[w] (3.95, 2.1) -- (4.6, 2.1);
+  \draw[w] (3.95, 0.1) -- (se.west);
+  \draw[w] (6.7, 3.0) -- (7.02, 3.0);
+  \draw[w] (6.7, 1.8) -- (7.02, 1.8);
+  \draw[w] (se.east) -- (7.02, 0.1);
+  % ID/EX -> EX -> EX/MEM
+  \draw[w] (7.38, 4.6) -- (8.1, 4.6) -- (8.1, 4.95) -- (8.5, 4.95);
+  \draw[w] (7.38, 3.0) -- (8.45, 3.0);
+  \draw[w] (7.38, 1.8) -- (7.625, 1.8);
+  \draw[w] (7.55, 1.8) |- (9.82, 1.0);
+  \draw[ink, line width=0.7pt] (7.38, 0.1) -- (7.45, 0.1) -- (7.45, 3.5);
+  \draw[w] (7.45, 1.4) -- (7.625, 1.4);
+  \draw[w] (7.45, 3.5) -| (sl.south);
+  \draw[w] (sl.east) -- (8.3, 4.0) |- (8.5, 4.55);
+  \draw[w] (mux2.east) -- (8.45, 1.6);
+  \draw[w] (addb.east) -- (9.82, 4.75);
+  \draw[w] (9.45, 2.0) -- (9.82, 2.0);
+  \draw[->, ink, line width=0.4pt] (9.45, 2.85) -- (9.82, 2.85);
+  \node[anchor=east] at (9.45, 2.85) {Zero};
+  % EX/MEM -> MEM -> MEM/WB
+  \draw[w] (10.18, 2.0) -- (10.5, 2.0);
+  \draw[w] (10.18, 1.0) -- (10.5, 1.0);
+  \draw[w] (10.3, 2.0) -- (10.3, 0.3) -- (12.42, 0.3);
+  \draw[w] (12.1, 1.9) -- (12.42, 1.9);
+  % MEM/WB -> WB
+  \draw[w] (12.78, 1.9) -- (13.075, 1.9);
+  \draw[w] (12.78, 0.3) -- (12.92, 0.3) -- (12.92, 1.3) -- (13.075, 1.3);
+  % right-to-left paths, around the bars (grey)
+  \draw[->, muted, line width=0.7pt] (mux3.east) -- (13.8, 1.6) -- (13.8, -0.6) -- (4.25, -0.6) -- (4.25, 1.5) -- (4.6, 1.5);
+  \draw[->, muted, line width=0.7pt] (10.18, 4.75) -- (10.7, 4.75) -- (10.7, 6.25) -- (-0.75, 6.25) -- (mux1.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-load-stages}{The load of Slides 22 to 26, one row per cycle: the units it uses are blue, with the right half for a read and the left half for a write.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % column x positions: unit boxes (width 1.3) and bars (width 0.4)
+  \def\uw{1.3}
+  \def\bw{0.4}
+  % header
+  \foreach \x/\lab in {0.65/{Instr.\\memory}, 1.95/{IF/ID}, 3.25/{Register\\file}, 4.55/{ID/EX}, 5.85/ALU, 7.15/{EX/MEM}, 8.45/{Data\\memory}, 9.75/{MEM/WB}, 11.05/{WB\\mux}} {
+    \node[align=center, font=\sffamily\small] at (\x, 0.75) {\lab};
+  }
+  \foreach \r/\lab in {0/{Cycle 1: IF}, 1/{Cycle 2: ID}, 2/{Cycle 3: EX}, 3/{Cycle 4: MEM}, 4/{Cycle 5: WB}} {
+    \pgfmathsetmacro{\y}{-0.8*\r}
+    \node[anchor=east] at (-0.15, \y) {\lab};
+  }
+  % shading: full boxes, left halves (write), right halves (read)
+  \foreach \r/\x/\wh in {2/5.85/1.1, 4/11.05/1.1} {
+    \fill[accent!45] (\x-\wh/2, -0.8*\r-0.28) rectangle (\x+\wh/2, -0.8*\r+0.28);
+  }
+  \foreach \r/\x/\wh in {0/1.95/0.4, 1/4.55/0.4, 2/7.15/0.4, 3/9.75/0.4, 4/3.25/1.1} {
+    \fill[accent!45] (\x-\wh/2, -0.8*\r-0.28) rectangle (\x, -0.8*\r+0.28);
+  }
+  \foreach \r/\x/\wh in {0/0.65/1.1, 1/1.95/0.4, 1/3.25/1.1, 2/4.55/0.4, 3/7.15/0.4, 3/8.45/1.1, 4/9.75/0.4} {
+    \fill[accent!45] (\x, -0.8*\r-0.28) rectangle (\x+\wh/2, -0.8*\r+0.28);
+  }
+  % outlines
+  \foreach \r in {0,...,4} {
+    \pgfmathsetmacro{\y}{-0.8*\r}
+    \foreach \x in {0.65, 3.25, 5.85, 8.45, 11.05} { \draw[ink, line width=0.6pt] (\x-0.55, \y-0.28) rectangle (\x+0.55, \y+0.28); }
+    \foreach \x in {1.95, 4.55, 7.15, 9.75} { \draw[amber, line width=0.6pt] (\x-0.2, \y-0.28) rectangle (\x+0.2, \y+0.28); }
+  }
+  \node[anchor=west, text=muted] at (-2.4, -4.05) {blue right half = read, blue left half = write, all blue = in use};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-write-register-fix}{The write register bug of Slide 26 (left) and the corrected datapath for the load of Slide 27 (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, box/.style={draw=ink, line width=0.7pt, fill=fillgray, rounded corners=2pt, align=center}, bar/.style={draw=amber, line width=0.8pt, fill=amberlight}]
+  \foreach \ox/\title in {0/{(a) Bug}, 8.4/{(b) Fix}} {
+    \begin{scope}[xshift=\ox cm]
+      \node[anchor=west, font=\sffamily\bfseries] at (-0.3, 3.75) {\title};
+      \foreach \x/\lab in {0.3/IF\slash ID, 3.3/ID\slash EX, 4.9/EX\slash MEM, 6.5/MEM\slash WB} {
+        \draw[bar] (\x-0.15, -0.6) rectangle (\x+0.15, 3.1);
+        \node[font=\sffamily\small, text=amber, rotate=90] at (\x, 1.25) {\lab};
+      }
+      \node[box, minimum width=1.8cm, minimum height=2.2cm] (rf) at (2.15, 1.6) {};
+      \node at (2.15, 0.25) {Register file};
+      \node[anchor=west] at (1.25, 2.35) {RN1};
+      \node[anchor=west] at (1.25, 1.85) {RN2};
+      \node[anchor=west] at (1.25, 1.35) {WN};
+      \node[anchor=west] at (1.25, 0.85) {WD};
+      \draw[->, ink, line width=0.7pt] (0.45, 2.35) -- (1.25, 2.35);
+      \draw[->, ink, line width=0.7pt] (0.45, 1.85) -- (1.25, 1.85);
+      \draw[->, ink, line width=0.7pt] (6.65, 0.2) -- (7.0, 0.2) -- (7.0, -0.9) -- (0.85, -0.9) -- (0.85, 0.85) -- (1.25, 0.85);
+      \node[anchor=north] at (3.9, -0.9) {write data from MEM/WB};
+    \end{scope}
+  }
+  % (a) red wire from IF/ID to WN
+  \draw[->, warnred, line width=1.2pt] (0.45, 1.35) -- (1.25, 1.35);
+  \node[text=warnred, anchor=west] at (-0.3, 3.35) {red: number from the instruction now in ID};
+  % (b) green wire through the registers
+  \begin{scope}[xshift=8.4cm]
+    \node[text=okgreen, anchor=west] at (-0.3, 3.35) {green: the load's own number, carried};
+    \draw[okgreen, line width=1.0pt] (0.45, 2.85) -- (3.15, 2.85);
+    \draw[okgreen, line width=1.0pt] (3.45, 2.85) -- (4.75, 2.85);
+    \draw[okgreen, line width=1.0pt] (5.05, 2.85) -- (6.35, 2.85);
+    \draw[->, okgreen, line width=1.0pt] (6.65, 2.85) -- (7.3, 2.85) -- (7.3, -1.45) -- (0.65, -1.45) -- (0.65, 1.35) -- (1.25, 1.35);
+    \node[text=okgreen, anchor=north] at (5.7, 2.8) {5 bits};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18a-corrected-datapath}{The corrected datapath of Slide 32: the 5-bit destination register number travels through ID/EX, EX/MEM and MEM/WB, which grow to 133, 102 and 69 bits.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, box/.style={draw=ink, line width=0.7pt, fill=fillgray, rounded corners=2pt, align=center}, w/.style={->, ink, line width=0.7pt}, bar/.style={draw=amber, line width=0.8pt, fill=amberlight}]
+  \foreach \x/\lab/\wid in {3.6/IF\slash ID/64, 7.2/ID\slash EX/133, 10.0/EX\slash MEM/102, 12.6/MEM\slash WB/69} {
+    \draw[bar] (\x-0.18, -0.25) rectangle (\x+0.18, 5.35);
+    \node[font=\sffamily\bfseries, text=amber] at (\x, -1.05) {\lab};
+    \node[font=\sffamily\bfseries, text=amber] at (\x, 5.75) {\wid\ bits};
+  }
+  \node[box, minimum width=0.7cm, minimum height=1.2cm] (pc) at (0.2, 2.5) {PC};
+  \node[box, minimum width=1.9cm, minimum height=1.8cm] (im) at (2.2, 2.3) {Instruction\\memory};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (add4) at (1.5, 4.6) {Add};
+  \node[left] at (0.55, 4.45) {4};
+  \draw[w] (0.55, 4.45) -- (1.05, 4.45);
+  \node[box, minimum width=2.1cm, minimum height=2.4cm] (rf) at (5.65, 2.4) {};
+  \node at (5.65, 0.92) {Register file};
+  \node[anchor=west] at (4.6, 3.3) {RN1};
+  \node[anchor=west] at (4.6, 2.7) {RN2};
+  \node[anchor=east] at (6.7, 3.0) {RD1};
+  \node[anchor=east] at (6.7, 1.8) {RD2};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, ellipse, minimum width=1.2cm, minimum height=0.5cm, inner sep=1pt] (se) at (5.65, 0.1) {EXTND};
+  \node[box, minimum width=1.0cm, minimum height=1.6cm] (alu) at (8.95, 2.4) {ALU};
+  \node[box, minimum width=0.9cm, minimum height=0.7cm] (addb) at (8.95, 4.75) {Add};
+  \node[box, minimum width=1.6cm, minimum height=1.8cm] (dm) at (11.3, 1.75) {Data\\memory};
+  \node[draw=ink, line width=0.7pt, fill=fillgray, minimum width=0.45cm, minimum height=0.9cm, inner sep=1pt] (mux3) at (13.3, 1.6) {M};
+  \node[anchor=west] at (4.6, 1.5) {WD};
+  \node[anchor=north] at (5.9, 3.6) {WN};
+  % main wires (simplified)
+  \draw[w] (pc.east) -- (im.west |- pc.east);
+  \draw[w] (0.75, 2.5) |- (1.05, 4.75);
+  \draw[w] (add4.east) -- (3.42, 4.6);
+  \draw[w] (3.15, 3.0) -- (3.42, 3.0);
+  \draw[w] (3.78, 4.6) -- (7.02, 4.6);
+  \draw[ink, line width=0.7pt] (3.78, 3.0) -- (3.95, 3.0);
+  \draw[ink, line width=0.7pt] (3.95, 3.3) -- (3.95, 0.1);
+  \draw[w] (3.95, 3.3) -- (4.6, 3.3);
+  \draw[w] (3.95, 2.7) -- (4.6, 2.7);
+  \draw[w] (3.95, 0.1) -- (se.west);
+  \draw[w] (6.7, 3.0) -- (7.02, 3.0);
+  \draw[w] (6.7, 1.8) -- (7.02, 1.8);
+  \draw[w] (se.east) -- (7.02, 0.1);
+  \draw[w] (7.38, 4.6) -- (8.1, 4.6) -- (8.1, 4.95) -- (8.5, 4.95);
+  \draw[w] (7.38, 3.0) -- (8.45, 3.0);
+  \draw[w] (7.38, 1.8) -- (8.45, 1.8);
+  \draw[w] (7.6, 1.8) |- (9.82, 1.0);
+  \draw[w] (addb.east) -- (9.82, 4.75);
+  \draw[w] (9.45, 2.0) -- (9.82, 2.0);
+  \draw[w] (10.18, 2.0) -- (10.5, 2.0);
+  \draw[w] (10.18, 1.0) -- (10.5, 1.0);
+  \draw[w] (12.1, 1.9) -- (12.42, 1.9);
+  \draw[w] (12.78, 1.9) -- (13.075, 1.9);
+  % write data back to WD (grey)
+  \draw[->, muted, line width=0.7pt] (mux3.east) -- (13.85, 1.6) -- (13.85, -0.6) -- (4.25, -0.6) -- (4.25, 1.5) -- (4.6, 1.5);
+  % the 5-bit destination number (green)
+  \draw[okgreen, line width=1.0pt] (3.95, 0.6) -- (7.02, 0.6);
+  \draw[okgreen, line width=1.0pt] (7.38, 0.6) -- (9.82, 0.6);
+  \draw[okgreen, line width=1.0pt] (10.18, 0.6) -- (12.42, 0.6);
+  \draw[->, okgreen, line width=1.0pt] (12.78, 0.6) -- (13.6, 0.6) -- (13.6, 6.25) -- (5.9, 6.25) -- (5.9, 3.6);
+  \fill[okgreen] (3.95, 0.6) circle (1.5pt);
+  \node[text=okgreen, anchor=south] at (10.0, 6.25) {5-bit destination register number};
+\end{tikzpicture}
+\end{diagram}

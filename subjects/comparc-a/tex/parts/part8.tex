@@ -2,12 +2,627 @@
 % Notes text lives only in web-content/part8.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l16-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part8
-% Check the TikZ alone with: tex/build-part.sh part8 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l16-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l16-moore-fsm-model}{Finite state machine structure from Slide 4: the next-state logic uses Current state and Inputs, while a Moore machine's Output function depends only on Current state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Outer dashed FSM container
+  \draw[muted, densely dashed, line width=0.8pt, rounded corners=6pt, fill=fillgray!30]
+    (1.3, -0.15) rectangle (11.5, 4.95);
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=west] at (1.55, 4.68) {Moore Finite State Machine (FSM)};
+
+  % Current state register
+  \draw[fill=oklight, draw=okgreen, line width=0.95pt, rounded corners=3pt] (2.2, 2.75) rectangle (4.5, 3.65);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (3.35, 3.20) {Current state\\register};
+  \draw[->, accent, line width=0.8pt] (3.35, 2.15) -- (3.35, 2.75);
+  \node[accent, font=\sffamily\scriptsize, anchor=north] at (3.35, 2.12) {Clock};
+
+  % Next-state function oval
+  \draw[fill=amberlight, draw=amber, line width=0.95pt] (7.85, 3.20) ellipse (1.65cm and 0.72cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.85, 3.20) {Next-state\\function};
+
+  % Output function oval
+  \draw[fill=accentlight, draw=accent, line width=0.95pt] (7.85, 1.15) ellipse (1.65cm and 0.65cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (7.85, 1.15) {Output\\function};
+
+  % Current state -> Next-state and Output
+  \draw[->, okgreen, line width=0.95pt] (4.5, 3.20) -- (6.20, 3.20);
+  \fill[okgreen] (5.25, 3.20) circle (2pt);
+  \draw[->, okgreen, line width=0.95pt] (5.25, 3.20) |- (6.20, 1.15);
+
+  % Next state feedback loop
+  \draw[->, amber, line width=0.95pt, rounded corners=4pt]
+    (9.50, 3.20) -- (10.55, 3.20) -- (10.55, 4.35) -- (1.75, 4.35) -- (1.75, 3.20) -- (2.2, 3.20);
+  \node[amber, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (6.4, 4.35) {Next state};
+
+  % External Inputs -> Next-state ONLY (Moore)
+  \node[violet, font=\sffamily\bfseries\scriptsize, anchor=east] at (0.85, 2.35) {Inputs (Op)};
+  \draw[->, violet, line width=0.95pt] (0.95, 2.35) -- (5.65, 2.35) |- (6.38, 2.90);
+
+  % Output arrow
+  \draw[->, accent, line width=1.05pt] (9.50, 1.15) -- (12.15, 1.15);
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=west] at (12.20, 1.15) {Control outputs};
+
+  % Moore note
+  \node[accent, font=\sffamily\scriptsize, anchor=east] at (11.25, 0.12) {Moore rule: outputs depend only on Current state};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-fsm-fetch-mem}{Shared fetch and decode states (0 and 1) and the four-state memory-reference FSM fragment (States 2, 3, 4, and 5) from Slides 5 and 6.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: Shared Fetch & Decode (States 0 and 1)
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (3.2, 5.45) {Shared by every instruction (Slide 5)};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (1.6, 3.85) circle (1.08cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (0.45, 4.75) {0: IF};
+  \node[ink, font=\ttfamily\tiny, align=center] at (1.6, 3.85) {MemRead\\ALUSrcA=0\\IorD=0, IRWrite\\ALUSrcB=01\\ALUOp=00\\PCWrite\\PCSource=00};
+  \draw[->, ink, line width=0.8pt] (0.05, 3.85) -- (0.52, 3.85);
+  \node[ink, font=\sffamily\scriptsize, anchor=south] at (0.25, 3.90) {Start};
+
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (4.8, 3.85) circle (0.95cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (3.75, 4.75) {1: ID};
+  \node[ink, font=\ttfamily\tiny, align=center] at (4.8, 3.85) {ALUSrcA=0\\ALUSrcB=11\\ALUOp=00};
+  \draw[->, accent, line width=0.9pt] (2.68, 3.85) -- (3.85, 3.85);
+
+  % Dispatch arcs out of State 1
+  \draw[->, okgreen, line width=0.8pt] (4.10, 3.18) -- (1.8, 1.80);
+  \node[okgreen, font=\sffamily\scriptsize, anchor=east] at (2.85, 2.35) {lw / sw};
+  \draw[->, amber, line width=0.8pt] (4.55, 2.93) -- (3.9, 1.80);
+  \node[amber, font=\sffamily\scriptsize] at (3.75, 2.15) {R};
+  \draw[->, violet, line width=0.8pt] (5.05, 2.93) -- (5.3, 1.80);
+  \node[violet, font=\sffamily\scriptsize] at (5.45, 2.25) {beq};
+  \draw[->, muted, line width=0.8pt] (5.45, 3.15) -- (6.5, 1.80);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (5.95, 2.45) {j};
+
+  \node[okgreen, font=\sffamily\scriptsize] at (1.8, 1.55) {State 2};
+  \node[amber,   font=\sffamily\scriptsize] at (3.9, 1.55) {State 6};
+  \node[violet,  font=\sffamily\scriptsize] at (5.3, 1.55) {State 8};
+  \node[muted,   font=\sffamily\scriptsize] at (6.5, 1.55) {State 9};
+
+  % Vertical separator
+  \draw[gridgray, densely dashed, line width=0.7pt] (7.25, 0.2) -- (7.25, 5.55);
+
+  % Right: Memory Reference FSM (States 2, 3, 4, 5)
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (10.5, 5.45) {Memory-reference FSM: 4 states (Slide 6)};
+  \draw[->, okgreen, line width=0.85pt] (10.0, 5.15) -- (10.0, 4.65);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (10.1, 4.95) {From 1 (lw or sw)};
+
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (10.0, 3.85) circle (0.80cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, anchor=east] at (9.12, 4.48) {2: Addr};
+  \node[ink, font=\ttfamily\tiny, align=center] at (10.0, 3.85) {ALUSrcA=1\\ALUSrcB=10\\ALUOp=00};
+
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (8.85, 2.15) circle (0.68cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, anchor=east] at (8.12, 2.68) {3: Read};
+  \node[ink, font=\ttfamily\tiny, align=center] at (8.85, 2.15) {MemRead\\IorD=1};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (11.35, 2.15) circle (0.68cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west] at (12.08, 2.68) {5: Write};
+  \node[ink, font=\ttfamily\tiny, align=center] at (11.35, 2.15) {MemWrite\\IorD=1};
+
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (8.85, 0.55) circle (0.68cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, anchor=east] at (8.12, 1.08) {4: WB};
+  \node[ink, font=\ttfamily\tiny, align=center] at (8.85, 0.55) {RegWrite\\MemtoReg=1\\RegDst=0};
+
+  \draw[->, okgreen, line width=0.85pt] (9.50, 3.22) -- node[left, font=\sffamily\scriptsize, okgreen] {lw} (9.15, 2.78);
+  \draw[->, amber, line width=0.85pt]   (10.50, 3.22) -- node[right, font=\sffamily\scriptsize, amber] {sw} (11.00, 2.78);
+  \draw[->, okgreen, line width=0.85pt] (8.85, 1.47) -- (8.85, 1.23);
+
+  \draw[->, muted, line width=0.8pt] (9.53, 0.55) -- (11.75, 0.55);
+  \draw[->, muted, line width=0.8pt] (11.35, 1.47) -- (11.35, 0.55);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (11.80, 0.55) {To State 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-fsm-rtype-branch-jump}{FSM fragments for R-type (States 6 and 7), branch completion (State 8), and jump completion (State 9) from Slides 7, 8, and 9.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Panel 1: R-type (States 6 and 7)
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (2.1, 4.45) {R-type: 2 states (Slide 7)};
+  \draw[->, amber, line width=0.85pt] (2.1, 4.15) -- (2.1, 3.65);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (2.18, 3.92) {From 1 (R)};
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (2.1, 2.85) circle (0.80cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=east] at (1.25, 3.48) {6: EX};
+  \node[ink, font=\ttfamily\tiny, align=center] at (2.1, 2.85) {ALUSrcA=1\\ALUSrcB=00\\ALUOp=10};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (2.1, 0.95) circle (0.78cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=east] at (1.25, 1.58) {7: WB};
+  \node[ink, font=\ttfamily\tiny, align=center] at (2.1, 0.95) {RegDst=1\\RegWrite\\MemtoReg=0};
+
+  \draw[->, amber, line width=0.85pt] (2.1, 2.05) -- (2.1, 1.73);
+  \draw[->, muted, line width=0.8pt] (2.88, 0.95) -- (3.85, 0.95);
+  \node[muted, font=\sffamily\scriptsize, anchor=north] at (3.50, 0.88) {To 0};
+
+  \draw[gridgray, densely dashed, line width=0.7pt] (4.35, 0.1) -- (4.35, 4.55);
+
+  % Panel 2: Branch (State 8)
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (6.7, 4.45) {Branch: 1 state (Slide 8)};
+  \draw[->, violet, line width=0.85pt] (6.7, 4.15) -- (6.7, 3.35);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (6.8, 3.75) {From 1 (beq)};
+  \draw[fill=violetlight, draw=violet, line width=0.9pt] (6.7, 2.35) circle (0.98cm);
+  \node[violet, font=\sffamily\bfseries\scriptsize, anchor=east] at (5.70, 3.15) {8: BEQ};
+  \node[ink, font=\ttfamily\tiny, align=center] at (6.7, 2.35) {ALUSrcA=1\\ALUSrcB=00\\ALUOp=01\\PCWriteCond\\PCSource=01};
+  \draw[->, muted, line width=0.8pt] (6.7, 1.37) -- (6.7, 0.65);
+  \node[muted, font=\sffamily\scriptsize, anchor=north] at (6.7, 0.60) {To State 0};
+
+  \draw[gridgray, densely dashed, line width=0.7pt] (9.15, 0.1) -- (9.15, 4.55);
+
+  % Panel 3: Jump (State 9)
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (11.3, 4.45) {Jump: 1 state (Slide 9)};
+  \draw[->, accent, line width=0.85pt] (11.3, 4.15) -- (11.3, 3.20);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (11.4, 3.68) {From 1 (j)};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (11.3, 2.35) circle (0.84cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=east] at (10.45, 3.05) {9: JMP};
+  \node[ink, font=\ttfamily\tiny, align=center] at (11.3, 2.35) {PCWrite\\PCSource=10};
+  \draw[->, muted, line width=0.8pt] (11.3, 1.51) -- (11.3, 0.65);
+  \node[muted, font=\sffamily\scriptsize, anchor=north] at (11.3, 0.60) {To State 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-complete-fsm}{Complete 10-state multicycle control FSM from Slide 10, showing all five execution rows (IF, ID, EX, MEM, WB) and every state transition condition.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Stage labels on far left
+  \node[warnred, font=\sffamily\bfseries\small] at (-0.65, 6.20) {IF / ID};
+  \node[warnred, font=\sffamily\bfseries\small] at (-0.65, 3.85) {EX};
+  \node[warnred, font=\sffamily\bfseries\small] at (-0.65, 1.85) {MEM};
+  \node[warnred, font=\sffamily\bfseries\small] at (-0.65, 0.00) {WB};
+
+  % State 0 (IF) and State 1 (ID)
+  \draw[fill=accentlight, draw=accent, line width=0.95pt] (4.3, 6.20) circle (1.02cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (3.20, 7.08) {0};
+  \node[ink, font=\ttfamily\tiny, align=center] at (4.3, 6.20) {MemRead\\ALUSrcA=0\\IorD=0, IRWrite\\ALUSrcB=01\\ALUOp=00\\PCWrite\\PCSource=00};
+  \draw[->, ink, line width=0.85pt] (2.45, 6.20) -- (3.28, 6.20);
+  \node[ink, font=\sffamily\scriptsize, anchor=south] at (2.82, 6.24) {Start};
+
+  \draw[fill=accentlight, draw=accent, line width=0.95pt] (8.1, 6.20) circle (0.85cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (7.18, 6.95) {1};
+  \node[ink, font=\ttfamily\tiny, align=center] at (8.1, 6.20) {ALUSrcA=0\\ALUSrcB=11\\ALUOp=00};
+  \draw[->, accent, line width=0.95pt] (5.32, 6.20) -- (7.25, 6.20);
+
+  % Row EX: States 2, 6, 8, 9
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (2.0, 3.85) circle (0.78cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (1.15, 4.52) {2};
+  \node[ink, font=\ttfamily\tiny, align=center] at (2.0, 3.85) {ALUSrcA=1\\ALUSrcB=10\\ALUOp=00};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (5.9, 3.85) circle (0.78cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (5.05, 4.52) {6};
+  \node[ink, font=\ttfamily\tiny, align=center] at (5.9, 3.85) {ALUSrcA=1\\ALUSrcB=00\\ALUOp=10};
+
+  \draw[fill=violetlight, draw=violet, line width=0.9pt] (8.6, 3.85) circle (0.90cm);
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (7.65, 4.62) {8};
+  \node[ink, font=\ttfamily\tiny, align=center] at (8.6, 3.85) {ALUSrcA=1\\ALUSrcB=00\\ALUOp=01\\PCWriteCond\\PCSource=01};
+
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (11.1, 3.85) circle (0.75cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (10.30, 4.52) {9};
+  \node[ink, font=\ttfamily\tiny, align=center] at (11.1, 3.85) {PCWrite\\PCSource=10};
+
+  % Arcs from State 1 to 2, 6, 8, 9
+  \draw[->, okgreen, line width=0.85pt] (7.38, 5.75) -- node[above, sloped, font=\sffamily\scriptsize, okgreen] {Op=lw or sw} (2.75, 4.18);
+  \draw[->, amber,   line width=0.85pt] (7.60, 5.52) -- node[above, sloped, font=\sffamily\scriptsize, amber] {R-type} (6.35, 4.52);
+  \draw[->, violet,  line width=0.85pt] (8.25, 5.36) -- node[right, font=\sffamily\scriptsize, violet] {beq} (8.45, 4.74);
+  \draw[->, accent,  line width=0.85pt] (8.72, 5.62) -- node[above, sloped, font=\sffamily\scriptsize, accent] {Op=j} (10.65, 4.48);
+
+  % Row MEM: States 3, 5, 7
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (1.1, 1.85) circle (0.68cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.35, 2.42) {3};
+  \node[ink, font=\ttfamily\tiny, align=center] at (1.1, 1.85) {MemRead\\IorD=1};
+
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (3.2, 1.85) circle (0.68cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (2.45, 2.42) {5};
+  \node[ink, font=\ttfamily\tiny, align=center] at (3.2, 1.85) {MemWrite\\IorD=1};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (5.9, 1.85) circle (0.76cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (5.05, 2.48) {7};
+  \node[ink, font=\ttfamily\tiny, align=center] at (5.9, 1.85) {RegDst=1\\RegWrite\\MemtoReg=0};
+
+  % Arcs EX -> MEM
+  \draw[->, okgreen, line width=0.85pt] (1.60, 3.18) -- node[left, font=\sffamily\scriptsize, okgreen] {lw} (1.28, 2.52);
+  \draw[->, okgreen, line width=0.85pt] (2.45, 3.20) -- node[right, font=\sffamily\scriptsize, okgreen] {sw} (2.92, 2.48);
+  \draw[->, amber,   line width=0.85pt] (5.9, 3.07) -- (5.9, 2.61);
+
+  % Row WB: State 4
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt] (1.1, 0.00) circle (0.72cm);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.32, 0.60) {4};
+  \node[ink, font=\ttfamily\tiny, align=center] at (1.1, 0.00) {RegDst=0\\RegWrite\\MemtoReg=1};
+  \draw[->, okgreen, line width=0.85pt] (1.1, 1.17) -- (1.1, 0.72);
+
+  % Return bus back to State 0
+  \draw[->, muted, line width=0.95pt, rounded corners=4pt]
+    (1.82, 0.00) -- (12.45, 0.00) -- (12.45, 7.65) -- (4.30, 7.65) -- (4.30, 7.22);
+  \draw[muted, line width=0.85pt] (3.20, 1.17) -- (3.20, 0.00);
+  \draw[muted, line width=0.85pt] (5.90, 1.09) -- (5.90, 0.00);
+  \draw[muted, line width=0.85pt] (8.60, 2.95) -- (8.60, 2.45) -- (12.45, 2.45);
+  \draw[muted, line width=0.85pt] (11.10, 3.10) -- (11.10, 2.80) -- (12.45, 2.80);
+  \node[muted, font=\sffamily\scriptsize, anchor=south] at (8.5, 0.06) {All completion states (4, 5, 7, 8, 9) return to State 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-datapath-control-ii}{Multicycle MIPS datapath with Control II (Slide 14), showing the shared Memory, IR, MDR, A, B, ALUOut, the PCWrite/PCWriteCond gates, and the 3-way PCSource multiplexor.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Control Unit oval at top
+  \draw[fill=amberlight, draw=amber, line width=0.95pt] (4.9, 5.15) ellipse (0.85cm and 0.95cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (4.9, 5.15) {Main\\Control\\FSM};
+
+  % PCWriteCond AND Zero -> OR with PCWrite
+  \draw[fill=amberlight, draw=amber, line width=0.7pt, rounded corners=2pt] (2.65, 5.55) rectangle (3.20, 5.95);
+  \node[amber, font=\sffamily\scriptsize] at (2.925, 5.75) {\&};
+  \draw[fill=amberlight, draw=amber, line width=0.7pt, rounded corners=2pt] (1.75, 5.35) rectangle (2.30, 5.75);
+  \node[amber, font=\sffamily\scriptsize] at (2.025, 5.55) {$\ge 1$};
+  \draw[->, amber, line width=0.7pt] (4.10, 5.55) -- (3.20, 5.65);
+  \draw[->, amber, line width=0.7pt] (4.06, 5.30) -- (2.30, 5.45);
+  \draw[->, amber, line width=0.7pt] (2.65, 5.70) -- (2.30, 5.65);
+  \node[amber, font=\sffamily\scriptsize, anchor=south] at (3.25, 5.98) {PCWriteCond / PCWrite};
+
+  % PC
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=2pt] (0.2, 2.00) rectangle (0.72, 3.25);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.46, 2.625) {PC};
+  \draw[->, amber, line width=0.75pt] (1.75, 5.55) -- (0.46, 5.55) -- (0.46, 3.25);
+
+  % IorD MUX
+  \draw[fill=accentlight, draw=accent, line width=0.8pt, rounded corners=4pt] (1.10, 1.95) rectangle (1.50, 2.95);
+  \node[accent, font=\sffamily\scriptsize] at (1.30, 2.45) {M};
+  \draw[->, okgreen, line width=0.8pt] (0.72, 2.65) -- (1.10, 2.65);
+
+  % Shared Memory
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=3pt] (1.90, 1.50) rectangle (3.30, 3.30);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.60, 2.40) {Shared\\Memory};
+  \draw[->, accent, line width=0.8pt] (1.50, 2.45) -- (1.90, 2.45);
+
+  % IR and MDR
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (3.85, 2.20) rectangle (4.70, 3.60);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (4.275, 2.90) {IR};
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (3.85, 0.90) rectangle (4.70, 1.85);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (4.275, 1.375) {MDR};
+  \draw[->, accent, line width=0.8pt] (3.30, 2.55) -- (3.60, 2.55) |- (3.85, 2.90);
+  \draw[->, accent, line width=0.8pt] (3.60, 2.55) |- (3.85, 1.375);
+
+  % IR opcode -> Control
+  \draw[->, violet, line width=0.8pt] (4.275, 3.60) -- (4.275, 4.00) -- (4.9, 4.00) -- (4.9, 4.20);
+  \node[violet, font=\sffamily\scriptsize, anchor=west] at (4.95, 4.00) {Op[31:26]};
+
+  % Register File
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (5.55, 1.75) rectangle (7.05, 3.45);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (6.30, 2.60) {Register\\File};
+  \draw[->, okgreen, line width=0.75pt] (4.70, 3.15) -- (5.55, 3.15);
+  \draw[->, okgreen, line width=0.75pt] (4.70, 2.65) -- (5.55, 2.65);
+  \draw[->, okgreen, line width=0.75pt] (4.70, 1.375) -- (5.15, 1.375) |- (5.55, 2.05);
+
+  % A and B registers
+  \draw[fill=oklight, draw=okgreen, line width=0.8pt, rounded corners=2pt] (7.45, 2.85) rectangle (7.90, 3.40);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (7.675, 3.125) {A};
+  \draw[fill=oklight, draw=okgreen, line width=0.8pt, rounded corners=2pt] (7.45, 1.85) rectangle (7.90, 2.40);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (7.675, 2.125) {B};
+  \draw[->, okgreen, line width=0.75pt] (7.05, 3.125) -- (7.45, 3.125);
+  \draw[->, okgreen, line width=0.75pt] (7.05, 2.125) -- (7.45, 2.125);
+
+  % ALUSrcA and ALUSrcB MUXes
+  \draw[fill=amberlight, draw=amber, line width=0.8pt, rounded corners=4pt] (8.30, 2.80) rectangle (8.68, 3.55);
+  \node[amber, font=\sffamily\scriptsize] at (8.49, 3.175) {M};
+  \draw[fill=amberlight, draw=amber, line width=0.8pt, rounded corners=4pt] (8.30, 1.35) rectangle (8.68, 2.45);
+  \node[amber, font=\sffamily\scriptsize] at (8.49, 1.90) {M};
+  \draw[->, okgreen, line width=0.75pt] (7.90, 3.125) -- (8.30, 3.125);
+  \draw[->, okgreen, line width=0.75pt] (7.90, 2.125) -- (8.30, 2.125);
+  \node[muted, font=\ttfamily\scriptsize, anchor=east] at (8.28, 1.85) {4};
+  \node[muted, font=\sffamily\scriptsize, anchor=north] at (8.49, 1.32) {ALUSrcB};
+
+  % ALU
+  \draw[fill=amberlight, draw=amber, line width=0.9pt]
+    (9.10, 3.55) -- (10.15, 3.15) -- (10.15, 2.10) -- (9.10, 1.70) -- (9.10, 2.45) -- (9.40, 2.625) -- (9.10, 2.80) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (9.72, 2.625) {ALU};
+  \draw[->, amber, line width=0.8pt] (8.68, 3.175) -- (9.10, 3.175);
+  \draw[->, amber, line width=0.8pt] (8.68, 2.05) -- (9.10, 2.05);
+
+  % ALUOut register
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=2pt] (10.50, 2.25) rectangle (11.70, 2.95);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (11.10, 2.60) {ALUOut};
+  \draw[->, amber, line width=0.85pt] (10.15, 2.60) -- (10.50, 2.60);
+
+  % PCSource 3-way MUX (0: ALU, 1: ALUOut, 2: Jump)
+  \draw[fill=violetlight, draw=violet, line width=0.9pt, rounded corners=5pt] (12.20, 3.30) rectangle (12.90, 4.70);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (12.55, 4.00) {PC\\Src\\MUX};
+  \draw[->, amber, line width=0.8pt] (10.35, 2.60) -- (10.35, 4.45) -- (12.20, 4.45);
+  \draw[->, okgreen, line width=0.8pt] (11.70, 2.60) -- (11.92, 2.60) -- (11.92, 4.00) -- (12.20, 4.00);
+  \draw[->, violet, line width=0.8pt] (11.00, 3.55) -- (12.20, 3.55);
+  \node[violet, font=\sffamily\scriptsize, fill=white, inner sep=1pt, anchor=east] at (10.96, 3.55) {Jump addr};
+
+  % Zero wire back to AND gate
+  \draw[->, accent, line width=0.75pt] (10.15, 2.95) -- (10.45, 2.95) -- (10.45, 5.85) -- (3.20, 5.85);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (7.3, 5.86) {Zero};
+
+  % PCSource MUX output back to PC
+  \draw[->, violet, line width=0.95pt, rounded corners=4pt]
+    (12.90, 4.00) -- (13.30, 4.00) -- (13.30, 6.45) -- (-0.15, 6.45) -- (-0.15, 2.625) -- (0.2, 2.625);
+
+  % ALUOut feedback to IorD MUX and RF WD
+  \draw[->, okgreen, line width=0.8pt, rounded corners=3pt]
+    (11.10, 2.25) -- (11.10, 0.35) -- (0.92, 0.35) -- (0.92, 2.20) -- (1.10, 2.20);
+  \node[muted, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (6.5, 0.35) {ALUOut back to IorD MUX (address) and RF Write data};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-cycle-timeline}{21-cycle multicycle execution timeline for Slide 11's five-instruction sequence (lw, lw, beq, add, sw), marking Cycle 8 (second lw address calculation) and Cycle 16 (add execution).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, x=0.56cm, y=1cm]
+  % Cycle numbers 1..21
+  \foreach \c in {1,...,21} {
+    \node[muted, font=\sffamily\scriptsize] at (\c-0.5, 3.15) {\c};
+  }
+
+  % Row of 21 cycle boxes:
+  % lw1: 1-5 (0,1,2,3,4), lw2: 6-10 (0,1,2,3,4), beq: 11-13 (0,1,8), add: 14-17 (0,1,6,7), sw: 18-21 (0,1,2,5)
+  \foreach \c/\st/\col/\fcol in {%
+    1/0/accent/accentlight, 2/1/accent/accentlight, 3/2/accent/accentlight, 4/3/accent/accentlight, 5/4/accent/accentlight,%
+    6/0/okgreen/oklight,    7/1/okgreen/oklight,    8/2/okgreen/oklight,    9/3/okgreen/oklight,    10/4/okgreen/oklight,%
+    11/0/violet/violetlight, 12/1/violet/violetlight, 13/8/violet/violetlight,%
+    14/0/amber/amberlight,  15/1/amber/amberlight,  16/6/amber/amberlight,  17/7/amber/amberlight,%
+    18/0/accent/accentlight, 19/1/accent/accentlight, 20/2/accent/accentlight, 21/5/accent/accentlight%
+  } {
+    \draw[\col, fill=\fcol, line width=0.7pt] (\c-1, 2.05) rectangle (\c, 2.85);
+    \node[\col, font=\ttfamily\bfseries\scriptsize] at (\c-0.5, 2.45) {S\st};
+  }
+
+  % Instruction span brackets above
+  \draw[<->, accent, line width=0.7pt]  (0.08, 3.55) -- node[above, font=\ttfamily\scriptsize, accent]  {lw \$t2 (5)} (4.92, 3.55);
+  \draw[<->, okgreen, line width=0.7pt] (5.08, 3.55) -- node[above, font=\ttfamily\scriptsize, okgreen] {lw \$t3 (5)} (9.92, 3.55);
+  \draw[<->, violet, line width=0.7pt]  (10.08, 3.55) -- node[above, font=\ttfamily\scriptsize, violet] {beq (3)} (12.92, 3.55);
+  \draw[<->, amber, line width=0.7pt]   (13.08, 3.55) -- node[above, font=\ttfamily\scriptsize, amber]  {add (4)} (16.92, 3.55);
+  \draw[<->, accent, line width=0.7pt]  (17.08, 3.55) -- node[above, font=\ttfamily\scriptsize, accent] {sw (4)} (20.92, 3.55);
+
+  % Highlight Cycle 8 and Cycle 16 with strong borders and callouts below
+  \draw[warnred, line width=1.4pt] (7, 2.05) rectangle (8, 2.85);
+  \draw[->, warnred, line width=0.9pt] (7.5, 1.35) -- (7.5, 2.02);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, align=center, anchor=north] at (7.5, 1.32) {Cycle 8: State 2\\2nd \texttt{lw} addr calc};
+
+  \draw[warnred, line width=1.4pt] (15, 2.05) rectangle (16, 2.85);
+  \draw[->, warnred, line width=0.9pt] (15.5, 1.35) -- (15.5, 2.02);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, align=center, anchor=north] at (15.5, 1.32) {Cycle 16: State 6\\\texttt{add \$t2 + \$t3}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-control-block-io}{High-level FSM control block from Slide 15: 6 opcode bits and 4 state register bits feed combinational control logic, producing 16 control outputs and 4 next-state bits.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Combinational control logic box
+  \draw[fill=accentlight!60, draw=accent, line width=1.0pt, rounded corners=4pt] (1.7, 2.2) rectangle (8.7, 5.5);
+  \node[accent, font=\sffamily\bfseries\small, align=center] at (5.2, 4.30) {Combinational Control Logic\\(PLA or ROM)};
+  \node[muted, font=\sffamily\scriptsize, align=center] at (5.2, 2.90) {10 inputs (6 Op + 4 State)\\20 outputs (16 Control + 4 Next-State)};
+
+  % Opcode input register at bottom left
+  \draw[fill=violetlight, draw=violet, line width=0.9pt, rounded corners=3pt] (1.6, 0.55) rectangle (5.2, 1.35);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (3.4, 0.95) {IR Opcode field\\\texttt{Op5..Op0} (6 bits)};
+  \draw[->, violet, line width=1.0pt] (3.4, 1.35) -- node[left, font=\sffamily\scriptsize, violet] {6} (3.4, 2.2);
+
+  % State register at bottom right
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (5.8, 0.55) rectangle (8.8, 1.35);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (7.3, 0.95) {State register\\\texttt{S3..S0} (4 bits)};
+  \draw[->, okgreen, line width=1.0pt] (7.3, 1.35) -- node[left, font=\sffamily\scriptsize, okgreen] {4} (7.3, 2.2);
+
+  % 16 Control outputs on upper right
+  \draw[->, amber, line width=1.2pt] (8.7, 4.45) -- (10.6, 4.45);
+  \draw[amber, line width=0.8pt] (9.45, 4.30) -- (9.65, 4.60);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west, align=left] at (10.65, 4.45) {16 datapath control bits\\(\texttt{PCWrite}, \texttt{IorD}, \texttt{ALUOp}, ...)};
+
+  % 4 Next-state outputs looping back to State register
+  \draw[->, okgreen, line width=1.1pt, rounded corners=4pt]
+    (8.7, 2.95) -- (9.95, 2.95) -- (9.95, 0.95) -- (8.8, 0.95);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=west] at (10.05, 2.00) {NS3..NS0 (4 bits)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-pla-structure}{PLA implementation of the multicycle FSM (Slide 21): 10 inputs feed the upper AND plane generating 17 shared product terms, which feed the lower OR plane for 20 outputs.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % AND plane box
+  \draw[fill=accentlight!55, draw=accent, line width=0.95pt, rounded corners=4pt] (3.1, 3.00) rectangle (10.1, 5.45);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (6.6, 5.15) {AND plane (10 inputs $\times$ 17 product terms)};
+
+  % OR plane box
+  \draw[fill=amberlight!55, draw=amber, line width=0.95pt, rounded corners=4pt] (3.1, 0.25) rectangle (10.1, 2.45);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (6.6, 0.55) {OR plane (20 outputs $\times$ 17 product terms)};
+
+  % Input lines entering AND plane from left
+  \foreach \y/\lbl in {4.65/{Op5..Op0 (6)}, 4.10/{S3, S2 (2)}, 3.55/{S1, S0 (2)}} {
+    \draw[->, violet, line width=0.8pt] (1.2, \y) -- (3.1, \y);
+    \node[violet, font=\ttfamily\scriptsize, anchor=east] at (1.1, \y) {\lbl};
+  }
+  \node[muted, font=\sffamily\scriptsize, anchor=east] at (1.1, 3.05) {(true \& inverted)};
+
+  % Representative vertical product term lines connecting AND -> OR plane
+  \foreach \x in {4.1, 4.9, 5.7, 6.5, 7.3, 8.1, 8.9} {
+    \draw[ink, line width=0.65pt] (\x, 4.85) -- (\x, 0.85);
+  }
+  % Highlight two product terms for IorD = State3 + State5
+  \draw[okgreen, line width=1.4pt] (5.7, 4.85) -- (5.7, 0.85);
+  \draw[okgreen, line width=1.4pt] (7.3, 4.85) -- (7.3, 0.85);
+  \fill[okgreen] (5.7, 4.10) circle (2.2pt);
+  \fill[okgreen] (5.7, 3.55) circle (2.2pt);
+  \fill[okgreen] (7.3, 4.10) circle (2.2pt);
+  \fill[okgreen] (7.3, 3.55) circle (2.2pt);
+  \fill[okgreen] (5.7, 1.95) circle (2.4pt);
+  \fill[okgreen] (7.3, 1.95) circle (2.4pt);
+
+  \node[okgreen, font=\sffamily\scriptsize, fill=white, inner sep=1pt] at (6.5, 2.72) {17 vertical product lines};
+
+  % Output lines exiting OR plane to right
+  \draw[->, okgreen, line width=1.1pt] (3.6, 1.95) -- (10.8, 1.95);
+  \node[okgreen, font=\ttfamily\bfseries\scriptsize, anchor=west] at (10.85, 1.95) {IorD = State3 + State5};
+  \draw[->, amber, line width=0.8pt] (3.6, 1.45) -- (10.8, 1.45);
+  \node[amber, font=\sffamily\scriptsize, anchor=west] at (10.85, 1.45) {15 other control bits};
+  \draw[->, accent, line width=0.8pt] (3.6, 0.98) -- (10.8, 0.98);
+  \node[accent, font=\ttfamily\scriptsize, anchor=west] at (10.85, 0.98) {NS3..NS0 (4 bits)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-rom-vs-pla-split}{Comparing an unsplit ROM (20,480 bits), a split two-ROM design (4,352 bits), and a PLA (510 cells) for the 10-state multicycle FSM (Slides 22 and 23).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Option 1: Unsplit ROM
+  \draw[fill=warnlight, draw=warnred, line width=0.9pt, rounded corners=4pt] (0.0, 0.4) rectangle (3.8, 3.6);
+  \node[warnred, font=\sffamily\bfseries\small] at (1.9, 3.25) {1. Unsplit ROM};
+  \node[ink, font=\sffamily\scriptsize, align=center] at (1.9, 2.35) {10 inputs $\to$ 20 outputs\\$2^{10} \times 20$ bits};
+  \node[warnred, font=\sffamily\bfseries\small] at (1.9, 1.05) {20,480 bits};
+
+  % Option 2: Split ROM (Slide 23)
+  \draw[fill=amberlight, draw=amber, line width=0.9pt, rounded corners=4pt] (4.15, 0.4) rectangle (9.15, 3.6);
+  \node[amber, font=\sffamily\bfseries\small] at (6.65, 3.25) {2. Split ROM (Slide 23)};
+  \draw[fill=white, draw=amber, line width=0.6pt] (4.35, 2.15) rectangle (8.95, 2.85);
+  \node[ink, font=\sffamily\scriptsize] at (6.65, 2.50) {Outputs: $2^4 \times 16 = 256$ bits};
+  \draw[fill=white, draw=amber, line width=0.6pt] (4.35, 1.30) rectangle (8.95, 2.00);
+  \node[ink, font=\sffamily\scriptsize] at (6.65, 1.65) {Next state: $2^{10} \times 4 = 4096$ bits};
+  \node[amber, font=\sffamily\bfseries\small] at (6.65, 0.80) {4,352 bits ($\approx 4.3$ K)};
+
+  % Option 3: PLA (Slide 23)
+  \draw[fill=oklight, draw=okgreen, line width=0.95pt, rounded corners=4pt] (9.5, 0.4) rectangle (13.6, 3.6);
+  \node[okgreen, font=\sffamily\bfseries\small] at (11.55, 3.25) {3. Shared PLA};
+  \node[ink, font=\sffamily\scriptsize, align=center] at (11.55, 2.30) {17 shared product terms\\$(10 \times 17) + (20 \times 17)$\\$= 170 + 340$};
+  \node[okgreen, font=\sffamily\bfseries\small] at (11.55, 1.00) {510 PLA cells};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-microsequencer}{Microprogrammed control hardware and Address Select Logic (Slides 27 and 28): AddrCtl selects 0 (Fetch), Dispatch ROM 1, Dispatch ROM 2, or State + 1 (Seq).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top: Microcode Storage (PLA or ROM)
+  \draw[fill=accentlight, draw=accent, line width=0.95pt, rounded corners=4pt] (4.6, 4.95) rectangle (9.6, 6.45);
+  \node[accent, font=\sffamily\bfseries\small, align=center] at (7.1, 5.75) {Microcode Storage\\(ROM or PLA)};
+  \draw[->, amber, line width=1.1pt] (9.6, 5.95) -- (11.5, 5.95);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west] at (11.55, 5.95) {Datapath control};
+
+  % State / Microprogram Counter register
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (4.6, 3.65) rectangle (9.6, 4.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (7.1, 3.975) {Microprogram Counter (State)};
+  \draw[->, okgreen, line width=0.95pt] (7.1, 4.30) -- (7.1, 4.95);
+
+  % +1 Adder on left
+  \draw[fill=amberlight, draw=amber, line width=0.9pt]
+    (1.2, 3.90) -- (3.6, 3.90) -- (3.1, 3.05) -- (1.7, 3.05) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (2.4, 3.45) {Adder};
+  \draw[->, amber, line width=0.85pt] (1.8, 4.55) -- (1.8, 3.90);
+  \node[amber, font=\ttfamily\bfseries\scriptsize, anchor=south] at (1.8, 4.58) {1};
+  \fill[okgreen] (7.1, 4.62) circle (2pt);
+  \draw[->, okgreen, line width=0.85pt] (7.1, 4.62) -- (3.0, 4.62) -- (3.0, 3.90);
+
+  % Address Select Logic dashed container
+  \draw[violet, densely dashed, line width=0.85pt, rounded corners=4pt] (3.65, 0.85) rectangle (10.7, 3.35);
+  \node[violet, font=\sffamily\bfseries\scriptsize, anchor=west] at (3.80, 3.14) {Address Select Logic};
+
+  % 4-to-1 MUX inside Address Select Logic
+  \draw[fill=violetlight, draw=violet, line width=0.9pt, rounded corners=8pt] (5.4, 2.25) rectangle (8.8, 2.95);
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (7.1, 2.70) {4-to-1 MUX};
+  \node[ink, font=\ttfamily\scriptsize] at (5.85, 2.40) {3};
+  \node[ink, font=\ttfamily\scriptsize] at (6.65, 2.40) {2};
+  \node[ink, font=\ttfamily\scriptsize] at (7.55, 2.40) {1};
+  \node[ink, font=\ttfamily\scriptsize] at (8.35, 2.40) {0};
+  \draw[->, violet, line width=0.9pt] (7.1, 2.95) -- (7.1, 3.65);
+
+  % Sequencing control (AddrCtl) feedback from Microcode storage
+  \draw[->, accent, line width=0.9pt, rounded corners=3pt] (9.6, 5.25) -- (11.25, 5.25) -- (11.25, 2.60) -- (8.8, 2.60);
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=west] at (11.32, 3.95) {\texttt{AddrCtl} (Seq)};
+
+  % Input 3 from +1 Adder
+  \draw[->, amber, line width=0.9pt] (2.4, 3.05) -- (2.4, 1.98) -- (5.85, 1.98) -- (5.85, 2.25);
+
+  % Input 0 constant (Fetch = 0)
+  \draw[->, okgreen, line width=0.85pt] (8.35, 1.92) -- (8.35, 2.25);
+  \node[okgreen, font=\ttfamily\bfseries\scriptsize, anchor=west] at (8.45, 2.02) {0 (Fetch)};
+
+  % Dispatch ROM 2 and Dispatch ROM 1
+  \draw[fill=accentlight, draw=accent, line width=0.8pt, rounded corners=2pt] (4.50, 1.10) rectangle (6.90, 1.60);
+  \node[accent, font=\sffamily\scriptsize] at (5.70, 1.35) {Dispatch ROM 2};
+  \draw[fill=accentlight, draw=accent, line width=0.8pt, rounded corners=2pt] (7.25, 1.10) rectangle (9.65, 1.60);
+  \node[accent, font=\sffamily\scriptsize] at (8.45, 1.35) {Dispatch ROM 1};
+
+  \draw[->, accent, line width=0.8pt] (6.65, 1.60) -- (6.65, 2.25);
+  \draw[->, accent, line width=0.8pt] (7.55, 1.60) -- (7.55, 2.25);
+
+  % IR Opcode bottom box
+  \draw[fill=fillgray, draw=muted, line width=0.85pt, rounded corners=3pt] (5.1, -0.15) rectangle (9.1, 0.40);
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (7.1, 0.125) {IR Opcode field (\texttt{Op5..Op0})};
+  \draw[->, ink, line width=0.8pt] (7.1, 0.40) -- (7.1, 0.65) -| (5.70, 1.10);
+  \draw[->, ink, line width=0.8pt] (7.1, 0.65) -| (8.45, 1.10);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-fsm-exceptions}{Exception-handling states 10 (Undefined Instruction) and 11 (Arithmetic Overflow) attached to the multicycle FSM (Slides 30 and 31), noting the corrected State 6 overflow transition.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Source states from main FSM on top
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (2.4, 4.55) circle (0.72cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.4, 4.55) {State 1\\(ID)};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (7.2, 4.55) circle (0.72cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.2, 4.55) {State 6\\(R-EX)};
+
+  \draw[fill=amberlight, draw=amber, line width=0.9pt] (10.6, 4.55) circle (0.72cm);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (10.6, 4.55) {State 7\\(R-WB)};
+
+  \draw[->, amber, line width=0.85pt] (7.92, 4.55) -- node[above, font=\sffamily\scriptsize, amber] {$\overline{\text{Overflow}}$} (9.88, 4.55);
+
+  % State 10: Undefined Instruction
+  \draw[fill=warnlight, draw=warnred, line width=0.95pt] (2.4, 1.65) circle (1.18cm);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=east] at (1.15, 2.75) {10: Undefined};
+  \node[ink, font=\ttfamily\tiny, align=center] at (2.4, 1.65) {IntCause = 0\\CauseWrite\\ALUSrcA = 0\\ALUSrcB = 01\\ALUOp = 01\\EPCWrite\\PCWrite\\PCSource = 11};
+
+  % State 11: Arithmetic Overflow
+  \draw[fill=warnlight, draw=warnred, line width=0.95pt] (8.9, 1.65) circle (1.18cm);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (10.15, 2.75) {11: Overflow};
+  \node[ink, font=\ttfamily\tiny, align=center] at (8.9, 1.65) {IntCause = 1\\CauseWrite\\ALUSrcA = 0\\ALUSrcB = 01\\ALUOp = 01\\EPCWrite\\PCWrite\\PCSource = 11};
+
+  % Arcs into States 10 and 11
+  \draw[->, warnred, line width=0.95pt] (2.4, 3.83) -- node[right, font=\sffamily\scriptsize, warnred] {Op = other} (2.4, 2.83);
+  \draw[->, warnred, line width=0.95pt] (7.62, 3.96) -- node[left, font=\sffamily\scriptsize, warnred] {Overflow (safe)} (8.28, 2.68);
+  \draw[->, muted, densely dashed, line width=0.85pt] (10.18, 3.96) -- node[right, font=\sffamily\scriptsize, muted] {Slide 31 text} (9.52, 2.68);
+
+  % Return to State 0
+  \draw[->, okgreen, line width=0.95pt] (3.58, 1.65) -- (5.05, 1.65);
+  \draw[->, okgreen, line width=0.95pt] (7.72, 1.65) -- (6.25, 1.65);
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (5.05, 1.25) rectangle (6.25, 2.05);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.65, 1.65) {To\\State 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-exception-hardware}{Datapath additions required for exception handling (Slide 32): EPC stores PC - 4 from the ALU, Cause records IntCause (0 or 1), and PCSource expands to 4 inputs including 0xC000 0000.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % ALU computing PC - 4
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (1.3, 4.10) -- (2.6, 3.60) -- (2.6, 2.35) -- (1.3, 1.85) -- (1.3, 2.75) -- (1.68, 2.975) -- (1.3, 3.20) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (2.10, 2.975) {ALU};
+  \draw[->, okgreen, line width=0.85pt] (0.2, 3.65) -- (1.3, 3.65);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (0.15, 3.65) {PC};
+  \draw[->, accent, line width=0.85pt] (0.2, 2.30) -- (1.3, 2.30);
+  \node[accent, font=\ttfamily\scriptsize, anchor=east] at (0.15, 2.30) {4};
+  \node[amber, font=\sffamily\scriptsize, anchor=south] at (2.05, 4.12) {Sub (\texttt{ALUOp=01})};
+
+  % EPC register
+  \draw[fill=oklight, draw=okgreen, line width=0.95pt, rounded corners=3pt] (4.1, 2.50) rectangle (6.0, 3.45);
+  \node[okgreen, font=\sffamily\bfseries\small] at (5.05, 3.12) {EPC};
+  \node[ink, font=\ttfamily\scriptsize] at (5.05, 2.72) {holds PC - 4};
+  \draw[->, amber, line width=1.0pt] (2.6, 2.975) -- node[above, font=\ttfamily\scriptsize, amber] {PC - 4} (4.1, 2.975);
+  \draw[->, violet, line width=0.85pt] (5.05, 3.95) -- (5.05, 3.45);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (5.05, 3.98) {EPCWrite};
+
+  % Cause register + IntCause MUX (bottom left/middle)
+  \draw[fill=violetlight, draw=violet, line width=0.9pt, rounded corners=5pt] (2.1, 0.30) rectangle (2.8, 1.35);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (2.45, 0.825) {M\\U\\X};
+  \draw[->, accent, line width=0.8pt] (1.30, 1.10) -- (2.1, 1.10);
+  \node[accent, font=\ttfamily\scriptsize, anchor=east] at (1.25, 1.10) {0 (Undef)};
+  \draw[->, warnred, line width=0.8pt] (1.30, 0.55) -- (2.1, 0.55);
+  \node[warnred, font=\ttfamily\scriptsize, anchor=east] at (1.25, 0.55) {1 (Ovf)};
+  \draw[->, violet, line width=0.8pt] (2.45, -0.15) -- (2.45, 0.30);
+  \node[violet, font=\ttfamily\scriptsize, anchor=north] at (2.45, -0.18) {IntCause};
+
+  \draw[fill=warnlight, draw=warnred, line width=0.95pt, rounded corners=3pt] (4.1, 0.35) rectangle (6.0, 1.30);
+  \node[warnred, font=\sffamily\bfseries\small] at (5.05, 0.95) {Cause};
+  \node[ink, font=\sffamily\scriptsize] at (5.05, 0.58) {exception code};
+  \draw[->, violet, line width=0.95pt] (2.8, 0.825) -- (4.1, 0.825);
+  \draw[->, violet, line width=0.85pt] (5.05, 1.80) -- (5.05, 1.30);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (5.05, 1.82) {CauseWrite};
+
+  % Expanded 4-input PCSource MUX on right
+  \draw[fill=accentlight, draw=accent, line width=0.95pt, rounded corners=6pt] (10.2, 1.05) rectangle (11.75, 3.80);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (10.975, 2.425) {4-to-1\\PCSource\\MUX};
+  \draw[->, muted, line width=0.8pt]  (9.35, 3.45) -- (10.2, 3.45);
+  \node[muted, font=\sffamily\scriptsize, anchor=east] at (9.30, 3.45) {00: PC + 4};
+  \draw[->, muted, line width=0.8pt]  (9.35, 2.80) -- (10.2, 2.80);
+  \node[muted, font=\sffamily\scriptsize, anchor=east] at (9.30, 2.80) {01: ALUOut (beq)};
+  \draw[->, muted, line width=0.8pt]  (9.35, 2.15) -- (10.2, 2.15);
+  \node[muted, font=\sffamily\scriptsize, anchor=east] at (9.30, 2.15) {10: Jump addr};
+  \draw[->, warnred, line width=1.15pt] (9.35, 1.45) -- (10.2, 1.45);
+  \node[warnred, font=\ttfamily\bfseries\scriptsize, anchor=east] at (9.30, 1.45) {11: 0xC000 0000};
+
+  \draw[->, violet, line width=0.85pt] (10.975, 4.30) -- (10.975, 3.80);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (10.975, 4.32) {PCSource = 11};
+  \draw[->, warnred, line width=1.1pt] (11.75, 2.425) -- (12.85, 2.425);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=west] at (12.90, 2.425) {To PC};
+\end{tikzpicture}
+\end{diagram}

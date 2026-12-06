@@ -1,13 +1,539 @@
-% Diagrams-only source for part10 (Lecture 18, Pipelined Architecture (slides 33 to 62)).
+% Diagrams-only source for part10 (Lectures 18 to 20, Pipelined Architecture, slides 33 to 62).
 % Notes text lives only in web-content/part10.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l18b-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part10
-% Check the TikZ alone with: tex/build-part.sh part10 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l18b-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l18b-scc-cycles-1-3}{Single-clock-cycle pipeline snapshots for Clock Cycles 1, 2 and 3 from Slides 34 to 36 as lw, sw and add enter the five stages.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Column headers
+  \foreach \x/\lbl in {3.0/IF, 5.2/ID, 7.4/EX, 9.6/MEM, 11.8/WB} {
+    \node[font=\sffamily\bfseries, text=accent] at (\x, 3.6) {\lbl};
+  }
+  % Pipeline register bars labels at top
+  \foreach \x/\r in {4.1/{IF/ID}, 6.3/{ID/EX}, 8.5/{EX/MEM}, 10.7/{MEM/WB}} {
+    \node[font=\sffamily\tiny\bfseries, text=muted] at (\x, 3.22) {\r};
+  }
+
+  % Row 1: Clock Cycle 1
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 2.55) {CC 1};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=amber] at (3.0, 2.55) {\texttt{lw}};
+  \foreach \x in {5.2, 7.4, 9.6, 11.8} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 2.55) {idle};
+  }
+
+  % Row 2: Clock Cycle 2
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 1.5) {CC 2};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (3.0, 1.5) {\texttt{sw}};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=amber] at (5.2, 1.5) {\texttt{lw}};
+  \foreach \x in {7.4, 9.6, 11.8} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 1.5) {idle};
+  }
+
+  % Row 3: Clock Cycle 3
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 0.45) {CC 3};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] at (3.0, 0.45) {\texttt{add}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (5.2, 0.45) {\texttt{sw}};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=amber] at (7.4, 0.45) {\texttt{lw}};
+  \foreach \x in {9.6, 11.8} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 0.45) {idle};
+  }
+
+  % Vertical pipeline register bars across all 3 rows
+  \foreach \x in {4.1, 6.3, 8.5, 10.7} {
+    \draw[accent, line width=1.2pt] (\x, 0.0) -- (\x, 3.02);
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-scc-cycle-4}{Single-clock-cycle datapath snapshot at Clock Cycle 4 from Slide 37: sub in IF, add in ID, sw in EX and lw in MEM.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Stage labels across top
+  \node[font=\sffamily\bfseries, text=violet] at (1.55, 4.15) {IF: \texttt{sub}};
+  \node[font=\sffamily\bfseries, text=accent] at (4.5, 4.15) {ID: \texttt{add}};
+  \node[font=\sffamily\bfseries, text=warnred] at (7.65, 4.15) {EX: \texttt{sw}};
+  \node[font=\sffamily\bfseries, text=amber] at (10.65, 4.15) {MEM: \texttt{lw}};
+  \node[font=\sffamily\bfseries, text=muted] at (13.0, 4.15) {WB: idle};
+
+  % Pipeline registers
+  \node[draw=violet, fill=violetlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries IF/ID}] (ifid) at (2.95, 2.0) {};
+  \node[draw=accent, fill=accentlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries ID/EX}] (idex) at (6.0, 2.0) {};
+  \node[draw=warnred, fill=warnlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries EX/MEM}] (exmem) at (9.15, 2.0) {};
+  \node[draw=amber, fill=amberlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries MEM/WB}] (memwb) at (12.15, 2.0) {};
+
+  % IF stage (sub): PC + IM (right-half shaded for read)
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=0.6cm, minimum height=0.9cm, font=\sffamily\bfseries, text=violet] (pc) at (0.45, 2.0) {PC};
+  \node[draw=violet, fill=white, rounded corners=2pt, minimum width=1.25cm, minimum height=1.35cm, align=center] (im) at (1.85, 2.0) {};
+  \fill[violetlight] (1.85, 1.33) rectangle (2.47, 2.67);
+  \draw[violet, rounded corners=2pt, line width=0.8pt] (1.23, 1.33) rectangle (2.47, 2.67);
+  \node[align=center, font=\sffamily\tiny\bfseries, text=violet] at (1.85, 2.0) {Instr.\\Mem};
+
+  % ID stage (add): Register File (right-half shaded for read) + Sign-ext
+  \fill[accentlight] (4.5, 1.82) rectangle (5.35, 3.12);
+  \draw[accent, rounded corners=2pt, line width=0.8pt] (3.65, 1.82) rectangle (5.35, 3.12);
+  \node[align=center, font=\sffamily\tiny\bfseries, text=accent] at (4.5, 2.47) {Reg File\\(read \$t6,\$t7)};
+  \node[draw=accent, fill=accentlight, ellipse, minimum width=1.15cm, minimum height=0.55cm, font=\sffamily\tiny, text=accent] (se) at (4.5, 1.0) {Sign-ext};
+
+  % EX stage (sw): ALU computing $t4 + 20
+  \draw[draw=warnred, fill=warnlight, line width=0.85pt]
+        (7.1, 2.9) -- (8.15, 2.48) -- (8.15, 1.48) -- (7.1, 1.06) -- (7.1, 1.78) -- (7.45, 1.98) -- (7.1, 2.18) -- cycle;
+  \node[font=\sffamily\tiny\bfseries, text=warnred] at (7.75, 1.98) {ALU};
+  \node[font=\sffamily\tiny, text=warnred] at (7.65, 0.72) {\$t4 + 20};
+
+  % MEM stage (lw): Data Memory (right-half shaded for read)
+  \fill[amberlight] (10.65, 1.33) rectangle (11.45, 2.67);
+  \draw[amber, rounded corners=2pt, line width=0.85pt] (9.85, 1.33) rectangle (11.45, 2.67);
+  \node[align=center, font=\sffamily\tiny\bfseries, text=amber] at (10.65, 2.0) {Data Mem\\(read lw)};
+
+  % WB stage: idle mux
+  \node[draw=gridgray, fill=fillgray, rounded corners=4pt, minimum width=0.55cm, minimum height=0.95cm, font=\sffamily\tiny, text=muted] (wbmux) at (13.0, 2.0) {Mux};
+
+  % Active arrows
+  \draw[->, violet, line width=0.8pt] (pc.east) -- (1.23, 2.0);
+  \draw[->, violet, line width=0.8pt] (2.47, 2.0) -- (ifid.west |- 0, 2.0);
+  \draw[->, accent, line width=0.8pt] (ifid.east |- 0, 2.47) -- (3.65, 2.47);
+  \draw[->, accent, line width=0.8pt] (5.35, 2.75) -- (idex.west |- 0, 2.75);
+  \draw[->, accent, line width=0.8pt] (5.35, 2.15) -- (idex.west |- 0, 2.15);
+  \draw[->, accent, line width=0.8pt] (ifid.east |- 0, 1.0) -- (se.west);
+  \draw[->, accent, line width=0.8pt] (se.east) -- (idex.west |- 0, 1.0);
+  \draw[->, warnred, line width=0.8pt] (idex.east |- 0, 2.55) -- (7.1, 2.55);
+  \draw[->, warnred, line width=0.8pt] (idex.east |- 0, 1.45) -- (7.1, 1.45);
+  \draw[->, warnred, line width=0.8pt] (8.15, 1.98) -- (exmem.west |- 0, 1.98);
+  \draw[->, amber, line width=0.8pt] (exmem.east |- 0, 2.0) -- (9.85, 2.0);
+  \draw[->, amber, line width=0.8pt] (11.45, 2.0) -- (memwb.west |- 0, 2.0);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-scc-cycle-5}{Single-clock-cycle datapath snapshot at Clock Cycle 5 from Slide 38: lw writes the left half of the Register File (WB) while sub reads the right half (ID).}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Stage labels across top
+  \node[font=\sffamily\bfseries, text=muted] at (1.55, 4.15) {IF: idle};
+  \node[font=\sffamily\bfseries, text=violet] at (4.5, 4.15) {ID: \texttt{sub}};
+  \node[font=\sffamily\bfseries, text=accent] at (7.65, 4.15) {EX: \texttt{add}};
+  \node[font=\sffamily\bfseries, text=warnred] at (10.65, 4.15) {MEM: \texttt{sw}};
+  \node[font=\sffamily\bfseries, text=amber] at (13.0, 4.15) {WB: \texttt{lw}};
+
+  % Pipeline registers
+  \node[draw=violet, fill=violetlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries IF/ID}] (ifid) at (2.95, 2.0) {};
+  \node[draw=accent, fill=accentlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries ID/EX}] (idex) at (6.0, 2.0) {};
+  \node[draw=warnred, fill=warnlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries EX/MEM}] (exmem) at (9.15, 2.0) {};
+  \node[draw=amber, fill=amberlight, minimum width=0.35cm, minimum height=3.15cm, label=above:{\tiny\bfseries MEM/WB}] (memwb) at (12.15, 2.0) {};
+
+  % IF stage idle
+  \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.4cm, minimum height=1.35cm, align=center, font=\sffamily\tiny, text=muted] (im) at (1.55, 2.0) {Instr. Mem\\(idle)};
+
+  % ID + WB shared Register File: LEFT half amber (lw write), RIGHT half violet (sub read)
+  \fill[amberlight] (3.65, 1.82) rectangle (4.5, 3.12);
+  \fill[violetlight] (4.5, 1.82) rectangle (5.35, 3.12);
+  \draw[ink, rounded corners=2pt, line width=0.85pt] (3.65, 1.82) rectangle (5.35, 3.12);
+  \draw[gridgray, dashed] (4.5, 1.82) -- (4.5, 3.12);
+  \node[align=center, font=\sffamily\tiny\bfseries, text=amber] at (4.08, 2.47) {Write\\\$t0};
+  \node[align=center, font=\sffamily\tiny\bfseries, text=violet] at (4.92, 2.47) {Read\\\$t9,\$t10};
+  \node[font=\sffamily\tiny\bfseries, text=ink] at (4.5, 1.58) {Register File};
+
+  % EX stage (add): ALU
+  \draw[draw=accent, fill=accentlight, line width=0.85pt]
+        (7.1, 2.9) -- (8.15, 2.48) -- (8.15, 1.48) -- (7.1, 1.06) -- (7.1, 1.78) -- (7.45, 1.98) -- (7.1, 2.18) -- cycle;
+  \node[font=\sffamily\tiny\bfseries, text=accent] at (7.75, 1.98) {ALU};
+  \node[font=\sffamily\tiny, text=accent] at (7.65, 0.72) {\$t6 + \$t7};
+
+  % MEM stage (sw): Data Memory LEFT half shaded red (write)
+  \fill[warnlight] (9.85, 1.33) rectangle (10.65, 2.67);
+  \draw[warnred, rounded corners=2pt, line width=0.85pt] (9.85, 1.33) rectangle (11.45, 2.67);
+  \node[align=center, font=\sffamily\tiny\bfseries, text=warnred] at (10.65, 2.0) {Data Mem\\(write sw)};
+
+  % WB stage (lw): Mux looping back to left half of Register File
+  \node[draw=amber, fill=amberlight, rounded corners=4pt, minimum width=0.6cm, minimum height=1.0cm, font=\sffamily\tiny\bfseries, text=amber] (wbmux) at (13.05, 2.0) {Mux};
+
+  % Active arrows
+  \draw[->, violet, line width=0.8pt] (ifid.east |- 0, 2.8) -- (3.65, 2.8);
+  \draw[->, violet, line width=0.8pt] (5.35, 2.75) -- (idex.west |- 0, 2.75);
+  \draw[->, violet, line width=0.8pt] (5.35, 2.15) -- (idex.west |- 0, 2.15);
+  \draw[->, accent, line width=0.8pt] (idex.east |- 0, 2.55) -- (7.1, 2.55);
+  \draw[->, accent, line width=0.8pt] (idex.east |- 0, 1.45) -- (7.1, 1.45);
+  \draw[->, accent, line width=0.8pt] (8.15, 1.98) -- (exmem.west |- 0, 1.98);
+  \draw[->, warnred, line width=0.8pt] (exmem.east |- 0, 2.0) -- (9.85, 2.0);
+  \draw[->, amber, line width=0.85pt] (memwb.east |- 0, 2.0) -- (wbmux.west);
+  \draw[->, amber, line width=0.9pt] (wbmux.east) -- (13.65, 2.0) -- (13.65, 0.15) -- (3.3, 0.15) |- (3.65, 2.15);
+  \node[anchor=north, text=amber, font=\sffamily\tiny\bfseries] at (8.4, 0.08) {WB write-back of \texttt{lw} data and destination \$t0 to Register File};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-scc-cycles-6-8}{Single-clock-cycle pipeline drain snapshots for Clock Cycles 6, 7 and 8 from Slides 39 to 41 as sw, add and sub finish write-back.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \foreach \x/\lbl in {3.0/IF, 5.2/ID, 7.4/EX, 9.6/MEM, 11.8/WB} {
+    \node[font=\sffamily\bfseries, text=accent] at (\x, 3.6) {\lbl};
+  }
+  \foreach \x/\r in {4.1/{IF/ID}, 6.3/{ID/EX}, 8.5/{EX/MEM}, 10.7/{MEM/WB}} {
+    \node[font=\sffamily\tiny\bfseries, text=muted] at (\x, 3.22) {\r};
+  }
+
+  % CC 6
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 2.55) {CC 6};
+  \foreach \x in {3.0, 5.2} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 2.55) {idle};
+  }
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=violet] at (7.4, 2.55) {\texttt{sub}};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] at (9.6, 2.55) {\texttt{add}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=warnred] at (11.8, 2.55) {\texttt{sw} (nop)};
+
+  % CC 7
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 1.5) {CC 7};
+  \foreach \x in {3.0, 5.2, 7.4} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 1.5) {idle};
+  }
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=violet] at (9.6, 1.5) {\texttt{sub}};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] at (11.8, 1.5) {\texttt{add}};
+
+  % CC 8
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.75, 0.45) {CC 8};
+  \foreach \x in {3.0, 5.2, 7.4, 9.6} {
+    \node[draw=gridgray, fill=fillgray, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize, text=muted] at (\x, 0.45) {idle};
+  }
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=1.65cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=violet] at (11.8, 0.45) {\texttt{sub}};
+
+  \foreach \x in {4.1, 6.3, 8.5, 10.7} {
+    \draw[accent, line width=1.2pt] (\x, 0.0) -- (\x, 3.02);
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-multi-cycle-diagram}{Multiple-clock-cycle pipeline diagram from Slide 42 across CC 1 to CC 8: right-half shading indicates read and left-half shading indicates write.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Time axis headers CC 1 .. CC 8
+  \foreach \i in {1,...,8} {
+    \node[font=\sffamily\bfseries, text=accent] at (2.8 + 1.3*\i, 4.15) {CC \i};
+  }
+  \draw[->, muted, line width=0.7pt] (3.9, 4.55) -- (13.3, 4.55) node[midway, above, text=muted, font=\sffamily\scriptsize] {Time (clock cycles)};
+
+  % Helper: draw 5 stages for each instruction at row y and start cycle c0
+  % Row 1: lw $t0, 10($t1) -> IM(R), REG(R), ALU(both), DM(R), REG(W)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (3.45, 3.35) {lw \$t0, 10(\$t1)};
+  % Row 2: sw $t3, 20($t4) -> IM(R), REG(R), ALU(both), DM(W), REG(none)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (3.45, 2.35) {sw \$t3, 20(\$t4)};
+  % Row 3: add $t5, $t6, $t7 -> IM(R), REG(R), ALU(both), DM(none), REG(W)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (3.45, 1.35) {add \$t5, \$t6, \$t7};
+  % Row 4: sub $t8, $t9, $t10 -> IM(R), REG(R), ALU(both), DM(none), REG(W)
+  \node[anchor=east, font=\ttfamily\scriptsize, text=ink] at (3.45, 0.35) {sub \$t8, \$t9, \$t10};
+
+  \foreach \y/\c/\dm/\wb in {3.35/1/R/W, 2.35/2/W/N, 1.35/3/N/W, 0.35/4/N/W} {
+    % Stage 1: IM (right half shaded = read)
+    \pgfmathsetmacro{\xone}{2.8 + 1.3*\c}
+    \fill[accentlight] (\xone, \y-0.28) rectangle (\xone+0.48, \y+0.28);
+    \draw[accent, line width=0.75pt] (\xone-0.48, \y-0.28) rectangle (\xone+0.48, \y+0.28);
+    \node[font=\sffamily\tiny\bfseries] at (\xone, \y) {IM};
+
+    % Stage 2: REG (right half shaded = read)
+    \pgfmathsetmacro{\xtwo}{2.8 + 1.3*(\c+1)}
+    \fill[accentlight] (\xtwo, \y-0.28) rectangle (\xtwo+0.48, \y+0.28);
+    \draw[accent, line width=0.75pt] (\xtwo-0.48, \y-0.28) rectangle (\xtwo+0.48, \y+0.28);
+    \node[font=\sffamily\tiny\bfseries] at (\xtwo, \y) {REG};
+
+    % Stage 3: ALU (full amber fill)
+    \pgfmathsetmacro{\xthree}{2.8 + 1.3*(\c+2)}
+    \fill[amberlight] (\xthree-0.48, \y-0.28) rectangle (\xthree+0.48, \y+0.28);
+    \draw[amber, line width=0.75pt] (\xthree-0.48, \y-0.28) rectangle (\xthree+0.48, \y+0.28);
+    \node[font=\sffamily\tiny\bfseries, text=amber] at (\xthree, \y) {ALU};
+
+    % Stage 4: DM (R=right fill, W=left fill, N=white/muted)
+    \pgfmathsetmacro{\xfour}{2.8 + 1.3*(\c+3)}
+    \if\dm R
+      \fill[oklight] (\xfour, \y-0.28) rectangle (\xfour+0.48, \y+0.28);
+      \draw[okgreen, line width=0.75pt] (\xfour-0.48, \y-0.28) rectangle (\xfour+0.48, \y+0.28);
+    \else\if\dm W
+      \fill[warnlight] (\xfour-0.48, \y-0.28) rectangle (\xfour, \y+0.28);
+      \draw[warnred, line width=0.75pt] (\xfour-0.48, \y-0.28) rectangle (\xfour+0.48, \y+0.28);
+    \else
+      \draw[gridgray, line width=0.65pt] (\xfour-0.48, \y-0.28) rectangle (\xfour+0.48, \y+0.28);
+    \fi\fi
+    \node[font=\sffamily\tiny\bfseries] at (\xfour, \y) {DM};
+
+    % Stage 5: REG (W=left fill, N=white/muted)
+    \pgfmathsetmacro{\xfive}{2.8 + 1.3*(\c+4)}
+    \if\wb W
+      \fill[violetlight] (\xfive-0.48, \y-0.28) rectangle (\xfive, \y+0.28);
+      \draw[violet, line width=0.75pt] (\xfive-0.48, \y-0.28) rectangle (\xfive+0.48, \y+0.28);
+    \else
+      \draw[gridgray, line width=0.65pt] (\xfive-0.48, \y-0.28) rectangle (\xfive+0.48, \y+0.28);
+    \fi
+    \node[font=\sffamily\tiny\bfseries] at (\xfive, \y) {REG};
+
+    % Connecting lines between stages
+    \draw[muted, line width=0.6pt] (\xone+0.48, \y) -- (\xtwo-0.48, \y);
+    \draw[muted, line width=0.6pt] (\xtwo+0.48, \y) -- (\xthree-0.48, \y);
+    \draw[muted, line width=0.6pt] (\xthree+0.48, \y) -- (\xfour-0.48, \y);
+    \draw[muted, line width=0.6pt] (\xfour+0.48, \y) -- (\xfive-0.48, \y);
+  }
+
+  % Legend
+  \node[text=muted, font=\sffamily\scriptsize] at (7.8, -0.3)
+        {Right half shaded = read; left half shaded = write; unshaded = stage unused by that instruction};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-structural-wb-conflict}{Why R-type writes back in Stage 5 instead of Stage 4 (Slide 43): a 4-stage R-type collides with an earlier lw on the single register-file write port.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Left: Broken 4-stage R-type design (collision in CC 5)
+  \node[font=\sffamily\bfseries, text=warnred] at (3.4, 3.35) {(a) Broken: R-type writes in Stage 4};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.0, 0.1) rectangle (6.75, 3.0);
+
+  \foreach \c in {1,...,5} {
+    \node[font=\sffamily\tiny\bfseries, text=muted] at (0.8 + 1.05*\c, 2.72) {CC \c};
+  }
+  \node[anchor=east, font=\ttfamily\scriptsize] at (1.25, 2.1) {lw};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (1.25, 1.15) {add};
+
+  \foreach \i/\lbl in {1/IF, 2/ID, 3/EX, 4/MEM} {
+    \node[draw=accent, fill=accentlight, minimum width=0.88cm, minimum height=0.52cm, font=\sffamily\tiny] at (0.8 + 1.05*\i, 2.1) {\lbl};
+  }
+  \node[draw=warnred, fill=warnlight, line width=0.95pt, minimum width=0.88cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=warnred] at (6.05, 2.1) {WB!};
+
+  \foreach \i/\lbl in {2/IF, 3/ID, 4/EX} {
+    \node[draw=violet, fill=violetlight, minimum width=0.88cm, minimum height=0.52cm, font=\sffamily\tiny] at (0.8 + 1.05*\i, 1.15) {\lbl};
+  }
+  \node[draw=warnred, fill=warnlight, line width=0.95pt, minimum width=0.88cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=warnred] at (6.05, 1.15) {WB!};
+
+  \draw[<->, warnred, line width=1.0pt] (6.05, 1.82) -- (6.05, 1.43);
+  \node[text=warnred, font=\sffamily\tiny\bfseries] at (3.5, 0.45) {Structural hazard: two register writes in CC 5!};
+
+  % Right: Standard 5-stage pipeline (no collision)
+  \node[font=\sffamily\bfseries, text=okgreen] at (10.6, 3.35) {(b) Fixed: R-type writes in Stage 5};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (7.25, 0.1) rectangle (14.0, 3.0);
+
+  \foreach \c in {1,...,6} {
+    \node[font=\sffamily\tiny\bfseries, text=muted] at (7.55 + 0.96*\c, 2.72) {CC \c};
+  }
+  \node[anchor=east, font=\ttfamily\scriptsize] at (8.0, 2.1) {lw};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (8.0, 1.15) {add};
+
+  \foreach \i/\lbl in {1/IF, 2/ID, 3/EX, 4/MEM} {
+    \node[draw=accent, fill=accentlight, minimum width=0.8cm, minimum height=0.52cm, font=\sffamily\tiny] at (7.55 + 0.96*\i, 2.1) {\lbl};
+  }
+  \node[draw=okgreen, fill=oklight, line width=0.9pt, minimum width=0.8cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=okgreen] at (7.55 + 0.96*5, 2.1) {WB};
+
+  \foreach \i/\lbl in {2/IF, 3/ID, 4/EX} {
+    \node[draw=violet, fill=violetlight, minimum width=0.8cm, minimum height=0.52cm, font=\sffamily\tiny] at (7.55 + 0.96*\i, 1.15) {\lbl};
+  }
+  \node[draw=gridgray, fill=fillgray, minimum width=0.8cm, minimum height=0.52cm, font=\sffamily\tiny, text=muted] at (7.55 + 0.96*5, 1.15) {MEM};
+  \node[draw=okgreen, fill=oklight, line width=0.9pt, minimum width=0.8cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=okgreen] at (7.55 + 0.96*6, 1.15) {WB};
+
+  \node[text=okgreen, font=\sffamily\tiny\bfseries] at (10.65, 0.45) {No conflict: \texttt{lw} writes in CC 5, \texttt{add} writes in CC 6};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-pipeline-control-1}{Pipelined datapath with Control I from Slides 47 and 48 showing where each single-cycle control signal acts across the EX, MEM and WB stages.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Stage background tints
+  \fill[fillgray!70] (0.0, 0.35) rectangle (2.55, 4.35);
+  \fill[accentlight!35] (2.95, 0.35) rectangle (5.65, 4.35);
+  \fill[amberlight!45] (6.05, 0.35) rectangle (9.0, 4.35);
+  \fill[oklight!45] (9.4, 0.35) rectangle (11.75, 4.35);
+  \fill[violetlight!45] (12.15, 0.35) rectangle (13.85, 4.35);
+
+  \node[font=\sffamily\scriptsize\bfseries, text=muted] at (1.28, 4.1) {IF (always on)};
+  \node[font=\sffamily\scriptsize\bfseries, text=accent] at (4.3, 4.1) {ID (decode)};
+  \node[font=\sffamily\scriptsize\bfseries, text=amber] at (7.52, 4.1) {EX (4 bits)};
+  \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (10.58, 4.1) {MEM (3 bits)};
+  \node[font=\sffamily\scriptsize\bfseries, text=violet] at (13.0, 4.1) {WB (2 bits)};
+
+  % Pipeline registers
+  \node[draw=ink, fill=white, minimum width=0.35cm, minimum height=3.55cm, label=below:{\tiny\bfseries IF/ID}] (r1) at (2.75, 2.2) {};
+  \node[draw=ink, fill=white, minimum width=0.35cm, minimum height=3.55cm, label=below:{\tiny\bfseries ID/EX}] (r2) at (5.85, 2.2) {};
+  \node[draw=ink, fill=white, minimum width=0.35cm, minimum height=3.55cm, label=below:{\tiny\bfseries EX/MEM}] (r3) at (9.2, 2.2) {};
+  \node[draw=ink, fill=white, minimum width=0.35cm, minimum height=3.55cm, label=below:{\tiny\bfseries MEM/WB}] (r4) at (11.95, 2.2) {};
+
+  % Key units in each stage
+  \node[draw=muted, fill=white, rounded corners=2pt, minimum width=1.65cm, minimum height=1.2cm, align=center, font=\sffamily\tiny] at (1.28, 2.2) {\textbf{PC + IM}\\PCWr \& IM read\\always active};
+  \node[draw=accent, fill=white, rounded corners=2pt, minimum width=1.85cm, minimum height=1.2cm, align=center, font=\sffamily\tiny] at (4.3, 2.2) {\textbf{Register File}\\reads always active;\\write via \textbf{RegWrite}};
+
+  % EX signals
+  \node[draw=amber, fill=white, rounded corners=2pt, minimum width=2.25cm, minimum height=2.2cm, align=center, font=\sffamily\tiny] at (7.52, 2.15)
+        {\textbf{ALU + Muxes}\\[3pt]
+         \textcolor{amber}{\textbf{RegDst}} (1)\\
+         \textcolor{amber}{\textbf{ALUOp}} (2)\\
+         \textcolor{amber}{\textbf{ALUSrc}} (1)};
+
+  % MEM signals
+  \node[draw=okgreen, fill=white, rounded corners=2pt, minimum width=1.9cm, minimum height=2.2cm, align=center, font=\sffamily\tiny] at (10.58, 2.15)
+        {\textbf{DM + Branch}\\[3pt]
+         \textcolor{okgreen}{\textbf{Branch}} (1)\\
+         \textcolor{okgreen}{\textbf{MemRead}} (1)\\
+         \textcolor{okgreen}{\textbf{MemWrite}} (1)};
+
+  % WB signals
+  \node[draw=violet, fill=white, rounded corners=2pt, minimum width=1.38cm, minimum height=2.2cm, align=center, font=\sffamily\tiny] at (13.0, 2.15)
+        {\textbf{WB Mux}\\[3pt]
+         \textcolor{violet}{\textbf{RegWrite}}\\
+         \textcolor{violet}{\textbf{MemtoReg}}};
+
+  % RegWrite feedback arrow from WB back to ID Register File
+  \draw[->, violet, line width=0.85pt] (13.0, 3.25) -- (13.0, 4.65) -- (4.3, 4.65) -- (4.3, 2.82);
+  \node[anchor=south, text=violet, font=\sffamily\tiny\bfseries] at (8.6, 4.68) {RegWrite (from MEM/WB) returns to Register File};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-control-groups-regs}{Grouping control lines by stage and passing them forward through pipeline registers (Slides 49 and 50): 9 bits in ID/EX, 5 in EX/MEM, 2 in MEM/WB.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % IF/ID (data only, no control bits)
+  \node[draw=ink, fill=fillgray, minimum width=0.8cm, minimum height=1.55cm, align=center, font=\sffamily\tiny] (ifid) at (1.0, 1.0) {Data\\only};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries] at (1.0, 0.15) {IF/ID (0 ctrl)};
+
+  % Control unit ellipse in ID
+  \node[draw=amber, fill=amberlight, ellipse, line width=0.9pt, minimum width=1.7cm, minimum height=2.3cm, align=center, font=\sffamily\small\bfseries, text=amber] (ctrl) at (3.25, 2.75) {Control\\{\tiny Op[31:26]}};
+  \draw[->, ink, line width=0.8pt] (ifid.east) -- (1.85, 1.0) |- (ctrl.west);
+
+  % ID/EX: Data + EX (4) + M (3) + WB (2)
+  \node[draw=ink, fill=fillgray, minimum width=0.95cm, minimum height=1.55cm, align=center, font=\sffamily\tiny] (idexd) at (5.8, 1.0) {Data};
+  \node[draw=amber, fill=amberlight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=amber] (idex_ex) at (5.8, 2.15) {EX (4)};
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (idex_m) at (5.8, 2.87) {M (3)};
+  \node[draw=violet, fill=violetlight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=violet] (idex_wb) at (5.8, 3.59) {WB (2)};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries] at (5.8, 0.15) {ID/EX (9 ctrl)};
+
+  % EX/MEM: Data + M (3) + WB (2)
+  \node[draw=ink, fill=fillgray, minimum width=0.95cm, minimum height=1.55cm, align=center, font=\sffamily\tiny] (exmemd) at (9.1, 1.0) {Data};
+  \node[draw=okgreen, fill=oklight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (exmem_m) at (9.1, 2.15) {M (3)};
+  \node[draw=violet, fill=violetlight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=violet] (exmem_wb) at (9.1, 2.87) {WB (2)};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries] at (9.1, 0.15) {EX/MEM (5 ctrl)};
+
+  % MEM/WB: Data + WB (2)
+  \node[draw=ink, fill=fillgray, minimum width=0.95cm, minimum height=1.55cm, align=center, font=\sffamily\tiny] (memwbd) at (12.2, 1.0) {Data};
+  \node[draw=violet, fill=violetlight, line width=0.8pt, minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=violet] (memwb_wb) at (12.2, 2.15) {WB (2)};
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries] at (12.2, 0.15) {MEM/WB (2 ctrl)};
+
+  % Arrows from Control -> ID/EX groups
+  \draw[->, violet, line width=0.85pt] (ctrl.east |- 0, 3.59) -- (idex_wb.west);
+  \draw[->, okgreen, line width=0.85pt] (ctrl.east |- 0, 2.87) -- (idex_m.west);
+  \draw[->, amber, line width=0.85pt] (ctrl.east |- 0, 2.15) -- (idex_ex.west);
+
+  % Consumed EX signals out of ID/EX
+  \draw[->, amber, line width=0.85pt] (idex_ex.east) -- (7.4, 2.15);
+  \node[anchor=north, text=amber, font=\sffamily\tiny, align=center] at (7.25, 2.08) {RegDst, ALUOp,\\ALUSrc (in EX)};
+
+  % Forward M and WB from ID/EX -> EX/MEM
+  \draw[->, violet, line width=0.85pt] (idex_wb.east) -- (7.85, 3.59) |- (exmem_wb.west);
+  \draw[->, okgreen, line width=0.85pt] (idex_m.east) -- (7.55, 2.87) |- (exmem_m.west);
+
+  % Consumed M signals out of EX/MEM
+  \draw[->, okgreen, line width=0.85pt] (exmem_m.east) -- (10.65, 2.15);
+  \node[anchor=north, text=okgreen, font=\sffamily\tiny, align=center] at (10.65, 2.08) {Branch, MemR,\\MemW (in MEM)};
+
+  % Forward WB from EX/MEM -> MEM/WB
+  \draw[->, violet, line width=0.85pt] (exmem_wb.east) -- (11.1, 2.87) |- (memwb_wb.west);
+
+  % Consumed WB signals out of MEM/WB
+  \draw[->, violet, line width=0.85pt] (memwb_wb.east) -- (13.5, 2.15);
+  \node[anchor=north, text=violet, font=\sffamily\tiny, align=center] at (13.5, 2.08) {RegWrite,\\MemtoReg};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-pipeline-control-2}{Complete pipelined MIPS datapath with Control II from Slide 51: control signals emanate from pipeline registers and EX taps IR[5:0] from the sign-extended immediate.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Pipeline registers with colored control headers
+  \node[draw=ink, fill=fillgray, minimum width=0.38cm, minimum height=2.95cm, label=below:{\tiny\bfseries IF/ID}] (r1) at (2.45, 2.0) {};
+
+  \node[draw=ink, fill=fillgray, minimum width=0.42cm, minimum height=2.95cm, label=below:{\tiny\bfseries ID/EX}] (r2) at (5.85, 2.0) {};
+  \node[draw=amber, fill=amberlight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=amber] (r2e) at (5.85, 3.72) {EX};
+  \node[draw=okgreen, fill=oklight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=okgreen] (r2m) at (5.85, 4.17) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=violet] (r2w) at (5.85, 4.62) {WB};
+
+  \node[draw=ink, fill=fillgray, minimum width=0.42cm, minimum height=2.95cm, label=below:{\tiny\bfseries EX/MEM}] (r3) at (9.35, 2.0) {};
+  \node[draw=okgreen, fill=oklight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=okgreen] (r3m) at (9.35, 3.72) {M};
+  \node[draw=violet, fill=violetlight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=violet] (r3w) at (9.35, 4.17) {WB};
+
+  \node[draw=ink, fill=fillgray, minimum width=0.42cm, minimum height=2.95cm, label=below:{\tiny\bfseries MEM/WB}] (r4) at (12.25, 2.0) {};
+  \node[draw=violet, fill=violetlight, minimum width=0.42cm, minimum height=0.45cm, font=\sffamily\tiny\bfseries, text=violet] (r4w) at (12.25, 3.72) {WB};
+
+  % Control oval in ID
+  \node[draw=amber, fill=amberlight, ellipse, line width=0.8pt, minimum width=1.1cm, minimum height=1.25cm, font=\sffamily\tiny\bfseries, text=amber] (ctrl) at (4.35, 4.15) {Control};
+  \draw[->, ink, line width=0.7pt] (r1.east |- 0, 2.95) -- (2.95, 2.95) |- (ctrl.west);
+  \draw[->, violet, line width=0.75pt] (ctrl.east |- 0, 4.55) -- (r2w.west);
+  \draw[->, okgreen, line width=0.75pt] (ctrl.east |- 0, 4.17) -- (r2m.west);
+  \draw[->, amber, line width=0.75pt] (ctrl.east |- 0, 3.78) -- (r2e.west);
+
+  % Forward control wires
+  \draw[->, violet, line width=0.75pt] (r2w.east) -- (7.6, 4.62) |- (r3w.west);
+  \draw[->, okgreen, line width=0.75pt] (r2m.east) -- (7.3, 4.17) |- (r3m.west);
+  \draw[->, violet, line width=0.75pt] (r3w.east) -- (10.9, 4.17) |- (r4w.west);
+
+  % Datapath blocks
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, minimum width=0.52cm, minimum height=0.8cm, font=\sffamily\tiny\bfseries] (pc) at (0.4, 2.0) {PC};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.0cm, minimum height=1.15cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (im) at (1.5, 2.0) {Instr.\\Mem};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=1.45cm, minimum height=1.3cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (rf) at (4.15, 2.45) {Register\\File};
+  \node[draw=muted, fill=fillgray, ellipse, minimum width=1.0cm, minimum height=0.45cm, font=\sffamily\tiny] (se) at (4.15, 1.05) {Sign-ext};
+
+  % EX stage: ALU + ALU control + RegDst mux
+  \draw[draw=amber, fill=amberlight, line width=0.85pt]
+        (7.15, 2.95) -- (8.15, 2.55) -- (8.15, 1.65) -- (7.15, 1.25) -- (7.15, 1.9) -- (7.48, 2.1) -- (7.15, 2.3) -- cycle;
+  \node[font=\sffamily\tiny\bfseries, text=amber] at (7.78, 2.1) {ALU};
+  \node[draw=amber, fill=amberlight, ellipse, minimum width=1.05cm, minimum height=0.55cm, font=\sffamily\tiny\bfseries, text=amber] (aluc) at (7.65, 0.85) {ALU ctrl};
+
+  % MEM stage: Branch AND + Data Memory
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=0.72cm, minimum height=0.42cm, font=\sffamily\tiny\bfseries, text=okgreen] (band) at (10.75, 3.05) {AND};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=1.35cm, minimum height=1.25cm, align=center, font=\sffamily\tiny\bfseries, text=okgreen] (dm) at (10.75, 1.85) {Data\\Mem};
+
+  % WB stage: MemtoReg Mux
+  \node[draw=violet, fill=violetlight, rounded corners=4pt, minimum width=0.55cm, minimum height=1.0cm, font=\sffamily\tiny\bfseries, text=violet] (wbm) at (13.2, 2.0) {Mux};
+
+  % Control wires from pipeline registers to stage units
+  \draw[->, amber, line width=0.75pt] (r2e.east) -- (6.55, 3.72) -- (6.55, 0.85) -- (aluc.west);
+  \draw[->, amber, line width=0.75pt] (aluc.north) -- (7.65, 1.45);
+  \draw[->, okgreen, line width=0.75pt] (r3m.east) -- (10.75, 3.72) -- (band.north);
+  \draw[->, okgreen, line width=0.75pt] (10.15, 3.72) -- (10.15, 2.48);
+  \draw[->, violet, line width=0.75pt] (r4w.east) -- (13.2, 3.72) -- (wbm.north);
+  \draw[->, violet, line width=0.8pt] (12.8, 3.72) -- (12.8, 5.25) -- (3.55, 5.25) -- (3.55, 3.12);
+  \node[anchor=south, text=violet, font=\sffamily\tiny\bfseries] at (8.2, 5.27) {RegWrite (from MEM/WB) back to Register File};
+
+  % Branch PCSrc back to PC
+  \draw[->, okgreen, line width=0.8pt] (band.east) -- (11.55, 3.05) -- (11.55, 5.65) -- (0.4, 5.65) -- (pc.north);
+  \node[anchor=south, text=okgreen, font=\sffamily\tiny\bfseries] at (5.8, 5.67) {PCSrc = Branch $\cdot$ Zero back to IF PC mux};
+
+  % Main data arrows + funct tap from Sign-ext[5:0]
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (im.west);
+  \draw[->, ink, line width=0.7pt] (im.east) -- (r1.west |- 0, 2.0);
+  \draw[->, ink, line width=0.7pt] (r1.east |- 0, 2.45) -- (rf.west);
+  \draw[->, ink, line width=0.7pt] (r1.east |- 0, 1.05) -- (se.west);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.65) -- (r2.west |- 0, 2.65);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.15) -- (r2.west |- 0, 2.15);
+  \draw[->, ink, line width=0.7pt] (se.east) -- (r2.west |- 0, 1.05);
+  \draw[->, ink, line width=0.7pt] (r2.east |- 0, 2.55) -- (7.15, 2.55);
+  \draw[->, ink, line width=0.7pt] (r2.east |- 0, 1.75) -- (7.15, 1.75);
+  \draw[->, accent, line width=0.7pt] (r2.east |- 0, 1.05) -- (6.35, 1.05) -- (6.35, 0.38) -| (aluc.south);
+  \node[anchor=north, text=accent, font=\sffamily\tiny] at (7.55, 0.36) {imm[5:0] = funct};
+  \draw[->, ink, line width=0.7pt] (8.15, 2.1) -- (r3.west |- 0, 2.1);
+  \draw[->, ink, line width=0.7pt] (r3.east |- 0, 1.85) -- (dm.west);
+  \draw[->, ink, line width=0.7pt] (dm.east) -- (r4.west |- 0, 1.85);
+  \draw[->, ink, line width=0.7pt] (r4.east |- 0, 2.0) -- (wbm.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18b-control-trace-5-seq}{Nine-cycle pipelined execution and control trace from Slides 52 to 61 for the five-instruction sequence (lw, sub, and, or, add) showing active stages and control groups.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Grid: Columns CC 1..9, Rows: 5 instructions
+  \foreach \c in {1,...,9} {
+    \node[font=\sffamily\bfseries, text=accent] at (2.8 + 1.15*\c, 4.35) {CC \c};
+  }
+  \node[anchor=east, font=\ttfamily\scriptsize] at (3.25, 3.65) {lw \$10, 20(\$1)};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (3.25, 2.85) {sub \$11, \$2, \$3};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (3.25, 2.05) {and \$12, \$4, \$5};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (3.25, 1.25) {or \$13, \$6, \$7};
+  \node[anchor=east, font=\ttfamily\scriptsize] at (3.25, 0.45) {add \$14, \$8, \$9};
+
+  % Draw stage boxes for all 5 instructions
+  \foreach \y/\c/\exlbl/\mlbl/\wblbl in {
+    3.65/1/EX:0001/M:010/WB:11,
+    2.85/2/EX:1100/M:000/WB:10,
+    2.05/3/EX:1100/M:000/WB:10,
+    1.25/4/EX:1100/M:000/WB:10,
+    0.45/5/EX:1100/M:000/WB:10%
+  } {
+    \node[draw=muted, fill=fillgray, rounded corners=1.5pt, minimum width=1.02cm, minimum height=0.56cm, font=\sffamily\tiny] at ({2.8 + 1.15*\c}, \y) {IF};
+    \node[draw=accent, fill=accentlight, rounded corners=1.5pt, minimum width=1.02cm, minimum height=0.56cm, font=\sffamily\tiny] at ({2.8 + 1.15*(\c+1)}, \y) {ID};
+    \node[draw=amber, fill=amberlight, rounded corners=1.5pt, minimum width=1.02cm, minimum height=0.56cm, font=\sffamily\tiny\bfseries, text=amber] at ({2.8 + 1.15*(\c+2)}, \y) {\exlbl};
+    \node[draw=okgreen, fill=oklight, rounded corners=1.5pt, minimum width=1.02cm, minimum height=0.56cm, font=\sffamily\tiny\bfseries, text=okgreen] at ({2.8 + 1.15*(\c+3)}, \y) {\mlbl};
+    \node[draw=violet, fill=violetlight, rounded corners=1.5pt, minimum width=1.02cm, minimum height=0.56cm, font=\sffamily\tiny\bfseries, text=violet] at ({2.8 + 1.15*(\c+4)}, \y) {\wblbl};
+  }
+
+  % Highlight CC 5 vertical column (all 5 instructions active simultaneously!)
+  \draw[warnred, dashed, line width=0.95pt, rounded corners=3pt] (7.95, 0.05) rectangle (9.15, 4.05);
+  \node[anchor=north, text=warnred, font=\sffamily\scriptsize\bfseries] at (8.55, -0.05) {CC 5: full pipeline (all 5 instructions active; dest regs 10, 11, 12, 13 in flight)};
+\end{tikzpicture}
+\end{diagram}

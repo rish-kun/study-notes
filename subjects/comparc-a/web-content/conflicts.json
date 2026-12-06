@@ -6,5 +6,21 @@
     "b": "L1-33: Computer B takes 2.2 s against 2.5 s for Computer A, yet has the lower MIPS rate (3636 against 4000)",
     "follows": "both, with the condition: a higher MIPS rate picks the faster computer only when both run the same instruction count; otherwise execution time decides",
     "note": "The L1-32 bullet holds only for equal instruction counts; L1-33 is the deck's own counterexample. An exam answer that trusts the bare bullet picks Computer A on L1-33."
+  },
+  {
+    "id": "c2",
+    "section": "l14-control-by-step",
+    "a": "L14-5, L14-23, L14-24, L14-25 to L14-32: MemtoReg 0 selects ALUOut, 1 selects MDR",
+    "b": "L14-33 and L14-34: the MemtoReg multiplexor labels are swapped (0 = MDR, 1 = ALUOut)",
+    "follows": "L14-24 (the complete datapath with control): MemtoReg = 1 for lw write back, 0 for R type",
+    "note": "The value of MemtoReg in an exam answer flips with the drawing; read the multiplexor labels of the figure the question gives."
+  },
+  {
+    "id": "c3",
+    "section": "l18a-control-stall",
+    "a": "L18-9 to L18-11: the branch outcome is computed in ID (\"added hardware\"), so a stall or misprediction costs 1 cycle",
+    "b": "L18-17 onward: the pipelined datapath decides the branch in MEM at the PCSrc multiplexor, so 3 instructions are fetched before the decision",
+    "follows": "both, each for its own slides: ID for the hazard slides 9 to 11, MEM for the datapath of slides 17 to 32",
+    "note": "Branch penalty answers change (1 cycle with ID, 3 with MEM); use the stage the question's datapath decides the branch in."
   }
 ]

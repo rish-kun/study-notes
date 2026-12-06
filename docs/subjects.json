@@ -2,6 +2,17 @@
   "version": 1,
   "subjects": [
     {
+      "slug": "comparc-a",
+      "title": "Computer Architecture",
+      "subtitle": "Lectures 1, 4, 7, 10, 12, 13, 14, 16 and 18",
+      "path": "comparc-a/index.html",
+      "bytes": 20769865,
+      "sha256": "144a7c82798e48d583fba09c4f71dd22ababefc3ab135794929f5658f1346f0c",
+      "updated": "2026-12-06",
+      "storagePrefix": "comparcanotes",
+      "source": "CompArch_Notes_L1_L20.html"
+    },
+    {
       "slug": "os",
       "title": "Operating Systems",
       "subtitle": "Lectures 3 to 9",

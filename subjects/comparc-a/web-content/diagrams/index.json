@@ -28,5 +28,550 @@
   "part": "part2",
   "caption": "R-type and I-type 32-bit layouts aligned by bit position, showing shared upper fields and the 16-bit immediate field.",
   "file": "l4-r-vs-i-layout.svg"
+ },
+ "l1-moores-law-trend": {
+  "part": "part1",
+  "caption": "Moore's Law trend redrawn from Slides 7 and 8: transistor counts per chip on a logarithmic vertical scale from 1970 to 2020.",
+  "file": "l1-moores-law-trend.svg"
+ },
+ "l1-uniprocessor-perf": {
+  "part": "part1",
+  "caption": "Single-core uniprocessor performance relative to the VAX-11/780 from 1978 to 2018, redrawn from Slide 9 with its five growth eras.",
+  "file": "l1-uniprocessor-perf.svg"
+ },
+ "l1-five-components": {
+  "part": "part1",
+  "caption": "The five classic components of a computer from Slide 12: input, output, memory, and the processor split into control and datapath.",
+  "file": "l1-five-components.svg"
+ },
+ "l1-isa-layers": {
+  "part": "part1",
+  "caption": "Layers around the instruction set architecture boundary from Slide 15, separating software above from machine organization below.",
+  "file": "l1-isa-layers.svg"
+ },
+ "l1-elapsed-vs-cpu-time": {
+  "part": "part1",
+  "caption": "Elapsed time versus CPU execution time from Slide 20: total response time splits into user CPU time, system CPU time and wait time.",
+  "file": "l1-elapsed-vs-cpu-time.svg"
+ },
+ "l1-clock-signal": {
+  "part": "part1",
+  "caption": "Clock signal from Slide 22 showing one clock cycle (clock period), data transfer and computation, and state updates at each rising edge.",
+  "file": "l1-clock-signal.svg"
+ },
+ "l1-spec-geomean-props": {
+  "part": "part1",
+  "caption": "SPECfp2000 geometric mean properties from Slide 42: normalizing against the SUN Ultra 5 and taking the ratio cancels the reference computer.",
+  "file": "l1-spec-geomean-props.svg"
+ },
+ "l1-amdahl-bars": {
+  "part": "part1",
+  "caption": "Amdahl's Law from Slides 43 and 45: shrinking the affected 80 s part cannot remove the unaffected 20 s floor, capping overall speedup below 5.",
+  "file": "l1-amdahl-bars.svg"
+ },
+ "l4-reg-vs-mem": {
+  "part": "part2",
+  "caption": "MIPS load and store architecture: arithmetic runs only on the 32 fast registers, while load and store instructions transfer words between registers and memory.",
+  "file": "l4-reg-vs-mem.svg"
+ },
+ "l4-byte-word-mem": {
+  "part": "part2",
+  "caption": "Byte-addressed memory beside word-aligned 32-bit words, showing why every word address is a multiple of 4 and ends in binary 00.",
+  "file": "l4-byte-word-mem.svg"
+ },
+ "l4-branch-target": {
+  "part": "part2",
+  "caption": "PC-relative branch target calculation: the signed 16-bit word offset is multiplied by 4 and added to PC + 4, illustrated with the Slide 22 beq encoding.",
+  "file": "l4-branch-target.svg"
+ },
+ "l4-j-type-jump": {
+  "part": "part2",
+  "caption": "J-type pseudodirect jump addressing: the 26-bit word address is shifted left by 2 bits and joined to the upper 4 bits of PC, keeping jumps inside one 256 MB partition.",
+  "file": "l4-j-type-jump.svg"
+ },
+ "l4-lui-ori": {
+  "part": "part2",
+  "caption": "Building a 32-bit constant in two steps: lui loads the upper 16 bits and clears the lower 16 bits, then ori inserts the lower 16 bits without altering the upper half.",
+  "file": "l4-lui-ori.svg"
+ },
+ "l4-shift-bits": {
+  "part": "part2",
+  "caption": "Logical shift left and shift right by 2 bits on the lower 8 bits of register s0 holding 8, showing 0-bit fill on the vacated end.",
+  "file": "l4-shift-bits.svg"
+ },
+ "l4-and-or-mask": {
+  "part": "part2",
+  "caption": "Bitwise AND masking and OR bit-setting on the lower 16 bits of registers t2 and t1 from Slides 33 and 34, highlighting bits 13 to 10 where the mask holds 1s.",
+  "file": "l4-and-or-mask.svg"
+ },
+ "l4-jal-jr-flow": {
+  "part": "part2",
+  "caption": "Procedure call and return with jal and jr ra, alongside the R-type bit fields of jalr r2 and jr r2 from Slide 37.",
+  "file": "l4-jal-jr-flow.svg"
+ },
+ "l4-addressing-modes": {
+  "part": "part2",
+  "caption": "The five MIPS addressing modes from Slide 38, showing how each mode locates its operand or next instruction address.",
+  "file": "l4-addressing-modes.svg"
+ },
+ "l4-three-formats": {
+  "part": "part2",
+  "caption": "All three 32-bit MIPS instruction formats aligned from bit 31 to bit 0: R-type, I-type, and J-type.",
+  "file": "l4-three-formats.svg"
+ },
+ "l7-twos-wheel": {
+  "part": "part3",
+  "caption": "Four-bit two's complement number wheel showing non-negative values (0 to +7), negative values (-8 to -1), and the wrap seam where signed overflow occurs.",
+  "file": "l7-twos-wheel.svg"
+ },
+ "l7-sign-ext": {
+  "part": "part3",
+  "caption": "Sign extension from 4 bits to 8 bits by replicating the most significant bit, and the two's complement negation shortcut (invert all bits and add 1).",
+  "file": "l7-sign-ext.svg"
+ },
+ "l7-overflow-flow": {
+  "part": "part3",
+  "caption": "Carry-in versus carry-out overflow detection on 0110 + 0101 (left) and the MIPS overflow exception handling flow through EPC and Cause registers (right).",
+  "file": "l7-overflow-flow.svg"
+ },
+ "l7-mul-hardware": {
+  "part": "part3",
+  "caption": "Refined 32-bit shift-add multiplier hardware (left) and its 32-repetition control flowchart (right).",
+  "file": "l7-mul-hardware.svg"
+ },
+ "l7-mul-trace": {
+  "part": "part3",
+  "caption": "Step-by-step register trace of 1000 times 1001 (8 times 9 = 72) on the 4-bit refined shift-add multiplier.",
+  "file": "l7-mul-trace.svg"
+ },
+ "l7-div-hardware": {
+  "part": "part3",
+  "caption": "Side-by-side comparison of the first restoring division hardware (64-bit Divisor and ALU, left) and the refined division hardware (32-bit Divisor and ALU, right).",
+  "file": "l7-div-hardware.svg"
+ },
+ "l7-div-flowchart": {
+  "part": "part3",
+  "caption": "Restoring division algorithm flowchart (left) and the 5-repetition trace of 1001010 divided by 1000 (74 divided by 8 = 9 remainder 2, right).",
+  "file": "l7-div-flowchart.svg"
+ },
+ "l7-fp-add-hw": {
+  "part": "part3",
+  "caption": "Five-stage floating-point addition hardware datapath: exponent comparison, right shift for alignment, significand addition, normalization, and rounding with renormalization feedback.",
+  "file": "l7-fp-add-hw.svg"
+ },
+ "l7-fp-mul-steps": {
+  "part": "part3",
+  "caption": "Step-by-step IEEE 754 floating-point multiplication pipeline on -1.5 times 2 to the -120 and 1.5 times 2 to the 97.",
+  "file": "l7-fp-mul-steps.svg"
+ },
+ "l7-mips-fp-hw": {
+  "part": "part3",
+  "caption": "MIPS integer datapath (blue) and floating-point coprocessor 1 datapath (red) sharing instruction memory and data memory, with paired double-precision registers and FCR31/FCR0.",
+  "file": "l7-mips-fp-hw.svg"
+ },
+ "l7-grs-bits": {
+  "part": "part3",
+  "caption": "Extended intermediate significand with guard (G), round (R), and sticky (S) bits (top), and why sticky breaks ties on 2.340000 + 0.025004 (bottom).",
+  "file": "l7-grs-bits.svg"
+ },
+ "l7-rounding-modes": {
+  "part": "part3",
+  "caption": "The four IEEE 754 rounding modes applied to positive halfway values (1.00100 and 1.01100 from Slide 49) and a negative halfway value (-1.01100) when keeping 2 fractional bits.",
+  "file": "l7-rounding-modes.svg"
+ },
+ "l10-logic-unit-mux": {
+  "part": "part4",
+  "caption": "One-bit logic unit for AND and OR using a 2-to-1 multiplexor (left) and 32 parallel units for 32-bit MIPS registers (right), from Slides 4 and 5.",
+  "file": "l10-logic-unit-mux.svg"
+ },
+ "l10-full-adder": {
+  "part": "part4",
+  "caption": "One-bit full adder from Slide 6: block symbol on the left and gate-level implementation of Sum and CarryOut on the right.",
+  "file": "l10-full-adder.svg"
+ },
+ "l10-alu-1bit-add": {
+  "part": "part4",
+  "caption": "One-bit ALU supporting AND (0), OR (1) and ADD (2) selected by a 2-bit Operation control line, from Slide 7.",
+  "file": "l10-alu-1bit-add.svg"
+ },
+ "l10-alu-1bit-binvert": {
+  "part": "part4",
+  "caption": "One-bit ALU extended with Binvert and a 2-to-1 multiplexor on input b to support two's complement subtraction, from Slide 8.",
+  "file": "l10-alu-1bit-binvert.svg"
+ },
+ "l10-ripple-32bit": {
+  "part": "part4",
+  "caption": "Thirty-two-bit ripple-carry ALU from Slide 7: 32 copies of the 1-bit ALU chained from CarryOut to the next CarryIn.",
+  "file": "l10-ripple-32bit.svg"
+ },
+ "l10-slt-msb-lsb": {
+  "part": "part4",
+  "caption": "One-bit ALU slices for slt from Slides 10 and 11: bits 0 to 30 with Less input (left) and bit 31 with overflow detection and Set output (right).",
+  "file": "l10-slt-msb-lsb.svg"
+ },
+ "l10-complete-32bit-alu": {
+  "part": "part4",
+  "caption": "Complete 32-bit MIPS ALU from Slide 12 combining Bnegate, the Set-to-Less loop for slt, overflow detection and the 32-input NOR gate for Zero.",
+  "file": "l10-complete-32bit-alu.svg"
+ },
+ "l10-alu-symbol-control": {
+  "part": "part4",
+  "caption": "Standard 32-bit MIPS ALU symbol (left) and the 3-bit ALU control line table (right) from Slide 12.",
+  "file": "l10-alu-symbol-control.svg"
+ },
+ "l12-comb-state-clock": {
+  "part": "part5",
+  "caption": "Combinational logic between state elements, same-element read and write in one cycle, and the edge-triggered clock cycle from Slide 5.",
+  "file": "l12-comb-state-clock.svg"
+ },
+ "l12-regfile-interface": {
+  "part": "part5",
+  "caption": "MIPS register file interface with two 5-bit read ports, one 5-bit write port, 32-bit data lines, Write control, and Clock.",
+  "file": "l12-regfile-interface.svg"
+ },
+ "l12-regfile-ports": {
+  "part": "part5",
+  "caption": "Internal structure of the register file: two 32-to-1 multiplexors implement the read ports, while a 5-to-32 decoder and AND gates implement the clocked write port.",
+  "file": "l12-regfile-ports.svg"
+ },
+ "l12-fetch-datapath": {
+  "part": "part5",
+  "caption": "Instruction fetch and PC increment datapath: PC feeds both Instruction Memory and a dedicated +4 adder that updates PC each cycle.",
+  "file": "l12-fetch-datapath.svg"
+ },
+ "l12-rtype-datapath": {
+  "part": "part5",
+  "caption": "R-type datapath for add rd, rs, rt: rs and rt select two source registers for the ALU, and the ALU result feeds back to write register rd.",
+  "file": "l12-rtype-datapath.svg"
+ },
+ "l12-load-store-datapath": {
+  "part": "part5",
+  "caption": "Load and store datapath adding the 16-to-32 Sign-extend unit and Data Memory: lw writes Read data back to rt, while sw writes RD2 to memory.",
+  "file": "l12-load-store-datapath.svg"
+ },
+ "l12-combined-fetch-r-mem": {
+  "part": "part5",
+  "caption": "Combined fetch, R-type, and load/store datapath showing why ALUSrc, MemtoReg, a separate +4 adder, and separate Instruction and Data memories are required in one cycle.",
+  "file": "l12-combined-fetch-r-mem.svg"
+ },
+ "l12-branch-datapath": {
+  "part": "part5",
+  "caption": "Branch datapath for beq rs, rt, offset: the ALU subtracts registers to produce Zero, while Sign-extend, Shift left 2, and a branch adder compute the target address.",
+  "file": "l12-branch-datapath.svg"
+ },
+ "l12-complete-datapath": {
+  "part": "part5",
+  "caption": "The complete single-cycle MIPS datapath uniting instruction fetch, register file, ALU, data memory, sign-extend, branch adder, and all three multiplexors.",
+  "file": "l12-complete-datapath.svg"
+ },
+ "l12-trace-add": {
+  "part": "part5",
+  "caption": "Active datapath for add rd, rs, rt (Slide 21): PC updates to PC + 4, registers rs and rt feed the ALU, and the ALU result bypasses Data Memory back to Register File WD.",
+  "file": "l12-trace-add.svg"
+ },
+ "l12-trace-lw": {
+  "part": "part5",
+  "caption": "Active datapath for lw rt, offset(rs) (Slide 22): ALU adds RD1 and sign-extended offset, Data Memory reads that address, and MemtoReg routes Read data back to WD.",
+  "file": "l12-trace-lw.svg"
+ },
+ "l12-trace-sw": {
+  "part": "part5",
+  "caption": "Active datapath for sw rt, offset(rs) (Slide 23): ALU computes the memory address while RD2 feeds Data Memory WD; no register writeback occurs.",
+  "file": "l12-trace-sw.svg"
+ },
+ "l12-trace-beq": {
+  "part": "part5",
+  "caption": "Active datapath for a taken beq rs, rt, offset (Slide 24): ALU subtracts RD1 and RD2 to assert Zero, while the branch adder feeds the target address through PCSrc into PC.",
+  "file": "l12-trace-beq.svg"
+ },
+ "l13-alu-control-block": {
+  "part": "part6",
+  "caption": "Two-level ALU control architecture: Main Control sends 2-bit ALUOp and the instruction sends 6-bit funct to the ALU Control block, which generates the 3-bit ALU operation code.",
+  "file": "l13-alu-control-block.svg"
+ },
+ "l13-alu-control-gates": {
+  "part": "part6",
+  "caption": "Gate-level circuit of the ALU Control block from Slide 5, computing the three Operation bits from ALUOp1, ALUOp0, and funct bits F3 to F0.",
+  "file": "l13-alu-control-gates.svg"
+ },
+ "l13-instr-fields-control": {
+  "part": "part6",
+  "caption": "Alignment of R-type, load/store, and branch instruction fields showing how fixed bit positions simplify the Main Control unit and require the RegDst multiplexer.",
+  "file": "l13-instr-fields-control.svg"
+ },
+ "l13-datapath-control": {
+  "part": "part6",
+  "caption": "Complete single-cycle MIPS datapath wired to the Main Control unit (seven 1-bit signals plus 2-bit ALUOp), the ALU Control block, and the Branch-AND-Zero PCSrc gate.",
+  "file": "l13-datapath-control.svg"
+ },
+ "l13-control-signals-map": {
+  "part": "part6",
+  "caption": "Main Control truth table comparing all nine control outputs across R-format, lw, sw, and beq, highlighting asserted signals (1), deasserted signals (0), and don't-cares (X).",
+  "file": "l13-control-signals-map.svg"
+ },
+ "l13-datapath-jump": {
+  "part": "part6",
+  "caption": "Extension of the single-cycle datapath for the unconditional jump instruction j, highlighting the active path that builds the 32-bit jump target and routes it through the Jump multiplexer to PC.",
+  "file": "l13-datapath-jump.svg"
+ },
+ "l13-main-control-pla": {
+  "part": "part6",
+  "caption": "Programmable Logic Array (PLA) implementation of the Main Control block from Slide 17: four AND minterms for R-format, lw, sw, and beq feed the OR plane for the nine control outputs.",
+  "file": "l13-main-control-pla.svg"
+ },
+ "l13-rtype-flow": {
+  "part": "part6",
+  "caption": "Combinational signal flow of add \\$t1, \\$t2, \\$t3 across one single-cycle clock period (Slides 18 to 22): four conceptual stages ripple continuously, while state updates happen only at the next clock edge.",
+  "file": "l13-rtype-flow.svg"
+ },
+ "l13-lw-beq-flow": {
+  "part": "part6",
+  "caption": "Active datapath flow for lw \\$t1, offset(\\$t2) (five serial steps, critical path, top) versus beq \\$t1, \\$t2, offset (parallel ALU subtraction and branch-target addition, bottom).",
+  "file": "l13-lw-beq-flow.svg"
+ },
+ "l13-fixed-vs-variable": {
+  "part": "part6",
+  "caption": "Fixed-period single-cycle clock (20 ns per instruction) versus ideal variable-period clock (each instruction finishes in its own path delay, averaging 8.10 ns for the Slide 28 mix).",
+  "file": "l13-fixed-vs-variable.svg"
+ },
+ "l14-single-vs-multicycle": {
+  "part": "part7",
+  "caption": "High-level multicycle datapath from Slide 4 showing one shared memory, one shared ALU with no extra adders, and five internal registers between cycles.",
+  "file": "l14-single-vs-multicycle.svg"
+ },
+ "l14-basic-datapath": {
+  "part": "part7",
+  "caption": "Basic multicycle MIPS datapath from Slide 5 for R-type and load/store instructions: five internal registers in red and three new multiplexors in blue.",
+  "file": "l14-basic-datapath.svg"
+ },
+ "l14-five-steps-timeline": {
+  "part": "part7",
+  "caption": "The five multicycle execution steps (IF, ID, EX, MEM, WB) from Slides 6 to 12 showing why instructions finish in 3, 4 or 5 clock cycles.",
+  "file": "l14-five-steps-timeline.svg"
+ },
+ "l14-step1-if": {
+  "part": "part7",
+  "caption": "Active paths in Step 1 (Instruction Fetch, Slides 13 and 25): fetching Memory[PC] into IR while incrementing PC by 4 through the shared ALU.",
+  "file": "l14-step1-if.svg"
+ },
+ "l14-step2-id": {
+  "part": "part7",
+  "caption": "Active paths in Step 2 (Instruction Decode and Register Fetch, Slides 14 and 26): reading A and B from Registers while precomputing the branch target into ALUOut.",
+  "file": "l14-step2-id.svg"
+ },
+ "l14-step3-mem-rtype": {
+  "part": "part7",
+  "caption": "Active paths in Step 3 (Execution) for memory-reference address calculation (left, Slides 15 and 27) and R-type ALU execution (right, Slides 16 and 28).",
+  "file": "l14-step3-mem-rtype.svg"
+ },
+ "l14-step3-branch-jump": {
+  "part": "part7",
+  "caption": "Active paths in Step 3 (Completion) for conditional branch beq (left, Slides 17 and 29) and unconditional jump j (right, Slides 18 and 30).",
+  "file": "l14-step3-branch-jump.svg"
+ },
+ "l14-step4-lw-sw": {
+  "part": "part7",
+  "caption": "Active paths in Step 4 (Memory Access) for load read lw (left, Slides 19 and 31) and store write sw (right, Slides 20 and 32).",
+  "file": "l14-step4-lw-sw.svg"
+ },
+ "l14-step45-wb": {
+  "part": "part7",
+  "caption": "Register write-back paths: R-type completion in Step 4 (left, Slides 21 and 33) and lw write-back in Step 5 (right, Slides 22 and 34) under canonical Slide 24 mux polarity.",
+  "file": "l14-step45-wb.svg"
+ },
+ "l14-datapath-control-1": {
+  "part": "part7",
+  "caption": "Multicycle datapath with Control I from Slide 23: basic datapath control signals and the ALU control block before adding branch and jump PC logic.",
+  "file": "l14-datapath-control-1.svg"
+ },
+ "l14-datapath-control-complete": {
+  "part": "part7",
+  "caption": "Complete multicycle MIPS datapath from Slide 24 with main Control unit, all 12 control outputs, jump address path, 3-input PCSource mux and PC write gates.",
+  "file": "l14-datapath-control-complete.svg"
+ },
+ "l14-pc-update-logic": {
+  "part": "part7",
+  "caption": "Focused view of PC write-enable gating and the 3-input PCSource multiplexor from Slides 24, 25, 29 and 30.",
+  "file": "l14-pc-update-logic.svg"
+ },
+ "l16-moore-fsm-model": {
+  "part": "part8",
+  "caption": "Finite state machine structure from Slide 4: the next-state logic uses Current state and Inputs, while a Moore machine's Output function depends only on Current state.",
+  "file": "l16-moore-fsm-model.svg"
+ },
+ "l16-fsm-fetch-mem": {
+  "part": "part8",
+  "caption": "Shared fetch and decode states (0 and 1) and the four-state memory-reference FSM fragment (States 2, 3, 4, and 5) from Slides 5 and 6.",
+  "file": "l16-fsm-fetch-mem.svg"
+ },
+ "l16-fsm-rtype-branch-jump": {
+  "part": "part8",
+  "caption": "FSM fragments for R-type (States 6 and 7), branch completion (State 8), and jump completion (State 9) from Slides 7, 8, and 9.",
+  "file": "l16-fsm-rtype-branch-jump.svg"
+ },
+ "l16-complete-fsm": {
+  "part": "part8",
+  "caption": "Complete 10-state multicycle control FSM from Slide 10, showing all five execution rows (IF, ID, EX, MEM, WB) and every state transition condition.",
+  "file": "l16-complete-fsm.svg"
+ },
+ "l16-datapath-control-ii": {
+  "part": "part8",
+  "caption": "Multicycle MIPS datapath with Control II (Slide 14), showing the shared Memory, IR, MDR, A, B, ALUOut, the PCWrite/PCWriteCond gates, and the 3-way PCSource multiplexor.",
+  "file": "l16-datapath-control-ii.svg"
+ },
+ "l16-cycle-timeline": {
+  "part": "part8",
+  "caption": "21-cycle multicycle execution timeline for Slide 11's five-instruction sequence (lw, lw, beq, add, sw), marking Cycle 8 (second lw address calculation) and Cycle 16 (add execution).",
+  "file": "l16-cycle-timeline.svg"
+ },
+ "l16-control-block-io": {
+  "part": "part8",
+  "caption": "High-level FSM control block from Slide 15: 6 opcode bits and 4 state register bits feed combinational control logic, producing 16 control outputs and 4 next-state bits.",
+  "file": "l16-control-block-io.svg"
+ },
+ "l16-pla-structure": {
+  "part": "part8",
+  "caption": "PLA implementation of the multicycle FSM (Slide 21): 10 inputs feed the upper AND plane generating 17 shared product terms, which feed the lower OR plane for 20 outputs.",
+  "file": "l16-pla-structure.svg"
+ },
+ "l16-rom-vs-pla-split": {
+  "part": "part8",
+  "caption": "Comparing an unsplit ROM (20,480 bits), a split two-ROM design (4,352 bits), and a PLA (510 cells) for the 10-state multicycle FSM (Slides 22 and 23).",
+  "file": "l16-rom-vs-pla-split.svg"
+ },
+ "l16-microsequencer": {
+  "part": "part8",
+  "caption": "Microprogrammed control hardware and Address Select Logic (Slides 27 and 28): AddrCtl selects 0 (Fetch), Dispatch ROM 1, Dispatch ROM 2, or State + 1 (Seq).",
+  "file": "l16-microsequencer.svg"
+ },
+ "l16-fsm-exceptions": {
+  "part": "part8",
+  "caption": "Exception-handling states 10 (Undefined Instruction) and 11 (Arithmetic Overflow) attached to the multicycle FSM (Slides 30 and 31), noting the corrected State 6 overflow transition.",
+  "file": "l16-fsm-exceptions.svg"
+ },
+ "l16-exception-hardware": {
+  "part": "part8",
+  "caption": "Datapath additions required for exception handling (Slide 32): EPC stores PC - 4 from the ALU, Cause records IntCause (0 or 1), and PCSource expands to 4 inputs including 0xC000 0000.",
+  "file": "l16-exception-hardware.svg"
+ },
+ "l18b-scc-cycles-1-3": {
+  "part": "part10",
+  "caption": "Single-clock-cycle pipeline snapshots for Clock Cycles 1, 2 and 3 from Slides 34 to 36 as lw, sw and add enter the five stages.",
+  "file": "l18b-scc-cycles-1-3.svg"
+ },
+ "l18b-scc-cycle-4": {
+  "part": "part10",
+  "caption": "Single-clock-cycle datapath snapshot at Clock Cycle 4 from Slide 37: sub in IF, add in ID, sw in EX and lw in MEM.",
+  "file": "l18b-scc-cycle-4.svg"
+ },
+ "l18b-scc-cycle-5": {
+  "part": "part10",
+  "caption": "Single-clock-cycle datapath snapshot at Clock Cycle 5 from Slide 38: lw writes the left half of the Register File (WB) while sub reads the right half (ID).",
+  "file": "l18b-scc-cycle-5.svg"
+ },
+ "l18b-scc-cycles-6-8": {
+  "part": "part10",
+  "caption": "Single-clock-cycle pipeline drain snapshots for Clock Cycles 6, 7 and 8 from Slides 39 to 41 as sw, add and sub finish write-back.",
+  "file": "l18b-scc-cycles-6-8.svg"
+ },
+ "l18b-multi-cycle-diagram": {
+  "part": "part10",
+  "caption": "Multiple-clock-cycle pipeline diagram from Slide 42 across CC 1 to CC 8: right-half shading indicates read and left-half shading indicates write.",
+  "file": "l18b-multi-cycle-diagram.svg"
+ },
+ "l18b-structural-wb-conflict": {
+  "part": "part10",
+  "caption": "Why R-type writes back in Stage 5 instead of Stage 4 (Slide 43): a 4-stage R-type collides with an earlier lw on the single register-file write port.",
+  "file": "l18b-structural-wb-conflict.svg"
+ },
+ "l18b-pipeline-control-1": {
+  "part": "part10",
+  "caption": "Pipelined datapath with Control I from Slides 47 and 48 showing where each single-cycle control signal acts across the EX, MEM and WB stages.",
+  "file": "l18b-pipeline-control-1.svg"
+ },
+ "l18b-control-groups-regs": {
+  "part": "part10",
+  "caption": "Grouping control lines by stage and passing them forward through pipeline registers (Slides 49 and 50): 9 bits in ID/EX, 5 in EX/MEM, 2 in MEM/WB.",
+  "file": "l18b-control-groups-regs.svg"
+ },
+ "l18b-pipeline-control-2": {
+  "part": "part10",
+  "caption": "Complete pipelined MIPS datapath with Control II from Slide 51: control signals emanate from pipeline registers and EX taps IR[5:0] from the sign-extended immediate.",
+  "file": "l18b-pipeline-control-2.svg"
+ },
+ "l18b-control-trace-5-seq": {
+  "part": "part10",
+  "caption": "Nine-cycle pipelined execution and control trace from Slides 52 to 61 for the five-instruction sequence (lw, sub, and, or, add) showing active stages and control groups.",
+  "file": "l18b-control-trace-5-seq.svg"
+ },
+ "l18a-laundry": {
+  "part": "part9",
+  "caption": "The laundry analogy of Slide 3: four loads done one after another (top, 6 pm to 2 am) and overlapped (bottom, 6 pm to 9:30 pm).",
+  "file": "l18a-laundry.svg"
+ },
+ "l18a-single-vs-pipelined": {
+  "part": "part9",
+  "caption": "Slide 4 redrawn: three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).",
+  "file": "l18a-single-vs-pipelined.svg"
+ },
+ "l18a-structural-memory": {
+  "part": "part9",
+  "caption": "Slide 8 redrawn: with one memory, the data access of lw \\$1 and the fetch of lw \\$4 both need the memory from 6 to 8 ns.",
+  "file": "l18a-structural-memory.svg"
+ },
+ "l18a-control-stall": {
+  "part": "part9",
+  "caption": "Slide 9 redrawn: the pipeline stalls one cycle after beq until the branch outcome is known at the end of its ID stage.",
+  "file": "l18a-control-stall.svg"
+ },
+ "l18a-predict-not-taken": {
+  "part": "part9",
+  "caption": "Slide 10 redrawn: predict branch not taken when the guess is right (top) and when it is wrong and lw is flushed (bottom).",
+  "file": "l18a-predict-not-taken.svg"
+ },
+ "l18a-delayed-branch": {
+  "part": "part9",
+  "caption": "Slide 11 redrawn: beq followed by add in the branch delay slot, so no cycle is lost.",
+  "file": "l18a-delayed-branch.svg"
+ },
+ "l18a-forwarding": {
+  "part": "part9",
+  "caption": "Slide 12 redrawn: the result of add reaches sub too late through the register file (red) but in time by forwarding (green).",
+  "file": "l18a-forwarding.svg"
+ },
+ "l18a-load-use": {
+  "part": "part9",
+  "caption": "Slides 13 and 14 redrawn: without a stall the loaded value would have to go back in time (top); one stall lets forwarding deliver it (bottom).",
+  "file": "l18a-load-use.svg"
+ },
+ "l18a-reorder-code": {
+  "part": "part9",
+  "caption": "The code of Slide 15 cycle by cycle: the original order with one stall (top, 9 cycles) and the reordered code with none (bottom, 8 cycles).",
+  "file": "l18a-reorder-code.svg"
+ },
+ "l18a-five-stages": {
+  "part": "part9",
+  "caption": "The single-cycle datapath of Slides 17 and 18 in block form, cut into the five stages IF, ID, EX, MEM and WB; the two paths that run right to left are red.",
+  "file": "l18a-five-stages.svg"
+ },
+ "l18a-pipeline-registers": {
+  "part": "part9",
+  "caption": "The datapath of Slide 20 with the four pipeline registers IF/ID, ID/EX, EX/MEM and MEM/WB and their widths in bits.",
+  "file": "l18a-pipeline-registers.svg"
+ },
+ "l18a-load-stages": {
+  "part": "part9",
+  "caption": "The load of Slides 22 to 26, one row per cycle: the units it uses are blue, with the right half for a read and the left half for a write.",
+  "file": "l18a-load-stages.svg"
+ },
+ "l18a-write-register-fix": {
+  "part": "part9",
+  "caption": "The write register bug of Slide 26 (left) and the corrected datapath for the load of Slide 27 (right).",
+  "file": "l18a-write-register-fix.svg"
+ },
+ "l18a-corrected-datapath": {
+  "part": "part9",
+  "caption": "The corrected datapath of Slide 32: the 5-bit destination register number travels through ID/EX, EX/MEM and MEM/WB, which grow to 133, 102 and 69 bits.",
+  "file": "l18a-corrected-datapath.svg"
  }
 }

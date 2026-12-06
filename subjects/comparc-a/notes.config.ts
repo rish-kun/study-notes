@@ -181,7 +181,7 @@ const config: ProjectConfig = {
     "./widgets/datapath"
   ],
   slideBudgetMB: 10.1,
-  maxHtmlMB: 19,
+  maxHtmlMB: 22,
   slideTitleIgnore: [],
   paths: {
     content: "./web-content",

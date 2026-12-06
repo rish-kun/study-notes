@@ -4,245 +4,432 @@
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-technology-trends",
+      "l1-moores-law",
+      "l1-perf-feature-cost"
+    ]
   },
   "t02": {
     "text": "Five components of a computer, the instruction set as the hardware software interface, what computer architecture is",
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-components-and-isa",
+      "l1-five-components-focus",
+      "l1-isa-and-architecture"
+    ]
   },
   "t03": {
     "text": "Defining performance: execution time, relative performance, clock cycle and the first performance equation",
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-defining-performance",
+      "l1-time-and-throughput",
+      "l1-relative-performance",
+      "l1-clock-and-perf-eq-1",
+      "l1-cycles-vs-instructions"
+    ]
   },
   "t04": {
     "text": "CPI, instruction count and the second performance equation; MIPS rate and its pitfalls",
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-cpi-performance-equation-mips",
+      "l1-perf-eq-2",
+      "l1-cpi-example-1",
+      "l1-weighted-cpi",
+      "l1-cpi-example-2",
+      "l1-mips-rate",
+      "l1-mips-example",
+      "l1-cpi-example-2-revisit",
+      "l1-performance-summary"
+    ]
   },
   "t05": {
     "text": "Benchmarks: SPEC CPU, CINT and CFP components, reporting results",
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-benchmarks-and-spec",
+      "l1-spec-overview",
+      "l1-cint-cfp",
+      "l1-spec-geomean"
+    ]
   },
   "t06": {
     "text": "Amdahl's law and its examples",
     "units": [
       "L1"
     ],
-    "sections": []
+    "sections": [
+      "l1-amdahls-law",
+      "l1-amdahl-formula",
+      "l1-amdahl-example-2"
+    ]
   },
   "t07": {
     "text": "MIPS arithmetic instructions, registers versus memory, the MIPS register set",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-arithmetic-registers",
+      "l4-instructions-isa",
+      "l4-mips-arithmetic",
+      "l4-registers-vs-memory",
+      "l4-mips-registers"
+    ]
   },
   "t08": {
     "text": "Memory organization (byte addressing, words, alignment) and load and store instructions",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-memory-load-store",
+      "l4-memory-organization",
+      "l4-load-store",
+      "l4-swap-example"
+    ]
   },
   "t09": {
     "text": "Instruction encoding: R type and I type formats",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-instruction-encoding",
+      "l4-r-type-format",
+      "l4-encode-r-type",
+      "l4-i-type-format",
+      "l4-encode-i-type",
+      "l4-encode-procedure",
+      "l4-decode-instruction"
+    ]
   },
   "t10": {
     "text": "Conditional branches and jumps: beq, bne, j, branch and jump address calculation",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-branches-jumps",
+      "l4-conditional-branch",
+      "l4-unconditional-jump"
+    ]
   },
   "t11": {
     "text": "Constants and immediate operands, lui for large constants, logical and shift instructions, slt",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-immediates-logical",
+      "l4-immediate-operands",
+      "l4-large-constants",
+      "l4-logical-shift",
+      "l4-slt"
+    ]
   },
   "t12": {
     "text": "Procedure call instructions (jal, jr, jalr), MIPS addressing modes, SPIM",
     "units": [
       "L4"
     ],
-    "sections": []
+    "sections": [
+      "l4-spim",
+      "l4-procedures-modes",
+      "l4-procedure-calls",
+      "l4-addressing-modes",
+      "l4-mips-overview"
+    ]
   },
   "t13": {
     "text": "Unsigned and two's complement integers, sign extension, addition, subtraction and overflow",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-unsigned-and-twos-complement",
+      "l7-twos-complement",
+      "l7-twos-operations",
+      "l7-addition-and-overflow",
+      "l7-overflow-exceptions"
+    ]
   },
   "t14": {
     "text": "Multiplication: shift add multiplier hardware and MIPS mult",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-multiplication",
+      "l7-shift-add-multiplier",
+      "l7-mips-multiply"
+    ]
   },
   "t15": {
     "text": "Division hardware and MIPS div",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-division",
+      "l7-division-hardware",
+      "l7-mips-divide"
+    ]
   },
   "t16": {
     "text": "IEEE 754 floating point: format, single and double precision range and precision, denormalized numbers, encoding of special values",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-ieee754-representation",
+      "l7-ieee754-range",
+      "l7-ieee754-precision",
+      "l7-ieee754-encoding-example",
+      "l7-ieee754-denormalized",
+      "l7-ieee754-encoding-table"
+    ]
   },
   "t17": {
     "text": "Floating point addition and multiplication algorithms and hardware",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-fp-arithmetic",
+      "l7-fp-addition",
+      "l7-fp-add-hardware",
+      "l7-fp-multiplication"
+    ]
   },
   "t18": {
     "text": "MIPS floating point registers and instructions",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-mips-fp",
+      "l7-mips-fp-instructions"
+    ]
   },
   "t19": {
     "text": "Accurate arithmetic: guard, round and sticky bits, IEEE rounding modes",
     "units": [
       "L7"
     ],
-    "sections": []
+    "sections": [
+      "l7-accurate-arithmetic",
+      "l7-sticky-bit",
+      "l7-rounding-modes"
+    ]
   },
   "t20": {
     "text": "One bit logic unit with a multiplexor and the full adder",
     "units": [
       "L10"
     ],
-    "sections": []
+    "sections": [
+      "l10-logic-unit-and-adder",
+      "l10-logic-unit",
+      "l10-full-adder-unit"
+    ]
   },
   "t21": {
     "text": "Building a 32 bit ALU: ripple carry, subtraction, slt support, equality test and zero detection",
     "units": [
       "L10"
     ],
-    "sections": []
+    "sections": [
+      "l10-ripple-alu-and-sub",
+      "l10-ripple-carry",
+      "l10-subtraction-binvert",
+      "l10-slt-overflow-equality",
+      "l10-slt-support",
+      "l10-overflow-and-beq",
+      "l10-hardware-realities"
+    ]
   },
   "t22": {
     "text": "Processor implementation styles, combinational and state elements, the register file",
     "units": [
       "L12"
     ],
-    "sections": []
+    "sections": [
+      "l12-styles-elements-regfile",
+      "l12-styles",
+      "l12-comb-vs-state",
+      "l12-register-file"
+    ]
   },
   "t23": {
     "text": "Datapath pieces for instruction fetch, R type, load and store, and branch instructions",
     "units": [
       "L12"
     ],
-    "sections": []
+    "sections": [
+      "l12-datapath-pieces",
+      "l12-fetch-datapath",
+      "l12-rtype-datapath",
+      "l12-load-store-datapath",
+      "l12-merge-r-mem-fetch",
+      "l12-branch-datapath"
+    ]
   },
   "t24": {
     "text": "The complete single cycle datapath and the execution of add, lw, sw and beq",
     "units": [
       "L12"
     ],
-    "sections": []
+    "sections": [
+      "l12-complete-datapath",
+      "l12-complete-assembly",
+      "l12-instruction-traces",
+      "l12-exec-add",
+      "l12-exec-lw",
+      "l12-exec-sw",
+      "l12-exec-beq"
+    ]
   },
   "t25": {
     "text": "ALU control unit: ALUOp, funct field and ALU control bits",
     "units": [
       "L13"
     ],
-    "sections": []
+    "sections": [
+      "l13-alu-control",
+      "l13-alu-control-table",
+      "l13-alu-control-gates"
+    ]
   },
   "t26": {
     "text": "Main control unit: control signals, their truth table, the datapath executing j",
     "units": [
       "L13"
     ],
-    "sections": []
+    "sections": [
+      "l13-main-control",
+      "l13-datapath-with-control",
+      "l13-main-control-table",
+      "l13-jump-extension",
+      "l13-main-control-pla",
+      "l13-execution-traces",
+      "l13-rtype-trace",
+      "l13-lw-beq-trace"
+    ]
   },
   "t27": {
     "text": "Single cycle design problems: fixed versus variable clock period",
     "units": [
       "L13"
     ],
-    "sections": []
+    "sections": [
+      "l13-single-cycle-problems",
+      "l13-fixed-vs-variable",
+      "l13-multicycle-motivation"
+    ]
   },
   "t28": {
     "text": "The multicycle approach and datapath: shared memory, one ALU, internal registers",
     "units": [
       "L14"
     ],
-    "sections": []
+    "sections": [
+      "l14-multicycle-approach",
+      "l14-sharing-and-registers",
+      "l14-basic-multicycle-datapath"
+    ]
   },
   "t29": {
     "text": "The five execution steps (fetch, decode and register fetch, execute, memory, write back) for each instruction class",
     "units": [
       "L14"
     ],
-    "sections": []
+    "sections": [
+      "l14-five-execution-steps",
+      "l14-steps-1-2",
+      "l14-steps-3-4-5",
+      "l14-active-paths"
+    ]
   },
   "t30": {
     "text": "Control signals asserted in each multicycle step",
     "units": [
       "L14"
     ],
-    "sections": []
+    "sections": [
+      "l14-control-signals",
+      "l14-complete-control-datapath",
+      "l14-control-by-step"
+    ]
   },
   "t31": {
     "text": "Finite state machine control for memory reference, R type, branch and jump instructions",
     "units": [
       "L16"
     ],
-    "sections": []
+    "sections": [
+      "l16-fsm-control",
+      "l16-moore-fsm",
+      "l16-fsm-fetch-mem",
+      "l16-fsm-r-branch-jump",
+      "l16-complete-fsm-and-datapath"
+    ]
   },
   "t32": {
     "text": "CPI of a multicycle CPU for an instruction mix",
     "units": [
       "L16"
     ],
-    "sections": []
+    "sections": [
+      "l16-trace-and-cpi",
+      "l16-cycle-trace",
+      "l16-multicycle-cpi"
+    ]
   },
   "t33": {
     "text": "Implementing the FSM: logic equations, next state truth tables, ROM versus PLA",
     "units": [
       "L16"
     ],
-    "sections": []
+    "sections": [
+      "l16-fsm-implementation",
+      "l16-logic-equations",
+      "l16-next-state-tables",
+      "l16-rom-vs-pla"
+    ]
   },
   "t34": {
     "text": "Microprogrammed control: microinstructions, the microprogram, address select logic, trade offs",
     "units": [
       "L16"
     ],
-    "sections": []
+    "sections": [
+      "l16-microprogramming",
+      "l16-microprogram-table",
+      "l16-address-select-logic",
+      "l16-microcode-tradeoffs"
+    ]
   },
   "t35": {
     "text": "Exception handling in the multicycle control FSM",
     "units": [
       "L16"
     ],
-    "sections": []
+    "sections": [
+      "l16-exception-handling",
+      "l16-exception-states",
+      "l16-exception-hardware-summary"
+    ]
   },
   "t36": {
     "text": "Pipelining concept, pipelined versus single cycle execution, MIPS designed for pipelining",
@@ -250,7 +437,13 @@
       "L18"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l18a-pipelining-idea",
+      "l18a-laundry",
+      "l18a-single-vs-pipelined",
+      "l18a-throughput-latency",
+      "l18a-mips-for-pipelining"
+    ]
   },
   "t37": {
     "text": "Pipeline hazards: structural, control and data; reordering code to avoid stalls",
@@ -258,7 +451,16 @@
       "L18"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l18a-hazards",
+      "l18a-structural-hazards",
+      "l18a-control-stall",
+      "l18a-predict-not-taken",
+      "l18a-delayed-branch",
+      "l18a-data-forwarding",
+      "l18a-load-use",
+      "l18a-reorder-code"
+    ]
   },
   "t38": {
     "text": "The pipelined datapath with pipeline registers, stage by stage for load and store, the write register bug and its fix",
@@ -266,7 +468,16 @@
       "L18"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l18a-pipelined-datapath",
+      "l18a-five-stages",
+      "l18a-pipeline-registers",
+      "l18a-load-store-stages",
+      "l18a-load-stages",
+      "l18a-write-register-bug",
+      "l18a-store-stages",
+      "l18a-corrected-datapath"
+    ]
   },
   "t39": {
     "text": "Single clock cycle and multiple clock cycle pipeline diagrams",
@@ -274,7 +485,11 @@
       "L18"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l18b-pipeline-diagrams",
+      "l18b-single-cycle-diagrams",
+      "l18b-multi-cycle-view"
+    ]
   },
   "t40": {
     "text": "Pipeline control: control signals carried in pipeline registers, pipelined execution trace",
@@ -282,6 +497,10 @@
       "L18"
     ],
     "module": "Module 4: MIPS Pipeline Architecture Design and Branch Prediction Techniques",
-    "sections": []
+    "sections": [
+      "l18b-pipeline-control",
+      "l18b-control-grouping",
+      "l18b-control-trace"
+    ]
   }
 }

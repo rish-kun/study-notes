@@ -2,12 +2,858 @@
 % Notes text lives only in web-content/part5.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l12-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part5
-% Check the TikZ alone with: tex/build-part.sh part5 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l12-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l12-comb-state-clock}{Combinational logic between state elements, same-element read and write in one cycle, and the edge-triggered clock cycle from Slide 5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left pattern: State 1 -> Combinational -> State 2
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=west] at (0.0, 3.65) {Read from one state element, write to another};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (0.0, 2.15) rectangle (1.65, 3.25);
+  \node[okgreen, font=\sffamily\scriptsize, align=center] at (0.825, 2.70) {State\\element 1};
+
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (3.55, 2.70) ellipse (1.35cm and 0.65cm);
+  \node[accent, font=\sffamily\scriptsize, align=center] at (3.55, 2.70) {Combinational\\logic};
+
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (5.45, 2.15) rectangle (7.10, 3.25);
+  \node[okgreen, font=\sffamily\scriptsize, align=center] at (6.275, 2.70) {State\\element 2};
+
+  \draw[->, ink, line width=0.8pt] (1.65, 2.70) -- (2.20, 2.70);
+  \draw[->, ink, line width=0.8pt] (4.90, 2.70) -- (5.45, 2.70);
+
+  % Right pattern: Same state element read and written in one cycle
+  \node[violet, font=\sffamily\bfseries\scriptsize, anchor=west] at (8.1, 3.65) {Read and write same state element};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (8.6, 2.15) rectangle (10.1, 3.25);
+  \node[okgreen, font=\sffamily\scriptsize, align=center] at (9.35, 2.70) {State\\element};
+
+  \draw[fill=violetlight, draw=violet, line width=0.9pt] (12.15, 2.70) ellipse (1.30cm and 0.65cm);
+  \node[violet, font=\sffamily\scriptsize, align=center] at (12.15, 2.70) {Combinational\\logic};
+
+  \draw[->, ink, line width=0.8pt] (10.1, 2.70) -- (10.85, 2.70);
+  \draw[->, violet, line width=0.85pt, rounded corners=3pt]
+    (13.45, 2.70) -- (13.85, 2.70) -- (13.85, 1.55) -- (8.15, 1.55) -- (8.15, 2.70) -- (8.6, 2.70);
+
+  % Bottom: Clock cycle waveform
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=east] at (1.55, 0.45) {Clock cycle};
+  \draw[amber, line width=1.1pt]
+    (1.75, 0.15) -- (2.45, 0.15) -- (2.45, 0.95) -- (5.55, 0.95) -- (5.55, 0.15) -- (8.65, 0.15) -- (8.65, 0.95) -- (10.15, 0.95);
+  \draw[amber, densely dashed, line width=0.7pt] (2.45, 0.95) -- (2.45, 1.35);
+  \draw[amber, densely dashed, line width=0.7pt] (8.65, 0.95) -- (8.65, 1.35);
+  \draw[<->, amber, line width=0.8pt] (2.50, 1.20) -- node[above, font=\sffamily\scriptsize, amber, inner sep=1.5pt] {One clock cycle (rising edge to rising edge)} (8.60, 1.20);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (10.35, 0.55) {State updates at edge};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-regfile-interface}{MIPS register file interface with two 5-bit read ports, one 5-bit write port, 32-bit data lines, Write control, and Clock.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Main register file box
+  \draw[fill=oklight, draw=okgreen, line width=1.0pt, rounded corners=4pt] (3.2, 0.6) rectangle (9.2, 4.4);
+  \node[okgreen, font=\sffamily\bfseries\small, align=center] at (6.45, 2.55) {Register File\\(32 $\times$ 32 bits)};
+
+  % Clock at top
+  \draw[->, accent, line width=0.9pt] (6.2, 5.15) -- (6.2, 4.4);
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=south] at (6.2, 5.18) {Clock};
+
+  % Write control at bottom
+  \draw[->, amber, line width=0.9pt] (6.2, -0.15) -- (6.2, 0.6);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=north] at (6.2, -0.18) {Write (\texttt{RegWrite} control signal)};
+  \node[amber, font=\sffamily\scriptsize, anchor=south] at (6.2, 0.65) {Write};
+
+  % Left inputs
+  \foreach \y/\w/\lbl in {3.85/5 bits/{Read register 1}, 3.00/5 bits/{Read register 2}, 2.05/5 bits/{Write register}, 1.20/32 bits/{Write data}} {
+    \draw[->, ink, line width=0.85pt] (1.3, \y) -- (3.2, \y);
+    \draw[ink, line width=0.7pt] (2.05, \y-0.14) -- (2.25, \y+0.14);
+    \node[muted, font=\sffamily\scriptsize, anchor=east] at (1.2, \y) {\w};
+    \node[ink, font=\sffamily\scriptsize, anchor=west] at (3.3, \y) {\lbl};
+  }
+
+  % Right outputs
+  \foreach \y/\lbl in {3.45/{Read data 1}, 1.70/{Read data 2}} {
+    \draw[->, okgreen, line width=0.9pt] (9.2, \y) -- (11.3, \y);
+    \draw[okgreen, line width=0.7pt] (10.15, \y-0.14) -- (10.35, \y+0.14);
+    \node[ink, font=\sffamily\scriptsize, anchor=east] at (9.1, \y) {\lbl};
+    \node[okgreen, font=\sffamily\scriptsize, anchor=west] at (11.4, \y) {32 bits};
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-regfile-ports}{Internal structure of the register file: two 32-to-1 multiplexors implement the read ports, while a 5-to-32 decoder and AND gates implement the clocked write port.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: Read ports
+  \draw[muted, densely dashed, line width=0.7pt, rounded corners=4pt] (-0.2, 0.0) rectangle (6.2, 4.75);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (3.0, 4.48) {Read ports: two 32-to-1 MUXes (5-bit select)};
+
+  % Register stack on left
+  \foreach \k/\lbl in {0/{Register 0}, 1/{Register 1}, 2/{...}, 3/{Register 30}, 4/{Register 31}} {
+    \pgfmathsetmacro{\y}{3.65 - \k*0.65}
+    \draw[fill=oklight, draw=okgreen, line width=0.6pt] (0.15, \y-0.26) rectangle (2.15, \y+0.26);
+    \node[ink, font=\sffamily\scriptsize] at (1.15, \y) {\lbl};
+  }
+
+  % Two MUX ovals
+  \draw[fill=accentlight, draw=accent, line width=0.8pt, rounded corners=8pt] (3.75, 2.55) rectangle (4.55, 4.00);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (4.15, 3.275) {M\\U\\X};
+  \draw[fill=accentlight, draw=accent, line width=0.8pt, rounded corners=8pt] (3.75, 0.55) rectangle (4.55, 2.00);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (4.15, 1.275) {M\\U\\X};
+
+  % Buses from registers to MUXes
+  \draw[->, okgreen, line width=0.7pt] (2.15, 3.65) -- (3.75, 3.65);
+  \draw[->, okgreen, line width=0.7pt] (2.15, 3.00) -- (3.75, 3.00);
+  \draw[->, okgreen, line width=0.7pt] (2.15, 1.70) -- (3.75, 1.70);
+  \draw[->, okgreen, line width=0.7pt] (2.15, 1.05) -- (3.75, 1.05);
+  \draw[->, okgreen, line width=0.6pt] (2.75, 3.65) |- (3.75, 1.90);
+  \draw[->, okgreen, line width=0.6pt] (3.05, 1.05) |- (3.75, 2.75);
+
+  % Select lines and outputs
+  \draw[->, accent, line width=0.75pt] (4.15, 4.25) -- (4.15, 4.00);
+  \node[accent, font=\sffamily\scriptsize, anchor=east] at (3.70, 4.18) {RN1 (5)};
+  \draw[->, accent, line width=0.75pt] (4.15, 2.28) -- (4.15, 2.00);
+  \node[accent, font=\sffamily\scriptsize, anchor=east] at (3.70, 2.22) {RN2 (5)};
+
+  \draw[->, accent, line width=0.85pt] (4.55, 3.275) -- (5.85, 3.275);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (5.30, 3.30) {RD1};
+  \draw[->, accent, line width=0.85pt] (4.55, 1.275) -- (5.85, 1.275);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (5.30, 1.30) {RD2};
+
+  % Right panel: Write port
+  \draw[muted, densely dashed, line width=0.7pt, rounded corners=4pt] (6.8, 0.0) rectangle (13.6, 4.75);
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (10.2, 4.48) {Write port: 5-to-32 decoder + clocked write};
+
+  % 5-to-32 Decoder
+  \draw[fill=amberlight, draw=amber, line width=0.8pt, rounded corners=3pt] (7.85, 1.25) rectangle (9.35, 3.65);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (8.60, 2.45) {5-to-32\\decoder};
+  \draw[->, amber, line width=0.8pt] (7.00, 2.45) -- (7.85, 2.45);
+  \node[ink, font=\sffamily\scriptsize, anchor=south] at (7.38, 2.50) {WN (5)};
+
+  % Write enable + Clock top wires
+  \node[violet, font=\sffamily\scriptsize, anchor=west] at (6.95, 4.05) {Write};
+  \draw[violet, line width=0.75pt] (7.75, 4.05) -- (10.05, 4.05) -- (10.05, 1.35);
+  \node[accent, font=\sffamily\scriptsize, anchor=west] at (10.55, 4.05) {Clock};
+  \draw[accent, line width=0.75pt] (10.45, 4.05) -- (10.45, 1.15);
+
+  % Register rows with AND gate
+  \foreach \k/\lbl in {0/{Reg 0}, 1/{Reg 1}, 2/{Reg 31}} {
+    \pgfmathsetmacro{\y}{3.35 - \k*1.05}
+    \draw[fill=violetlight, draw=violet, line width=0.6pt, rounded corners=2pt] (10.25, \y-0.18) rectangle (10.85, \y+0.18);
+    \node[violet, font=\sffamily\scriptsize] at (10.55, \y) {\&};
+    \draw[->, amber, line width=0.7pt] (9.35, \y) -- (10.25, \y);
+    \draw[->, violet, line width=0.7pt] (10.85, \y) -- (11.55, \y);
+    \draw[fill=oklight, draw=okgreen, line width=0.7pt] (11.55, \y-0.30) rectangle (13.35, \y+0.30);
+    \node[okgreen, font=\sffamily\scriptsize] at (12.55, \y) {\lbl};
+    \node[muted, font=\sffamily\scriptsize, anchor=west] at (11.58, \y+0.12) {C};
+    \node[muted, font=\sffamily\scriptsize, anchor=west] at (11.58, \y-0.14) {D};
+  }
+  \node[muted, font=\sffamily\scriptsize] at (12.45, 1.80) {$\vdots$};
+
+  % Write data bus feeding D inputs
+  \node[ink, font=\sffamily\scriptsize, anchor=west] at (6.95, 0.45) {Write data (32)};
+  \draw[->, okgreen, line width=0.8pt] (9.15, 0.45) -- (11.15, 0.45) -- (11.15, 3.20) -- (11.55, 3.20);
+  \draw[->, okgreen, line width=0.8pt] (11.15, 2.15) -- (11.55, 2.15);
+  \draw[->, okgreen, line width=0.8pt] (11.15, 1.10) -- (11.55, 1.10);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-fetch-datapath}{Instruction fetch and PC increment datapath: PC feeds both Instruction Memory and a dedicated +4 adder that updates PC each cycle.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % PC register
+  \draw[fill=oklight, draw=okgreen, line width=1.0pt, rounded corners=3pt] (1.1, 0.5) rectangle (2.1, 2.7);
+  \node[okgreen, font=\sffamily\bfseries\small] at (1.6, 1.6) {PC};
+
+  % Instruction Memory
+  \draw[fill=accentlight, draw=accent, line width=1.0pt, rounded corners=4pt] (3.6, 0.0) rectangle (7.2, 2.5);
+  \node[accent, font=\sffamily\bfseries\small, align=center] at (5.25, 0.72) {Instruction\\Memory};
+  \node[ink, font=\sffamily\scriptsize, anchor=west] at (3.7, 1.95) {Read address};
+  \node[ink, font=\sffamily\scriptsize, anchor=east] at (7.1, 1.65) {Instruction};
+
+  % +4 Adder (trapezoid with V-notch)
+  \draw[fill=amberlight, draw=amber, line width=1.0pt]
+    (5.2, 4.7) -- (6.5, 4.15) -- (6.5, 3.15) -- (5.2, 2.6) -- (5.2, 3.45) -- (5.55, 3.65) -- (5.2, 3.85) -- cycle;
+  \node[amber, font=\sffamily\bfseries\small] at (5.95, 3.65) {Add};
+
+  % Constant 4 input
+  \node[amber, font=\ttfamily\bfseries\small, anchor=east] at (4.2, 3.05) {4};
+  \draw[->, amber, line width=0.9pt] (4.25, 3.05) -- (5.2, 3.05);
+
+  % PC -> IM and PC -> Adder
+  \draw[->, okgreen, line width=1.1pt] (2.1, 1.95) -- (3.6, 1.95);
+  \fill[okgreen] (2.8, 1.95) circle (2.2pt);
+  \draw[->, okgreen, line width=1.1pt] (2.8, 1.95) |- (5.2, 4.25);
+
+  % Adder -> PC feedback loop
+  \draw[->, okgreen, line width=1.1pt, rounded corners=4pt]
+    (6.5, 3.65) -- (7.5, 3.65) -- (7.5, 5.25) -- (0.4, 5.25) -- (0.4, 1.60) -- (1.1, 1.60);
+  \node[okgreen, font=\ttfamily\scriptsize, fill=white, inner sep=1.5pt] at (3.9, 5.25) {PC + 4};
+
+  % Instruction output
+  \draw[->, accent, line width=1.2pt] (7.2, 1.65) -- (8.8, 1.65);
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=west] at (8.9, 1.65) {32-bit Instruction};
+
+  % Register transfers callout box on right
+  \draw[fill=fillgray!60, draw=muted, line width=0.7pt, rounded corners=4pt] (8.6, 2.85) rectangle (12.8, 4.55);
+  \node[ink, font=\sffamily\bfseries\scriptsize] at (10.7, 4.25) {Fetch transfers (Slide 10)};
+  \node[accent, font=\ttfamily\scriptsize] at (10.7, 3.70) {Instruction <- MEM[PC]};
+  \node[okgreen, font=\ttfamily\scriptsize] at (10.7, 3.20) {PC <- PC + 4};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-rtype-datapath}{R-type datapath for add rd, rs, rt: rs and rt select two source registers for the ALU, and the ALU result feeds back to write register rd.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top instruction bit bar
+  \node[ink, font=\sffamily\bfseries\scriptsize, anchor=east] at (0.95, 4.45) {R-type};
+  \draw[fill=accentlight, draw=accent] (1.0, 4.20) rectangle (2.2, 4.70);
+  \draw[fill=oklight, draw=okgreen]    (2.2, 4.20) rectangle (3.5, 4.70);
+  \draw[fill=oklight, draw=okgreen]    (3.5, 4.20) rectangle (4.8, 4.70);
+  \draw[fill=oklight, draw=okgreen]    (4.8, 4.20) rectangle (6.1, 4.70);
+  \draw[fill=fillgray, draw=muted]     (6.1, 4.20) rectangle (7.4, 4.70);
+  \draw[fill=accentlight, draw=accent] (7.4, 4.20) rectangle (8.7, 4.70);
+  \node[accent, font=\ttfamily\scriptsize]  at (1.60, 4.45) {op};
+  \node[okgreen, font=\ttfamily\scriptsize] at (2.85, 4.45) {rs};
+  \node[okgreen, font=\ttfamily\scriptsize] at (4.15, 4.45) {rt};
+  \node[okgreen, font=\ttfamily\scriptsize] at (5.45, 4.45) {rd};
+  \node[muted, font=\ttfamily\scriptsize]   at (6.75, 4.45) {shamt};
+  \node[accent, font=\ttfamily\scriptsize]  at (8.05, 4.45) {funct};
+
+  % Transfer label on top right
+  \node[ink, font=\ttfamily\bfseries\scriptsize, anchor=west] at (9.2, 4.62) {add rd, rs, rt};
+  \node[amber, font=\ttfamily\scriptsize, anchor=west] at (9.2, 4.22) {R[rd] <- R[rs] + R[rt]};
+
+  % Register File box
+  \draw[fill=oklight, draw=okgreen, line width=1.0pt, rounded corners=4pt] (2.0, 0.9) rectangle (6.3, 3.3);
+  \node[okgreen, font=\sffamily\bfseries\small] at (4.15, 2.05) {Register File};
+  \node[ink, font=\ttfamily\scriptsize] at (2.85, 3.05) {RN1};
+  \node[ink, font=\ttfamily\scriptsize] at (4.15, 3.05) {RN2};
+  \node[ink, font=\ttfamily\scriptsize] at (5.45, 3.05) {WN};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (6.2, 2.65) {RD1};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (6.2, 1.45) {RD2};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (2.1, 1.70) {WD};
+
+  % rs, rt, rd down into RN1, RN2, WN
+  \draw[->, accent, line width=1.0pt] (2.85, 4.20) -- node[right, font=\sffamily\scriptsize, accent] {5} (2.85, 3.30);
+  \draw[->, accent, line width=1.0pt] (4.15, 4.20) -- node[right, font=\sffamily\scriptsize, accent] {5} (4.15, 3.30);
+  \draw[->, accent, line width=1.0pt] (5.45, 4.20) -- node[right, font=\sffamily\scriptsize, accent] {5} (5.45, 3.30);
+
+  % RegWrite signal
+  \draw[->, violet, line width=0.85pt] (4.15, 0.35) -- (4.15, 0.90);
+  \node[violet, font=\ttfamily\scriptsize, anchor=north] at (4.15, 0.32) {RegWrite = 1};
+
+  % ALU
+  \draw[fill=amberlight, draw=amber, line width=1.0pt]
+    (8.0, 3.2) -- (9.6, 2.6) -- (9.6, 1.4) -- (8.0, 0.8) -- (8.0, 1.8) -- (8.4, 2.0) -- (8.0, 2.2) -- cycle;
+  \node[amber, font=\sffamily\bfseries\small] at (8.95, 2.0) {ALU};
+
+  % Operation control into ALU
+  \draw[->, violet, line width=0.85pt] (8.8, 3.55) -- (8.8, 2.90);
+  \node[violet, font=\sffamily\scriptsize, anchor=south] at (8.8, 3.56) {ALU operation};
+
+  % Zero output
+  \draw[->, muted, line width=0.8pt] (9.6, 2.35) -- (10.7, 2.35);
+  \node[muted, font=\sffamily\scriptsize, anchor=west] at (10.75, 2.35) {Zero};
+
+  % RD1 and RD2 to ALU
+  \draw[->, amber, line width=1.1pt] (6.3, 2.65) -- (8.0, 2.65);
+  \draw[->, amber, line width=1.1pt] (6.3, 1.45) -- (8.0, 1.45);
+
+  % ALU result feedback to WD
+  \draw[->, amber, line width=1.1pt, rounded corners=4pt]
+    (9.6, 1.75) -- (10.5, 1.75) -- (10.5, -0.15) -- (1.1, -0.15) -- (1.1, 1.70) -- (2.0, 1.70);
+  \node[amber, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (6.5, -0.15) {ALU result (32 bits)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-load-store-datapath}{Load and store datapath adding the 16-to-32 Sign-extend unit and Data Memory: lw writes Read data back to rt, while sw writes RD2 to memory.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Register File
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=4pt] (1.3, 1.75) rectangle (4.7, 4.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (3.35, 2.95) {Register\\File};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.38, 3.85) {RN1 (rs)};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.38, 3.30) {RN2 (rt)};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.38, 2.70) {WN (rt)};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.38, 2.10) {WD};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (4.62, 3.60) {RD1};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (4.62, 2.35) {RD2};
+  \draw[->, violet, line width=0.75pt] (3.0, 4.55) -- (3.0, 4.15);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (3.0, 4.56) {RegWrite};
+
+  % Instruction bus on left
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=east] at (0.3, 3.30) {Instr.};
+  \draw[accent, line width=0.9pt] (0.35, 3.30) -- (0.85, 3.30);
+  \draw[->, accent, line width=0.8pt] (0.85, 3.30) |- (1.3, 3.85);
+  \draw[->, accent, line width=0.8pt] (0.85, 3.30) -- (1.3, 3.30);
+  \draw[->, accent, line width=0.8pt] (0.85, 3.30) |- (1.3, 2.70);
+  \draw[->, accent, line width=0.9pt] (0.85, 3.30) |- (3.65, 0.70);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (2.25, 0.72) {offset (16 bits)};
+
+  % Sign-extend oval
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (4.45, 0.70) ellipse (0.80cm and 0.45cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (4.45, 0.70) {Sign-\\extend};
+
+  % ALU
+  \draw[fill=amberlight, draw=amber, line width=0.9pt]
+    (6.2, 4.10) -- (7.6, 3.55) -- (7.6, 2.45) -- (6.2, 1.90) -- (6.2, 2.80) -- (6.55, 3.00) -- (6.2, 3.20) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (7.05, 3.00) {ALU};
+  \draw[->, violet, line width=0.75pt] (6.9, 4.35) -- (6.9, 3.82);
+  \node[violet, font=\sffamily\scriptsize, anchor=south] at (6.9, 4.36) {Add};
+
+  % RD1 to ALU top input; Sign-extend 32-bit to ALU bottom input
+  \draw[->, amber, line width=1.0pt] (4.7, 3.60) -- (6.2, 3.60);
+  \draw[->, accent, line width=1.0pt] (5.25, 0.70) -- (5.65, 0.70) -- (5.65, 2.35) -- (6.2, 2.35);
+  \node[accent, font=\sffamily\scriptsize, anchor=west] at (5.68, 1.25) {32};
+
+  % Data Memory
+  \draw[fill=violetlight, draw=violet, line width=0.9pt, rounded corners=4pt] (8.8, 1.40) rectangle (12.0, 3.85);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (10.4, 2.75) {Data\\Memory};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (8.88, 3.00) {ADDR};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (8.88, 1.95) {WD};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (11.92, 2.75) {RD};
+  \draw[->, violet, line width=0.75pt] (10.4, 4.35) -- (10.4, 3.85);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (10.4, 4.36) {MemWrite (sw)};
+  \draw[->, okgreen, line width=0.75pt] (10.4, 0.90) -- (10.4, 1.40);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=north] at (10.4, 0.88) {MemRead (lw)};
+
+  % ALU -> ADDR
+  \draw[->, amber, line width=1.0pt] (7.6, 3.00) -- (8.8, 3.00);
+  \node[amber, font=\sffamily\scriptsize, anchor=south] at (8.2, 3.04) {addr};
+
+  % RD2 -> Data Memory WD (for sw)
+  \draw[->, violet, line width=1.0pt, rounded corners=3pt] (4.7, 2.35) -- (5.15, 2.35) -- (5.15, 1.60) -- (8.15, 1.60) -- (8.15, 1.95) -- (8.8, 1.95);
+  \node[violet, font=\sffamily\scriptsize, anchor=south] at (6.9, 1.60) {\texttt{sw} write data};
+
+  % Data Memory RD -> RegFile WD (for lw)
+  \draw[->, okgreen, line width=1.0pt, rounded corners=4pt]
+    (12.0, 2.75) -- (12.55, 2.75) -- (12.55, -0.20) -- (0.55, -0.20) -- (0.55, 2.10) -- (1.3, 2.10);
+  \node[okgreen, font=\sffamily\scriptsize, fill=white, inner sep=1.5pt] at (6.8, -0.20) {\texttt{lw} loaded word back to \texttt{rt}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-combined-fetch-r-mem}{Combined fetch, R-type, and load/store datapath showing why ALUSrc, MemtoReg, a separate +4 adder, and separate Instruction and Data memories are required in one cycle.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % PC
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=2pt] (0.4, 1.95) rectangle (0.95, 3.25);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.675, 2.60) {PC};
+
+  % +4 Adder above IM
+  \draw[fill=amberlight, draw=amber, line width=0.85pt]
+    (2.0, 5.15) -- (2.95, 4.75) -- (2.95, 4.00) -- (2.0, 3.60) -- (2.0, 4.25) -- (2.25, 4.375) -- (2.0, 4.50) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (2.55, 4.375) {Add};
+  \draw[->, amber, line width=0.8pt] (1.45, 3.95) -- (2.0, 3.95);
+  \node[amber, font=\ttfamily\scriptsize, anchor=east] at (1.42, 3.95) {4};
+  \draw[->, okgreen, line width=0.85pt] (0.95, 2.75) -- (1.45, 2.75);
+  \draw[->, okgreen, line width=0.85pt] (1.20, 2.75) |- (2.0, 4.80);
+  \draw[->, okgreen, line width=0.85pt, rounded corners=3pt] (2.95, 4.375) -- (3.35, 4.375) -- (3.35, 5.45) -- (0.05, 5.45) -- (0.05, 2.60) -- (0.4, 2.60);
+
+  % Instruction Memory
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (1.45, 1.60) rectangle (3.15, 3.30);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.30, 2.45) {Instr.\\Mem.};
+
+  % Register File
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (4.05, 1.50) rectangle (6.20, 3.65);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.125, 2.60) {Registers};
+  \draw[->, violet, line width=0.7pt] (5.125, 4.02) -- (5.125, 3.65);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (5.125, 4.03) {RegWrite};
+
+  % Instruction splits into RF and Sign-extend
+  \draw[accent, line width=0.85pt] (3.15, 2.55) -- (3.60, 2.55);
+  \draw[->, accent, line width=0.75pt] (3.60, 2.55) |- (4.05, 3.35);
+  \draw[->, accent, line width=0.75pt] (3.60, 2.55) |- (4.05, 2.90);
+  \draw[->, accent, line width=0.75pt] (3.60, 2.55) |- (4.05, 2.45);
+  \draw[->, accent, line width=0.75pt] (3.60, 2.55) |- (5.15, 0.55);
+
+  % Sign-extend
+  \draw[fill=accentlight, draw=accent, line width=0.8pt] (5.85, 0.55) ellipse (0.68cm and 0.38cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (5.85, 0.55) {Sign-\\ext};
+
+  % ALUSrc MUX
+  \draw[fill=amberlight, draw=amber, line width=0.85pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.45, 2.55);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.20, 1.95) {M\\U\\X};
+  \draw[->, violet, line width=0.7pt] (7.20, 2.95) -- (7.20, 2.55);
+  \node[violet, font=\ttfamily\scriptsize, fill=white, inner sep=1pt] at (7.20, 2.92) {ALUSrc};
+
+  % ALU
+  \draw[fill=amberlight, draw=amber, line width=0.85pt]
+    (8.05, 3.60) -- (9.20, 3.15) -- (9.20, 2.10) -- (8.05, 1.65) -- (8.05, 2.45) -- (8.35, 2.625) -- (8.05, 2.80) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.75, 2.625) {ALU};
+  \draw[->, violet, line width=0.7pt] (8.65, 3.90) -- (8.65, 3.38);
+  \node[violet, font=\sffamily\scriptsize, anchor=south] at (8.65, 3.92) {ALU op};
+
+  % Connections into ALUSrc MUX and ALU
+  \draw[->, okgreen, line width=0.85pt] (6.20, 3.35) -- (8.05, 3.35);
+  \draw[->, okgreen, line width=0.85pt] (6.20, 2.25) -- (6.95, 2.25);
+  \draw[->, accent, line width=0.85pt]  (6.53, 0.55) -- (6.72, 0.55) |- (6.95, 1.65);
+  \draw[->, amber, line width=0.85pt]   (7.45, 1.95) -- (8.05, 1.95);
+
+  % Data Memory
+  \draw[fill=violetlight, draw=violet, line width=0.85pt, rounded corners=3pt] (9.95, 1.30) rectangle (11.85, 3.35);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (10.90, 2.35) {Data\\Mem.};
+  \draw[->, violet, line width=0.7pt] (10.90, 3.75) -- (10.90, 3.35);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (10.90, 3.77) {MemWrite};
+  \draw[->, okgreen, line width=0.7pt] (10.90, 0.90) -- (10.90, 1.30);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=north] at (10.90, 0.90) {MemRead};
+
+  % ALU -> Data Memory Address and bypass to MemtoReg MUX
+  \draw[->, amber, line width=0.85pt] (9.20, 2.625) -- (9.95, 2.625);
+  \fill[amber] (9.55, 2.625) circle (1.8pt);
+  \draw[->, amber, line width=0.8pt] (9.55, 2.625) -- (9.55, 0.30) -- (12.15, 0.30) |- (12.40, 1.75);
+
+  % RD2 -> Data Memory Write data (bypassing MUX)
+  \fill[okgreen] (6.50, 2.25) circle (1.8pt);
+  \draw[->, okgreen, line width=0.8pt] (6.50, 2.25) -- (6.50, 1.15) -- (9.35, 1.15) |- (9.95, 1.65);
+
+  % MemtoReg MUX
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=5pt] (12.40, 1.50) rectangle (12.90, 2.70);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (12.65, 2.10) {M\\U\\X};
+  \draw[->, violet, line width=0.7pt] (12.65, 3.20) -- (12.65, 2.70);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (12.65, 3.22) {MemtoReg};
+  \draw[->, violet, line width=0.85pt] (11.85, 2.40) -- (12.40, 2.40);
+
+  % Writeback loop to Register File WD
+  \draw[->, okgreen, line width=0.9pt, rounded corners=4pt]
+    (12.90, 2.10) -- (13.30, 2.10) -- (13.30, -0.15) -- (3.78, -0.15) -- (3.78, 1.85) -- (4.05, 1.85);
+
+  % Callout labels for separate adder & IM
+  \node[amber, font=\sffamily\scriptsize, anchor=west] at (3.65, 4.70) {Separate +4 adder (runs in parallel with ALU)};
+  \node[accent, font=\sffamily\scriptsize, anchor=west] at (0.05, 0.85) {Separate Instr. Mem.};
+  \node[muted, font=\sffamily\scriptsize, anchor=west]  at (0.05, 0.45) {(same cycle as Data Mem.)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-branch-datapath}{Branch datapath for beq rs, rt, offset: the ALU subtracts registers to produce Zero, while Sign-extend, Shift left 2, and a branch adder compute the target address.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Register File
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=4pt] (1.6, 1.25) rectangle (4.9, 3.55);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (3.55, 2.40) {Register\\File};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.7, 3.15) {RN1 (rs)};
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (1.7, 2.40) {RN2 (rt)};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (4.8, 3.00) {RD1};
+  \node[ink, font=\ttfamily\scriptsize, anchor=east] at (4.8, 1.80) {RD2};
+
+  % Instruction splits on left
+  \node[accent, font=\sffamily\bfseries\scriptsize, anchor=east] at (0.65, 2.75) {Instr.};
+  \draw[accent, line width=0.9pt] (0.7, 2.75) -- (1.15, 2.75);
+  \draw[->, accent, line width=0.8pt] (1.15, 2.75) |- (1.6, 3.15);
+  \draw[->, accent, line width=0.8pt] (1.15, 2.75) |- (1.6, 2.40);
+  \draw[->, accent, line width=0.9pt] (1.15, 2.75) |- (4.20, 0.45);
+  \node[accent, font=\sffamily\scriptsize, anchor=south] at (2.7, 0.48) {offset (16 bits)};
+
+  % Sign-extend
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (5.00, 0.45) ellipse (0.78cm and 0.40cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (5.00, 0.45) {Sign-\\extend};
+
+  % Shift left 2
+  \draw[fill=violetlight, draw=violet, line width=0.9pt] (8.10, 3.85) ellipse (0.65cm and 0.38cm);
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (8.10, 3.85) {$\ll 2$};
+
+  % Route Sign-extend -> Shift left 2
+  \draw[->, violet, line width=0.95pt, rounded corners=3pt] (5.78, 0.45) -- (6.20, 0.45) -- (6.20, 3.85) -- (7.45, 3.85);
+  \node[violet, font=\sffamily\scriptsize, anchor=south] at (6.75, 3.88) {32 bits};
+
+  % Branch Adder
+  \draw[fill=oklight, draw=okgreen, line width=0.95pt]
+    (9.55, 5.20) -- (10.85, 4.70) -- (10.85, 3.65) -- (9.55, 3.15) -- (9.55, 3.98) -- (9.88, 4.175) -- (9.55, 4.37) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (10.30, 4.175) {Add};
+  \draw[->, okgreen, line width=0.95pt] (7.55, 4.75) -- (9.55, 4.75);
+  \node[okgreen, font=\sffamily\scriptsize, anchor=east] at (7.50, 4.75) {\texttt{PC + 4} from fetch};
+  \draw[->, violet, line width=0.95pt] (8.75, 3.85) -- (9.55, 3.85);
+  \draw[->, okgreen, line width=1.05pt] (10.85, 4.175) -- (12.15, 4.175);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, anchor=west] at (12.2, 4.175) {Branch target};
+
+  % Main ALU (for subtract and Zero)
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (7.35, 3.30) -- (8.75, 2.80) -- (8.75, 1.70) -- (7.35, 1.20) -- (7.35, 2.05) -- (7.70, 2.25) -- (7.35, 2.45) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.20, 2.25) {ALU};
+  \draw[->, amber, line width=0.95pt] (4.9, 3.00) -- (7.35, 3.00);
+  \draw[->, amber, line width=0.95pt] (4.9, 1.80) -- (7.35, 1.80);
+  \draw[->, violet, line width=0.75pt] (8.05, 3.35) -- (8.05, 3.05);
+  \node[violet, font=\sffamily\scriptsize, anchor=west] at (8.15, 3.25) {Sub};
+
+  % Zero output
+  \draw[->, amber, line width=1.05pt] (8.75, 2.45) -- (10.55, 2.45);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=west] at (10.60, 2.45) {Zero (to branch logic)};
+
+  % Equation note at bottom right
+  \node[ink, font=\ttfamily\scriptsize, anchor=west] at (7.3, 0.85) {if (R[rs] == R[rt])};
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=west] at (7.3, 0.40) {PC <- (PC+4) + (s\_extend(offset) << 2)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-complete-datapath}{The complete single-cycle MIPS datapath uniting instruction fetch, register file, ALU, data memory, sign-extend, branch adder, and all three multiplexors.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Branch region highlight box (matches Slide 20)
+  \draw[warnred, densely dashed, line width=0.8pt, rounded corners=4pt] (5.35, 3.55) rectangle (11.75, 6.10);
+  \node[warnred, font=\sffamily\bfseries\scriptsize, anchor=east] at (11.65, 5.88) {Branch datapath (new adder + PCSrc MUX)};
+
+  % PC
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=2pt] (0.5, 1.80) rectangle (1.05, 3.20);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.775, 2.50) {PC};
+
+  % PC + 4 Adder
+  \draw[fill=amberlight, draw=amber, line width=0.85pt]
+    (1.90, 5.45) -- (2.85, 5.05) -- (2.85, 4.30) -- (1.90, 3.90) -- (1.90, 4.55) -- (2.15, 4.675) -- (1.90, 4.80) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (2.45, 4.675) {Add};
+  \draw[->, amber, line width=0.75pt] (1.45, 4.25) -- (1.90, 4.25);
+  \node[amber, font=\ttfamily\scriptsize, anchor=east] at (1.40, 4.25) {4};
+
+  % Instruction Memory
+  \draw[fill=accentlight, draw=accent, line width=0.85pt, rounded corners=3pt] (1.50, 1.50) rectangle (3.15, 3.20);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.325, 2.35) {Instr.\\Mem.};
+  \draw[->, okgreen, line width=0.85pt] (1.05, 2.55) -- (1.50, 2.55);
+  \fill[okgreen] (1.28, 2.55) circle (1.8pt);
+  \draw[->, okgreen, line width=0.85pt] (1.28, 2.55) |- (1.90, 5.10);
+
+  % Register File
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=3pt] (4.00, 1.40) rectangle (6.05, 3.35);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.025, 2.375) {Register\\File};
+  \draw[->, violet, line width=0.7pt] (4.65, 3.72) -- (4.65, 3.35);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (4.65, 3.74) {RegWrite};
+
+  % Instruction wires
+  \draw[accent, line width=0.85pt] (3.15, 2.40) -- (3.55, 2.40);
+  \draw[->, accent, line width=0.7pt] (3.55, 2.40) |- (4.00, 3.10);
+  \draw[->, accent, line width=0.7pt] (3.55, 2.40) |- (4.00, 2.70);
+  \draw[->, accent, line width=0.7pt] (3.55, 2.40) |- (4.00, 2.30);
+  \draw[->, accent, line width=0.7pt] (3.55, 2.40) |- (4.95, 0.50);
+
+  % Sign-extend
+  \draw[fill=accentlight, draw=accent, line width=0.8pt] (5.60, 0.50) ellipse (0.62cm and 0.35cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (5.60, 0.50) {Sign\\ext};
+
+  % Shift left 2
+  \draw[fill=violetlight, draw=violet, line width=0.8pt] (7.25, 4.15) ellipse (0.50cm and 0.32cm);
+  \node[violet, font=\sffamily\bfseries\scriptsize] at (7.25, 4.15) {$\ll 2$};
+  \draw[->, accent, line width=0.75pt] (6.22, 0.50) -- (6.50, 0.50) -- (6.50, 4.15) -- (6.75, 4.15);
+
+  % Branch Adder
+  \draw[fill=amberlight, draw=amber, line width=0.85pt]
+    (8.45, 5.25) -- (9.45, 4.85) -- (9.45, 4.05) -- (8.45, 3.65) -- (8.45, 4.30) -- (8.70, 4.45) -- (8.45, 4.60) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (9.02, 4.45) {Add};
+  \draw[->, violet, line width=0.8pt] (7.75, 4.15) -- (8.45, 4.15);
+
+  % PC+4 into Branch Adder and PCSrc MUX
+  \draw[->, okgreen, line width=0.85pt] (2.85, 4.675) -- (8.45, 4.675);
+  \fill[okgreen] (7.95, 4.675) circle (1.8pt);
+  \draw[->, okgreen, line width=0.8pt] (7.95, 4.675) -- (7.95, 5.45) -- (10.35, 5.45) |- (10.60, 5.15);
+
+  % PCSrc MUX
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=5pt] (10.60, 4.25) rectangle (11.10, 5.45);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (10.85, 4.85) {M\\U\\X};
+  \draw[->, amber, line width=0.8pt] (9.45, 4.45) -- (10.60, 4.45);
+  \draw[->, violet, line width=0.7pt] (10.15, 5.65) -- (10.85, 5.65) -- (10.85, 5.45);
+  \node[violet, font=\ttfamily\scriptsize, anchor=east] at (10.10, 5.65) {PCSrc};
+
+  % PCSrc MUX output back to PC
+  \draw[->, okgreen, line width=0.9pt, rounded corners=4pt]
+    (11.10, 4.85) -- (11.55, 4.85) -- (11.55, 6.28) -- (0.12, 6.28) -- (0.12, 2.50) -- (0.5, 2.50);
+
+  % ALUSrc MUX
+  \draw[fill=amberlight, draw=amber, line width=0.8pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.40, 2.45);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.175, 1.90) {M\\U\\X};
+  \draw[->, violet, line width=0.7pt] (7.175, 2.75) -- (7.175, 2.45);
+  \node[violet, font=\ttfamily\scriptsize, fill=white, inner sep=1pt] at (7.175, 2.76) {ALUSrc};
+
+  % Main ALU
+  \draw[fill=amberlight, draw=amber, line width=0.85pt]
+    (7.95, 3.35) -- (9.10, 2.90) -- (9.10, 1.95) -- (7.95, 1.50) -- (7.95, 2.25) -- (8.25, 2.425) -- (7.95, 2.60) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.65, 2.425) {ALU};
+  \draw[->, violet, line width=0.7pt] (8.55, 3.50) -- (8.55, 3.12);
+  \draw[->, muted, line width=0.7pt] (9.10, 2.75) -- (9.65, 2.75);
+  \node[muted, font=\sffamily\scriptsize, anchor=south] at (9.42, 2.78) {Zero};
+
+  % RF to ALUSrc / ALU / Data Mem WD
+  \draw[->, okgreen, line width=0.8pt] (6.05, 3.12) -- (7.95, 3.12);
+  \draw[->, okgreen, line width=0.8pt] (6.05, 2.15) -- (6.95, 2.15);
+  \fill[accent] (6.50, 1.65) circle (1.6pt);
+  \draw[->, accent, line width=0.75pt] (6.50, 1.65) -- (6.95, 1.65);
+  \draw[->, amber, line width=0.8pt] (7.40, 1.90) -- (7.95, 1.90);
+
+  % Data Memory
+  \draw[fill=violetlight, draw=violet, line width=0.85pt, rounded corners=3pt] (9.85, 1.15) rectangle (11.75, 3.10);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 2.15) {Data\\Mem.};
+  \draw[->, violet, line width=0.7pt] (10.80, 3.38) -- (10.80, 3.10);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (10.80, 3.36) {MemWrite};
+  \draw[->, okgreen, line width=0.7pt] (10.80, 0.78) -- (10.80, 1.15);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=north] at (10.80, 0.78) {MemRead};
+
+  % ALU -> Data Mem ADDR and bypass to MemtoReg MUX
+  \draw[->, amber, line width=0.8pt] (9.10, 2.35) -- (9.85, 2.35);
+  \fill[amber] (9.45, 2.35) circle (1.7pt);
+  \draw[->, amber, line width=0.75pt] (9.45, 2.35) -- (9.45, 0.25) -- (12.05, 0.25) |- (12.30, 1.60);
+
+  % RD2 -> Data Mem WD
+  \fill[okgreen] (6.28, 2.15) circle (1.7pt);
+  \draw[->, okgreen, line width=0.75pt] (6.28, 2.15) -- (6.28, 1.00) -- (9.25, 1.00) |- (9.85, 1.50);
+
+  % MemtoReg MUX
+  \draw[fill=oklight, draw=okgreen, line width=0.85pt, rounded corners=5pt] (12.30, 1.35) rectangle (12.80, 2.55);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (12.55, 1.95) {M\\U\\X};
+  \draw[->, violet, line width=0.7pt] (12.55, 3.00) -- (12.55, 2.55);
+  \node[violet, font=\ttfamily\scriptsize, anchor=south] at (12.55, 3.02) {MemtoReg};
+  \draw[->, violet, line width=0.8pt] (11.75, 2.25) -- (12.30, 2.25);
+
+  % Writeback loop
+  \draw[->, okgreen, line width=0.85pt, rounded corners=4pt]
+    (12.80, 1.95) -- (13.20, 1.95) -- (13.20, -0.15) -- (3.72, -0.15) -- (3.72, 1.75) -- (4.00, 1.75);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-trace-add}{Active datapath for add rd, rs, rt (Slide 21): PC updates to PC + 4, registers rs and rt feed the ALU, and the ALU result bypasses Data Memory back to Register File WD.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (0.1, 6.25) {Active path: \texttt{add rd, rs, rt} (inactive wires in grey)};
+  % Units
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=2pt] (0.5, 1.80) rectangle (1.05, 3.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.775, 2.475) {PC};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt]
+    (1.90, 5.20) -- (2.85, 4.80) -- (2.85, 4.10) -- (1.90, 3.70) -- (1.90, 4.32) -- (2.15, 4.45) -- (1.90, 4.58) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (2.45, 4.45) {+4};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=3pt] (1.50, 1.50) rectangle (3.15, 3.15);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.325, 2.325) {Instr.\\Mem.};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (4.00, 1.40) rectangle (6.05, 3.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.025, 2.35) {Register\\File};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt] (5.60, 0.50) ellipse (0.60cm and 0.34cm);
+  \node[muted, font=\sffamily\scriptsize] at (5.60, 0.50) {Sign ext};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt] (7.25, 4.05) ellipse (0.48cm and 0.30cm);
+  \node[muted, font=\sffamily\scriptsize] at (7.25, 4.05) {$\ll 2$};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt]
+    (8.45, 5.10) -- (9.45, 4.70) -- (9.45, 3.95) -- (8.45, 3.55) -- (8.45, 4.20) -- (8.70, 4.325) -- (8.45, 4.45) -- cycle;
+  \node[muted, font=\sffamily\scriptsize] at (9.00, 4.325) {Add};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=5pt] (10.55, 4.15) rectangle (11.05, 5.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 4.725) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.9pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.40, 2.40);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.175, 1.875) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (7.95, 3.30) -- (9.10, 2.85) -- (9.10, 1.90) -- (7.95, 1.45) -- (7.95, 2.20) -- (8.25, 2.375) -- (7.95, 2.55) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.65, 2.375) {ALU};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt, rounded corners=3pt] (9.85, 1.15) rectangle (11.75, 3.05);
+  \node[muted, font=\sffamily\scriptsize, align=center] at (10.80, 2.10) {Data\\Mem.};
+  \draw[fill=amberlight, draw=amber, line width=0.9pt, rounded corners=5pt] (12.30, 1.35) rectangle (12.80, 2.50);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (12.55, 1.925) {M\\U\\X};
+
+  % Inactive wires (grey)
+  \draw[->, gridgray, line width=0.65pt] (3.55, 2.40) |- (5.00, 0.50);
+  \draw[->, gridgray, line width=0.65pt] (6.20, 0.50) -- (6.50, 0.50) -- (6.50, 4.05) -- (6.77, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (6.50, 1.62) -- (6.95, 1.62);
+  \draw[->, gridgray, line width=0.65pt] (7.73, 4.05) -- (8.45, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 4.325) -- (10.55, 4.325);
+  \draw[->, gridgray, line width=0.65pt] (7.95, 4.55) -- (8.45, 4.55);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 2.35) -- (9.85, 2.35);
+  \draw[->, gridgray, line width=0.65pt] (6.30, 2.12) -- (6.30, 1.00) -- (9.25, 1.00) |- (9.85, 1.48);
+  \draw[->, gridgray, line width=0.65pt] (11.75, 2.22) -- (12.30, 2.22);
+
+  % Active wires: PC + 4 loop (green)
+  \draw[->, okgreen, line width=1.4pt] (1.05, 2.50) -- (1.50, 2.50);
+  \draw[->, okgreen, line width=1.4pt] (1.28, 2.50) |- (1.90, 4.88);
+  \draw[->, okgreen, line width=1.4pt] (1.45, 4.05) -- (1.90, 4.05);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (1.42, 4.05) {4};
+  \draw[->, okgreen, line width=1.4pt] (2.85, 4.55) -- (7.95, 4.55) -- (7.95, 5.25) -- (10.30, 5.25) |- (10.55, 5.02);
+  \draw[->, okgreen, line width=1.4pt, rounded corners=4pt] (11.05, 4.725) -- (11.45, 4.725) -- (11.45, 5.82) -- (0.12, 5.82) -- (0.12, 2.50) -- (0.50, 2.50);
+
+  % Active wires: Instruction fields (blue)
+  \draw[accent, line width=1.4pt] (3.15, 2.40) -- (3.55, 2.40);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 3.05);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 2.65);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 2.25);
+
+  % Active wires: Data path RD1, RD2 -> ALU -> bypass -> MemtoReg MUX -> WD (amber)
+  \draw[->, amber, line width=1.4pt] (6.05, 2.95) -- (7.95, 2.95);
+  \draw[->, amber, line width=1.4pt] (6.05, 2.12) -- (6.95, 2.12);
+  \draw[->, amber, line width=1.4pt] (7.40, 1.875) -- (7.95, 1.875);
+  \draw[->, amber, line width=1.4pt] (9.10, 2.35) -- (9.45, 2.35) -- (9.45, 0.50) -- (12.05, 0.50) |- (12.30, 1.60);
+  \draw[->, amber, line width=1.4pt, rounded corners=4pt] (12.80, 1.925) -- (13.20, 1.925) -- (13.20, -0.15) -- (3.72, -0.15) -- (3.72, 1.72) -- (4.00, 1.72);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-trace-lw}{Active datapath for lw rt, offset(rs) (Slide 22): ALU adds RD1 and sign-extended offset, Data Memory reads that address, and MemtoReg routes Read data back to WD.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (0.1, 6.25) {Active path: \texttt{lw rt, offset(rs)} (inactive wires in grey)};
+  % Units
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=2pt] (0.5, 1.80) rectangle (1.05, 3.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.775, 2.475) {PC};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt]
+    (1.90, 5.20) -- (2.85, 4.80) -- (2.85, 4.10) -- (1.90, 3.70) -- (1.90, 4.32) -- (2.15, 4.45) -- (1.90, 4.58) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (2.45, 4.45) {+4};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=3pt] (1.50, 1.50) rectangle (3.15, 3.15);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.325, 2.325) {Instr.\\Mem.};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (4.00, 1.40) rectangle (6.05, 3.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.025, 2.35) {Register\\File};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (5.60, 0.50) ellipse (0.60cm and 0.34cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (5.60, 0.50) {Sign ext};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt] (7.25, 4.05) ellipse (0.48cm and 0.30cm);
+  \node[muted, font=\sffamily\scriptsize] at (7.25, 4.05) {$\ll 2$};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt]
+    (8.45, 5.10) -- (9.45, 4.70) -- (9.45, 3.95) -- (8.45, 3.55) -- (8.45, 4.20) -- (8.70, 4.325) -- (8.45, 4.45) -- cycle;
+  \node[muted, font=\sffamily\scriptsize] at (9.00, 4.325) {Add};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=5pt] (10.55, 4.15) rectangle (11.05, 5.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 4.725) {M\\U\\X};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.40, 2.40);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (7.175, 1.875) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (7.95, 3.30) -- (9.10, 2.85) -- (9.10, 1.90) -- (7.95, 1.45) -- (7.95, 2.20) -- (8.25, 2.375) -- (7.95, 2.55) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.65, 2.375) {ALU};
+  \draw[fill=violetlight, draw=violet, line width=0.95pt, rounded corners=3pt] (9.85, 1.15) rectangle (11.75, 3.05);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 2.10) {Data\\Mem.};
+  \draw[fill=amberlight, draw=amber, line width=0.9pt, rounded corners=5pt] (12.30, 1.35) rectangle (12.80, 2.50);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (12.55, 1.925) {M\\U\\X};
+
+  % Inactive wires (grey)
+  \draw[->, gridgray, line width=0.65pt] (3.55, 2.65) -- (4.00, 2.65);
+  \draw[->, gridgray, line width=0.65pt] (6.05, 2.12) -- (6.95, 2.12);
+  \draw[->, gridgray, line width=0.65pt] (6.30, 2.12) -- (6.30, 1.00) -- (9.25, 1.00) |- (9.85, 1.48);
+  \draw[->, gridgray, line width=0.65pt] (6.50, 1.62) -- (6.50, 4.05) -- (6.77, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (7.73, 4.05) -- (8.45, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 4.325) -- (10.55, 4.325);
+  \draw[->, gridgray, line width=0.65pt] (7.95, 4.55) -- (8.45, 4.55);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 2.35) -- (9.45, 0.50) -- (12.05, 0.50) |- (12.30, 1.60);
+
+  % Active wires: PC + 4 loop (green)
+  \draw[->, okgreen, line width=1.4pt] (1.05, 2.50) -- (1.50, 2.50);
+  \draw[->, okgreen, line width=1.4pt] (1.28, 2.50) |- (1.90, 4.88);
+  \draw[->, okgreen, line width=1.4pt] (1.45, 4.05) -- (1.90, 4.05);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (1.42, 4.05) {4};
+  \draw[->, okgreen, line width=1.4pt] (2.85, 4.55) -- (7.95, 4.55) -- (7.95, 5.25) -- (10.30, 5.25) |- (10.55, 5.02);
+  \draw[->, okgreen, line width=1.4pt, rounded corners=4pt] (11.05, 4.725) -- (11.45, 4.725) -- (11.45, 5.82) -- (0.12, 5.82) -- (0.12, 2.50) -- (0.50, 2.50);
+
+  % Active wires: Instruction rs, WN (rt), and 16-bit offset -> Sign ext -> ALUSrc MUX (blue)
+  \draw[accent, line width=1.4pt] (3.15, 2.40) -- (3.55, 2.40);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 3.05);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 2.25);
+  \draw[->, accent, line width=1.4pt] (3.55, 2.40) |- (5.00, 0.50);
+  \draw[->, accent, line width=1.4pt] (6.20, 0.50) -- (6.50, 0.50) |- (6.95, 1.62);
+  \draw[->, accent, line width=1.4pt] (7.40, 1.875) -- (7.95, 1.875);
+
+  % Active wires: RD1 -> ALU -> ADDR (violet) -> Data Mem RD -> MemtoReg MUX -> WD (amber)
+  \draw[->, amber, line width=1.4pt] (6.05, 2.95) -- (7.95, 2.95);
+  \draw[->, violet, line width=1.4pt] (9.10, 2.35) -- (9.85, 2.35);
+  \draw[->, amber, line width=1.4pt] (11.75, 2.22) -- (12.30, 2.22);
+  \draw[->, amber, line width=1.4pt, rounded corners=4pt] (12.80, 1.925) -- (13.20, 1.925) -- (13.20, -0.15) -- (3.72, -0.15) -- (3.72, 1.72) -- (4.00, 1.72);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-trace-sw}{Active datapath for sw rt, offset(rs) (Slide 23): ALU computes the memory address while RD2 feeds Data Memory WD; no register writeback occurs.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (0.1, 6.25) {Active path: \texttt{sw rt, offset(rs)} (inactive wires in grey)};
+  % Units
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=2pt] (0.5, 1.80) rectangle (1.05, 3.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.775, 2.475) {PC};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt]
+    (1.90, 5.20) -- (2.85, 4.80) -- (2.85, 4.10) -- (1.90, 3.70) -- (1.90, 4.32) -- (2.15, 4.45) -- (1.90, 4.58) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (2.45, 4.45) {+4};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=3pt] (1.50, 1.50) rectangle (3.15, 3.15);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.325, 2.325) {Instr.\\Mem.};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (4.00, 1.40) rectangle (6.05, 3.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.025, 2.35) {Register\\File};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (5.60, 0.50) ellipse (0.60cm and 0.34cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (5.60, 0.50) {Sign ext};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt] (7.25, 4.05) ellipse (0.48cm and 0.30cm);
+  \node[muted, font=\sffamily\scriptsize] at (7.25, 4.05) {$\ll 2$};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt]
+    (8.45, 5.10) -- (9.45, 4.70) -- (9.45, 3.95) -- (8.45, 3.55) -- (8.45, 4.20) -- (8.70, 4.325) -- (8.45, 4.45) -- cycle;
+  \node[muted, font=\sffamily\scriptsize] at (9.00, 4.325) {Add};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=5pt] (10.55, 4.15) rectangle (11.05, 5.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 4.725) {M\\U\\X};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.40, 2.40);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (7.175, 1.875) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (7.95, 3.30) -- (9.10, 2.85) -- (9.10, 1.90) -- (7.95, 1.45) -- (7.95, 2.20) -- (8.25, 2.375) -- (7.95, 2.55) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.65, 2.375) {ALU};
+  \draw[fill=violetlight, draw=violet, line width=0.95pt, rounded corners=3pt] (9.85, 1.15) rectangle (11.75, 3.05);
+  \node[violet, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 2.10) {Data\\Mem.};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt, rounded corners=5pt] (12.30, 1.35) rectangle (12.80, 2.50);
+  \node[muted, font=\sffamily\scriptsize, align=center] at (12.55, 1.925) {M\\U\\X};
+
+  % Inactive wires (grey)
+  \draw[->, gridgray, line width=0.65pt] (3.55, 2.25) -- (4.00, 2.25);
+  \draw[->, gridgray, line width=0.65pt] (6.30, 2.12) -- (6.95, 2.12);
+  \draw[->, gridgray, line width=0.65pt] (6.50, 1.62) -- (6.50, 4.05) -- (6.77, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (7.73, 4.05) -- (8.45, 4.05);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 4.325) -- (10.55, 4.325);
+  \draw[->, gridgray, line width=0.65pt] (7.95, 4.55) -- (8.45, 4.55);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 2.35) -- (9.45, 0.50) -- (12.05, 0.50) |- (12.30, 1.60);
+  \draw[->, gridgray, line width=0.65pt] (11.75, 2.22) -- (12.30, 2.22);
+  \draw[->, gridgray, line width=0.65pt, rounded corners=4pt] (12.80, 1.925) -- (13.20, 1.925) -- (13.20, -0.15) -- (3.72, -0.15) -- (3.72, 1.72) -- (4.00, 1.72);
+
+  % Active wires: PC + 4 loop (green)
+  \draw[->, okgreen, line width=1.4pt] (1.05, 2.50) -- (1.50, 2.50);
+  \draw[->, okgreen, line width=1.4pt] (1.28, 2.50) |- (1.90, 4.88);
+  \draw[->, okgreen, line width=1.4pt] (1.45, 4.05) -- (1.90, 4.05);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (1.42, 4.05) {4};
+  \draw[->, okgreen, line width=1.4pt] (2.85, 4.55) -- (7.95, 4.55) -- (7.95, 5.25) -- (10.30, 5.25) |- (10.55, 5.02);
+  \draw[->, okgreen, line width=1.4pt, rounded corners=4pt] (11.05, 4.725) -- (11.45, 4.725) -- (11.45, 5.82) -- (0.12, 5.82) -- (0.12, 2.50) -- (0.50, 2.50);
+
+  % Active wires: Instruction rs, rt, and offset -> Sign ext -> ALUSrc MUX (blue)
+  \draw[accent, line width=1.4pt] (3.15, 2.40) -- (3.55, 2.40);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 3.05);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 2.65);
+  \draw[->, accent, line width=1.4pt] (3.55, 2.40) |- (5.00, 0.50);
+  \draw[->, accent, line width=1.4pt] (6.20, 0.50) -- (6.50, 0.50) |- (6.95, 1.62);
+  \draw[->, accent, line width=1.4pt] (7.40, 1.875) -- (7.95, 1.875);
+
+  % Active wires: RD1 -> ALU -> ADDR (violet), RD2 -> Data Mem WD (amber)
+  \draw[->, amber, line width=1.4pt] (6.05, 2.95) -- (7.95, 2.95);
+  \draw[->, violet, line width=1.4pt] (9.10, 2.35) -- (9.85, 2.35);
+  \draw[->, amber, line width=1.4pt] (6.05, 2.12) -- (6.30, 2.12) -- (6.30, 1.00) -- (9.25, 1.00) |- (9.85, 1.48);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-trace-beq}{Active datapath for a taken beq rs, rt, offset (Slide 24): ALU subtracts RD1 and RD2 to assert Zero, while the branch adder feeds the target address through PCSrc into PC.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[accent, font=\sffamily\bfseries\small, anchor=west] at (0.1, 6.25) {Active path: taken \texttt{beq rs, rt, offset} (inactive wires in grey)};
+  % Units
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=2pt] (0.5, 1.80) rectangle (1.05, 3.15);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (0.775, 2.475) {PC};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt]
+    (1.90, 5.20) -- (2.85, 4.80) -- (2.85, 4.10) -- (1.90, 3.70) -- (1.90, 4.32) -- (2.15, 4.45) -- (1.90, 4.58) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (2.45, 4.45) {+4};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt, rounded corners=3pt] (1.50, 1.50) rectangle (3.15, 3.15);
+  \node[accent, font=\sffamily\bfseries\scriptsize, align=center] at (2.325, 2.325) {Instr.\\Mem.};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=3pt] (4.00, 1.40) rectangle (6.05, 3.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (5.025, 2.35) {Register\\File};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (5.60, 0.50) ellipse (0.60cm and 0.34cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (5.60, 0.50) {Sign ext};
+  \draw[fill=accentlight, draw=accent, line width=0.9pt] (7.25, 4.05) ellipse (0.48cm and 0.30cm);
+  \node[accent, font=\sffamily\bfseries\scriptsize] at (7.25, 4.05) {$\ll 2$};
+  \draw[fill=oklight, draw=okgreen, line width=0.95pt]
+    (8.45, 5.10) -- (9.45, 4.70) -- (9.45, 3.95) -- (8.45, 3.55) -- (8.45, 4.20) -- (8.70, 4.325) -- (8.45, 4.45) -- cycle;
+  \node[okgreen, font=\sffamily\bfseries\scriptsize] at (9.00, 4.325) {Add};
+  \draw[fill=oklight, draw=okgreen, line width=0.9pt, rounded corners=5pt] (10.55, 4.15) rectangle (11.05, 5.30);
+  \node[okgreen, font=\sffamily\bfseries\scriptsize, align=center] at (10.80, 4.725) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.9pt, rounded corners=5pt] (6.95, 1.35) rectangle (7.40, 2.40);
+  \node[amber, font=\sffamily\bfseries\scriptsize, align=center] at (7.175, 1.875) {M\\U\\X};
+  \draw[fill=amberlight, draw=amber, line width=0.95pt]
+    (7.95, 3.30) -- (9.10, 2.85) -- (9.10, 1.90) -- (7.95, 1.45) -- (7.95, 2.20) -- (8.25, 2.375) -- (7.95, 2.55) -- cycle;
+  \node[amber, font=\sffamily\bfseries\scriptsize] at (8.65, 2.375) {ALU};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt, rounded corners=3pt] (9.85, 1.15) rectangle (11.75, 3.05);
+  \node[muted, font=\sffamily\scriptsize, align=center] at (10.80, 2.10) {Data\\Mem.};
+  \draw[fill=fillgray, draw=gridgray, line width=0.7pt, rounded corners=5pt] (12.30, 1.35) rectangle (12.80, 2.50);
+  \node[muted, font=\sffamily\scriptsize, align=center] at (12.55, 1.925) {M\\U\\X};
+
+  % Inactive wires (grey)
+  \draw[->, gridgray, line width=0.65pt] (3.55, 2.25) -- (4.00, 2.25);
+  \draw[->, gridgray, line width=0.65pt] (6.50, 1.62) -- (6.95, 1.62);
+  \draw[->, gridgray, line width=0.65pt] (6.30, 2.12) -- (6.30, 1.00) -- (9.25, 1.00) |- (9.85, 1.48);
+  \draw[->, gridgray, line width=0.65pt] (7.95, 4.55) -- (7.95, 5.25) -- (10.30, 5.25) |- (10.55, 5.02);
+  \draw[->, gridgray, line width=0.65pt] (9.10, 2.35) -- (9.85, 2.35);
+  \draw[->, gridgray, line width=0.65pt] (9.45, 2.35) -- (9.45, 0.50) -- (12.05, 0.50) |- (12.30, 1.60);
+  \draw[->, gridgray, line width=0.65pt] (11.75, 2.22) -- (12.30, 2.22);
+  \draw[->, gridgray, line width=0.65pt, rounded corners=4pt] (12.80, 1.925) -- (13.20, 1.925) -- (13.20, -0.15) -- (3.72, -0.15) -- (3.72, 1.72) -- (4.00, 1.72);
+
+  % Active wires: PC -> IM, +4 Adder -> Branch Adder -> PCSrc MUX -> PC (green)
+  \draw[->, okgreen, line width=1.4pt] (1.05, 2.50) -- (1.50, 2.50);
+  \draw[->, okgreen, line width=1.4pt] (1.28, 2.50) |- (1.90, 4.88);
+  \draw[->, okgreen, line width=1.4pt] (1.45, 4.05) -- (1.90, 4.05);
+  \node[okgreen, font=\ttfamily\scriptsize, anchor=east] at (1.42, 4.05) {4};
+  \draw[->, okgreen, line width=1.4pt] (2.85, 4.55) -- (8.45, 4.55);
+  \draw[->, okgreen, line width=1.4pt] (9.45, 4.325) -- (10.55, 4.325);
+  \draw[->, okgreen, line width=1.4pt, rounded corners=4pt] (11.05, 4.725) -- (11.45, 4.725) -- (11.45, 5.82) -- (0.12, 5.82) -- (0.12, 2.50) -- (0.50, 2.50);
+
+  % Active wires: Instruction rs, rt, and offset -> Sign ext -> <<2 -> Branch Adder (blue)
+  \draw[accent, line width=1.4pt] (3.15, 2.40) -- (3.55, 2.40);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 3.05);
+  \draw[->, accent, line width=1.3pt] (3.55, 2.40) |- (4.00, 2.65);
+  \draw[->, accent, line width=1.4pt] (3.55, 2.40) |- (5.00, 0.50);
+  \draw[->, accent, line width=1.4pt] (6.20, 0.50) -- (6.50, 0.50) -- (6.50, 4.05) -- (6.77, 4.05);
+  \draw[->, accent, line width=1.4pt] (7.73, 4.05) -- (8.45, 4.05);
+
+  % Active wires: RD1, RD2 -> ALU -> Zero (amber)
+  \draw[->, amber, line width=1.4pt] (6.05, 2.95) -- (7.95, 2.95);
+  \draw[->, amber, line width=1.4pt] (6.05, 2.12) -- (6.95, 2.12);
+  \draw[->, amber, line width=1.4pt] (7.40, 1.875) -- (7.95, 1.875);
+  \draw[->, amber, line width=1.5pt] (9.10, 2.72) -- (9.75, 2.72);
+  \node[amber, font=\sffamily\bfseries\scriptsize, anchor=south] at (9.48, 2.76) {Zero=1};
+\end{tikzpicture}
+\end{diagram}

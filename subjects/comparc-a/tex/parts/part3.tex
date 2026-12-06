@@ -1,7 +1,383 @@
-% Diagrams-only source for part3 revision 4 (Lecture 7, Arithmetic for Computers).
-% Notes text lives only in drafts/part3-r4.md; this file holds just the
+% Diagrams-only source for part3 (Lecture 7, Arithmetic for Computers).
+% Notes text lives only in web-content/part3.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l7-".
+
+\begin{diagram}{l7-twos-wheel}{Four-bit two's complement number wheel showing non-negative values (0 to +7), negative values (-8 to -1), and the wrap seam where signed overflow occurs.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Outer wheel ring
+  \def\R{3.1}
+  \def\Rin{2.25}
+  \def\Rout{4.15}
+
+  % Non-negative right half arc (blue): 90 deg down to -67.5 deg
+  \draw[accent, line width=5pt, opacity=0.35] (90:\R) arc (90:-67.5:\R);
+  % Negative left half arc (red): -90 deg clockwise to 112.5 deg (i.e. 270 down to 112.5)
+  \draw[warnred, line width=5pt, opacity=0.35] (270:\R) arc (270:112.5:\R);
+
+  % Overflow seam line between 0111 (+7, at -67.5 deg) and 1000 (-8, at -90 deg)
+  \draw[amber, line width=1.6pt, dashed] (-78.75:1.5) -- (-78.75:4.45);
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, inner sep=4pt, align=center, text=amber, font=\sffamily\footnotesize\bfseries] at (0.95, -5.05) {Signed overflow seam\\(+7 wraps to $-8$)};
+
+  % Wrap-around zero seam note at top between 1111 (-1) and 0000 (0)
+  \draw[okgreen, line width=1.1pt, dotted] (101.25:1.65) -- (101.25:4.35);
+  \node[text=okgreen, font=\sffamily\footnotesize\bfseries, align=center] at (-1.45, 4.78) {Normal wrap\\($-1 + 1 = 0$)};
+
+  % Direction arrow inside ring
+  \draw[->, muted, line width=1pt] (65:1.65) arc (65:-35:1.65);
+  \node[text=muted, font=\sffamily\footnotesize, align=center] at (0, 0.25) {+1 step\\clockwise};
+  \node[text=muted, font=\sffamily\footnotesize, align=center] at (0, -0.55) {$-1$ step\\counter-clockwise};
+
+  % 16 nodes around wheel: index k = 0..15 at angle 90 - k*22.5
+  \foreach \k/\bits/\dec/\col in {
+    0/0000/0/accent,
+    1/0001/+1/accent,
+    2/0010/+2/accent,
+    3/0011/+3/accent,
+    4/0100/+4/accent,
+    5/0101/+5/accent,
+    6/0110/+6/accent,
+    7/0111/+7/accent,
+    8/1000/-8/warnred,
+    9/1001/-7/warnred,
+    10/1010/-6/warnred,
+    11/1011/-5/warnred,
+    12/1100/-4/warnred,
+    13/1101/-3/warnred,
+    14/1110/-2/warnred,
+    15/1111/-1/warnred%
+  }{
+    \pgfmathsetmacro{\ang}{90 - \k*22.5}
+    \fill[\col] (\ang:\R) circle (2.6pt);
+    \node[text=\col, font=\sffamily\footnotesize\bfseries] at (\ang:\Rin) {$\dec$};
+    \node[text=ink, font=\ttfamily\footnotesize] at (\ang:\Rout) {\bits};
+  }
+
+  % Side legend labels
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, inner sep=5pt, align=left, text=accent, font=\sffamily\footnotesize] at (6.7, 1.4) {\textbf{Non-negative (MSB = 0)}\\Binary: \texttt{0000} to \texttt{0111}\\Value: $0$ to $+7$};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt, inner sep=5pt, align=left, text=warnred, font=\sffamily\footnotesize] at (6.7, -1.2) {\textbf{Negative (MSB = 1)}\\Binary: \texttt{1000} to \texttt{1111}\\Value: $-8$ to $-1$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-sign-ext}{Sign extension from 4 bits to 8 bits by replicating the most significant bit, and the two's complement negation shortcut (invert all bits and add 1).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top panel: Sign Extension
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.2) {Sign extension shortcut (4 bits to 8 bits)};
+
+  % Positive example: 0010 (+2) -> 0000 0010
+  \node[anchor=east, text=accent, font=\sffamily\small\bfseries] at (1.5, 5.15) {$+2$:};
+  \draw[draw=accent, fill=accentlight, line width=0.9pt] (1.7, 4.8) rectangle (2.5, 5.5);
+  \node[font=\ttfamily\bfseries, text=accent] at (2.1, 5.15) {0};
+  \draw[draw=ink, fill=white, line width=0.7pt] (2.5, 4.8) rectangle (4.9, 5.5);
+  \node[font=\ttfamily, text=ink] at (3.7, 5.15) {0 1 0};
+  \node[anchor=north, text=accent, font=\sffamily\scriptsize] at (2.1, 4.72) {MSB};
+
+  \draw[->, accent, line width=1pt] (5.2, 5.15) -- (6.5, 5.15);
+  \node[anchor=south, text=accent, font=\sffamily\scriptsize] at (5.85, 5.2) {copy 0};
+
+  \draw[draw=accent, fill=accentlight, line width=0.9pt] (6.8, 4.8) rectangle (10.0, 5.5);
+  \node[font=\ttfamily\bfseries, text=accent] at (8.4, 5.15) {0 0 0 0};
+  \draw[draw=accent, fill=accentlight, line width=0.9pt] (10.0, 4.8) rectangle (10.8, 5.5);
+  \node[font=\ttfamily\bfseries, text=accent] at (10.4, 5.15) {0};
+  \draw[draw=ink, fill=white, line width=0.7pt] (10.8, 4.8) rectangle (13.2, 5.5);
+  \node[font=\ttfamily, text=ink] at (12.0, 5.15) {0 1 0};
+  \node[anchor=west, text=accent, font=\sffamily\small] at (13.45, 5.15) {$= +2$};
+
+  % Negative example: 1110 (-2) -> 1111 1110
+  \node[anchor=east, text=warnred, font=\sffamily\small\bfseries] at (1.5, 3.65) {$-2$:};
+  \draw[draw=warnred, fill=warnlight, line width=0.9pt] (1.7, 3.3) rectangle (2.5, 4.0);
+  \node[font=\ttfamily\bfseries, text=warnred] at (2.1, 3.65) {1};
+  \draw[draw=ink, fill=white, line width=0.7pt] (2.5, 3.3) rectangle (4.9, 4.0);
+  \node[font=\ttfamily, text=ink] at (3.7, 3.65) {1 1 0};
+  \node[anchor=north, text=warnred, font=\sffamily\scriptsize] at (2.1, 3.22) {MSB};
+
+  \draw[->, warnred, line width=1pt] (5.2, 3.65) -- (6.5, 3.65);
+  \node[anchor=south, text=warnred, font=\sffamily\scriptsize] at (5.85, 3.7) {copy 1};
+
+  \draw[draw=warnred, fill=warnlight, line width=0.9pt] (6.8, 3.3) rectangle (10.0, 4.0);
+  \node[font=\ttfamily\bfseries, text=warnred] at (8.4, 3.65) {1 1 1 1};
+  \draw[draw=warnred, fill=warnlight, line width=0.9pt] (10.0, 3.3) rectangle (10.8, 4.0);
+  \node[font=\ttfamily\bfseries, text=warnred] at (10.4, 3.65) {1};
+  \draw[draw=ink, fill=white, line width=0.7pt] (10.8, 3.3) rectangle (13.2, 4.0);
+  \node[font=\ttfamily, text=ink] at (12.0, 3.65) {1 1 0};
+  \node[anchor=west, text=warnred, font=\sffamily\small] at (13.45, 3.65) {$= -2$};
+
+  % Separator line
+  \draw[muted, line width=0.6pt, dashed] (0, 2.55) -- (14.4, 2.55);
+
+  % Bottom panel: Negation shortcut
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 2.0) {Negation shortcut (invert every bit, then add 1)};
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=2.8cm, minimum height=0.95cm, align=center] (n1) at (2.2, 0.85) {\texttt{\textbf{0010}}\\\footnotesize original ($+2$)};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, minimum width=3.1cm, minimum height=0.95cm, align=center] (n2) at (7.2, 0.85) {\texttt{\textbf{1101}}\\\footnotesize one's complement ($-3$)};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt, minimum width=2.9cm, minimum height=0.95cm, align=center] (n3) at (12.3, 0.85) {\texttt{\textbf{1110}}\\\footnotesize negated ($-2$)};
+
+  \draw[->, ink, line width=1pt] (n1) -- node[above, font=\sffamily\scriptsize\bfseries, text=amber] {invert bits} (n2);
+  \draw[->, ink, line width=1pt] (n2) -- node[above, font=\sffamily\scriptsize\bfseries, text=okgreen] {add \texttt{0001}} (n3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-overflow-flow}{Carry-in versus carry-out overflow detection on 0110 + 0101 (left) and the MIPS overflow exception handling flow through EPC and Cause registers (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: 4-bit carry test on 0110 + 0101
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.15) {MSB carry test (\texttt{0110 + 0101})};
+
+  % Column headers
+  \node[text=muted, font=\sffamily\scriptsize] at (1.3, 5.55) {bit 3};
+  \node[text=muted, font=\sffamily\scriptsize] at (2.3, 5.55) {bit 2};
+  \node[text=muted, font=\sffamily\scriptsize] at (3.3, 5.55) {bit 1};
+  \node[text=muted, font=\sffamily\scriptsize] at (4.3, 5.55) {bit 0};
+
+  % Carries row
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, inner sep=2.5pt, font=\ttfamily\footnotesize\bfseries, text=warnred] (c4) at (0.35, 4.55) {0};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, inner sep=2.5pt, font=\ttfamily\footnotesize\bfseries, text=okgreen] (c3) at (1.3, 4.55) {1};
+  \node[text=muted, font=\ttfamily\footnotesize] at (2.3, 4.55) {0};
+  \node[text=muted, font=\ttfamily\footnotesize] at (3.3, 4.55) {0};
+  \node[text=muted, font=\ttfamily\footnotesize] at (4.3, 4.55) {0};
+
+  \node[anchor=south, text=warnred, font=\sffamily\scriptsize\bfseries] at (0.35, 4.92) {$C_4$};
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize\bfseries] at (1.3, 4.92) {$C_3$};
+
+  % Operands and sum
+  \node[font=\ttfamily\normalsize, text=ink] at (1.3, 3.75) {0};
+  \node[font=\ttfamily\normalsize, text=ink] at (2.3, 3.75) {1};
+  \node[font=\ttfamily\normalsize, text=ink] at (3.3, 3.75) {1};
+  \node[font=\ttfamily\normalsize, text=ink] at (4.3, 3.75) {0};
+  \node[anchor=west, text=accent, font=\sffamily\footnotesize] at (4.85, 3.75) {($+6$)};
+
+  \node[font=\ttfamily\normalsize, text=ink] at (0.55, 3.1) {+};
+  \node[font=\ttfamily\normalsize, text=ink] at (1.3, 3.1) {0};
+  \node[font=\ttfamily\normalsize, text=ink] at (2.3, 3.1) {1};
+  \node[font=\ttfamily\normalsize, text=ink] at (3.3, 3.1) {0};
+  \node[font=\ttfamily\normalsize, text=ink] at (4.3, 3.1) {1};
+  \node[anchor=west, text=accent, font=\sffamily\footnotesize] at (4.85, 3.1) {($+5$)};
+
+  \draw[ink, line width=0.9pt] (0.85, 2.75) -- (4.75, 2.75);
+
+  \node[font=\ttfamily\normalsize\bfseries, text=warnred] at (1.3, 2.3) {1};
+  \node[font=\ttfamily\normalsize\bfseries, text=ink] at (2.3, 2.3) {0};
+  \node[font=\ttfamily\normalsize\bfseries, text=ink] at (3.3, 2.3) {1};
+  \node[font=\ttfamily\normalsize\bfseries, text=ink] at (4.3, 2.3) {1};
+  \node[anchor=west, text=warnred, font=\sffamily\footnotesize\bfseries] at (4.85, 2.3) {($-5$!)};
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, inner sep=5pt, align=left, text=ink, font=\sffamily\footnotesize] at (2.8, 0.95) {\textbf{Overflow rule:}\\$C_{\text{in}}(\text{MSB}) \neq C_{\text{out}}(\text{MSB})$\\Here $C_3 = 1 \neq C_4 = 0$,\\so signed overflow occurred.};
+
+  % Vertical divider
+  \draw[muted, line width=0.6pt, dashed] (6.45, 0.1) -- (6.45, 6.0);
+
+  % Right panel: MIPS exception flow (Slide 10)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (6.9, 6.15) {MIPS overflow exception flow};
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=6.7cm, minimum height=0.72cm, align=center, font=\sffamily\footnotesize] (e1) at (10.5, 4.9) {\textbf{1. Trapping instruction} (\texttt{add}, \texttt{addi}, \texttt{sub}) overflows};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt, minimum width=6.7cm, minimum height=0.82cm, align=center, font=\sffamily\footnotesize] (e2) at (10.5, 3.65) {\textbf{2. Hardware trap}: save PC in \texttt{EPC},\\record overflow in \texttt{Cause}, switch to kernel mode};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, minimum width=6.7cm, minimum height=0.82cm, align=center, font=\sffamily\footnotesize] (e3) at (10.5, 2.3) {\textbf{3. Exception handler}: read \texttt{EPC} with \texttt{mfc0},\\use kernel registers \texttt{\$k0}/\texttt{\$k1} to handle error};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=6.7cm, minimum height=0.72cm, align=center, font=\sffamily\footnotesize] (e4) at (10.5, 1.0) {\textbf{4. Resume or halt}: return with \texttt{jr} (or terminate)};
+
+  \draw[->, ink, line width=0.9pt] (e1) -- (e2);
+  \draw[->, ink, line width=0.9pt] (e2) -- (e3);
+  \draw[->, ink, line width=0.9pt] (e3) -- (e4);
+
+  \node[anchor=west, text=muted, font=\sffamily\scriptsize] at (7.0, 0.15) {Note: \texttt{addu}, \texttt{addiu}, and \texttt{subu} ignore overflow and never trap.};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-mul-hardware}{Refined 32-bit shift-add multiplier hardware (left) and its 32-repetition control flowchart (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: Refined hardware (Slide 12)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.45) {Refined multiplier hardware};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=3.4cm, minimum height=0.8cm, align=center] (mcand) at (2.4, 5.45) {\textbf{Multiplicand}\\\footnotesize 32 bits};
+
+  % 32-bit ALU trapezoid
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.1, 3.95) -- (3.7, 3.95) -- (3.3, 3.05) -- (1.5, 3.05) -- cycle;
+  \node[font=\sffamily\small\bfseries, text=okgreen] at (2.4, 3.5) {32-bit ALU};
+
+  % 64-bit Product register (split left/right)
+  \draw[draw=amber, fill=amberlight, line width=0.8pt] (0.7, 1.25) rectangle (3.7, 2.05);
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (3.7, 1.25) rectangle (6.5, 2.05);
+  \node[font=\sffamily\footnotesize\bfseries, text=amber] at (2.2, 1.65) {Left half (32 bits)};
+  \node[font=\sffamily\footnotesize\bfseries, text=warnred] at (5.1, 1.65) {Multiplier (32 bits)};
+  \node[anchor=north, text=ink, font=\sffamily\footnotesize\bfseries] at (3.6, 1.15) {Product register (64 bits, shifts right)};
+  \node[anchor=north, text=muted, font=\sffamily\scriptsize] at (4.3, 0.72) {initial multiplier; LSB = \texttt{Product0}};
+
+  % Control block
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=2.2cm, minimum height=0.85cm, align=center, text=violet] (ctrl) at (5.45, 3.7) {\textbf{Control test}\\\footnotesize read \texttt{Product0}};
+
+  % Data wires
+  \draw[->, ink, line width=0.9pt] (mcand.south) -- node[right, font=\sffamily\scriptsize] {32 bits} (2.4, 3.95);
+  \draw[->, ink, line width=0.9pt] (2.4, 3.05) -- node[left, font=\sffamily\scriptsize] {Write left half} (2.4, 2.05);
+  % Feedback from left half to ALU
+  \draw[->, ink, line width=0.9pt] (0.7, 1.65) -- (0.15, 1.65) -- (0.15, 4.45) -- (1.6, 4.45) -- (1.6, 3.95);
+  % Product0 to Control
+  \draw[->, violet, line width=0.9pt] (6.15, 2.05) -- (6.15, 3.27);
+  % Control to Product shift/write
+  \draw[->, violet, line width=0.9pt, dashed] (ctrl.west) -- (3.85, 3.7) -- (3.85, 2.45) -- (3.55, 2.45) -- (3.55, 2.05);
+  \node[anchor=west, text=violet, font=\sffamily\scriptsize] at (3.92, 2.8) {shift/write};
+
+  % Vertical divider
+  \draw[muted, line width=0.6pt, dashed] (7.1, 0.3) -- (7.1, 6.7);
+
+  % Right panel: Control flowchart
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (7.55, 6.45) {Control flowchart};
+
+  \node[draw=ink, rounded corners=8pt, line width=0.8pt, minimum width=2.0cm, minimum height=0.55cm, font=\sffamily\footnotesize\bfseries] (st) at (11.1, 5.75) {Start};
+  \node[draw=violet, fill=violetlight, diamond, aspect=2.4, line width=0.8pt, inner sep=2pt, font=\sffamily\footnotesize\bfseries, text=violet] (dec) at (11.1, 4.5) {Test \texttt{Product0}};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=3.5cm, minimum height=0.85cm, align=center, font=\sffamily\footnotesize] (addp) at (13.3, 3.15) {1a. Add Multiplicand to\\left half of Product};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.8cm, minimum height=0.68cm, align=center, font=\sffamily\footnotesize] (shr) at (11.1, 1.95) {2. Shift Product right 1 bit};
+  \node[draw=amber, fill=amberlight, diamond, aspect=2.5, line width=0.8pt, inner sep=2pt, font=\sffamily\footnotesize\bfseries, text=amber] (cnt) at (11.1, 0.75) {32nd rep?};
+  \node[draw=ink, rounded corners=8pt, line width=0.8pt, minimum width=1.6cm, minimum height=0.55cm, font=\sffamily\footnotesize\bfseries] (dn) at (14.5, 0.75) {Done};
+
+  \draw[->, ink, line width=0.9pt] (st) -- (dec);
+  \draw[->, okgreen, line width=0.9pt] (dec.east) -| node[above, pos=0.25, font=\sffamily\scriptsize\bfseries] {= 1} (addp.north);
+  \draw[->, ink, line width=0.9pt] (addp.south) -- (13.3, 1.95) -- (shr.east);
+  \draw[->, accent, line width=0.9pt] (dec.west) -- (8.55, 4.5) -- (8.55, 1.95) -- (shr.west);
+  \node[anchor=east, text=accent, font=\sffamily\scriptsize\bfseries] at (8.5, 3.35) {= 0};
+  \draw[->, ink, line width=0.9pt] (shr) -- (cnt);
+  \draw[->, okgreen, line width=0.9pt] (cnt.east) -- node[above, font=\sffamily\scriptsize\bfseries] {Yes} (dn.west);
+  \draw[->, warnred, line width=0.9pt] (cnt.west) -- (7.65, 0.75) -- (7.65, 5.22) -- (11.1, 5.22) -- (dec.north);
+  \node[text=warnred, font=\sffamily\scriptsize\bfseries, rotate=90] at (7.4, 3.0) {No (repeat)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-mul-trace}{Step-by-step register trace of 1000 times 1001 (8 times 9 = 72) on the 4-bit refined shift-add multiplier.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.2) {Multiplicand = \texttt{1000} (8), initial Multiplier = \texttt{1001} (9)};
+
+  % Column labels
+  \node[font=\sffamily\footnotesize\bfseries, text=muted] at (1.1, 5.55) {Stage};
+  \node[font=\sffamily\footnotesize\bfseries, text=amber] at (3.7, 5.55) {Left half};
+  \node[font=\sffamily\footnotesize\bfseries, text=warnred] at (5.9, 5.55) {Right half};
+  \node[font=\sffamily\footnotesize\bfseries, text=ink] at (10.7, 5.55) {Action taken};
+
+  % Rows: y = 4.9, 3.9, 2.9, 1.9, 0.9
+  \foreach \y/\stg/\lh/\rh/\lsbcol/\act in {
+    4.90/Start/0000/1001/okgreen/{Load \texttt{0000} in left half, multiplier \texttt{1001} in right half},
+    3.90/Rep 1/0100/0100/accent/{LSB was 1: add \texttt{1000} (\texttt{1000\,1001}), shift right 1 bit},
+    2.90/Rep 2/0010/0010/accent/{LSB was 0: no add, shift right 1 bit},
+    1.90/Rep 3/0001/0001/okgreen/{LSB was 0: no add, shift right 1 bit},
+    0.90/Rep 4/0100/1000/okgreen/{LSB was 1: add \texttt{1000} (\texttt{1001\,0001}), shift right 1 bit}%
+  }{
+    \node[font=\sffamily\footnotesize\bfseries, text=ink] at (1.1, \y) {\stg};
+    \draw[draw=amber, fill=amberlight, line width=0.8pt] (2.6, \y-0.32) rectangle (4.8, \y+0.32);
+    \node[font=\ttfamily\normalsize\bfseries, text=ink] at (3.7, \y) {\lh};
+    \draw[draw=warnred, fill=warnlight, line width=0.8pt] (4.8, \y-0.32) rectangle (7.0, \y+0.32);
+    \node[font=\ttfamily\normalsize\bfseries, text=ink] at (5.9, \y) {\rh};
+    \node[anchor=west, font=\sffamily\footnotesize, text=ink] at (7.4, \y) {\act};
+  }
+
+  % Highlight final product
+  \draw[okgreen, line width=1.4pt, rounded corners=2pt] (2.52, 0.50) rectangle (7.08, 1.30);
+  \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=okgreen] at (2.55, 0.15) {Final 8-bit Product = \texttt{0100 1000} = 72 ($8 \times 9$)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-div-hardware}{Side-by-side comparison of the first restoring division hardware (64-bit Divisor and ALU, left) and the refined division hardware (32-bit Divisor and ALU, right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: First division hardware (Slide 16)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.4) {First divider (Slide 16)};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=3.8cm, minimum height=0.8cm, align=center] (d1) at (2.2, 5.4) {\textbf{Divisor (64 bits)}\\\footnotesize starts in left half, shifts right};
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.0, 3.95) -- (3.4, 3.95) -- (3.0, 3.1) -- (1.4, 3.1) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=okgreen] at (2.2, 3.52) {64-bit ALU};
+  \node[draw=amber, fill=amberlight, line width=0.8pt, minimum width=3.8cm, minimum height=0.75cm, align=center] (r1) at (2.2, 1.75) {\textbf{Remainder (64 bits)}\\\footnotesize starts as Dividend};
+  \node[draw=warnred, fill=warnlight, line width=0.8pt, minimum width=2.5cm, minimum height=0.75cm, align=center] (q1) at (5.5, 4.7) {\textbf{Quotient}\\\footnotesize 32 bits, shift left};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=2.2cm, minimum height=0.75cm, align=center, text=violet] (c1) at (5.5, 2.7) {\textbf{Control}\\\footnotesize sign test};
+
+  \draw[->, ink, line width=0.85pt] (d1.south) -- (2.2, 3.95);
+  \draw[->, ink, line width=0.85pt] (2.2, 3.1) -- (r1.north);
+  \draw[->, ink, line width=0.85pt] (r1.west) -- (0.0, 1.75) -- (0.0, 4.35) -- (1.45, 4.35) -- (1.45, 3.95);
+  \draw[->, violet, line width=0.85pt] (r1.east) -| (c1.south);
+  \draw[->, violet, line width=0.85pt, dashed] (c1.north) -- (q1.south);
+  \draw[->, violet, line width=0.85pt, dashed] (c1.west) -- (3.25, 2.7) -- (3.25, 3.5);
+
+  \node[anchor=west, text=muted, font=\sffamily\scriptsize] at (0.1, 0.7) {33 repetitions; separate 32-bit Quotient register};
+
+  % Vertical divider
+  \draw[muted, line width=0.6pt, dashed] (7.2, 0.3) -- (7.2, 6.6);
+
+  % Right panel: Refined division hardware (Slide 17)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (7.6, 6.4) {Refined divider (Slide 17)};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=3.2cm, minimum height=0.8cm, align=center] (d2) at (10.1, 5.4) {\textbf{Divisor (32 bits)}\\\footnotesize fixed, no shift};
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (8.9, 3.95) -- (11.3, 3.95) -- (10.9, 3.1) -- (9.3, 3.1) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=okgreen] at (10.1, 3.52) {32-bit ALU};
+
+  % Split 64-bit Remainder register
+  \draw[draw=amber, fill=amberlight, line width=0.8pt] (8.3, 1.38) rectangle (11.3, 2.12);
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (11.3, 1.38) rectangle (14.2, 2.12);
+  \node[font=\sffamily\footnotesize\bfseries, text=amber] at (9.8, 1.75) {Remainder (32b)};
+  \node[font=\sffamily\footnotesize\bfseries, text=warnred] at (12.75, 1.75) {Quotient (32b)};
+  \node[anchor=north, text=ink, font=\sffamily\footnotesize\bfseries] at (11.25, 1.32) {64-bit Remainder register (shifts left/right)};
+
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=2.2cm, minimum height=0.75cm, align=center, text=violet] (c2) at (13.3, 3.85) {\textbf{Control}\\\footnotesize test \& shift};
+
+  \draw[->, ink, line width=0.85pt] (d2.south) -- (10.1, 3.95);
+  \draw[->, ink, line width=0.85pt] (10.1, 3.1) -- (10.1, 2.12);
+  \draw[->, ink, line width=0.85pt] (8.3, 1.75) -- (7.75, 1.75) -- (7.75, 4.35) -- (9.35, 4.35) -- (9.35, 3.95);
+  \draw[->, violet, line width=0.85pt] (13.3, 2.12) -- (c2.south);
+  \draw[->, violet, line width=0.85pt, dashed] (c2.west) -- (11.15, 3.85) -- (11.15, 3.52);
+
+  \node[anchor=west, text=okgreen, font=\sffamily\scriptsize\bfseries] at (7.6, 0.55) {Same hardware layout as the refined multiplier!};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-div-flowchart}{Restoring division algorithm flowchart (left) and the 5-repetition trace of 1001010 divided by 1000 (74 divided by 8 = 9 remainder 2, right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: Flowchart
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.8) {Restoring division algorithm};
+
+  \node[draw=ink, rounded corners=8pt, line width=0.8pt, minimum width=1.6cm, minimum height=0.5cm, font=\sffamily\footnotesize\bfseries] (ds) at (3.2, 6.2) {Start};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=4.6cm, minimum height=0.65cm, align=center, font=\sffamily\footnotesize] (dsub) at (3.2, 5.2) {1. Subtract Divisor from Remainder};
+  \node[draw=violet, fill=violetlight, diamond, aspect=2.4, line width=0.8pt, inner sep=2pt, font=\sffamily\footnotesize\bfseries, text=violet] (dtst) at (3.2, 3.95) {Remainder $\ge 0$?};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=2.8cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize] (dyes) at (1.55, 2.55) {2a. Shift Q left,\\set new LSB = 1};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt, minimum width=2.9cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize] (dno) at (4.9, 2.55) {2b. Restore Remainder,\\shift Q left, LSB = 0};
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, minimum width=4.4cm, minimum height=0.6cm, align=center, font=\sffamily\footnotesize] (dsh) at (3.2, 1.35) {3. Shift Divisor right 1 bit};
+  \node[draw=ink, rounded corners=8pt, line width=0.8pt, minimum width=3.4cm, minimum height=0.52cm, font=\sffamily\footnotesize\bfseries] (ddn) at (3.2, 0.35) {Repeat $n+1$ times, then Done};
+
+  \draw[->, ink, line width=0.85pt] (ds) -- (dsub);
+  \draw[->, ink, line width=0.85pt] (dsub) -- (dtst);
+  \draw[->, okgreen, line width=0.85pt] (dtst.west) -| node[above, pos=0.25, font=\sffamily\scriptsize\bfseries] {Yes} (dyes.north);
+  \draw[->, warnred, line width=0.85pt] (dtst.east) -| node[above, pos=0.25, font=\sffamily\scriptsize\bfseries] {No} (dno.north);
+  \draw[->, ink, line width=0.85pt] (dyes.south) -- (1.55, 1.65);
+  \draw[->, ink, line width=0.85pt] (dno.south) -- (4.9, 1.65);
+  \draw[->, ink, line width=0.85pt] (dsh) -- (ddn);
+
+  % Divider
+  \draw[muted, line width=0.6pt, dashed] (6.8, 0.1) -- (6.8, 7.0);
+
+  % Right: Trace of 74 / 8 (5 repetitions)
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (7.15, 6.8) {Trace: \texttt{0100 1010} (74) $\div$ \texttt{1000} (8)};
+
+  % Table header
+  \node[font=\sffamily\scriptsize\bfseries, text=muted] at (7.6, 6.15) {Rep};
+  \node[font=\sffamily\scriptsize\bfseries, text=accent] at (9.15, 6.15) {Divisor};
+  \node[font=\sffamily\scriptsize\bfseries, text=amber] at (11.15, 6.15) {Rem (after)};
+  \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (12.85, 6.15) {Quotient};
+  \node[font=\sffamily\scriptsize\bfseries, text=ink] at (14.25, 6.15) {Action};
+
+  \draw[muted, line width=0.6pt] (7.15, 5.9) -- (15.05, 5.9);
+
+  \foreach \y/\r/\dv/\rm/\qt/\ac/\col in {
+    5.45/Init/1000 0000/0100 1010/0000/start/muted,
+    4.65/1/1000 0000/0100 1010/0000/restore/warnred,
+    3.85/2/0100 0000/0000 1010/0001/keep/okgreen,
+    3.05/3/0010 0000/0000 1010/0010/restore/warnred,
+    2.25/4/0001 0000/0000 1010/0100/restore/warnred,
+    1.45/5/0000 1000/0000 0010/1001/keep/okgreen%
+  }{
+    \node[font=\sffamily\scriptsize\bfseries, text=ink] at (7.6, \y) {\r};
+    \node[font=\ttfamily\scriptsize, text=accent] at (9.15, \y) {\dv};
+    \node[font=\ttfamily\scriptsize, text=ink] at (11.15, \y) {\rm};
+    \node[font=\ttfamily\scriptsize\bfseries, text=warnred] at (12.85, \y) {\qt};
+    \node[font=\sffamily\scriptsize\bfseries, text=\col] at (14.25, \y) {\ac};
+  }
+
+  \draw[okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt] (7.2, 0.25) rectangle (14.95, 0.95);
+  \node[font=\sffamily\footnotesize\bfseries, text=okgreen] at (11.08, 0.6) {Result: Quotient = \texttt{1001} (9), Remainder = \texttt{0010} (2)};
+\end{tikzpicture}
+\end{diagram}
 
 \begin{diagram}{l7-ieee754-format}{IEEE 754 single-precision (32-bit) and double-precision (64-bit) field layouts with bit indices and field widths.}
 \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
@@ -98,5 +474,280 @@
 
   % NaN box off the number line
   \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, inner sep=5pt, align=center, text=violet] at (7.5, -0.35) {\textbf{NaN} (not on the number line): Exponent $= 255$, Fraction $\neq 0$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-fp-add-hw}{Five-stage floating-point addition hardware datapath: exponent comparison, right shift for alignment, significand addition, normalization, and rounding with renormalization feedback.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Input operand registers at top
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (0.5, 8.6) rectangle (1.2, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=accent] at (0.85, 8.875) {S};
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.2, 8.6) rectangle (2.7, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (1.95, 8.875) {Exponent};
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (2.7, 8.6) rectangle (5.5, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (4.1, 8.875) {Significand};
+
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (6.3, 8.6) rectangle (7.0, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=accent] at (6.65, 8.875) {S};
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (7.0, 8.6) rectangle (8.5, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (7.75, 8.875) {Exponent};
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (8.5, 8.6) rectangle (11.3, 9.15);
+  \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (9.9, 8.875) {Significand};
+
+  % Stage 1: Small ALU & Exponent difference
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (1.6, 7.8) -- (4.0, 7.8) -- (3.6, 7.1) -- (2.0, 7.1) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=okgreen] at (2.8, 7.45) {Small ALU};
+  \node[draw=okgreen, fill=white, line width=0.8pt, minimum width=2.2cm, minimum height=0.55cm, font=\sffamily\scriptsize\bfseries] (ediff) at (2.8, 6.35) {Exponent diff};
+
+  % Muxes row
+  \node[draw=ink, fill=white, rounded corners=5pt, line width=0.8pt, minimum width=1.4cm, minimum height=0.42cm, font=\sffamily\scriptsize\bfseries] (emux) at (1.5, 5.4) {Mux};
+  \node[draw=ink, fill=white, rounded corners=5pt, line width=0.8pt, minimum width=1.5cm, minimum height=0.42cm, font=\sffamily\scriptsize\bfseries] (smux1) at (6.3, 5.4) {Smaller};
+  \node[draw=ink, fill=white, rounded corners=5pt, line width=0.8pt, minimum width=1.5cm, minimum height=0.42cm, font=\sffamily\scriptsize\bfseries] (smux2) at (9.4, 5.4) {Larger};
+
+  % Control ellipse
+  \node[draw=amber, fill=amberlight, ellipse, line width=0.9pt, minimum width=2.1cm, minimum height=0.95cm, font=\sffamily\footnotesize\bfseries, text=amber] (ctrl) at (3.2, 4.5) {Control};
+
+  % Stage 2: Shift right
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=2.7cm, minimum height=0.6cm, font=\sffamily\footnotesize\bfseries, text=accent] (shr) at (6.3, 4.45) {Shift right};
+
+  % Stage 3: Big ALU
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (5.8, 3.6) -- (9.9, 3.6) -- (9.3, 2.85) -- (6.4, 2.85) -- cycle;
+  \node[font=\sffamily\footnotesize\bfseries, text=warnred] at (7.85, 3.22) {Big ALU (add/sub)};
+
+  % Stage 4: Normalize
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=2.4cm, minimum height=0.68cm, align=center, font=\sffamily\scriptsize\bfseries, text=okgreen] (inc) at (4.4, 1.85) {Increment /\\decrement};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.1cm, minimum height=0.68cm, align=center, font=\sffamily\scriptsize\bfseries, text=accent] (shlr) at (7.85, 1.85) {Shift left or right\\(normalize)};
+
+  % Stage 5: Rounding hardware
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=3.6cm, minimum height=0.58cm, font=\sffamily\footnotesize\bfseries, text=violet] (rnd) at (7.0, 0.85) {Rounding hardware};
+
+  % Output register
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (4.3, -0.35) rectangle (5.0, 0.2);
+  \node[font=\sffamily\scriptsize\bfseries, text=accent] at (4.65, -0.075) {S};
+  \draw[draw=okgreen, fill=oklight, line width=0.8pt] (5.0, -0.35) rectangle (6.6, 0.2);
+  \node[font=\sffamily\scriptsize\bfseries, text=okgreen] at (5.8, -0.075) {Exponent};
+  \draw[draw=warnred, fill=warnlight, line width=0.8pt] (6.6, -0.35) rectangle (9.6, 0.2);
+  \node[font=\sffamily\scriptsize\bfseries, text=warnred] at (8.1, -0.075) {Significand};
+
+  % Data connections
+  \draw[->, ink, line width=0.8pt] (1.95, 8.6) -- (1.95, 7.8);
+  \draw[->, ink, line width=0.8pt] (7.75, 8.6) -- (7.75, 8.15) -- (3.5, 8.15) -- (3.5, 7.8);
+  \draw[->, ink, line width=0.8pt] (1.25, 8.6) -- (1.25, 5.61);
+  \draw[->, ink, line width=0.8pt] (7.75, 8.15) -- (1.75, 8.15) -- (1.75, 5.61);
+  \draw[->, ink, line width=0.8pt] (2.8, 7.1) -- (ediff.north);
+  \draw[->, ink, line width=0.8pt] (ediff.south) -- (2.8, 5.0);
+
+  \draw[->, ink, line width=0.8pt] (4.1, 8.6) -- (4.1, 6.25) -- (6.0, 6.25) -- (6.0, 5.61);
+  \draw[->, ink, line width=0.8pt] (4.1, 6.25) -- (9.1, 6.25) -- (9.1, 5.61);
+  \draw[->, ink, line width=0.8pt] (9.9, 8.6) -- (9.9, 6.0) -- (6.6, 6.0) -- (6.6, 5.61);
+  \draw[->, ink, line width=0.8pt] (9.9, 6.0) -- (9.7, 6.0) -- (9.7, 5.61);
+
+  \draw[->, ink, line width=0.8pt] (smux1.south) -- (shr.north);
+  \draw[->, ink, line width=0.8pt] (shr.south) -- (6.3, 3.6);
+  \draw[->, ink, line width=0.8pt] (smux2.south) -- (9.4, 3.6);
+  \draw[->, ink, line width=0.8pt] (7.85, 2.85) -- (shlr.north);
+  \draw[->, ink, line width=0.8pt] (emux.south) -- (1.5, 2.55) -- (4.4, 2.55) -- (inc.north);
+  \draw[->, ink, line width=0.8pt] (shlr.south) -- (7.85, 1.14);
+  \draw[->, ink, line width=0.8pt] (inc.south) -- (4.4, 0.85) -- (5.2, 0.85);
+  \draw[->, ink, line width=0.8pt] (5.8, 0.56) -- (5.8, 0.2);
+  \draw[->, ink, line width=0.8pt] (8.1, 0.56) -- (8.1, 0.2);
+
+  % Renormalize feedback loop (Slide 33)
+  \draw[->, violet, line width=0.9pt, dashed] (rnd.east) -- (10.1, 0.85) -- (10.1, 2.5) -- (8.8, 2.5) -- (8.8, 2.19);
+  \node[anchor=west, text=violet, font=\sffamily\scriptsize\bfseries, align=left] at (10.22, 1.65) {renormalize\\if rounding\\carries out};
+
+  % Control signals (amber)
+  \draw[->, amber, line width=0.8pt] (ctrl.north west) -- (2.15, 5.2);
+  \draw[->, amber, line width=0.8pt] (ctrl.east) -- (shr.west);
+  \draw[->, amber, line width=0.8pt] (ctrl.south) -- (3.2, 1.85) -- (inc.west);
+  \draw[->, amber, line width=0.8pt] (3.2, 0.85) -- (rnd.west);
+  \draw[amber, line width=0.8pt] (3.2, 1.85) -- (3.2, 0.85);
+
+  % Stage labels on far right
+  \node[anchor=west, text=okgreen, font=\sffamily\footnotesize\bfseries] at (12.45, 7.45) {1. Compare exponents};
+  \node[anchor=west, text=accent, font=\sffamily\footnotesize\bfseries] at (12.45, 4.45) {2. Shift smaller right};
+  \node[anchor=west, text=warnred, font=\sffamily\footnotesize\bfseries] at (12.45, 3.22) {3. Add significands};
+  \node[anchor=west, text=accent, font=\sffamily\footnotesize\bfseries] at (12.45, 2.15) {4. Normalize};
+  \node[anchor=west, text=violet, font=\sffamily\footnotesize\bfseries] at (12.45, 0.85) {5. Round (+ renorm)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-fp-mul-steps}{Step-by-step IEEE 754 floating-point multiplication pipeline on -1.5 times 2 to the -120 and 1.5 times 2 to the 97.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Operand 1 and 2 boxes
+  \node[draw=ink, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=6.5cm, minimum height=0.72cm, align=center, font=\sffamily\footnotesize] (op1) at (3.4, 6.2) {\textbf{Op 1:} \texttt{1 | 00000111 | 1000...00} ($-1.5 \times 2^{7-127}$)};
+  \node[draw=ink, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=6.5cm, minimum height=0.72cm, align=center, font=\sffamily\footnotesize] (op2) at (11.35, 6.2) {\textbf{Op 2:} \texttt{0 | 11100000 | 1000...00} ($+1.5 \times 2^{224-127}$)};
+
+  % Three parallel lanes: Sign (left), Exponent (middle), Mantissa (right)
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.2cm, minimum height=1.25cm, align=center, font=\sffamily\footnotesize] (sgn) at (1.9, 4.1) {\textbf{Sign XOR}\\$1 \oplus 0 = 1$\\(signs differ $\Rightarrow$ $-$)};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=4.8cm, minimum height=1.25cm, align=center, font=\sffamily\footnotesize] (exp1) at (6.7, 4.1) {\textbf{Add exponents, subtract Bias}\\$7 + 224 = 231$\\$231 - 127 = 104$ (\texttt{01101000})};
+
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt, minimum width=4.8cm, minimum height=1.25cm, align=center, font=\sffamily\footnotesize] (man1) at (12.3, 4.1) {\textbf{Multiply significands}\\$1.1000_2 \times 1.1000_2$\\$= 10.0100_2$ ($2.25$)};
+
+  % Normalize step
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.9pt, minimum width=10.3cm, minimum height=1.0cm, align=center, font=\sffamily\footnotesize] (norm) at (9.5, 2.2) {\textbf{Normalize:} shift $10.0100_2$ right 1 place $\Rightarrow 1.0010_2$ (stored Fraction \texttt{0010...00})\\and add 1 to Exponent: $104 + 1 = 105$ (\texttt{01101001})};
+
+  % Final packed result
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.9pt, minimum width=11.4cm, minimum height=0.85cm, align=center, font=\sffamily\small] (res) at (7.35, 0.55) {\textbf{Final result:} \texttt{1 | 01101001 | 001000...00} (\texttt{0xB490 0000}) $= -1.125 \times 2^{105-127}$};
+
+  % Arrows
+  \draw[->, accent, line width=0.85pt] (1.9, 5.84) -- (sgn.north);
+  \draw[->, okgreen, line width=0.85pt] (5.2, 5.84) -- (5.9, 4.72);
+  \draw[->, okgreen, line width=0.85pt] (9.5, 5.84) -- (7.5, 4.72);
+  \draw[->, warnred, line width=0.85pt] (6.3, 5.84) -- (11.5, 4.72);
+  \draw[->, warnred, line width=0.85pt] (12.6, 5.84) -- (12.6, 4.72);
+
+  \draw[->, okgreen, line width=0.85pt] (exp1.south) -- (6.7, 2.7);
+  \draw[->, warnred, line width=0.85pt] (man1.south) -- (12.3, 2.7);
+  \draw[->, accent, line width=0.85pt] (sgn.south) -- (1.9, 0.98);
+  \draw[->, amber, line width=0.85pt] (norm.south) -- (9.5, 0.98);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-mips-fp-hw}{MIPS integer datapath (blue) and floating-point coprocessor 1 datapath (red) sharing instruction memory and data memory, with paired double-precision registers and FCR31/FCR0.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % PC and Instruction Memory
+  \node[draw=ink, fill=white, line width=0.8pt, minimum width=0.85cm, minimum height=1.2cm, align=center, font=\sffamily\footnotesize\bfseries] (pc) at (0.6, 3.6) {PC};
+  \node[draw=ink, fill=white, line width=0.8pt, minimum width=2.2cm, minimum height=1.8cm, align=center, font=\sffamily\footnotesize\bfseries] (imem) at (2.8, 3.6) {Instruction\\memory};
+
+  % Integer unit (top, blue)
+  \draw[draw=accent, fill=accentlight, line width=0.9pt] (5.0, 4.35) rectangle (7.4, 6.45);
+  \node[font=\sffamily\footnotesize\bfseries, text=accent, align=center] at (6.2, 5.85) {Integer\\register file\\(\texttt{\$0} to \texttt{\$31})};
+  \draw[draw=accent, fill=white, line width=0.7pt] (5.0, 4.82) rectangle (7.4, 5.22);
+  \node[font=\ttfamily\scriptsize\bfseries, text=accent] at (6.2, 5.02) {HI};
+  \draw[draw=accent, fill=white, line width=0.7pt] (5.0, 4.35) rectangle (7.4, 4.78);
+  \node[font=\ttfamily\scriptsize\bfseries, text=accent] at (6.2, 4.56) {LO};
+
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=2.1cm, minimum height=0.95cm, align=center, font=\sffamily\footnotesize\bfseries, text=accent] (ialu) at (9.4, 6.0) {Integer\\ALU};
+  \node[draw=accent, fill=accentlight, line width=0.8pt, minimum width=2.1cm, minimum height=0.95cm, align=center, font=\sffamily\footnotesize\bfseries, text=accent] (imul) at (9.4, 4.75) {Integer\\multiplier};
+
+  % Data memory
+  \node[draw=ink, fill=white, line width=0.8pt, minimum width=2.2cm, minimum height=1.9cm, align=center, font=\sffamily\footnotesize\bfseries] (dmem) at (13.1, 5.25) {Data\\memory};
+
+  % Floating-point unit (bottom, red)
+  \draw[draw=warnred, fill=warnlight, line width=0.9pt] (5.0, 0.65) rectangle (7.4, 3.35);
+  \node[font=\sffamily\footnotesize\bfseries, text=warnred, align=center] at (6.2, 2.75) {FP register file\\(\texttt{\$f0} to \texttt{\$f31})};
+  \node[font=\sffamily\scriptsize, text=ink, align=center] at (6.2, 1.8) {32 $\times$ 32-bit\\or 16 even-odd\\64-bit pairs};
+  \draw[draw=warnred, fill=white, line width=0.7pt] (5.15, 0.78) rectangle (7.25, 1.25);
+  \node[font=\ttfamily\scriptsize\bfseries, text=warnred] at (6.2, 1.01) {FCR31 / FCR0};
+
+  \node[draw=warnred, fill=warnlight, line width=0.8pt, minimum width=2.1cm, minimum height=0.95cm, align=center, font=\sffamily\footnotesize\bfseries, text=warnred] (fadd) at (9.4, 2.7) {FP\\adder};
+  \node[draw=warnred, fill=warnlight, line width=0.8pt, minimum width=2.1cm, minimum height=0.95cm, align=center, font=\sffamily\footnotesize\bfseries, text=warnred] (fmul) at (9.4, 1.35) {FP\\multiplier};
+
+  % Control / address lines (dotted green, matching Slide 41)
+  \draw[->, okgreen, line width=1.1pt, densely dotted] (pc.east) -- (imem.west);
+  \draw[->, okgreen, line width=1.1pt, densely dotted] (imem.east) -- (4.35, 3.6) |- (5.0, 5.55);
+  \draw[->, okgreen, line width=1.1pt, densely dotted] (4.35, 3.6) |- (5.0, 2.3);
+  \draw[->, okgreen, line width=1.1pt, densely dotted] (ialu.east) -- node[above, font=\sffamily\scriptsize\bfseries] {EA} (12.0, 6.0);
+
+  % Integer data connections
+  \draw[<->, ink, line width=0.85pt] (7.4, 6.0) -- (ialu.west);
+  \draw[->, ink, line width=0.85pt] (7.4, 5.05) -- (8.35, 5.05);
+  \draw[->, ink, line width=0.85pt] (8.35, 4.6) -- (7.4, 4.6);
+  \draw[<->, ink, line width=0.85pt] (7.4, 5.45) -- (12.0, 5.45);
+
+  % FP data connections
+  \draw[<->, ink, line width=0.85pt] (7.4, 2.7) -- (fadd.west);
+  \draw[<->, ink, line width=0.85pt] (7.4, 1.35) -- (fmul.west);
+  \draw[<->, ink, line width=0.85pt] (7.4, 2.02) -- (13.1, 2.02) -- (dmem.south);
+  \node[anchor=north west, text=muted, font=\sffamily\scriptsize] at (10.7, 1.95) {\texttt{lwc1}/\texttt{swc1}, \texttt{ldc1}/\texttt{sdc1}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-grs-bits}{Extended intermediate significand with guard (G), round (R), and sticky (S) bits (top), and why sticky breaks ties on 2.340000 + 0.025004 (bottom).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top strip: Significand + G + R + S
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 5.65) {Intermediate ALU significand layout (IEEE 754 binary)};
+
+  \draw[draw=accent, fill=accentlight, line width=0.8pt] (0, 4.55) rectangle (1.1, 5.25);
+  \node[font=\ttfamily\bfseries, text=accent] at (0.55, 4.9) {1.};
+  \draw[draw=ink, fill=white, line width=0.8pt] (1.1, 4.55) rectangle (7.4, 5.25);
+  \node[font=\sffamily\small\bfseries, text=ink] at (4.25, 4.9) {Stored fraction bits (23 or 52 bits)};
+
+  \draw[draw=okgreen, fill=oklight, line width=0.9pt] (7.4, 4.55) rectangle (8.7, 5.25);
+  \node[font=\sffamily\small\bfseries, text=okgreen] at (8.05, 4.9) {G};
+
+  \draw[draw=amber, fill=amberlight, line width=0.9pt] (8.7, 4.55) rectangle (10.0, 5.25);
+  \node[font=\sffamily\small\bfseries, text=amber] at (9.35, 4.9) {R};
+
+  \draw[draw=warnred, fill=warnlight, line width=0.9pt] (10.0, 4.55) rectangle (11.4, 5.25);
+  \node[font=\sffamily\small\bfseries, text=warnred] at (10.7, 4.9) {S};
+
+  % Dropped bits feeding S via OR
+  \draw[draw=muted, dashed, line width=0.7pt] (11.8, 4.55) rectangle (14.4, 5.25);
+  \node[font=\sffamily\scriptsize, text=muted, align=center] at (13.1, 4.9) {shifted-out bits\\(ORed into S)};
+  \draw[->, warnred, line width=0.9pt] (11.8, 4.9) -- (11.4, 4.9);
+
+  \node[anchor=north, text=okgreen, font=\sffamily\scriptsize\bfseries] at (8.05, 4.45) {Guard};
+  \node[anchor=north, text=amber, font=\sffamily\scriptsize\bfseries] at (9.35, 4.45) {Round};
+  \node[anchor=north, text=warnred, font=\sffamily\scriptsize\bfseries] at (10.7, 4.45) {Sticky};
+
+  % Separator
+  \draw[muted, line width=0.6pt, dashed] (0, 3.65) -- (14.4, 3.65);
+
+  % Bottom panel: Slide 48 decimal comparison
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 3.15) {Why sticky matters (Slide 48: $2.34 \times 10^2 + 2.5004 \times 10^0$, keeping 3 decimal digits)};
+
+  % Left card: Guard + Round only
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, minimum width=6.6cm, minimum height=2.25cm, align=left, inner sep=6pt, font=\sffamily\footnotesize] at (3.45, 1.55) {\textbf{Guard and Round only (no sticky):}\\[3pt]
+  Aligned: \texttt{2.3400 + 0.0250} (\texttt{04} lost)\\
+  Sum: \texttt{2.36}\textbf{\texttt{50}} $\times 10^2$ (looks like exact tie!)\\
+  Nearest-even picks even \texttt{6} $\Rightarrow$ \textbf{$2.36 \times 10^2$}};
+
+  % Right card: Guard + Round + Sticky
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt, minimum width=6.9cm, minimum height=2.25cm, align=left, inner sep=6pt, font=\sffamily\footnotesize] at (10.85, 1.55) {\textbf{With Sticky bit/digit:}\\[3pt]
+  Aligned: \texttt{2.3400 + 0.0250} + \textbf{sticky = 1} (\texttt{04} $\neq 0$)\\
+  Sum: \texttt{2.36}\textbf{\texttt{50+}} $\times 10^2$ (strictly above halfway!)\\
+  Rounds up to nearest $\Rightarrow$ \textbf{$2.37 \times 10^2$}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rounding-modes}{The four IEEE 754 rounding modes applied to positive halfway values (1.00100 and 1.01100 from Slide 49) and a negative halfway value (-1.01100) when keeping 2 fractional bits.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top axis: Positive halfway examples from Slide 49
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 6.25) {Positive halfway values (keeping 2 fractional bits, Slide 49)};
+  \draw[<->, ink, line width=0.8pt] (0.5, 4.75) -- (14.2, 4.75);
+
+  % Representable ticks: 1.00 (x=2.2), 1.01 (x=7.35), 1.10 (x=12.5)
+  \foreach \x/\lbl/\parity in {2.2/1.00/even, 7.35/1.01/odd, 12.5/1.10/even}{
+    \draw[ink, line width=1pt] (\x, 4.55) -- (\x, 4.95);
+    \node[anchor=north, font=\ttfamily\small\bfseries, text=ink] at (\x, 4.48) {\lbl};
+    \node[anchor=north, font=\sffamily\scriptsize, text=muted] at (\x, 4.05) {(\parity)};
+  }
+
+  % Halfway points: 1.00100 (x=4.775) and 1.01100 (x=9.925)
+  \fill[warnred] (4.775, 4.75) circle (3pt);
+  \node[anchor=south, font=\ttfamily\footnotesize\bfseries, text=warnred] at (4.775, 5.72) {1.00100};
+  \draw[->, accent, line width=0.9pt] (4.65, 4.95) to[bend right=25] node[above, font=\sffamily\scriptsize, text=accent] {Trunc, Down, Even} (2.35, 4.95);
+  \draw[->, okgreen, line width=0.9pt] (4.9, 4.95) to[bend left=25] node[above, font=\sffamily\scriptsize, text=okgreen] {Up} (7.2, 4.95);
+
+  \fill[warnred] (9.925, 4.75) circle (3pt);
+  \node[anchor=south, font=\ttfamily\footnotesize\bfseries, text=warnred] at (9.925, 5.72) {1.01100};
+  \draw[->, accent, line width=0.9pt] (9.8, 4.95) to[bend right=25] node[above, font=\sffamily\scriptsize, text=accent] {Trunc, Down} (7.5, 4.95);
+  \draw[->, violet, line width=0.9pt] (10.05, 4.95) to[bend left=25] node[above, font=\sffamily\scriptsize, text=violet] {Up, Even} (12.35, 4.95);
+
+  % Separator
+  \draw[muted, line width=0.6pt, dashed] (0, 3.35) -- (14.4, 3.35);
+
+  % Bottom axis: Negative halfway value (-1.01100) to contrast Truncate vs Round down
+  \node[anchor=west, font=\sffamily\small\bfseries, text=ink] at (0, 2.95) {Negative halfway value (shows how Truncate differs from Round down)};
+  \draw[<->, ink, line width=0.8pt] (0.5, 1.25) -- (14.2, 1.25);
+  \node[anchor=east, text=muted, font=\sffamily\scriptsize] at (0.5, 1.25) {$-\infty$};
+  \node[anchor=west, text=muted, font=\sffamily\scriptsize] at (14.2, 1.25) {$0$};
+
+  % Ticks: -1.10 (x=3.4), -1.01 (x=10.6)
+  \draw[ink, line width=1pt] (3.4, 1.05) -- (3.4, 1.45);
+  \node[anchor=north, font=\ttfamily\small\bfseries, text=ink] at (3.4, 0.98) {-1.10};
+  \node[anchor=north, font=\sffamily\scriptsize, text=muted] at (3.4, 0.55) {(even, $-1.50$)};
+
+  \draw[ink, line width=1pt] (10.6, 1.05) -- (10.6, 1.45);
+  \node[anchor=north, font=\ttfamily\small\bfseries, text=ink] at (10.6, 0.98) {-1.01};
+  \node[anchor=north, font=\sffamily\scriptsize, text=muted] at (10.6, 0.55) {(odd, $-1.25$)};
+
+  \fill[warnred] (7.0, 1.25) circle (3pt);
+  \node[anchor=south, font=\ttfamily\footnotesize\bfseries, text=warnred] at (7.0, 2.32) {-1.01100 ($-1.375$)};
+  \draw[->, violet, line width=0.9pt] (6.85, 1.45) to[bend right=20] node[above, font=\sffamily\scriptsize\bfseries, text=violet] {Down ($-\infty$), Even} (3.55, 1.45);
+  \draw[->, okgreen, line width=0.9pt] (7.15, 1.45) to[bend left=20] node[above, font=\sffamily\scriptsize\bfseries, text=okgreen] {Trunc (toward 0), Up ($+\infty$)} (10.45, 1.45);
 \end{tikzpicture}
 \end{diagram}

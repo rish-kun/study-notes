@@ -1,13 +1,483 @@
-% Diagrams-only source for part4 (Lecture 10, ALU Design).
+% Diagrams-only source for part4 (Lectures 10 and 11, ALU Design).
 % Notes text lives only in web-content/part4.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l10-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part4
-% Check the TikZ alone with: tex/build-part.sh part4 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l10-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l10-logic-unit-mux}{One-bit logic unit for AND and OR using a 2-to-1 multiplexor (left) and 32 parallel units for 32-bit MIPS registers (right), from Slides 4 and 5.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: 1-bit logic unit
+  \node[font=\sffamily\bfseries, text=accent] at (3.2, 4.6) {1-bit Logic Unit};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.5, 0.25) rectangle (6.1, 3.8);
+
+  % Inputs a and b
+  \node[anchor=east, text=ink] (a) at (0.3, 2.95) {$a$};
+  \node[anchor=east, text=ink] (b) at (0.3, 1.05) {$b$};
+
+  % AND gate box (blue)
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.85cm, align=center] (andg) at (2.45, 2.8)
+        {\textbf{AND}\\$a \cdot b$};
+
+  % OR gate box (violet)
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.85cm, align=center] (org) at (2.45, 1.2)
+        {\textbf{OR}\\$a + b$};
+
+  % 2-to-1 Mux (amber)
+  \draw[draw=amber, fill=amberlight, rounded corners=8pt, line width=0.85pt]
+        (4.5, 0.75) rectangle (5.45, 3.25);
+  \node[text=amber, font=\sffamily\bfseries\small] at (4.98, 2.0) {Mux};
+  \node[text=ink, font=\sffamily\scriptsize] at (4.72, 2.8) {$0$};
+  \node[text=ink, font=\sffamily\scriptsize] at (4.72, 1.2) {$1$};
+
+  % Operation control line
+  \draw[->, amber, line width=0.85pt] (4.98, 3.72) -- (4.98, 3.27);
+  \node[anchor=south, text=amber, font=\sffamily\bfseries\small] at (4.98, 3.72) {Operation};
+
+  % Wiring a and b to both gates
+  \draw[->, ink, line width=0.75pt] (0.35, 2.95) -- (andg.west |- 0, 2.95);
+  \fill[ink] (1.05, 2.95) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (1.05, 2.95) |- (org.west |- 0, 1.38);
+
+  \draw[->, ink, line width=0.75pt] (0.35, 1.05) -- (org.west |- 0, 1.05);
+  \fill[ink] (1.35, 1.05) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (1.35, 1.05) |- (andg.west |- 0, 2.62);
+
+  % Gate outputs to Mux
+  \draw[->, accent, line width=0.75pt] (andg.east) -- (4.5, 2.8);
+  \draw[->, violet, line width=0.75pt] (org.east) -- (4.5, 1.2);
+
+  % Result output
+  \draw[->, okgreen, line width=0.85pt] (5.45, 2.0) -- (6.65, 2.0) node[right, text=okgreen, font=\sffamily\bfseries] {Result};
+
+  % Right: 32 parallel units
+  \node[font=\sffamily\bfseries, text=accent] at (10.75, 4.6) {32 Parallel 1-bit Units};
+  \foreach \y/\idx in {3.3/0, 2.45/1, 0.85/31} {
+    \node[draw=accent, fill=accentlight!60, rounded corners=2pt, line width=0.75pt,
+          minimum width=1.65cm, minimum height=0.62cm, font=\sffamily\scriptsize] (u\idx) at (10.75, \y) {Unit \idx};
+    \draw[->, ink, line width=0.65pt] (9.2, \y+0.13) node[left, font=\sffamily\scriptsize] {$a_{\idx}$} -- (u\idx.west |- 0, \y+0.13);
+    \draw[->, ink, line width=0.65pt] (9.2, \y-0.13) node[left, font=\sffamily\scriptsize] {$b_{\idx}$} -- (u\idx.west |- 0, \y-0.13);
+    \draw[->, okgreen, line width=0.7pt] (u\idx.east) -- (12.05, \y) node[right, text=okgreen, font=\sffamily\scriptsize] {$\text{Result}_{\idx}$};
+  }
+  \node[text=muted, font=\sffamily\bfseries] at (10.75, 1.68) {$\vdots$};
+
+  % Shared Operation bus on right
+  \draw[->, amber, line width=0.8pt] (10.75, 4.0) -- (10.75, 3.63);
+  \node[anchor=south, text=amber, font=\sffamily\scriptsize\bfseries] at (10.75, 4.0) {Operation (shared)};
+  \draw[decorate, decoration={brace, amplitude=5pt}, muted, line width=0.7pt]
+        (13.25, 3.6) -- (13.25, 0.55) node[midway, right=6pt, align=left, text=muted, font=\sffamily\scriptsize] {32 units\\(no carry)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-full-adder}{One-bit full adder from Slide 6: block symbol on the left and gate-level implementation of Sum and CarryOut on the right.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: Full adder block
+  \node[font=\sffamily\bfseries, text=accent] at (1.8, 4.9) {1-bit Full Adder};
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=0.9pt,
+        minimum width=2.0cm, minimum height=2.1cm, font=\sffamily\Large\bfseries, text=amber] (fa) at (1.8, 2.2) {$+$};
+
+  \draw[->, ink, line width=0.8pt] (0.1, 2.75) node[left] {$a$} -- (fa.west |- 0, 2.75);
+  \draw[->, ink, line width=0.8pt] (0.1, 1.65) node[left] {$b$} -- (fa.west |- 0, 1.65);
+  \draw[->, accent, line width=0.8pt] (1.8, 3.9) node[above, text=accent] {CarryIn ($c_{\text{in}}$)} -- (fa.north);
+  \draw[->, okgreen, line width=0.85pt] (fa.east) -- (3.55, 2.2) node[right, text=okgreen, font=\sffamily\bfseries] {Sum};
+  \draw[->, warnred, line width=0.8pt] (fa.south) -- (1.8, 0.45) node[below, text=warnred] {CarryOut ($c_{\text{out}}$)};
+
+  % Right: Gate-level equations & blocks
+  \node[font=\sffamily\bfseries, text=accent] at (9.2, 4.9) {Gate-Level Implementation};
+
+  % Sum path (top, green/blue)
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.75pt,
+        minimum width=1.6cm, minimum height=0.7cm] (xor1) at (7.3, 3.35) {\textbf{XOR} ($a \oplus b$)};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.55cm, minimum height=0.7cm] (xor2) at (10.3, 3.35) {\textbf{XOR}};
+  \draw[->, ink, line width=0.7pt] (5.4, 3.55) node[left] {$a$} -- (xor1.west |- 0, 3.55);
+  \draw[->, ink, line width=0.7pt] (5.4, 3.15) node[left] {$b$} -- (xor1.west |- 0, 3.15);
+  \draw[->, okgreen, line width=0.75pt] (xor1.east) -- (xor2.west);
+  \draw[->, accent, line width=0.75pt] (8.8, 4.0) node[left, text=accent] {$c_{\text{in}}$} -| (xor2.north);
+  \draw[->, okgreen, line width=0.85pt] (xor2.east) -- (12.1, 3.35) node[right, text=okgreen, font=\sffamily\bfseries] {$\text{Sum} = a \oplus b \oplus c_{\text{in}}$};
+
+  % CarryOut path (bottom, red/violet)
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=1.45cm, minimum height=0.52cm, font=\sffamily\scriptsize] (p1) at (7.2, 2.2) {\textbf{AND} ($a \cdot b$)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=1.45cm, minimum height=0.52cm, font=\sffamily\scriptsize] (p2) at (7.2, 1.45) {\textbf{AND} ($a \cdot c_{\text{in}}$)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.7pt,
+        minimum width=1.45cm, minimum height=0.52cm, font=\sffamily\scriptsize] (p3) at (7.2, 0.7) {\textbf{AND} ($b \cdot c_{\text{in}}$)};
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.55cm, minimum height=1.25cm, align=center] (or3) at (10.3, 1.45) {\textbf{3-input}\\\textbf{OR}};
+
+  \draw[->, accent, line width=0.7pt] (p1.east) -- ++(0.65,0) |- (or3.west |- 0, 1.85);
+  \draw[->, accent, line width=0.7pt] (p2.east) -- (or3.west);
+  \draw[->, accent, line width=0.7pt] (p3.east) -- ++(0.65,0) |- (or3.west |- 0, 1.05);
+  \draw[->, warnred, line width=0.85pt] (or3.east) -- (12.1, 1.45) node[right, text=warnred, font=\sffamily\bfseries] {$c_{\text{out}} = a b + a c_{\text{in}} + b c_{\text{in}}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-alu-1bit-add}{One-bit ALU supporting AND (0), OR (1) and ADD (2) selected by a 2-bit Operation control line, from Slide 7.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Outer frame
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.75pt] (1.1, 0.55) rectangle (8.3, 4.95);
+
+  % Inputs a, b, CarryIn
+  \node[anchor=east, text=ink] at (0.6, 4.25) {$a$};
+  \node[anchor=east, text=ink] at (0.6, 1.15) {$b$};
+
+  % Gates and adder
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.5cm, minimum height=0.8cm] (andg) at (3.6, 4.1) {\textbf{AND}};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.5cm, minimum height=0.8cm] (org) at (3.6, 2.75) {\textbf{OR}};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.5cm, minimum height=0.95cm, font=\sffamily\bfseries] (addg) at (3.6, 1.3) {Adder ($+$)};
+
+  % 3-to-1 Mux
+  \draw[draw=amber, fill=amberlight, rounded corners=9pt, line width=0.85pt]
+        (6.4, 0.85) rectangle (7.45, 4.55);
+  \node[text=amber, font=\sffamily\bfseries] at (6.95, 2.75) {Mux};
+  \node[text=ink, font=\sffamily\scriptsize] at (6.62, 4.1) {$0$};
+  \node[text=ink, font=\sffamily\scriptsize] at (6.62, 2.75) {$1$};
+  \node[text=ink, font=\sffamily\scriptsize] at (6.62, 1.3) {$2$};
+
+  % Operation and CarryIn control lines
+  \draw[->, amber, line width=0.85pt] (6.92, 5.45) node[above, text=amber, font=\sffamily\bfseries] {Operation (2 bits)} -- (6.92, 4.57);
+  \draw[->, accent, line width=0.8pt] (4.7, 5.45) node[above, text=accent] {CarryIn} -- (4.7, 2.1) -| (addg.north);
+
+  % Wire a to all 3 units
+  \draw[->, ink, line width=0.75pt] (0.65, 4.25) -- (andg.west |- 0, 4.25);
+  \fill[ink] (1.65, 4.25) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (1.65, 4.25) |- (org.west |- 0, 2.92);
+  \fill[ink] (1.65, 2.92) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (1.65, 2.92) |- (addg.west |- 0, 1.5);
+
+  % Wire b to all 3 units
+  \draw[->, ink, line width=0.75pt] (0.65, 1.15) -- (addg.west |- 0, 1.15);
+  \fill[ink] (2.1, 1.15) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (2.1, 1.15) |- (org.west |- 0, 2.58);
+  \fill[ink] (2.1, 2.58) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (2.1, 2.58) |- (andg.west |- 0, 3.92);
+
+  % Outputs to mux
+  \draw[->, accent, line width=0.75pt] (andg.east) -- (6.4, 4.1);
+  \draw[->, violet, line width=0.75pt] (org.east) -- (6.4, 2.75);
+  \draw[->, okgreen, line width=0.75pt] (addg.east) -- (6.4, 1.3);
+
+  % Result and CarryOut
+  \draw[->, okgreen, line width=0.85pt] (7.45, 2.75) -- (9.1, 2.75) node[right, text=okgreen, font=\sffamily\bfseries] {Result};
+  \draw[->, warnred, line width=0.8pt] (addg.south) -- (3.6, 0.05) node[below, text=warnred] {CarryOut};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-alu-1bit-binvert}{One-bit ALU extended with Binvert and a 2-to-1 multiplexor on input b to support two's complement subtraction, from Slide 8.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Outer frame
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.75pt] (1.2, 0.55) rectangle (10.5, 4.95);
+
+  % Inputs a and b
+  \node[anchor=east, text=ink] at (0.6, 4.25) {$a$};
+  \node[anchor=east, text=ink] at (0.6, 1.7) {$b$};
+
+  % NOT gate and Binvert mux (red highlight)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.75pt,
+        minimum width=0.95cm, minimum height=0.5cm, font=\sffamily\scriptsize\bfseries, text=warnred] (notb) at (2.15, 0.98) {NOT};
+  \draw[draw=warnred, fill=warnlight!70, rounded corners=7pt, line width=0.85pt]
+        (3.15, 0.72) rectangle (4.0, 2.05);
+  \node[text=warnred, font=\sffamily\scriptsize\bfseries] at (3.62, 1.38) {Mux};
+  \node[text=ink, font=\sffamily\scriptsize] at (3.34, 1.7) {$0$};
+  \node[text=ink, font=\sffamily\scriptsize] at (3.34, 1.0) {$1$};
+
+  % Binvert control line
+  \draw[->, warnred, line width=0.85pt] (3.58, 5.45) node[above, text=warnred, font=\sffamily\bfseries] {Binvert} -- (3.58, 2.07);
+
+  % Wire b into mux 0 and NOT into mux 1
+  \draw[->, ink, line width=0.75pt] (0.65, 1.7) -- (3.15, 1.7);
+  \fill[ink] (1.42, 1.7) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (1.42, 1.7) |- (notb.west);
+  \draw[->, warnred, line width=0.75pt] (notb.east) -- (3.15, 0.98);
+
+  % Gates and adder
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.8cm] (andg) at (6.0, 4.1) {\textbf{AND}};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.8cm] (org) at (6.0, 2.75) {\textbf{OR}};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.45cm, minimum height=0.95cm, font=\sffamily\bfseries] (addg) at (6.0, 1.35) {Adder ($+$)};
+
+  % Output Mux
+  \draw[draw=amber, fill=amberlight, rounded corners=9pt, line width=0.85pt]
+        (8.7, 0.85) rectangle (9.75, 4.55);
+  \node[text=amber, font=\sffamily\bfseries] at (9.25, 2.75) {Mux};
+  \node[text=ink, font=\sffamily\scriptsize] at (8.92, 4.1) {$0$};
+  \node[text=ink, font=\sffamily\scriptsize] at (8.92, 2.75) {$1$};
+  \node[text=ink, font=\sffamily\scriptsize] at (8.92, 1.35) {$2$};
+
+  % Operation and CarryIn
+  \draw[->, amber, line width=0.85pt] (9.22, 5.45) node[above, text=amber, font=\sffamily\bfseries] {Operation (2 bits)} -- (9.22, 4.57);
+  \draw[->, accent, line width=0.8pt] (6.9, 5.45) node[above, text=accent] {CarryIn} -- (6.9, 2.15) -| (addg.north);
+
+  % Wire a to all 3 units
+  \draw[->, ink, line width=0.75pt] (0.65, 4.25) -- (andg.west |- 0, 4.25);
+  \fill[ink] (4.35, 4.25) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (4.35, 4.25) |- (org.west |- 0, 2.92);
+  \fill[ink] (4.35, 2.92) circle (1.6pt);
+  \draw[->, ink, line width=0.75pt] (4.35, 2.92) |- (addg.west |- 0, 1.55);
+
+  % Wire selected b (b or ~b) to all 3 units
+  \draw[->, warnred, line width=0.75pt] (4.0, 1.35) -- (addg.west |- 0, 1.35);
+  \fill[warnred] (4.75, 1.35) circle (1.6pt);
+  \draw[->, warnred, line width=0.75pt] (4.75, 1.35) |- (org.west |- 0, 2.58);
+  \fill[warnred] (4.75, 2.58) circle (1.6pt);
+  \draw[->, warnred, line width=0.75pt] (4.75, 2.58) |- (andg.west |- 0, 3.92);
+
+  % Outputs to mux
+  \draw[->, accent, line width=0.75pt] (andg.east) -- (8.7, 4.1);
+  \draw[->, violet, line width=0.75pt] (org.east) -- (8.7, 2.75);
+  \draw[->, okgreen, line width=0.75pt] (addg.east) -- (8.7, 1.35);
+
+  % Result and CarryOut
+  \draw[->, okgreen, line width=0.85pt] (9.75, 2.75) -- (11.2, 2.75) node[right, text=okgreen, font=\sffamily\bfseries] {Result};
+  \draw[->, warnred, line width=0.8pt] (addg.south) -- (6.0, 0.05) node[below, text=warnred] {CarryOut};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-ripple-32bit}{Thirty-two-bit ripple-carry ALU from Slide 7: 32 copies of the 1-bit ALU chained from CarryOut to the next CarryIn.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Horizontal chain of ALU0, ALU1, ALU2, ..., ALU31 for compact readable width
+  \foreach \x/\idx/\sub in {1.3/0/0, 4.0/1/1, 6.7/2/2, 10.1/31/31} {
+    \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.85pt,
+          minimum width=1.8cm, minimum height=1.75cm, align=center] (alu\idx) at (\x, 1.8)
+          {\textbf{ALU\idx}\\{\scriptsize 1-bit slice}};
+    \draw[->, ink, line width=0.75pt] (\x-0.4, 3.25) node[above] {$a_{\sub}$} -- (\x-0.4, 2.7);
+    \draw[->, ink, line width=0.75pt] (\x+0.4, 3.25) node[above] {$b_{\sub}$} -- (\x+0.4, 2.7);
+    \draw[->, okgreen, line width=0.8pt] (\x, 0.92) -- (\x, 0.15) node[below, text=okgreen, font=\sffamily\bfseries] {$\text{Result}_{\sub}$};
+  }
+
+  % Carry ripple arrows left to right (LSB -> MSB)
+  \draw[->, warnred, line width=0.9pt] (-0.3, 1.8) node[left, text=warnred, align=right] {CarryIn\\($c_0$)} -- (alu0.west);
+  \draw[->, warnred, line width=0.9pt] (alu0.east) -- node[above, text=warnred, font=\sffamily\scriptsize] {$c_1$} (alu1.west);
+  \draw[->, warnred, line width=0.9pt] (alu1.east) -- node[above, text=warnred, font=\sffamily\scriptsize] {$c_2$} (alu2.west);
+  \draw[->, warnred, line width=0.9pt] (alu2.east) -- (8.15, 1.8);
+  \node[text=warnred, font=\sffamily\bfseries] at (8.45, 1.8) {$\cdots$};
+  \draw[->, warnred, line width=0.9pt] (8.75, 1.8) -- node[above, text=warnred, font=\sffamily\scriptsize] {$c_{31}$} (alu31.west);
+  \draw[->, warnred, line width=0.9pt] (alu31.east) -- (11.75, 1.8) node[right, text=warnred, align=left] {CarryOut\\($c_{32}$)};
+
+  % Shared Operation bus along top
+  \draw[amber, line width=0.85pt] (0.2, 4.05) -- (10.1, 4.05);
+  \node[anchor=east, text=amber, font=\sffamily\bfseries] at (0.15, 4.05) {Operation (2 bits)};
+  \foreach \x in {1.3, 4.0, 6.7, 10.1} {
+    \fill[amber] (\x, 4.05) circle (1.8pt);
+    \draw[->, amber, line width=0.75pt] (\x, 4.05) -- (\x, 2.7);
+  }
+
+  % Ripple delay note underneath
+  \node[text=muted, font=\sffamily\scriptsize] at (5.7, -0.65)
+        {Worst-case carry ripples across all 32 stages from LSB (ALU0) to MSB (ALU31)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-slt-msb-lsb}{One-bit ALU slices for slt from Slides 10 and 11: bits 0 to 30 with Less input (left) and bit 31 with overflow detection and Set output (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: ALU0..ALU30 (bits 0 to 30)
+  \node[font=\sffamily\bfseries, text=accent] at (2.8, 5.25) {Bits 0 to 30 (ALU0 to ALU30)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.75pt] (0.5, 0.3) rectangle (5.2, 4.95);
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.75pt,
+        minimum width=1.15cm, minimum height=0.6cm, font=\sffamily\scriptsize] (l_and) at (2.25, 4.25) {\textbf{AND}};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.75pt,
+        minimum width=1.15cm, minimum height=0.6cm, font=\sffamily\scriptsize] (l_or) at (2.25, 3.35) {\textbf{OR}};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries] (l_add) at (2.25, 2.35) {Adder};
+
+  % 4-to-1 Mux on left
+  \draw[draw=amber, fill=amberlight, rounded corners=7pt, line width=0.85pt]
+        (3.85, 0.75) rectangle (4.7, 4.6);
+  \node[text=amber, font=\sffamily\scriptsize\bfseries] at (4.32, 2.7) {Mux};
+  \node[font=\sffamily\scriptsize] at (4.03, 4.25) {$0$};
+  \node[font=\sffamily\scriptsize] at (4.03, 3.35) {$1$};
+  \node[font=\sffamily\scriptsize] at (4.03, 2.35) {$2$};
+  \node[font=\sffamily\scriptsize] at (4.03, 1.15) {$3$};
+
+  \draw[->, accent, line width=0.7pt] (l_and.east) -- (3.85, 4.25);
+  \draw[->, violet, line width=0.7pt] (l_or.east) -- (3.85, 3.35);
+  \draw[->, okgreen, line width=0.7pt] (l_add.east) -- (3.85, 2.35);
+  \draw[->, warnred, line width=0.8pt] (0.0, 1.15) node[left, text=warnred, font=\sffamily\scriptsize\bfseries] {Less} -- (3.85, 1.15);
+
+  \draw[->, ink, line width=0.7pt] (0.0, 4.25) node[left, font=\sffamily\scriptsize] {$a_i$} -- (l_and.west);
+  \draw[->, ink, line width=0.7pt] (0.0, 2.35) node[left, font=\sffamily\scriptsize] {$b_i^*$ } -- (l_add.west);
+  \draw[->, okgreen, line width=0.8pt] (4.7, 2.7) -- (5.75, 2.7) node[right, text=okgreen, font=\sffamily\scriptsize\bfseries] {$\text{Result}_i$};
+
+  \node[text=muted, font=\sffamily\scriptsize, align=center] at (2.8, -0.08)
+        {$b_i^* = b_i$ or $\overline{b_i}$ via Binvert;\\Less $= \text{Set}$ at ALU0, $0$ at ALU1 to ALU30};
+
+  % Right: ALU31 (MSB) with Overflow detection and Set = Sum31 XOR Overflow
+  \node[font=\sffamily\bfseries, text=accent] at (10.7, 5.25) {Bit 31 / MSB (ALU31)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.75pt] (7.55, 0.3) rectangle (13.65, 4.95);
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.75pt,
+        minimum width=1.15cm, minimum height=0.58cm, font=\sffamily\scriptsize] (r_and) at (9.1, 4.3) {\textbf{AND}};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.75pt,
+        minimum width=1.15cm, minimum height=0.58cm, font=\sffamily\scriptsize] (r_or) at (9.1, 3.5) {\textbf{OR}};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries] (r_add) at (9.1, 2.55) {Adder};
+
+  % 4-to-1 Mux on right
+  \draw[draw=amber, fill=amberlight, rounded corners=7pt, line width=0.85pt]
+        (11.65, 1.55) rectangle (12.5, 4.65);
+  \node[text=amber, font=\sffamily\scriptsize\bfseries] at (12.12, 3.1) {Mux};
+  \node[font=\sffamily\scriptsize] at (11.83, 4.3) {$0$};
+  \node[font=\sffamily\scriptsize] at (11.83, 3.5) {$1$};
+  \node[font=\sffamily\scriptsize] at (11.83, 2.55) {$2$};
+  \node[font=\sffamily\scriptsize] at (11.83, 1.85) {$3$};
+
+  \draw[->, accent, line width=0.7pt] (r_and.east) -- (11.65, 4.3);
+  \draw[->, violet, line width=0.7pt] (r_or.east) -- (11.65, 3.5);
+  \draw[->, okgreen, line width=0.7pt] (r_add.east) -- (11.65, 2.55);
+  \draw[->, muted, line width=0.75pt] (10.95, 1.85) node[left, text=muted, font=\sffamily\scriptsize] {$0$ (Less)} -- (11.65, 1.85);
+
+  % Overflow detection block and Set XOR gate
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=2.2cm, minimum height=0.78cm, align=center, font=\sffamily\scriptsize] (ovf) at (9.1, 0.92)
+        {\textbf{Overflow det.}\\$c_{\text{in},31} \oplus c_{\text{out},31}$};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=0.6cm, font=\sffamily\scriptsize\bfseries, text=violet] (sxor) at (12.05, 0.92) {XOR};
+
+  % Wire Sum31 and Overflow into Set XOR (routed right of Mux so it never crosses 0 (Less))
+  \fill[okgreen] (11.2, 2.55) circle (1.6pt);
+  \draw[->, okgreen, line width=0.75pt] (11.2, 2.55) -- (11.2, 1.4) -| (sxor.north);
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize] at (10.7, 2.58) {$\text{Sum}_{31}$};
+
+  \draw[->, warnred, line width=0.8pt] (ovf.east) -- (sxor.west);
+  \fill[warnred] (10.85, 0.92) circle (1.6pt);
+  \draw[->, warnred, line width=0.8pt] (10.85, 0.92) -- (10.85, 0.48) -- (14.25, 0.48) node[right, text=warnred, font=\sffamily\scriptsize\bfseries] {Overflow};
+
+  \draw[->, violet, line width=0.85pt] (sxor.east) -- (14.25, 0.92) node[right, text=violet, font=\sffamily\scriptsize\bfseries] {Set};
+  \draw[->, okgreen, line width=0.8pt] (12.5, 3.1) -- (14.25, 3.1) node[right, text=okgreen, font=\sffamily\scriptsize\bfseries] {$\text{Result}_{31}$};
+
+  \node[text=muted, font=\sffamily\scriptsize, align=center] at (10.7, -0.08)
+        {$\text{Set} = \text{Sum}_{31} \oplus \text{Overflow}$ (routes to ALU0's Less)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-complete-32bit-alu}{Complete 32-bit MIPS ALU from Slide 12 combining Bnegate, the Set-to-Less loop for slt, overflow detection and the 32-input NOR gate for Zero.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Vertical stack of ALU0, ALU1, ALU2, ..., ALU31
+  \foreach \y/\idx in {5.5/0, 3.85/1, 2.2/2, 0.0/31} {
+    \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.85pt,
+          minimum width=2.25cm, minimum height=1.18cm, align=center] (alu\idx) at (4.4, \y)
+          {\textbf{ALU\idx}};
+    \draw[->, ink, line width=0.7pt] (2.4, \y+0.32) node[left, font=\sffamily\scriptsize] {$a_{\idx}$} -- (alu\idx.west |- 0, \y+0.32);
+    \draw[->, ink, line width=0.7pt] (2.4, \y+0.02) node[left, font=\sffamily\scriptsize] {$b_{\idx}$} -- (alu\idx.west |- 0, \y+0.02);
+    \draw[->, okgreen, line width=0.75pt] (alu\idx.east |- 0, \y+0.18) -- (7.85, \y+0.18);
+    \node[anchor=south, text=okgreen, font=\sffamily\scriptsize] at (7.05, \y+0.18) {$\text{Result}_{\idx}$};
+  }
+
+  % Dots between ALU2 and ALU31
+  \node[text=muted, font=\sffamily\bfseries] at (4.4, 1.12) {$\vdots$};
+  \node[text=muted, font=\sffamily\bfseries] at (7.0, 1.12) {$\vdots$};
+
+  % Carry chain downward
+  \draw[->, warnred, line width=0.8pt] (alu0.south) -- (alu1.north);
+  \draw[->, warnred, line width=0.8pt] (alu1.south) -- (alu2.north);
+  \draw[->, warnred, line width=0.8pt] (alu2.south) -- (4.4, 1.38);
+  \draw[->, warnred, line width=0.8pt] (4.4, 0.85) -- (alu31.north);
+
+  % Bnegate bus on the left (red) feeding Binvert of all slices AND CarryIn of ALU0
+  \draw[warnred, line width=0.85pt] (1.35, 6.75) -- (1.35, 0.0);
+  \node[anchor=south, text=warnred, font=\sffamily\bfseries] at (1.35, 6.78) {Bnegate};
+  % Tap to ALU0 CarryIn
+  \fill[warnred] (1.35, 6.45) circle (1.7pt);
+  \draw[->, warnred, line width=0.8pt] (1.35, 6.45) -| (alu0.north);
+  \node[anchor=south, text=warnred, font=\sffamily\scriptsize] at (3.1, 6.45) {CarryIn (LSB)};
+  % Taps to Binvert of slices (small red arrows to top-left corner of each slice)
+  \foreach \y/\idx in {5.5/0, 3.85/1, 2.2/2, 0.0/31} {
+    \fill[warnred] (1.35, \y+0.48) circle (1.6pt);
+    \draw[->, warnred, line width=0.65pt] (1.35, \y+0.48) -- (3.27, \y+0.48);
+  }
+
+  % Shared Operation bus (amber) on top-right feeding all slices
+  \draw[amber, line width=0.85pt] (6.1, 6.75) -- (6.1, 0.45);
+  \node[anchor=south, text=amber, font=\sffamily\bfseries] at (6.1, 6.78) {Operation (2 bits)};
+  \foreach \y/\idx in {5.5/0, 3.85/1, 2.2/2, 0.0/31} {
+    \fill[amber] (6.1, \y+0.45) circle (1.6pt);
+    \draw[->, amber, line width=0.65pt] (6.1, \y+0.45) -- (5.53, \y+0.45);
+  }
+
+  % Less inputs: 0 for ALU1, ALU2, ALU31
+  \foreach \y in {3.85, 2.2, 0.0} {
+    \draw[->, muted, line width=0.7pt] (2.6, \y-0.32) node[left, text=muted, font=\sffamily\scriptsize] {$0$} -- (3.27, \y-0.32);
+  }
+
+  % Set feedback loop from ALU31 to ALU0 Less (violet)
+  \draw[violet, line width=0.85pt] (5.53, -0.18) -- (6.75, -0.18);
+  \node[anchor=south, text=violet, font=\sffamily\scriptsize\bfseries] at (6.45, -0.16) {Set};
+  \draw[->, violet, line width=0.85pt] (6.75, -0.18) -- (6.75, -1.05) -- (0.55, -1.05) -- (0.55, 5.18) -- (3.27, 5.18);
+  \node[anchor=west, text=violet, font=\sffamily\scriptsize] at (0.62, 4.95) {Less};
+
+  % Overflow output from ALU31
+  \draw[->, warnred, line width=0.85pt] (5.53, -0.45) -- (11.55, -0.45) node[right, text=warnred, font=\sffamily\bfseries] {Overflow};
+
+  % 32-input NOR gate for Zero detection (blue/okgreen)
+  \node[draw=accent, fill=accentlight, rounded corners=5pt, line width=0.9pt,
+        minimum width=2.25cm, minimum height=2.2cm, align=center] (nor) at (9.9, 2.95)
+        {\textbf{32-input}\\\textbf{NOR}\\[2pt]{\scriptsize OR + NOT}};
+
+  % Tap Result0..31 into NOR gate
+  \foreach \y/\ty in {5.68/3.65, 4.03/3.2, 2.38/2.7, 0.18/2.25} {
+    \fill[okgreen] (7.15, \y) circle (1.5pt);
+    \draw[->, okgreen, line width=0.7pt] (7.15, \y) -- (8.15, \y) -- (8.15, \ty) -- (nor.west |- 0, \ty);
+  }
+
+  % Zero output
+  \draw[->, accent, line width=0.9pt] (nor.east) -- (12.15, 2.95) node[right, text=accent, font=\sffamily\bfseries] {Zero};
+  \node[anchor=north, align=center, text=muted, font=\sffamily\scriptsize] at (10.3, 1.65)
+        {Zero $= 1$ iff all 32\\Result bits are $0$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-alu-symbol-control}{Standard 32-bit MIPS ALU symbol (left) and the 3-bit ALU control line table (right) from Slide 12.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: V-notch ALU symbol
+  \node[font=\sffamily\bfseries, text=accent] at (2.25, 4.8) {ALU Block Symbol};
+  \draw[draw=accent, fill=accentlight, line width=1.0pt]
+        (1.2, 3.6) -- (3.1, 2.8) -- (3.1, 1.0) -- (1.2, 0.2) -- (1.2, 1.55) -- (1.75, 1.9) -- (1.2, 2.25) -- cycle;
+  \node[font=\sffamily\bfseries, text=accent] at (2.35, 1.9) {ALU};
+
+  % Inputs a, b and ALU operation
+  \draw[->, ink, line width=0.8pt] (0.05, 2.9) node[left] {$a$ (32)} -- (1.2, 2.9);
+  \draw[->, ink, line width=0.8pt] (0.05, 0.9) node[left] {$b$ (32)} -- (1.2, 0.9);
+  \draw[->, amber, line width=0.85pt] (2.2, 3.95) node[above, text=amber, font=\sffamily\bfseries] {ALU operation (3 bits)} -- (2.2, 3.18);
+
+  % Outputs Zero, Result, Overflow, CarryOut
+  \draw[->, accent, line width=0.8pt] (3.1, 2.5) -- (4.35, 2.5) node[right, text=accent, font=\sffamily\bfseries] {Zero};
+  \draw[->, okgreen, line width=0.85pt] (3.1, 1.9) -- (4.35, 1.9) node[right, text=okgreen, font=\sffamily\bfseries] {Result (32)};
+  \draw[->, warnred, line width=0.8pt] (3.1, 1.3) -- (4.35, 1.3) node[right, text=warnred, font=\sffamily\bfseries] {Overflow};
+  \draw[->, muted, line width=0.75pt] (2.2, 0.62) -- (2.2, -0.1) node[below, text=muted] {CarryOut};
+
+  % Right: Control line table drawn cleanly as TikZ grid
+  \node[font=\sffamily\bfseries, text=accent] at (10.3, 4.8) {ALU Control Lines (Slide 12)};
+
+  % Header row
+  \fill[accentlight] (7.1, 3.25) rectangle (13.5, 3.9);
+  \draw[accent, line width=0.8pt] (7.1, 0.45) rectangle (13.5, 3.9);
+  \draw[accent, line width=0.8pt] (7.1, 3.25) -- (13.5, 3.25);
+  \draw[gridgray, line width=0.6pt] (9.15, 0.45) -- (9.15, 3.9);
+  \draw[gridgray, line width=0.6pt] (11.35, 0.45) -- (11.35, 3.9);
+
+  \node[font=\sffamily\bfseries, text=accent] at (8.12, 3.57) {Bnegate};
+  \node[font=\sffamily\bfseries, text=accent] at (10.25, 3.57) {Operation};
+  \node[font=\sffamily\bfseries, text=accent] at (12.42, 3.57) {Function};
+
+  % Rows
+  \foreach \y/\bn/\op/\fn/\col in {
+    2.92/0/00/and/ink,
+    2.36/0/01/or/ink,
+    1.80/0/10/add/okgreen,
+    1.24/1/10/sub/warnred,
+    0.68/1/11/slt/violet%
+  } {
+    \draw[gridgray, line width=0.4pt] (7.1, \y-0.28) -- (13.5, \y-0.28);
+    \node[font=\ttfamily\bfseries, text=\col] at (8.12, \y) {\bn};
+    \node[font=\ttfamily\bfseries, text=\col] at (10.25, \y) {\op};
+    \node[font=\ttfamily\bfseries, text=\col] at (12.42, \y) {\fn};
+  }
+\end{tikzpicture}
+\end{diagram}

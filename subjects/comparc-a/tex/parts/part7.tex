@@ -1,13 +1,698 @@
-% Diagrams-only source for part7 (Lecture 14, Multicycle Datapath Implementation).
+% Diagrams-only source for part7 (Lectures 14 and 15, Multicycle Datapath Implementation).
 % Notes text lives only in web-content/part7.md; this file holds just the
 % diagram environments, with the same ids and captions as the md. Every
 % diagram id starts with "l14-".
-% Extract to SVG with: python3 -I tex/extract_diagrams.py part7
-% Check the TikZ alone with: tex/build-part.sh part7 (it prints NO PDF and
-% exits 1 until the file holds a diagram). Commented lines are never extracted.
-%
-% \begin{diagram}{l14-example}{Caption, the same as in the md.}
-% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
-%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
-% \end{tikzpicture}
-% \end{diagram}
+
+\begin{diagram}{l14-single-vs-multicycle}{High-level multicycle datapath from Slide 4 showing one shared memory, one shared ALU with no extra adders, and five internal registers between cycles.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Top summary comparison strip
+  \node[draw=muted, fill=fillgray, rounded corners=3pt, line width=0.7pt,
+        minimum width=5.9cm, minimum height=0.95cm, align=center] (sc) at (3.2, 4.55)
+        {\textbf{Single-cycle datapath}\\2 memories, 1 ALU + 2 adders, 1 long cycle};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=6.2cm, minimum height=0.95cm, align=center] (mc) at (10.3, 4.55)
+        {\textbf{Multicycle datapath}\\1 shared memory, 1 ALU, 5 internal registers};
+  \draw[->, accent, line width=0.9pt] (sc.east) -- (mc.west);
+
+  % High-level multicycle datapath blocks
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.85cm, minimum height=1.25cm, font=\sffamily\bfseries] (pc) at (0.8, 1.9) {PC};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=2.05cm, minimum height=2.2cm, align=center] (mem) at (3.1, 1.9)
+        {\textbf{Memory}\\{\scriptsize Instructions}\\{\scriptsize and Data}};
+
+  % IR and MDR (red highlight: internal registers)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize\bfseries, text=warnred] (ir) at (5.65, 2.55) {IR\\[-1pt]{\normalfont\tiny Instr. reg.}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.45cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize\bfseries, text=warnred] (mdr) at (5.65, 1.25) {MDR\\[-1pt]{\normalfont\tiny Mem. data}};
+
+  % Registers
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.85cm, minimum height=2.2cm, align=center] (reg) at (8.1, 1.9)
+        {\textbf{Registers}\\{\scriptsize Register}\\{\scriptsize File}};
+
+  % A and B (red highlight)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.72cm, minimum height=0.72cm, font=\sffamily\bfseries, text=warnred] (ra) at (9.8, 2.45) {A};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.72cm, minimum height=0.72cm, font=\sffamily\bfseries, text=warnred] (rb) at (9.8, 1.35) {B};
+
+  % Shared ALU (amber)
+  \draw[draw=amber, fill=amberlight, line width=0.9pt]
+        (10.8, 2.95) -- (12.0, 2.45) -- (12.0, 1.35) -- (10.8, 0.85) -- (10.8, 1.65) -- (11.2, 1.9) -- (10.8, 2.15) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (11.55, 1.9) {ALU};
+
+  % ALUOut (red highlight)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=0.85cm, font=\sffamily\scriptsize\bfseries, text=warnred] (ao) at (13.15, 1.9) {ALUOut};
+
+  % Forward data wires
+  \draw[->, ink, line width=0.75pt] (pc.east) -- (mem.west |- 0, 1.9);
+  \draw[->, ink, line width=0.75pt] (mem.east) -- ++(0.35,0) |- (ir.west);
+  \draw[->, ink, line width=0.75pt] (mem.east) -- ++(0.35,0) |- (mdr.west);
+  \draw[->, ink, line width=0.75pt] (ir.east) -- (reg.west |- 0, 2.55);
+  \draw[->, ink, line width=0.75pt] (mdr.east) -- (reg.west |- 0, 1.25);
+  \draw[->, ink, line width=0.75pt] (reg.east |- 0, 2.45) -- (ra.west);
+  \draw[->, ink, line width=0.75pt] (reg.east |- 0, 1.35) -- (rb.west);
+  \draw[->, ink, line width=0.75pt] (ra.east) -- (10.8, 2.45);
+  \draw[->, ink, line width=0.75pt] (rb.east) -- (10.8, 1.35);
+  \draw[->, ink, line width=0.75pt] (12.0, 1.9) -- (ao.west);
+
+  % Feedback wires (PC+4 / branch back to PC, ALUOut back to Memory/Registers, B to Memory)
+  \draw[->, accent, line width=0.7pt] (12.28, 1.9) -- (12.28, 3.55) -- (0.2, 3.55) -- (0.2, 1.9) -- (pc.west);
+  \draw[->, warnred, line width=0.7pt] (ao.east) -- ++(0.25,0) -- ++(0,-1.85) -| (1.65, 2.2) -- (mem.west |- 0, 2.2);
+  \draw[->, warnred, line width=0.7pt] (13.95, 0.05) -- (6.75, 0.05) |- (reg.west |- 0, 1.55);
+  \draw[->, muted, line width=0.65pt] (10.35, 1.35) -- (10.35, 0.4) -- (1.8, 0.4) |- (mem.west |- 0, 1.25);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-basic-datapath}{Basic multicycle MIPS datapath from Slide 5 for R-type and load/store instructions: five internal registers in red and three new multiplexors in blue.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % PC
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.68cm, minimum height=1.15cm, font=\sffamily\small\bfseries] (pc) at (0.55, 3.7) {PC};
+
+  % IorD Mux (new mux: blue)
+  \draw[draw=accent, fill=accentlight, rounded corners=5pt, line width=0.85pt] (1.35, 2.9) rectangle (1.95, 4.25);
+  \node[text=accent, font=\sffamily\tiny\bfseries] at (1.65, 3.58) {Mux};
+  \node at (1.5, 3.95) {$0$};
+  \node at (1.5, 3.18) {$1$};
+  \node[anchor=south, text=accent, font=\sffamily\scriptsize\bfseries] at (1.65, 4.3) {IorD};
+
+  % Unified Memory
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.8cm, minimum height=2.25cm, align=center] (mem) at (3.25, 3.1)
+        {\textbf{Memory}\\{\tiny Address}\\[4pt]{\tiny Write data}};
+
+  % IR and MDR (new internal registers: red)
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.4cm, minimum height=1.7cm, align=center, text=warnred] (ir) at (5.35, 3.7)
+        {\textbf{IR}\\{\tiny [25:21]}\\{\tiny [20:16]}\\{\tiny [15:0]}};
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.4cm, minimum height=0.85cm, align=center, text=warnred] (mdr) at (5.35, 1.85)
+        {\textbf{MDR}};
+
+  % RegDst Mux & MemtoReg Mux
+  \draw[draw=muted, fill=fillgray, rounded corners=4pt, line width=0.7pt] (6.55, 2.9) rectangle (7.02, 3.85);
+  \node[font=\sffamily\tiny] at (6.7, 3.62) {$0$};
+  \node[font=\sffamily\tiny] at (6.7, 3.12) {$1$};
+  \draw[draw=muted, fill=fillgray, rounded corners=4pt, line width=0.7pt] (6.55, 1.65) rectangle (7.02, 2.6);
+  \node[font=\sffamily\tiny] at (6.7, 2.38) {$0$};
+  \node[font=\sffamily\tiny] at (6.7, 1.88) {$1$};
+
+  % Register File
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.65cm, minimum height=2.25cm, align=center] (rf) at (8.3, 3.45)
+        {\textbf{Registers}\\{\tiny RN1, RN2}\\{\tiny WN, WD}};
+
+  % A and B (red)
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.85pt,
+        minimum width=0.6cm, minimum height=0.68cm, font=\sffamily\small\bfseries, text=warnred] (ra) at (9.8, 3.95) {A};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.85pt,
+        minimum width=0.6cm, minimum height=0.68cm, font=\sffamily\small\bfseries, text=warnred] (rb) at (9.8, 2.95) {B};
+
+  % ALUSrcA Mux (blue) and ALUSrcB 4-to-1 Mux (blue)
+  \draw[draw=accent, fill=accentlight, rounded corners=5pt, line width=0.85pt] (10.65, 3.7) rectangle (11.2, 4.7);
+  \node[font=\sffamily\tiny] at (10.8, 4.45) {$0$};
+  \node[font=\sffamily\tiny] at (10.8, 3.95) {$1$};
+  \node[anchor=south west, text=accent, font=\sffamily\scriptsize\bfseries] at (10.55, 4.74) {ALUSrcA};
+
+  \draw[draw=accent, fill=accentlight, rounded corners=5pt, line width=0.85pt] (10.65, 1.45) rectangle (11.2, 3.25);
+  \node[font=\sffamily\tiny] at (10.8, 2.95) {$0$};
+  \node[font=\sffamily\tiny] at (10.8, 2.5) {$1$};
+  \node[font=\sffamily\tiny] at (10.8, 2.05) {$2$};
+  \node[font=\sffamily\tiny] at (10.8, 1.65) {$3$};
+  \node[anchor=north west, text=accent, font=\sffamily\scriptsize\bfseries] at (10.55, 1.4) {ALUSrcB};
+
+  % Constant 4 into ALUSrcB input 1
+  \draw[->, ink, line width=0.7pt] (10.22, 2.5) node[left, font=\sffamily\scriptsize\bfseries] {$4$} -- (10.65, 2.5);
+
+  % Sign extend and Shift left 2
+  \node[draw=muted, fill=fillgray, ellipse, line width=0.7pt, minimum width=1.15cm, minimum height=0.65cm, align=center, font=\sffamily\tiny] (se) at (8.05, 1.1) {Sign\\extend};
+  \node[draw=muted, fill=fillgray, ellipse, line width=0.7pt, minimum width=1.0cm, minimum height=0.6cm, align=center, font=\sffamily\tiny] (sl2) at (9.65, 1.1) {Shift\\left 2};
+
+  % Shared ALU
+  \draw[draw=amber, fill=amberlight, line width=0.9pt]
+        (11.65, 4.25) -- (12.65, 3.78) -- (12.65, 2.45) -- (11.65, 1.98) -- (11.65, 2.85) -- (12.0, 3.12) -- (11.65, 3.38) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (12.25, 3.12) {ALU};
+
+  % ALUOut (red)
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.05cm, minimum height=0.8cm, font=\sffamily\scriptsize\bfseries, text=warnred] (ao) at (13.65, 3.12) {ALUOut};
+
+  % Main data connections
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (1.35, 3.95);
+  \fill[ink] (1.1, 3.95) circle (1.4pt);
+  \draw[->, ink, line width=0.7pt] (1.1, 3.95) -- (1.1, 5.25) -- (10.35, 5.25) |- (10.65, 4.45);
+  \draw[->, ink, line width=0.7pt] (1.95, 3.58) -- (mem.west |- 0, 3.58);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.28,0) |- (ir.west);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.28,0) |- (mdr.west);
+  \draw[->, ink, line width=0.7pt] (ir.east |- 0, 4.2) -- (rf.west |- 0, 4.2);
+  \draw[->, ink, line width=0.7pt] (ir.east |- 0, 3.62) -- (rf.west |- 0, 3.62);
+  \draw[->, ink, line width=0.7pt] (6.28, 3.62) -- (6.55, 3.62);
+  \draw[->, ink, line width=0.7pt] (ir.east |- 0, 3.12) -- (6.55, 3.12);
+  \draw[->, ink, line width=0.7pt] (7.02, 3.38) -- (rf.west |- 0, 3.38);
+  \draw[->, ink, line width=0.7pt] (mdr.east) -- (6.55, 1.88);
+  \draw[->, ink, line width=0.7pt] (7.02, 2.15) -- ++(0.2,0) |- (rf.west |- 0, 2.75);
+  \draw[->, ink, line width=0.7pt] (ir.east |- 0, 2.98) -- (6.2, 2.98) -- (6.2, 1.1) -- (se.west);
+  \draw[->, ink, line width=0.7pt] (se.east) -- (sl2.west);
+  \draw[->, ink, line width=0.7pt] (8.85, 1.1) |- (10.65, 2.05);
+  \draw[->, ink, line width=0.7pt] (sl2.east) -- ++(0.2,0) |- (10.65, 1.65);
+
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 3.95) -- (ra.west);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.95) -- (rb.west);
+  \draw[->, ink, line width=0.7pt] (ra.east) -- (10.65, 3.95);
+  \draw[->, ink, line width=0.7pt] (rb.east) -- (10.65, 2.95);
+  \draw[->, ink, line width=0.7pt] (11.2, 4.15) -- (11.65, 4.15);
+  \draw[->, ink, line width=0.7pt] (11.2, 2.45) -- (11.65, 2.45);
+  \draw[->, ink, line width=0.7pt] (12.65, 3.12) -- (ao.west);
+
+  % Feedback lines: ALU result -> PC, ALUOut -> IorD & MemtoReg, B -> Memory Write data
+  \draw[->, okgreen, line width=0.7pt] (12.88, 3.12) -- (12.88, 5.65) -- (0.05, 5.65) -- (0.05, 3.7) -- (pc.west);
+  \draw[->, warnred, line width=0.7pt] (ao.east) -- (14.4, 3.12) -- (14.4, 0.2) -- (1.05, 0.2) |- (1.35, 3.18);
+  \draw[->, warnred, line width=0.7pt] (6.25, 0.2) |- (6.55, 2.38);
+  \draw[->, violet, line width=0.65pt] (10.35, 2.95) -- (10.35, 0.55) -- (2.1, 0.55) |- (mem.west |- 0, 2.45);
+
+  % Legend
+  \node[anchor=west, text=warnred, font=\sffamily\scriptsize\bfseries] at (0.3, -0.3) {Red: 5 new internal registers (IR, MDR, A, B, ALUOut)};
+  \node[anchor=west, text=accent, font=\sffamily\scriptsize\bfseries] at (8.0, -0.3) {Blue: 3 new multiplexors (IorD, ALUSrcA, ALUSrcB)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-five-steps-timeline}{The five multicycle execution steps (IF, ID, EX, MEM, WB) from Slides 6 to 12 showing why instructions finish in 3, 4 or 5 clock cycles.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Column headers: Cycle 1 to 5
+  \foreach \x/\c/\lbl in {2.9/1/Cycle 1 (IF), 5.3/2/Cycle 2 (ID), 7.7/3/Cycle 3 (EX), 10.1/4/Cycle 4 (MEM), 12.5/5/Cycle 5 (WB)} {
+    \node[font=\sffamily\bfseries\scriptsize, text=accent] at (\x, 3.65) {\lbl};
+  }
+
+  % Row 1: Load (lw) - 5 cycles
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.55, 3.0) {\texttt{lw} (5 cyc)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (2.9, 3.0) {Fetch + PC+4};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (5.3, 3.0) {Decode + A, B};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (7.7, 3.0) {Addr: A + imm};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (10.1, 3.0) {MDR = Mem[...]};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (12.5, 3.0) {Reg[rt] = MDR};
+
+  % Row 2: Store (sw) - 4 cycles
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.55, 2.2) {\texttt{sw} (4 cyc)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (2.9, 2.2) {Fetch + PC+4};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (5.3, 2.2) {Decode + A, B};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (7.7, 2.2) {Addr: A + imm};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (10.1, 2.2) {Mem[...] = B};
+  \node[text=muted, font=\sffamily\scriptsize] at (12.5, 2.2) {(done)};
+
+  % Row 3: R-type - 4 cycles
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.55, 1.4) {R-type (4 cyc)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (2.9, 1.4) {Fetch + PC+4};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (5.3, 1.4) {Decode + A, B};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (7.7, 1.4) {AO = A op B};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (10.1, 1.4) {Reg[rd] = AO};
+  \node[text=muted, font=\sffamily\scriptsize] at (12.5, 1.4) {(done)};
+
+  % Row 4: Branch (beq) - 3 cycles
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.55, 0.6) {\texttt{beq} (3 cyc)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (2.9, 0.6) {Fetch + PC+4};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (5.3, 0.6) {A, B + BrTarget};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (7.7, 0.6) {if A==B: PC=AO};
+  \node[text=muted, font=\sffamily\scriptsize] at (10.1, 0.6) {(done)};
+
+  % Row 5: Jump (j) - 3 cycles
+  \node[anchor=east, font=\sffamily\bfseries, text=ink] at (1.55, -0.2) {\texttt{j} (3 cyc)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (2.9, -0.2) {Fetch + PC+4};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (5.3, -0.2) {Decode + A, B};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, minimum width=2.15cm, minimum height=0.62cm, font=\sffamily\scriptsize] at (7.7, -0.2) {PC = JumpAddr};
+  \node[text=muted, font=\sffamily\scriptsize] at (10.1, -0.2) {(done)};
+
+  % Shared steps brace underneath Cycles 1 and 2
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, accent, line width=0.75pt]
+        (1.85, -0.7) -- (6.35, -0.7) node[midway, below=5pt, text=accent, font=\sffamily\scriptsize\bfseries] {Identical for every instruction};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step1-if}{Active paths in Step 1 (Instruction Fetch, Slides 13 and 25): fetching Memory[PC] into IR while incrementing PC by 4 through the shared ALU.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Active blocks highlighted in blue/green; idle blocks in fillgray
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=1.0pt,
+        minimum width=1.0cm, minimum height=1.25cm, font=\sffamily\bfseries, text=okgreen] (pc) at (0.8, 1.8) {PC};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=1.0pt,
+        minimum width=2.1cm, minimum height=2.1cm, align=center, text=okgreen] (mem) at (3.4, 1.8)
+        {\textbf{Memory}\\{\scriptsize MemRead = 1}\\{\scriptsize IorD = 0}};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=1.0pt,
+        minimum width=1.4cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries, text=accent] (ir) at (6.0, 2.45) {IR\\{\tiny IRWrite = 1}};
+  \node[draw=gridgray, fill=fillgray, rounded corners=2pt, line width=0.6pt,
+        minimum width=1.4cm, minimum height=0.75cm, text=muted, font=\sffamily\scriptsize] (mdr) at (6.0, 1.15) {MDR (idle)};
+  \node[draw=gridgray, fill=fillgray, rounded corners=3pt, line width=0.6pt,
+        minimum width=1.7cm, minimum height=2.1cm, align=center, text=muted, font=\sffamily\scriptsize] (rf) at (8.2, 1.8) {Registers\\(idle)};
+
+  % ALU active for PC + 4
+  \draw[draw=okgreen, fill=oklight, line width=1.0pt]
+        (10.35, 2.85) -- (11.55, 2.35) -- (11.55, 1.25) -- (10.35, 0.75) -- (10.35, 1.55) -- (10.75, 1.8) -- (10.35, 2.05) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=okgreen] at (11.1, 1.8) {ALU};
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize\bfseries] at (11.0, 2.95) {add (010)};
+  \node[draw=gridgray, fill=fillgray, rounded corners=2pt, line width=0.6pt,
+        minimum width=1.05cm, minimum height=0.75cm, text=muted, font=\sffamily\scriptsize] (ao) at (12.8, 1.8) {ALUOut};
+
+  % Active path 1: PC -> Memory -> IR (blue/green)
+  \draw[->, accent, line width=1.15pt] (pc.east) -- (mem.west);
+  \draw[->, accent, line width=1.15pt] (mem.east) -- ++(0.35,0) |- (ir.west);
+
+  % Active path 2: PC -> ALUSrcA=0, const 4 -> ALUSrcB=01, ALU -> PC (PCSource=00, PCWrite=1)
+  \fill[okgreen] (1.8, 1.8) circle (1.8pt);
+  \draw[->, okgreen, line width=1.15pt] (1.8, 1.8) -- (1.8, 3.55) -- (9.7, 3.55) |- (10.35, 2.35);
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize\bfseries] at (5.8, 3.58) {PC (ALUSrcA = 0)};
+  \draw[->, okgreen, line width=1.15pt] (9.65, 1.25) -- (10.35, 1.25);
+  \node[anchor=north, text=okgreen, font=\sffamily\scriptsize\bfseries, align=center] at (9.95, 1.12) {$4$\\(ALUSrcB=01)};
+  \draw[->, okgreen, line width=1.2pt] (11.55, 1.8) -- (11.95, 1.8) -- (11.95, 4.25) -- (0.15, 4.25) -- (0.15, 1.8) -- (pc.west);
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize\bfseries] at (6.0, 4.28) {PC + 4 written to PC (PCSource = 00, PCWrite = 1)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step2-id}{Active paths in Step 2 (Instruction Decode and Register Fetch, Slides 14 and 26): reading A and B from Registers while precomputing the branch target into ALUOut.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.0cm, minimum height=1.15cm, align=center, font=\sffamily\scriptsize\bfseries, text=okgreen] (pc) at (0.75, 2.1) {PC\\{\tiny PC+4}};
+  \node[draw=gridgray, fill=fillgray, rounded corners=3pt, line width=0.6pt,
+        minimum width=1.65cm, minimum height=1.85cm, align=center, text=muted, font=\sffamily\scriptsize] (mem) at (2.55, 2.1) {Memory\\(idle)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=1.0pt,
+        minimum width=1.35cm, minimum height=1.65cm, align=center, font=\sffamily\scriptsize\bfseries, text=accent] (ir) at (4.65, 2.25) {IR\\{\tiny [25:21] rs}\\{\tiny [20:16] rt}\\{\tiny [15:0] imm}};
+
+  % Active Register File + A, B (amber)
+  \node[draw=amber, fill=amberlight, rounded corners=3pt, line width=1.0pt,
+        minimum width=1.8cm, minimum height=1.95cm, align=center, text=amber] (rf) at (7.05, 2.25)
+        {\textbf{Registers}\\{\scriptsize read rs, rt}\\{\scriptsize RegWrite = 0}};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=1.0pt,
+        minimum width=0.72cm, minimum height=0.68cm, font=\sffamily\bfseries, text=amber] (ra) at (8.75, 2.7) {A};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=1.0pt,
+        minimum width=0.72cm, minimum height=0.68cm, font=\sffamily\bfseries, text=amber] (rb) at (8.75, 1.75) {B};
+
+  % Active Sign-extend + Shift left 2 (accent/green)
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.9pt,
+        minimum width=2.4cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries, text=accent] (se) at (7.25, 0.35) {Sign-ext + Shift left 2};
+
+  % Active ALU + ALUOut (green)
+  \draw[draw=okgreen, fill=oklight, line width=1.0pt]
+        (10.1, 3.1) -- (11.25, 2.62) -- (11.25, 1.55) -- (10.1, 1.07) -- (10.1, 1.82) -- (10.48, 2.08) -- (10.1, 2.34) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=okgreen] at (10.82, 2.08) {ALU};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=1.0pt,
+        minimum width=1.45cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries, text=okgreen] (ao) at (12.65, 2.08) {ALUOut\\{\tiny Br. Target}};
+
+  % Active wires
+  \draw[->, accent, line width=1.0pt] (ir.east |- 0, 2.7) -- (rf.west |- 0, 2.7);
+  \draw[->, accent, line width=1.0pt] (ir.east |- 0, 1.85) -- (rf.west |- 0, 1.85);
+  \draw[->, amber, line width=1.0pt] (rf.east |- 0, 2.7) -- (ra.west);
+  \draw[->, amber, line width=1.0pt] (rf.east |- 0, 1.75) -- (rb.west);
+
+  % PC -> ALUSrcA=0
+  \draw[->, okgreen, line width=1.1pt] (pc.north) -- (0.75, 3.85) -- (9.55, 3.85) |- (10.1, 2.65);
+  \node[anchor=south, text=okgreen, font=\sffamily\scriptsize\bfseries] at (5.3, 3.88) {PC + 4 (ALUSrcA = 0)};
+
+  % IR[15:0] -> Sign-ext << 2 -> ALUSrcB=11
+  \draw[->, accent, line width=1.0pt] (ir.south) |- (se.west);
+  \draw[->, okgreen, line width=1.1pt] (se.east) -- (9.65, 0.35) |- (10.1, 1.55);
+  \node[anchor=north, text=okgreen, font=\sffamily\scriptsize\bfseries] at (10.7, 0.72) {ALUSrcB = 11};
+
+  % ALU -> ALUOut
+  \draw[->, okgreen, line width=1.1pt] (11.25, 2.08) -- (ao.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step3-mem-rtype}{Active paths in Step 3 (Execution) for memory-reference address calculation (left, Slides 15 and 27) and R-type ALU execution (right, Slides 16 and 28).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left panel: Memory reference (lw / sw)
+  \node[font=\sffamily\bfseries, text=accent] at (3.25, 3.95) {(a) Memory Reference (\texttt{lw}, \texttt{sw})};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.05, 0.1) rectangle (6.5, 3.6);
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=amber] (la) at (1.05, 2.8) {A (rs)};
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.85cm, minimum height=0.72cm, align=center, font=\sffamily\scriptsize\bfseries, text=accent] (limm) at (1.35, 1.25) {Sign-ext\\IR[15:0]};
+
+  \draw[draw=amber, fill=amberlight, line width=0.95pt]
+        (3.2, 2.95) -- (4.2, 2.52) -- (4.2, 1.55) -- (3.2, 1.12) -- (3.2, 1.8) -- (3.55, 2.04) -- (3.2, 2.28) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (3.85, 2.04) {ALU};
+  \node[anchor=south, text=amber, font=\sffamily\scriptsize\bfseries] at (3.75, 3.0) {add};
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.3cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize\bfseries, text=amber] (lao) at (5.55, 2.04) {ALUOut\\{\tiny Mem Addr}};
+
+  \draw[->, amber, line width=1.0pt] (la.east) -| (2.75, 2.55) -- (3.2, 2.55);
+  \draw[->, accent, line width=1.0pt] (limm.east) -| (2.75, 1.52) -- (3.2, 1.52);
+  \draw[->, amber, line width=1.0pt] (4.2, 2.04) -- (lao.west);
+  \node[text=muted, font=\sffamily\scriptsize] at (3.25, 0.45) {ALUSrcA = 1, ALUSrcB = 10, ALUOp = 00};
+
+  % Right panel: R-type
+  \node[font=\sffamily\bfseries, text=violet] at (10.55, 3.95) {(b) R-Type (\texttt{add}, \texttt{sub}, \texttt{and}, \texttt{or}, \texttt{slt})};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (7.35, 0.1) rectangle (13.8, 3.6);
+
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=violet] (ra) at (8.35, 2.8) {A (rs)};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=violet] (rb) at (8.35, 1.25) {B (rt)};
+
+  \draw[draw=violet, fill=violetlight, line width=0.95pt]
+        (10.5, 2.95) -- (11.5, 2.52) -- (11.5, 1.55) -- (10.5, 1.12) -- (10.5, 1.8) -- (10.85, 2.04) -- (10.5, 2.28) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=violet] at (11.15, 2.04) {ALU};
+  \node[anchor=south, text=violet, font=\sffamily\scriptsize\bfseries] at (11.05, 3.0) {funct op};
+
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.3cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (rao) at (12.85, 2.04) {ALUOut\\{\tiny Result}};
+
+  \draw[->, violet, line width=1.0pt] (ra.east) -| (10.05, 2.55) -- (10.5, 2.55);
+  \draw[->, violet, line width=1.0pt] (rb.east) -| (10.05, 1.52) -- (10.5, 1.52);
+  \draw[->, violet, line width=1.0pt] (11.5, 2.04) -- (rao.west);
+  \node[text=muted, font=\sffamily\scriptsize] at (10.55, 0.45) {ALUSrcA = 1, ALUSrcB = 00, ALUOp = 10};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step3-branch-jump}{Active paths in Step 3 (Completion) for conditional branch beq (left, Slides 17 and 29) and unconditional jump j (right, Slides 18 and 30).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: Branch (beq)
+  \node[font=\sffamily\bfseries, text=okgreen] at (3.25, 4.15) {(a) Branch Completion (\texttt{beq})};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.05, 0.05) rectangle (6.5, 3.8);
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.9pt,
+        minimum width=0.85cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries, text=amber] (ba) at (0.85, 2.85) {A};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.9pt,
+        minimum width=0.85cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries, text=amber] (bb) at (0.85, 1.75) {B};
+
+  \draw[draw=amber, fill=amberlight, line width=0.95pt]
+        (2.05, 3.1) -- (3.0, 2.68) -- (3.0, 1.82) -- (2.05, 1.4) -- (2.05, 2.02) -- (2.38, 2.25) -- (2.05, 2.48) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (2.68, 2.25) {ALU};
+  \node[anchor=south, text=amber, font=\sffamily\scriptsize\bfseries] at (2.55, 3.15) {sub (A-B)};
+
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.35cm, minimum height=0.75cm, align=center, font=\sffamily\scriptsize\bfseries, text=okgreen] (bao) at (4.9, 1.15) {ALUOut\\{\tiny (from Step 2)}};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.1cm, minimum height=0.75cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (bpc) at (4.9, 2.85) {PC};
+
+  \draw[->, amber, line width=0.95pt] (ba.east) -- (2.05, 2.85);
+  \draw[->, amber, line width=0.95pt] (bb.east) -- (2.05, 1.75);
+  \draw[->, warnred, line width=0.95pt] (3.0, 2.45) -- node[above, text=warnred, font=\sffamily\tiny\bfseries] {Zero} (4.35, 2.85);
+  \draw[->, okgreen, line width=1.05pt] (bao.north) -- node[right, text=okgreen, font=\sffamily\tiny\bfseries] {PCSource=01} (bpc.south);
+  \node[text=muted, font=\sffamily\scriptsize] at (3.25, 0.35) {ALUSrcA=1, ALUSrcB=00, PCWriteCond=1};
+
+  % Right: Jump (j)
+  \node[font=\sffamily\bfseries, text=accent] at (10.55, 4.15) {(b) Jump Completion (\texttt{j})};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (7.35, 0.05) rectangle (13.8, 3.8);
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.9pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] (jir) at (8.5, 2.85) {IR[25:0] (26)};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.9pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (jpc4) at (8.5, 1.45) {PC[31:28] (4)};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.9pt,
+        minimum width=1.3cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] (jsl) at (10.75, 2.85) {$\ll 2$ (28)};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.95pt,
+        minimum width=1.45cm, minimum height=0.82cm, align=center, font=\sffamily\scriptsize\bfseries, text=okgreen] (jcat) at (12.6, 2.15) {Concat\\(32 bits)};
+  \node[draw=okgreen, fill=oklight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.3cm, minimum height=0.65cm, font=\sffamily\scriptsize\bfseries, text=okgreen] (jpc) at (12.6, 0.95) {PC};
+
+  \draw[->, accent, line width=0.95pt] (jir.east) -- (jsl.west);
+  \draw[->, accent, line width=0.95pt] (jsl.east) -| (jcat.north);
+  \draw[->, okgreen, line width=0.95pt] (jpc4.east) -| (11.5, 2.15) -- (jcat.west);
+  \draw[->, okgreen, line width=1.05pt] (jcat.south) -- (jpc.north);
+  \node[text=muted, font=\sffamily\scriptsize] at (10.55, 0.35) {PCSource = 10, PCWrite = 1 (ALU idle)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step4-lw-sw}{Active paths in Step 4 (Memory Access) for load read lw (left, Slides 19 and 31) and store write sw (right, Slides 20 and 32).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: lw read
+  \node[font=\sffamily\bfseries, text=okgreen] at (3.25, 3.65) {(a) Memory Read (\texttt{lw}, Step 4)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.05, 0.1) rectangle (6.5, 3.3);
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.35cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize\bfseries, text=amber] (lao) at (1.05, 2.0) {ALUOut\\{\tiny Address}};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.95pt,
+        minimum width=1.75cm, minimum height=1.55cm, align=center, font=\sffamily\scriptsize, text=okgreen] (lmem) at (3.3, 2.0)
+        {\textbf{Memory}\\{\tiny MemRead = 1}\\{\tiny MemWrite = 0}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.2cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize\bfseries, text=warnred] (lmdr) at (5.55, 2.0) {MDR\\{\tiny Data}};
+
+  \draw[->, amber, line width=1.05pt] (lao.east) -- node[above, text=amber, font=\sffamily\tiny\bfseries] {IorD=1} (lmem.west);
+  \draw[->, warnred, line width=1.05pt] (lmem.east) -- (lmdr.west);
+  \node[text=muted, font=\sffamily\scriptsize] at (3.25, 0.5) {\texttt{MDR = Memory[ALUOut]} (continues to Step 5)};
+
+  % Right: sw write
+  \node[font=\sffamily\bfseries, text=warnred] at (10.55, 3.65) {(b) Memory Write (\texttt{sw}, Step 4, completes)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (7.35, 0.1) rectangle (13.8, 3.3);
+
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.35cm, minimum height=0.75cm, align=center, font=\sffamily\scriptsize\bfseries, text=amber] (sao) at (8.55, 2.55) {ALUOut\\{\tiny Address}};
+  \node[draw=violet, fill=violetlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.35cm, minimum height=0.75cm, align=center, font=\sffamily\scriptsize\bfseries, text=violet] (sb) at (8.55, 1.35) {B (rt)\\{\tiny Write data}};
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.95pt,
+        minimum width=2.2cm, minimum height=1.8cm, align=center, font=\sffamily\scriptsize, text=warnred] (smem) at (12.0, 1.95)
+        {\textbf{Memory}\\{\tiny MemWrite = 1}\\{\tiny MemRead = 0}};
+
+  \draw[->, amber, line width=1.05pt] (sao.east) -- node[above, text=amber, font=\sffamily\tiny\bfseries] {IorD=1} (smem.west |- 0, 2.55);
+  \draw[->, violet, line width=1.05pt] (sb.east) -- node[below, text=violet, font=\sffamily\tiny\bfseries] {Write data} (smem.west |- 0, 1.35);
+  \node[text=muted, font=\sffamily\scriptsize] at (10.55, 0.5) {\texttt{Memory[ALUOut] = B} (done in 4 cycles)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-step45-wb}{Register write-back paths: R-type completion in Step 4 (left, Slides 21 and 33) and lw write-back in Step 5 (right, Slides 22 and 34) under canonical Slide 24 mux polarity.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left: R-type Step 4
+  \node[font=\sffamily\bfseries, text=violet] at (3.25, 3.65) {(a) R-Type Completion (Step 4)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.05, 0.1) rectangle (6.5, 3.3);
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.9pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] (rir) at (1.15, 2.6) {IR[15:11] (rd)};
+  \node[draw=amber, fill=amberlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=amber] (rao) at (1.15, 1.4) {ALUOut};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.95pt,
+        minimum width=2.0cm, minimum height=1.8cm, align=center, font=\sffamily\scriptsize, text=violet] (rrf) at (5.05, 2.0)
+        {\textbf{Registers}\\{\tiny WN = rd}\\{\tiny WD = ALUOut}\\{\tiny RegWrite = 1}};
+
+  \draw[->, accent, line width=1.0pt] (rir.east) -- node[above, text=accent, font=\sffamily\tiny\bfseries] {RegDst=1} (rrf.west |- 0, 2.6);
+  \draw[->, amber, line width=1.0pt] (rao.east) -- node[below, text=amber, font=\sffamily\tiny\bfseries] {MemtoReg=0} (rrf.west |- 0, 1.4);
+  \node[text=muted, font=\sffamily\scriptsize] at (3.25, 0.5) {\texttt{Reg[IR[15:11]] = ALUOut} (done in 4 cycles)};
+
+  % Right: lw Step 5
+  \node[font=\sffamily\bfseries, text=warnred] at (10.55, 3.65) {(b) Load Write-Back (\texttt{lw}, Step 5)};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (7.35, 0.1) rectangle (13.8, 3.3);
+
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, line width=0.9pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=accent] (wir) at (8.45, 2.6) {IR[20:16] (rt)};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.95pt,
+        minimum width=1.55cm, minimum height=0.68cm, font=\sffamily\scriptsize\bfseries, text=warnred] (wmdr) at (8.45, 1.4) {MDR};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.95pt,
+        minimum width=2.0cm, minimum height=1.8cm, align=center, font=\sffamily\scriptsize, text=okgreen] (wrf) at (12.35, 2.0)
+        {\textbf{Registers}\\{\tiny WN = rt}\\{\tiny WD = MDR}\\{\tiny RegWrite = 1}};
+
+  \draw[->, accent, line width=1.0pt] (wir.east) -- node[above, text=accent, font=\sffamily\tiny\bfseries] {RegDst=0} (wrf.west |- 0, 2.6);
+  \draw[->, warnred, line width=1.0pt] (wmdr.east) -- node[below, text=warnred, font=\sffamily\tiny\bfseries] {MemtoReg=1} (wrf.west |- 0, 1.4);
+  \node[text=muted, font=\sffamily\scriptsize] at (10.55, 0.5) {\texttt{Reg[IR[20:16]] = MDR} (done in 5 cycles)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-datapath-control-1}{Multicycle datapath with Control I from Slide 23: basic datapath control signals and the ALU control block before adding branch and jump PC logic.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Core datapath blocks
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.65cm, minimum height=1.1cm, font=\sffamily\small\bfseries] (pc) at (0.55, 3.0) {PC};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.62cm, minimum height=1.05cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (iord) at (1.55, 3.0) {IorD\\Mux};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.65cm, minimum height=1.9cm, align=center] (mem) at (3.1, 2.8) {\textbf{Memory}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=1.15cm, align=center, text=warnred] (ir) at (5.0, 3.35) {\textbf{IR}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.15cm, minimum height=0.72cm, align=center, text=warnred] (mdr) at (5.0, 1.9) {\textbf{MDR}};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.65cm, minimum height=1.9cm, align=center] (rf) at (7.45, 2.8) {\textbf{Registers}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.55cm, minimum height=0.58cm, font=\sffamily\bfseries, text=warnred] (ra) at (8.95, 3.25) {A};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.55cm, minimum height=0.58cm, font=\sffamily\bfseries, text=warnred] (rb) at (8.95, 2.35) {B};
+
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.62cm, minimum height=0.85cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (srca) at (9.95, 3.4) {SrcA\\Mux};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.62cm, minimum height=1.15cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (srcb) at (9.95, 2.05) {SrcB\\Mux};
+
+  \draw[draw=amber, fill=amberlight, line width=0.9pt]
+        (10.75, 3.7) -- (11.75, 3.25) -- (11.75, 2.1) -- (10.75, 1.65) -- (10.75, 2.45) -- (11.1, 2.68) -- (10.75, 2.9) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (11.35, 2.68) {ALU};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.0cm, minimum height=0.75cm, font=\sffamily\scriptsize\bfseries, text=warnred] (ao) at (12.8, 2.68) {ALUOut};
+
+  % ALU control ellipse (amber)
+  \node[draw=amber, fill=amberlight, ellipse, line width=0.85pt, minimum width=1.45cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries, text=amber] (aluc) at (11.35, 0.55) {ALU\\control};
+
+  % Control lines from top (amber)
+  \draw[->, amber, line width=0.8pt] (1.55, 4.75) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {IorD} -- (iord.north);
+  \draw[->, amber, line width=0.8pt] (2.55, 5.15) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {MemRead} -- (2.55, 3.75);
+  \draw[->, amber, line width=0.8pt] (3.65, 4.75) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {MemWrite} -- (3.65, 3.75);
+  \draw[->, amber, line width=0.8pt] (5.0, 4.75) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {IRWrite} -- (ir.north);
+  \draw[->, amber, line width=0.8pt] (6.85, 5.15) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {RegDst} -- (6.85, 3.75);
+  \draw[->, amber, line width=0.8pt] (8.05, 4.75) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {RegWrite} -- (8.05, 3.75);
+  \draw[->, amber, line width=0.8pt] (9.95, 4.75) node[above, text=amber, font=\sffamily\scriptsize\bfseries] {ALUSrcA} -- (srca.north);
+
+  % Control lines from bottom (amber)
+  \draw[->, amber, line width=0.8pt] (6.45, -0.3) node[below, text=amber, font=\sffamily\scriptsize\bfseries] {MemtoReg} -- (6.45, 2.15) -- (rf.west |- 0, 2.15);
+  \draw[->, amber, line width=0.8pt] (9.95, -0.3) node[anchor=north east, text=amber, font=\sffamily\scriptsize\bfseries] {ALUSrcB (2)} -- (srcb.south);
+  \draw[->, amber, line width=0.8pt] (11.35, -0.3) node[anchor=north west, text=amber, font=\sffamily\scriptsize\bfseries] {ALUOp (2)} -- (aluc.south);
+  \draw[->, amber, line width=0.85pt] (aluc.north) -- (11.35, 1.9);
+
+  % Key data links
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (iord.west);
+  \draw[->, ink, line width=0.7pt] (iord.east) -- (mem.west |- 0, 3.0);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.25,0) |- (ir.west);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.25,0) |- (mdr.west);
+  \draw[->, ink, line width=0.7pt] (ir.east) -- (rf.west |- 0, 3.35);
+  \draw[->, ink, line width=0.7pt] (mdr.east) -- (rf.west |- 0, 1.9);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 3.25) -- (ra.west);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.35) -- (rb.west);
+  \draw[->, ink, line width=0.7pt] (ra.east) -- (srca.west |- 0, 3.25);
+  \draw[->, ink, line width=0.7pt] (rb.east) -- (srcb.west |- 0, 2.35);
+  \draw[->, ink, line width=0.7pt] (srca.east) -- (10.75, 3.4);
+  \draw[->, ink, line width=0.7pt] (srcb.east) -- (10.75, 2.05);
+  \draw[->, ink, line width=0.7pt] (11.75, 2.68) -- (ao.west);
+  \draw[->, ink, line width=0.65pt] (5.58, 3.0) -- (5.9, 3.0) -- (5.9, 0.55) -- node[above, text=muted, font=\sffamily\tiny] {IR[5:0] (funct)} (aluc.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-datapath-control-complete}{Complete multicycle MIPS datapath from Slide 24 with main Control unit, all 12 control outputs, jump address path, 3-input PCSource mux and PC write gates.}
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  % Main Control unit at top center (amber)
+  \node[draw=amber, fill=amberlight, rounded corners=8pt, line width=0.95pt,
+        minimum width=3.1cm, minimum height=1.55cm, align=center, text=amber] (ctrl) at (6.7, 5.25)
+        {\textbf{Main Control}\\{\tiny Op[31:26] input}\\{\tiny 12 control outputs}};
+
+  % PC write gates (top left, red)
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.9cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=warnred] (andg) at (3.0, 5.6) {AND};
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.9cm, minimum height=0.52cm, font=\sffamily\tiny\bfseries, text=warnred] (org) at (1.55, 5.25) {OR};
+
+  % Datapath blocks
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.85pt,
+        minimum width=0.65cm, minimum height=1.1cm, font=\sffamily\small\bfseries] (pc) at (0.65, 2.5) {PC};
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=0.58cm, minimum height=0.95cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (iord) at (1.6, 2.5) {IorD};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.55cm, minimum height=1.85cm, align=center] (mem) at (3.05, 2.35) {\textbf{Memory}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.05cm, minimum height=1.05cm, text=warnred, font=\sffamily\bfseries] (ir) at (4.85, 2.85) {IR};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=1.05cm, minimum height=0.65cm, text=warnred, font=\sffamily\bfseries] (mdr) at (4.85, 1.55) {MDR};
+  \node[draw=violet, fill=violetlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.6cm, minimum height=1.85cm, align=center] (rf) at (6.95, 2.35) {\textbf{Registers}};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.52cm, minimum height=0.55cm, font=\sffamily\bfseries, text=warnred] (ra) at (8.35, 2.75) {A};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.52cm, minimum height=0.55cm, font=\sffamily\bfseries, text=warnred] (rb) at (8.35, 1.9) {B};
+
+  % Shared ALU + ALUOut + ALU control
+  \draw[draw=amber, fill=amberlight, line width=0.9pt]
+        (9.35, 3.25) -- (10.35, 2.8) -- (10.35, 1.75) -- (9.35, 1.3) -- (9.35, 2.05) -- (9.7, 2.28) -- (9.35, 2.5) -- cycle;
+  \node[font=\sffamily\bfseries\scriptsize, text=amber] at (9.95, 2.28) {ALU};
+  \node[draw=warnred, fill=warnlight, rounded corners=2pt, line width=0.8pt,
+        minimum width=0.95cm, minimum height=0.72cm, font=\sffamily\scriptsize\bfseries, text=warnred] (ao) at (11.3, 2.28) {ALUOut};
+  \node[draw=amber, fill=amberlight, ellipse, line width=0.8pt, minimum width=1.25cm, minimum height=0.75cm, align=center, font=\sffamily\tiny\bfseries, text=amber] (aluc) at (9.95, 0.45) {ALU\\control};
+
+  % Jump address block + PCSource 3-to-1 Mux (top right, blue)
+  \node[draw=accent, fill=accentlight, rounded corners=3pt, line width=0.8pt,
+        minimum width=2.05cm, minimum height=0.68cm, align=center, font=\sffamily\tiny\bfseries, text=accent] (jmp) at (10.1, 4.0) {Jump address:\\PC[31:28] $\|$ IR[25:0]$\ll 2$};
+  \draw[draw=accent, fill=accentlight, rounded corners=5pt, line width=0.85pt] (12.45, 2.8) rectangle (13.2, 4.35);
+  \node[text=accent, font=\sffamily\tiny\bfseries] at (12.88, 3.58) {Mux};
+  \node[font=\sffamily\tiny] at (12.6, 3.05) {$0$};
+  \node[font=\sffamily\tiny] at (12.6, 3.55) {$1$};
+  \node[font=\sffamily\tiny] at (12.6, 4.05) {$2$};
+  \node[anchor=south, text=accent, font=\sffamily\scriptsize\bfseries] at (12.82, 4.4) {PCSource};
+
+  % Control wiring highlights
+  \draw[->, warnred, line width=0.8pt] (ctrl.west |- 0, 5.6) -- node[above, text=warnred, font=\sffamily\tiny\bfseries] {PCWriteCond} (andg.east);
+  \draw[->, warnred, line width=0.8pt] (ctrl.west |- 0, 5.05) -- ++(-2.6,0) |- (org.east |- 0, 5.1);
+  \node[anchor=north, text=warnred, font=\sffamily\tiny\bfseries] at (3.95, 5.02) {PCWrite};
+  \draw[->, warnred, line width=0.8pt] (andg.west) -- ++(-0.25,0) |- (org.east |- 0, 5.4);
+  \draw[->, warnred, line width=0.85pt] (org.west) -- (0.65, 5.25) -- (pc.north);
+
+  % Zero from ALU -> AND gate
+  \draw[->, accent, line width=0.75pt] (10.35, 2.6) -- (11.55, 2.6) -- (11.55, 6.45) -- (3.0, 6.45) -- (andg.north);
+  \node[anchor=south, text=accent, font=\sffamily\tiny\bfseries] at (7.3, 6.47) {Zero (from ALU)};
+
+  % PCSource control from Control
+  \draw[->, amber, line width=0.8pt] (ctrl.east |- 0, 5.35) -| (12.82, 4.78);
+  % ALUOp from Control -> ALU control
+  \draw[->, amber, line width=0.75pt] (ctrl.east |- 0, 4.9) -- (11.95, 4.9) -- (11.95, 0.45) -- (aluc.east);
+  \draw[->, amber, line width=0.8pt] (aluc.north) -- (9.95, 1.55);
+  % Opcode from IR -> Control
+  \draw[->, ink, line width=0.75pt] (ir.north) -- ++(0,0.4) -| node[pos=0.25, above, font=\sffamily\tiny] {IR[31:26] (Op)} (ctrl.south);
+
+  % PCSource inputs 0 (ALU), 1 (ALUOut), 2 (Jump) -> PC
+  \draw[->, okgreen, line width=0.8pt] (10.55, 2.28) |- (12.45, 3.05);
+  \draw[->, okgreen, line width=0.8pt] (ao.east) -- (12.08, 2.28) |- (12.45, 3.55);
+  \draw[->, accent, line width=0.8pt] (jmp.east) -- (12.45, 4.0);
+  \draw[->, okgreen, line width=0.95pt] (13.2, 3.58) -- (13.7, 3.58) -- (13.7, 6.85) -- (0.1, 6.85) -- (0.1, 2.5) -- (pc.west);
+
+  % Core horizontal dataflow
+  \draw[->, ink, line width=0.7pt] (pc.east) -- (iord.west);
+  \draw[->, ink, line width=0.7pt] (iord.east) -- (mem.west |- 0, 2.5);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.22,0) |- (ir.west);
+  \draw[->, ink, line width=0.7pt] (mem.east) -- ++(0.22,0) |- (mdr.west);
+  \draw[->, ink, line width=0.7pt] (ir.east) -- (rf.west |- 0, 2.85);
+  \draw[->, ink, line width=0.7pt] (mdr.east) -- (rf.west |- 0, 1.55);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 2.75) -- (ra.west);
+  \draw[->, ink, line width=0.7pt] (rf.east |- 0, 1.9) -- (rb.west);
+  \draw[->, ink, line width=0.7pt] (ra.east) -- (9.35, 2.75);
+  \draw[->, ink, line width=0.7pt] (rb.east) -- (9.35, 1.9);
+  \draw[->, ink, line width=0.7pt] (10.35, 2.28) -- (ao.west);
+
+  % Compact control-signal summary below
+  \node[text=muted, font=\sffamily\scriptsize, align=center] at (6.9, -0.35)
+        {Other Control outputs: IorD, MemRead, MemWrite, IRWrite, MemtoReg, RegDst, RegWrite, ALUSrcA, ALUSrcB};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-pc-update-logic}{Focused view of PC write-enable gating and the 3-input PCSource multiplexor from Slides 24, 25, 29 and 30.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % Left side: PC Write Enable = PCWrite OR (PCWriteCond AND Zero)
+  \node[font=\sffamily\bfseries, text=warnred] at (3.0, 4.1) {PC Write-Enable Logic};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (0.0, 0.25) rectangle (6.15, 3.75);
+
+  \node[anchor=east, text=warnred, font=\sffamily\scriptsize\bfseries] (pwc) at (1.95, 3.05) {PCWriteCond};
+  \node[anchor=east, text=accent, font=\sffamily\scriptsize\bfseries] (zro) at (1.95, 2.25) {Zero (ALU)};
+  \node[anchor=east, text=okgreen, font=\sffamily\scriptsize\bfseries] (pw) at (1.95, 1.15) {PCWrite};
+
+  \node[draw=warnred, fill=warnlight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.05cm, minimum height=0.85cm, font=\sffamily\bfseries, text=warnred] (and1) at (2.85, 2.65) {AND};
+  \node[draw=okgreen, fill=oklight, rounded corners=3pt, line width=0.85pt,
+        minimum width=1.05cm, minimum height=0.9cm, font=\sffamily\bfseries, text=okgreen] (or1) at (4.6, 1.85) {OR};
+
+  \draw[->, warnred, line width=0.85pt] (pwc.east) -- (and1.west |- 0, 2.95);
+  \draw[->, accent, line width=0.85pt] (zro.east) -- (and1.west |- 0, 2.35);
+  \draw[->, warnred, line width=0.85pt] (and1.east) -- ++(0.28,0) |- (or1.west |- 0, 2.1);
+  \draw[->, okgreen, line width=0.85pt] (pw.east) -- ++(1.5,0) |- (or1.west |- 0, 1.55);
+  \draw[->, ink, line width=0.9pt] (or1.east) -- (6.0, 1.85) node[above left, text=ink, font=\sffamily\scriptsize\bfseries] {PCWr*};
+
+  \node[text=muted, font=\sffamily\scriptsize] at (3.08, 0.55) {$\text{PCWr}^* = \text{PCWrite} + (\text{PCWriteCond} \cdot \text{Zero})$};
+
+  % Right side: PCSource 3-to-1 Mux -> PC
+  \node[font=\sffamily\bfseries, text=accent] at (10.35, 4.1) {PCSource 3-to-1 Multiplexor};
+  \draw[gridgray, dashed, rounded corners=4pt, line width=0.7pt] (6.8, 0.25) rectangle (13.9, 3.75);
+
+  \node[anchor=east, text=okgreen, font=\sffamily\scriptsize\bfseries] (s0) at (9.65, 3.0) {ALU result (PC+4)};
+  \node[anchor=east, text=amber, font=\sffamily\scriptsize\bfseries] (s1) at (9.65, 2.15) {ALUOut (Branch)};
+  \node[anchor=east, text=violet, font=\sffamily\scriptsize\bfseries] (s2) at (9.65, 1.3) {Jump address};
+
+  \draw[draw=accent, fill=accentlight, rounded corners=7pt, line width=0.9pt] (10.15, 0.9) rectangle (11.45, 3.4);
+  \node[text=accent, font=\sffamily\scriptsize\bfseries] at (11.02, 2.15) {Mux};
+  \node[font=\sffamily\scriptsize] at (10.42, 3.0) {$00$};
+  \node[font=\sffamily\scriptsize] at (10.42, 2.15) {$01$};
+  \node[font=\sffamily\scriptsize] at (10.42, 1.3) {$10$};
+
+  \draw[->, okgreen, line width=0.85pt] (s0.east) -- (10.15, 3.0);
+  \draw[->, amber, line width=0.85pt] (s1.east) -- (10.15, 2.15);
+  \draw[->, violet, line width=0.85pt] (s2.east) -- (10.15, 1.3);
+  \draw[->, accent, line width=0.85pt] (10.8, 0.45) node[below, text=accent, font=\sffamily\scriptsize\bfseries] {PCSource (2 bits)} -- (10.8, 0.9);
+
+  \node[draw=ink, fill=fillgray, rounded corners=2pt, line width=0.9pt,
+        minimum width=0.95cm, minimum height=1.25cm, font=\sffamily\bfseries] (pc2) at (12.95, 2.15) {PC};
+  \draw[->, accent, line width=0.95pt] (11.45, 2.15) -- (pc2.west);
+\end{tikzpicture}
+\end{diagram}
