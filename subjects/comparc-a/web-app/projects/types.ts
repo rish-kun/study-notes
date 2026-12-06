@@ -79,6 +79,13 @@ export interface CoursePart {
   file: string; // file name of the released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
 }
 export interface Course {
+  /**
+   * The course id (UX round 5), the same on every part: lower case letters,
+   * digits, '-' and '_', 2 to 41 characters, for example 'comparc'. The parts
+   * share the reader's settings under '<id>:course-prefs' and the slides
+   * window follows the reader between them. Default: a slug of `name`.
+   */
+  id?: string;
   name?: string; // the course name, for example 'Computer Architecture' (default: docTitle)
   parts: CoursePart[];
   index: number; // which of `parts` this page is, from 0

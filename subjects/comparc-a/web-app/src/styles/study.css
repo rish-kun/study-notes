@@ -309,8 +309,8 @@
    stylesheet scopes those rules to .article and .practice). */
 
 .revise {
-  --measure: calc(35 * var(--fs-body));
-  --card-w: calc(56 * var(--fs-body));
+  --measure: min(calc(35 * var(--fs-body) + var(--sp-extra, 0px) / 2), calc(44 * var(--fs-body)));
+  --card-w: calc(56 * var(--fs-body) + var(--sp-extra, 0px));
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.65;

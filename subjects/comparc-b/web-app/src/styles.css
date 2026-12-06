@@ -2018,8 +2018,10 @@ body {
    area is narrower. */
 .article,
 .practice {
-  --measure: calc(35 * var(--fs-body));
-  --card-w: calc(56 * var(--fs-body));
+  /* --sp-extra: reading width beyond full cards beside the side panel (lib/panelLayout.ts);
+     cards take all of it, prose half of it, up to 44 x the body size */
+  --measure: min(calc(35 * var(--fs-body) + var(--sp-extra, 0px) / 2), calc(44 * var(--fs-body)));
+  --card-w: calc(56 * var(--fs-body) + var(--sp-extra, 0px));
 }
 
 /* ------------------------------------------------------------ reading grid

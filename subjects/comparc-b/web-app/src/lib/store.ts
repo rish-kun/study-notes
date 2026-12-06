@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { DOC } from './content';
 import project from '../../project.config.ts';
 import { altKey } from './keys';
+import { sharedLoad, sharedSave } from './coursePrefs';
 
 export interface Store<T> {
   get(): T;
@@ -76,7 +77,12 @@ export interface Settings {
   pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
 }
 
-const saved = readJSON(KEY) || {};
+// Course-wide (UX round 5): with `course` configured, these fields come from
+// the course's shared preferences (migrated from this part's key the first
+// time); the folded and opened contents groups stay with the part.
+const SHARED_SETTINGS = ['theme', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint'] as const;
+const ownSaved = readJSON(KEY) || {};
+const saved = { ...ownSaved, ...sharedLoad('settings', ownSaved, SHARED_SETTINGS) };
 
 export const settings = createStore<Settings>({
   theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
@@ -91,9 +97,22 @@ export const settings = createStore<Settings>({
 });
 
 let saveTimer: number | undefined;
+const saveSettings = () => {
+  saveTimer = undefined;
+  const s = settings.get();
+  writeJSON(KEY, s);
+  sharedSave('settings', s as unknown as Record<string, unknown>, SHARED_SETTINGS);
+};
 settings.subscribe(() => {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => writeJSON(KEY, settings.get()), 150);
+  saveTimer = window.setTimeout(saveSettings, 150);
+});
+// a change in the last moment before the reader leaves for the other part
+window.addEventListener('pagehide', () => {
+  if (saveTimer !== undefined) {
+    window.clearTimeout(saveTimer);
+    saveSettings();
+  }
 });
 
 // The reading position: the block at the top of the screen (bid), how far

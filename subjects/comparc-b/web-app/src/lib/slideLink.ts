@@ -42,6 +42,7 @@
 // out of the rail.
 
 import project from '../../project.config.ts';
+import { loadCourseDeckOut, saveCourseDeckOut } from './coursePrefs';
 
 // Every storage key, the channel and the window name carry the project's
 // storage prefix, so two notes files on one origin never cross talk.
@@ -982,9 +983,21 @@ function ssSet(key: string, v: string) {
   }
 }
 
-/** Remembers in this tab whether the slides are out, so a reload keeps the rail collapsed while the slides window links again. */
+/**
+ * Remembers in this tab whether the slides are out, so a reload keeps the
+ * rail collapsed while the slides window links again. With a course, also for
+ * the course (UX round 5): the next part opened in this tab starts with the
+ * rail collapsed while its slides window comes over (lib/courseCore.ts).
+ */
 export function saveOutFlag(out: boolean): void {
   ssSet(SS_OUT, out ? '1' : '');
+  saveCourseDeckOut(out);
+}
+
+/** Whether this tab had the slides out: the course's flag when a part of the course has set it, else this page's. */
+function loadOutFlag(): boolean {
+  const course = loadCourseDeckOut();
+  return course !== null ? course : ssGet(SS_OUT) === '1';
 }
 
 interface Wire {
@@ -1151,7 +1164,7 @@ export function browserNotesEnv(doc: string, aspect?: () => number): { env: Note
     deckUrl: (k) => deckUrlFor(window.location.href, k),
     loadSid: () => ssGet(SS_SID),
     saveSid: (sid) => ssSet(SS_SID, sid),
-    loadOut: () => ssGet(SS_OUT) === '1',
+    loadOut: loadOutFlag,
   };
   return { env, listen: w.listen };
 }

@@ -17,6 +17,7 @@ const config: ProjectConfig = {
     html: "CompArch_Notes_L21_L43.html"
   },
   course: {
+    id: "comparc",
     name: "Computer Architecture",
     index: 1,
     refs: [
@@ -221,7 +222,8 @@ const config: ProjectConfig = {
     selfChecks: [
       "./web-app/src/lib/searchNorm.check.ts",
       "./web-app/src/lib/recapEcho.check.ts",
-      "./web-app/src/lib/widgetMemoryCore.check.ts"
+      "./web-app/src/lib/widgetMemoryCore.check.ts",
+      "./web-app/src/lib/courseCore.check.ts"
     ],
     minFigures: 0,
     minQuestions: 0,

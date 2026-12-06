@@ -43,6 +43,7 @@ export interface PanelLayout {
   padL: number; // left pad of the notes
   right: number; // gap between the panel and the window's right edge
   read: number; // width of the reading area
+  extra: number; // reading area width beyond full width cards: the notes grow into it (cards fill it, prose takes half)
 }
 
 /** Everything the layout needs (b.2). savedW is the reader's width in px, or null for automatic. */
@@ -56,17 +57,13 @@ export function panelLayout(W: number, fs: number, focus: boolean, savedW: numbe
   const max = Math.floor(Math.min(P_CAP, 0.55 * W, W - side - PAD - GAP - (three ? read3 : measure)));
   const auto = Math.min(autoWidth(W, side, fs), max);
   const p = Math.max(P_MIN, Math.min(max, savedW == null ? auto : savedW));
-  let padL = PAD;
-  let right = 0;
-  if (!three) {
-    // two columns: notes, gap and panel as one centred group
-    const fit = (W - p - GAP - card) / 2;
-    padL = Math.max(PAD, fit);
-    right = Math.max(0, Math.min(fit, 2 * fit - PAD));
-  }
-  padL = Math.round(padL);
-  right = Math.round(right);
-  return { three, folded: !three, tight: !three && !focus, p, auto, min: P_MIN, max, padL, right, read: W - side - padL - GAP - p - right };
+  // Two columns as three: the notes start at the left pad and the panel sits
+  // flush right; the notes take any width beyond full cards (user decision
+  // 2026-12-07, replacing the centred group with equal outer margins).
+  const padL = PAD;
+  const right = 0;
+  const read = W - side - padL - GAP - p - right;
+  return { three, folded: !three, tight: !three && !focus, p, auto, min: P_MIN, max, padL, right, read, extra: Math.max(0, Math.floor(read - card)) };
 }
 
 /** The smallest window width at which three columns fit, for a body size. */

@@ -13,6 +13,7 @@ import { diagramUrl } from './content';
 import type { DiagramTone } from './content';
 import { createStore, useStore } from './store';
 import project from '../../project.config.ts';
+import { sharedLoad, sharedSave } from './coursePrefs';
 
 export type FigDark = 'invert' | 'paper';
 
@@ -21,14 +22,17 @@ export const FIG_DARK_DEFAULT: FigDark = 'invert';
 
 const KEY = `${project.storagePrefix}:figdark`;
 
+// Course-wide (UX round 5): the diagram style is shared by every part of the
+// course (lib/coursePrefs.ts), migrated from this key once.
 function read(): FigDark {
+  let own: string | null = null;
   try {
-    const v = window.localStorage.getItem(KEY);
-    if (v === 'invert' || v === 'paper') return v;
+    own = window.localStorage.getItem(KEY);
   } catch {
     /* storage blocked: keep the default for this session */
   }
-  return FIG_DARK_DEFAULT;
+  const v = sharedLoad('fig', own === 'invert' || own === 'paper' ? { dark: own } : {}, ['dark']).dark ?? own;
+  return v === 'invert' || v === 'paper' ? v : FIG_DARK_DEFAULT;
 }
 
 function apply(v: FigDark): void {
@@ -51,6 +55,7 @@ export function setFigDark(v: FigDark): void {
   } catch {
     /* storage blocked: the choice lasts for this session */
   }
+  sharedSave('fig', { dark: v }, ['dark']);
 }
 
 /* ------------------------------------------------------- tone of diagrams */

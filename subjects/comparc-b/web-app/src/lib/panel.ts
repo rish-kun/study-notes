@@ -22,6 +22,7 @@
 
 import { useLayoutEffect } from 'react';
 import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
+import { sharedLoad, sharedSave } from './coursePrefs';
 import { HAS_SLIDES, SLIDE_ORDER, pinsFoldedHere, slideAspect, slideFoldedHere, slideState, studyPins, studySlide } from './slideSync';
 import { pins } from './pins';
 import { captureAnchor, keepPlace, restoreAnchor } from './anchor';
@@ -45,9 +46,14 @@ export interface PanelPrefs {
   foldHint: boolean; // the first automatic fold toast has been shown
 }
 
+// Course-wide (UX round 5): the panel sizes and hints are shared by every
+// part of the course (lib/coursePrefs.ts), migrated from this key once.
+const SHARED_PANEL = ['w', 'split', 'bar', 'hint', 'foldHint'] as const;
+
 function loadPrefs(): PanelPrefs {
   const v = readJSON(PANEL_KEY);
-  const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const own = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const o = { ...own, ...sharedLoad('panel', own, SHARED_PANEL) };
   const num = (x: unknown, lo: number, hi: number) => (typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi ? x : null);
   return {
     w: num(o.w, 100, 4000),
@@ -61,12 +67,23 @@ function loadPrefs(): PanelPrefs {
 export const panelPrefs = createStore<PanelPrefs>(loadPrefs());
 
 let saveTimer: number | undefined;
+function savePrefs() {
+  saveTimer = undefined;
+  const p = panelPrefs.get();
+  writeJSON(PANEL_KEY, { v: 1, w: p.w, split: p.split, bar: p.bar, hint: p.hint, foldHint: p.foldHint });
+  sharedSave('panel', p as unknown as Record<string, unknown>, SHARED_PANEL);
+}
 function saveSoon(ms = 300) {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    const p = panelPrefs.get();
-    writeJSON(PANEL_KEY, { v: 1, w: p.w, split: p.split, bar: p.bar, hint: p.hint, foldHint: p.foldHint });
-  }, ms);
+  saveTimer = window.setTimeout(savePrefs, ms);
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (saveTimer !== undefined) {
+      window.clearTimeout(saveTimer);
+      savePrefs();
+    }
+  });
 }
 
 /* -------------------------------------------------------------- state */
@@ -157,7 +174,7 @@ function writeVars(st: PanelState, onlySide = false) {
   const side = document.querySelector<HTMLElement>('.side');
   const div = document.querySelector<HTMLElement>('.sp-div-col');
   if (!st.open || !st.L) {
-    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h']) app.style.removeProperty(v);
+    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h', '--sp-extra']) app.style.removeProperty(v);
     return;
   }
   const set = (el: HTMLElement | null, k: string, v: string) => {
@@ -172,6 +189,7 @@ function writeVars(st: PanelState, onlySide = false) {
     set(app, '--sp-w', st.L.p + 'px');
     set(app, '--sp-right', st.L.right + 'px');
     set(app, '--sp-pad-l', st.L.padL + 'px');
+    set(app, '--sp-extra', st.L.extra + 'px');
   }
   if (st.R) set(app, '--sp-slide-h', st.R.slideH + 'px');
   else app.style.removeProperty('--sp-slide-h');

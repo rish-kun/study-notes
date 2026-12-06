@@ -43,6 +43,7 @@ import {
 import type { SlideState } from './slides';
 import { FIRST_LECTURE, LECTURES, sourceOfKey } from './content';
 import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, useStore, writeJSON } from './store';
+import { sharedLoad, sharedSave } from './coursePrefs';
 import { SPY_LINE } from './scrollspy';
 import { captureAnchor, keepPlace } from './anchor';
 import { motionOK, motionTimeout } from './motion';
@@ -217,7 +218,9 @@ export function setStudyPins(folded: boolean): void {
 // The entry hint shows once per browser (UX round 4, item C): saved under
 // the page's storage prefix. The folded pane keeps its labelled Show slide.
 const FOLD_HINT_KEY = `${STORE_PREFIX}:hint-study-slide`;
-let foldToastShown = readJSON(FOLD_HINT_KEY) === true;
+// course-wide (UX round 5): once for the whole course, migrated from this key
+let foldToastShown =
+  readJSON(FOLD_HINT_KEY) === true || sharedLoad('hints', readJSON(FOLD_HINT_KEY) === true ? { studySlide: true } : {}, ['studySlide']).studySlide === true;
 let studyToastShown = false;
 let lastViewForFold = ui.get().view;
 ui.subscribe(() => {
@@ -233,6 +236,7 @@ ui.subscribe(() => {
   if (from === 'notes' && !foldToastShown && slideFoldedHere()) {
     foldToastShown = true;
     writeJSON(FOLD_HINT_KEY, true);
+    sharedSave('hints', { studySlide: true }, ['studySlide']);
     toast(`The slide follows your reading in Notes. Slides (${altKey('L')}) shows it here.`, 4200);
   }
 });

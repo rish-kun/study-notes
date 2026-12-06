@@ -22,7 +22,7 @@
 // every change. SyncDebug is the `debug=sync` overlay of both windows.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ALL_SECTIONS, DOC as CONTENT, LECTURES } from '../lib/content';
+import { ALL_SECTIONS, COURSE, DOC as CONTENT, LECTURES } from '../lib/content';
 import { DECK, PLACES, SLIDES } from '../lib/slides';
 import { createStore, toast, ui, useStore } from '../lib/store';
 import {
@@ -53,6 +53,8 @@ import {
   shortHash,
 } from '../lib/slideLink';
 import type { DeckLink, DeckStatus, LinkStats, Via, WireState } from '../lib/slideLink';
+import { COURSE_ID } from '../lib/coursePrefs';
+import { decodeHop, hopDeckUrl, hopGo, hopHere } from '../lib/courseCore';
 import { Scrubber, SlideImage, slideLabel } from './SlideRail';
 import { IconNext, IconPrev } from './Icons';
 import { IS_MAC, MOD_CMD, altKey, keyHint } from '../lib/keys';
@@ -162,6 +164,25 @@ export function startNotesLink(): void {
   }
   listen((raw, via, source) => link.receive(raw, via, source));
   window.addEventListener('pagehide', () => link.bye());
+
+  // UX round 5 (lib/courseCore.ts, the course hop): a slides window of
+  // another part of this course, opened from this tab, lost its notes page
+  // because this tab moved here (a course link, the part switch, Back or
+  // Forward). Send it to this part's slides, paired with this page; it loads
+  // them itself and links as usual. Only the window that opened it hears it.
+  if (COURSE && COURSE_ID) {
+    const course = COURSE_ID;
+    const here = COURSE.index;
+    window.addEventListener('message', (e: MessageEvent) => {
+      const h = decodeHop(e.data, course, COURSE.parts.length);
+      if (!h || h.t !== 'here' || h.part === here || !e.source) return;
+      try {
+        (e.source as Window).postMessage(hopGo(course, here, link.sid()), '*');
+      } catch {
+        /* the window went away */
+      }
+    });
+  }
 }
 
 /* ------------------------------------------------------ the slides window */
@@ -233,6 +254,67 @@ function applyRemote(st: WireState) {
   setTheme(st.theme);
 }
 
+/**
+ * The course hop, slides window side (UX round 5, lib/courseCore.ts). While
+ * no notes page is linked, say "here, part N" to the window that opened this
+ * one (the reader's tab) twice a second. When the tab now shows another part
+ * of the course, that page answers with its part and session, and this window
+ * loads that part's slides page itself, paired with it. No window is opened;
+ * a window that was not opened from a notes tab has no opener and never hops.
+ */
+function startDeckHop(link: DeckLink): () => void {
+  if (!COURSE || !COURSE_ID) return () => {};
+  const course = COURSE_ID;
+  const parts = COURSE.parts;
+  const me = COURSE.index;
+  let moving = false;
+  const opener = (): Window | null => {
+    try {
+      const op = window.opener as Window | null;
+      return op && !op.closed ? op : null;
+    } catch {
+      return null;
+    }
+  };
+  const unlinked = () => {
+    const s = link.status();
+    return s === 'waiting' || s === 'alone' || s === 'connecting';
+  };
+  const say = () => {
+    if (moving || !unlinked()) return;
+    const op = opener();
+    if (!op) return;
+    try {
+      op.postMessage(hopHere(course, me), '*');
+    } catch {
+      /* the tab is between pages: the next tick tries again */
+    }
+  };
+  const onMessage = (e: MessageEvent) => {
+    const h = decodeHop(e.data, course, parts.length);
+    if (!h || h.t !== 'go' || h.part === me || moving || !unlinked()) return;
+    const op = opener();
+    if (!op || e.source !== op) return;
+    moving = true;
+    try {
+      window.location.replace(hopDeckUrl(window.location.href, parts[h.part], h.k));
+    } catch {
+      moving = false;
+    }
+  };
+  window.addEventListener('message', onMessage);
+  const t = window.setInterval(say, 500);
+  // at once when the notes page says bye (the tab is leaving for another page)
+  const unsub = deckUi.subscribe(() => {
+    if (unlinked()) say();
+  });
+  return () => {
+    window.removeEventListener('message', onMessage);
+    window.clearInterval(t);
+    unsub();
+  };
+}
+
 /** Starts this window's end of the link. Returns the uninstall function. */
 function startDeckLink(): () => void {
   const { env, listen } = browserDeckEnv(docId());
@@ -266,7 +348,9 @@ function startDeckLink(): () => void {
   window.addEventListener('pagehide', onHide);
   document.addEventListener('visibilitychange', onVis);
   link.start();
+  const stopHop = startDeckHop(link);
   return () => {
+    stopHop();
     unsub();
     unlisten();
     window.removeEventListener('pagehide', onHide);

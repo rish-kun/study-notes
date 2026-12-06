@@ -30,8 +30,8 @@ const TWO: [number, number, number, number, number, number, number, number][] = 
   [1280, 390, 356, 267, 28, 0, 834, 834],
   [1440, 439, 405, 304, 28, 0, 945, 945],
   [1470, 434, 400, 300, 28, 0, 980, 980],
-  [1680, 592, 558, 419, 40, 40, 980, 980],
-  [1920, 720, 686, 515, 96, 96, 980, 980],
+  [1680, 592, 558, 419, 28, 0, 1032, 980],
+  [1920, 720, 686, 515, 28, 0, 1144, 980],
 ];
 for (const [W, p, iw, ih, padL, right, read, cards] of TWO) {
   const L = panelLayout(W, MED, true, null);
@@ -54,11 +54,11 @@ for (const [W, p, iw, ih, padL, right, read, cards] of TWO) {
     eq(`${n} Focus off: same reading area`, F.read, read);
   }
 }
-// at 1680 and 1920 the left margin of the cards equals the right margin of the panel
-for (const W of [1680, 1920]) {
+// two columns leave no outer margins: the notes take the width beyond full cards
+for (const [W, extra] of [[1470, 0], [1680, 52], [1920, 164], [2054, 298]] as const) {
   const L = panelLayout(W, MED, true, null);
-  const cardsLeft = L.padL + (L.read - Math.min(L.read, 56 * MED)) / 2;
-  eq(`centred group ${W}`, cardsLeft, L.right);
+  eq(`two columns ${W} flush right`, L.right, 0);
+  eq(`two columns ${W} extra`, L.extra, extra);
 }
 
 /* ----------------------------------------- b.3 three columns, medium text */

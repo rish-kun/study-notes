@@ -13,6 +13,12 @@
           var s = JSON.parse(localStorage.getItem('%NOTES_STORE%:v1') || '{}');
           if (s.theme) theme = s.theme;
           if (s.fs) fs = String(s.fs);
+          // a course's shared settings win (src/lib/coursePrefs.ts)
+          var ck = '%NOTES_COURSE_PREFS%';
+          var c = ck ? JSON.parse(localStorage.getItem(ck) || '{}') : {};
+          var cs = (c.sections && c.sections.settings) || {};
+          if (cs.theme) theme = cs.theme;
+          if (cs.fs) fs = String(cs.fs);
         } catch (e) {}
         var dark = theme === 'dark' ||
           (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);

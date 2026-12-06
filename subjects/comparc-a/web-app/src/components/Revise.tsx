@@ -4,6 +4,7 @@ import { DOC, LECTURES, SHORT_LECTURE_FILTER, UNIT_LABEL } from '../lib/content'
 import type { Chapter, LectureId } from '../lib/content';
 import type { Block, Inline } from '../lib/parser';
 import { createStore, useStore } from '../lib/store';
+import { sharedLoad, sharedSave } from '../lib/coursePrefs';
 import { goTo } from '../lib/nav';
 import { Blocks, Inl } from './Render';
 import { groupEm, observeUnits } from '../lib/units';
@@ -88,7 +89,16 @@ interface ReviseState {
 const rev = createStore<ReviseState>({
   kinds: { recap: true, formula: true, trap: true, keyidea: false },
   lecture: 'all',
-  hide: false,
+  // course-wide (UX round 5): the reader's "Hide answers" choice is kept for
+  // every part of the course (lib/coursePrefs.ts; nothing without a course)
+  hide: sharedLoad('revise', {}, ['hide']).hide === true,
+});
+let lastHide = rev.get().hide;
+rev.subscribe(() => {
+  const h = rev.get().hide;
+  if (h === lastHide) return;
+  lastHide = h;
+  sharedSave('revise', { hide: h }, ['hide']);
 });
 
 function Count({ n }: { n: number }) {
