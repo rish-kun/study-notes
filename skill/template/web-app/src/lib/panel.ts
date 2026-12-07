@@ -21,13 +21,15 @@
 // (double click, Enter, Option Shift 0) animates for 160ms.
 
 import { useLayoutEffect } from 'react';
-import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
-import { HAS_SLIDES, SLIDE_ORDER, slideAspect, slideState } from './slideSync';
+import { STORE_PREFIX, clearToast, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
+import { sharedLoad, sharedSave } from './coursePrefs';
+import { HAS_SLIDES, SLIDE_ORDER, pinsFoldedHere, slideAspect, slideFoldedHere, slideState, studyPins, studySlide } from './slideSync';
 import { pins } from './pins';
 import { captureAnchor, keepPlace, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
 import { motionOK, motionTimeout } from './motion';
 import { IS_MAC } from './keys';
+import { panelBusy, panelHints, panelSay, setPanelProbe } from './panelHint';
 import { BAR_H, TOPBAR, dragHeight, dragWidth, panelLayout, rowLayout, squeezeForStack, wheelPx } from './panelLayout';
 import type { PanelLayout, RowLayout } from './panelLayout';
 
@@ -45,9 +47,14 @@ export interface PanelPrefs {
   foldHint: boolean; // the first automatic fold toast has been shown
 }
 
+// Course-wide (UX round 5): the panel sizes and hints are shared by every
+// part of the course (lib/coursePrefs.ts), migrated from this key once.
+const SHARED_PANEL = ['w', 'split', 'bar', 'hint', 'foldHint'] as const;
+
 function loadPrefs(): PanelPrefs {
   const v = readJSON(PANEL_KEY);
-  const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const own = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const o = { ...own, ...sharedLoad('panel', own, SHARED_PANEL) };
   const num = (x: unknown, lo: number, hi: number) => (typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi ? x : null);
   return {
     w: num(o.w, 100, 4000),
@@ -61,12 +68,23 @@ function loadPrefs(): PanelPrefs {
 export const panelPrefs = createStore<PanelPrefs>(loadPrefs());
 
 let saveTimer: number | undefined;
+function savePrefs() {
+  saveTimer = undefined;
+  const p = panelPrefs.get();
+  writeJSON(PANEL_KEY, { v: 1, w: p.w, split: p.split, bar: p.bar, hint: p.hint, foldHint: p.foldHint });
+  sharedSave('panel', p as unknown as Record<string, unknown>, SHARED_PANEL);
+}
 function saveSoon(ms = 300) {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    const p = panelPrefs.get();
-    writeJSON(PANEL_KEY, { v: 1, w: p.w, split: p.split, bar: p.bar, hint: p.hint, foldHint: p.foldHint });
-  }, ms);
+  saveTimer = window.setTimeout(savePrefs, ms);
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    if (saveTimer !== undefined) {
+      window.clearTimeout(saveTimer);
+      savePrefs();
+    }
+  });
 }
 
 /* -------------------------------------------------------------- state */
@@ -75,6 +93,7 @@ export interface PanelState {
   open: boolean; // the panel is on screen (has-side)
   slide: boolean; // the slide card is in it
   out: boolean; // the slides are in the separate window
+  away: boolean; // the slide is folded away in Practice or Revise (UX round 1, lib/slideSync.ts studySlide)
   pinsIn: boolean; // at least one pin
   row: boolean; // the row divider shows (slide card and pins)
   folded: boolean; // the contents rail is not a permanent rail (is-folded)
@@ -84,7 +103,9 @@ export interface PanelState {
 
 const FS_PX: Record<number, number> = { 1: 16, 2: 17.5, 3: 19.5 };
 
-export const panel = createStore<PanelState>({ open: false, slide: false, out: false, pinsIn: false, row: false, folded: false, L: null, R: null });
+export const panel = createStore<PanelState>({ open: false, slide: false, out: false, away: false, pinsIn: false, row: false, folded: false, L: null, R: null });
+// lib/panelHint.ts places its messages by what the panel shows
+setPanelProbe(() => panel.get());
 
 // a drag or a scroll in progress asks for this width instead of the saved one
 let liveW: number | null | undefined;
@@ -124,12 +145,14 @@ function curAspect(): number {
 function compute(): PanelState {
   const s = settings.get();
   const out = slideState.get().out;
-  const slide = HAS_SLIDES && s.slides && !out;
-  const pinsIn = pins.get().list.length > 0;
+  const away = slideFoldedHere();
+  const slide = HAS_SLIDES && s.slides && !out && !away;
+  // pinned diagrams folded away in Practice or Revise (round 3, item F) leave the panel
+  const pinsIn = pins.get().list.length > 0 && !pinsFoldedHere();
   const open = slide || pinsIn;
   const row = slide && pinsIn;
   if (!open || typeof document === 'undefined') {
-    return { open: false, slide, out: HAS_SLIDES && s.slides && out, pinsIn, row, folded: s.focus, L: null, R: null };
+    return { open: false, slide, out: HAS_SLIDES && s.slides && out, away, pinsIn, row, folded: s.focus, L: null, R: null };
   }
   const { W, H } = viewport();
   const prefs = panelPrefs.get();
@@ -140,7 +163,7 @@ function compute(): PanelState {
     if (liveH) R = { ...R, slideH: liveH.h, bar: liveH.bar };
     else if (!squeezeOff && allNeed && pins.get().view === 'all') R = squeezeForStack(R, allNeed.room, allNeed.want);
   }
-  return { open, slide, out: HAS_SLIDES && s.slides && out, pinsIn, row, folded: s.focus || L.folded, L, R };
+  return { open, slide, out: HAS_SLIDES && s.slides && out, away, pinsIn, row, folded: s.focus || L.folded, L, R };
 }
 
 function appEl(): HTMLElement | null {
@@ -154,7 +177,7 @@ function writeVars(st: PanelState, onlySide = false) {
   const side = document.querySelector<HTMLElement>('.side');
   const div = document.querySelector<HTMLElement>('.sp-div-col');
   if (!st.open || !st.L) {
-    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h']) app.style.removeProperty(v);
+    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h', '--sp-extra']) app.style.removeProperty(v);
     return;
   }
   const set = (el: HTMLElement | null, k: string, v: string) => {
@@ -169,13 +192,14 @@ function writeVars(st: PanelState, onlySide = false) {
     set(app, '--sp-w', st.L.p + 'px');
     set(app, '--sp-right', st.L.right + 'px');
     set(app, '--sp-pad-l', st.L.padL + 'px');
+    set(app, '--sp-extra', st.L.extra + 'px');
   }
   if (st.R) set(app, '--sp-slide-h', st.R.slideH + 'px');
   else app.style.removeProperty('--sp-slide-h');
 }
 
 function same(a: PanelState, b: PanelState): boolean {
-  if (a.open !== b.open || a.slide !== b.slide || a.out !== b.out || a.pinsIn !== b.pinsIn || a.row !== b.row || a.folded !== b.folded) return false;
+  if (a.open !== b.open || a.slide !== b.slide || a.out !== b.out || a.away !== b.away || a.pinsIn !== b.pinsIn || a.row !== b.row || a.folded !== b.folded) return false;
   const la = a.L;
   const lb = b.L;
   if (!la !== !lb) return false;
@@ -223,14 +247,16 @@ export function relayout(onlySide = false, later = false): void {
 /* -------------------------------------------------------------- hints */
 
 const OPT = IS_MAC ? '⌥' : 'Alt+';
-const HINT_RESIZE = `Drag the edge of the side panel to resize it. ${OPT} scroll over it also resizes.`;
+const HINT_RESIZE = "Drag the panel's edge to resize it"; // said in the panel, under the slide (finesse SP2)
 const HINT_FOLD = 'Contents are folded to make room. The menu button opens them.';
 
 const queue: string[] = [];
 let queueTimer: number | undefined;
 let queueUnsub: (() => void) | null = null;
 
-// One time hints wait until the toast on screen (Slides on, the first pin) has gone.
+// One time hints wait until the message on screen (the top bar slot, or the
+// panel's own line: Slides on, the first pin) has gone.
+const busy = () => !!ui.get().toast || panelBusy();
 function hintSoon(msg: string) {
   if (!queue.includes(msg)) queue.push(msg);
   pump();
@@ -238,23 +264,32 @@ function hintSoon(msg: string) {
 function pump() {
   if (queueTimer !== undefined || queueUnsub) return;
   if (!queue.length) return;
-  if (ui.get().toast) {
-    queueUnsub = ui.subscribe(() => {
-      if (ui.get().toast) return;
+  if (busy()) {
+    const again = () => {
+      if (busy()) return;
       queueUnsub?.();
       queueUnsub = null;
       pump();
-    });
+    };
+    const a = ui.subscribe(again);
+    const b = panelHints.subscribe(again);
+    queueUnsub = () => {
+      a();
+      b();
+    };
     return;
   }
   queueTimer = window.setTimeout(() => {
     queueTimer = undefined;
-    if (ui.get().toast) return pump();
+    if (busy()) return pump();
     const msg = queue.shift();
     // a hint about a panel that has closed meanwhile is dropped (it shows next time)
     const st = panel.get();
     const still = msg === HINT_FOLD ? !!(st.open && st.L?.tight) : st.open;
-    if (msg && still) toast(msg);
+    if (msg && still) {
+      if (msg === HINT_RESIZE) panelSay(msg);
+      else toast(msg);
+    }
     else if (msg === HINT_FOLD) panelPrefs.set({ foldHint: false });
     else if (msg === HINT_RESIZE) panelPrefs.set({ hint: false });
     if (msg && !still) saveSoon();
@@ -314,6 +349,22 @@ function install(): () => void {
     relayout(false, true);
   });
   const u4 = panelPrefs.subscribe(() => relayout());
+  // the slide folds away in Practice and Revise and comes back in Notes
+  let lastUiView = ui.get().view;
+  const u5 = ui.subscribe(() => {
+    const v = ui.get().view;
+    if (v === lastUiView) return;
+    lastUiView = v;
+    relayout(false, true);
+  });
+  const u6 = studySlide.subscribe(() => relayout(false, true));
+  const u7 = studyPins.subscribe(() => relayout(false, true));
+  // a status message about the panel being closed or the slides hidden goes once the panel opens
+  const u8 = panel.subscribe(() => {
+    if (!panel.get().open) return;
+    clearToast('panel-closed');
+    clearToast('slides-hidden');
+  });
   let raf = 0;
   const onResize = () => {
     cancelAnimationFrame(raf);
@@ -327,6 +378,10 @@ function install(): () => void {
     u2();
     u3();
     u4();
+    u5();
+    u6();
+    u7();
+    u8();
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
   };
@@ -529,7 +584,7 @@ export function resetPanel(): void {
     saveSoon();
     relayout();
   });
-  toast('Panel sizes reset');
+  // the panel visibly returns to its size; no status message (4.6)
 }
 
 /* ------------------------------------------------------------ dragging */

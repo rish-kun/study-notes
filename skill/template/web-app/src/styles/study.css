@@ -31,6 +31,8 @@
 .qa-q .qa-mark {
   width: 1.15em;
   height: 1.15em;
+  margin-right: 0.45em; /* CC3 */
+  vertical-align: -0.2em;
   transition: color var(--dur-2) var(--ease-std);
 }
 
@@ -73,7 +75,7 @@
   border-top: 1px solid color-mix(in srgb, var(--ok) 22%, var(--border));
   background: var(--surface);
   font-family: var(--font-ui);
-  font-size: 0.84em;
+  font-size: 0.86em; /* QS4 */
   line-height: 1.3;
 }
 .qa > .qa-s:last-child .qa-grade {
@@ -88,7 +90,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  min-height: 32px;
+  min-height: var(--ctl-h-sm); /* QS4 */
   padding: 4px 12px 4px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -139,7 +141,7 @@
 }
 .pr-score-lec {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .pr-bar {
   display: flex;
@@ -182,7 +184,8 @@
 .pr-filters .seg button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  padding-inline: 7px; /* PR4: no orphan lecture on a second row (6px if a long lecture label still wraps) */
 }
 .pr-status .grade-mark {
   width: 0.95em;
@@ -204,20 +207,20 @@
 }
 .pr-chips-hint {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .pr-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: var(--ctl-h-sm); /* PR5 */
   padding: 2px 11px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   background: var(--surface);
   color: var(--text-muted);
-  font-size: 0.84rem;
-  font-weight: 550;
+  font-size: var(--t-ui);
+  font-weight: 500;
   white-space: nowrap;
   transition:
     background-color var(--dur-1) var(--ease-std),
@@ -248,13 +251,13 @@
   font-family: var(--font-ui);
 }
 .pr-btn {
-  min-height: 32px;
+  min-height: var(--ctl-h); /* PR5 */
   padding: 4px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.86rem;
+  font-size: var(--t-ui);
   font-weight: 600;
   transition:
     background-color var(--dur-1) var(--ease-std),
@@ -266,7 +269,7 @@
 .pr-btn-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--surface);
+  color: var(--on-accent);
 }
 .pr-btn-primary:hover {
   background: color-mix(in srgb, var(--accent) 86%, var(--text));
@@ -294,7 +297,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  font-size: 0.86rem;
+  font-size: var(--t-ui);
 }
 
 .pr-notes > .pr-stale {
@@ -309,8 +312,8 @@
    stylesheet scopes those rules to .article and .practice). */
 
 .revise {
-  --measure: calc(35 * var(--fs-body));
-  --card-w: calc(56 * var(--fs-body));
+  --measure: min(calc(35 * var(--fs-body) + var(--sp-extra, 0px) / 2), calc(44 * var(--fs-body)));
+  --card-w: calc(56 * var(--fs-body) + var(--sp-extra, 0px));
   font-family: var(--font-body);
   font-size: var(--fs-body);
   line-height: 1.65;
@@ -421,7 +424,7 @@
   margin-bottom: 0.5em;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.78em;
+  font-size: 0.8em;
   line-height: 1.4;
 }
 .rv-sec {
@@ -475,4 +478,172 @@
   .sol-reveal .sol-body {
     border-radius: 0 0 var(--radius) var(--radius);
   }
+}
+
+/* ------------------------------------- UX round 1, Engineer 2: practice
+   The review queue first (Next to review with its due count), then the
+   per lecture progress folded into a one line disclosure. */
+
+.pr-queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 1.4em;
+  font-family: var(--font-ui);
+}
+.pr-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.pr-due .grade-mark {
+  width: 0.95em;
+  height: 0.95em;
+}
+.pr-progress {
+  margin-top: 1.3em;
+  font-family: var(--font-ui);
+}
+.pr-progress > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  cursor: pointer;
+  list-style: none;
+}
+.pr-progress > summary::-webkit-details-marker {
+  display: none;
+}
+.pr-progress > summary::before {
+  content: '';
+  align-self: center;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-1) var(--ease-std);
+}
+.pr-progress[open] > summary::before {
+  transform: rotate(45deg);
+}
+.pr-progress > summary:hover {
+  color: var(--text);
+}
+.pr-progress-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.pr-progress-sum {
+  font-variant-numeric: tabular-nums;
+}
+.pr-progress > .pr-scores {
+  margin-top: 0.9em;
+}
+
+@media print {
+  .pr-queue,
+  .pr-progress {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------- UX round 3, Engineer 2: Revise
+   Recall order: the two parts of the feed with answers hidden. */
+
+.rv-phase {
+  margin-top: 2.2em;
+  font-family: var(--font-ui);
+}
+.rv-phase-after {
+  margin-top: 3em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--border);
+}
+.rv-phase-title {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.rv-phase-note {
+  margin-top: 0.2em;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+@media print {
+  .rv-phase {
+    display: none;
+  }
+}
+
+/* ------------------------------------- UX round 3, Engineer 2: queue
+   PR1 (finesse): the running queue reports from the top bar (Practice.tsx
+   QueueChip). Only the finished block stays, at the end of the list, in the
+   flow, with the standard card look. */
+
+.pr-queuebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 1.6em;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.flow > .pr-queuebar {
+  max-width: var(--card-w);
+}
+.pr-queuebar-text strong {
+  margin-right: 0.35em;
+}
+.pr-queuebar.is-done {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+}
+@media print {
+  .pr-queuebar {
+    display: none;
+  }
+}
+
+/* ------------------------------------- UX round 4, Engineer 2: Revise
+   The jumps between Recall and Check sit beside each part's title. */
+
+.rv-phase-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.rv-phase-jump {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rv-phase-jump:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.rv-phase:focus {
+  outline: none;
+}
+.rv-phase:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
 }

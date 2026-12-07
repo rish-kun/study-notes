@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { DOC } from './content';
 import project from '../../project.config.ts';
-import { altKey } from './keys';
+import { sharedLoad, sharedSave } from './coursePrefs';
 
 export interface Store<T> {
   get(): T;
@@ -68,12 +68,20 @@ export interface Settings {
   revealAll: boolean;
   focus: boolean;
   collapsed: Record<string, true>;
+  // Lecture groups in the contents the reader opened by hand (UX round 1):
+  // by default only the group being read is open; `collapsed` closes even that.
+  opened: Record<string, true>;
   slides: boolean; // the lecture slide follows the reader in the left rail (default off)
   slidesHint: boolean; // the first use toast has been shown
   pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
 }
 
-const saved = readJSON(KEY) || {};
+// Course-wide (UX round 5): with `course` configured, these fields come from
+// the course's shared preferences (migrated from this part's key the first
+// time); the folded and opened contents groups stay with the part.
+const SHARED_SETTINGS = ['theme', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint'] as const;
+const ownSaved = readJSON(KEY) || {};
+const saved = { ...ownSaved, ...sharedLoad('settings', ownSaved, SHARED_SETTINGS) };
 
 export const settings = createStore<Settings>({
   theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
@@ -81,15 +89,29 @@ export const settings = createStore<Settings>({
   revealAll: saved.revealAll === true,
   focus: saved.focus === true,
   collapsed: saved.collapsed && typeof saved.collapsed === 'object' ? saved.collapsed : {},
+  opened: saved.opened && typeof saved.opened === 'object' ? saved.opened : {},
   slides: saved.slides === true,
   slidesHint: saved.slidesHint === true,
   pinsHint: saved.pinsHint === true,
 });
 
 let saveTimer: number | undefined;
+const saveSettings = () => {
+  saveTimer = undefined;
+  const s = settings.get();
+  writeJSON(KEY, s);
+  sharedSave('settings', s as unknown as Record<string, unknown>, SHARED_SETTINGS);
+};
 settings.subscribe(() => {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => writeJSON(KEY, settings.get()), 150);
+  saveTimer = window.setTimeout(saveSettings, 150);
+});
+// a change in the last moment before the reader leaves for the other part
+window.addEventListener('pagehide', () => {
+  if (saveTimer !== undefined) {
+    window.clearTimeout(saveTimer);
+    saveSettings();
+  }
 });
 
 // The reading position: the block at the top of the screen (bid), how far
@@ -103,6 +125,11 @@ export interface ReadPos {
   frac?: number;
   y?: number;
   h?: string;
+  // Inside an open solution (UX round 1): the step at the top of the screen,
+  // as its index among the solution's steps (scrollspy.ts solSteps) and how
+  // far past its top the screen starts. Restored when the solution is open
+  // again; otherwise the question's heading is the place.
+  sub?: { i: number; off: number };
 }
 
 export function loadScroll(): ReadPos | null {
@@ -149,7 +176,11 @@ export function saveLecturePos(lec: string, v: ReadPos) {
 export interface UI {
   view: 'notes' | 'practice' | 'revise';
   active: string; // id of the heading currently being read
-  solOpen: Record<string, boolean>; // per-question overrides of revealAll
+  solOpen: Record<string, boolean>; // Notes: per-question overrides of revealAll (persisted, keyed by question key)
+  // Practice: its own per-question overrides, never persisted and never read
+  // by Notes, so a solution opened in Notes does not show in Practice and the
+  // other way round (UX round 1). QA.tsx picks the map by its `prefix`.
+  practiceOpen: Record<string, boolean>;
   lightbox: number | null; // figure number
   search: boolean;
   help: boolean;
@@ -169,13 +200,20 @@ function loadSolOpen(): Record<string, boolean> {
   const v = readJSON(SOL_KEY);
   const out: Record<string, boolean> = {};
   if (!v || typeof v !== 'object') return out;
-  for (const q of DOC.questions) if (typeof v[q.key] === 'boolean') out[q.qid] = v[q.key];
+  for (const q of DOC.questions) if (typeof v[q.key] === 'boolean') out[q.key] = v[q.key];
   return out;
 }
 
+// The session map holds a question under its stable key (the toggle in
+// QA.tsx) or under "q<n>" (a search jump into a solution, lib/nav.ts); both
+// are saved under the key. Before UX round 1 only "q<n>" was read here, so a
+// solution opened with its own button was never saved and a reload closed it.
 function saveSolOpen(open: Record<string, boolean>) {
   const out: Record<string, boolean> = {};
-  for (const q of DOC.questions) if (typeof open[q.qid] === 'boolean') out[q.key] = open[q.qid];
+  for (const q of DOC.questions) {
+    const v = typeof open[q.key] === 'boolean' ? open[q.key] : open[q.qid];
+    if (typeof v === 'boolean') out[q.key] = v;
+  }
   writeJSON(SOL_KEY, out);
 }
 
@@ -183,6 +221,7 @@ export const ui = createStore<UI>({
   view: 'notes',
   active: '',
   solOpen: loadSolOpen(),
+  practiceOpen: {},
   lightbox: null,
   search: false,
   help: false,
@@ -202,18 +241,33 @@ ui.subscribe(() => {
 });
 
 let toastTimer: number | undefined;
-/** Show a toast for ms milliseconds (2.8 s unless a message needs longer). */
-export function toast(msg: string, ms = 2800) {
+let toastTopic = '';
+/**
+ * Show a status message in the top bar slot (Chrome.tsx TopMessage) for ms milliseconds: 2.8 s, 4 s when it names a shortcut. One at a time; a new one replaces the old.
+ * `topic` names the state the message describes ("slides-hidden", "panel-closed"); clearToast(topic) takes it down as soon as that state ends.
+ */
+export function toast(msg: string, ms = 2800, topic = '') {
   ui.set({ toast: msg });
+  toastTopic = topic;
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => ui.set({ toast: '' }), ms);
+  toastTimer = window.setTimeout(() => {
+    toastTopic = '';
+    ui.set({ toast: '' });
+  }, ms);
+}
+
+/** Clears the status message now if it is about `topic` (a message about a state that no longer holds). */
+export function clearToast(topic: string) {
+  if (!topic || toastTopic !== topic || !ui.get().toast) return;
+  window.clearTimeout(toastTimer);
+  toastTopic = '';
+  ui.set({ toast: '' });
 }
 
 export function toggleRevealAll() {
   const next = !settings.get().revealAll;
   settings.set({ revealAll: next });
-  ui.set({ solOpen: {} });
-  toast(next ? 'All solutions shown' : 'All solutions hidden');
+  ui.set({ solOpen: {}, practiceOpen: {} }); // the switch shows the state; no status message (4.6)
 }
 
 // Focus mode on or off: the Focus button in the top bar, the Aa panel switch
@@ -223,7 +277,7 @@ export function toggleFocus(via: 'button' | 'alt' | 'key' = 'button') {
   const next = !settings.get().focus;
   settings.set({ focus: next });
   ui.set({ drawer: false });
-  if (via !== 'button') toast(next ? `Focus mode on. Press ${via === 'alt' ? altKey('F') : 'f'} to leave` : 'Focus mode off');
+  // no status message: the Focus button's pressed state and the contents say it (4.6)
 }
 
 // The theme actually shown: "system" follows the operating system.
@@ -240,8 +294,7 @@ export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light'
 // from whatever is on screen now. "System" stays available in the options menu.
 export function toggleTheme() {
   const next = resolveTheme() === 'dark' ? 'light' : 'dark';
-  settings.set({ theme: next });
-  toast(`Theme: ${next}`);
+  settings.set({ theme: next }); // the page itself shows it (4.6)
 }
 
 // Kept for compatibility; the shell now uses toggleTheme.
@@ -249,5 +302,9 @@ export function cycleTheme() {
   const order: ThemeChoice[] = ['system', 'light', 'dark'];
   const next = order[(order.indexOf(settings.get().theme) + 1) % order.length];
   settings.set({ theme: next });
-  toast(`Theme: ${next}`);
 }
+
+// A message that the slides are hidden goes as soon as they show again.
+settings.subscribe(() => {
+  if (settings.get().slides) clearToast('slides-hidden');
+});

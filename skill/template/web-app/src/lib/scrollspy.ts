@@ -16,6 +16,25 @@ import { captureAnchor } from './anchor';
 import { noteJump } from './linkNav';
 import { UNIT_CLASS } from './units';
 import { cancelLanding, isLanding, land, landAtStart, onLanded } from './jump';
+import { lectureNumbers, rankGroups } from './searchNorm';
+import { LANDMARKS_BY_SEC } from './landmarks';
+
+// "#lecture-25" (UX round 3): a lecture asked for by number, from another
+// part of the course (its lecture search, or a link that names a lecture).
+// It names the opener of the best lecture group on this page that holds it
+// (rankGroups); '' when none does.
+function lectureHashTarget(hash: string): string {
+  const m = /^lecture-(\d{1,3})$/.exec(hash);
+  if (!m) return '';
+  const n = parseInt(m[1], 10);
+  const groups = LECTURES.map((l) => ({ id: l.id, nums: lectureNumbers(l.label, l.n) }));
+  // best first: the group that starts at the lecture (UX round 4: "lecture 25"
+  // is "Lectures 25 to 27", not "21 to 25"), as the search ranks them
+  for (const i of rankGroups(groups, n)) {
+    if (document.getElementById(`lecture-${groups[i].id}`)) return `lecture-${groups[i].id}`;
+  }
+  return '';
+}
 
 // The active heading is the last one whose top is above this share of the
 // viewport height (a reading line, not a fixed pixel offset). The slide
@@ -34,6 +53,11 @@ export const resume = createStore<ReadPos>(loadScroll() || EMPTY);
 // The "Back where you left off" note shown after a restore on load.
 export const resumeNote = createStore<{ on: boolean }>({ on: false });
 
+// The ### sub heading being read inside the active section (the contents
+// show it under "In this section"); '' when the section has none above the
+// reading line. Written by the scrollspy with the active heading.
+export const subSpy = createStore<{ id: string }>({ id: '' });
+
 // A position worth offering to continue from: past the first screen.
 export function isDeep(p: ReadPos): boolean {
   if (!p.id || !TITLE_BY_ID[p.id]) return false;
@@ -50,6 +74,43 @@ function sectionOf(el: Element): string {
   return el.closest('section[aria-labelledby]')?.getAttribute('aria-labelledby') || '';
 }
 
+// The steps of a question card's open solution, in reading order: each block
+// of the solution body, with every item of a list as a step of its own.
+// Empty when the solution is closed.
+function solSteps(card: Element): HTMLElement[] {
+  const qa = card.classList.contains('qa') ? card : card.querySelector(':scope > .qa');
+  const body = qa?.querySelector(':scope > .qa-s.is-open .sol-body');
+  if (!body || body.closest('[hidden]')) return [];
+  const out: HTMLElement[] = [];
+  for (const el of Array.from(body.children) as HTMLElement[]) {
+    if (el.tagName === 'OL' || el.tagName === 'UL') out.push(...(Array.from(el.children) as HTMLElement[]));
+    else out.push(el);
+  }
+  return out;
+}
+
+function topBarBottom(): number {
+  const bar = document.querySelector('.topbar');
+  return bar ? bar.getBoundingClientRect().bottom : 0;
+}
+
+// The step of an open solution at the top of the screen (the last one that
+// starts at or above the bottom of the top bar), or null above the solution.
+function stepAtTop(card: HTMLElement): { i: number; off: number } | null {
+  const steps = solSteps(card);
+  if (!steps.length) return null;
+  const bar = topBarBottom();
+  let pick = -1;
+  for (let i = 0; i < steps.length; i++) {
+    const r = steps[i].getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    if (r.top <= bar + 1) pick = i;
+    else break;
+  }
+  if (pick < 0) return null;
+  return { i: pick, off: Math.round(-steps[pick].getBoundingClientRect().top) };
+}
+
 // The block at the top of the screen, as a position. Null in the document
 // head (above the first chapter), so going back to the top keeps the place.
 function capturePos(): ReadPos | null {
@@ -60,6 +121,10 @@ function capturePos(): ReadPos | null {
   const r = a.el.getBoundingClientRect();
   const p: ReadPos = { id, bid: a.el.id, off: Math.round(-r.top), y: Math.round(window.scrollY) };
   if (r.top < 0 && r.height > 0) p.frac = Math.round((-r.top / r.height) * 10000) / 10000;
+  if (r.top < topBarBottom()) {
+    const sub = stepAtTop(a.el);
+    if (sub) p.sub = sub;
+  }
   const h = window.location.hash;
   if (h) p.h = h;
   return p;
@@ -79,6 +144,26 @@ export const RESTORE_HOLD_MS = 2500;
 export function scrollToPos(p: ReadPos, holdMs = 0): boolean {
   let el = p.bid ? document.getElementById(p.bid) : null;
   if (el && sectionOf(el) !== p.id && el.id !== p.id) el = null;
+  if (el && p.sub) {
+    // a place inside a solution: its step, once the solution is open again
+    // (store.ts restores open solutions before the first render); with the
+    // solution closed, the question's heading
+    const block = el;
+    const sub = p.sub;
+    const step = solSteps(block)[sub.i];
+    if (step) {
+      land(
+        () => {
+          if (!step.isConnected || step.closest('[hidden]')) return null;
+          return step.getBoundingClientRect().top + sub.off;
+        },
+        { el: step, holdMs },
+      );
+    } else {
+      landAtStart(block, { holdMs });
+    }
+    return true;
+  }
   if (el) {
     const block = el;
     // the block's top goes `into` px above the top of the viewport (by share
@@ -252,21 +337,69 @@ export function useScrollSpy(
     };
     collect();
 
+    // The landmark on or above the reading line inside the section whose
+    // heading is `head`: a ### sub heading, or "Worked questions" from the
+    // first closing question on. Only that section's landmarks are measured.
+    let subFor: HTMLElement | null = null;
+    let subEls: HTMLElement[] = [];
+    const subAt = (head: HTMLElement | null, line: number): string => {
+      if (!head) return '';
+      if (head !== subFor) {
+        subFor = head;
+        // the section's landmarks (lib/landmarks.ts): sub headings, then the
+        // first of its closing worked questions
+        subEls = (LANDMARKS_BY_SEC[head.id] || [])
+          .map((l) => document.getElementById(l.id))
+          .filter(Boolean) as HTMLElement[];
+      }
+      let sub = '';
+      for (const h of subEls) {
+        if (h.getBoundingClientRect().top <= line) sub = h.id;
+        else break;
+      }
+      return sub;
+    };
+
     // restore position: an explicit #hash wins over the remembered position
     // (a shared link), unless it names the saved place itself: the section
     // the saved block sits in, or the hash that was in the address bar when
     // the place was saved. The hash follows the reading position, so a plain
     // reload always has one of those. The motion debug parameters are ignored.
-    const hash = hashId();
+    // a lecture asked for by number lands on its group, over the saved place
+    // (which stays saved until the reader moves on from the landing)
+    const asked = hashId();
+    const hash = lectureHashTarget(asked) || asked;
     const saved = loadScroll();
+    // Arriving at an explicit target (a lecture asked for from another part,
+    // a "Builds on" link, a shared link) does not overwrite the saved place:
+    // saving starts with the reader's own first input there.
+    let keepSaved = false;
+    const RELEASE_ON = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const release = () => {
+      keepSaved = false;
+      for (const t of RELEASE_ON) window.removeEventListener(t, release, true);
+    };
     quietHover(); // the page opens at a place the pointer did not choose
     const ownHash = !!saved && !!hash && (hash === saved.id || (!!saved.h && hash === hashId(saved.h)));
     if (hash === 'practice' || hash === 'revise') {
       setView(hash, false);
     } else if (hash && !ownHash && document.getElementById(hash)) {
+      if (saved) {
+        keepSaved = true;
+        for (const t of RELEASE_ON) window.addEventListener(t, release, { capture: true, passive: true });
+      }
       landAtStart(document.getElementById(hash)!);
     } else if (saved && scrollToPos(saved, RESTORE_HOLD_MS)) {
-      if (isDeep(saved)) resumeNote.set({ on: true });
+      // the note shows once the place is really back on screen (the landing
+      // has settled), not while late layout is still moving it
+      if (isDeep(saved)) {
+        // (a jump that replaced the restore, or the reader taking over, means
+        // the reader has moved on: no note then)
+        const off = onLanded((why) => {
+          off();
+          if (why === 'settled' || why === 'guard') resumeNote.set({ on: true });
+        });
+      }
     }
 
     let ticking = false;
@@ -278,6 +411,7 @@ export function useScrollSpy(
       window.clearTimeout(saveTimer);
       saveTimer = undefined;
       if (ui.get().view !== 'notes') return;
+      if (keepSaved) return; // arrived from another part, not read here yet
       // a jump that is still landing saves once it has settled (onLanded below)
       if (now !== true && isLanding()) return;
       lastSave = Date.now();
@@ -319,6 +453,8 @@ export function useScrollSpy(
       }
       const id = cur ? cur.id : els[0]?.id || '';
       if (id !== ui.get().active) ui.set({ active: id });
+      const sub = subAt(cur, line);
+      if (sub !== subSpy.get().id) subSpy.set({ id: sub });
       spyHash = cur ? cur.id : '';
       wantHash(spyHash);
     };
@@ -351,7 +487,7 @@ export function useScrollSpy(
     // A hash change the browser scrolled to itself (an edited address, Back
     // or Forward between hashes): the target is held in place like any jump.
     const onHashChange = () => {
-      const id = hashId();
+      const id = lectureHashTarget(hashId()) || hashId();
       const el = id ? document.getElementById(id) : null;
       if (el && el.closest('.article') && ui.get().view === 'notes') landAtStart(el);
     };
@@ -372,6 +508,7 @@ export function useScrollSpy(
       document.removeEventListener('visibilitychange', onHide);
       unsubLanded();
       unsub();
+      release();
     };
   }, []);
 }

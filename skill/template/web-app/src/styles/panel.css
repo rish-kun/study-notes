@@ -313,3 +313,87 @@ html[data-sp-anim] .sp-slide {
     display: none !important;
   }
 }
+
+/* ----------------------------------------- UX round 1, Engineer 2: panel
+   Finding 10: the column divider's handle is a little more visible and names
+   itself ("Drag to resize") on hover and keyboard focus, beside the grip on
+   the notes side. */
+
+.sp-div-col .sp-grip {
+  top: calc(50% - 24px);
+  height: 48px;
+  background: color-mix(in srgb, var(--text-muted) 60%, var(--border));
+}
+.sp-grip-label {
+  position: absolute;
+  top: calc(50% - 11px);
+  right: 14px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-std) 0s;
+}
+.sp-div-col:hover .sp-grip-label,
+.sp-div-col:focus-visible .sp-grip-label {
+  opacity: 1;
+  transition-delay: 250ms;
+}
+html[data-sp-drag='col'] .sp-grip-label {
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-grip-label {
+    transition: none;
+  }
+}
+
+/* ----------------------------------------- UX round 3, Engineer 2: pins
+   Item F: pinned diagrams folded away in Practice and Revise. The line above
+   the board folds them; this button, at the foot of the screen where the
+   panel was, brings them back. */
+
+.sl-foldpins {
+  margin-left: auto;
+}
+.sl-away .sl-foldpins {
+  margin-left: 0;
+}
+.pins-folded-chip {
+  position: fixed;
+  right: 72px;
+  bottom: 18px;
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg); /* 2.2: one shadow for floating things */
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.pins-folded-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.pins-folded-n {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .pins-folded-chip {
+    display: none;
+  }
+}

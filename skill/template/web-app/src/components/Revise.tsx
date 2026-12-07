@@ -4,9 +4,12 @@ import { DOC, LECTURES, SHORT_LECTURE_FILTER, UNIT_LABEL } from '../lib/content'
 import type { Chapter, LectureId } from '../lib/content';
 import type { Block, Inline } from '../lib/parser';
 import { createStore, useStore } from '../lib/store';
+import { sharedLoad, sharedSave } from '../lib/coursePrefs';
 import { goTo } from '../lib/nav';
 import { Blocks, Inl } from './Render';
 import { groupEm, observeUnits } from '../lib/units';
+import { landAtStart } from '../lib/jump';
+import { PartKicker } from './DocHead'; // PR2 (Engineer A): the part kicker on all three views
 
 // The revision view (third tab beside Notes and Practice): every recap card,
 // formula, exam trap and key idea of the notes, in reading order and grouped
@@ -87,7 +90,16 @@ interface ReviseState {
 const rev = createStore<ReviseState>({
   kinds: { recap: true, formula: true, trap: true, keyidea: false },
   lecture: 'all',
-  hide: false,
+  // course-wide (UX round 5): the reader's "Hide answers" choice is kept for
+  // every part of the course (lib/coursePrefs.ts; nothing without a course)
+  hide: sharedLoad('revise', {}, ['hide']).hide === true,
+});
+let lastHide = rev.get().hide;
+rev.subscribe(() => {
+  const h = rev.get().hide;
+  if (h === lastHide) return;
+  lastHide = h;
+  sharedSave('revise', { hide: h }, ['hide']);
 });
 
 function Count({ n }: { n: number }) {
@@ -104,12 +116,15 @@ export const Revise = memo(function Revise() {
   const list = inLecture.filter((it) => s.kinds[it.kind]);
   const noKind = !KINDS.some((k) => s.kinds[k.v]);
 
-  const groups: { ch: Chapter; items: Item[] }[] = [];
-  for (const it of list) {
-    const last = groups[groups.length - 1];
-    if (last && last.ch === it.ch) last.items.push(it);
-    else groups.push({ ch: it.ch, items: [it] });
-  }
+  // Recall order (UX round 3, item B): with answers hidden, every recap card
+  // that has blanks comes first, then the formulas, exam traps, key ideas
+  // and recaps without blanks, which could otherwise give a blank's answer
+  // away before the reader reaches it. Both parts keep reading order.
+  const recall = s.hide && list.some((it) => it.cloze) && list.some((it) => !it.cloze);
+  const prompts = recall ? list.filter((it) => it.cloze) : list;
+  const after = recall ? list.filter((it) => !it.cloze) : [];
+  const groups = groupItems(prompts);
+  const afterGroups = groupItems(after);
 
   const kindCount = (k: Kind) => inLecture.filter((it) => it.kind === k).length;
   const selectedOf = (pred: (it: Item) => boolean) => ITEMS.filter((it) => s.kinds[it.kind] && pred(it)).length;
@@ -117,11 +132,11 @@ export const Revise = memo(function Revise() {
   return (
     <div className="revise" data-hide-answers={s.hide ? '1' : undefined}>
       <header className="doc-head flow">
-        <p className="doc-kicker">Revision</p>
+        <PartKicker />
         <h1 className="doc-title">Revise</h1>
         <p className="doc-meta">
-          The recap cards, formulas, exam traps and key ideas of the notes on one page, in reading order. Use In context
-          to read an item where it sits in the notes.
+          The recaps, formulas, exam traps and key ideas of this part on one page, in reading order. Show in notes opens
+          an item where it sits.
         </p>
 
         <div className="pr-filters">
@@ -174,10 +189,10 @@ export const Revise = memo(function Revise() {
                 <span className="switch-thumb" />
               </span>
               <span className="switch-label">
-                Hide answers in recaps
+                Hide recap answers
               </span>
             </button>
-            {s.hide && <span className="rv-hint">Click a hidden answer to check it.</span>}
+            {s.hide && <span className="rv-hint">Click a blank to check it</span>}
           </div>
         </div>
       </header>
@@ -186,15 +201,77 @@ export const Revise = memo(function Revise() {
         <div className="flow">
           <p className="empty-note">
             {noKind
-              ? 'Nothing to show. Pick at least one of Recaps, Formulas, Exam traps or Key ideas above.'
-              : 'Nothing of this type in this lecture. Pick another type or lecture above.'}
+              ? 'Nothing selected. Choose Recaps, Formulas, Exam traps or Key ideas above'
+              : 'This lecture has none of these. Choose another type or lecture'}
           </p>
         </div>
       )}
 
+      {recall && (
+        <div className="flow rv-phase" id="rv-recall">
+          <p className="rv-phase-title">
+            Recall
+            <PhaseJump to="rv-check">Go to Check</PhaseJump>
+          </p>
+          <p className="rv-phase-note">
+            Blanks first. Answer them in your head before you read the formulas, exam traps and key ideas below.
+          </p>
+        </div>
+      )}
+      <GroupList groups={groups} prefix="" />
+      {recall && (
+        <div className="flow rv-phase rv-phase-after" id="rv-check">
+          <p className="rv-phase-title">
+            Check
+            <PhaseJump to="rv-recall">Back to Recall</PhaseJump>
+          </p>
+          <p className="rv-phase-note">The formulas, exam traps, key ideas and the recaps without blanks.</p>
+        </div>
+      )}
+      {recall && <GroupList groups={afterGroups} prefix="after-" />}
+    </div>
+  );
+});
+
+// An in-page jump between Recall and Check (UX round 4, item B). It lands
+// like every other jump (lib/jump.ts: the rendering units above the target
+// are drawn first and the target holds its place while they settle), and
+// moves focus to the part it lands on.
+function PhaseJump({ to, children }: { to: string; children: string }) {
+  return (
+    <a
+      className="rv-phase-jump"
+      href={`#${to}`}
+      onClick={(e) => {
+        e.preventDefault();
+        const el = document.getElementById(to);
+        if (!el) return;
+        landAtStart(el);
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function groupItems(list: Item[]): { ch: Chapter; items: Item[] }[] {
+  const groups: { ch: Chapter; items: Item[] }[] = [];
+  for (const it of list) {
+    const last = groups[groups.length - 1];
+    if (last && last.ch === it.ch) last.items.push(it);
+    else groups.push({ ch: it.ch, items: [it] });
+  }
+  return groups;
+}
+
+function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[]; prefix: string }) {
+  return (
+    <>
       {groups.map((g) => (
         <section
-          key={g.ch.id}
+          key={prefix + g.ch.id}
           className="practice-group rv-group flow cv"
           aria-label={g.ch.title}
           style={{ '--cis': `${groupEm(g.items.map((it) => it.b), 2)}em` } as CSSProperties}
@@ -203,12 +280,14 @@ export const Revise = memo(function Revise() {
             <span className="crumb-lec">{g.ch.lecture}</span>
             <Inl nodes={g.ch.inl} />
           </h2>
-          {g.items.map((it) => {
+          {g.items.map((it, i) => {
             const target = it.b.bid;
+            // RV2: the section is named once per run of items from it
+            const same = i > 0 && g.items[i - 1].secTitle === it.secTitle;
             return (
               <div key={target || it.secTitle} className={`rv-item rv-${it.kind}`}>
                 <p className="rv-source">
-                  <span className="rv-sec">{it.secTitle}</span>
+                  <span className="rv-sec">{same ? '' : it.secTitle}</span>
                   {target && (
                     <a
                       className="rv-context"
@@ -218,7 +297,7 @@ export const Revise = memo(function Revise() {
                         goTo(target, { focus: true });
                       }}
                     >
-                      In context<span className="sr-only">: {it.secTitle}</span>
+                      Show in notes<span className="sr-only">: {it.secTitle}</span>
                     </a>
                   )}
                 </p>
@@ -228,6 +307,6 @@ export const Revise = memo(function Revise() {
           })}
         </section>
       ))}
-    </div>
+    </>
   );
-});
+}

@@ -42,7 +42,9 @@ import {
 } from './slides';
 import type { SlideState } from './slides';
 import { FIRST_LECTURE, LECTURES, sourceOfKey } from './content';
-import { createStore, settings, toast, ui } from './store';
+import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, useStore, writeJSON } from './store';
+import { panelSay } from './panelHint';
+import { sharedLoad, sharedSave } from './coursePrefs';
 import { SPY_LINE } from './scrollspy';
 import { captureAnchor, keepPlace } from './anchor';
 import { motionOK, motionTimeout } from './motion';
@@ -158,20 +160,114 @@ export function goToSlideInNotes(key: string, place = 0): boolean {
   return goToSlideInNotesModel(key, place);
 }
 
+/* ------------------------------------------- slide in Practice and Revise
+   UX round 1, finding 7: the slide follows the reading only in Notes, so in
+   Practice and Revise it is folded away by default (the side panel stays
+   for pinned diagrams, or closes). The Slides control shows it again for
+   this visit; the Slides setting itself is not touched, so Notes comes back
+   with the panel exactly as the reader left it. lib/panel.ts reads this. */
+
+export const studySlide = createStore<{ show: boolean }>({ show: false });
+
+/** The view is Practice or Revise. */
+export function inStudyView(): boolean {
+  return ui.get().view !== 'notes';
+}
+
+/** The slide card would be in the side panel, but is folded away in Practice or Revise. */
+export function slideFoldedHere(): boolean {
+  return HAS_SLIDES && settings.get().slides && !slideState.get().out && inStudyView() && !studySlide.get().show;
+}
+
+/** The Slides control reads as on: the slide is shown here (or in the separate window). */
+export function useSlidesShown(): boolean {
+  const on = useStore(settings, (s) => s.slides);
+  const study = useStore(ui, (s) => s.view !== 'notes');
+  const show = useStore(studySlide, (s) => s.show);
+  const out = useStore(slideState, (s) => s.out);
+  return on && (!study || show || out);
+}
+
+/** Shows or folds the slide in Practice or Revise (keeps the place in the list). */
+export function setStudySlide(show: boolean): void {
+  if (studySlide.get().show === show) return;
+  if (HAS_SLIDES && settings.get().slides && !slideState.get().out && pinCount() === 0) keepPlace();
+  if (show) instantNext = true;
+  studySlide.set({ show });
+}
+
+// Pinned diagrams in Practice and Revise (UX round 3, item F): the reader may
+// fold them away for the visit (the panel closes when nothing else is in it;
+// a small "Pinned diagrams" button brings them back). The pins themselves
+// stay, and Notes shows them where they were.
+export const studyPins = createStore<{ folded: boolean }>({ folded: false });
+
+/** Pinned diagrams are folded away in Practice or Revise. */
+export function pinsFoldedHere(): boolean {
+  return inStudyView() && studyPins.get().folded && pinCount() > 0;
+}
+
+/** Folds or brings back the pinned diagrams in Practice or Revise (keeps the place in the list). */
+export function setStudyPins(folded: boolean): void {
+  if (studyPins.get().folded === folded) return;
+  keepPlace();
+  studyPins.set({ folded });
+}
+
+// back in Notes: the next Practice or Revise visit starts folded again; the
+// first fold of a visit says once how to bring the slide back
+// The entry hint shows once per browser (UX round 4, item C): saved under
+// the page's storage prefix. The folded pane keeps its labelled Show slide.
+const FOLD_HINT_KEY = `${STORE_PREFIX}:hint-study-slide`;
+// course-wide (UX round 5): once for the whole course, migrated from this key
+let foldToastShown =
+  readJSON(FOLD_HINT_KEY) === true || sharedLoad('hints', readJSON(FOLD_HINT_KEY) === true ? { studySlide: true } : {}, ['studySlide']).studySlide === true;
+let studyToastShown = false;
+let lastViewForFold = ui.get().view;
+ui.subscribe(() => {
+  const v = ui.get().view;
+  if (v === lastViewForFold) return;
+  const from = lastViewForFold;
+  lastViewForFold = v;
+  if (v === 'notes') {
+    if (studySlide.get().show) studySlide.set({ show: false });
+    if (studyPins.get().folded) studyPins.set({ folded: false });
+    return;
+  }
+  if (from === 'notes' && !foldToastShown && slideFoldedHere()) {
+    foldToastShown = true;
+    writeJSON(FOLD_HINT_KEY, true);
+    sharedSave('hints', { studySlide: true }, ['studySlide']);
+    toast(`The slide follows your reading in Notes. ${altKey('L')} shows it here`, 4000);
+  }
+});
+
 /* --------------------------------------------------------- slides switch */
 
 /** The Slides control, Option L (or l) and the Aa panel switch. The first use toast names the Option forms (single keys may belong to Vimium). */
 export function toggleSlides(): void {
   const s = settings.get();
+  // Practice or Revise: the control shows or folds the slide for this visit
+  if (HAS_SLIDES && inStudyView() && !slideState.get().out) {
+    if (s.slides) {
+      const show = !studySlide.get().show;
+      setStudySlide(show);
+      // the control's own pressed state says it from then on (round 3, G)
+      // (the slide appears or folds in view; no status message, 4.6)
+      studyToastShown = true;
+      return;
+    }
+    setStudySlide(true);
+  }
   const next = !s.slides;
   if (next) instantNext = true;
   if (next && !s.slidesHint) {
     settings.set({ slides: true, slidesHint: true });
-    toast(`Slides follow your reading. Press ${altKey('L')} to hide, ${altKey('O')} to open large.`);
+    // the first run hint lives in the side panel, under the slide (finesse SP2)
+    panelSay(`The slide follows your reading. ${altKey(']')} holds the next one, ${altKey('O')} opens it large`, 5000);
     return;
   }
-  settings.set({ slides: next });
-  toast(next ? 'Slides on' : 'Slides off');
+  settings.set({ slides: next }); // the panel opening or closing says it (4.6)
 }
 
 /** Opens the large view (Option O or o, a click on the slide, a slide link, a slide search result). */
@@ -218,7 +314,7 @@ export function setSlidesOut(out: boolean): void {
 /** "Open in separate window" ([] button, Option Shift L or Shift+L). */
 export function openSlidesWindow(): void {
   if (!deckImpl) {
-    toast('The separate slide window is not part of this build yet.');
+    toast('This copy has no separate slides window');
     return;
   }
   if (deckImpl.open()) setSlidesOut(true);
@@ -574,7 +670,29 @@ function railOn(): boolean {
   return document.querySelector('.app')?.classList.contains('has-side') ?? false;
 }
 
+// The block on the reading line when the side panel opens or closes: the
+// text rewraps sideways, so the block is tinted for a moment to keep it easy
+// to find (UX round 1, finding 10). Only a class: nothing moves, so the
+// reading line rule (at most 2px) is untouched. Reduced motion: no fade.
+let markTimer: number | undefined;
+let marked: HTMLElement | null = null;
+function markReadingBlock() {
+  if (ui.get().view !== 'notes') return;
+  const el = captureAnchor('line')?.el;
+  if (!el) return;
+  window.clearTimeout(markTimer);
+  marked?.classList.remove('reflow-mark');
+  void el.offsetWidth; // restart the fade on a quick second switch
+  el.classList.add('reflow-mark');
+  marked = el;
+  markTimer = window.setTimeout(() => {
+    el.classList.remove('reflow-mark');
+    if (marked === el) marked = null;
+  }, 1600);
+}
+
 function slideRail(on: boolean) {
+  markReadingBlock();
   if (!motionOK()) return;
   const app = document.querySelector('.app');
   const main = document.querySelector<HTMLElement>('.main');
@@ -584,7 +702,7 @@ function slideRail(on: boolean) {
   const root = document.documentElement;
   root.setAttribute('data-sl-anim', '');
   window.clearTimeout(animTimer);
-  animTimer = motionTimeout(() => root.removeAttribute('data-sl-anim'), 260);
+  animTimer = motionTimeout(() => root.removeAttribute('data-sl-anim'), 400); // the held first frames (MO3) plus --dur-3
   let ran = false;
   const run = () => {
     if (ran) return;
@@ -594,25 +712,51 @@ function slideRail(on: boolean) {
       flipAnim.cancel();
       flipAnim = null;
     }
-    if (!probe.isConnected) return;
-    const dx = Math.round(before - probe.getBoundingClientRect().left);
-    if (Math.abs(dx) < 2) return;
+    // MO3: the column's shift and the panel's slide (started by SidePanel.tsx
+    // in its layout effect, just before this runs) are one move: both are
+    // held at their first frame while the switch's long layout is drawn,
+    // then played together in the same frame.
+    const together: Animation[] = [];
+    const side = document.querySelector<HTMLElement>('.side');
     try {
-      flipAnim = main.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], {
-        duration: 220,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        id: 'slides-column-slide',
+      side?.getAnimations().forEach((x) => {
+        if (x.id === 'side-panel-slide' && x.playState !== 'finished') together.push(x);
       });
-      const mine = flipAnim;
-      mine.finished.then(
-        () => {
-          if (flipAnim === mine) flipAnim = null;
-        },
-        () => undefined,
-      );
     } catch {
-      flipAnim = null;
+      /* no getAnimations: the panel's slide runs on its own */
     }
+    const dx = probe.isConnected ? Math.round(before - probe.getBoundingClientRect().left) : 0;
+    if (Math.abs(dx) >= 2) {
+      try {
+        flipAnim = main.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], {
+          duration: 220, // --dur-3
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)', // --ease-out
+          id: 'slides-column-slide',
+        });
+        together.push(flipAnim);
+        const mine = flipAnim;
+        mine.finished.then(
+          () => {
+            if (flipAnim === mine) flipAnim = null;
+          },
+          () => undefined,
+        );
+      } catch {
+        flipAnim = null;
+      }
+    }
+    if (!together.length) return;
+    together.forEach((x) => {
+      x.pause();
+      x.currentTime = 0;
+    });
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        together.forEach((x) => {
+          if (x.playState === 'paused') x.play();
+        });
+      }),
+    );
   };
   const mo = new MutationObserver(() => {
     if (railOn() === on) run();
@@ -623,7 +767,9 @@ function slideRail(on: boolean) {
 
 function installSlidesMotion(): () => void {
   // pinned diagrams (lib/pins.ts) open the side panel the same way
-  const wide = () => (HAS_SLIDES && settings.get().slides && !slideState.get().out) || pinCount() > 0;
+  // (the slide folded away in Practice and Revise does not count; a view
+  // switch itself is not animated, it only updates the baseline)
+  const wide = () => (HAS_SLIDES && settings.get().slides && !slideState.get().out && !slideFoldedHere()) || (pinCount() > 0 && !pinsFoldedHere());
   let prev = wide();
   const check = () => {
     const next = wide();
@@ -633,10 +779,18 @@ function installSlidesMotion(): () => void {
   const u1 = settings.subscribe(check);
   const u2 = slideState.subscribe(check);
   const u3 = pins.subscribe(check);
+  const u4 = studySlide.subscribe(check);
+  const u4b = studyPins.subscribe(check);
+  const u5 = ui.subscribe(() => {
+    prev = wide();
+  });
   return () => {
     u1();
     u2();
     u3();
+    u4();
+    u4b();
+    u5();
     window.clearTimeout(animTimer);
     document.documentElement.removeAttribute('data-sl-anim');
     if (flipAnim) flipAnim.cancel();

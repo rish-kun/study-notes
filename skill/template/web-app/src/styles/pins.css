@@ -289,16 +289,10 @@
 .pin-pane.is-all {
   position: relative;
 }
-/* the selected pane: a 2px accent rule on its left; keyboard actions go to it */
-.pin-pane.is-all.is-active::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 6px;
-  bottom: 2px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--accent);
+/* the selected pane (keyboard actions go to it): its figure label takes the
+   accent, as its tab does; no side stripe (finesse PN1) */
+.pin-pane.is-all.is-active .pin-n {
+  color: var(--accent);
 }
 /* one line head, 32px (lib/pinFit.ts HEAD_ALL) */
 .pin-head1 {
@@ -355,14 +349,14 @@
 }
 .pin-undo {
   flex: none;
-  height: 28px;
+  height: var(--ctl-h-sm);
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--font-ui);
-  font-size: 0.76rem;
-  font-weight: 700;
+  font-size: var(--t-micro);
+  font-weight: 600;
 }
 .pin-undo:hover {
   background: color-mix(in srgb, var(--accent) 22%, var(--accent-soft));
@@ -492,5 +486,54 @@
   .fig-pin,
   .peek-pin {
     display: none !important;
+  }
+}
+
+/* --------------------------------------------- finesse SP3, PN3 (Engineer B)
+   The panel's foot with nothing pinned says what the space is for, or, for
+   the Undo period after the last unpin, "Figure 1 unpinned" with Undo where
+   the pin was. A pin message (the first pin hint) is one line over the strip.
+   lib/panelHint.ts holds the messages. */
+.sp-foot {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 var(--sp-foot-reserve, 92px) 0 16px;
+}
+.pin-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  line-height: 1.4;
+}
+.pin-empty-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pin-hint {
+  flex: none;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  line-height: 1.4;
+}
+.pin-empty[role='status'],
+.pin-hint {
+  animation: sl-hint-in var(--dur-2) var(--ease-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-empty[role='status'],
+  .pin-hint {
+    animation: none;
   }
 }

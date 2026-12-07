@@ -11,6 +11,7 @@ import type { AnchorInfo, LectureId } from './content';
 import { parseInline } from './parser';
 import { DECK, SLIDES } from './slides';
 import type { Block, Inline } from './parser';
+import { lectureAliases, lectureNumbers, normSearch } from './searchNorm';
 
 export type SearchKind = 'heading' | 'term' | 'formula' | 'figure' | 'question' | 'recap' | 'text' | 'solution' | 'slide';
 
@@ -764,18 +765,46 @@ function withCurated(search: SearchEntry[]): SearchEntry[] {
   return out;
 }
 
+// The lines of a deck's slide text worth showing (finesse SE3): the footer
+// lines that repeat on more than half of the deck's slides (a course code
+// and the institute's name, for example) and the bare slide number
+// are dropped, and a list dash that starts a line becomes "; " between the
+// fragments, so a snippet reads "will be...; Issues affecting ...".
+function deckLines(keys: string[]): (key: string) => string {
+  const split = (key: string) =>
+    (SLIDES[key]?.text || '')
+      .split(/\n+/)
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+  const seen = new Map<string, number>();
+  for (const key of keys) for (const l of new Set(split(key))) seen.set(l, (seen.get(l) || 0) + 1);
+  const common = (l: string) => keys.length >= 4 && (seen.get(l) || 0) > keys.length / 2;
+  return (key: string) => {
+    const n = SLIDES[key]?.n;
+    let out = '';
+    for (const l of split(key)) {
+      if (common(l) || (/^\d{1,3}$/.test(l) && (n === undefined || +l === n))) continue;
+      const m = /^[-\u2013\u2014\u2212\u2022\u25aa\u25cf\u2023\uf0a7\uf0b7]\s*(.*)$/.exec(l);
+      if (m) out += (out ? '; ' : '') + m[1];
+      else out += (out ? ' ' : '') + l;
+    }
+    return out;
+  };
+}
+
 // One entry per lecture slide, after the notes: its title and the text on the
 // slide, so "short stroking" finds the slide as well as the passage.
 function slideEntries(): SearchEntry[] {
   const out: SearchEntry[] = [];
   for (const { id: lec } of LECTURES) {
     const keys = DECK[lec] || [];
+    const lines = deckLines(keys);
     for (const key of keys) {
       const s = SLIDES[key];
       if (!s) continue;
       // slide text comes from the PDF: plain dashes and no bullet glyphs
       const clean = (v: string) => tidy(v.replace(/[\u2013\u2014\u2212]/g, '-').replace(/[\u2022\u25aa\u25cf\u2023\uf0a7\uf0b7]/g, ' '));
-      const text = clean(s.text || '');
+      const text = clean(lines(key));
       const title = clean(s.title || '') || `Slide ${s.n}`;
       out.push({
         kind: 'slide',
@@ -793,11 +822,12 @@ function slideEntries(): SearchEntry[] {
   // pages of the instructor notes (config.sources): in the Slides group, named by their document
   for (const src of SOURCE_DECKS) {
     const keys = DECK[src.id] || [];
+    const lines = deckLines(keys);
     for (const key of keys) {
       const s = SLIDES[key];
       if (!s) continue;
       const clean = (v: string) => tidy(v.replace(/[\u2013\u2014\u2212]/g, '-'));
-      const text = clean(s.text || '');
+      const text = clean(lines(key));
       const title = clean(s.title || '') || `${src.label}, page ${s.n}`;
       out.push({
         kind: 'slide',
@@ -815,4 +845,42 @@ function slideEntries(): SearchEntry[] {
   return out;
 }
 
-export const SEARCH: SearchEntry[] = [...withCurated(buildSearch()), ...slideEntries()];
+// One entry per lecture group (UX round 1), first, so a student with a
+// lecture number finds its topic: matched on the group's label, title and
+// every way of naming its lectures ("Lecture 19", "L19", "lec 19", "18 to 20"
+// all find "Lectures 18 to 20"). It opens the group's first heading.
+export interface LectureGroupInfo {
+  id: LectureId;
+  label: string;
+  title: string;
+  nums: number[]; // the lecture numbers the label covers
+  target: string;
+}
+export const LECTURE_GROUPS: LectureGroupInfo[] = [];
+function lectureEntries(): SearchEntry[] {
+  const out: SearchEntry[] = [];
+  for (const l of LECTURES) {
+    const ch = DOC.chapters.find((c) => c.lecture === l.id);
+    if (!ch) continue;
+    const nums = lectureNumbers(l.label, l.n);
+    const target = `lecture-${l.id}`; // the lecture opener above its first chapter (App.tsx)
+    LECTURE_GROUPS.push({ id: l.id, label: l.label, title: l.title, nums, target });
+    out.push({
+      kind: 'heading',
+      target,
+      secTitle: l.label,
+      lecture: l.id,
+      text: l.title,
+      title: l.label,
+      lower: `${lectureAliases(l.label, nums)} ; ${l.title.toLowerCase()}`,
+    });
+  }
+  return out;
+}
+
+// Every entry is matched in the normal form of lib/searchNorm.ts (the query
+// gets the same), so "N × W", "N x W" and "N \times W" all meet.
+export const SEARCH: SearchEntry[] = [...lectureEntries(), ...withCurated(buildSearch()), ...slideEntries()].map((e) => ({
+  ...e,
+  lower: normSearch(e.lower),
+}));

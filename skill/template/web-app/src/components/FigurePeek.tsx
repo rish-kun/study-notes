@@ -6,7 +6,7 @@ import { figPrefs, markTone, setFigDark, useDiagramTone } from '../lib/figPrefs'
 import { noteColumns } from './Figure';
 import { goTo } from '../lib/nav';
 import { togglePin, usePinned } from '../lib/pins';
-import { keyHint } from '../lib/keys';
+import { altKey } from '../lib/keys';
 import { Modal } from './Modal';
 import { Blocks, Inl } from './Render';
 import { IconClose, IconLeft, IconRight } from './Icons';
@@ -15,7 +15,7 @@ import { IconClose, IconLeft, IconRight } from './Icons';
    A near full viewport overlay for one diagram, with zoom and pan.
    Wide figures (ratio 2.2 or more) sit across the top with the note below;
    other figures sit left with the note in a 360px column on the right. The
-   note can be hidden (Notes, key n) so the diagram takes the whole panel.
+   note can be hidden (Explanation, key n) so the diagram takes the whole panel.
 
    Zoom 1 means "fit the stage". The image sits in an overflow: auto stage
    and is drawn at fitWidth * zoom; panning is plain scrolling (wheel,
@@ -58,6 +58,9 @@ function IconPlus() {
   );
 }
 
+// FG3: the gesture hint is the zoom group's tooltip, and its description for screen readers
+const ZOOM_HINT = 'Scroll with \u2318 or Ctrl held to zoom, drag to pan, double click for 2x';
+
 export function FigurePeek() {
   const n = useStore(ui, (s) => s.lightbox);
   const figDark = useStore(figPrefs, (s) => s.dark);
@@ -91,6 +94,18 @@ export function FigurePeek() {
   const pinned = usePinned(fig ? fig.id : '');
   const figIdRef = useRef('');
   figIdRef.current = fig ? fig.id : '';
+
+  // FG4: no wrong first frame. A new figure stays transparent (its box
+  // reserved) until its image for the current theme has loaded and been
+  // marked (markTone), then the fig-xfade fade runs. Only if nothing has
+  // loaded after 400ms does it show anyway, with the filter of figures.css.
+  const [readyId, setReadyId] = useState('');
+  const figId = fig ? fig.id : '';
+  useEffect(() => {
+    if (!figId || readyId === figId) return;
+    const t = window.setTimeout(() => setReadyId(figId), 400);
+    return () => window.clearTimeout(t);
+  }, [figId, readyId]);
 
   /* ---------------------------------------------------- stage and fit size */
   const [zoom, setZoomState] = useState(1);
@@ -334,7 +349,10 @@ export function FigurePeek() {
               </button>
             </div>
 
-            <div className="peek-zoom" role="group" aria-label="Zoom">
+            <div className="peek-zoom" role="group" aria-label="Zoom" title={ZOOM_HINT} aria-describedby="peek-zoom-hint">
+              <span id="peek-zoom-hint" className="sr-only">
+                {ZOOM_HINT}
+              </span>
               <button
                 type="button"
                 className="icon-btn"
@@ -361,7 +379,7 @@ export function FigurePeek() {
               <button
                 type="button"
                 className="peek-chip"
-                title="Fit the diagram to the window (0)"
+                title="Fit to the window (0)"
                 disabled={zoom <= MIN_ZOOM}
                 onClick={() => zoomTo(1)}
               >
@@ -374,35 +392,36 @@ export function FigurePeek() {
                 type="button"
                 className="peek-chip"
                 aria-pressed={showNotes}
-                title={showNotes ? 'Hide the note so the diagram takes the whole panel (n)' : 'Show the note (n)'}
+                title={showNotes ? 'Hide the explanation (n)' : 'Show the explanation (n)'}
                 onClick={() => setNotes(!notes)}
               >
-                Notes
+                Explanation
               </button>
             )}
 
-            <div className="peek-figstyle" role="group" aria-label="Diagram style in the dark theme">
-              <span className="peek-figstyle-label" aria-hidden="true">
+            {/* FG2: one segmented choice, labelled as the Aa panel labels it */}
+            <div className="peek-figstyle">
+              <span className="peek-figstyle-label" id="peek-figstyle-label">
                 Diagram style
               </span>
-              <button
-                type="button"
-                className="peek-chip"
-                aria-pressed={figDark === 'invert'}
-                title="Light ink on the dark page"
-                onClick={() => setFigDark('invert')}
-              >
-                Dark
-              </button>
-              <button
-                type="button"
-                className="peek-chip"
-                aria-pressed={figDark === 'paper'}
-                title="Dimmed paper, as printed"
-                onClick={() => setFigDark('paper')}
-              >
-                Paper
-              </button>
+              <div className="seg" role="group" aria-labelledby="peek-figstyle-label">
+                <button
+                  type="button"
+                  aria-pressed={figDark === 'invert'}
+                  title="Light lines on the dark page"
+                  onClick={() => setFigDark('invert')}
+                >
+                  Dark
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={figDark === 'paper'}
+                  title="Dark lines on paper"
+                  onClick={() => setFigDark('paper')}
+                >
+                  Paper
+                </button>
+              </div>
             </div>
 
             {url && size && (
@@ -411,7 +430,7 @@ export function FigurePeek() {
                 className="peek-chip peek-pin"
                 aria-pressed={pinned}
                 aria-label={`Pin Figure ${fig.n} to the side panel`}
-                title={pinned ? `Unpin this diagram (${keyHint('d')})` : `Keep this diagram in the side panel (${keyHint('d')})`}
+                title={pinned ? `Unpin (${altKey('D')})` : `Pin to the side panel (${altKey('D')})`}
                 onClick={() => togglePin(fig.id, 'button')}
               >
                 {pinned ? 'Pinned' : 'Pin'}
@@ -420,13 +439,13 @@ export function FigurePeek() {
 
             <button
               type="button"
-              className="peek-link"
+              className="peek-chip peek-go"
               onClick={() => {
                 close();
                 goTo(`fig-${fig.id}`, { focus: true });
               }}
             >
-              Go to in notes
+              Show in notes
             </button>
             <button type="button" className="icon-btn" aria-label="Close" title="Close (Esc)" onClick={close} autoFocus>
               <IconClose />
@@ -458,14 +477,18 @@ export function FigurePeek() {
                       src={url}
                       alt={fig.captionText || `Figure ${fig.n}`}
                       draggable={false}
-                      onLoad={markTone(tone)}
+                      data-ready={readyId === fig.id ? '' : undefined}
+                      onLoad={(e) => {
+                        markTone(tone)(e);
+                        setReadyId(fig.id);
+                      }}
                       onDragStart={(e) => e.preventDefault()}
                       width={imgW || Math.round(size.w * 2)}
                       height={imgH || Math.round(size.h * 2)}
                       style={imgW && imgH ? { width: imgW, height: imgH } : { visibility: 'hidden' }}
                     />
                   ) : (
-                    <p className="fig-missing">This diagram is not available in this build.</p>
+                    <p className="fig-missing">This diagram is missing from this copy of the notes</p>
                   )}
                 </div>
               </div>
@@ -474,7 +497,6 @@ export function FigurePeek() {
                 <span className="fig-cap" key={fig.id}>
                   <Inl nodes={fig.caption} />
                 </span>
-                <span className="peek-hint">Ctrl or Cmd + scroll to zoom, drag to pan, double click for 2x</span>
               </figcaption>
             </figure>
             {showNotes && (

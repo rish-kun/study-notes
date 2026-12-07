@@ -26,15 +26,17 @@ a.xref:hover {
   background-color: var(--accent-soft);
 }
 a.xref:focus-visible {
-  outline-offset: 1px;
+  outline-offset: 2px; /* 2.2: one focus ring; a text link's ring takes the text mark radius */
+  border-radius: var(--r-xs);
 }
 
 /* auto references: "Figure 8", "Question 13" */
 a.xref-auto {
-  font-family: var(--font-ui);
-  font-size: 0.9em;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
+  /* RC4: references read in the prose face */
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
 }
 
@@ -85,7 +87,7 @@ a.xref-try:hover {
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 70%, transparent);
   text-underline-offset: 0.26em;
   cursor: help;
   transition: text-decoration-color var(--dur-1) var(--ease-std);
@@ -100,13 +102,13 @@ a.xref-try:hover {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 80;
+  z-index: var(--z-hovercard);
   box-sizing: border-box;
   width: min(360px, calc(100vw - 16px));
   margin: 0;
-  padding: 12px 14px 10px;
+  padding: 12px 16px 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-lg);
@@ -126,31 +128,36 @@ a.xref-try:hover {
 .xcard p {
   margin: 0;
 }
+/* finesse LK2: the source line wraps to two lines instead of cutting before the section */
 .xcard-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
   min-width: 0;
 }
 .xcard-kind {
   flex: none;
   color: var(--accent);
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .xcard-sec {
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.76rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--t-micro);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .xcard .xcard-title {
-  margin-top: 3px;
-  font-size: 0.95rem;
-  font-weight: 650;
+  margin-top: 4px;
+  font-size: var(--t-title);
+  font-weight: 600;
   line-height: 1.35;
   text-wrap: balance;
 }
@@ -179,7 +186,7 @@ a.xref-try:hover {
   margin-top: 8px;
   padding: 6px;
   border: 1px solid var(--paper-border);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--paper);
 }
 .xcard-thumb img {
@@ -190,10 +197,10 @@ a.xref-try:hover {
   object-fit: contain;
 }
 .xcard .xcard-cap {
-  margin-top: 7px;
+  margin-top: 8px;
   color: var(--text);
-  font-size: 0.84rem;
-  font-weight: 550;
+  font-size: var(--t-ui);
+  font-weight: 500;
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -203,36 +210,32 @@ a.xref-try:hover {
 .xcard-foot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 12px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 .xcard-btn {
-  padding: 4px 10px;
+  height: var(--ctl-h-sm);
+  padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
   font-weight: 600;
   line-height: 1.4;
 }
 .xcard-btn:hover {
   background: var(--surface-2);
 }
+/* finesse LK3: a quiet footer, the main action in accent text, not a solid fill */
 .xcard-btn.xcard-go {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--bg);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: transparent;
+  color: var(--accent);
 }
 .xcard-btn.xcard-go:hover {
-  background: color-mix(in srgb, var(--accent) 86%, var(--text));
-}
-.xcard-hint {
-  margin-left: auto;
-  color: var(--text-muted);
-  font-size: 0.74rem;
-  white-space: nowrap;
+  background: var(--accent-soft);
 }
 
 /* ------------------------------------------------------- round Back button
@@ -243,12 +246,12 @@ a.xref-try:hover {
 .back-mini {
   position: fixed;
   right: calc(max(16px, env(safe-area-inset-right)) + 4px);
-  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px);
-  z-index: 21;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 50px);
+  z-index: var(--z-float);
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px; /* OV3 */
+  height: 32px;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
@@ -287,6 +290,10 @@ a.xref-try:hover {
   width: min(860px, calc(100vw - 32px));
   height: min(88vh, 960px);
   height: min(88dvh, 960px);
+}
+/* finesse FG2: the link peek's "Show in notes" is the viewer's chip */
+.peek-doc .peek-go {
+  margin-right: 8px;
 }
 .peek-doc-crumb {
   display: flex;
@@ -388,4 +395,20 @@ a.xref-try:hover {
     text-decoration: none;
     cursor: auto;
   }
+}
+
+/* ------------------------------------------- UX round 1, Engineer 2: terms
+   Key term marks are tab stops (one per term and section): a visible focus
+   ring, and a small key hint on a card opened from the keyboard. */
+
+.gloss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+  text-decoration-color: var(--accent);
+}
+.xcard-keys {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--t-micro);
 }

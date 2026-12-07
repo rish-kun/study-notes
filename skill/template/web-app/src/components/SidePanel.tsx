@@ -7,7 +7,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { useStore } from '../lib/store';
+import { ui, useStore } from '../lib/store';
 import {
   heightTo,
   nudgeHeight,
@@ -20,15 +20,52 @@ import {
   startRowDrag,
   widthTo,
 } from '../lib/panel';
-import { IS_MAC } from '../lib/keys';
+import { altKey } from '../lib/keys';
 import { motionOK } from '../lib/motion';
 import { panelKey } from '../lib/panelFocus';
-import { OutLine, SlideCard } from './SlideRail';
+import { AwayLine, OutLine, PinFoldLine, PinsFoldedChip, SlideCard } from './SlideRail';
 import { PinShelf } from './PinShelf';
+import { panelHints } from '../lib/panelHint';
+import { unpinAllOrRestore } from '../lib/pins';
 
-const OPT = IS_MAC ? '⌥' : 'Alt+';
-const COL_TITLE = `Drag to resize. ${OPT} scroll also resizes. Double click to reset.`;
-const ROW_TITLE = `Drag to resize. ${OPT} scroll over the panel also resizes. Double click to reset.`;
+const COL_TITLE = 'Drag to resize, double click to reset';
+const ROW_TITLE = 'Drag to resize, double click to reset';
+
+/**
+ * The panel's foot while nothing is pinned (finesse SP3): one quiet line that
+ * says what the space is for, a panel message (lib/panelHint.ts), or for the
+ * Undo period after the last unpin "Figure 1 unpinned" with Undo, where the
+ * pin was.
+ */
+function PanelFoot() {
+  const emptied = useStore(panelHints, (s) => s.emptied);
+  const msg = useStore(panelHints, (s) => s.pins);
+  return (
+    <div className="sp-foot">
+      {emptied ? (
+        <p className="pin-empty" role="status">
+          <span className="pin-empty-text">{emptied}</span>
+          <button
+            type="button"
+            className="pin-undo"
+            title={`Pin again (${altKey('D', true)})`}
+            onClick={() => unpinAllOrRestore()}
+          >
+            Undo
+          </button>
+        </p>
+      ) : msg ? (
+        <p className="pin-empty" role="status">
+          <span className="pin-empty-text">{msg}</span>
+        </p>
+      ) : (
+        <p className="pin-empty">
+          <span className="pin-empty-text">Pin a diagram to keep it here ({altKey('D')})</span>
+        </p>
+      )}
+    </div>
+  );
+}
 
 function ColDivider() {
   const ref = useRef<HTMLDivElement>(null);
@@ -95,6 +132,10 @@ function ColDivider() {
       onKeyDown={onKey}
     >
       <span className="sp-grip" aria-hidden="true" />
+      {/* a visible name for the handle on hover and focus (UX round 1, finding 10) */}
+      <span className="sp-grip-label" aria-hidden="true">
+        Drag to resize
+      </span>
     </div>
   );
 }
@@ -160,6 +201,8 @@ export function SidePanel() {
   const open = useStore(panel, (s) => s.open);
   const slide = useStore(panel, (s) => s.slide);
   const out = useStore(panel, (s) => s.out);
+  const away = useStore(panel, (s) => s.away);
+  const study = useStore(ui, (s) => s.view !== 'notes');
   const pinsIn = useStore(panel, (s) => s.pinsIn);
   const row = useStore(panel, (s) => s.row);
   const bar = useStore(panel, (s) => !!s.R?.bar);
@@ -194,7 +237,8 @@ export function SidePanel() {
     }
   }, [open]);
 
-  if (!open) return null;
+  // closed: only the button that brings folded pins back (Practice, Revise)
+  if (!open) return <PinsFoldedChip />;
   return (
     <>
       <ColDivider />
@@ -214,14 +258,17 @@ export function SidePanel() {
           </div>
         ) : out ? (
           <OutLine />
+        ) : away ? (
+          <AwayLine pinsToo={pinsIn} />
         ) : null}
         {row && <RowDivider />}
+        {pinsIn && study && !away && <PinFoldLine />}
         {pinsIn ? (
           <div className="sp-board">
             <PinShelf />
           </div>
         ) : (
-          <div className="sp-foot" />
+          <PanelFoot />
         )}
       </aside>
     </>

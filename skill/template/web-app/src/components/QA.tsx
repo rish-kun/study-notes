@@ -8,6 +8,7 @@ import type { Block } from '../lib/parser';
 import { motionOK, waitForMotion } from '../lib/motion';
 import { settings, ui, useStore } from '../lib/store';
 import { setGrade, study } from '../lib/study';
+import { practiceReveal } from '../lib/practiceReveal';
 import type { Grade } from '../lib/study';
 import { Blocks, Inl } from './Render';
 
@@ -15,8 +16,8 @@ import { Blocks, Inl } from './Render';
 
 const MARK_TEXT: Record<'none' | Grade, string> = {
   none: 'Not graded yet',
-  again: 'Marked Review again',
-  got: 'Marked Got it',
+  again: 'Graded Review again',
+  got: 'Graded Got it',
 };
 
 // Hollow ring (not graded), amber half (review again), green tick (got it).
@@ -136,7 +137,7 @@ function GradeRow({ gradeKey, grade }: { gradeKey: string; grade?: Grade }) {
         type="button"
         className="grade-btn grade-got"
         aria-pressed={grade === 'got'}
-        title={grade === 'got' ? 'Marked Got it. Click again to clear' : 'I could answer this'}
+        title={grade === 'got' ? 'Graded Got it. Click again to clear' : 'I could answer this'}
         onClick={() => pick('got')}
       >
         <GradeMark grade="got" />
@@ -146,7 +147,7 @@ function GradeRow({ gradeKey, grade }: { gradeKey: string; grade?: Grade }) {
         type="button"
         className="grade-btn grade-again"
         aria-pressed={grade === 'again'}
-        title={grade === 'again' ? 'Marked Review again. Click again to clear' : 'Come back to this one'}
+        title={grade === 'again' ? 'Graded Review again. Click again to clear' : 'I should try this again'}
         onClick={() => pick('again')}
       >
         <GradeMark grade="again" />
@@ -175,8 +176,13 @@ export function QA({
   // (persisted with the reading position, round 3 plan L6) still names the
   // same question after questions are added or moved. "q<n>" is still read:
   // a search jump into a solution opens it under that name (lib/nav.ts).
-  const override = useStore(ui, (s) => s.solOpen[key] ?? s.solOpen[qid]);
-  const revealAll = useStore(settings, (s) => s.revealAll);
+  // Notes (no prefix) and Practice ("p-") keep separate open maps (store.ts).
+  const scope: 'solOpen' | 'practiceOpen' = prefix ? 'practiceOpen' : 'solOpen';
+  const override = useStore(ui, (s) => s[scope][key] ?? s[scope][qid]);
+  // Practice has its own reveal-all switch, off on every entry (lib/practiceReveal.ts)
+  const notesReveal = useStore(settings, (s) => s.revealAll);
+  const practiceAll = useStore(practiceReveal, (s) => s.on);
+  const revealAll = prefix ? practiceAll : notesReveal;
   const grade = useStore(study, (s) => s.grades[key]);
   const open = override ?? revealAll;
   const animate = useRef(false);
@@ -211,9 +217,9 @@ export function QA({
             onClick={() => {
               animate.current = true;
               ui.set((s) => {
-                const next = { ...s.solOpen, [key]: !open };
+                const next = { ...s[scope], [key]: !open };
                 if (qid !== key) delete next[qid];
-                return { solOpen: next };
+                return { [scope]: next };
               });
             }}
           >

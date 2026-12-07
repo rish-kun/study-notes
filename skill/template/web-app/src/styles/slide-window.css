@@ -28,9 +28,23 @@
 .sw-slide {
   position: absolute;
   overflow: hidden;
-  border-radius: 4px;
-  background: var(--surface);
+  border-radius: var(--r-xs);
+  background: var(--surface-2); /* SP5: a quiet frame until the slide paints */
   box-shadow: 0 0 0 1px var(--border);
+}
+/* SP5: before the window is measured, the same frame at the deck's shape,
+   centred with 24px around it */
+.sw-frame-box {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.sw-slide.sw-frame {
+  position: static;
+  width: min(100cqw, calc(100cqh * var(--sw-ar, 1.3333)));
+  aspect-ratio: var(--sw-ar, 1.3333);
 }
 .sw-slide .sl-imgbox {
   transition: opacity var(--dur-2) var(--ease-std);
@@ -245,7 +259,7 @@
 .sw-tools .sl-tool:focus-visible,
 .sw-link:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 .sw-link {
   display: inline-flex;

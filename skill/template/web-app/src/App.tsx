@@ -1,6 +1,6 @@
 import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { DOC, LECTURES } from './lib/content';
+import { BACK_TO, CONTINUE_TO, COURSE, DOC, LECTURES, partHref } from './lib/content';
 import type { Chapter } from './lib/content';
 import { settings, ui, useStore } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
@@ -38,12 +38,15 @@ const cis = (em: number) => ({ '--cis': `${em}em` }) as CSSProperties;
 
 function ChapterView({ ch, opener }: { ch: Chapter; opener: boolean }) {
   const lec = LECTURES.find((l) => l.id === ch.lecture)!;
+  // RC2: when the chapter carries the lecture's own title, the label stays
+  // as a kicker over the h2 and the title is not printed twice
+  const sameTitle = lec.title.trim() === ch.title.trim();
   return (
     <>
       {opener && (
-        <div className="lecture-open flow" id={`lecture-${lec.id}`}>
+        <div className={'lecture-open flow' + (sameTitle ? ' is-kicker' : '')} id={`lecture-${lec.id}`}>
           <p className="lecture-open-label">{lec.label}</p>
-          <p className="lecture-open-title">{lec.title}</p>
+          {!sameTitle && <p className="lecture-open-title">{lec.title}</p>}
         </div>
       )}
       <section className="chapter" aria-labelledby={ch.id}>
@@ -91,27 +94,42 @@ const Article = memo(function Article() {
         </section>
       )}
       {!empty && (
-        <footer className="doc-foot flow">
-          <p>End of the notes. Switch to Revise for the recap cards and formulas, or to Practice to drill every question in one list.</p>
+        <footer className={'doc-foot flow' + (CONTINUE_TO ? ' has-next' : '')}>
+          {/* PT1: a handoff, not three competing exits */}
+          {CONTINUE_TO ? (
+            <>
+              <p className="doc-foot-end">End of {COURSE ? COURSE.parts[COURSE.index].label : 'this part'}.</p>
+              <ContinueLink to={CONTINUE_TO} />
+              <p className="doc-foot-study">
+                Before you go on: Revise has this part's recaps and formulas, Practice has its {DOC.questions.length} questions.
+              </p>
+            </>
+          ) : (
+            <p className="doc-foot-end">End of the notes. Revise has the recaps and formulas, Practice has every question.</p>
+          )}
+          {BACK_TO && <ContinueLink to={BACK_TO} back />}
         </footer>
       )}
     </>
   );
 });
 
-/* --------------------------------------------------------------------- app */
-
-// The last message stays in the pill while it fades out, so no empty pill shows.
-function Toast() {
-  const msg = useStore(ui, (s) => s.toast);
-  const last = useRef('');
-  if (msg) last.current = msg;
+// The next (or, with `back`, the previous) page of a split course: on the
+// site it is a sibling folder, and a saved or published copy sits in the same
+// folder under its own file name (partHref).
+function ContinueLink({ to, back = false }: { to: NonNullable<typeof CONTINUE_TO>; back?: boolean }) {
   return (
-    <div className={'toast' + (msg ? ' is-on' : '')} role="status" aria-live="polite" aria-hidden={!msg || undefined}>
-      {msg ? msg : last.current}
-    </div>
+    <p className={'doc-next' + (back ? ' is-back' : '')}>
+      <a className="doc-next-link" href={partHref(to)}>
+        <span className="doc-next-label">{to.label}</span>
+        {to.title && <span className="doc-next-title">{to.title}</span>}
+      </a>
+    </p>
   );
 }
+
+/* --------------------------------------------------------------------- app */
+// Status messages show in the top bar's status slot (Chrome.tsx TopMessage, OV1).
 
 export default function App() {
   const view = useStore(ui, (s) => s.view);
@@ -235,8 +253,8 @@ export default function App() {
         type="button"
         ref={topRef}
         className="to-top"
-        aria-label="Back to top"
-        title="Back to top (g)"
+        aria-label="Back to the top"
+        title="Back to the top (g)"
         onClick={() => {
           cancelLanding('user'); // a jump still holding its place lets go
           window.scrollTo(0, 0);
@@ -244,7 +262,6 @@ export default function App() {
       >
         <IconUp />
       </button>
-      <Toast />
       <LinkLayer />
       <SearchDialog />
       <HelpDialog />

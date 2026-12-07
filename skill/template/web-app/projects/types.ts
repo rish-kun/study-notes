@@ -55,6 +55,50 @@ export interface PartDef {
   idPrefix: string; // 'p3-': every explicit id, diagram id and question id in the file starts with it ('' = legacy rule)
 }
 
+/** The next page of a course split over several pages (shown as a button at the end of the notes). */
+export interface ContinueTo {
+  label: string; // button text, for example 'Continue to next section'
+  title: string; // what the next page holds, for example 'Lectures 21 to 40'
+  site: string; // relative address on the study-notes site, for example '../signals-b/'
+  file: string; // file name of the next released page in the same folder, for example 'Signals_Notes_L21_L40.html'
+}
+
+/**
+ * A course split over several pages (UX round 1). Each page's config lists
+ * every part in course order and says which one it is (`index`, from 0). The
+ * page header then leads with "Part 1 of 2 · Lectures 1 to 20", the top bar
+ * shows a small part switch, the end of the notes offers the next part and
+ * the start and end offer the previous one. Replaces `continueTo` (which still
+ * works when `course` is absent).
+ */
+export interface CoursePart {
+  label: string; // 'Part 1'
+  title: string; // 'Lectures 1 to 20': what the reader looks for; its numbers also tell search which part holds a lecture
+  topics?: string; // one line of what the part covers, shown under the continue and back buttons
+  site: string; // relative address on the study-notes site, for example '../signals-b/' (the current part's own entry is not linked)
+  file: string; // file name of the released page in the same folder, for example 'Signals_Notes_L21_L40.html'
+}
+export interface Course {
+  /**
+   * The course id (UX round 5), the same on every part: lower case letters,
+   * digits, '-' and '_', 2 to 41 characters, for example 'signals'. The parts
+   * share the reader's settings under '<id>:course-prefs' and the slides
+   * window follows the reader between them. Default: a slug of `name`.
+   */
+  id?: string;
+  name?: string; // the course name, for example 'Signals and Systems' (default: docTitle)
+  parts: CoursePart[];
+  index: number; // which of `parts` this page is, from 0
+  /**
+   * Places in another part that this page builds on (UX round 3), linked under
+   * the header beside "Back to Part 1": for example
+   * { part: 0, label: 'Lecture 12: Fourier Series', target: 'l12a-fourier' }.
+   * `target` is an id on that page; the link carries it as the hash, and that
+   * page lands there over its saved reading position.
+   */
+  refs?: { part: number; label: string; target: string }[];
+}
+
 /** Words the page shows for the subject (all optional). */
 export interface UiText {
   brand?: string; // top bar brand, default: pageTitle
@@ -130,6 +174,10 @@ export interface ProjectConfig {
   pageTitle: string;
   docTitle: string;
   output: { html: string; pdf?: string }; // file name written into paths.output
+  /** Optional: the page that follows this one when a course is split over several pages; a button at the end of the notes opens it. */
+  continueTo?: ContinueTo;
+  /** Optional: the parts of a course split over several pages (see Course). Wins over continueTo. */
+  course?: Course;
   lectures: LectureDef[]; // in reading order
   /** Documents with a coverage duty besides the decks (instructor notes); see SourceDef. */
   sources?: SourceDef[];

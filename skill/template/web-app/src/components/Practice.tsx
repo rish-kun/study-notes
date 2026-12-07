@@ -5,11 +5,14 @@ import type { Chapter, LectureId, QuestionInfo } from '../lib/content';
 import { createStore, settings, toast, toggleRevealAll, ui, useStore } from '../lib/store';
 import { goTo } from '../lib/nav';
 import { resetGrades, study, studyPersistent } from '../lib/study';
+import { practiceReveal, toggleSolutions } from '../lib/practiceReveal';
 import type { Grade } from '../lib/study';
 import { Inl } from './Render';
 import { QA, GradeMark } from './QA';
 import { groupEm, observeUnits } from '../lib/units';
 import { landAtStart } from '../lib/jump';
+import { PartKicker } from './DocHead';
+import { IconClose } from './Icons';
 
 /* ---------------------------------------------------------------- filters */
 
@@ -37,6 +40,27 @@ function topicLabel(ch: Chapter): string {
   return ch.title.replace(/\s*\([^)]*\)\s*$/, '');
 }
 
+// Two chapters can share a title once the trailing "(slides 1 to 32)" is
+// dropped (a long lecture split in parts). Such chips keep what tells them
+// apart: the bracketed part of the title, else their part number in reading
+// order (UX round 1, finding 7).
+const LABEL_USES = new Map<string, Chapter[]>();
+for (const ch of TOPICS) {
+  const k = topicLabel(ch).toLowerCase();
+  LABEL_USES.set(k, [...(LABEL_USES.get(k) || []), ch]);
+}
+function chipLabel(ch: Chapter): string {
+  const base = topicLabel(ch);
+  const same = LABEL_USES.get(base.toLowerCase()) || [];
+  if (same.length < 2) return base;
+  const m = /\(([^()]*)\)\s*$/.exec(ch.title);
+  return m ? `${base}, ${m[1].trim()}` : `${base}, part ${same.indexOf(ch) + 1}`;
+}
+
+// The lecture summaries sit in a disclosure, closed at first; its state
+// survives switching views.
+let progressOpen = false;
+
 function statusOf(grades: Record<string, Grade>, q: QuestionInfo): Exclude<Status, 'all'> {
   return grades[q.key] || 'none';
 }
@@ -49,10 +73,10 @@ const STATUS: { v: Status; label: string }[] = [
 ];
 
 const EMPTY: Record<Status, string> = {
-  all: 'There are no questions in this selection.',
-  none: 'Every question here has a grade. Choose All to see them, or reset your grades to start over.',
-  again: 'Nothing to review. Grade a question with Review again and it will show up here.',
-  got: 'Nothing marked Got it yet. Open a solution and choose Got it when you could answer the question.',
+  all: 'No questions match these filters',
+  none: 'Every question here is graded. Choose All to see them',
+  again: 'Nothing to review. Questions you grade Review again appear here',
+  got: 'Nothing graded Got it yet',
 };
 
 function Count({ n }: { n: number }) {
@@ -77,8 +101,8 @@ function ScoreLines({ grades }: { grades: Record<string, Grade> }) {
         return (
           <div key={l.id} className="pr-score">
             <p className="pr-score-text">
-              <span className="pr-score-lec">{l.label}:</span> {got} of {qs.length} got it,{' '}
-              {again === 0 ? 'nothing to review' : `${again} to review`}
+              <span className="pr-score-lec">{l.label}:</span> {got} of {qs.length} got it
+              {again > 0 && `, ${again} to review`}
             </p>
             <div className="pr-bar" aria-hidden="true">
               <span className="pr-bar-got" style={{ width: pct(got) }} />
@@ -148,11 +172,155 @@ function scrollToQuestion(q: QuestionInfo) {
   );
 }
 
+/* ---------------------------------------------------------- review queue
+   UX round 3, item C. "Next to review" starts a bounded queue: the questions
+   marked Review again at that moment, in reading order, and only those in
+   the list. A queue question counts as reviewed once its grade changes
+   (Got it, or Review again pressed again, which clears it). The queue
+   reports from the top bar's notice slot (QueueChip, PR1): "Review queue
+   2 of 3", then "Queue done"; the finished block sits at the end of the list. */
+
+interface Queue {
+  keys: string[];
+  start: Record<string, Grade | undefined>;
+  done: string[];
+}
+const queue = createStore<{ q: Queue | null }>({ q: null });
+
+study.subscribe(() => {
+  const st = queue.get().q;
+  if (!st) return;
+  const g = study.get().grades;
+  const newly = st.keys.filter((k) => !st.done.includes(k) && g[k] !== st.start[k]);
+  if (!newly.length) return;
+  const done = [...st.done, ...newly];
+  queue.set({ q: { ...st, done } });
+});
+
+// a filter change by the reader ends the queue (the list is no longer the queue)
+let queueFilters = '';
+filters.subscribe(() => {
+  const f = filters.get();
+  const k = `${f.lecture}|${f.topic}|${f.status}`;
+  if (queue.get().q && k !== queueFilters) queue.set({ q: null });
+});
+
+function startQueue() {
+  const g = study.get().grades;
+  const due = DOC.questions.filter((q) => g[q.key] === 'again');
+  if (!due.length) return;
+  queueFilters = 'all|all|again';
+  filters.set({ lecture: 'all', topic: 'all', status: 'again' });
+  queue.set({ q: { keys: due.map((q) => q.key), start: Object.fromEntries(due.map((q) => [q.key, g[q.key]])), done: [] } });
+  scrollToQuestion(due[0]);
+}
+
+function nextInQueue(): QuestionInfo | null {
+  const st = queue.get().q;
+  if (!st) return null;
+  const k = st.keys.find((x) => !st.done.includes(x));
+  return k ? DOC.questions.find((q) => q.key === k) || null : null;
+}
+
+function leaveQueue(status: Status = 'all') {
+  queue.set({ q: null });
+  filters.set({ status });
+  requestAnimationFrame(() => document.querySelector('.practice .pr-filters')?.scrollIntoView({ block: 'start' }));
+}
+
+// UX round 4 (Engineer 1): a search started in Practice that picks a
+// question lands on its card here instead of switching to Notes. When a
+// filter hides the card, every question is shown first. `open` opens its
+// solution (a match inside the solution). False when there is no such question.
+export function showInPractice(key: string, open = false): boolean {
+  const q = DOC.questions.find((x) => x.key === key);
+  if (!q) return false;
+  if (!document.getElementById(questionDomId(q))) {
+    queue.set({ q: null });
+    filters.set({ lecture: 'all', topic: 'all', status: 'all' });
+    toast('Filters cleared to show this question');
+  }
+  if (open) ui.set((s) => ({ practiceOpen: { ...s.practiceOpen, [key]: true } }));
+  scrollToQuestion(q);
+  return true;
+}
+
+// PR1: the running queue reports in the top bar's notice slot (rendered by
+// Chrome.tsx), built from the notice chip's parts, never over the reading column.
+export function QueueChip() {
+  const st = useStore(queue, (s) => s.q);
+  const inPractice = useStore(ui, (s) => s.view === 'practice');
+  if (!st || !inPractice) return null;
+  const n = st.keys.length;
+  const finished = st.done.length >= n;
+  return (
+    <div className="topnote">
+      <div className="topnote-chip topnote-queue" role="group" aria-label="Review queue">
+        {finished ? (
+          <>
+            <span className="topnote-text topnote-plain">Queue done</span>
+            <button type="button" className="topnote-btn" onClick={() => leaveQueue('all')}>
+              Show all questions
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="topnote-text topnote-plain">Review queue</span>
+            <span className="topnote-n">
+              {Math.min(st.done.length + 1, n)} of {n}
+            </span>
+            <button
+              type="button"
+              className="topnote-btn"
+              onClick={() => {
+                const q = nextInQueue();
+                if (q) scrollToQuestion(q);
+              }}
+            >
+              Next
+            </button>
+          </>
+        )}
+        <button type="button" className="topnote-x" aria-label="Leave the queue" title="Leave the queue" onClick={() => leaveQueue('all')}>
+          <IconClose />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// The finished queue: a card at the end of the list, in the flow.
+function QueueDone() {
+  const st = useStore(queue, (s) => s.q);
+  const ungraded = useStore(study, (s) => DOC.questions.some((q) => !s.grades[q.key]));
+  if (!st) return null;
+  const n = st.keys.length;
+  if (st.done.length < n) return null;
+  return (
+    <div className="flow">
+      <div className="pr-queuebar is-done" role="status">
+        <span className="pr-queuebar-text">
+          <strong>Queue done.</strong> You reviewed {n} {n === 1 ? 'question' : 'questions'}.
+        </span>
+        {ungraded && (
+          <button type="button" className="pr-btn pr-btn-primary" onClick={() => leaveQueue('none')}>
+            Try the ungraded questions
+          </button>
+        )}
+        <button type="button" className="text-btn" onClick={() => leaveQueue('all')}>
+          Show all questions
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const Practice = memo(function Practice() {
   const f = useStore(filters, (s) => s);
   const grades = useStore(study, (s) => s.grades);
-  const revealAll = useStore(settings, (s) => s.revealAll);
+  const revealAll = useStore(practiceReveal, (s) => s.on);
   const view = useStore(ui, (s) => s.view);
+  const inQueue = useStore(queue, (s) => !!s.q);
 
   // The list is filtered by status on a snapshot of the grades, so grading a
   // question does not make it vanish under the reader's pointer. The snapshot
@@ -176,10 +344,12 @@ export const Practice = memo(function Practice() {
   const topicHint = f.lecture === 'all' && TOPICS.length > TOPIC_WALL;
   const inTopic = useMemo(() => inLecture.filter((q) => f.topic === 'all' || q.chapter.id === f.topic), [inLecture, f.topic]);
   const list = useMemo(() => inTopic.filter((q) => f.status === 'all' || statusOf(snap, q) === f.status), [inTopic, f.status, f.status === 'all' ? null : snap]); // eslint-disable-line react-hooks/exhaustive-deps
-  const stale = f.status !== 'all' && list.some((q) => statusOf(grades, q) !== f.status);
+  const stale = !inQueue && f.status !== 'all' && list.some((q) => statusOf(grades, q) !== f.status);
 
   const statusCount = (s: Status) => (s === 'all' ? inTopic.length : inTopic.filter((q) => statusOf(grades, q) === s).length);
   const gradedCount = DOC.questions.filter((q) => grades[q.key]).length;
+  const dueCount = DOC.questions.filter((q) => grades[q.key] === 'again').length;
+  const gotCount = DOC.questions.filter((q) => grades[q.key] === 'got').length;
 
   const groups = useMemo(() => {
     const out: Group[] = [];
@@ -207,7 +377,7 @@ export const Practice = memo(function Practice() {
     if (!nextAny) return;
     if (!nextInList) {
       filters.set({ lecture: 'all', topic: 'all', status: 'all' });
-      toast('Showing all questions');
+      toast('Filters cleared to show this question');
     }
     scrollToQuestion(nextAny);
   };
@@ -215,17 +385,47 @@ export const Practice = memo(function Practice() {
   return (
     <div className="practice">
       <header className="doc-head flow">
-        <p className="doc-kicker">Questions only</p>
-        <h1 className="doc-title">Practice questions</h1>
+        <PartKicker />
+        <h1 className="doc-title">Practice</h1>
         <p className="doc-meta">
-          Try each question before opening its solution, then mark it Got it or Review again. Every question links back
-          to the section it comes from.{' '}
-          {studyPersistent
-            ? 'Your marks are saved in this browser.'
-            : 'This browser blocks storage, so your marks last for this visit only.'}
+          Try each question before you open its solution, then grade yourself: Got it or Review again.{' '}
+          {studyPersistent ? 'Grades are saved in this browser.' : 'This browser blocks storage, so grades last for this visit only.'}
         </p>
 
-        <ScoreLines grades={grades} />
+        {dueCount > 0 && !inQueue && (
+          <div className="pr-queue">
+            <button
+              type="button"
+              className="pr-btn pr-btn-primary"
+              title="Only the questions graded Review again, one after another"
+              onClick={startQueue}
+            >
+              Review the next one
+            </button>
+            <span className="pr-due">
+              <GradeMark grade="again" className="pr-status-mark" />
+              {dueCount} to review
+            </span>
+          </div>
+        )}
+
+        <details
+          className="pr-progress"
+          open={progressOpen}
+          onToggle={(e) => {
+            progressOpen = (e.currentTarget as HTMLDetailsElement).open;
+          }}
+        >
+          <summary>
+            <span className="pr-progress-title">Progress by {UNIT_LABEL.toLowerCase()}</span>{' '}
+            <span className="pr-progress-sum">
+              {gradedCount === 0
+                ? 'None graded yet'
+                : `${gotCount} of ${DOC.questions.length} got it${dueCount > 0 ? `, ${dueCount} to review` : ''}`}
+            </span>
+          </summary>
+          <ScoreLines grades={grades} />
+        </details>
 
         <div className="pr-filters">
           <span className="pr-filter-label" id="pr-f-lecture">
@@ -255,9 +455,10 @@ export const Practice = memo(function Practice() {
                 type="button"
                 className="pr-chip"
                 aria-pressed={f.topic === ch.id}
+                title={chipLabel(ch) !== ch.title ? ch.title : undefined}
                 onClick={() => filters.set({ topic: ch.id })}
               >
-                {topicLabel(ch)} <Count n={inLecture.filter((q) => q.chapter === ch).length} />
+                {chipLabel(ch)} <Count n={inLecture.filter((q) => q.chapter === ch).length} />
               </button>
             ))}
             {topicHint && <span className="pr-chips-hint">Choose a lecture to filter by its topics</span>}
@@ -277,24 +478,21 @@ export const Practice = memo(function Practice() {
         </div>
 
         <div className="pr-actions">
-          <button
-            type="button"
-            className="pr-btn pr-btn-primary"
-            disabled={!nextAny}
-            title={nextAny ? `Question ${nextAny.n}` : 'Every question is marked Got it'}
-            onClick={goNext}
-          >
-            Next to review
-          </button>
-          <button type="button" className="text-btn" aria-pressed={revealAll} onClick={toggleRevealAll}>
-            {revealAll ? 'Hide all solutions' : 'Reveal all solutions'}
+          {dueCount === 0 && nextAny && (
+            <button type="button" className="pr-btn pr-btn-primary" title={`Question ${nextAny.n}`} onClick={goNext}>
+              Next ungraded question
+            </button>
+          )}
+          <button type="button" className="text-btn" aria-pressed={revealAll} onClick={toggleSolutions}>
+            {revealAll ? 'Hide all solutions' : 'Show all solutions'}
           </button>
           <ResetGrades
             count={gradedCount}
             onReset={() => {
+              queue.set({ q: null });
               resetGrades();
               setSnap({});
-              toast('Grades cleared');
+              toast('Grades reset');
             }}
           />
         </div>
@@ -304,9 +502,9 @@ export const Practice = memo(function Practice() {
         <div className="flow pr-notes">
           {stale && (
             <p className="pr-stale">
-              Some questions below no longer match this filter.{' '}
+              Some questions here no longer match the filter.{' '}
               <button type="button" className="text-btn" onClick={() => setSnap(study.get().grades)}>
-                Update the list
+                Refresh the list
               </button>
             </p>
           )}
@@ -314,6 +512,7 @@ export const Practice = memo(function Practice() {
         </div>
       )}
       <QuestionList groups={groups} />
+      <QueueDone />
     </div>
   );
 });

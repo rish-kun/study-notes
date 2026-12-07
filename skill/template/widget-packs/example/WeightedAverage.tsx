@@ -2,8 +2,9 @@
 // preset ("items=80:2,90:1 digits=2") on mount and again whenever a "#try:"
 // link sends a new one (seq changes). Shared controls come from the app
 // through "@notes/..." (vite.config.js resolves it to the app's src).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { WidgetPreset, WidgetProps } from "@notes/lib/widgetBus";
+import { useSavedState } from "@notes/lib/widgetMemory";
 import { NumField, Stat, TextField } from "@notes/widgets/ui";
 import { parseItems, weightedAverage } from "./logic";
 import "./example.css";
@@ -19,8 +20,9 @@ export function slotTitle(p: Record<string, string>): string | undefined {
   return p.items ? "Weighted average of your values" : undefined;
 }
 
-export default function WeightedAverage({ preset, seq }: WidgetProps) {
-  const [s, setS] = useState(() => fromPreset(preset));
+export default function WeightedAverage({ preset, seq, domId }: WidgetProps) {
+  // restored from the last visit, saved while it differs from the example (UX round 3)
+  const [s, setS] = useSavedState(domId, preset, seq, fromPreset);
   const lastSeq = useRef(seq);
   useEffect(() => {
     if (lastSeq.current === seq) return;
@@ -39,7 +41,7 @@ export default function WeightedAverage({ preset, seq }: WidgetProps) {
           label="Values with weights (value:weight, comma separated)"
           value={s.text}
           onChange={(text) => setS((prev) => ({ ...prev, text }))}
-          error={items ? undefined : "Write values as 80:2, 90:1 (a bare number weighs 1)."}
+          error={items ? undefined : "Enter values as 80:2, 90:1 (a bare number weighs 1)"}
           onReset={() => setS((prev) => ({ ...prev, text: DEFAULT_ITEMS }))}
         />
         <NumField label="Decimal places" value={s.digits} min={0} max={4} step={1} onChange={(digits) => setS((prev) => ({ ...prev, digits }))} />

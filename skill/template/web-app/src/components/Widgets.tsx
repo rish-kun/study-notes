@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { DOC, PLACED_WIDGETS, WIDGET_SLOTS } from '../lib/content';
 import type { Block } from '../lib/parser';
 import { usePreset } from '../lib/widgetBus';
+import { resetWidget, setAuthoredPreset, useWidgetMemo } from '../lib/widgetMemory';
 import type { WidgetPreset, WidgetProps } from '../lib/widgetBus';
 import { Blocks } from './Render';
 
@@ -92,6 +93,7 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 // Mounts one widget with its preset channel: the initial preset of the instance
 // with any preset sent by a "#try:" link laid over it.
 function Instance({ w, domId, initial }: { w: WidgetDef; domId: string; initial: WidgetPreset }) {
+  setAuthoredPreset(domId, initial); // the key its saved inputs are kept under (lib/widgetMemory.ts)
   const { preset, seq } = usePreset(domId, initial);
   return (
     <Boundary>
@@ -115,6 +117,7 @@ export function WidgetPanels({ at, list }: { at?: string; list?: WidgetDef[] }) 
               <p className="tryit-kicker">Try it</p>
               <h4 className="tryit-title">{w.title}</h4>
               {w.blurb && <p className="tryit-blurb">{w.blurb}</p>}
+              <ResetExample domId={domId} />
             </header>
             <div className="tryit-body">
               <Instance w={w} domId={domId} initial={NO_PRESET} />
@@ -123,6 +126,22 @@ export function WidgetPanels({ at, list }: { at?: string; list?: WidgetDef[] }) 
         );
       })}
     </>
+  );
+}
+
+// "Reset example" in an instance's header, while its inputs differ from the
+// example it shows (lib/widgetMemory.ts, UX round 3 item E). After a reload
+// it also says "Restored your last inputs".
+function ResetExample({ domId }: { domId: string }) {
+  const memo = useWidgetMemo(domId);
+  if (!memo) return null;
+  return (
+    <p className="tryit-memo">
+      {memo === 'restored' && <span className="tryit-memo-text">Restored your last inputs</span>}
+      <button type="button" className="tryit-reset" onClick={() => resetWidget(domId)}>
+        Reset example
+      </button>
+    </p>
   );
 }
 
@@ -207,6 +226,7 @@ function PlacedSlot({
         ) : !locked && w.blurb ? (
           <p className="tryit-blurb">{w.blurb}</p>
         ) : null}
+        <ResetExample domId={domId} />
       </header>
       <div className="tryit-body">
         <Instance w={w} domId={domId} initial={params} />

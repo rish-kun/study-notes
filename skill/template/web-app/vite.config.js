@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { optimizeSvg } from './scripts/svg-optimize.ts';
 import { appConfig, loadProject } from './scripts/project-env.ts';
+import { courseIdOf, coursePrefsKey } from './src/lib/courseCore.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, 'src');
@@ -112,13 +113,19 @@ function contentGlobBase() {
   };
 }
 
-// index.html placeholders: %NOTES_TITLE% (page title) and %NOTES_STORE% (storage prefix).
+// index.html placeholders: %NOTES_TITLE% (page title), %NOTES_STORE% (storage
+// prefix) and %NOTES_COURSE_PREFS% (the course's shared preferences key, or
+// '' without a course: src/lib/courseCore.ts, UX round 5).
 function projectHtml() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return {
     name: 'notes-project-html',
     transformIndexHtml(html) {
-      return html.replaceAll('%NOTES_TITLE%', esc(project.pageTitle)).replaceAll('%NOTES_STORE%', project.storagePrefix);
+      const courseId = courseIdOf(project.course);
+      return html
+        .replaceAll('%NOTES_TITLE%', esc(project.pageTitle))
+        .replaceAll('%NOTES_STORE%', project.storagePrefix)
+        .replaceAll('%NOTES_COURSE_PREFS%', courseId ? coursePrefsKey(courseId) : '');
     },
   };
 }

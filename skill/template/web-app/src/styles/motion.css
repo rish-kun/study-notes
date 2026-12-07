@@ -102,10 +102,10 @@ html[data-theme-fade],
 html[data-theme-fade] body,
 html[data-theme-fade] .app :is(.topbar, .sidebar, .main, .callout, .qa, .fig-group, .table-wrap, .tryit, .modal) {
   transition:
-    background-color 150ms var(--ease-std),
-    color 150ms var(--ease-std),
-    border-color 150ms var(--ease-std),
-    fill 150ms var(--ease-std);
+    background-color var(--dur-2) var(--ease-std),
+    color var(--dur-2) var(--ease-std),
+    border-color var(--dur-2) var(--ease-std),
+    fill var(--dur-2) var(--ease-std);
 }
 
 /* ------------------------------------------------------- search hit flash
@@ -127,8 +127,15 @@ html[data-theme-fade] .app :is(.topbar, .sidebar, .main, .callout, .qa, .fig-gro
   .xcard.is-closing,
   .topnote-chip,
   .topnote-chip.is-closing,
+  .topbar.has-msg .topmsg,
+  .view-pane:not([hidden]),
   .flash {
     animation: none;
+  }
+  /* QS1: the landing mark without motion */
+  .flash {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .back-mini,
   a.xref,

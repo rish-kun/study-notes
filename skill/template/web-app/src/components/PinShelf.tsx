@@ -12,7 +12,7 @@
 //
 // A pane shows the lecture and figure number as plain text (not a link), the
 // caption (inert, up to two lines), labelled tools (Explanation, Open large,
-// Go to source, Fill height, Unpin) and the diagram in the current palette
+// Show in notes, Fill height, Unpin) and the diagram in the current palette
 // (the fig-paper rules of styles/figures.css apply as for the inline figure).
 // The app never folds, moves or clips a pin by itself. State and persistence:
 // lib/pins.ts. Sizes: lib/pinFit.ts. Styles: styles/pins.css.
@@ -47,6 +47,7 @@ import type { Pin, PinView } from '../lib/pins';
 import { allocStack, fitOne } from '../lib/pinFit';
 import type { Box } from '../lib/pinFit';
 import { ui, useStore } from '../lib/store';
+import { panelHints } from '../lib/panelHint';
 import { altKey } from '../lib/keys';
 import { markJump } from '../lib/slideSync';
 import { setAllNeed } from '../lib/panel';
@@ -207,7 +208,7 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin }: PaneProps) {
             className="pin-btn"
             aria-pressed={pin.note}
             aria-label={`Explanation for ${label}`}
-            title={pin.note ? 'Hide the explanation' : 'Show the explanation under the diagram'}
+            title={pin.note ? 'Hide the explanation' : 'Show the explanation'}
             onClick={() => patchPin(id, { note: !pin.note })}
           >
             <IconNote />
@@ -220,7 +221,7 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin }: PaneProps) {
           className="pin-btn pin-large"
           aria-label={`Open ${label} large`}
           aria-haspopup="dialog"
-          title={`Open large, with zoom (${altKey('O', true)})`}
+          title={`Open large (${altKey('O', true)})`}
           onClick={() => ui.set({ lightbox: fig.n })}
         >
           <IconExpand />
@@ -230,13 +231,13 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin }: PaneProps) {
         <button
           type="button"
           className="pin-btn"
-          aria-label={`Go to ${label} in the notes`}
-          title={`Go to ${long} in the notes`}
+          aria-label={`Show ${label} in the notes`}
+          title={`Show ${long} in the notes`}
           onClick={() => goSource(id)}
         >
           <IconSource />
-          <span className="pin-l">Go to source</span>
-          <span className="pin-s">Source</span>
+          <span className="pin-l">Show in notes</span>
+          <span className="pin-s">In notes</span>
         </button>
         <span className="pin-tools-end">
           {canFill && (
@@ -245,7 +246,7 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin }: PaneProps) {
               className="pin-icon"
               aria-pressed={filled}
               aria-label={`Fill the height with ${label}`}
-              title={filled ? 'Fit the whole diagram' : 'Fill the height and scroll sideways'}
+              title={filled ? 'Fit the whole diagram' : 'Fill the height'}
               onClick={() => patchPin(id, { fill: !pin.fill })}
             >
               <IconFill />
@@ -340,12 +341,12 @@ function AllPane({
             className="pin-icon"
             aria-label={`Open ${label} large`}
             aria-haspopup="dialog"
-            title="Open large, with zoom"
+            title={`Open large (${altKey('O', true)})`}
             onClick={() => ui.set({ lightbox: fig.n })}
           >
             <IconExpand />
           </button>
-          <button type="button" className="pin-icon" aria-label={`Go to ${label} in the notes`} title={`Go to ${long} in the notes`} onClick={() => goSource(id)}>
+          <button type="button" className="pin-icon" aria-label={`Show ${label} in the notes`} title={`Show ${long} in the notes`} onClick={() => goSource(id)}>
             <IconSource />
           </button>
           <button type="button" className="pin-icon pin-unpin" aria-label={`Unpin ${label}`} title="Unpin" onClick={() => onUnpin(id)}>
@@ -358,6 +359,20 @@ function AllPane({
       </div>
       {showNote && <Explanation fig={fig} label={label} noteRef={noteRef} />}
     </div>
+  );
+}
+
+/* ------------------------------------------------------- the board's line */
+
+// A panel message about the pins (the first pin hint, lib/panelHint.ts), one
+// line over the strip, so it never covers the notes (finesse PN3)
+function BoardHint() {
+  const msg = useStore(panelHints, (s) => s.pins);
+  if (!msg) return null;
+  return (
+    <p className="pin-hint" role="status">
+      {msg}
+    </p>
   );
 }
 
@@ -675,6 +690,7 @@ export function PinShelf() {
       <div className="pin-panes" ref={view === 'all' ? panesRef : undefined}>
         {panes}
       </div>
+      <BoardHint />
       <Strip list={list} active={active} view={view} />
     </section>
   );

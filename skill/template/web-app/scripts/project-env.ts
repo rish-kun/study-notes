@@ -133,6 +133,7 @@ export async function loadProject(): Promise<ProjectEnv> {
     if (lectureIds.has(s.id)) throw new Error(`${file}: source id "${s.id}" is also a lecture id; slide keys would clash`);
     if (!lectureIds.has(s.unit)) throw new Error(`${file}: source ${s.id} names unit "${s.unit}", which is not a lecture id of this project`);
   }
+  checkCourse(config, file);
   const configDir = path.dirname(file);
   const at = (p: string | undefined, fallback: string) => (p ? path.resolve(configDir, p) : fallback);
   const P = config.paths || {};
@@ -173,6 +174,33 @@ export async function loadProject(): Promise<ProjectEnv> {
     },
   };
   return cached;
+}
+
+// config.course (a course split over several pages): the page reads it
+// defensively and quietly drops what it cannot use, so a mistake here would
+// only show as a missing part switch or settings that are not shared. Say so
+// at build time instead. The id rule is the one of src/lib/courseCore.ts.
+const COURSE_ID = /^[a-z][a-z0-9_-]{1,40}$/;
+function checkCourse(config: ProjectConfig, file: string): void {
+  const c = config.course;
+  if (!c) return;
+  const bad = (why: string) => new Error(`${file}: course ${why}`);
+  if (!Array.isArray(c.parts) || c.parts.length < 2) throw bad('needs at least two parts (a course on one page has no course field)');
+  c.parts.forEach((p, i) => {
+    for (const k of ['label', 'title', 'site', 'file'] as const) {
+      if (typeof p[k] !== 'string' || !p[k].trim()) throw bad(`part ${i} has no ${k}`);
+    }
+  });
+  if (!Number.isInteger(c.index) || c.index < 0 || c.index >= c.parts.length) throw bad(`index ${c.index} is not a part (0 to ${c.parts.length - 1})`);
+  if (c.id !== undefined && !COURSE_ID.test(c.id)) throw bad(`id "${c.id}" must be lower case letters, digits, - and _, 2 to 41 characters, starting with a letter`);
+  if (c.id === undefined) {
+    const slug = String(c.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    if (!COURSE_ID.test(slug)) throw bad('has no id and its name gives no usable one; set course.id (the same on every part)');
+  }
+  for (const r of c.refs || []) {
+    if (!Number.isInteger(r.part) || !c.parts[r.part] || r.part === c.index) throw bad(`ref "${r.label}" names part ${r.part}, which is not another part of the course`);
+    if (!r.label || !r.target) throw bad('ref needs a label and a target');
+  }
 }
 
 /** The part of the config the page needs: plain data, no checker data, merge plan, course plan record, paths or file locations. */

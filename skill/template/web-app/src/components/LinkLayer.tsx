@@ -4,20 +4,22 @@
 //
 //   hover card  hover or keyboard focus on a link for 300ms shows a compact
 //               preview next to it (title and the first sentences), with
-//               "Go there" and "Peek"; hover on a marked key term
+//               "Go to section" and "Peek"; hover on a marked key term
 //               (span.gloss, lib/glossary.ts) shows the term's short
-//               definition with "Go to explanation";
+//               definition with "Show in notes";
 //   link peek   Shift+click (or "Peek") opens the target in an overlay without
 //               leaving the paragraph; links inside it replace its content;
 //   slide links "#slide:L7-17": hover shows the slide as a thumbnail, a click
 //               opens the large slide view (SlidePeek.tsx);
 //   Back chip   after any jump that moved the reader, "Back to <section>"
 //               in the top bar, beside the crumb, returns to the exact place
-//               (linkNav.ts keeps the stack). It retires after a while to a
-//               small round button beside "Back to top", outside the reading
-//               column. The same top bar slot holds the "Back where you left
-//               off" note after a restore on load (TopNotice, rendered by
-//               Chrome.tsx), so nothing floats over the text.
+//               (linkNav.ts keeps the stack). After a while it shrinks to a
+//               compact "Back" chip in the same place (UX round 1: one
+//               predictable place while a return destination exists; it no
+//               longer moves to a round button by Back to top). The same top
+//               bar slot holds the "Back where you left off" note after a
+//               restore on load (TopNotice, rendered by Chrome.tsx), so
+//               nothing floats over the text.
 //
 // Hover cards open only after the pointer has really moved since the last
 // programmatic scroll (nav.ts hoverGate), so a jump never lands a card under a
@@ -36,6 +38,7 @@ import { GLOSSARY, curatedTermForLink } from '../lib/glossary';
 import type { GlossTerm } from '../lib/glossary';
 import { ui, useStore } from '../lib/store';
 import { goTo, hoverGate } from '../lib/nav';
+import { whenLanded } from '../lib/jump';
 import { resumeNote, startFromTop } from '../lib/scrollspy';
 import { parseParams, sendPreset } from '../lib/widgetBus';
 import { clearBack, closePeek, distanceFrom, dropBack, goBack, linkNav, openPeek, peekBack, retireBack } from '../lib/linkNav';
@@ -51,7 +54,7 @@ import { IconClose, IconLeft } from './Icons';
 const OPEN_DELAY = 300;
 const CLOSE_DELAY = 150;
 const SCROLL_CLOSE = 40;
-const TRY_TIP = 'Opens the simulator with this example';
+const TRY_TIP = 'Open this example in the widget';
 // The Back chip retires this long after landing, or once the reader has
 // scrolled this many viewports away from the landing point.
 const RETIRE_MS = 10000;
@@ -90,6 +93,22 @@ function termFrom(t: EventTarget | null): HTMLElement | null {
 // Anything that opens a hover card: a link, else a key term.
 function cardTargetFrom(t: EventTarget | null): HTMLElement | null {
   return linkFrom(t) || termFrom(t);
+}
+
+// The heading an explanation sits under: the target itself when it is a
+// heading, else the last section heading (h2 to h4) above it in its section.
+function focusHeadingOf(domId: string) {
+  const el = document.getElementById(domId);
+  if (!el) return;
+  let h: HTMLElement | null = el.matches('h2, h3, h4') ? el : null;
+  if (!h) {
+    const box = el.closest<HTMLElement>('section.sec, section.chapter') || document.querySelector<HTMLElement>('.article');
+    const all = box ? Array.from(box.querySelectorAll<HTMLElement>('h2, h3, h4')) : [];
+    for (const x of all) if (x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) h = x;
+  }
+  const t = h || el;
+  if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+  t.focus({ preventScroll: true });
 }
 
 function focusTarget(domId: string) {
@@ -217,7 +236,7 @@ function describe(a: AnchorInfo): Described {
     case 'sub':
       return { kicker: 'Section', title: a.label, plain: a.label, showTitle: true };
     case 'widget':
-      return { kicker: 'Simulator', title: a.label, plain: a.label, showTitle: false };
+      return { kicker: 'Try it', title: a.label, plain: a.label, showTitle: false };
     default: {
       // "Formula: Inclusion property ..." for titled blocks; a paragraph's
       // label is its own opening words, so it is not split
@@ -230,7 +249,8 @@ function describe(a: AnchorInfo): Described {
 
 function crumb(a: AnchorInfo, d: Described): string {
   const lec = LECTURES.find((l) => l.id === a.lecture);
-  const parts = [lec ? lec.label : ''];
+  // the lecture as its short id, so the line reaches the section (LK2)
+  const parts = [lec ? lec.id : ''];
   if (a.secTitle && a.secTitle !== d.plain && a.kind !== 'chapter') parts.push(a.secTitle);
   return parts.filter(Boolean).join(' · ');
 }
@@ -346,8 +366,10 @@ interface CardState {
   closing: boolean;
 }
 
-// Places a card below its link, or above it when there is more room there,
-// inside the viewport (and below the top bar on the page).
+// Places a card above its link when it fits between the top bar and the link
+// with 12px to spare (what is above has been read, what is below is next:
+// finesse LK1), else below it, or on the side with more room; always inside
+// the viewport (and below the top bar on the page). 8px from the link.
 function usePlacement(ref: RefObject<HTMLDivElement | null>, card: CardState) {
   useLayoutEffect(() => {
     const el = ref.current;
@@ -358,14 +380,16 @@ function usePlacement(ref: RefObject<HTMLDivElement | null>, card: CardState) {
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
     const margin = 8;
-    const gap = 6;
+    const gap = 8;
     const bar = card.host === document.body ? document.querySelector('.topbar') : null;
-    const minTop = (bar ? bar.getBoundingClientRect().bottom : 0) + margin;
+    const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
+    const minTop = barBottom + margin;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const roomBelow = vh - margin - (last.bottom + gap);
     const roomAbove = first.top - gap - minTop;
-    const below = h <= roomBelow || roomBelow >= roomAbove;
+    const fitsAbove = first.top - barBottom >= h + 12;
+    const below = !fitsAbove && (h <= roomBelow || roomBelow >= roomAbove);
     const ref0 = below ? last : first;
     let top = below ? last.bottom + gap : first.top - gap - h;
     top = Math.max(minTop, Math.min(top, vh - margin - h));
@@ -394,6 +418,8 @@ function TermCard({ card, onGo }: { card: CardState; onGo: () => void }) {
   const t = card.term!;
   usePlacement(ref, card);
   const lec = LECTURES.find((l) => l.id === t.lecture);
+  // opened from the keyboard: the term itself keeps focus, so say the keys
+  const kb = typeof document !== 'undefined' && document.activeElement === card.link;
   return createPortal(
     <div
       ref={ref}
@@ -405,7 +431,7 @@ function TermCard({ card, onGo }: { card: CardState; onGo: () => void }) {
       <p className="xcard-head">
         <span className="xcard-kind">Key term</span>
         <span className="xcard-sec">
-          {lec ? `${lec.label} · ` : ''}
+          {lec ? `${lec.id} · ` : ''}
           <ScriptText text={t.secTitle} />
         </span>
       </p>
@@ -415,8 +441,13 @@ function TermCard({ card, onGo }: { card: CardState; onGo: () => void }) {
       <p className="xcard-text">{t.defInl ? <Inl nodes={t.defInl} /> : <ScriptText text={t.def} />}</p>
       <div className="xcard-foot">
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
-          Go to explanation
+          Show in notes
         </button>
+        {kb && (
+          <span className="xcard-keys" aria-hidden="true">
+            Enter opens it, Esc closes
+          </span>
+        )}
       </div>
     </div>,
     card.host,
@@ -468,12 +499,11 @@ function HoverCard({ card, onGo, onPeek }: { card: CardState; onGo: () => void; 
       ) : null}
       <div className="xcard-foot">
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
-          Go there
+          {a.kind === 'chapter' ? 'Go to chapter' : a.kind === 'section' || a.kind === 'sub' ? 'Go to section' : 'Show in notes'}
         </button>
-        <button type="button" className="xcard-btn" onClick={onPeek}>
+        <button type="button" className="xcard-btn" onClick={onPeek} title="Peek without leaving this place (Shift click the link)">
           Peek
         </button>
-        <span className="xcard-hint">or Shift+click the link</span>
       </div>
     </div>,
     card.host,
@@ -508,7 +538,6 @@ function SlideLinkCard({ card, onGo }: { card: CardState; onGo: () => void }) {
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
           Open large
         </button>
-        <span className="xcard-hint">or click the link</span>
       </div>
     </div>,
     card.host,
@@ -546,13 +575,14 @@ const plainTitle = (t: string) => t.replace(/\$/g, '');
 
 // Right after a jump: "Back to <section>" in the top bar. It retires RETIRE_MS
 // after landing or once the reader has scrolled RETIRE_VIEWPORTS away from the
-// landing point (not while the pointer or focus is on it), and the small round
-// button above "Back to top" takes over until the stack is empty.
+// landing point (not while the pointer or focus is on it) to a compact "Back"
+// chip in the same place, which stays until the stack is empty.
 function BackChip() {
   const back = useStore(linkNav, (s) => s.back);
   const wide = useStore(linkNav, (s) => s.wide);
   const top = back[back.length - 1];
-  const on = !!top && wide;
+  const on = !!top;
+  const compact = !wide;
   const p = usePresence(on);
   // the last place and depth stay in the chip while it fades out
   const last = useRef({ title: '', n: 0 });
@@ -561,7 +591,7 @@ function BackChip() {
   const topKey = top ? top.key : 0;
 
   useEffect(() => {
-    if (!on) return;
+    if (!on || !wide) return; // compact already: nothing left to retire
     const el = ref.current;
     const landY = window.scrollY;
     let expired = false;
@@ -597,7 +627,36 @@ function BackChip() {
       el?.removeEventListener('pointerleave', onLeave);
       el?.removeEventListener('focusout', onLeave);
     };
-  }, [on, topKey]);
+  }, [on, wide, topKey]);
+
+  // The section title in the top bar comes first (UX round 3): when the
+  // named chip would cut the title short, the chip starts compact.
+  const active = useStore(ui, (s) => s.active);
+  useEffect(() => {
+    if (!on || !wide) return;
+    const crumb = document.querySelector<HTMLElement>('.topbar .crumb');
+    if (!crumb) return;
+    let r1 = 0;
+    let r2 = 0;
+    // two frames: the crumb fits itself first (Chrome.tsx Crumb drops the chapter)
+    const check = () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+      r1 = requestAnimationFrame(() => {
+        r2 = requestAnimationFrame(() => {
+          if (crumb.clientWidth > 0 && crumb.scrollWidth > crumb.clientWidth + 1) retireBack();
+        });
+      });
+    };
+    check();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null;
+    ro?.observe(crumb);
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+      ro?.disconnect();
+    };
+  }, [on, wide, topKey, active]);
 
   if (!p) return null;
   const { title, n } = last.current;
@@ -605,7 +664,7 @@ function BackChip() {
   return (
     <div
       ref={ref}
-      className={'topnote-chip topnote-back' + (p === 'out' ? ' is-closing' : '')}
+      className={'topnote-chip topnote-back' + (compact ? ' is-compact' : '') + (p === 'out' ? ' is-closing' : '')}
       role="group"
       aria-label="Return to your place"
       inert={p === 'out'}
@@ -621,9 +680,13 @@ function BackChip() {
         }}
       >
         <IconBack />
-        <span className="topnote-text">
-          Back to <span className="topnote-title">{title}</span>
-        </span>
+        {compact ? (
+          <span className="topnote-text">Back</span>
+        ) : (
+          <span className="topnote-text">
+            Back to <span className="topnote-title">{title}</span>
+          </span>
+        )}
         {n > 1 && (
           <span className="topnote-n" aria-hidden="true">
             {n}
@@ -663,9 +726,9 @@ function ResumeChip({ on }: { on: boolean }) {
       onFocus={() => setHold(true)}
       onBlur={() => setHold(false)}
     >
-      <span className="topnote-text topnote-plain">Back where you left off</span>
+      <span className="topnote-text topnote-plain">Resumed where you left off</span>
       <button type="button" className="topnote-btn" onClick={startFromTop}>
-        Start from top
+        Start from the top
       </button>
       <button type="button" className="topnote-x" aria-label="Dismiss" title="Dismiss" onClick={() => resumeNote.set({ on: false })}>
         <IconClose />
@@ -678,7 +741,7 @@ function ResumeChip({ on }: { on: boolean }) {
 // its width from the crumb only (the crumb truncates); the buttons on the
 // right stay where they are. A jump replaces the resume note.
 export function TopNotice() {
-  const backOn = useStore(linkNav, (s) => s.wide && s.back.length > 0);
+  const backOn = useStore(linkNav, (s) => s.back.length > 0);
   const resumeOn = useStore(resumeNote, (s) => s.on);
   useEffect(() => {
     if (backOn && resumeNote.get().on) resumeNote.set({ on: false });
@@ -688,32 +751,6 @@ export function TopNotice() {
       <BackChip />
       <ResumeChip on={resumeOn && !backOn} />
     </div>
-  );
-}
-
-// The retired chip: a small round button above "Back to top".
-function BackMini() {
-  const back = useStore(linkNav, (s) => s.back);
-  const wide = useStore(linkNav, (s) => s.wide);
-  const top = back[back.length - 1];
-  const mini = !!top && !wide;
-  const last = useRef('');
-  if (top) last.current = plainTitle(top.title);
-  const label = `Back to ${last.current} (b)`;
-  return (
-    <button
-      type="button"
-      className={'back-mini' + (mini ? ' is-on' : '')}
-      aria-label={label}
-      title={label}
-      inert={!mini}
-      onClick={() => {
-        markJump();
-        goBack();
-      }}
-    >
-      <IconBack />
-    </button>
   );
 }
 
@@ -752,8 +789,8 @@ function LinkPeek() {
               <span className="peek-doc-kind">{d.kicker}</span>
               {crumb(a, d) && <span className="peek-doc-sec">{crumb(a, d)}</span>}
             </p>
-            <button type="button" className="peek-link" onClick={(e) => jump(a.id, e.currentTarget)}>
-              Go to in notes
+            <button type="button" className="peek-chip peek-go" onClick={(e) => jump(a.id, e.currentTarget)}>
+              Show in notes
             </button>
             <button type="button" className="icon-btn" aria-label="Close" title="Close (Esc)" onClick={closePeek} autoFocus>
               <IconClose />
@@ -938,6 +975,8 @@ export function LinkLayer() {
         kb = !!a;
       }
       if (a && kb) want(a);
+      // a click on a key term focuses it: the click itself opens or keeps its card
+      else if (a && termFrom(a)) return;
       else if (cur || pendingLink) unwant();
     };
     const onFocusOut = (e: FocusEvent) => {
@@ -964,6 +1003,23 @@ export function LinkLayer() {
       activate(a, e.shiftKey ? 'peek' : 'go');
     };
     const onKey = (e: KeyboardEvent) => {
+      // Enter or Space on a focused key term: its card at once, and from an
+      // open card, Enter goes to the explanation (UX round 1, finding 4)
+      // Round 3, item D: Enter always does what Show in notes does
+      // (goTerm), whether or not the card is open yet; Space opens the card.
+      if ((e.key === 'Enter' || e.key === ' ') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+        const g = termFrom(e.target);
+        if (!g || g !== document.activeElement) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        const term = g.dataset.gloss ? GLOSSARY[g.dataset.gloss] : undefined;
+        if (e.key === 'Enter' && term) goTerm(term, g);
+        else if (!(cur && cur.link === g && !cur.closing)) {
+          clearOpen();
+          want(g, 0);
+        }
+        return;
+      }
       if (e.key !== 'Escape' || !cur || cur.closing) return;
       // the first Esc closes only the card, not the dialog under it
       e.preventDefault();
@@ -989,15 +1045,28 @@ export function LinkLayer() {
     };
     const onResize = () => hide(true);
 
+    // A key term's explanation (the card's button and Enter on the term):
+    // close the card, take focus off the term so no card follows it, jump,
+    // and once the jump has landed move focus to the heading the explanation
+    // sits under (inside an overlay, jump() hands focus over itself).
+    const goTerm = (term: GlossTerm, link: HTMLElement) => {
+      hide(true);
+      const inDialog = !!link.closest('dialog');
+      if (document.activeElement === link) link.blur();
+      jump(term.target, link);
+      if (inDialog) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => whenLanded(() => focusHeadingOf(term.target))));
+    };
+
     ctl.current = {
       go: () => {
         const c = cur;
         if (!c) return;
-        hide(true);
         if (c.term) {
-          jump(c.term.target, c.link);
+          goTerm(c.term, c.link);
           return;
         }
+        hide(true);
         if (c.slide) {
           activate(c.link, 'go');
           return;
@@ -1068,7 +1137,6 @@ export function LinkLayer() {
         ) : (
           <HoverCard key={card.key} card={card} onGo={() => ctl.current?.go()} onPeek={() => ctl.current?.peek()} />
         ))}
-      <BackMini />
       <LinkPeek />
     </>
   );

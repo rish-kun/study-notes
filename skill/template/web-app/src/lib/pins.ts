@@ -23,6 +23,7 @@ import { PINS_KEY, createStore, readJSON, settings, toast, useStore, writeJSON }
 import { keepPlace } from './anchor';
 import { SPY_LINE } from './scrollspy';
 import { altKey } from './keys';
+import { clearHint, emptiedSay, panelSay } from './panelHint';
 import { onScreenUnit } from './units';
 
 export interface Pin {
@@ -214,25 +215,27 @@ export function togglePin(figId: string, via: 'button' | 'key'): void {
   if (!available(figId)) return;
   const { list } = pins.get();
   if (list.length >= MAX_PINS) {
-    toast(`${MAX_PINS} diagrams are pinned. Unpin one first.`);
+    toast(`All ${MAX_PINS} pins are in use. Unpin one first`);
     return;
   }
   kept = null;
   const k = pinKey(figId);
   setList([...list, { k, note: false, fill: false }], k, setUndo(null));
+  clearHint('emptied');
   if (!settings.get().pinsHint) {
     settings.set({ pinsHint: true });
-    toast(`Pinned diagrams stay in the panel on the right. ${altKey('D')} pins or unpins the diagram you are reading.`);
-  } else if (via === 'key') {
-    toast(`${figLabel(figId)} pinned`);
+    // in the pin board, where the pin now is (PN3)
+    panelSay(`Pinned diagrams stay here while you read. ${altKey('D')} pins the one you are reading`, 4000, 'pins');
   }
+  // "Figure 1 pinned" is not said: the caption button reads Pinned and a tab appears (PN3)
 }
 
 /**
  * Unpin one figure. The selection moves to the tab that takes its place, else
- * the one before it. With pins left, the Undo chip shows (and the keyboard
- * route toasts); when the board becomes empty, a 6 second toast names
- * Option Shift D, which brings the pin back.
+ * the one before it. With pins left, the Undo chip shows; when the board
+ * becomes empty, the panel foot reads "Figure 1 unpinned" with Undo for 6
+ * seconds (lib/panelHint.ts; the top bar slot names Option Shift D instead
+ * when the panel closed with it).
  */
 export function unpin(figId: string, via: 'button' | 'key' = 'button'): void {
   const k = pinKey(figId);
@@ -243,12 +246,12 @@ export function unpin(figId: string, via: 'button' | 'key' = 'button'): void {
   if (!rest.length) {
     kept = { list, active, view };
     setList([], '', setUndo(null));
-    toast(`${figLabel(figId)} unpinned. ${brings(1)}`, EMPTY_TOAST_MS);
+    // the panel foot says it, with Undo, where the pin was (SP3); the top bar slot if the panel closed
+    emptiedSay(`${figLabel(figId)} unpinned`, EMPTY_TOAST_MS, `${figLabel(figId)} unpinned. ${brings(1)}`);
     return;
   }
   const sel = active === k ? (rest[at] || rest[at - 1]).k : active;
-  setList(rest, sel, setUndo({ pin: list[at], at }));
-  if (via === 'key') toast(`${figLabel(figId)} unpinned`);
+  setList(rest, sel, setUndo({ pin: list[at], at })); // the Undo chip says it (4.6)
 }
 
 /** The Undo chip: put the pin removed last back at its old place and select it. */
@@ -311,7 +314,8 @@ export function unpinAllOrRestore(): void {
     kept = { list, active, view };
     setList([], '', setUndo(null));
     const n = list.length;
-    toast(n === 1 ? `${figLabel(pinFigId(list[0].k))} unpinned. ${brings(1)}` : `${n} diagrams unpinned. ${brings(n)}`, EMPTY_TOAST_MS);
+    const what = n === 1 ? `${figLabel(pinFigId(list[0].k))} unpinned` : `${n} diagrams unpinned`;
+    emptiedSay(what, EMPTY_TOAST_MS, `${what}. ${brings(n)}`);
     return;
   }
   if (kept && kept.list.length) {
@@ -320,12 +324,12 @@ export function unpinAllOrRestore(): void {
     const view0 = kept.view;
     kept = null;
     if (back.length) {
-      setList(back, sel, { view: view0, ...setUndo(null) });
-      toast(`${back.length} ${back.length === 1 ? 'diagram' : 'diagrams'} pinned again`);
+      setList(back, sel, { view: view0, ...setUndo(null) }); // the tabs come back; no status message (4.6)
+      clearHint('emptied');
       return;
     }
   }
-  toast('No pinned diagrams.');
+  toast('Nothing is pinned');
 }
 
 /** The figure of the visible view across the reading line, else the one whose edge is nearest to it. */
@@ -356,7 +360,7 @@ export function figureOnLine(): string | null {
 export function pinFigureOnLine(): void {
   const id = figureOnLine();
   if (!id) {
-    toast('No diagram on screen to pin.');
+    toast('No diagram here to pin');
     return;
   }
   togglePin(id, 'key');
