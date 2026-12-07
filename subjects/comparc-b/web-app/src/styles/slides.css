@@ -116,6 +116,28 @@
 html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
   filter: brightness(0.88);
 }
+/* night dims them further, so opening a slide is not a flash of white */
+html[data-tone='night'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+  filter: brightness(0.7);
+}
+/* paper: the page colour multiplied over the slide, so its white becomes the
+   cream of the page and every colour warms by the same amount (the box is
+   isolated, so the backdrop behind it never matters) */
+html[data-tone='paper'] .sl-imgbox {
+  isolation: isolate;
+}
+html[data-tone='paper'] .sl-imgbox::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* over both crossfading images (1 and 2) */
+  background: #f4ecd8;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+  filter: sepia(0.3) brightness(0.95);
+}
 
 /* meta row: lecture and number, pips, tools */
 .sl-meta {
@@ -343,10 +365,10 @@ html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-s
   align-items: center;
   gap: 6px;
   height: var(--ctl-h); /* TB1 (Engineer A) */
-  padding: 0 11px 0 9px;
-  border: 1px solid var(--border);
+  padding: 0 10px 0 8px;
+  border: 1px solid transparent; /* quiet until on: only the pressed state is filled */
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: none;
   color: var(--text-muted);
   font-size: var(--t-ui);
   font-weight: 500;
@@ -362,15 +384,6 @@ html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-s
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
   background: var(--accent-soft);
   color: var(--accent);
-}
-/* the Focus button (Chrome.tsx): the Option form of its key from 1440px up */
-.focus-btn-kbd {
-  margin-left: 2px;
-}
-@media (max-width: 1439.98px) {
-  .focus-btn-kbd {
-    display: none;
-  }
 }
 @media (max-width: 1180px) {
   .slides-btn,

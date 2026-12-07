@@ -66,6 +66,7 @@ export interface WireState {
   readTick: string; // primary slide at the reading line
   view: 'notes' | 'practice' | 'revise';
   theme: 'light' | 'dark';
+  tone?: 'paper' | 'night'; // the theme's tone over its base (optional: older pages send none)
 }
 
 export type Body =
@@ -134,6 +135,7 @@ export function decodeState(v: unknown): WireState | null {
   if (typeof s.sec !== 'string' || s.sec.length > 200) return null;
   if (typeof s.view !== 'string' || !VIEWS.has(s.view)) return null;
   if (s.theme !== 'light' && s.theme !== 'dark') return null;
+  if (s.tone !== undefined && s.tone !== 'paper' && s.tone !== 'night') return null;
   return {
     key: s.key,
     set: (s.set as string[]).slice(),
@@ -145,6 +147,7 @@ export function decodeState(v: unknown): WireState | null {
     readTick: s.readTick,
     view: s.view as WireState['view'],
     theme: s.theme,
+    ...(s.tone ? { tone: s.tone as 'paper' | 'night' } : {}),
   };
 }
 

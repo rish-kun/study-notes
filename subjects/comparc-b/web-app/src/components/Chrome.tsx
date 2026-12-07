@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BRAND, CHAPTER_BY_ID, COURSE, DOC, LECTURES, TITLE_BY_ID, partHref } from '../lib/content';
 import type { Section } from '../lib/content';
 import type { Inline } from '../lib/parser';
-import { resolveTheme, settings, toggleFocus, toggleRevealAll, toggleTheme, ui, useStore } from '../lib/store';
+import { resolveTheme, settings, toggleFocus, toggleRevealAll, ui, useStore } from '../lib/store';
 import { toggleSolutions, useRevealAll } from '../lib/practiceReveal';
 import type { ThemeChoice } from '../lib/store';
 import { goTo, setView } from '../lib/nav';
@@ -21,7 +21,7 @@ import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
 import { OutLine } from './SlideRail';
 import { panel } from '../lib/panel';
 import { cancelLanding } from '../lib/jump';
-import { IconChevron, IconClose, IconFocus, IconMenu, IconMoon, IconSearch, IconSlides, IconSun } from './Icons';
+import { IconChevron, IconClose, IconFocus, IconMenu, IconSearch, IconSlides } from './Icons';
 
 const INL_BY_ID: Record<string, Inline[]> = {};
 for (const ch of DOC.chapters) {
@@ -85,10 +85,12 @@ function OptionsPanel() {
     };
   }, [open]);
 
-  const themes: [ThemeChoice, string][] = [
-    ['system', 'System'],
-    ['light', 'Light'],
-    ['dark', 'Dark'],
+  const themes: [ThemeChoice, string, string][] = [
+    ['system', 'System', 'Follow the system setting'],
+    ['light', 'Light', 'Light'],
+    ['paper', 'Paper', 'Paper: warm cream page'],
+    ['dark', 'Dark', 'Dark'],
+    ['night', 'Night', 'Night: near black, softer text'],
   ];
   // how diagrams look in the dark theme (lib/figPrefs.ts)
   const figStyles: [FigDark, string, string][] = [
@@ -138,14 +140,24 @@ function OptionsPanel() {
               ))}
             </div>
           </div>
-          <div className="opt-row">
+          <div className="opt-themes">
             <span className="opt-label" id="opt-theme">
               Theme
             </span>
-            <div className="seg" role="group" aria-labelledby="opt-theme">
-              {themes.map(([v, label]) => (
-                <button key={v} type="button" aria-pressed={theme === v} onClick={() => settings.set({ theme: v })}>
-                  {label}
+            <div className="theme-picks" role="group" aria-labelledby="opt-theme">
+              {themes.map(([v, label, tip]) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="theme-pick"
+                  aria-pressed={theme === v}
+                  title={tip}
+                  onClick={() => settings.set({ theme: v })}
+                >
+                  <span className={`theme-swatch theme-swatch-${v}`} aria-hidden="true">
+                    Aa
+                  </span>
+                  <span className="theme-pick-label">{label}</span>
                 </button>
               ))}
             </div>
@@ -164,10 +176,11 @@ function OptionsPanel() {
               </div>
             </div>
           )}
-          {/* TB4: these three repeat top bar controls; shown only where the bar hides them */}
-          <div className="opt-row opt-row-dup">
+          {/* Solutions lives only here (the bar keeps the controls used while reading) */}
+          <div className="opt-row">
             <Switch checked={revealAll} onChange={toggleSolutions} label="Show all solutions" />
           </div>
+          {/* TB4: these two repeat top bar controls; shown only where the bar hides them */}
           <div className="opt-row opt-row-dup">
             <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus" />
           </div>
@@ -307,32 +320,11 @@ function PartSwitch() {
   );
 }
 
-// A visible way to the keyboard shortcuts sheet, beside the reading controls.
-function HelpButton() {
-  return (
-    <button
-      type="button"
-      className="icon-btn help-btn"
-      aria-label="Keyboard shortcuts"
-      title={`Keyboard shortcuts (${MOD_CMD} /)`}
-      onClick={() => ui.set({ help: true, options: false })}
-    >
-      <span className="help-q" aria-hidden="true">
-        ?
-      </span>
-    </button>
-  );
-}
-
 export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivElement | null> }) {
   const view = useStore(ui, (s) => s.view);
   const drawer = useStore(ui, (s) => s.drawer);
-  const theme = useStore(settings, (s) => s.theme);
-  const revealAll = useRevealAll(); // Practice: its own switch (lib/practiceReveal.ts)
   const focus = useStore(settings, (s) => s.focus);
   const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
-  const shown = useResolvedTheme(theme);
-  const other = shown === 'dark' ? 'light' : 'dark';
   const hasMsg = useStore(ui, (s) => !!s.toast);
   return (
     <header className={'topbar' + (hasMsg ? ' has-msg' : '')}>
@@ -380,9 +372,6 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
         <span className="search-btn-text">Search</span>
         <kbd>{MOD_CMD} K</kbd>
       </button>
-      <div className="topbar-solutions">
-        <Switch checked={revealAll} onChange={toggleSolutions} label="Solutions" />
-      </div>
       <button
         type="button"
         className="focus-btn"
@@ -392,9 +381,6 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
       >
         <IconFocus />
         <span className="focus-btn-text">Focus</span>
-        <kbd className="focus-btn-kbd" aria-hidden="true">
-          {altKey('F')}
-        </kbd>
       </button>
       {HAS_SLIDES && (
         <button
@@ -406,21 +392,8 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
         >
           <IconSlides />
           <span className="slides-btn-text">Slides</span>
-          <kbd className="focus-btn-kbd" aria-hidden="true">
-            {altKey('L')}
-          </kbd>
         </button>
       )}
-      <HelpButton />
-      <button
-        type="button"
-        className="icon-btn theme-btn"
-        aria-label={`Theme: ${shown}. Switch to ${other}`}
-        title={`Switch to the ${other} theme (${altKey('T')})`}
-        onClick={toggleTheme}
-      >
-        {shown === 'dark' ? <IconMoon /> : <IconSun />}
-      </button>
       <OptionsPanel />
       <div className="progress" aria-hidden="true">
         <div className="progress-fill" ref={progressRef} />

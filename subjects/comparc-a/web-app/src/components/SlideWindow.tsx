@@ -103,6 +103,10 @@ export function startNotesLink(): void {
     return slideAspect(s.key || s.readKey || SLIDE_ORDER[0] || '');
   });
   const theme = (): 'light' | 'dark' => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  const tone = (): 'paper' | 'night' | undefined => {
+    const t = document.documentElement.getAttribute('data-tone');
+    return t === 'paper' || t === 'night' ? t : undefined;
+  };
 
   // remember in this tab whether the slides are out (the reload case)
   let lastOut = slideState.get().out;
@@ -128,6 +132,7 @@ export function startNotesLink(): void {
         readTick: t.readTick,
         view: ui.get().view,
         theme: theme(),
+        ...(tone() ? { tone: tone() } : {}),
       };
     },
     step: (d) => stepSlide(d),
@@ -160,7 +165,7 @@ export function startNotesLink(): void {
     link.changed();
   });
   try {
-    new MutationObserver(link.changed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(link.changed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tone'] });
   } catch {
     /* no observer: the theme travels with the next state */
   }
@@ -231,9 +236,12 @@ function deckGoto(key: string) {
   deckLink?.intent({ t: 'goto', key });
 }
 
-function setTheme(t: 'light' | 'dark') {
+function setTheme(t: 'light' | 'dark', tone?: 'paper' | 'night') {
   const root = document.documentElement;
   if (root.getAttribute('data-theme') !== t) root.setAttribute('data-theme', t);
+  if (tone) {
+    if (root.getAttribute('data-tone') !== tone) root.setAttribute('data-tone', tone);
+  } else root.removeAttribute('data-tone');
 }
 
 function applyRemote(st: WireState) {
@@ -253,7 +261,7 @@ function applyRemote(st: WireState) {
     if (t.sec !== st.sec || t.readTick !== readTick) slideTrack.set({ sec: st.sec, readTick });
     if (ui.get().view !== st.view) ui.set({ view: st.view });
   });
-  setTheme(st.theme);
+  setTheme(st.theme, st.tone);
 }
 
 /**

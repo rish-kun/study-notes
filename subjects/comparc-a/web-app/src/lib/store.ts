@@ -60,7 +60,17 @@ export function writeJSON(key: string, value: unknown) {
   }
 }
 
-export type ThemeChoice = 'system' | 'light' | 'dark';
+// 'paper' is a warm light theme and 'night' a deeper dark one: each is a tone
+// on top of its base (html[data-theme] light or dark, html[data-tone]), so
+// every rule written for the dark theme also applies to night.
+export type ThemeChoice = 'system' | 'light' | 'paper' | 'dark' | 'night';
+export type ThemeTone = 'paper' | 'night';
+const THEMES: readonly ThemeChoice[] = ['system', 'light', 'paper', 'dark', 'night'];
+export const isThemeChoice = (v: unknown): v is ThemeChoice => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
+/** The tone a theme adds over its light or dark base, or null. */
+export function themeTone(theme: ThemeChoice): ThemeTone | null {
+  return theme === 'paper' || theme === 'night' ? theme : null;
+}
 
 export interface Settings {
   theme: ThemeChoice;
@@ -84,7 +94,7 @@ const ownSaved = readJSON(KEY) || {};
 const saved = { ...ownSaved, ...sharedLoad('settings', ownSaved, SHARED_SETTINGS) };
 
 export const settings = createStore<Settings>({
-  theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system',
+  theme: isThemeChoice(saved.theme) ? saved.theme : 'system',
   fs: saved.fs === 1 || saved.fs === 3 ? saved.fs : 2,
   revealAll: saved.revealAll === true,
   focus: saved.focus === true,
@@ -282,7 +292,8 @@ export function toggleFocus(via: 'button' | 'alt' | 'key' = 'button') {
 
 // The theme actually shown: "system" follows the operating system.
 export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light' | 'dark' {
-  if (theme !== 'system') return theme;
+  if (theme === 'light' || theme === 'paper') return 'light';
+  if (theme === 'dark' || theme === 'night') return 'dark';
   try {
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
@@ -290,16 +301,18 @@ export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light'
   }
 }
 
-// The theme button and the t key: switch between light and dark, starting
-// from whatever is on screen now. "System" stays available in the options menu.
+// Option T: switch between a light and a dark theme, starting from whatever
+// is on screen now; paper and night are each other's pair. "System" and the
+// other themes stay available in the Aa panel.
 export function toggleTheme() {
-  const next = resolveTheme() === 'dark' ? 'light' : 'dark';
+  const cur = settings.get().theme;
+  const next: ThemeChoice = cur === 'paper' ? 'night' : cur === 'night' ? 'paper' : resolveTheme() === 'dark' ? 'light' : 'dark';
   settings.set({ theme: next }); // the page itself shows it (4.6)
 }
 
 // Kept for compatibility; the shell now uses toggleTheme.
 export function cycleTheme() {
-  const order: ThemeChoice[] = ['system', 'light', 'dark'];
+  const order = THEMES;
   const next = order[(order.indexOf(settings.get().theme) + 1) % order.length];
   settings.set({ theme: next });
 }

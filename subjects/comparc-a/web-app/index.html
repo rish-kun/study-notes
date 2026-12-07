@@ -20,10 +20,11 @@
           if (cs.theme) theme = cs.theme;
           if (cs.fs) fs = String(cs.fs);
         } catch (e) {}
-        var dark = theme === 'dark' ||
-          (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = theme === 'dark' || theme === 'night' ||
+          (theme !== 'light' && theme !== 'paper' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         var root = document.documentElement;
         root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (theme === 'paper' || theme === 'night') root.setAttribute('data-tone', theme);
         root.setAttribute('data-fs', fs);
       })();
     </script>

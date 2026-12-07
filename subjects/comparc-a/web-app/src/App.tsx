@@ -2,7 +2,7 @@ import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BACK_TO, CONTINUE_TO, COURSE, DOC, LECTURES, partHref } from './lib/content';
 import type { Chapter } from './lib/content';
-import { settings, ui, useStore } from './lib/store';
+import { settings, ui, useStore, themeTone } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
 import { Sidebar, TopBar } from './components/Chrome';
 import { SidePanel } from './components/SidePanel';
@@ -185,8 +185,12 @@ export default function App() {
   useEffect(() => {
     const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => {
-      const dark = theme === 'dark' || (theme === 'system' && !!mq && mq.matches);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const dark = theme === 'dark' || theme === 'night' || (theme === 'system' && !!mq && mq.matches);
+      const root = document.documentElement;
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const tone = themeTone(theme);
+      if (tone) root.setAttribute('data-tone', tone);
+      else root.removeAttribute('data-tone');
     };
     apply();
     if (theme !== 'system' || !mq) return;

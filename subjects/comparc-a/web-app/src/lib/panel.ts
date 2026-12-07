@@ -177,7 +177,7 @@ function writeVars(st: PanelState, onlySide = false) {
   const side = document.querySelector<HTMLElement>('.side');
   const div = document.querySelector<HTMLElement>('.sp-div-col');
   if (!st.open || !st.L) {
-    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h', '--sp-extra']) app.style.removeProperty(v);
+    for (const v of ['--sp-w', '--sp-right', '--sp-pad-l', '--sp-slide-h']) app.style.removeProperty(v);
     return;
   }
   const set = (el: HTMLElement | null, k: string, v: string) => {
@@ -192,7 +192,6 @@ function writeVars(st: PanelState, onlySide = false) {
     set(app, '--sp-w', st.L.p + 'px');
     set(app, '--sp-right', st.L.right + 'px');
     set(app, '--sp-pad-l', st.L.padL + 'px');
-    set(app, '--sp-extra', st.L.extra + 'px');
   }
   if (st.R) set(app, '--sp-slide-h', st.R.slideH + 'px');
   else app.style.removeProperty('--sp-slide-h');

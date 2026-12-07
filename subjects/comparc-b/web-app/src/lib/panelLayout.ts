@@ -43,7 +43,7 @@ export interface PanelLayout {
   padL: number; // left pad of the notes
   right: number; // gap between the panel and the window's right edge
   read: number; // width of the reading area
-  extra: number; // reading area width beyond full width cards: the notes grow into it (cards fill it, prose takes half)
+  extra: number; // always 0: the notes are never wider beside the panel than without it (user decision 2026-12-07)
 }
 
 /** Everything the layout needs (b.2). savedW is the reader's width in px, or null for automatic. */
@@ -55,15 +55,22 @@ export function panelLayout(W: number, fs: number, focus: boolean, savedW: numbe
   const three = !focus && W - SIDE - PAD - GAP - read3 >= P_COMFY;
   const side = three ? SIDE : 0;
   const max = Math.floor(Math.min(P_CAP, 0.55 * W, W - side - PAD - GAP - (three ? read3 : measure)));
-  const auto = Math.min(autoWidth(W, side, fs), max);
-  const p = Math.max(P_MIN, Math.min(max, savedW == null ? auto : savedW));
-  // Two columns as three: the notes start at the left pad and the panel sits
-  // flush right; the notes take any width beyond full cards (user decision
-  // 2026-12-07, replacing the centred group with equal outer margins).
+  // The notes keep the widths they have without the panel (cards 56em, prose
+  // 35em; user decision 2026-12-07, replacing "the notes take the spare
+  // width", which made a table wider beside the slides than without them).
+  // The panel takes whatever full width cards leave: that width is both the
+  // automatic width (when larger) and the narrowest a drag can make it, since
+  // a narrower panel would only leave empty space beside the notes.
+  const fill = Math.floor(Math.min(max, W - side - PAD - GAP - card));
+  const min = Math.max(P_MIN, fill);
+  const auto = Math.max(min, Math.min(autoWidth(W, side, fs), max));
+  const p = Math.max(min, Math.min(max, savedW == null ? auto : savedW));
+  // The notes start at the left pad and the panel sits flush right. Past the
+  // panel's cap (very wide windows) the reading column centres in what is left.
   const padL = PAD;
   const right = 0;
   const read = W - side - padL - GAP - p - right;
-  return { three, folded: !three, tight: !three && !focus, p, auto, min: P_MIN, max, padL, right, read, extra: Math.max(0, Math.floor(read - card)) };
+  return { three, folded: !three, tight: !three && !focus, p, auto, min, max, padL, right, read, extra: 0 };
 }
 
 /** The smallest window width at which three columns fit, for a body size. */

@@ -225,13 +225,13 @@ export function installMotion(): () => void {
   // attribute is what the CSS follows: fade on any later change of it
   const themeObserver = new MutationObserver((records) => {
     for (const r of records) {
-      if (r.oldValue !== null && r.oldValue !== root().getAttribute('data-theme')) {
+      if (r.oldValue !== null && r.oldValue !== root().getAttribute(r.attributeName || 'data-theme')) {
         if (!root().hasAttribute('data-theme-fade')) startThemeFade();
         return;
       }
     }
   });
-  themeObserver.observe(root(), { attributes: true, attributeFilter: ['data-theme'], attributeOldValue: true });
+  themeObserver.observe(root(), { attributes: true, attributeFilter: ['data-theme', 'data-tone'], attributeOldValue: true });
   return () => {
     unsub();
     themeObserver.disconnect();

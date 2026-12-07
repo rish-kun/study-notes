@@ -111,6 +111,70 @@
   color-scheme: dark;
 }
 
+/* Paper: a warm light theme, cream page and brown ink with the blue accent
+   of the other themes (html[data-tone], set with data-theme="light";
+   lib/store.ts themeTone). Every light rule applies. */
+[data-tone='paper'] {
+  --bg: #f4ecd8;
+  --surface: #f9f3e3;
+  --surface-2: #ece2c9;
+  --text: #3a2e21;
+  --text-muted: #6b5c48;
+  --border: #dccfb0;
+  --accent: #1f5f8b;
+  --accent-soft: #dfe5e4;
+  --ok: #3d6b36;
+  --ok-soft: #e2e5c6;
+  --warn: #a43a28;
+  --warn-soft: #f2d8c8;
+  --amber: #7f550b;
+  --amber-soft: #f0dfb5;
+  --violet: #66508d;
+  --violet-soft: #ebe1d8;
+  --hit: #dbe3c1;
+  --fault: #efcdbb;
+  --shadow-sm: 0 1px 2px rgba(70, 50, 20, 0.08), 0 2px 8px rgba(70, 50, 20, 0.06);
+  --paper: #fbf6e8;
+  --paper-ink: #3a2e21;
+  --paper-border: #dccfb0;
+  --shadow-lg: 0 12px 40px rgba(60, 42, 14, 0.2), 0 2px 8px rgba(60, 42, 14, 0.1);
+  --mark: #f0cb63;
+  --scrim: rgba(45, 32, 12, 0.45);
+  --switch-thumb: #fffaf0;
+}
+
+/* Night: a deeper dark theme, near black with softer text for long reading
+   in a dark room (data-theme="dark" plus data-tone="night", so every dark
+   rule applies). */
+[data-tone='night'] {
+  --bg: #0b0b0c;
+  --surface: #131416;
+  --surface-2: #1b1c1f;
+  --text: #d8d5ce;
+  --text-muted: #918d85;
+  --border: #303338;
+  --accent: #79abd2;
+  --accent-soft: #11212e;
+  --ok: #6ab489;
+  --ok-soft: #10231a;
+  --warn: #dc847e;
+  --warn-soft: #2b1615;
+  --amber: #cf9f50;
+  --amber-soft: #271e0e;
+  --violet: #a194d8;
+  --violet-soft: #1e1b2e;
+  --hit: #15301f;
+  --fault: #3b1d1b;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --paper: #e6e2d9;
+  --paper-border: #2c2f33;
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --mark: #5c4500;
+  --on-accent: #0a1118;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --switch-thumb: #e6e3dc;
+}
+
 /* -------------------------------------------------------------------- base */
 
 *,
@@ -315,6 +379,12 @@ kbd {
   flex: 1 1 0;
   min-width: 0;
 }
+/* Three clusters on the right, told apart by space rather than dividers:
+   views, search, then the reading tools (Focus, Slides, Aa). */
+.topbar .view-seg,
+.topbar .search-btn {
+  margin-right: 10px;
+}
 
 .seg {
   flex: none;
@@ -406,14 +476,6 @@ kbd {
 .switch[aria-checked='true'] .switch-thumb {
   transform: translateX(13px);
 }
-.topbar-solutions {
-  flex: none;
-  padding: 0 4px;
-  color: var(--text-muted);
-}
-.topbar-solutions .switch {
-  color: var(--text-muted);
-}
 
 .progress {
   position: absolute;
@@ -445,7 +507,7 @@ kbd {
   top: calc(100% + 8px);
   right: 0;
   z-index: var(--z-popover);
-  width: 272px;
+  width: 296px;
   padding: 16px;
   display: grid;
   gap: 12px;
@@ -453,6 +515,74 @@ kbd {
   border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+}
+/* the theme picker: one swatch per theme, drawn in that theme's own page and
+   ink colours (fixed values, so every swatch looks the same in any theme) */
+.opt-themes {
+  display: grid;
+  gap: 8px;
+}
+.theme-picks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.theme-pick {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--t-micro);
+  font-weight: 500;
+}
+.theme-pick:hover,
+.theme-pick[aria-pressed='true'] {
+  color: var(--text);
+}
+.theme-swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 34px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.theme-pick[aria-pressed='true'] .theme-swatch {
+  box-shadow:
+    inset 0 0 0 1px rgba(128, 128, 128, 0.35),
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent);
+}
+.theme-pick:focus-visible {
+  outline: none;
+}
+.theme-pick:focus-visible .theme-swatch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.theme-swatch-system {
+  background: linear-gradient(135deg, #fbfaf7 50%, #15171a 50%);
+  color: transparent;
+}
+.theme-swatch-light {
+  background: #fbfaf7;
+  color: #1d1c1a;
+}
+.theme-swatch-paper {
+  background: #f4ecd8;
+  color: #3a2e21;
+}
+.theme-swatch-dark {
+  background: #15171a;
+  color: #e9e6e0;
+}
+.theme-swatch-night {
+  background: #0b0b0c;
+  color: #d8d5ce;
 }
 .opt-row {
   display: flex;
@@ -469,7 +599,7 @@ kbd {
   color: var(--text-muted);
   font-size: var(--t-ui);
 }
-/* TB4: the Aa panel repeats Solutions, Focus and Slides only where the bar hides them */
+/* TB4: the Aa panel repeats Focus and Slides only where the bar hides their labels */
 @media (min-width: 1181px) {
   .opt-row-dup {
     display: none;
@@ -1824,11 +1954,6 @@ h4.heading {
 
 /* -------------------------------------------------------------- responsive */
 
-@media (max-width: 1180px) {
-  .topbar-solutions {
-    display: none;
-  }
-}
 @media (max-width: 860px) {
   .crumb {
     display: none;
@@ -1855,7 +1980,7 @@ h4.heading {
     padding-inline: 9px;
   }
   .options-panel {
-    width: min(272px, calc(100vw - 16px));
+    width: min(296px, calc(100vw - 16px));
   }
   .callout,
   .qa-q,
@@ -1874,11 +1999,6 @@ h4.heading {
   }
   .help-row dt {
     width: 7.2em;
-  }
-}
-@media (max-width: 400px) {
-  .theme-btn {
-    display: none;
   }
 }
 
@@ -1902,7 +2022,8 @@ h4.heading {
 
 @media print {
   :root,
-  [data-theme='dark'] {
+  [data-theme='dark'],
+  [data-tone] {
     --bg: #fff;
     --surface: #fff;
     --surface-2: #f4f2ec;
@@ -2056,10 +2177,10 @@ body {
    area is narrower. */
 .article,
 .practice {
-  /* --sp-extra: reading width beyond full cards beside the side panel (lib/panelLayout.ts);
-     cards take all of it, prose half of it, up to 44 x the body size */
-  --measure: min(calc(35 * var(--fs-body) + var(--sp-extra, 0px) / 2), calc(44 * var(--fs-body)));
-  --card-w: calc(56 * var(--fs-body) + var(--sp-extra, 0px));
+  /* the same widths with or without the side panel (lib/panelLayout.ts gives
+     the panel what full width cards leave) */
+  --measure: calc(35 * var(--fs-body));
+  --card-w: calc(56 * var(--fs-body));
 }
 
 /* ------------------------------------------------------------ reading grid
@@ -2381,19 +2502,6 @@ a.part-switch-item:focus-visible {
   content: '\2190  ';
 }
 
-/* the visible Help entry beside the reading controls */
-.help-q {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1;
-}
 
 /* "In this section": the ### sub headings under the active contents row */
 .toc-sub {

@@ -30,8 +30,8 @@ const TWO: [number, number, number, number, number, number, number, number][] = 
   [1280, 390, 356, 267, 28, 0, 834, 834],
   [1440, 439, 405, 304, 28, 0, 945, 945],
   [1470, 434, 400, 300, 28, 0, 980, 980],
-  [1680, 592, 558, 419, 28, 0, 1032, 980],
-  [1920, 720, 686, 515, 28, 0, 1144, 980],
+  [1680, 644, 610, 458, 28, 0, 980, 980],
+  [1920, 880, 846, 635, 28, 0, 984, 980],
 ];
 for (const [W, p, iw, ih, padL, right, read, cards] of TWO) {
   const L = panelLayout(W, MED, true, null);
@@ -54,11 +54,14 @@ for (const [W, p, iw, ih, padL, right, read, cards] of TWO) {
     eq(`${n} Focus off: same reading area`, F.read, read);
   }
 }
-// two columns leave no outer margins: the notes take the width beyond full cards
-for (const [W, extra] of [[1470, 0], [1680, 52], [1920, 164], [2054, 298]] as const) {
+// two columns leave no outer margins, and the notes never grow past full
+// cards beside the panel: the panel takes the rest (user decision 2026-12-07)
+for (const W of [1470, 1680, 1920, 2054]) {
   const L = panelLayout(W, MED, true, null);
   eq(`two columns ${W} flush right`, L.right, 0);
-  eq(`two columns ${W} extra`, L.extra, extra);
+  eq(`two columns ${W} extra`, L.extra, 0);
+  eq(`two columns ${W} cards stay full width`, L.read >= 56 * MED, true);
+  eq(`two columns ${W} no spare beside cards below the cap`, L.p === L.max || L.read - 56 * MED < 1, true);
 }
 
 /* ----------------------------------------- b.3 three columns, medium text */
@@ -91,16 +94,17 @@ const MAX2: [number, number][] = [
 for (const [W, max] of MAX2) eq(`two column max ${W}`, panelLayout(W, MED, true, null).max, max);
 eq('three column max 1680', panelLayout(1680, MED, false, null).max, 528);
 eq('three column max 1920', panelLayout(1920, MED, false, null).max, 768);
-for (const W of [1280, 1440, 1680, 1920]) eq(`min ${W}`, panelLayout(W, MED, true, null).min, 320);
+for (const [W, m] of [[1280, 320], [1440, 404], [1680, 644], [1920, 880]] as const) eq(`min ${W} (full cards or P_MIN)`, panelLayout(W, MED, true, null).min, m);
 
 /* ------------------------------------------------------------ clamps */
 eq('saved width above max shows max (1280)', panelLayout(1280, MED, true, 700).p, 611);
-eq('saved width below min shows min', panelLayout(1440, MED, true, 100).p, 320);
-eq('saved 700 at 1920 two columns', panelLayout(1920, MED, true, 700).p, 700);
+eq('saved width below min shows min', panelLayout(1440, MED, true, 100).p, 404);
+eq('saved width below min shows min (1280, P_MIN)', panelLayout(1280, MED, true, 100).p, 320);
+eq('saved 700 at 1920 two columns is lifted to full cards', panelLayout(1920, MED, true, 700).p, 880);
 eq('saved 800 at 1920 three columns is clamped, contents stay', panelLayout(1920, MED, false, 800).p, 768);
 eq('saved 800 at 1920 three columns keeps three', panelLayout(1920, MED, false, 800).three, true);
 eq('saved width at 1680 three columns', panelLayout(1680, MED, false, 600).p, 528);
-eq('saved width at 1680 in Focus', panelLayout(1680, MED, true, 600).p, 600);
+eq('saved width at 1680 in Focus is lifted to full cards', panelLayout(1680, MED, true, 600).p, 644);
 // (f.15) drag 100px left at 1440 in Focus: panel 539, cards 845
 {
   const L = panelLayout(1440, MED, true, 539);
@@ -190,7 +194,7 @@ for (const [W, H, slide, board] of SPLIT) {
   eq('drag snap flag', dragWidth(L.auto - 8, L).snapped, true);
   eq('drag no snap at 9', dragWidth(L.auto + 9, L).snapped, false);
   eq('drag clamps to max', dragWidth(5000, L).w, 771);
-  eq('drag clamps to min', dragWidth(0, L).w, 320);
+  eq('drag clamps to min (full cards at 1440)', dragWidth(0, L).w, 404);
   const R = rowLayout(813, 439, AR43, null, false);
   eq('row drag clamps at min', dragHeight(R.min - 30, R).h, 196);
   eq('row drag folds past 40', dragHeight(R.min - 41, R).bar, true);
