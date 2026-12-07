@@ -765,18 +765,46 @@ function withCurated(search: SearchEntry[]): SearchEntry[] {
   return out;
 }
 
+// The lines of a deck's slide text worth showing (finesse SE3): the footer
+// lines that repeat on more than half of the deck's slides ("Computer
+// Architecture CS F342 BITS Pilani, Pilani Campus") and the bare slide number
+// are dropped, and a list dash that starts a line becomes "; " between the
+// fragments, so a snippet reads "will be...; Issues affecting ...".
+function deckLines(keys: string[]): (key: string) => string {
+  const split = (key: string) =>
+    (SLIDES[key]?.text || '')
+      .split(/\n+/)
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+  const seen = new Map<string, number>();
+  for (const key of keys) for (const l of new Set(split(key))) seen.set(l, (seen.get(l) || 0) + 1);
+  const common = (l: string) => keys.length >= 4 && (seen.get(l) || 0) > keys.length / 2;
+  return (key: string) => {
+    const n = SLIDES[key]?.n;
+    let out = '';
+    for (const l of split(key)) {
+      if (common(l) || (/^\d{1,3}$/.test(l) && (n === undefined || +l === n))) continue;
+      const m = /^[-\u2013\u2014\u2212\u2022\u25aa\u25cf\u2023\uf0a7\uf0b7]\s*(.*)$/.exec(l);
+      if (m) out += (out ? '; ' : '') + m[1];
+      else out += (out ? ' ' : '') + l;
+    }
+    return out;
+  };
+}
+
 // One entry per lecture slide, after the notes: its title and the text on the
 // slide, so "short stroking" finds the slide as well as the passage.
 function slideEntries(): SearchEntry[] {
   const out: SearchEntry[] = [];
   for (const { id: lec } of LECTURES) {
     const keys = DECK[lec] || [];
+    const lines = deckLines(keys);
     for (const key of keys) {
       const s = SLIDES[key];
       if (!s) continue;
       // slide text comes from the PDF: plain dashes and no bullet glyphs
       const clean = (v: string) => tidy(v.replace(/[\u2013\u2014\u2212]/g, '-').replace(/[\u2022\u25aa\u25cf\u2023\uf0a7\uf0b7]/g, ' '));
-      const text = clean(s.text || '');
+      const text = clean(lines(key));
       const title = clean(s.title || '') || `Slide ${s.n}`;
       out.push({
         kind: 'slide',
@@ -794,11 +822,12 @@ function slideEntries(): SearchEntry[] {
   // pages of the instructor notes (config.sources): in the Slides group, named by their document
   for (const src of SOURCE_DECKS) {
     const keys = DECK[src.id] || [];
+    const lines = deckLines(keys);
     for (const key of keys) {
       const s = SLIDES[key];
       if (!s) continue;
       const clean = (v: string) => tidy(v.replace(/[\u2013\u2014\u2212]/g, '-'));
-      const text = clean(s.text || '');
+      const text = clean(lines(key));
       const title = clean(s.title || '') || `${src.label}, page ${s.n}`;
       out.push({
         kind: 'slide',

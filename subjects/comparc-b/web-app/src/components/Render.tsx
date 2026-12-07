@@ -479,6 +479,20 @@ function lettered(b: Extract<Block, { t: 'list' }>): number | null {
   return start;
 }
 
+// QS3: an unordered list whose every item starts with a plain or bold "(a)"
+// style letter keeps the letters and drops the bullet ("• (a)" read as two markers).
+const RE_LETTER_ANY = /^\(([a-z])\)(\s|$)/i;
+function startsWithLetter(nodes: Inline[]): boolean {
+  const first = nodes[0];
+  if (!first) return false;
+  if (first.t === 'text') return RE_LETTER_ANY.test(first.v);
+  if (first.t === 'strong' || first.t === 'em') return startsWithLetter(first.c);
+  return false;
+}
+function ulLettered(b: Extract<Block, { t: 'list' }>): boolean {
+  return !b.ordered && b.items.length > 0 && b.items.every((it) => startsWithLetter(it.inl));
+}
+
 function stripLetter(nodes: GlossInline[]): GlossInline[] {
   const first = nodes[0];
   if (!first || first.t !== 'text') return nodes;
@@ -506,7 +520,9 @@ export function ListBlock({ b, id }: { b: Extract<Block, { t: 'list' }>; id?: st
       {items}
     </ol>
   ) : (
-    <ul id={id}>{items}</ul>
+    <ul id={id} className={ulLettered(b) ? 'ul-lettered' : undefined}>
+      {items}
+    </ul>
   );
 }
 
@@ -583,6 +599,27 @@ function Recap({ b, id }: { b: Extract<Block, { t: 'recap' }>; id?: string }) {
   }, [ver, inherited]);
   const cloze = hasCloze(b.body);
   const hidden = cloze && (own ?? inherited);
+  // RV1: the button says what it will do, from a count of the card's blanks:
+  // none open "Show answers", some open "Show the rest", all open "Hide
+  // answers". A blank opened by itself changes its own span, so the count is
+  // read from the body whenever it changes.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [openInfo, setOpenInfo] = useState({ open: 0, total: 0 });
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body || !cloze) return;
+    const count = () => {
+      const total = body.querySelectorAll('.cloze').length;
+      const shut = body.querySelectorAll('.cloze.is-hidden').length;
+      setOpenInfo((o) => (o.open === total - shut && o.total === total ? o : { open: total - shut, total }));
+    };
+    count();
+    const mo = new MutationObserver(count);
+    mo.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, [cloze]);
+  const allOpen = !hidden || (openInfo.total > 0 && openInfo.open >= openInfo.total);
+  const label = allOpen ? 'Hide answers' : openInfo.open > 0 ? 'Show the rest' : 'Show answers';
   return (
     <section
       ref={ref}
@@ -603,17 +640,18 @@ function Recap({ b, id }: { b: Extract<Block, { t: 'recap' }>; id?: string }) {
         {cloze && (
           <button
             type="button"
-            className="recap-toggle"
+            className={'recap-toggle' + (allOpen ? '' : ' is-pending')}
             onClick={() => {
-              setOwn(!hidden);
+              // all open hides every blank again; otherwise every blank opens
+              setOwn(allOpen);
               setGen((g) => g + 1);
             }}
           >
-            {hidden ? 'Show answers' : 'Hide answers'}
+            {label}
           </button>
         )}
       </header>
-      <div className="recap-body">
+      <div className="recap-body" ref={bodyRef}>
         <RecapCtx.Provider value={{ hidden, gen }}>
           <Blocks blocks={b.body} nested />
         </RecapCtx.Provider>

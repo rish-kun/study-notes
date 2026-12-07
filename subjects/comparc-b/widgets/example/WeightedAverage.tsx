@@ -41,7 +41,7 @@ export default function WeightedAverage({ preset, seq, domId }: WidgetProps) {
           label="Values with weights (value:weight, comma separated)"
           value={s.text}
           onChange={(text) => setS((prev) => ({ ...prev, text }))}
-          error={items ? undefined : "Write values as 80:2, 90:1 (a bare number weighs 1)."}
+          error={items ? undefined : "Enter values as 80:2, 90:1 (a bare number weighs 1)"}
           onReset={() => setS((prev) => ({ ...prev, text: DEFAULT_ITEMS }))}
         />
         <NumField label="Decimal places" value={s.digits} min={0} max={4} step={1} onChange={(digits) => setS((prev) => ({ ...prev, digits }))} />

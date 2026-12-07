@@ -53,14 +53,14 @@ html {
   align-items: center;
   gap: 2px;
   max-width: min(380px, 30vw);
-  height: 30px;
+  height: var(--ctl-h-sm); /* TB6 */
   padding-right: 2px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-full);
   background: var(--surface);
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
   line-height: 1.3;
   white-space: nowrap;
   animation: topnote-in var(--dur-2) var(--ease-out) backwards;
@@ -103,7 +103,7 @@ html {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.74rem;
+  font-size: var(--t-micro);
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -158,7 +158,7 @@ html {
   left: 0;
   right: 0;
   top: 100%;
-  height: 12px;
+  height: 16px; /* CR3 */
   background: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
   pointer-events: none;
   opacity: 0;
@@ -190,13 +190,12 @@ html {
   display: block;
   margin-top: 1px;
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .toc-score.is-empty {
   color: color-mix(in srgb, var(--text-muted) 75%, var(--bg));
-  font-weight: 450;
 }
 .toc-link.is-active .toc-score {
   color: inherit;
@@ -205,26 +204,49 @@ html {
 
 /* --------------------------------------------------------- shortcut sheet */
 
-.help-modal {
-  width: min(660px, calc(100vw - 24px));
+/* finesse HS3 (Engineer B): the same top edge and width as search, one dialog radius */
+.help-modal,
+.search-modal {
+  width: min(680px, calc(100vw - 24px));
+  margin-top: 96px;
 }
+.modal {
+  border-radius: var(--r-lg);
+}
+/* finesse HS1: fixed columns shared by the five tables */
 .help-table {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 8px;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  table-layout: fixed;
+  font-size: var(--t-ui);
+}
+/* every table takes its widths from its own colgroup (Help.tsx), so the five
+   share one grid whether or not their header row shows */
+.help-table col.help-col-key {
+  width: 152px;
+}
+.help-table col.help-col-single {
+  width: 104px;
+}
+/* the header row of tables 2 to 5: in the grid for screen readers, no height on screen */
+.help-table thead.help-thead-sr th {
+  height: 0;
+  padding: 0;
+  border: 0;
+  line-height: 0;
 }
 .help-table th {
-  padding: 4px 14px 6px 0;
+  padding: 4px 12px 6px 0;
   border-bottom: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--t-micro);
   font-weight: 700;
   text-align: left;
   white-space: nowrap;
 }
 .help-table td {
-  padding: 7px 14px 7px 0;
+  padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--border);
   vertical-align: baseline;
 }
@@ -233,16 +255,37 @@ html {
   padding-right: 0;
 }
 .help-keys {
-  width: 1%;
   white-space: nowrap;
 }
 .help-note + .help-note {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .help-sub {
-  margin: 18px 0 0;
-  font-size: 0.9rem;
+  margin: 20px 0 0;
+  font-size: var(--t-ui);
   font-weight: 600;
+}
+/* finesse HS2: the title and the close button stay in view. The box has no
+   top padding, so the sticky header sits on the scroll edge itself and covers
+   everything above it (a padded scroller left a 16px strip of text showing). */
+.help-box {
+  padding: 0 24px 24px;
+}
+.help-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -24px;
+  padding: 16px 24px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.help-head h2 {
+  font-size: var(--t-title);
+}
+.help-or,
+.help-note {
+  font-size: var(--t-small);
 }
 
 /* ---------------------------------------------------------- document head
@@ -304,7 +347,7 @@ html {
 .toc-group-head {
   display: flex;
   align-items: stretch;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .toc-group-head:hover {
   background: var(--surface-2);
@@ -325,7 +368,7 @@ html {
   min-width: 0;
   display: flex;
   padding: 8px 8px 8px 4px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   text-align: left;
 }
 .toc-scroll.no-hover .toc-group-head:hover {
@@ -342,9 +385,9 @@ html {
   width: 100%;
   margin-top: 8px;
   padding: 6px 8px 6px 4px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: var(--t-micro);
   font-weight: 700;
   text-align: left;
 }

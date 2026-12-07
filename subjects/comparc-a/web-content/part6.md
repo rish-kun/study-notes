@@ -554,7 +554,7 @@ Every single-cycle design executes one instruction per cycle, so its **Cycles Pe
 :::
 
 :::widget datapath-timing preset=l13-28
-Inspect the corrected 8.10 ns average and 2.47x ratio for Slide 28's FPU machine, then try changing `fpmul` from `16` to `10` (or removing FP classes) to watch how strongly the longest path controls the fixed clock.
+Inspect the corrected 8.10 ns average and 2.47x ratio for Slide 28's FPU machine. Then change FP multiply unit from 16 to 10, or untick the FP classes, to see how strongly the longest path sets the fixed clock.
 :::
 
 {{fig:l13-fixed-vs-variable}} visualizes the wasted idle gaps of the fixed 20 ns clock against an ideal variable-period clock on four sample instructions.

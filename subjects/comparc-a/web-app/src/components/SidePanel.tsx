@@ -20,15 +20,52 @@ import {
   startRowDrag,
   widthTo,
 } from '../lib/panel';
-import { IS_MAC } from '../lib/keys';
+import { altKey } from '../lib/keys';
 import { motionOK } from '../lib/motion';
 import { panelKey } from '../lib/panelFocus';
 import { AwayLine, OutLine, PinFoldLine, PinsFoldedChip, SlideCard } from './SlideRail';
 import { PinShelf } from './PinShelf';
+import { panelHints } from '../lib/panelHint';
+import { unpinAllOrRestore } from '../lib/pins';
 
-const OPT = IS_MAC ? '⌥' : 'Alt+';
-const COL_TITLE = `Drag to resize. ${OPT} scroll also resizes. Double click to reset.`;
-const ROW_TITLE = `Drag to resize. ${OPT} scroll over the panel also resizes. Double click to reset.`;
+const COL_TITLE = 'Drag to resize, double click to reset';
+const ROW_TITLE = 'Drag to resize, double click to reset';
+
+/**
+ * The panel's foot while nothing is pinned (finesse SP3): one quiet line that
+ * says what the space is for, a panel message (lib/panelHint.ts), or for the
+ * Undo period after the last unpin "Figure 1 unpinned" with Undo, where the
+ * pin was.
+ */
+function PanelFoot() {
+  const emptied = useStore(panelHints, (s) => s.emptied);
+  const msg = useStore(panelHints, (s) => s.pins);
+  return (
+    <div className="sp-foot">
+      {emptied ? (
+        <p className="pin-empty" role="status">
+          <span className="pin-empty-text">{emptied}</span>
+          <button
+            type="button"
+            className="pin-undo"
+            title={`Pin again (${altKey('D', true)})`}
+            onClick={() => unpinAllOrRestore()}
+          >
+            Undo
+          </button>
+        </p>
+      ) : msg ? (
+        <p className="pin-empty" role="status">
+          <span className="pin-empty-text">{msg}</span>
+        </p>
+      ) : (
+        <p className="pin-empty">
+          <span className="pin-empty-text">Pin a diagram to keep it here ({altKey('D')})</span>
+        </p>
+      )}
+    </div>
+  );
+}
 
 function ColDivider() {
   const ref = useRef<HTMLDivElement>(null);
@@ -231,7 +268,7 @@ export function SidePanel() {
             <PinShelf />
           </div>
         ) : (
-          <div className="sp-foot" />
+          <PanelFoot />
         )}
       </aside>
     </>

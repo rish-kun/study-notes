@@ -87,7 +87,7 @@ export default function WeightedCpi({ preset, seq, domId }: WidgetProps) {
         const ra = +r.avg.toFixed(2);
         notes.push(cycle !== null && !Number.isNaN(cycle) ? CPI.rounded(fmt(ra, 2), fmt(cycle), fmt(timePerInstr(ra, cycle), 2)) : CPI.roundedNoTime(fmt(ra, 2)));
       }
-      notes.push(Math.abs(r.count - 100) < 1e-9 ? `${CPI.sumNote(who, fmt(r.count))} ${CPI.percentNote}` : CPI.sumNote(who, fmt(r.count)));
+      notes.push(Math.abs(r.count - 100) < 1e-9 ? CPI.percentSumNote(who) : CPI.sumNote(who, fmt(r.count)));
     }
     let verdict: string[] = [];
     if (r2) {

@@ -5,6 +5,8 @@ import { afterDialogsClosed } from '../components/Modal';
 import { captureAnchor, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
 import { aimAt, aimRange, cancelLanding, land, landAtStart, landingTarget } from './jump';
+import { LANDMARKS_BY_SEC } from './landmarks';
+import { subSpy } from './scrollspy';
 
 const memo: Record<UI['view'], number> = { notes: 0, practice: 0, revise: 0 };
 
@@ -196,6 +198,28 @@ export function jumpGoal(): string | null {
   return t && t.id ? t.id : null;
 }
 
+// MO4: the section (or chapter) and the "In this section" landmark that hold
+// an element, so the crumb and the contents can name the target as the jump
+// starts; the scrollspy confirms them once the landing settles.
+function placeOf(el: HTMLElement): { active: string; sub: string } | null {
+  const sec = el.closest<HTMLElement>('section.sec');
+  const active = sec
+    ? sec.getAttribute('aria-labelledby') || ''
+    : el.closest('.chapter-head')
+      ? el.closest<HTMLElement>('section.chapter')?.getAttribute('aria-labelledby') || ''
+      : '';
+  if (!active) return null;
+  let sub = '';
+  for (const l of LANDMARKS_BY_SEC[active] || []) {
+    const h = document.getElementById(l.id);
+    if (!h) continue;
+    // the last landmark at or before the target, in document order
+    if (h === el || h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) sub = l.id;
+    else break;
+  }
+  return { active, sub };
+}
+
 export function goTo(id: string, opts: GoOpts = {}) {
   pendingGoal = id;
   if (opts.back !== false) noteJump(); // remember the place being left, for the Back chip
@@ -207,6 +231,12 @@ export function goTo(id: string, opts: GoOpts = {}) {
     if (pendingGoal === id) pendingGoal = null;
     const el = document.getElementById(id);
     if (!el) return;
+    // MO4: the top bar and the rail arrive with the jump, not after it
+    const at = placeOf(el);
+    if (at && ui.get().view === 'notes') {
+      if (at.active !== ui.get().active) ui.set({ active: at.active });
+      if (at.sub !== subSpy.get().id) subSpy.set({ id: at.sub });
+    }
     // lands and stays (lib/jump.ts): `off` puts the element's top that far
     // above the top of the viewport, else its top goes to its scroll margin
     if (opts.off) land(aimAt(el, -opts.off), { el });

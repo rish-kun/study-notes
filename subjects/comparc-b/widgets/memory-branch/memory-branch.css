@@ -33,7 +33,7 @@
   white-space: nowrap;
 }
 .w-mb-table td.w-mono {
-  font-size: 0.82rem;
+  font-size: var(--t-small);
 }
 .w-mb-num {
   text-align: right !important;
@@ -78,7 +78,7 @@
   margin-left: 0.45rem;
   padding: 0 0.35rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -111,13 +111,13 @@
   background: var(--accent-soft);
 }
 .w-mb-field-bits {
-  font-size: 0.86rem;
+  font-size: var(--t-ui);
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
   word-break: break-all;
 }
 .w-mb-field-name {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--t-micro);
   color: var(--text-muted);
 }

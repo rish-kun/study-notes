@@ -38,6 +38,5 @@ export function toggleSolutions(): void {
   const next = !practiceReveal.get().on;
   keepPlace(); // the cards above the reading line grow or shrink
   practiceReveal.set({ on: next });
-  ui.set({ practiceOpen: {} });
-  toast(next ? 'All solutions shown in Practice' : 'All solutions hidden in Practice');
+  ui.set({ practiceOpen: {} }); // the switch shows the state; no status message (4.6)
 }

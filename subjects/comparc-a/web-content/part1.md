@@ -1075,7 +1075,7 @@ $$
 :::
 
 :::widget amdahl preset=l1-44
-Slide the improvement factor from 2 toward 20 while keeping f at 0.10, and watch how quickly the overall speedup flattens near 1.11.
+Raise Improvement factor of the part from 2 toward 20, keeping the fraction at 0.10, and watch the overall speedup flatten near 1.11.
 :::
 
 ### Solving Backwards and the Unreachable Speedup Limit {slides:L1-45} {#l1-amdahl-example-2}
@@ -1121,7 +1121,7 @@ The top bar shows the original $100\text{ s}$ run split into $20\text{ s}$ unaff
 :::
 
 :::widget amdahl preset=l1-45-4x
-Change the target overall speedup from 4 toward 4.5 and watch how steeply the required improvement factor P climbs as the goal nears 5.
+Raise Wanted overall speedup from 4 toward 4.5 and watch how steeply the improvement needed climbs as the goal nears 5.
 :::
 
 :::widget amdahl preset=l1-45-5x

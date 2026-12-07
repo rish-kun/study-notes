@@ -157,7 +157,7 @@ export function NumField(props: {
       />
       {bad ? (
         <p className="w-hint w-hint-warn">
-          Use {props.min} to {props.max}
+          Enter a number from {props.min} to {props.max}
         </p>
       ) : null}
     </div>

@@ -305,7 +305,7 @@ Each row shows the 8-bit Product register split into its amber left half and red
 :::
 
 :::widget mul-div-stepper preset=l7-11
-Step through `1000 x 1001` one repetition at a time on the refined multiplier, then try `11 x 5` (`a=11`, `b=5`, `bits=4`) to watch carries enter the left half and shift right.
+Step through `1000 x 1001` one repetition at a time on the refined multiplier, then set Multiplicand to 11, Multiplier to 5 and Operand width to 4 to watch carries enter the left half and shift right.
 :::
 
 ### Multiplication in MIPS {slides:L7-13} {#l7-mips-multiply}
@@ -423,7 +423,7 @@ Read the flowchart top to bottom: blue subtracts the Divisor from Remainder, the
 :::
 
 :::widget mul-div-stepper preset=l7-14
-Step through `74 / 8` on the restoring divider of Slide 16 to watch every subtract, restore, and shift, then try `11 / 3` (`op=div`, `a=11`, `b=3`, `bits=4`).
+Step through `74 / 8` on the restoring divider of Slide 16 to watch every subtract, restore, and shift, then choose Divide and set Dividend to 11, Divisor to 3 and Operand width to 4.
 :::
 
 ### Division in MIPS {slides:L7-15} {#l7-mips-divide}

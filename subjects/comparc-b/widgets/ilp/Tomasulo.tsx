@@ -176,8 +176,9 @@ export default function Tomasulo({ preset, seq, domId }: WidgetProps) {
                 <th scope="col">{T.colStation}</th>
                 {rob ? <th scope="col">{T.colRob}</th> : null}
                 <th scope="col" className="w-ilp-num">{T.colIssue}</th>
-                <th scope="col" className="w-ilp-num">{T.colComp}</th>
-                <th scope="col" className="w-ilp-num">{T.colWrite}</th>
+                {/* the slide's own abbreviations stay in the tooltip (finesse 4.5) */}
+                <th scope="col" className="w-ilp-num" title="Exec Comp">{T.colComp}</th>
+                <th scope="col" className="w-ilp-num" title="Write Result">{T.colWrite}</th>
                 {rob ? <th scope="col" className="w-ilp-num">{T.colCommit}</th> : null}
               </tr>
             </thead>

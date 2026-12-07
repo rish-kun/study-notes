@@ -42,7 +42,8 @@ import {
   stepSlide,
 } from '../lib/slideSync';
 import { motionOK, motionTimeout } from '../lib/motion';
-import { altKey, keyHint } from '../lib/keys';
+import { altKey } from '../lib/keys';
+import { panelHints } from '../lib/panelHint';
 import { panel, panelPrefs, toggleSlideBar } from '../lib/panel';
 import { pins } from '../lib/pins';
 import { IconChevron, IconExpand, IconNext, IconPrev, IconWindow } from './Icons';
@@ -268,28 +269,23 @@ export function Scrubber({ shown, read, sec }: { shown: string; read: string; se
 
 /* ------------------------------------------------------------------- card */
 
-// The two states read as a pair (UX round 1, finding 10): a filled dot and
-// "Following notes" while the slide follows the reading, a hollow dot and
-// "Held at slide 14. Reading is at slide 8." with Follow reading once the
-// reader has stepped away from it.
+// The two states read as a pair (UX round 1, finding 10; finesse SP1): a
+// filled dot and "Following your reading" while the slide follows the
+// reading, a hollow dot and "Held on slide 14. You are reading slide 8." with
+// Follow again once the reader has stepped away from it.
 export function StateLine({ view, mode, none, shown, read }: { view: string; mode: string; none: boolean; shown: string; read: string }) {
   let text = '';
   let follow = false;
   let dot: 'on' | 'off' | '' = '';
-  if (view !== 'notes') text = 'Follows you in Notes';
+  if (view !== 'notes') text = 'Following your reading in Notes';
   else if (mode === 'held') {
     follow = true;
     dot = 'off';
-    const where = none || !read
-      ? 'Reading is in a part that is not on the slides.'
-      : slideLecture(read) !== slideLecture(shown)
-        ? `Reading is at ${lectureShort(slideLecture(read))} slide ${slideNumber(read)}.`
-        : `Reading is at slide ${slideNumber(read)}.`;
-    text = `Held at slide ${slideNumber(shown)}. ${where}`;
-  } else if (none) text = 'Notes only. This part is not on the slides.';
+    text = heldText(shown, read, none);
+  } else if (none) text = 'Not on the slides. Showing the slide before this part.';
   else if (shown) {
     dot = 'on';
-    text = 'Following notes';
+    text = 'Following your reading';
   }
   return (
     <div className="sl-state" data-on={text ? '' : undefined} data-follow={dot || undefined}>
@@ -300,11 +296,32 @@ export function StateLine({ view, mode, none, shown, read }: { view: string; mod
         </span>
       )}
       {follow && (
-        <button type="button" className="sl-follow" title={`Follow reading (${altKey('.')})`} onClick={followReading}>
-          Follow reading
+        <button type="button" className="sl-follow" title={`Follow again (${altKey('.')})`} onClick={followReading}>
+          Follow again
         </button>
       )}
     </div>
+  );
+}
+
+/** "Held on slide 9. You are reading slide 8.": the held state, here and in the slides window (SP1). */
+export function heldText(shown: string, read: string, none: boolean): string {
+  const where = none || !read
+    ? 'You are reading a part that is not on the slides.'
+    : slideLecture(read) !== slideLecture(shown)
+      ? `You are reading ${lectureShort(slideLecture(read))} slide ${slideNumber(read)}.`
+      : `You are reading slide ${slideNumber(read)}.`;
+  return `Held on slide ${slideNumber(shown)}. ${where}`;
+}
+
+/** A side panel message under the slide's state row (finesse SP2, lib/panelHint.ts). */
+function SlideHint() {
+  const msg = useStore(panelHints, (s) => s.slide);
+  if (!msg) return null;
+  return (
+    <p className="sl-hint" role="status">
+      {msg}
+    </p>
   );
 }
 
@@ -342,7 +359,7 @@ export function SlideCard() {
         // image layer's own --sl-ar (set at the swap) decides the height
         style={arStyle(slideAspect(shown || deck[0] || ''))}
         aria-label={shown ? `${slideLabel(shown)}. Open large` : 'Lecture slide'}
-        title={`Open large (${keyHint('o')})`}
+        title={`Open large (${altKey('O')})`}
         onClick={() => openSlidePeek(shown || undefined)}
       >
         {shown ? <SlideImage k={shown} /> : null}
@@ -358,7 +375,7 @@ export function SlideCard() {
               <span className="sl-of"> / {deck.length}</span>
             </span>
           ) : null}
-          <button type="button" className="sl-large" aria-label="Open large" title={`Open large (${keyHint('o')})`} onClick={() => openSlidePeek(shown || undefined)} disabled={!shown}>
+          <button type="button" className="sl-large" aria-label="Open large" title={`Open large (${altKey('O')})`} onClick={() => openSlidePeek(shown || undefined)} disabled={!shown}>
             <IconExpand />
             <span className="sl-large-text">Open large</span>
           </button>
@@ -380,7 +397,7 @@ export function SlideCard() {
           <button type="button" className="sl-tool" aria-label="Next slide" title={`Next slide (${altKey(']')})`} disabled={atEnd} onClick={() => stepSlide(1)}>
             <IconNext />
           </button>
-          <button type="button" className="sl-tool" aria-label="Open in a separate window" title={`Open in a separate window (${keyHint('L', true)})`} onClick={openSlidesWindow}>
+          <button type="button" className="sl-tool" aria-label="Open in a separate window" title={`Open in a separate window (${altKey('L', true)})`} onClick={openSlidesWindow}>
             <IconWindow />
           </button>
           {row && (
@@ -399,6 +416,7 @@ export function SlideCard() {
       </div>
       <Scrubber shown={shown} read={tick} sec={sec} />
       <StateLine view={view} mode={mode} none={none} shown={shown} read={read} />
+      <SlideHint />
     </section>
   );
 }
@@ -407,9 +425,9 @@ export function SlideCard() {
 export function OutLine() {
   return (
     <section className="sl-out" aria-label="Lecture slides">
-      <span className="sl-out-text">Slides are in a separate window.</span>
+      <span className="sl-out-text">The slides are in their own window</span>
       <button type="button" className="sl-follow" onClick={bringSlidesBack}>
-        Bring back
+        Bring them back
       </button>
     </section>
   );
@@ -420,7 +438,7 @@ export function AwayLine({ pinsToo = false }: { pinsToo?: boolean }) {
   return (
     <section className="sl-out sl-away" aria-label="Lecture slide">
       <span className="sl-out-text">The slide follows your reading in Notes.</span>
-      <button type="button" className="sl-follow" title={`Show the slide (${keyHint('l')})`} onClick={() => setStudySlide(true)}>
+      <button type="button" className="sl-follow" title={`Show the slide (${altKey('L')})`} onClick={() => setStudySlide(true)}>
         Show slide
       </button>
       {pinsToo && <FoldPinsButton />}

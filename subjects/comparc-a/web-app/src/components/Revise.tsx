@@ -9,6 +9,7 @@ import { goTo } from '../lib/nav';
 import { Blocks, Inl } from './Render';
 import { groupEm, observeUnits } from '../lib/units';
 import { landAtStart } from '../lib/jump';
+import { PartKicker } from './DocHead'; // PR2 (Engineer A): the part kicker on all three views
 
 // The revision view (third tab beside Notes and Practice): every recap card,
 // formula, exam trap and key idea of the notes, in reading order and grouped
@@ -131,11 +132,11 @@ export const Revise = memo(function Revise() {
   return (
     <div className="revise" data-hide-answers={s.hide ? '1' : undefined}>
       <header className="doc-head flow">
-        <p className="doc-kicker">Revision</p>
+        <PartKicker />
         <h1 className="doc-title">Revise</h1>
         <p className="doc-meta">
-          The recap cards, formulas, exam traps and key ideas of the notes on one page, in reading order. Use In context
-          to read an item where it sits in the notes.
+          The recaps, formulas, exam traps and key ideas of this part on one page, in reading order. Show in notes opens
+          an item where it sits.
         </p>
 
         <div className="pr-filters">
@@ -188,10 +189,10 @@ export const Revise = memo(function Revise() {
                 <span className="switch-thumb" />
               </span>
               <span className="switch-label">
-                Hide answers in recaps
+                Hide recap answers
               </span>
             </button>
-            {s.hide && <span className="rv-hint">Click a blank, or press Enter on it, to check that one answer.</span>}
+            {s.hide && <span className="rv-hint">Click a blank to check it</span>}
           </div>
         </div>
       </header>
@@ -200,8 +201,8 @@ export const Revise = memo(function Revise() {
         <div className="flow">
           <p className="empty-note">
             {noKind
-              ? 'Nothing to show. Pick at least one of Recaps, Formulas, Exam traps or Key ideas above.'
-              : 'Nothing of this type in this lecture. Pick another type or lecture above.'}
+              ? 'Nothing selected. Choose Recaps, Formulas, Exam traps or Key ideas above'
+              : 'This lecture has none of these. Choose another type or lecture'}
           </p>
         </div>
       )}
@@ -213,8 +214,7 @@ export const Revise = memo(function Revise() {
             <PhaseJump to="rv-check">Go to Check</PhaseJump>
           </p>
           <p className="rv-phase-note">
-            The recap cards with blanks come first. Formulas, exam traps and key ideas follow below them, so try the blanks
-            before you read on.
+            Blanks first. Answer them in your head before you read the formulas, exam traps and key ideas below.
           </p>
         </div>
       )}
@@ -225,7 +225,7 @@ export const Revise = memo(function Revise() {
             Check
             <PhaseJump to="rv-recall">Back to Recall</PhaseJump>
           </p>
-          <p className="rv-phase-note">Formulas, exam traps, key ideas and the recaps without blanks, in reading order.</p>
+          <p className="rv-phase-note">The formulas, exam traps, key ideas and the recaps without blanks.</p>
         </div>
       )}
       {recall && <GroupList groups={afterGroups} prefix="after-" />}
@@ -280,12 +280,14 @@ function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[
             <span className="crumb-lec">{g.ch.lecture}</span>
             <Inl nodes={g.ch.inl} />
           </h2>
-          {g.items.map((it) => {
+          {g.items.map((it, i) => {
             const target = it.b.bid;
+            // RV2: the section is named once per run of items from it
+            const same = i > 0 && g.items[i - 1].secTitle === it.secTitle;
             return (
               <div key={target || it.secTitle} className={`rv-item rv-${it.kind}`}>
                 <p className="rv-source">
-                  <span className="rv-sec">{it.secTitle}</span>
+                  <span className="rv-sec">{same ? '' : it.secTitle}</span>
                   {target && (
                     <a
                       className="rv-context"
@@ -295,7 +297,7 @@ function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[
                         goTo(target, { focus: true });
                       }}
                     >
-                      In context<span className="sr-only">: {it.secTitle}</span>
+                      Show in notes<span className="sr-only">: {it.secTitle}</span>
                     </a>
                   )}
                 </p>

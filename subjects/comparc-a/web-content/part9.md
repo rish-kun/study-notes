@@ -82,7 +82,7 @@ Each row is one `lw`, and each box is one step: IF, then R for the slide's "Reg"
 :::
 
 :::widget datapath-timing preset=l18-4
-Change `reg` from 1 to 2 ns and watch which of the two clocks changes, then explain why the other one stays the same.
+Change Register file from 1 to 2 ns and watch which of the two clocks changes, then explain why the other stays the same.
 :::
 
 ### Throughput, Latency and the Slowest Stage {slides:L18-5} {#l18a-throughput-latency}
@@ -301,7 +301,7 @@ The top panel is the right guess: three rows, each starting one cycle after the 
 :::
 
 :::widget pipeline-diagram preset=l18-10
-Switch `taken` from 1 to 0 and watch what happens to the instruction fetched right after `beq`.
+Set Branches to Not taken and watch what happens to the instruction fetched right after `beq`.
 :::
 
 ### Solution 3: Delayed Branch {slides:L18-11} {#l18a-delayed-branch}
@@ -357,7 +357,7 @@ The top row is `add` and the bottom row is `sub`, one cycle later. Start at the 
 :::
 
 :::widget pipeline-diagram preset=l18-12
-Switch `forward` from 1 to 0 and count how many cycles `sub` now waits; then switch it back and find the forwarding path.
+Turn Forwarding off and count the cycles `sub` now waits. Then turn it on again and find the forwarding path.
 :::
 
 ### The Load-Use Data Hazard {slides:L18-13} {#l18a-load-use}

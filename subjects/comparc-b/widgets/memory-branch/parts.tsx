@@ -21,11 +21,26 @@ export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: W
   return [s, setS];
 }
 
-/** Buttons that load a slide example; the label is the slide key in upper case (L30-47). */
+// A preset name ("l25-21a") as its lecture and slide ("25", "21a").
+const presetParts = (n: string) => /^l(\d+)-(\d+[a-z]?)$/i.exec(n);
+
+/**
+ * Buttons that load a slide example, named for people (finesse WG2): "Slide
+ * 14" under "Examples from the Lecture 25 slides" when every preset comes from
+ * one lecture, else "L25 slide 14" under "Slide examples".
+ */
 export function SlideExamples(props: { names: string[]; active: string | null; onPick: (name: string) => void }) {
+  const lecs = Array.from(new Set(props.names.map((n) => presetParts(n)?.[1] || "")));
+  const one = lecs.length === 1 && lecs[0] !== "" ? lecs[0] : "";
+  const label = one ? fill(S.common.examplesLecture, { lecture: one }) : S.common.examples;
+  const name = (n: string) => {
+    const m = presetParts(n);
+    if (!m) return n.toUpperCase();
+    return fill(one ? S.common.exampleLabel : S.common.exampleLabelLecture, { lecture: m[1], slide: m[2].toLowerCase() });
+  };
   return (
-    <div className="w-presets" role="group" aria-label={S.common.examples}>
-      <span className="w-label">{S.common.examples}</span>
+    <div className="w-presets" role="group" aria-label={label}>
+      <span className="w-label">{label}</span>
       {props.names.map((n) => (
         <button
           key={n}
@@ -34,7 +49,7 @@ export function SlideExamples(props: { names: string[]; active: string | null; o
           aria-pressed={props.active === n}
           onClick={() => props.onPick(n)}
         >
-          {fill(S.common.exampleLabel, { name: n.toUpperCase() })}
+          {name(n)}
         </button>
       ))}
     </div>

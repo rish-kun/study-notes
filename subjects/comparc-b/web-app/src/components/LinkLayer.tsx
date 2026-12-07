@@ -4,9 +4,9 @@
 //
 //   hover card  hover or keyboard focus on a link for 300ms shows a compact
 //               preview next to it (title and the first sentences), with
-//               "Go there" and "Peek"; hover on a marked key term
+//               "Go to section" and "Peek"; hover on a marked key term
 //               (span.gloss, lib/glossary.ts) shows the term's short
-//               definition with "Go to explanation";
+//               definition with "Show in notes";
 //   link peek   Shift+click (or "Peek") opens the target in an overlay without
 //               leaving the paragraph; links inside it replace its content;
 //   slide links "#slide:L7-17": hover shows the slide as a thumbnail, a click
@@ -54,7 +54,7 @@ import { IconClose, IconLeft } from './Icons';
 const OPEN_DELAY = 300;
 const CLOSE_DELAY = 150;
 const SCROLL_CLOSE = 40;
-const TRY_TIP = 'Opens the simulator with this example';
+const TRY_TIP = 'Open this example in the widget';
 // The Back chip retires this long after landing, or once the reader has
 // scrolled this many viewports away from the landing point.
 const RETIRE_MS = 10000;
@@ -236,7 +236,7 @@ function describe(a: AnchorInfo): Described {
     case 'sub':
       return { kicker: 'Section', title: a.label, plain: a.label, showTitle: true };
     case 'widget':
-      return { kicker: 'Simulator', title: a.label, plain: a.label, showTitle: false };
+      return { kicker: 'Try it', title: a.label, plain: a.label, showTitle: false };
     default: {
       // "Formula: Inclusion property ..." for titled blocks; a paragraph's
       // label is its own opening words, so it is not split
@@ -249,7 +249,8 @@ function describe(a: AnchorInfo): Described {
 
 function crumb(a: AnchorInfo, d: Described): string {
   const lec = LECTURES.find((l) => l.id === a.lecture);
-  const parts = [lec ? lec.label : ''];
+  // the lecture as its short id, so the line reaches the section (LK2)
+  const parts = [lec ? lec.id : ''];
   if (a.secTitle && a.secTitle !== d.plain && a.kind !== 'chapter') parts.push(a.secTitle);
   return parts.filter(Boolean).join(' · ');
 }
@@ -365,8 +366,10 @@ interface CardState {
   closing: boolean;
 }
 
-// Places a card below its link, or above it when there is more room there,
-// inside the viewport (and below the top bar on the page).
+// Places a card above its link when it fits between the top bar and the link
+// with 12px to spare (what is above has been read, what is below is next:
+// finesse LK1), else below it, or on the side with more room; always inside
+// the viewport (and below the top bar on the page). 8px from the link.
 function usePlacement(ref: RefObject<HTMLDivElement | null>, card: CardState) {
   useLayoutEffect(() => {
     const el = ref.current;
@@ -377,14 +380,16 @@ function usePlacement(ref: RefObject<HTMLDivElement | null>, card: CardState) {
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
     const margin = 8;
-    const gap = 6;
+    const gap = 8;
     const bar = card.host === document.body ? document.querySelector('.topbar') : null;
-    const minTop = (bar ? bar.getBoundingClientRect().bottom : 0) + margin;
+    const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
+    const minTop = barBottom + margin;
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const roomBelow = vh - margin - (last.bottom + gap);
     const roomAbove = first.top - gap - minTop;
-    const below = h <= roomBelow || roomBelow >= roomAbove;
+    const fitsAbove = first.top - barBottom >= h + 12;
+    const below = !fitsAbove && (h <= roomBelow || roomBelow >= roomAbove);
     const ref0 = below ? last : first;
     let top = below ? last.bottom + gap : first.top - gap - h;
     top = Math.max(minTop, Math.min(top, vh - margin - h));
@@ -426,7 +431,7 @@ function TermCard({ card, onGo }: { card: CardState; onGo: () => void }) {
       <p className="xcard-head">
         <span className="xcard-kind">Key term</span>
         <span className="xcard-sec">
-          {lec ? `${lec.label} · ` : ''}
+          {lec ? `${lec.id} · ` : ''}
           <ScriptText text={t.secTitle} />
         </span>
       </p>
@@ -436,11 +441,11 @@ function TermCard({ card, onGo }: { card: CardState; onGo: () => void }) {
       <p className="xcard-text">{t.defInl ? <Inl nodes={t.defInl} /> : <ScriptText text={t.def} />}</p>
       <div className="xcard-foot">
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
-          Go to explanation
+          Show in notes
         </button>
         {kb && (
           <span className="xcard-keys" aria-hidden="true">
-            Enter to go, Esc to close
+            Enter opens it, Esc closes
           </span>
         )}
       </div>
@@ -494,12 +499,11 @@ function HoverCard({ card, onGo, onPeek }: { card: CardState; onGo: () => void; 
       ) : null}
       <div className="xcard-foot">
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
-          Go there
+          {a.kind === 'chapter' ? 'Go to chapter' : a.kind === 'section' || a.kind === 'sub' ? 'Go to section' : 'Show in notes'}
         </button>
-        <button type="button" className="xcard-btn" onClick={onPeek}>
+        <button type="button" className="xcard-btn" onClick={onPeek} title="Peek without leaving this place (Shift click the link)">
           Peek
         </button>
-        <span className="xcard-hint">or Shift+click the link</span>
       </div>
     </div>,
     card.host,
@@ -534,7 +538,6 @@ function SlideLinkCard({ card, onGo }: { card: CardState; onGo: () => void }) {
         <button type="button" className="xcard-btn xcard-go" onClick={onGo}>
           Open large
         </button>
-        <span className="xcard-hint">or click the link</span>
       </div>
     </div>,
     card.host,
@@ -723,9 +726,9 @@ function ResumeChip({ on }: { on: boolean }) {
       onFocus={() => setHold(true)}
       onBlur={() => setHold(false)}
     >
-      <span className="topnote-text topnote-plain">Back where you left off</span>
+      <span className="topnote-text topnote-plain">Resumed where you left off</span>
       <button type="button" className="topnote-btn" onClick={startFromTop}>
-        Start from top
+        Start from the top
       </button>
       <button type="button" className="topnote-x" aria-label="Dismiss" title="Dismiss" onClick={() => resumeNote.set({ on: false })}>
         <IconClose />
@@ -786,8 +789,8 @@ function LinkPeek() {
               <span className="peek-doc-kind">{d.kicker}</span>
               {crumb(a, d) && <span className="peek-doc-sec">{crumb(a, d)}</span>}
             </p>
-            <button type="button" className="peek-link" onClick={(e) => jump(a.id, e.currentTarget)}>
-              Go to in notes
+            <button type="button" className="peek-chip peek-go" onClick={(e) => jump(a.id, e.currentTarget)}>
+              Show in notes
             </button>
             <button type="button" className="icon-btn" aria-label="Close" title="Close (Esc)" onClick={closePeek} autoFocus>
               <IconClose />
@@ -1002,7 +1005,7 @@ export function LinkLayer() {
     const onKey = (e: KeyboardEvent) => {
       // Enter or Space on a focused key term: its card at once, and from an
       // open card, Enter goes to the explanation (UX round 1, finding 4)
-      // Round 3, item D: Enter always does what Go to explanation does
+      // Round 3, item D: Enter always does what Show in notes does
       // (goTerm), whether or not the card is open yet; Space opens the card.
       if ((e.key === 'Enter' || e.key === ' ') && !e.altKey && !e.metaKey && !e.ctrlKey) {
         const g = termFrom(e.target);

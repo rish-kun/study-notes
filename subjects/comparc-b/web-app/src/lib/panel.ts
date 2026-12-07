@@ -21,7 +21,7 @@
 // (double click, Enter, Option Shift 0) animates for 160ms.
 
 import { useLayoutEffect } from 'react';
-import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
+import { STORE_PREFIX, clearToast, createStore, readJSON, settings, toast, ui, writeJSON } from './store';
 import { sharedLoad, sharedSave } from './coursePrefs';
 import { HAS_SLIDES, SLIDE_ORDER, pinsFoldedHere, slideAspect, slideFoldedHere, slideState, studyPins, studySlide } from './slideSync';
 import { pins } from './pins';
@@ -29,6 +29,7 @@ import { captureAnchor, keepPlace, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
 import { motionOK, motionTimeout } from './motion';
 import { IS_MAC } from './keys';
+import { panelBusy, panelHints, panelSay, setPanelProbe } from './panelHint';
 import { BAR_H, TOPBAR, dragHeight, dragWidth, panelLayout, rowLayout, squeezeForStack, wheelPx } from './panelLayout';
 import type { PanelLayout, RowLayout } from './panelLayout';
 
@@ -103,6 +104,8 @@ export interface PanelState {
 const FS_PX: Record<number, number> = { 1: 16, 2: 17.5, 3: 19.5 };
 
 export const panel = createStore<PanelState>({ open: false, slide: false, out: false, away: false, pinsIn: false, row: false, folded: false, L: null, R: null });
+// lib/panelHint.ts places its messages by what the panel shows
+setPanelProbe(() => panel.get());
 
 // a drag or a scroll in progress asks for this width instead of the saved one
 let liveW: number | null | undefined;
@@ -244,14 +247,16 @@ export function relayout(onlySide = false, later = false): void {
 /* -------------------------------------------------------------- hints */
 
 const OPT = IS_MAC ? '⌥' : 'Alt+';
-const HINT_RESIZE = `Drag the edge of the side panel to resize it. ${OPT} scroll over it also resizes.`;
+const HINT_RESIZE = "Drag the panel's edge to resize it"; // said in the panel, under the slide (finesse SP2)
 const HINT_FOLD = 'Contents are folded to make room. The menu button opens them.';
 
 const queue: string[] = [];
 let queueTimer: number | undefined;
 let queueUnsub: (() => void) | null = null;
 
-// One time hints wait until the toast on screen (Slides on, the first pin) has gone.
+// One time hints wait until the message on screen (the top bar slot, or the
+// panel's own line: Slides on, the first pin) has gone.
+const busy = () => !!ui.get().toast || panelBusy();
 function hintSoon(msg: string) {
   if (!queue.includes(msg)) queue.push(msg);
   pump();
@@ -259,23 +264,32 @@ function hintSoon(msg: string) {
 function pump() {
   if (queueTimer !== undefined || queueUnsub) return;
   if (!queue.length) return;
-  if (ui.get().toast) {
-    queueUnsub = ui.subscribe(() => {
-      if (ui.get().toast) return;
+  if (busy()) {
+    const again = () => {
+      if (busy()) return;
       queueUnsub?.();
       queueUnsub = null;
       pump();
-    });
+    };
+    const a = ui.subscribe(again);
+    const b = panelHints.subscribe(again);
+    queueUnsub = () => {
+      a();
+      b();
+    };
     return;
   }
   queueTimer = window.setTimeout(() => {
     queueTimer = undefined;
-    if (ui.get().toast) return pump();
+    if (busy()) return pump();
     const msg = queue.shift();
     // a hint about a panel that has closed meanwhile is dropped (it shows next time)
     const st = panel.get();
     const still = msg === HINT_FOLD ? !!(st.open && st.L?.tight) : st.open;
-    if (msg && still) toast(msg);
+    if (msg && still) {
+      if (msg === HINT_RESIZE) panelSay(msg);
+      else toast(msg);
+    }
     else if (msg === HINT_FOLD) panelPrefs.set({ foldHint: false });
     else if (msg === HINT_RESIZE) panelPrefs.set({ hint: false });
     if (msg && !still) saveSoon();
@@ -345,6 +359,12 @@ function install(): () => void {
   });
   const u6 = studySlide.subscribe(() => relayout(false, true));
   const u7 = studyPins.subscribe(() => relayout(false, true));
+  // a status message about the panel being closed or the slides hidden goes once the panel opens
+  const u8 = panel.subscribe(() => {
+    if (!panel.get().open) return;
+    clearToast('panel-closed');
+    clearToast('slides-hidden');
+  });
   let raf = 0;
   const onResize = () => {
     cancelAnimationFrame(raf);
@@ -361,6 +381,7 @@ function install(): () => void {
     u5();
     u6();
     u7();
+    u8();
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
   };
@@ -563,7 +584,7 @@ export function resetPanel(): void {
     saveSoon();
     relayout();
   });
-  toast('Panel sizes reset');
+  // the panel visibly returns to its size; no status message (4.6)
 }
 
 /* ------------------------------------------------------------ dragging */

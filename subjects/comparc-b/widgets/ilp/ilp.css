@@ -29,7 +29,7 @@
 }
 .w-ilp-table td.w-mono,
 .w-ilp-table th.w-mono {
-  font-size: 0.82rem;
+  font-size: var(--t-small);
 }
 
 .w-ilp-caption {
@@ -37,7 +37,7 @@
   text-align: left;
   padding: 0 0 0.3rem;
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: var(--t-small);
   font-weight: 600;
   color: var(--text-muted);
 }

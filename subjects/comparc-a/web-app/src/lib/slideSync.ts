@@ -43,6 +43,7 @@ import {
 import type { SlideState } from './slides';
 import { FIRST_LECTURE, LECTURES, sourceOfKey } from './content';
 import { STORE_PREFIX, createStore, readJSON, settings, toast, ui, useStore, writeJSON } from './store';
+import { panelSay } from './panelHint';
 import { sharedLoad, sharedSave } from './coursePrefs';
 import { SPY_LINE } from './scrollspy';
 import { captureAnchor, keepPlace } from './anchor';
@@ -237,7 +238,7 @@ ui.subscribe(() => {
     foldToastShown = true;
     writeJSON(FOLD_HINT_KEY, true);
     sharedSave('hints', { studySlide: true }, ['studySlide']);
-    toast(`The slide follows your reading in Notes. Slides (${altKey('L')}) shows it here.`, 4200);
+    toast(`The slide follows your reading in Notes. ${altKey('L')} shows it here`, 4000);
   }
 });
 
@@ -252,10 +253,8 @@ export function toggleSlides(): void {
       const show = !studySlide.get().show;
       setStudySlide(show);
       // the control's own pressed state says it from then on (round 3, G)
-      if (!studyToastShown) {
-        studyToastShown = true;
-        toast(show ? 'Slide shown here. It follows your reading in Notes' : 'Slide folded. It follows your reading in Notes');
-      }
+      // (the slide appears or folds in view; no status message, 4.6)
+      studyToastShown = true;
       return;
     }
     setStudySlide(true);
@@ -264,11 +263,11 @@ export function toggleSlides(): void {
   if (next) instantNext = true;
   if (next && !s.slidesHint) {
     settings.set({ slides: true, slidesHint: true });
-    toast(`Slides follow your reading. ${altKey(']')} holds the next slide, ${altKey('O')} opens it large, ${altKey('L')} hides them.`, 5000);
+    // the first run hint lives in the side panel, under the slide (finesse SP2)
+    panelSay(`The slide follows your reading. ${altKey(']')} holds the next one, ${altKey('O')} opens it large`, 5000);
     return;
   }
-  settings.set({ slides: next });
-  toast(next ? 'Slides on' : 'Slides off');
+  settings.set({ slides: next }); // the panel opening or closing says it (4.6)
 }
 
 /** Opens the large view (Option O or o, a click on the slide, a slide link, a slide search result). */
@@ -315,7 +314,7 @@ export function setSlidesOut(out: boolean): void {
 /** "Open in separate window" ([] button, Option Shift L or Shift+L). */
 export function openSlidesWindow(): void {
   if (!deckImpl) {
-    toast('The separate slide window is not part of this build yet.');
+    toast('This copy has no separate slides window');
     return;
   }
   if (deckImpl.open()) setSlidesOut(true);
@@ -703,7 +702,7 @@ function slideRail(on: boolean) {
   const root = document.documentElement;
   root.setAttribute('data-sl-anim', '');
   window.clearTimeout(animTimer);
-  animTimer = motionTimeout(() => root.removeAttribute('data-sl-anim'), 260);
+  animTimer = motionTimeout(() => root.removeAttribute('data-sl-anim'), 400); // the held first frames (MO3) plus --dur-3
   let ran = false;
   const run = () => {
     if (ran) return;
@@ -713,25 +712,51 @@ function slideRail(on: boolean) {
       flipAnim.cancel();
       flipAnim = null;
     }
-    if (!probe.isConnected) return;
-    const dx = Math.round(before - probe.getBoundingClientRect().left);
-    if (Math.abs(dx) < 2) return;
+    // MO3: the column's shift and the panel's slide (started by SidePanel.tsx
+    // in its layout effect, just before this runs) are one move: both are
+    // held at their first frame while the switch's long layout is drawn,
+    // then played together in the same frame.
+    const together: Animation[] = [];
+    const side = document.querySelector<HTMLElement>('.side');
     try {
-      flipAnim = main.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], {
-        duration: 220,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        id: 'slides-column-slide',
+      side?.getAnimations().forEach((x) => {
+        if (x.id === 'side-panel-slide' && x.playState !== 'finished') together.push(x);
       });
-      const mine = flipAnim;
-      mine.finished.then(
-        () => {
-          if (flipAnim === mine) flipAnim = null;
-        },
-        () => undefined,
-      );
     } catch {
-      flipAnim = null;
+      /* no getAnimations: the panel's slide runs on its own */
     }
+    const dx = probe.isConnected ? Math.round(before - probe.getBoundingClientRect().left) : 0;
+    if (Math.abs(dx) >= 2) {
+      try {
+        flipAnim = main.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], {
+          duration: 220, // --dur-3
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)', // --ease-out
+          id: 'slides-column-slide',
+        });
+        together.push(flipAnim);
+        const mine = flipAnim;
+        mine.finished.then(
+          () => {
+            if (flipAnim === mine) flipAnim = null;
+          },
+          () => undefined,
+        );
+      } catch {
+        flipAnim = null;
+      }
+    }
+    if (!together.length) return;
+    together.forEach((x) => {
+      x.pause();
+      x.currentTime = 0;
+    });
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        together.forEach((x) => {
+          if (x.playState === 'paused') x.play();
+        });
+      }),
+    );
   };
   const mo = new MutationObserver(() => {
     if (railOn() === on) run();

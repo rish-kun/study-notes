@@ -64,7 +64,7 @@ Look at the `Register File` box in the middle-left: its left half is shaded ambe
 :::
 
 :::widget pipeline-diagram preset=l18-42 cc=5
-Inspect Clock Cycle 5 and then step forward to Clock Cycle 6 to watch lw retire while sub moves into EX and sw finishes its idle WB stage.
+Look at clock cycle 5, then select cycle 6 above the diagram to watch lw retire while sub moves into EX and sw finishes its idle WB stage.
 :::
 
 {slides:L18-39}
@@ -100,7 +100,7 @@ Read down any vertical column to see every active unit in that cycle: in `CC 5`,
 :::
 
 :::widget pipeline-diagram preset=l18-42
-Click any clock-cycle column from CC 1 to CC 8 to verify which instruction sits in each stage and how 4 instructions finish in 8 cycles.
+Select any cycle number from 1 to 8 to check which instruction sits in each stage, and how 4 instructions finish in 8 cycles.
 :::
 
 {slides:L18-43}

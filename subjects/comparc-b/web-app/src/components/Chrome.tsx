@@ -12,10 +12,11 @@ import { gradeCounts, study } from '../lib/study';
 import { figPrefs, setFigDark } from '../lib/figPrefs';
 import type { FigDark } from '../lib/figPrefs';
 import { MOD_CMD } from '../lib/shortcuts';
-import { altKey, keyHint } from '../lib/keys';
+import { altKey } from '../lib/keys';
 import { HAS_SLIDES, markJump, toggleSlides, useSlidesShown } from '../lib/slideSync';
 import { Inl } from './Render';
 import { TopNotice } from './LinkLayer';
+import { QueueChip } from './Practice';
 import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
 import { OutLine } from './SlideRail';
 import { panel } from '../lib/panel';
@@ -91,8 +92,8 @@ function OptionsPanel() {
   ];
   // how diagrams look in the dark theme (lib/figPrefs.ts)
   const figStyles: [FigDark, string, string][] = [
-    ['invert', 'Dark', 'Diagrams drawn in the dark theme colours'],
-    ['paper', 'Paper', 'Diagrams on dimmed paper'],
+    ['invert', 'Dark', 'Light lines on the dark page'],
+    ['paper', 'Paper', 'Dark lines on paper'],
   ];
   const sizes: [1 | 2 | 3, string][] = [
     [1, 'Small'],
@@ -152,7 +153,7 @@ function OptionsPanel() {
           {shown === 'dark' && (
             <div className="opt-row">
               <span className="opt-label" id="opt-figs">
-                Diagrams
+                Diagram style
               </span>
               <div className="seg" role="group" aria-labelledby="opt-figs">
                 {figStyles.map(([v, label, tip]) => (
@@ -163,14 +164,15 @@ function OptionsPanel() {
               </div>
             </div>
           )}
-          <div className="opt-row">
-            <Switch checked={revealAll} onChange={toggleSolutions} label="Reveal all solutions" />
+          {/* TB4: these three repeat top bar controls; shown only where the bar hides them */}
+          <div className="opt-row opt-row-dup">
+            <Switch checked={revealAll} onChange={toggleSolutions} label="Show all solutions" />
           </div>
-          <div className="opt-row">
-            <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus mode" />
+          <div className="opt-row opt-row-dup">
+            <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus" />
           </div>
           {HAS_SLIDES && (
-            <div className="opt-row">
+            <div className="opt-row opt-row-dup">
               <Switch checked={slides} onChange={() => toggleSlides()} label="Slides" />
             </div>
           )}
@@ -223,7 +225,7 @@ function Crumb() {
   }, [active, view, isSection]);
 
   if (view === 'practice') return <span className="crumb">Practice</span>;
-  if (view === 'revise') return <span className="crumb">Revision</span>;
+  if (view === 'revise') return <span className="crumb">Revise</span>;
   if (!ch) return null;
   return (
     <span className="crumb" ref={ref} title={isSection ? `${ch.title} > ${TITLE_BY_ID[active]}`.replace(/\$/g, '') : undefined}>
@@ -240,6 +242,26 @@ function Crumb() {
         <Inl nodes={INL_BY_ID[active] || []} />
       </span>
     </span>
+  );
+}
+
+/* --------------------------------------------- the status slot (OV1) */
+
+// Status messages (ui.toast, set by toast() in lib/store.ts) take the crumb's
+// place in the top bar for their duration, so nothing floats over the notes.
+// The visible line is aria-hidden; a separate polite live region, always in
+// the page, announces the same text.
+function TopMessage() {
+  const msg = useStore(ui, (s) => s.toast);
+  return (
+    <>
+      <span className="topmsg" title={msg || undefined} aria-hidden="true" key={msg}>
+        {msg}
+      </span>
+      <span className="sr-only" role="status" aria-live="polite">
+        {msg}
+      </span>
+    </>
   );
 }
 
@@ -291,8 +313,8 @@ function HelpButton() {
     <button
       type="button"
       className="icon-btn help-btn"
-      aria-label="Help: keyboard shortcuts"
-      title="Help: keyboard shortcuts (?)"
+      aria-label="Keyboard shortcuts"
+      title={`Keyboard shortcuts (${MOD_CMD} /)`}
       onClick={() => ui.set({ help: true, options: false })}
     >
       <span className="help-q" aria-hidden="true">
@@ -311,8 +333,9 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
   const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const shown = useResolvedTheme(theme);
   const other = shown === 'dark' ? 'light' : 'dark';
+  const hasMsg = useStore(ui, (s) => !!s.toast);
   return (
-    <header className="topbar">
+    <header className={'topbar' + (hasMsg ? ' has-msg' : '')}>
       <button
         type="button"
         className="icon-btn menu-btn"
@@ -337,7 +360,9 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
       </a>
       <PartSwitch />
       <Crumb />
+      <TopMessage />
       <TopNotice />
+      <QueueChip />
       <div className="topbar-space" />
       <div className="seg view-seg" role="group" aria-label="View">
         <button type="button" aria-pressed={view === 'notes'} onClick={() => setView('notes')}>
@@ -362,7 +387,7 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
         type="button"
         className="focus-btn"
         aria-pressed={focus}
-        title={focus ? `Leave focus mode (${keyHint('f')})` : `Focus mode: hide the contents and centre the notes (${keyHint('f')})`}
+        title={focus ? `Show the contents (${altKey('F')})` : `Hide the contents (${altKey('F')})`}
         onClick={() => toggleFocus('button')}
       >
         <IconFocus />
@@ -376,11 +401,14 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
           type="button"
           className="slides-btn"
           aria-pressed={slides}
-          title={`${slides ? 'Hide the lecture slides' : 'Show the lecture slide beside the notes'} (${keyHint('l')})`}
+          title={`${slides ? 'Hide the slides' : 'Show the slides'} (${altKey('L')})`}
           onClick={() => toggleSlides()}
         >
           <IconSlides />
           <span className="slides-btn-text">Slides</span>
+          <kbd className="focus-btn-kbd" aria-hidden="true">
+            {altKey('L')}
+          </kbd>
         </button>
       )}
       <HelpButton />
@@ -388,7 +416,7 @@ export function TopBar({ progressRef }: { progressRef: React.RefObject<HTMLDivEl
         type="button"
         className="icon-btn theme-btn"
         aria-label={`Theme: ${shown}. Switch to ${other}`}
-        title={`Switch to ${other} theme (t)`}
+        title={`Switch to the ${other} theme (${altKey('T')})`}
         onClick={toggleTheme}
       >
         {shown === 'dark' ? <IconMoon /> : <IconSun />}
@@ -480,6 +508,9 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
   const chapters = DOC.chapters.filter((c) => c.lecture === id);
   if (!chapters.length) return null;
   const secs = chapters.flatMap((c) => c.sections);
+  // CR2: an open group whose only chapter carries the group's own title
+  // prints the title once, on the chapter row
+  const titleOnce = !collapsed && chapters.length === 1 && chapters[0].title.trim() === title.trim();
   // the reader's place stays visible under a collapsed lecture
   const activeChapter = collapsed ? chapters.find((c) => c.id === active) : undefined;
   const activeSection = collapsed && !activeChapter ? secs.find((s) => s.id === active) : undefined;
@@ -502,7 +533,7 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
   const goTitle = here
     ? `${collapsed ? 'Expand' : 'Collapse'} ${label}`
     : left
-      ? `Continue ${label} where you left it: ${(TITLE_BY_ID[left.id] || '').replace(/\$/g, '')}`
+      ? `Back to where you stopped in ${label}: ${(TITLE_BY_ID[left.id] || '').replace(/\$/g, '')}`
       : `Go to the start of ${label}`;
   const go = () => {
     if (here) {
@@ -530,7 +561,7 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
         <button type="button" className="toc-group-go" title={goTitle} onClick={go}>
           <span className="toc-group-text">
             <span className="toc-group-label">{label}</span>
-            <span className="toc-group-title">{title}</span>
+            {!titleOnce && <span className="toc-group-title">{title}</span>}
           </span>
         </button>
       </div>
@@ -577,12 +608,10 @@ function LectureGroup({ id, label, title }: { id: string; label: string; title: 
 function PracticeScore() {
   useStore(study, (s) => s.grades); // re-render when a grade changes
   const c = gradeCounts();
-  if (!c.got && !c.again) return <span className="toc-score is-empty">No questions graded yet</span>;
-  return (
-    <span className="toc-score">
-      {c.got} got it, {c.again} to review
-    </span>
-  );
+  // CR5: only the parts that are not zero
+  if (!c.got && !c.again) return <span className="toc-score is-empty">Not started</span>;
+  const parts = [c.got ? `${c.got} got it` : '', c.again ? `${c.again} to review` : ''].filter(Boolean);
+  return <span className="toc-score">{parts.join(', ')}</span>;
 }
 
 // The active row is kept inside this band of the list (px from its top and
@@ -606,6 +635,9 @@ export function Sidebar() {
   const navRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const followRef = useRef<() => void>(() => {});
+  // CR6: the next follow glides (set when the view changes)
+  const smoothRef = useRef(false);
+  const lastView = useRef(view);
 
   // The sidebar follows the reader: two frames after the place, the view, a
   // lecture's collapsed state or the drawer changes, and whenever the list or
@@ -639,6 +671,8 @@ export function Sidebar() {
         retry = window.setTimeout(schedule, FOLLOW_HOLD - since + 40);
         return;
       }
+      const glide = smoothRef.current && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      smoothRef.current = false;
       const row = activeRow();
       if (!row || !box.clientHeight) return;
       const r = row.getBoundingClientRect();
@@ -646,7 +680,9 @@ export function Sidebar() {
       const band = Math.min(FOLLOW_BAND, Math.max(0, (b.height - r.height) / 2));
       if (r.top >= b.top + band && r.bottom <= b.bottom - band) return;
       const want = box.scrollTop + (r.top - b.top) - (b.height - r.height) / 2;
-      box.scrollTop = Math.max(0, Math.min(want, box.scrollHeight - box.clientHeight));
+      const top = Math.max(0, Math.min(want, box.scrollHeight - box.clientHeight));
+      if (glide) box.scrollTo({ top, behavior: 'smooth' });
+      else box.scrollTop = top;
     };
     const schedule = () => {
       cancelAnimationFrame(r1);
@@ -704,6 +740,8 @@ export function Sidebar() {
   }, []);
 
   useEffect(() => {
+    if (lastView.current !== view) smoothRef.current = true;
+    lastView.current = view;
     followRef.current();
   }, [active, subActive, view, collapsed, opened, drawer, focus]);
 

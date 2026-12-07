@@ -21,7 +21,7 @@
   white-space: nowrap;
 }
 .w-dp-table td.w-mono {
-  font-size: 0.82rem;
+  font-size: var(--t-small);
 }
 
 .w-dp-row-on > * {
@@ -37,7 +37,7 @@
   margin-left: 0.45rem;
   padding: 0 0.35rem;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -64,11 +64,11 @@
 }
 .w-dp-pipe td.w-dp-cell {
   min-width: 2.6rem;
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .w-dp-pipe .w-grid-head {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .w-dp-cell.w-dp-stall {
   color: var(--warn);
@@ -80,9 +80,13 @@
   color: var(--text-muted);
   text-decoration: line-through;
 }
+/* the selected clock cycle is one tinted column, not a stack of framed
+   boxes (finesse WG5); a tint over the cell's own colour, so stage colours stay */
 .w-dp-col-on {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: none;
+  background-image: linear-gradient(color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 12%, transparent));
 }
+th.w-dp-col-on,
 th.w-dp-col-on .w-link-btn {
   font-weight: 700;
   color: var(--accent);

@@ -166,7 +166,7 @@ export function SlidePeek() {
                 <p className="sl-places-none">This {unitWord} is not mapped to a place in the notes.</p>
               )}
               <p className="sl-peek-keys">
-                <kbd>Left</kbd> <kbd>Right</kbd> step{places.length ? <>, <kbd>Enter</kbd> go to the notes</> : null}
+                <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step{places.length ? <>, <kbd>Enter</kbd> shows it in the notes</> : null}
               </p>
             </aside>
           </div>

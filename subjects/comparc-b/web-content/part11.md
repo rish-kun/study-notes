@@ -274,7 +274,7 @@ Slide 11 gives the meaning of each select value; slide 10 prints the same codes 
 Why "data memory or an earlier ALU result" for MEM/WB? The slide's footnote says it depends on the selection in the rightmost multiplexor of the datapath. That multiplexor is driven by `MemtoReg` in WB. For a load it passes on the word read from data memory, and for an ALU instruction it passes on the ALU result. The forwarded MEM/WB value is taken after this multiplexor, so it is always the value about to be written into the register file.
 
 :::widget pipeline-diagram preset=l21-4
-Select CC4 and then CC5, and read ForwardA and ForwardB for `and` and for `or`. Then set forwarding off and watch where stall cycles appear in place of the forwards.
+Select CC4 and then CC5, and read ForwardA and ForwardB for `and` and for `or`. Then turn Forwarding off and watch where stall cycles appear in place of the forwards.
 :::
 
 ### The Forwarding Rules: EX Hazard and MEM Hazard {slides:L21-12} {#l21a-forwarding-rules}

@@ -44,7 +44,7 @@ Start at the blue `beq` row in CC1 and follow it to the red-bordered **MEM** cel
 :::
 
 :::widget pipeline-diagram preset=l21-37
-Toggle `taken` between `1` and `0` to see the three flushed instructions vanish when the branch is not taken. Then switch `branch` from `mem` to `id` to compare a 3-cycle penalty against a 1-cycle penalty.
+Switch Branches between Taken and Not taken to see the three flushed instructions vanish. Then set Branch decided in from MEM to ID to compare a 3 cycle penalty with a 1 cycle penalty.
 :::
 
 :::question {#l21b-q-mem-vs-id-penalty}
@@ -153,7 +153,7 @@ Start at the top **Clock 3** panel and locate violet **ID** (`beq $1,$3,7`), whi
 :::
 
 :::widget pipeline-diagram preset=l21-41
-Step through `cc=3` and `cc=4` to watch `IF.Flush` turn `and $12,$2,$5` into a single bubble while `lw $4,50($7)` enters IF in Clock 4.
+Select clock cycles 3 and 4 to watch `IF.Flush` turn `and $12,$2,$5` into a single bubble while `lw $4,50($7)` enters IF in Clock 4.
 :::
 
 :::question {#l21b-q-fast-comparator}
@@ -362,7 +362,7 @@ Compare the lengths of the three horizontal bars against the `0 ns` to `10 ns` a
 :::
 
 :::widget weighted-cpi preset=l21-48-pipe
-Adjust the branch CPI or load CPI sliders to see how higher misprediction rates raise pipelined execution time. You can also [try the multicycle CPI preset](#try:weighted-cpi?preset=l21-48-multi) to verify `CPI = 4.02` and `8.04 ns`.
+Change the branch or load value in Cycles per class (CPI) to see how higher misprediction rates raise pipelined execution time. You can also [try the multicycle CPI preset](#try:weighted-cpi?preset=l21-48-multi) to verify `CPI = 4.02` and `8.04 ns`.
 :::
 
 :::question {#l21b-q-branch-cpi-mix}

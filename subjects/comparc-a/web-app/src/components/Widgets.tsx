@@ -131,13 +131,13 @@ export function WidgetPanels({ at, list }: { at?: string; list?: WidgetDef[] }) 
 
 // "Reset example" in an instance's header, while its inputs differ from the
 // example it shows (lib/widgetMemory.ts, UX round 3 item E). After a reload
-// it also says that the last inputs are back.
+// it also says "Restored your last inputs".
 function ResetExample({ domId }: { domId: string }) {
   const memo = useWidgetMemo(domId);
   if (!memo) return null;
   return (
     <p className="tryit-memo">
-      {memo === 'restored' && <span className="tryit-memo-text">Your last inputs are back.</span>}
+      {memo === 'restored' && <span className="tryit-memo-text">Restored your last inputs</span>}
       <button type="button" className="tryit-reset" onClick={() => resetWidget(domId)}>
         Reset example
       </button>

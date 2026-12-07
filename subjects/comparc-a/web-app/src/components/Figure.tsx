@@ -20,7 +20,7 @@ import { plainBlocks } from '../lib/parser';
 import type { Block } from '../lib/parser';
 import { ui } from '../lib/store';
 import { togglePin, usePinned } from '../lib/pins';
-import { keyHint } from '../lib/keys';
+import { altKey } from '../lib/keys';
 import { IconExpand, IconPin } from './Icons';
 import { Blocks, Inl } from './Render';
 
@@ -64,7 +64,7 @@ function PinButton({ figId, label }: { figId: string; label: string }) {
       data-pin-for={figId}
       aria-pressed={pinned}
       aria-label={`Pin ${label} to the side panel`}
-      title={pinned ? `Unpin this diagram (${keyHint('d')})` : `Keep this diagram in the side panel (${keyHint('d')})`}
+      title={pinned ? `Unpin (${altKey('D')})` : `Pin to the side panel (${altKey('D')})`}
       onClick={() => togglePin(figId, 'button')}
     >
       <IconPin filled={pinned} />
@@ -105,7 +105,7 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
                 <img
                   src={url}
                   alt={b.captionText || label}
-                  title={hasExplain ? 'Open the diagram with its explanation' : 'Enlarge'}
+                  title="Open large"
                   loading="lazy"
                   decoding="async"
                   width={Math.round(size.w * 2)}
@@ -117,7 +117,7 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
             </div>
           ) : (
             <p className="fig-missing">
-              Diagram <code>{b.id || 'unknown'}</code> is not available in this build.
+              This diagram is missing from this copy of the notes (<code>{b.id || 'unknown'}</code>)
             </p>
           )}
         </div>
@@ -131,13 +131,13 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
             <button
               type="button"
               className="fig-expand"
-              aria-label={hasExplain ? `Expand ${label} with its explanation` : `Expand ${label}`}
+              aria-label={hasExplain ? `Open ${label} large, with its explanation` : `Open ${label} large`}
               aria-haspopup="dialog"
-              title="Open larger, with zoom"
+              title="Open large"
               onClick={open}
             >
               <IconExpand />
-              <span aria-hidden="true">Expand</span>
+              <span aria-hidden="true">Open large</span>
             </button>
           )}
         </figcaption>

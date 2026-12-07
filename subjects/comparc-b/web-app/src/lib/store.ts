@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { DOC } from './content';
 import project from '../../project.config.ts';
-import { altKey } from './keys';
 import { sharedLoad, sharedSave } from './coursePrefs';
 
 export interface Store<T> {
@@ -242,18 +241,33 @@ ui.subscribe(() => {
 });
 
 let toastTimer: number | undefined;
-/** Show a toast for ms milliseconds (2.8 s unless a message needs longer). */
-export function toast(msg: string, ms = 2800) {
+let toastTopic = '';
+/**
+ * Show a status message in the top bar slot (Chrome.tsx TopMessage) for ms milliseconds: 2.8 s, 4 s when it names a shortcut. One at a time; a new one replaces the old.
+ * `topic` names the state the message describes ("slides-hidden", "panel-closed"); clearToast(topic) takes it down as soon as that state ends.
+ */
+export function toast(msg: string, ms = 2800, topic = '') {
   ui.set({ toast: msg });
+  toastTopic = topic;
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => ui.set({ toast: '' }), ms);
+  toastTimer = window.setTimeout(() => {
+    toastTopic = '';
+    ui.set({ toast: '' });
+  }, ms);
+}
+
+/** Clears the status message now if it is about `topic` (a message about a state that no longer holds). */
+export function clearToast(topic: string) {
+  if (!topic || toastTopic !== topic || !ui.get().toast) return;
+  window.clearTimeout(toastTimer);
+  toastTopic = '';
+  ui.set({ toast: '' });
 }
 
 export function toggleRevealAll() {
   const next = !settings.get().revealAll;
   settings.set({ revealAll: next });
-  ui.set({ solOpen: {}, practiceOpen: {} });
-  toast(next ? 'All solutions shown' : 'All solutions hidden');
+  ui.set({ solOpen: {}, practiceOpen: {} }); // the switch shows the state; no status message (4.6)
 }
 
 // Focus mode on or off: the Focus button in the top bar, the Aa panel switch
@@ -263,7 +277,7 @@ export function toggleFocus(via: 'button' | 'alt' | 'key' = 'button') {
   const next = !settings.get().focus;
   settings.set({ focus: next });
   ui.set({ drawer: false });
-  if (via !== 'button') toast(next ? `Focus mode on. Press ${via === 'alt' ? altKey('F') : 'f'} to leave` : 'Focus mode off');
+  // no status message: the Focus button's pressed state and the contents say it (4.6)
 }
 
 // The theme actually shown: "system" follows the operating system.
@@ -280,8 +294,7 @@ export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light'
 // from whatever is on screen now. "System" stays available in the options menu.
 export function toggleTheme() {
   const next = resolveTheme() === 'dark' ? 'light' : 'dark';
-  settings.set({ theme: next });
-  toast(`Theme: ${next}`);
+  settings.set({ theme: next }); // the page itself shows it (4.6)
 }
 
 // Kept for compatibility; the shell now uses toggleTheme.
@@ -289,5 +302,9 @@ export function cycleTheme() {
   const order: ThemeChoice[] = ['system', 'light', 'dark'];
   const next = order[(order.indexOf(settings.get().theme) + 1) % order.length];
   settings.set({ theme: next });
-  toast(`Theme: ${next}`);
 }
+
+// A message that the slides are hidden goes as soon as they show again.
+settings.subscribe(() => {
+  if (settings.get().slides) clearToast('slides-hidden');
+});

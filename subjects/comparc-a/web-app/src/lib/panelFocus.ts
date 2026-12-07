@@ -67,7 +67,7 @@ export function togglePanelFocus(): void {
     return;
   }
   if (!panelOpen()) {
-    toast(`The side panel is closed. ${altKey('L')} shows the slides, ${altKey('D')} pins a diagram.`);
+    toast(`The side panel is closed. ${altKey('L')} shows the slides`, 4000, 'panel-closed');
     return;
   }
   const t = panelTarget();

@@ -807,7 +807,7 @@ This figure aligns the J-type instruction at the top, the old 32-bit `PC` in the
 :::
 
 :::widget mips-encoder preset=l4-22
-Try the `beq` and `j` presets from Slides 19, 22, and 23. You can also set a custom `pc` address to see how branch offsets and jump targets encode.
+Try the `beq` and `j` presets from Slides 19, 22, and 23. Fill in Address of the instruction to see how branch offsets and jump targets are encoded.
 :::
 
 ### Simulating MIPS Programs with SPIM {slides:L4-25} {#l4-spim}
@@ -1115,7 +1115,7 @@ The top half shows control moving from the blue Caller box to the violet Procedu
 :::
 
 :::widget mips-encoder preset=l4-37-jalr
-Compare the `l4-37-jalr` and `l4-37-jr` presets from Slide 37, or test `jr,ra` to see how changing `rs` from `$2` to `$31` updates the upper nibbles.
+Compare the two Slide 37 examples, jalr and jr, or test `jr,ra` to see how changing `rs` from `$2` to `$31` updates the upper nibbles.
 :::
 
 ### The Five MIPS Addressing Modes {slides:L4-38} {#l4-addressing-modes}

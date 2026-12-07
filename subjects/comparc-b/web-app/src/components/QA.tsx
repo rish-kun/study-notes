@@ -16,8 +16,8 @@ import { Blocks, Inl } from './Render';
 
 const MARK_TEXT: Record<'none' | Grade, string> = {
   none: 'Not graded yet',
-  again: 'Marked Review again',
-  got: 'Marked Got it',
+  again: 'Graded Review again',
+  got: 'Graded Got it',
 };
 
 // Hollow ring (not graded), amber half (review again), green tick (got it).
@@ -137,7 +137,7 @@ function GradeRow({ gradeKey, grade }: { gradeKey: string; grade?: Grade }) {
         type="button"
         className="grade-btn grade-got"
         aria-pressed={grade === 'got'}
-        title={grade === 'got' ? 'Marked Got it. Click again to clear' : 'I could answer this'}
+        title={grade === 'got' ? 'Graded Got it. Click again to clear' : 'I could answer this'}
         onClick={() => pick('got')}
       >
         <GradeMark grade="got" />
@@ -147,7 +147,7 @@ function GradeRow({ gradeKey, grade }: { gradeKey: string; grade?: Grade }) {
         type="button"
         className="grade-btn grade-again"
         aria-pressed={grade === 'again'}
-        title={grade === 'again' ? 'Marked Review again. Click again to clear' : 'Come back to this one'}
+        title={grade === 'again' ? 'Graded Review again. Click again to clear' : 'I should try this again'}
         onClick={() => pick('again')}
       >
         <GradeMark grade="again" />

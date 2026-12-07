@@ -222,7 +222,7 @@ One run has **1 miss**, at the exit. The accuracy is $9 / 10 = 0.9 = 90\%$, agai
 **Check.** The next run starts in state 10 and goes back to 11 on its first iteration. Its exit then moves 11 to 10 again. So every run starts in the same state and repeats the same single miss. This fails if the exit arrow were misread as 11 to 01: the next run would then start with a miss.
 
 :::widget branch-predictor preset=l25-7
-Step through both runs and watch the exit move the state only to 10. Then set `fsm` to `counter`: this loop never uses the two arrows where the counter differs, so nothing changes.
+Step through both runs and watch the exit move the state only to 10. Then set 2-bit state machine to Saturating counter: this loop never uses the two arrows where the counter differs, so nothing changes.
 :::
 
 :::question A short loop and a cold entry {#l25-q-short-loop}
@@ -615,7 +615,7 @@ There are **2** misses, both in the first run. After that every prediction is ri
 **Check.** Argue from the code instead of the table. With `d` alternating 2 and 0, b2's outcome always equals b1's outcome just before it (both T when `d` = 2, both NT when `d` = 0). So b2's Y half only ever sees T, and its X half only ever sees NT. Once Y has been set to T, b2 cannot miss. b1 follows b2 of the run before, which went the other way. So b1's X half sees only T and its Y half only NT. After one write to b1's X in row 1, b1 cannot miss either.
 
 :::widget branch-predictor preset=l25-15
-Compare this run with the `l25-14` run; before each step, say which half, X or Y, the branch will read.
+Compare this run with the Slide 14 example; before each step, say which half, X or Y, the branch will read.
 :::
 
 :::pitfall Which branch sets the choice
@@ -798,7 +798,7 @@ Slide 21 writes the second answer as "64 × 2 = 128". The 64 is the number of co
 - Case (3) put back into the formula: $2^2 \times 2 \times 1024 = 4 \times 2 \times 1024 = 8192$, the 8K budget.
 
 :::widget branch-predictor preset=l25-21a
-Change `m` and the row count and watch the total; then load [the 16-row (2,2) case](#try:branch-predictor?preset=l25-21b) and [the 8K bit budget](#try:branch-predictor?preset=l25-21c).
+Change Global history bits (m) and Entries selected by the branch address and watch the total; then load [the 16-row (2,2) case](#try:branch-predictor?preset=l25-21b) and [the 8K bit budget](#try:branch-predictor?preset=l25-21c).
 :::
 
 :::question Sizing three more predictors {#l25-q-bht-size}

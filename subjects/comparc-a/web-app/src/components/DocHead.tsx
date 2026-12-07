@@ -56,15 +56,29 @@ const KICKER = COURSE
   ? `${COURSE.parts[COURSE.index].label} of ${COURSE.parts.length} · ${COURSE.parts[COURSE.index].title}`
   : kicker();
 
+// PT2 and PR2: one kicker for Notes, Practice and Revise. The part ("Part 2
+// of 2") in the accent colour, the lecture range after it in the muted one.
+export function PartKicker({ className = 'doc-kicker' }: { className?: string }) {
+  if (!COURSE) return <p className={className}>{KICKER}</p>;
+  return (
+    <p className={className}>
+      <span className="doc-kicker-part">
+        {COURSE.parts[COURSE.index].label} of {COURSE.parts.length}
+      </span>
+      <span className="doc-kicker-rest"> · {COURSE.parts[COURSE.index].title}</span>
+    </p>
+  );
+}
+
 // The header at the top of the notes: title, one line, Continue.
 export function DocHead() {
   return (
     <header className="doc-head flow" id="top">
-      <p className="doc-kicker">{KICKER}</p>
+      <PartKicker />
       <h1 className="doc-title">{project.docTitle}</h1>
       <p className="doc-meta">
         {ALL_SECTIONS.length} sections, {DOC.figures.length} figures, {DOC.questions.length} worked questions. Press{' '}
-        <kbd>{MOD_CMD} K</kbd> to search and <kbd>?</kbd> for keyboard shortcuts.
+        <kbd>{MOD_CMD} K</kbd> to search, <kbd>?</kbd> for shortcuts.
       </p>
       {BACK_TO && (
         <p className="doc-prev">

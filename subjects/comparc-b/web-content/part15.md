@@ -136,7 +136,7 @@ The three mappings of this one machine can be set side by side. The direct mappe
 Each time the ways double, the sets halve. So the set field loses one bit, and the tag gains it.
 
 :::widget cache-address preset=l30-40
-Set the ways to 4, then 8, and watch one bit move from the set field to the tag each time.
+Set Blocks per set to 4, then 8, and watch one bit move from the set field to the tag each time.
 :::
 
 ### The k-Way Organisation {slides:L30-41} {#l30b-k-way-organisation}
@@ -374,7 +374,7 @@ Start at the address at the top. The 8-bit index goes left to pick the blue row 
 :::
 
 :::widget cache-address preset=l30-49
-Change the ways to 2 and to 8 and watch the index and tag share the 30 bits above the offset.
+Change Blocks per set to 2 and to 8 and watch the index and tag share the 30 bits above the offset.
 :::
 
 ### Miss Rate against Associativity {slides:L30-50} {#l30b-associativity-chart}

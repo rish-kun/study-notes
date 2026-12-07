@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { LECTURE_GROUPS, SEARCH, scriptChars } from '../lib/searchIndex';
 import { isSymbolic, lectureNumbers, lectureQuery, normSearch, rangeQuery, rankGroups, slideQuery } from '../lib/searchNorm';
@@ -20,7 +20,7 @@ const KIND_LABEL: Record<SearchKind, string> = {
   formula: 'Formula',
   figure: 'Figure',
   question: 'Question',
-  recap: 'Revision',
+  recap: 'Recap',
   text: 'Text',
   solution: 'Solution',
   slide: 'Slide',
@@ -115,15 +115,12 @@ export function slideJump(q: string, here: string = readingLecture(ui.get().acti
   return mine !== -1 ? mine : SEARCH.findIndex((e) => e.kind === 'slide' && e.n === n);
 }
 
-// Two short curated terms of the notes as examples in the "No matches" line
-// (', for example "safe state" or "frame"'), or nothing when there are none.
-const NO_MATCH_EXAMPLES: string = (() => {
-  const picks = CURATED_TERMS.filter((t) => !t.hide && t.term.length <= 18 && /^[a-z][a-z' ]*$/i.test(t.term))
-    .map((t) => (/^[A-Z][a-z]/.test(t.term) ? t.term.toLowerCase() : t.term))
-    .filter((t, i, a) => a.indexOf(t) === i)
-    .slice(0, 2);
-  if (picks.length === 0) return '';
-  return `, for example ${picks.map((t) => `"${t}"`).join(' or ')}`;
+// A short curated term of the notes as the example in the empty state
+// (", such as moore's law"), or nothing when there is none.
+const NO_MATCH_EXAMPLE: string = (() => {
+  const pick = CURATED_TERMS.filter((t) => !t.hide && t.term.length <= 18 && /^[a-z][a-z' ]*$/i.test(t.term))
+    .map((t) => (/^[A-Z][a-z]/.test(t.term) ? t.term.toLowerCase() : t.term))[0];
+  return pick ? `, such as ${pick}` : '';
 })();
 
 // A lecture named in the query ("Lecture 19", "L19", "18 to 20"): the
@@ -244,7 +241,18 @@ export function Snippet({ text, terms, len = 160 }: { text: string; terms: strin
       const sp = plain.lastIndexOf(' ', end);
       if (sp > start + len / 2) end = sp;
     }
+    // after the opening ellipsis, no leading punctuation or list joint (SE3)
+    if (start > 0) {
+      const lead = /^[\s.,;:\u2026)\]-]+/.exec(plain.slice(start, first > start ? first : end));
+      if (lead) start += lead[0].length;
+    }
   }
+  // one ellipsis character, never two together: the text's own "..." at a cut
+  // end stands for the cut (SE3)
+  const ELL = /(\.\.\.|\u2026)\s*$/;
+  const openCut = start > 0;
+  let closeCut = end < plain.length;
+  if (closeCut && ELL.test(plain.slice(start, end))) closeCut = false;
   const marked = new Uint8Array(Math.max(0, end - start));
   const sl = lower.slice(start, end);
   for (const t of terms) {
@@ -287,9 +295,9 @@ export function Snippet({ text, terms, len = 160 }: { text: string; terms: strin
   flush();
   return (
     <>
-      {start > 0 && '...'}
+      {openCut && '\u2026'}
       {out}
-      {end < plain.length && '...'}
+      {closeCut && '\u2026'}
     </>
   );
 }
@@ -428,19 +436,58 @@ export function SearchDialog() {
     goTo(r.h.e.target, { terms: r.jump ? [] : res.terms, qid: r.h.e.qid, focus: true });
   };
 
-  const chips: [Chip, string][] = [['all', 'All'], ...GROUPS.map((g) => [g.id, g.label] as [Chip, string])];
+  // only the chips that can filter: All, the pressed one, and groups with matches (SE1)
+  const chips: [Chip, string][] = [['all', 'All'], ...GROUPS.map((g) => [g.id, g.label] as [Chip, string])].filter(
+    ([c]) => c === 'all' || c === chip || counts[c] > 0,
+  );
   const short = query.trim().length < 2;
+  // The chip row never strands one chip on a second line: when the chips do
+  // not fit on one row, the row's right padding grows until the first line
+  // holds about half of them, so they wrap into two balanced rows (the rule
+  // under the row keeps its full width) (finesse fix round, SE1).
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const chipKey = chips.map(([c]) => `${c}${counts[c]}`).join(' ');
+  useLayoutEffect(() => {
+    const row = chipsRef.current;
+    if (!row) return;
+    row.style.paddingRight = '';
+    const items = Array.from(row.children) as HTMLElement[];
+    if (items.length < 2) return;
+    const top = items[0].offsetTop;
+    if (!items.some((el) => el.offsetTop > top)) return; // one row: nothing to do
+    const cs = getComputedStyle(row);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padR = parseFloat(cs.paddingRight) || 0;
+    const widths = items.map((el) => el.getBoundingClientRect().width);
+    const total = widths.reduce((a, w) => a + w, 0) + gap * (items.length - 1);
+    // the first row takes chips until it holds half the total, never less
+    let first = 0;
+    for (const w of widths) {
+      if (first > 0 && first + gap + w / 2 > total / 2) break;
+      first += (first > 0 ? gap : 0) + w;
+    }
+    // the wider of the two halves, so the rest never wraps to a third line
+    const cap = Math.max(first, total - first - gap);
+    const room = row.clientWidth - padL - padR;
+    if (cap >= room) return;
+    row.style.paddingRight = `${Math.floor(padR + room - cap - 1)}px`;
+  }, [chipKey, open]);
+  // nothing at all: the empty state in the results area, key hints only in the footer (SE2)
+  const none = !short && counts.all === 0 && !res.other;
 
   let status: string;
   if (short) status = SEARCH.some((e) => e.kind === 'slide')
-    ? `Type at least two characters, or "${LECTURE_HINT}", "fig 8", "q 12" or "slide 17" to jump.`
-    : `Type at least two characters, or "${LECTURE_HINT}", "fig 8" or "q 12" to jump.`;
-  else if (res.other && res.total === 0) status = `${res.other.what} is in ${res.other.part.label} of the course.`;
-  else if (res.total === 0 && !res.jump) status = `No matches. Try a shorter or different term${NO_MATCH_EXAMPLES}.`;
-  else if (chip !== 'all' && counts[chip] === 0) status = `No matches among ${GROUPS.find((g) => g.id === chip)!.label.toLowerCase()}. Pick All to see the other ${counts.all}.`;
-  else {
+    ? `Type two letters or more. To jump, try "${LECTURE_HINT}", "fig 8", "q 12" or "slide 17".`
+    : `Type two letters or more. To jump, try "${LECTURE_HINT}", "fig 8" or "q 12".`;
+  else if (res.other && res.total === 0) status = `${res.other.what} is in ${res.other.part.label} of the course`;
+  else if (none) status = `No matches for "${query.trim()}"`;
+  else if (chip !== 'all' && counts[chip] === 0) {
+    const label = GROUPS.find((g) => g.id === chip)!.label.toLowerCase();
+    status = `No ${label} ${label === 'text' ? 'matches' : 'match'}. All shows the other ${counts.all}.`;
+  } else {
     const total = chip === 'all' ? counts.all : counts[chip];
-    status = shownHits < total ? `Showing ${shownHits} of ${total} matches.` : `${total} ${total === 1 ? 'match' : 'matches'}.`;
+    status = shownHits < total ? `${shownHits} of ${total} matches` : `${total} ${total === 1 ? 'match' : 'matches'}`;
   }
 
   return (
@@ -452,7 +499,7 @@ export function SearchDialog() {
             ref={inputRef}
             type="search"
             className="search-input"
-            placeholder="Search sections, terms, formulas, figures and questions"
+            placeholder="Search the notes"
             aria-label="Search the notes"
             aria-controls="search-results"
             aria-activedescendant={items[sel] ? `hit-${sel}` : undefined}
@@ -481,21 +528,26 @@ export function SearchDialog() {
             <IconClose />
           </button>
         </div>
-        {!short && (
-          <div className="search-chips" role="group" aria-label="Show results of one type">
+        {!short && !none && (
+          <div className="search-chips" role="group" aria-label="Show results of one type" ref={chipsRef}>
             {chips.map(([c, label]) => (
               <button
                 key={c}
                 type="button"
                 className="search-chip"
                 aria-pressed={chip === c}
-                disabled={c !== 'all' && counts[c] === 0 && chip !== c}
                 onClick={() => pickChip(c)}
               >
                 {label}
                 <span className="search-chip-n">{counts[c]}</span>
               </button>
             ))}
+          </div>
+        )}
+        {none && (
+          <div className="search-empty">
+            <p className="search-empty-title">No matches for &ldquo;{query.trim()}&rdquo;</p>
+            <p className="search-empty-hint">Try fewer letters or another word{NO_MATCH_EXAMPLE}.</p>
           </div>
         )}
         <ul id="search-results" className="search-results" role="listbox" aria-label="Search results" ref={listRef}>
@@ -539,6 +591,11 @@ export function SearchDialog() {
               );
             }
             const e = r.h.e;
+            // the kind is said once: a group heading names it, so a row shows its
+            // kind only in the mixed "Go to" group or when it differs from the
+            // group's own (a solution among questions, a recap among text) (SE4)
+            const g = GROUPS.find((x) => x.id === GROUP_OF[e.kind])!;
+            const showKind = !!r.jump || e.kind !== g.kinds[0];
             const alsoNotes = view === 'practice' && !!practiceKey(e);
             return (
               <li
@@ -551,7 +608,7 @@ export function SearchDialog() {
                 onClick={() => activate(r)}
               >
                 <span className="hit-meta">
-                  <span className={`hit-kind hit-kind-${e.kind}`}>{KIND_LABEL[e.kind]}</span>
+                  {showKind && <span className={`hit-kind hit-kind-${e.kind}`}>{KIND_LABEL[e.kind]}</span>}
                   <span className="hit-sec">
                     {e.lecture} · <ScriptText text={e.secTitle} />
                   </span>
@@ -561,13 +618,13 @@ export function SearchDialog() {
                       type="button"
                       className="hit-alt"
                       tabIndex={-1}
-                      title="Open this question in Notes (Shift Enter)"
+                      title="Show this question in Notes (Shift Enter)"
                       onClick={(ev) => {
                         ev.stopPropagation();
                         activate(r, true);
                       }}
                     >
-                      Open in Notes
+                      Show in notes
                     </button>
                   )}
                 </span>
@@ -597,22 +654,21 @@ export function SearchDialog() {
           })}
         </ul>
         <div className="search-foot">
-          <p className="search-status" role="status">
+          <p className={'search-status' + (none ? ' sr-only' : '')} role="status">
             {status}
           </p>
           <div className="search-foot-row">
             <span className="search-keys" aria-hidden="true">
-              <kbd>Enter</kbd> open <kbd>&uarr;</kbd>
-              <kbd>&darr;</kbd> move <kbd>Esc</kbd> close
+              <kbd>&uarr;</kbd>
+              <kbd>&darr;</kbd> move, <kbd>Enter</kbd> open, <kbd>Esc</kbd> close
               {view === 'practice' && (
                 <>
-                  {' '}
-                  <kbd>Shift Enter</kbd> question in Notes
+                  , <kbd>Shift Enter</kbd> question in Notes
                 </>
               )}
             </span>
             {revealAll ? (
-              <span className="search-sol-note">Solutions are included while Solutions is on.</span>
+              <span className="search-sol-note">Solutions are included because Solutions is on</span>
             ) : (
               <label className="search-sol">
                 <input type="checkbox" checked={withSol} onChange={(ev) => setWithSol(ev.target.checked)} />

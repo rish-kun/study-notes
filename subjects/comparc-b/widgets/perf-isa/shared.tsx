@@ -25,10 +25,16 @@ export function usePresetState<T>(preset: WidgetPreset, seq: number, from: (p: W
 }
 
 /** Buttons that load a slide example; the label is the slide key in upper case (L1-29). */
+// Examples are named for people (finesse WG2): "Slide 21", not "L1-21". When
+// every preset comes from one lecture, the group label names it once
+// ("Examples from the Lecture 1 slides"); otherwise each button carries its lecture.
 export function SlideExamples(props: { names: string[]; active: string | null; onPick: (name: string) => void }) {
+  const lecs = Array.from(new Set(props.names.map((n) => /^l(\d+)-/i.exec(n)?.[1] || "")));
+  const one = lecs.length === 1 && lecs[0] !== "" ? lecs[0] : "";
+  const label = one ? COMMON.examplesLecture(one) : COMMON.examples;
   return (
-    <div className="w-presets" role="group" aria-label={COMMON.examples}>
-      <span className="w-label">{COMMON.examples}</span>
+    <div className="w-presets" role="group" aria-label={label}>
+      <span className="w-label">{label}</span>
       {props.names.map((n) => (
         <button
           key={n}
@@ -37,7 +43,7 @@ export function SlideExamples(props: { names: string[]; active: string | null; o
           aria-pressed={props.active === n}
           onClick={() => props.onPick(n)}
         >
-          {COMMON.exampleLabel(n)}
+          {COMMON.exampleLabel(n, !one)}
         </button>
       ))}
     </div>

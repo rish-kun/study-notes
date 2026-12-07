@@ -497,7 +497,7 @@ So one iteration takes **9 clock cycles**: 5 instructions and 4 stalls, as slide
 **Check.** Count the stalls by pairs instead of by cycles. Three pairs sit next to each other in the listing: load to add needs 1, add to store needs 2, `DADDUI` to branch needs 1. That gives $1 + 2 + 1 = 4$ stalls, and $5 + 4 = 9$ cycles. This fails if a stall was counted for a pair that has no dependence, such as `S.D` to `DADDUI`.
 
 :::widget loop-stalls preset=l37-18
-Set `fpstore` to 0 and watch the two stalls after `ADD.D` disappear; then set it back to 2 and change `loadfp` to 2.
+Set FP ALU op to store double to 0 and watch the two stalls after `ADD.D` disappear. Then set it back to 2 and set Load double to FP ALU op to 2.
 :::
 
 {slides:L37-18}
@@ -696,7 +696,7 @@ These are the cycle numbers slide 20 prints; its arrows mark the 1 cycle stall a
 Unrolling alone saved only the overhead. Four trips of the 9-cycle loop take $4 \times 9 = 36$ cycles, and the unrolled trip saves $36 - 27 = 9$ of them: three `DADDUI`s, three `BNEZ`s and their three stalls. The stalls inside each copy are all still there.
 
 :::widget loop-stalls preset=l37-20
-Step through the 27 cycles and find the 13 stalls; then set `copies` to 2 and compare the cycles per element.
+Step through the 27 cycles and find the 13 stalls; then set Original iterations in the listing to 2 and compare the cycles per element.
 :::
 
 ### When n Is Not a Multiple of k {slides:L37-21} {#l37a-n-mod-k}
@@ -819,7 +819,7 @@ Each column is one trip, one row per clock cycle from the top. Start with the le
 :::
 
 :::widget loop-stalls preset=l37-22
-Swap `DSUBUI` with the store after it and watch a stall appear before `BNEZ`; then raise `fpstore` to 4 and see where stalls come back.
+Swap `DSUBUI` with the store after it and watch a stall appear before `BNEZ`; then raise FP ALU op to store double to 4 and see where stalls come back.
 :::
 
 The four versions of the loop now give four costs per element: 9, 7, 6.75 and 3.5 cycles. {{fig:l37a-cycles-per-element}} compares them.

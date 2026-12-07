@@ -129,7 +129,7 @@ function step(d: number) {
 // window); otherwise they say how to show them.
 function slidesShown(viaAlt: boolean): boolean {
   if (settings.get().slides || slideState.get().out) return true;
-  toast(`Slides are hidden. Press ${altKey('L')}${viaAlt ? '' : ' or l'} to show them`);
+  toast(`The slides are hidden. ${altKey('L')} shows them`, 4000, 'slides-hidden');
   return false;
 }
 

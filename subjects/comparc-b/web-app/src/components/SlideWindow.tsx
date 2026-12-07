@@ -22,9 +22,11 @@
 // every change. SyncDebug is the `debug=sync` overlay of both windows.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { ALL_SECTIONS, COURSE, DOC as CONTENT, LECTURES } from '../lib/content';
 import { DECK, PLACES, SLIDES } from '../lib/slides';
 import { createStore, toast, ui, useStore } from '../lib/store';
+import { panelSay } from '../lib/panelHint';
 import {
   FIRST_SLIDE_LECTURE,
   HAS_SLIDES,
@@ -55,7 +57,7 @@ import {
 import type { DeckLink, DeckStatus, LinkStats, Via, WireState } from '../lib/slideLink';
 import { COURSE_ID } from '../lib/coursePrefs';
 import { decodeHop, hopDeckUrl, hopGo, hopHere } from '../lib/courseCore';
-import { Scrubber, SlideImage, slideLabel } from './SlideRail';
+import { Scrubber, SlideImage, heldText, slideLabel } from './SlideRail';
 import { IconNext, IconPrev } from './Icons';
 import { IS_MAC, MOD_CMD, altKey, keyHint } from '../lib/keys';
 import { inFullscreen, toggleFullscreen } from '../lib/fullscreen';
@@ -135,12 +137,12 @@ export function startNotesLink(): void {
     follow: () => followReading(),
     goto: (key) => {
       if (!SLIDES[key]) return;
-      if (!goToSlideInNotes(key)) toast(`Slide ${slideNumber(key)} is not explained in the notes.`);
+      if (!goToSlideInNotes(key)) toast(`The notes do not cover slide ${slideNumber(key)}`);
     },
     isOut: () => slideState.get().out,
     setOut: (out) => setSlidesOut(out),
-    blocked: () =>
-      toast(`The browser blocked the slides window. Allow pop-ups for this page (the icon in the address bar), then press ${altKey('L', true)} again.`),
+    // in the slide's state row for 8s (finesse 4.6), the top bar slot when no slide is shown
+    blocked: () => panelSay(`Pop-up blocked. Allow pop-ups for this page, then press ${altKey('L', true)} again`, 8000),
   });
   activeStats = link.stats;
 
@@ -490,11 +492,11 @@ function FsHint() {
 }
 
 const STATUS_TEXT: Record<DeckStatus, string> = {
-  connecting: 'Linking',
+  connecting: 'Linking to the notes',
   linked: 'Linked to the notes',
   waiting: 'Waiting for the notes',
-  alone: 'Not linked',
-  released: 'Not linked',
+  alone: 'Not linked to the notes',
+  released: 'Not linked to the notes',
 };
 
 function Banner({ status }: { status: DeckStatus }) {
@@ -511,17 +513,17 @@ function Banner({ status }: { status: DeckStatus }) {
   let body = '';
   let action = '';
   if (status === 'connecting') {
-    title = 'Linking to the notes window';
+    title = 'Linking to the notes';
   } else if (status === 'waiting') {
-    title = 'Waiting for the notes window';
-    body = 'It links again by itself when the notes are back. Until then you can step through the slides here.';
+    title = 'Waiting for the notes';
+    body = 'It links again when the notes tab is back. Until then, step through the slides here.';
   } else if (status === 'alone') {
     title = 'Not linked to the notes';
     body = `Open the slides window from the notes: the window button under the slide, or ${altKey('L', true)}. You can still step through the slides here.`;
     action = 'Try again';
   } else {
-    title = 'The slides are back in the notes window';
-    body = 'This window no longer follows your reading.';
+    title = 'The slides are back in the notes tab';
+    body = 'This window has stopped following your reading.';
     action = 'Link again';
   }
   return (
@@ -540,17 +542,11 @@ function Banner({ status }: { status: DeckStatus }) {
   );
 }
 
+// the same words as the slide card in the notes (SlideRail.tsx StateLine, finesse SP1)
 function stateText(view: string, mode: string, none: boolean, shown: string, read: string): string {
-  if (view !== 'notes') return 'Follows you in Notes';
-  if (mode === 'held') {
-    const where = none || !read
-      ? 'Reading is in a part that is not on the slides.'
-      : slideLecture(read) !== slideLecture(shown)
-        ? `Reading is at ${lectureShort(slideLecture(read))} slide ${slideNumber(read)}.`
-        : `Reading is at slide ${slideNumber(read)}.`;
-    return `Looking at slide ${slideNumber(shown)}. ${where}`;
-  }
-  if (none) return 'Notes only. This part is not on the slides.';
+  if (view !== 'notes') return 'Following your reading in Notes';
+  if (mode === 'held') return heldText(shown, read, none);
+  if (none) return 'Not on the slides. Showing the slide before this part.';
   return '';
 }
 
@@ -805,6 +801,9 @@ export default function SlideWindow() {
     document.title = shown && at !== -1 ? `Slides ${lectureShort(lec)} ${at + 1}/${deck.length}` : 'Slides';
   }, [shown, at, lec, deck.length]);
 
+  // OV1 (Engineer A): a status message replaces the state text for its duration
+  const msg = useStore(ui, (s) => s.toast);
+
   if (!HAS_SLIDES) {
     return (
       <div className="sw sw-empty">
@@ -817,7 +816,7 @@ export default function SlideWindow() {
   const multi = linked && mode === 'follow' && !none && setLen > 1 && inSet;
   const atStart = SLIDE_ORDER.indexOf(shown) <= 0 && !(multi && i > 0);
   const atEnd = SLIDE_ORDER.indexOf(shown) === SLIDE_ORDER.length - 1 && !(multi && i < setLen - 1);
-  const text = linked && shown ? stateText(view, mode, none, shown, read) : '';
+  const text = msg || (linked && shown ? stateText(view, mode, none, shown, read) : '');
   const held = linked && view === 'notes' && mode === 'held';
   const secTitle = linked && !text ? SEC_TITLE[sec] || '' : !linked ? lectureTitle(lec) : '';
   const canGo = linked && !!shown && !!PLACES[shown]?.length;
@@ -835,7 +834,14 @@ export default function SlideWindow() {
             role="img"
             aria-label={shown ? `${lectureLabel(lec)}, ${slideLabel(shown)}` : 'Lecture slide'}
           >
-            {shown ? <SlideImage k={shown} onAspect={onAspect} /> : linked ? <p className="sw-wait">The slide shows once you read a part of the notes that is on the slides.</p> : null}
+            {shown ? <SlideImage k={shown} onAspect={onAspect} /> : linked ? <p className="sw-wait">A slide appears when you reach a part the slides cover</p> : null}
+          </div>
+        )}
+        {box.w === 0 && (
+          // SP5: before the window has a size, a frame of the deck's shape, so
+          // the first paint is not an empty canvas
+          <div className="sw-frame-box" aria-hidden="true">
+            <div className="sw-slide sw-frame" style={{ ['--sw-ar' as string]: String(ar) } as CSSProperties} />
           </div>
         )}
         <Banner status={status} />
@@ -874,8 +880,8 @@ export default function SlideWindow() {
               </span>
             ) : null}
             {held && (
-              <button type="button" className="sl-follow" title={`Follow reading (${altKey('.')})`} onClick={deckFollow}>
-                Follow reading
+              <button type="button" className="sl-follow" title={`Follow again (${altKey('.')})`} onClick={deckFollow}>
+                Follow again
               </button>
             )}
           </span>
@@ -884,13 +890,14 @@ export default function SlideWindow() {
               type="button"
               className="sw-link"
               data-status={status}
-              title={linked ? 'Following the notes window' : 'Try to link again'}
+              title={linked ? 'Linked to the notes' : 'Try to link again'}
               onClick={() => {
                 if (!linked) deckLink?.relink();
               }}
             >
               <span className="sw-link-dot" aria-hidden="true" />
-              <span className="sw-link-text">{STATUS_TEXT[status]}</span>
+              {/* linked, it names the state in the panel's words (SP1): Following your reading, or Held */}
+              <span className="sw-link-text">{linked ? (held ? 'Held' : 'Following your reading') : STATUS_TEXT[status]}</span>
             </button>
             <button type="button" className="sl-tool" aria-label="Previous slide" title={`Previous slide (${altKey('[')} or Left)`} disabled={atStart} onClick={() => deckStep(-1)}>
               <IconPrev />

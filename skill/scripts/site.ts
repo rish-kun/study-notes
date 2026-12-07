@@ -115,17 +115,20 @@ export function renderIndex(m: Manifest): string {
     return { s, pages, updated, bytes: pages.reduce((n, p) => n + p.bytes, 0) };
   });
   courses.sort((a, b) => order({ ...a.s, updated: a.updated }, { ...b.s, updated: b.updated }));
+  // one quiet line under the button: "Save for offline: Part 1, Part 2", or the single link "Save for offline"
   const saveLinks = (pages: Subject[]) =>
     pages.length === 1
       ? `<a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(pages[0].source || `${pages[0].slug}-notes.html`)}">Save for offline</a>`
-      : pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(p.source || `${p.slug}-notes.html`)}">Save part ${i + 1}</a>`).join('');
+      : 'Save for offline: ' +
+        pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(p.source || `${p.slug}-notes.html`)}">Part ${i + 1}</a>`).join(', ');
   const cards = courses
     .map(
       ({ s, pages, updated, bytes }) => `    <li class="card">
       <h2><a href="${esc(s.slug)}/">${esc(s.title)}</a></h2>
       ${s.subtitle ? `<p class="sub">${esc(s.subtitle)}</p>` : '<p class="sub"></p>'}
-      <p class="meta"><span>${niceSize(bytes)}</span>${pages.length > 1 ? `<span>${pages.length} parts, each linked to the next</span>` : ''}<span>Updated <time datetime="${esc(updated)}">${niceDate(updated)}</time></span></p>
-      <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a>${saveLinks(pages)}</p>
+      <p class="meta">${niceSize(bytes)} · ${pages.length > 1 ? `${pages.length} parts · ` : ''}Updated <time datetime="${esc(updated)}">${niceDate(updated)}</time></p>
+      <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a></p>
+      <p class="saves">${saveLinks(pages)}</p>
     </li>`,
     )
     .join('\n');
@@ -137,44 +140,45 @@ export function renderIndex(m: Manifest): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Offline study notes for each subject: notes that explain from basics beside the lecture slides.">
+<meta name="description" content="Offline study notes for each subject: notes that explain from the basics beside the lecture slides.">
 <title>Study notes</title>
 <style>
+  /* the notes app's palette and type (web-app/src/styles.css), so the first click stays in one product */
   :root {
-    --bg: #f6f3ec; --paper: #fffdf8; --ink: #1e1c18; --muted: #6a655a; --rule: #e4ddcd;
-    --accent: #9a3b1d; --accent-ink: #fffaf3; --shadow: 0 1px 0 rgba(30, 28, 24, .04), 0 6px 18px -12px rgba(30, 28, 24, .25);
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --bg: #fbfaf7; --paper: #ffffff; --ink: #1d1c1a; --muted: #5d5a53; --rule: #e0dcd2;
+    --accent: #1f5f8b; --accent-ink: #ffffff;
+    --serif: "Iowan Old Style", "Charter", "Source Serif Pro", "Source Serif 4", Georgia, serif;
+    --sans: -apple-system, "SF Pro Text", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #151412; --paper: #1d1b18; --ink: #ece7dc; --muted: #a59f92; --rule: #34302a; --accent: #e59a6f; --accent-ink: #1a1410; --shadow: none; }
+    :root { --bg: #15171a; --paper: #1c1f23; --ink: #e9e6e0; --muted: #a5a199; --rule: #32373e; --accent: #80b6dc; --accent-ink: #0f171d; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
-  main { max-width: 68rem; margin: 0 auto; padding: 4.5rem 2rem 3rem; }
-  header { display: grid; gap: .6rem; max-width: 40rem; margin-bottom: 2.75rem; }
+  main { max-width: 44rem; margin: 0 auto; padding: 4.5rem 2rem 3rem; }
+  header { display: grid; gap: .6rem; margin-bottom: 2.75rem; }
   .kicker { margin: 0; font-size: .95rem; font-weight: 600; color: var(--accent); }
-  h1 { margin: 0; font: 600 clamp(2.2rem, 4vw, 3rem)/1.1 var(--serif); letter-spacing: -.015em; }
-  .lead { margin: 0; color: var(--muted); font-size: 1.06rem; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
-  .card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 6px; padding: 1.35rem 1.4rem 1.2rem; box-shadow: var(--shadow); }
+  h1 { margin: 0; font: 600 clamp(2.2rem, 4vw, 3rem)/1.1 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+  .lead { margin: 0; color: var(--muted); font-size: 1.06rem; text-wrap: pretty; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+  .card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 24px; }
   .card h2 { margin: 0; font: 600 1.45rem/1.2 var(--serif); }
   .card h2 a { color: inherit; text-decoration: none; }
   .card h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .sub { margin: .35rem 0 0; color: var(--muted); min-height: 1.55em; }
-  .meta { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: auto 0 0; padding-top: 1rem; }
-  .actions a { font-size: .9rem; font-weight: 600; text-decoration: none; border-radius: 4px; padding: .45rem .85rem; border: 1px solid var(--accent); }
-  .open { background: var(--accent); color: var(--accent-ink); }
-  .save { color: var(--accent); }
-  .open:hover { filter: brightness(1.08); }
-  .save:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .meta { margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; margin: 16px 0 0; }
+  .open { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: .875rem; font-weight: 600; text-decoration: none; }
+  .open:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  .saves { margin: 12px 0 0; font-size: .8125rem; color: var(--muted); }
+  .save { color: var(--accent); text-decoration: none; }
+  .save:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); }
-  .how { margin-top: 3rem; max-width: 40rem; font-size: .9rem; color: var(--muted); }
+  .how { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
   .how h2 { margin: 0 0 .4rem; font: 600 1rem/1.3 var(--sans); color: var(--ink); }
-  .how p { margin: 0 0 .5rem; }
+  .how p { margin: 0 0 .5rem; text-wrap: pretty; }
   footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .8rem; color: var(--muted); }
   @media (max-width: 40rem) { main { padding: 2.5rem 1rem 2rem; } header { margin-bottom: 2rem; } }
 </style>
@@ -183,14 +187,14 @@ export function renderIndex(m: Manifest): string {
 <main>
   <header>
     <p class="kicker">Study notes</p>
-    <h1>Course notes that explain from basics</h1>
+    <h1>Course notes that explain from the basics</h1>
     <p class="lead">Every subject in one place: every topic explained step by step, worked numericals, practice questions with full solutions, and the lecture slide beside the notes as you read.</p>
   </header>
 ${subjects.length ? `  <ul class="grid">\n${cards}\n  </ul>` : '  <p class="empty">No subjects yet.</p>'}
   <section class="how">
     <h2>Reading offline</h2>
-    <p>Each subject is self-contained, with its slides, figures and maths inside. A long course comes in parts, and each part ends with a button to the next. Use the save buttons and open the saved file in any browser; it needs no connection. Save every part of a course into one folder so the button to the next part works offline.</p>
-    <p>Your place, solved questions and pins are kept in this browser only, separately for each subject.</p>
+    <p>Each subject is one file with its slides, figures and maths inside. Save it, open it in any browser, and it works without a connection. A long course comes in parts: save every part into the same folder so the link from one part to the next still works.</p>
+    <p>Your place, grades and pins are saved in this browser only, separately for each subject.</p>
   </section>
   <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
 </main>

@@ -1,14 +1,14 @@
 /* Widget styles. Every class is prefixed w- and every colour comes from the shared tokens. */
 
 .w-root {
-  --w-r: min(var(--radius, 6px), 6px);
+  --w-r: var(--r-sm, 6px); /* finesse 2.2: every control that acts */
   --w-line: color-mix(in srgb, var(--border) 65%, transparent);
   container-type: inline-size;
   display: grid;
   gap: 0.9rem;
   min-width: 0;
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: var(--t-ui);
   line-height: 1.45;
   color: var(--text);
 }
@@ -67,7 +67,7 @@
 .w-label,
 .w-field > legend {
   padding: 0;
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -78,7 +78,7 @@
   width: 100%;
   min-height: 2.1rem;
   padding: 0.35rem 0.6rem;
-  font-size: 0.9rem;
+  font-size: var(--t-ui);
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -92,7 +92,7 @@
 }
 .w-hint {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--t-micro);
   color: var(--text-muted);
 }
 .w-hint-warn {
@@ -107,17 +107,21 @@
 .w-root :focus-visible,
 .w-seg-opt input:focus-visible + span {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
+/* WG3: the app's own segmented control (styles.css .seg): a bordered track
+   on the surface, the chosen segment a flat grey with a hairline, sized to
+   its options rather than stretched across the card */
 .w-seg {
   display: inline-flex;
   flex-wrap: wrap;
+  align-self: flex-start;
   gap: 2px;
   padding: 2px;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--w-r);
+  border-radius: var(--r-md);
 }
 .w-seg-opt {
   position: relative;
@@ -137,20 +141,23 @@
   align-items: center;
   min-height: 1.75rem;
   padding: 0 0.6rem;
-  font-size: 0.84rem;
+  font-size: var(--t-ui);
+  font-weight: 500;
   color: var(--text-muted);
-  border-radius: calc(var(--w-r) - 2px);
+  border-radius: var(--r-sm);
   white-space: nowrap;
-  transition: background-color 120ms, color 120ms;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
 }
 .w-seg-opt:hover span {
   color: var(--text);
 }
 .w-seg-opt input:checked + span {
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .w-seg-opt input:disabled + span {
   opacity: 0.45;
@@ -161,7 +168,7 @@
   align-items: center;
   gap: 0.45rem;
   min-height: 2rem;
-  font-size: 0.85rem;
+  font-size: var(--t-ui);
   cursor: pointer;
 }
 .w-check input {
@@ -187,13 +194,13 @@
   min-height: 2rem;
   padding: 0.25rem 0.8rem;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: var(--t-ui);
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--w-r);
   cursor: pointer;
-  transition: background-color 120ms;
+  transition: background-color var(--dur-1) var(--ease-std);
 }
 .w-btn:hover:not(:disabled) {
   background: var(--surface-2);
@@ -205,7 +212,7 @@
 .w-btn-primary,
 .w-btn-primary:hover:not(:disabled) {
   font-weight: 600;
-  color: var(--bg);
+  color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -222,17 +229,21 @@
 .w-work {
   margin: 0;
   padding: 0.55rem 0.8rem;
-  font-size: 0.88rem;
+  font-size: var(--t-ui);
   line-height: 1.5;
   background: var(--surface-2);
   border-radius: var(--w-r);
   overflow-wrap: anywhere;
 }
 .w-work {
-  font-size: 0.84rem;
+  font-size: var(--t-ui);
 }
+/* WG4: only the working is boxed; a note after it is plain muted text */
 .w-work + .w-note {
-  margin-top: 0.5rem;
+  margin-top: 8px;
+  padding: 0 0.8rem;
+  background: none;
+  color: var(--text-muted);
 }
 .w-note-warn {
   background: var(--warn-soft);
@@ -243,7 +254,7 @@
 
 .w-legend {
   margin: -0.35rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   color: var(--text-muted);
   line-height: 1.7;
 }
@@ -256,7 +267,7 @@
   height: 0.8rem;
   margin: 0 0.35rem 0 0.9rem;
   vertical-align: -1px;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
 }
 .w-key:first-child {
   margin-left: 0;
@@ -272,14 +283,14 @@
   min-width: 0;
 }
 .w-stat dt {
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   color: var(--text-muted);
 }
 .w-stat dd {
   margin: 0;
 }
 .w-stat-value {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
@@ -287,7 +298,7 @@
 }
 .w-stat-sub {
   margin-left: 0.45rem;
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   color: var(--text-muted);
 }
 
@@ -301,7 +312,7 @@
 .w-sub-title {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.86rem;
+  font-size: var(--t-ui);
   font-weight: 600;
   color: var(--text);
 }
@@ -319,7 +330,7 @@
   border-collapse: separate;
   border-spacing: 0;
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: var(--t-ui);
   font-variant-numeric: tabular-nums;
 }
 .w-grid th,
@@ -344,7 +355,7 @@
   z-index: 1;
   padding: 0 0.7rem;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
@@ -373,7 +384,7 @@
   gap: 0.5rem 1rem;
 }
 .w-step-count {
-  font-size: 0.8rem;
+  font-size: var(--t-micro);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -405,7 +416,7 @@
   opacity: 0.7;
 }
 .w-tick {
-  font-size: 10.5px;
+  font-size: 0.6875rem;
   fill: var(--text-muted);
 }
 .w-tick-on {
@@ -413,7 +424,7 @@
   fill: var(--accent);
 }
 .w-val {
-  font-size: 11.5px;
+  font-size: 0.75rem;
   font-weight: 600;
   fill: var(--text);
 }
@@ -441,7 +452,7 @@
 
 .w-verdict {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--t-ui);
   line-height: 1.5;
 }
 .w-verdict-warn {
@@ -459,7 +470,7 @@
 /* ---------- presets ---------- */
 
 .w-presets .w-btn {
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .w-presets .w-label {
   flex: 1 1 100%;
@@ -470,7 +481,7 @@
 .w-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: var(--t-ui);
 }
 .w-table th,
 .w-table td {
@@ -483,7 +494,7 @@
   border-bottom: 0;
 }
 .w-table thead th {
-  font-size: 0.76rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   white-space: nowrap;
   color: var(--text-muted);
@@ -513,13 +524,13 @@
 .w-btn-small {
   min-height: 1.7rem;
   padding: 0.1rem 0.6rem;
-  font-size: 0.78rem;
+  font-size: var(--t-micro);
 }
 .w-fixed {
   display: inline-flex;
   align-items: center;
   min-height: 2.05rem;
-  font-size: 0.88rem;
+  font-size: var(--t-ui);
   font-weight: 600;
   color: var(--text);
 }
@@ -530,7 +541,7 @@
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--r-xs);
   cursor: pointer;
 }
 .w-link-btn:hover {
@@ -609,23 +620,26 @@
    An instance's last inputs come back after a reload (lib/widgetMemory.ts);
    its header then offers "Reset example". */
 
+/* WG6: the memory line and "Reset example" sit at the right of the header,
+   beside the title and the instruction, not on a third row of their own */
 .tryit-memo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px 12px;
-  margin-top: 6px;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: var(--t-small);
 }
 .tryit-reset {
-  padding: 2px 10px;
+  height: var(--ctl-h-sm);
+  padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: var(--t-small);
   font-weight: 600;
 }
 .tryit-reset:hover {
