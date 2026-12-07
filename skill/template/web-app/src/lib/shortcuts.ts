@@ -283,6 +283,13 @@ export function useShortcuts(): void {
         run('pinsClear', false);
         return;
       }
+      // Shift and the / key is "?" on a US layout even when a synthesized or
+      // remapped event names it "/" (seen in Helium): the shortcut sheet
+      if (e.shiftKey && e.code === 'Slash' && k !== '?') {
+        e.preventDefault();
+        ui.set({ help: true, options: false });
+        return;
+      }
       switch (k) {
         case '/':
           e.preventDefault();

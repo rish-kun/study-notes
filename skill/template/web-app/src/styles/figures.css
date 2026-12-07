@@ -30,6 +30,16 @@
   html[data-theme='dark'][data-fig-dark='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
     filter: brightness(0.94);
   }
+  html[data-tone='night'][data-fig-dark='paper'] {
+    --paper: #c9c5bb;
+  }
+  html[data-tone='night'][data-fig-dark='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
+    filter: brightness(0.8);
+  }
+  /* paper: diagrams take the warm page (any white in a drawing multiplies away) */
+  html[data-tone='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
+    mix-blend-mode: multiply;
+  }
 }
 
 /* ------------------------------------------------- 2. inline figure layout
