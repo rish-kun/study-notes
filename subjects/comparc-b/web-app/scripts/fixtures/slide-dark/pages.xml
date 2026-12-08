@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pdf2xml SYSTEM "pdf2xml.dtd">
+
+<pdf2xml producer="poppler" version="26.12.0">
+<page number="1" position="absolute" top="0" left="0" height="540" width="960">
+	<fontspec id="0" size="44" family="Arial" color="#ffffff"/>
+<image top="0" left="0" width="960" height="540" src="d-1_1.jpg"/>
+<image top="30" left="696" width="230" height="55" src="d-1_2.png"/>
+<text top="380" left="66" width="92" height="40" font="0"><b>Title</b></text>
+</page>
+<page number="2" position="absolute" top="0" left="0" height="540" width="960">
+<text top="100" left="66" width="300" height="20" font="0">A page with text and no picture</text>
+</page>
+<page number="3" position="absolute" top="0" left="0" height="540" width="960">
+<image top="-12" left="-30" width="330" height="162" src="d-3_1.jpg"/>
+<image top="480" left="900" width="120" height="90" src="d-3_2.jpg"/>
+<image top="600" left="10" width="50" height="50" src="d-3_3.jpg"/>
+</page>
+</pdf2xml>

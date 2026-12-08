@@ -96,7 +96,7 @@ const config: ProjectConfig = {
       label: "Lectures 42 and 43",
       title: "Instruction Level Parallelism II",
       deck: {
-        pdf: "/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/Comparc/lectures/Lec Instruction Level Parallelism-II.pdf",
+        pdf: "/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/Comparc/lectures/Lec-41-43 Instruction Level Parallelism-II.pdf",
         pages: 27,
         render: [1280, 720]
       }

@@ -5,6 +5,8 @@ import { buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBl
 import type { Block, Inline, SlideItem, SlideSet, TermRow } from './parser';
 import { parseParams } from './widgetBus';
 import { darkSvg } from './figTone';
+import { parsePlan, resolvePlan } from './slideDark';
+import type { SlidePlan } from './slideDark';
 import project from '../../project.config.ts';
 
 const mdFiles = import.meta.glob('@content/part*.md', {
@@ -632,6 +634,9 @@ export interface SlideInfo {
   title: string; // notes.json "titles", else the index title, else "Slide <n>"
   text: string; // the slide text from pdftotext ("" when unknown)
   src: string; // image URL (a data URI in the built file); "" when the image is missing
+  // what the dark version leaves alone (SPEC 1.4): dark.json's plan with the
+  // notes.json "dark" override applied; undefined folds the whole slide
+  dark?: SlidePlan;
 }
 
 // A stretch of consecutive top level elements of the article inside one
@@ -712,12 +717,40 @@ function slideIndexEntries(raw: unknown): Record<string, Record<string, any>> {
   return out;
 }
 
+// Dark slides (ratings/pdf-dark/final/SPEC.md, 4.1 and 4.2): the plan of one
+// slide, from dark.json (made by build-slides.ts --dark-meta) and the hand
+// written override in notes.json "dark". A malformed entry is left out with
+// a warning (check-content rule S10 refuses it before a publish).
+const darkMeta = asObj(slideJson('dark.json'));
+const darkBuilt = (darkMeta && asObj(darkMeta.slides)) || null;
+
+// Whether the page has dark.json at all. Without it the runtime keeps a slide
+// whole when its own pixels are a dark page (lib/slideDarkUrl.ts).
+export const HAS_DARK_META: boolean = !!darkBuilt;
+
+function darkPlan(key: string, w: number, h: number, over: Record<string, unknown> | null): SlidePlan | undefined {
+  const b = darkBuilt ? darkBuilt[key] : undefined;
+  const o = over ? over[key] : undefined;
+  if (b === undefined && o === undefined) return undefined;
+  try {
+    const built = b === undefined ? undefined : parsePlan(b, w, h, false);
+    const own = o === undefined ? undefined : parsePlan(o, w, h, true);
+    if (built === null) warnOnce(`web-content/slides/dark.json: the entry of ${key} is malformed; the slide is folded whole`);
+    if (own === null) warnOnce(`web-content/slides/notes.json: the "dark" entry of ${key} is malformed; left out`);
+    return resolvePlan(built === null || built === 'fold' ? undefined : built, own === null ? undefined : own);
+  } catch (e) {
+    warnOnce(`dark slide plans could not be read (${e instanceof Error ? e.message : String(e)}); slides are folded whole`);
+    return undefined;
+  }
+}
+
 function buildSlides(): { slides: Record<string, SlideInfo>; deck: Record<LectureId, string[]> } {
   const rawIndex = slideJson('index.json');
   const index = slideIndexEntries(rawIndex);
   const sizes = slideDeckSizes(rawIndex);
   const notes = asObj(slideJson('notes.json'));
   const titles = (notes && asObj(notes.titles)) || {};
+  const darkOver = (notes && asObj(notes.dark)) || null;
   const imgs: Record<string, string> = {};
   for (const p of Object.keys(slideImgFiles)) {
     const key = slideImageKey(p); // the same rule as check S9 in scripts/slide-audit.ts
@@ -755,6 +788,8 @@ function buildSlides(): { slides: Record<string, SlideInfo>; deck: Record<Lectur
       text: typeof e.text === 'string' ? e.text : '',
       src: imgs[key] || '',
     };
+    const plan = darkPlan(key, w, h, darkOver);
+    if (plan !== undefined) slides[key].dark = plan;
     deck[lec].push(key);
   }
   if (foreign.size) warnOnce(`web-content/slides holds decks the project config does not list: ${[...foreign].join(', ')}`);

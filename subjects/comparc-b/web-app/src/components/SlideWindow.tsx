@@ -58,6 +58,8 @@ import type { DeckLink, DeckStatus, LinkStats, Via, WireState } from '../lib/sli
 import { COURSE_ID } from '../lib/coursePrefs';
 import { decodeHop, hopDeckUrl, hopGo, hopHere } from '../lib/courseCore';
 import { Scrubber, SlideImage, heldText, slideLabel } from './SlideRail';
+import { SlideOrigToggle } from './SlideTone';
+import { SLIDE_DARK_ON, setRemoteTone, setSlideOriginal, slideTone } from '../lib/slideTone';
 import { IconNext, IconPrev } from './Icons';
 import { IS_MAC, MOD_CMD, altKey, keyHint } from '../lib/keys';
 import { inFullscreen, toggleFullscreen } from '../lib/fullscreen';
@@ -121,6 +123,7 @@ export function startNotesLink(): void {
     snapshot(): WireState {
       const s = slideState.get();
       const t = slideTrack.get();
+      const d = slideTone.get();
       return {
         key: s.key,
         set: s.set,
@@ -133,6 +136,9 @@ export function startNotesLink(): void {
         view: ui.get().view,
         theme: theme(),
         ...(tone() ? { tone: tone() } : {}),
+        // dark slides (lib/slideTone.ts): the variant this window resolved, and the shown slide's "Original"
+        ...(SLIDE_DARK_ON && d.dark ? { slides: 'dark' as const } : {}),
+        ...(SLIDE_DARK_ON && s.key && d.orig[s.key] ? { orig: true as const } : {}),
       };
     },
     step: (d) => stepSlide(d),
@@ -144,6 +150,10 @@ export function startNotesLink(): void {
       if (!SLIDES[key]) return;
       if (!goToSlideInNotes(key)) toast(`The notes do not cover slide ${slideNumber(key)}`);
     },
+    // this window owns the list of originals; its next state carries the result
+    orig: (key, on) => {
+      if (SLIDES[key]) setSlideOriginal(key, on);
+    },
     isOut: () => slideState.get().out,
     setOut: (out) => setSlidesOut(out),
     // in the slide's state row for 8s (finesse 4.6), the top bar slot when no slide is shown
@@ -154,9 +164,10 @@ export function startNotesLink(): void {
   registerDeckWindow({ open: () => link.open(), close: () => link.close() });
 
   // everything the slides window shows: the slide state, the scrubber's
-  // reading tick and section, the view and the theme
+  // reading tick and section, the view, the theme and the slide colours
   slideState.subscribe(link.changed);
   slideTrack.subscribe(link.changed);
+  slideTone.subscribe(link.changed);
   let view = ui.get().view;
   ui.subscribe(() => {
     const v = ui.get().view;
@@ -231,6 +242,14 @@ function deckFollow() {
   deckLink?.intent({ t: 'follow' });
 }
 
+// "Original" on the slide here: shown at once, and sent to the notes window,
+// which owns the list (its state holds back until it has applied this)
+function deckOrig(key: string, on: boolean) {
+  if (!SLIDES[key] || deckUi.get().status !== 'linked') return;
+  setRemoteTone(slideTone.get().dark, key, on);
+  deckLink?.intent({ t: 'orig', key, on });
+}
+
 function deckGoto(key: string) {
   if (!key || !PLACES[key]?.length || deckUi.get().status !== 'linked') return;
   deckLink?.intent({ t: 'goto', key });
@@ -262,6 +281,7 @@ function applyRemote(st: WireState) {
     if (ui.get().view !== st.view) ui.set({ view: st.view });
   });
   setTheme(st.theme, st.tone);
+  setRemoteTone(st.slides === 'dark', st.key, st.orig === true);
 }
 
 /**
@@ -894,6 +914,7 @@ export default function SlideWindow() {
             )}
           </span>
           <span className="sw-tools">
+            {linked && shown && <SlideOrigToggle k={shown} onToggle={(on) => deckOrig(shown, on)} />}
             <button
               type="button"
               className="sw-link"

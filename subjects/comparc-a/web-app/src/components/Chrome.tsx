@@ -19,6 +19,7 @@ import { TopNotice } from './LinkLayer';
 import { QueueChip } from './Practice';
 import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
 import { OutLine } from './SlideRail';
+import { SlideColoursRow } from './SlideTone';
 import { panel } from '../lib/panel';
 import { cancelLanding } from '../lib/jump';
 import { IconChevron, IconClose, IconFocus, IconMenu, IconSearch, IconSlides } from './Icons';
@@ -162,6 +163,8 @@ function OptionsPanel() {
               ))}
             </div>
           </div>
+          {/* dark slides (lib/slideTone.ts): in every theme, since Light with dark slides is a real choice */}
+          <SlideColoursRow />
           {shown === 'dark' && (
             <div className="opt-row">
               <span className="opt-label" id="opt-figs">

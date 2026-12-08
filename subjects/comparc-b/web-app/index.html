@@ -8,7 +8,7 @@
     <title>%NOTES_TITLE%</title>
     <script>
       (function () {
-        var theme = 'system', fs = '2';
+        var theme = 'system', fs = '2', slides = {};
         try {
           var s = JSON.parse(localStorage.getItem('%NOTES_STORE%:v1') || '{}');
           if (s.theme) theme = s.theme;
@@ -19,6 +19,7 @@
           var cs = (c.sections && c.sections.settings) || {};
           if (cs.theme) theme = cs.theme;
           if (cs.fs) fs = String(cs.fs);
+          slides = (c.sections && c.sections.slides) || {};
         } catch (e) {}
         var dark = theme === 'dark' || theme === 'night' ||
           (theme !== 'light' && theme !== 'paper' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -26,6 +27,18 @@
         root.setAttribute('data-theme', dark ? 'dark' : 'light');
         if (theme === 'paper' || theme === 'night') root.setAttribute('data-tone', theme);
         root.setAttribute('data-fs', fs);
+        // dark slides (src/lib/slideTone.ts): the slide box is dark paper from
+        // the first frame. The course's choice wins over the part's own, as for
+        // the theme; else the project default ('off': no dark slides here)
+        var tones = { match: 1, original: 1, dark: 1 }, tone = '%NOTES_SLIDE_TONE%';
+        if (tone !== 'off') {
+          try {
+            var own = localStorage.getItem('%NOTES_STORE%:slidetone');
+            if (tones[own] === 1) tone = own;
+          } catch (e) {}
+          if (tones[slides.tone] === 1) tone = slides.tone;
+          if (tone === 'dark' || (tone === 'match' && dark)) root.dataset.slides = 'dark'; // data-slides (not named as a string: publish.ts)
+        }
       })();
     </script>
   </head>

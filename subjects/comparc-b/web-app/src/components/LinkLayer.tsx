@@ -9,8 +9,9 @@
 //               definition with "Show in notes";
 //   link peek   Shift+click (or "Peek") opens the target in an overlay without
 //               leaving the paragraph; links inside it replace its content;
-//   slide links "#slide:L7-17": hover shows the slide as a thumbnail, a click
-//               opens the large slide view (SlidePeek.tsx);
+//   slide links "#slide:L7-17": hover shows the slide as a thumbnail (SlideThumb.tsx,
+//               which follows the slide colours), a click opens the large
+//               slide view (SlidePeek.tsx);
 //   Back chip   after any jump that moved the reader, "Back to <section>"
 //               in the top bar, beside the crumb, returns to the exact place
 //               (linkNav.ts keeps the stack). After a while it shrinks to a
@@ -45,6 +46,7 @@ import { clearBack, closePeek, distanceFrom, dropBack, goBack, linkNav, openPeek
 import { markTone, useDiagramTone, useDiagramUrl } from '../lib/figPrefs';
 import { installMotion, motionOK, motionTimeout } from '../lib/motion';
 import { SLIDES } from '../lib/slides';
+import { SlideThumb } from './SlideThumb';
 import { markJump, openSlidePeek, slideLecture, slideNumber } from '../lib/slideSync';
 import { Modal, afterDialogsClosed } from './Modal';
 import { Blocks, Inl } from './Render';
@@ -531,7 +533,7 @@ function SlideLinkCard({ card, onGo }: { card: CardState; onGo: () => void }) {
       </p>
       {/* width and height from the slide entry, so a non 4:3 deck (L7) holds its box while the image decodes */}
       <div className="xcard-thumb xcard-slide-thumb" style={info ? ({ ['--sl-ar' as string]: String(Math.round(info.ar * 1e5) / 1e5) } as CSSProperties) : undefined}>
-        {info && <img src={info.src} alt="" decoding="async" width={info.w} height={info.h} />}
+        {info && <SlideThumb k={k} alt="" decoding="async" />}
       </div>
       {info && info.title && <p className="xcard-cap">{info.title}</p>}
       <div className="xcard-foot">

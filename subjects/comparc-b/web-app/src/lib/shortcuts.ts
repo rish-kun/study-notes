@@ -27,6 +27,7 @@ import { pinFigureOnLine, unpinAllOrRestore } from './pins';
 import { nudgeHeight, nudgeWidth, panelOpen, resetPanel } from './panel';
 import { cancelLanding } from './jump';
 import { togglePanelFocus } from './panelFocus';
+import { SLIDE_DARK_ON, toggleSlideTone } from './slideTone';
 
 export function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -222,6 +223,12 @@ export function useShortcuts(): void {
             e.preventDefault();
             run('slidesWindow', true);
           }
+          // Option Shift T: slide colours, Original or Dark (lib/slideTone.ts)
+          if (e.code === 'KeyT' && SLIDE_DARK_ON) {
+            e.preventDefault();
+            if (slidesShown(true)) toggleSlideTone();
+            return;
+          }
           // Option Shift D: unpin all pinned diagrams, or bring them back
           if (e.code === 'KeyD') {
             e.preventDefault();
@@ -276,6 +283,12 @@ export function useShortcuts(): void {
       // Shift L: the slides to a separate window and back
       if (k === 'L' && e.shiftKey && HAS_SLIDES) {
         run('slidesWindow', false);
+        return;
+      }
+      // Shift T: slide colours, Original or Dark, starting from what is on
+      // screen (the pair of t for the site theme); only while slides are shown
+      if (k === 'T' && e.shiftKey && SLIDE_DARK_ON) {
+        if (slidesShown(false)) toggleSlideTone();
         return;
       }
       // Shift D: unpin all pinned diagrams, or bring them back

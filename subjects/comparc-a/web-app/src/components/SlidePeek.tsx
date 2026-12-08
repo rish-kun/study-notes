@@ -16,6 +16,13 @@
 // notes, page 4"), Previous and Next and the filmstrip stay inside that
 // document, the side panel is never changed, and a portrait page is fitted to
 // the stage width and scrolls (UI_DECISIONS.md, "Source pages").
+//
+// Dark slides (ratings/pdf-dark/final/SPEC.md, 3.4 and 2.4): the stage is a
+// SlideImage and the filmstrip items are SlideThumbs, so both follow the
+// slide colours; the bar carries the per slide Original toggle. Each
+// thumbnail passes its place in the strip, so the dark ones on screen are
+// made left to right, after the stage's slide (ratings/pdf-dark/impl/
+// FILMSTRIP-FIX.md); the ones scrolled away are not made.
 
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -36,6 +43,8 @@ import {
 } from '../lib/slideSync';
 import { Modal } from './Modal';
 import { SlideImage, arStyle } from './SlideRail';
+import { SlideThumb } from './SlideThumb';
+import { SlideOrigToggle } from './SlideTone';
 import { IconClose, IconLeft, IconRight } from './Icons';
 
 const plain = (t: string) => t.replace(/\$/g, '');
@@ -127,6 +136,7 @@ export function SlidePeek() {
               )}
             </h2>
             <div className="peek-nav">
+              <SlideOrigToggle k={key} />
               <button type="button" className="icon-btn" aria-label={`Previous ${unitWord}`} title={`Previous ${unitWord} (Left)`} disabled={!prev} onClick={() => show(prev)}>
                 <IconLeft />
               </button>
@@ -171,7 +181,7 @@ export function SlidePeek() {
             </aside>
           </div>
           <div className="sl-strip" ref={stripRef} role="group" aria-label={`All ${unitWord}s of ${lectureLabel(lec)}`}>
-            {deck.map((k) => {
+            {deck.map((k, i) => {
               const cur = k === key;
               const s = SLIDES[k];
               return (
@@ -185,7 +195,7 @@ export function SlidePeek() {
                   style={s ? arStyle(s.ar) : undefined}
                   onClick={() => show(k)}
                 >
-                  {s && <img src={s.src} width={s.w} height={s.h} alt="" loading="lazy" decoding="async" draggable={false} />}
+                  {s && <SlideThumb k={k} order={i} alt="" loading="lazy" decoding="async" draggable={false} />}
                   <span className="sl-strip-n" aria-hidden="true">
                     {slideNumber(k)}
                   </span>

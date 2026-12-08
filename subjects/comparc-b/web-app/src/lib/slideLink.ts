@@ -23,7 +23,8 @@
 //
 // Roles: the notes window is the only source of truth. It sends `state` (the
 // full state, never a delta) whenever anything a slides window shows
-// changes. A slides window sends intents (`step`, `show`, `follow`, `goto`)
+// changes. A slides window sends intents (`step`, `show`, `follow`, `goto`,
+// and `orig`, the reader's "Original" on a dark slide)
 // and applies them to its own copy at once, so the reader sees the slide
 // move without waiting; the notes window applies them for real and answers
 // with `state` carrying `acks` (the last intent it applied per slides
@@ -67,6 +68,10 @@ export interface WireState {
   view: 'notes' | 'practice' | 'revise';
   theme: 'light' | 'dark';
   tone?: 'paper' | 'night'; // the theme's tone over its base (optional: older pages send none)
+  // Dark slides (lib/slideTone.ts). Optional, so VERSION stays 1: an older
+  // page ignores them, and a state without them means original slides.
+  slides?: 'dark'; // the notes window shows slides dark
+  orig?: true; // the slide in `key` is one the reader switched back to the original
 }
 
 export type Body =
@@ -77,6 +82,7 @@ export type Body =
   | { t: 'show'; key: string }
   | { t: 'follow' }
   | { t: 'goto'; key: string }
+  | { t: 'orig'; key: string; on: boolean }
   | { t: 'state'; st: WireState; acks: Record<string, number> }
   | { t: 'pong'; acks: Record<string, number> }
   | { t: 'close'; to: string }
@@ -99,7 +105,7 @@ export type Msg = Header & Body;
 const ID = /^[A-Za-z0-9_-]{4,64}$/;
 const DOC = /^[A-Za-z0-9+:._-]{1,96}$/;
 const SLIDE = /^[A-Za-z0-9-]{1,24}$/;
-const DECK_SENDS = new Set(['hello', 'ping', 'bye', 'step', 'show', 'follow', 'goto']);
+const DECK_SENDS = new Set(['hello', 'ping', 'bye', 'step', 'show', 'follow', 'goto', 'orig']);
 const NOTES_SENDS = new Set(['state', 'pong', 'bye', 'close', 'claim']);
 const VIEWS = new Set(['notes', 'practice', 'revise']);
 
@@ -136,6 +142,8 @@ export function decodeState(v: unknown): WireState | null {
   if (typeof s.view !== 'string' || !VIEWS.has(s.view)) return null;
   if (s.theme !== 'light' && s.theme !== 'dark') return null;
   if (s.tone !== undefined && s.tone !== 'paper' && s.tone !== 'night') return null;
+  if (s.slides !== undefined && s.slides !== 'dark') return null;
+  if (s.orig !== undefined && s.orig !== true) return null;
   return {
     key: s.key,
     set: (s.set as string[]).slice(),
@@ -148,6 +156,8 @@ export function decodeState(v: unknown): WireState | null {
     view: s.view as WireState['view'],
     theme: s.theme,
     ...(s.tone ? { tone: s.tone as 'paper' | 'night' } : {}),
+    ...(s.slides === 'dark' ? { slides: 'dark' as const } : {}),
+    ...(s.orig === true ? { orig: true as const } : {}),
   };
 }
 
@@ -174,6 +184,8 @@ export function decode(raw: unknown, doc: string): Msg | null {
     case 'show':
     case 'goto':
       return typeof o.key === 'string' && SLIDE.test(o.key) ? { ...h, t: o.t, key: o.key } : null;
+    case 'orig':
+      return typeof o.key === 'string' && SLIDE.test(o.key) && typeof o.on === 'boolean' ? { ...h, t: 'orig', key: o.key, on: o.on } : null;
     case 'state': {
       const st = decodeState(o.st);
       const acks = decodeAcks(o.acks);
@@ -306,6 +318,7 @@ export interface NotesApp {
   show(key: string): void;
   follow(): void;
   goto(key: string): void;
+  orig(key: string, on: boolean): void; // the slides window's "Original" on a dark slide
   isOut(): boolean;
   setOut(out: boolean): void;
   blocked(): void; // the browser blocked the window: tell the reader
@@ -638,12 +651,14 @@ export function createNotesLink(env: NotesEnv, app: NotesApp): NotesLink {
         case 'show':
         case 'follow':
         case 'goto':
+        case 'orig':
           if (!paired) return;
           link(m.from, src);
           acks[m.from] = Math.max(acks[m.from] || 0, m.seq);
           if (m.t === 'step') app.step(m.d);
           else if (m.t === 'show') app.show(m.key);
           else if (m.t === 'follow') app.follow();
+          else if (m.t === 'orig') app.orig(m.key, m.on);
           else app.goto(m.key);
           // the state goes out even when the intent changed nothing (it carries
           // the ack); a send already queued for this task takes it along
@@ -676,8 +691,8 @@ export interface DeckLink {
   status(): DeckStatus;
   start(): void;
   receive(raw: unknown, via: Via, source?: unknown): void;
-  /** A local step, show, follow or goto: already applied to the local copy by the caller; sent to the notes window. */
-  intent(body: Extract<Body, { t: 'step' | 'show' | 'follow' | 'goto' }>): void;
+  /** A local step, show, follow, goto or orig: already applied to the local copy by the caller; sent to the notes window. */
+  intent(body: Extract<Body, { t: 'step' | 'show' | 'follow' | 'goto' | 'orig' }>): void;
   /** "Link again" (after Bring back), or the window came back into view. */
   relink(): void;
   wake(): void;

@@ -7,6 +7,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import { optimizeSvg } from './scripts/svg-optimize.ts';
 import { appConfig, loadProject } from './scripts/project-env.ts';
 import { courseIdOf, coursePrefsKey } from './src/lib/courseCore.ts';
+import { projectTone } from './src/lib/slideToneCore.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, 'src');
@@ -114,18 +115,24 @@ function contentGlobBase() {
 }
 
 // index.html placeholders: %NOTES_TITLE% (page title), %NOTES_STORE% (storage
-// prefix) and %NOTES_COURSE_PREFS% (the course's shared preferences key, or
-// '' without a course: src/lib/courseCore.ts, UX round 5).
+// prefix), %NOTES_COURSE_PREFS% (the course's shared preferences key, or
+// '' without a course: src/lib/courseCore.ts, UX round 5) and
+// %NOTES_SLIDE_TONE% (the reader's starting slide colours from the project's
+// slideDark.default, or 'off' when slideDark is false or there are no slides:
+// src/lib/slideToneCore.ts).
 function projectHtml() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return {
     name: 'notes-project-html',
     transformIndexHtml(html) {
       const courseId = courseIdOf(project.course);
+      const hasSlides = fs.existsSync(path.join(CONTENT_DIR, 'slides', 'index.json'));
+      const slideTone = hasSlides ? projectTone(project.slideDark) : 'off';
       return html
         .replaceAll('%NOTES_TITLE%', esc(project.pageTitle))
         .replaceAll('%NOTES_STORE%', project.storagePrefix)
-        .replaceAll('%NOTES_COURSE_PREFS%', courseId ? coursePrefsKey(courseId) : '');
+        .replaceAll('%NOTES_COURSE_PREFS%', courseId ? coursePrefsKey(courseId) : '')
+        .replaceAll('%NOTES_SLIDE_TONE%', slideTone);
     },
   };
 }

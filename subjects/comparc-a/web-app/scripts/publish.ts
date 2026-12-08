@@ -33,8 +33,10 @@
 //        build nothing; print what the browser checklist (UI_ACCEPTANCE.md)
 //        must use for THIS project: storage prefix and every key, deck sizes
 //        and aspects, the first unit, the figures in reading order with their
-//        aspect, wide-strip and near-square candidates, and whether there are
-//        nine figures for the pin-limit checks
+//        aspect, wide-strip and near-square candidates, whether there are
+//        nine figures for the pin-limit checks, and the dark slide facts
+//        (from web-content/slides/dark.json: a slide kept whole, one with a
+//        kept picture and a cut, one with a dark panel)
 //
 // Every run that builds prints the built file and its hash on one line:
 //   build <abs path of the built index.html> sha256 <64 hex> <bytes> bytes
@@ -61,8 +63,11 @@
 //   1. tests and self-checks: scripts/test-slide-markers.ts,
 //      scripts/explain-checks.check.ts, scripts/slide-text.check.ts (and
 //      scripts/promote.check.ts), src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and
-//      src/lib/pinFit.check.ts when present), config.checks.selfChecks and every
-//      *.check.ts in the widget pack folders
+//      src/lib/pinFit.check.ts when present), the dark slide checks
+//      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
+//      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
+//      src/lib/slidePixels.check.ts when present), config.checks.selfChecks and every *.check.ts in the widget
+//      pack folders
 //   2. node scripts/check-content.ts --strict --slides with 0 errors
 //   3. the dash scan over everything this project writes
 //   4. a fresh vite build into /tmp/<tmpPrefix>-build-publish, then the built
@@ -81,6 +86,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
 import { verifyAccepted } from './promote.ts';
+import { courseIdOf, coursePrefsKey } from '../src/lib/courseCore.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_APP = path.resolve(HERE, '..');
@@ -156,7 +162,9 @@ function svgAspect(f: string): number | null {
 }
 if (process.argv.includes('--qa-facts')) {
   const P = project.storagePrefix;
-  console.log(`qa    storage prefix ${P}: keys ${P}:v1, ${P}:scroll, ${P}:scroll-lec, ${P}:sol, ${P}:pins, ${P}:panel, ${P}:figdark, ${P}:study*, ${P}:slidelink*; channel ${P}-slides. Clear only these.`);
+  const courseId = courseIdOf(project.course);
+  const courseKey = courseId ? coursePrefsKey(courseId) : '';
+  console.log(`qa    storage prefix ${P}: keys ${P}:v1, ${P}:scroll, ${P}:scroll-lec, ${P}:sol, ${P}:pins, ${P}:panel, ${P}:figdark, ${P}:slidetone, ${P}:slideorig, ${P}:slidehint, ${P}:study*, ${P}:slidelink*${courseKey ? `, and the course preferences ${courseKey} (shared by every part of the course: theme, text size, Slide colours and its one time line)` : ''}; channel ${P}-slides. Clear only these.`);
   const idxFile = path.join(ENV.content, 'slides', 'index.json');
   const decks: Record<string, { width: number; height: number; count: number }> = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).decks ?? {} : {};
   for (const l of project.lectures) {
@@ -194,6 +202,20 @@ if (process.argv.includes('--qa-facts')) {
     const pd = srcIds.map((id) => decks[id]).find(Boolean);
     console.log(`qa    source pages ${srcIds.join(', ')}${pd ? ` at ${pd.width} x ${pd.height}` : ''}; links that open one (checks 58 to 61): ${links.slice(0, 5).join(', ') || 'none yet: report checks 58 to 61 as not applicable'}`);
   } else console.log('qa    no source pages (config.sources): checks 58 to 61 are not applicable');
+  // dark slides (checks 79 to 96): the slides to use for <keepslide>, <imgslide> and <boxslide>
+  const darkFile = path.join(ENV.content, 'slides', 'dark.json');
+  if (project.slideDark === false) console.log('qa    dark slides: off (config slideDark: false); checks 79 to 96 are not applicable');
+  else if (!fs.existsSync(darkFile)) console.log('qa    dark slides: no web-content/slides/dark.json yet (run node web-app/scripts/build-slides.ts --dark-meta); keepslide none, imgslide none, boxslide none');
+  else {
+    const plans: Record<string, 'keep' | { img?: number[][]; cut?: number[][]; box?: number[][] }> = JSON.parse(fs.readFileSync(darkFile, 'utf8')).slides ?? {};
+    const all = Object.entries(plans);
+    const keep = all.find(([, p]) => p === 'keep')?.[0];
+    const rects = (p: (typeof all)[number][1], k: 'img' | 'cut' | 'box') => (p === 'keep' ? [] : p[k] ?? []);
+    const img = all.find(([, p]) => rects(p, 'cut').length)?.[0] ?? all.find(([, p]) => rects(p, 'img').length > 1)?.[0];
+    // the slide with the most dark panels (a table with dark header rows), the first of equals
+    const boxed = all.filter(([, p]) => rects(p, 'box').length).sort((a, b) => rects(b[1], 'box').length - rects(a[1], 'box').length);
+    console.log(`qa    dark slides: keepslide ${keep ?? 'none'} (kept whole), imgslide ${img ?? 'none'} (a kept picture${img && rects(plans[img], 'cut').length ? ' and a cut' : ''}), boxslide ${boxed[0]?.[0] ?? 'none'} (a dark panel); a slide with coloured fills is not recorded by the build: pick one from the --dark-previews sheets, or report check 83's fill half as not applicable`);
+  }
   console.log(`qa    output ${target}${fs.existsSync(target) ? ' (a published file exists: compare layout rects with it)' : ' (no published file yet: the "equal to the published file" comparisons are not applicable; record the rects for the next edition)'}`);
   process.exit(0);
 }
@@ -250,6 +272,11 @@ if (fs.existsSync(path.join(WEB_APP, 'scripts/intake-rules.check.ts'))) step('co
 step('jump settle tests', process.execPath, ['src/lib/jumpSettle.check.ts']);
 step('side panel layout tests', process.execPath, ['src/lib/panel.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/pinFit.check.ts'))) step('pin fit tests', process.execPath, ['src/lib/pinFit.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDark.check.ts'))) step('dark slide transform tests', process.execPath, ['src/lib/slideDark.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'scripts/slide-dark.check.ts'))) step('dark slide plan tests', process.execPath, ['scripts/slide-dark.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideTone.check.ts'))) step('slide colours setting tests', process.execPath, ['src/lib/slideTone.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDarkUrl.check.ts'))) step('dark slide cache tests', process.execPath, ['src/lib/slideDarkUrl.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slidePixels.check.ts'))) step('dark slide pixel tests', process.execPath, ['src/lib/slidePixels.check.ts']);
 for (const p of ENV.packs) {
   if (p.dir && !ENV.selfChecks.some((c) => c.startsWith(p.dir + path.sep))) console.log(`note  widget pack ${p.spec} has no *.check.ts self-check`);
 }

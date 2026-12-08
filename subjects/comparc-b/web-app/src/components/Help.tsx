@@ -2,6 +2,7 @@ import { ui, useStore } from '../lib/store';
 import { MOD_CMD } from '../lib/shortcuts';
 import { IS_MAC, altKey } from '../lib/keys';
 import { HAS_SLIDES } from '../lib/slideSync';
+import { SLIDE_DARK_ON } from '../lib/slideTone';
 import { Modal } from './Modal';
 import { IconClose } from './Icons';
 
@@ -71,6 +72,10 @@ const SLIDE_SHORTCUTS: [string[], string[], string][] = [
   [[altKey('L', true)], ['Shift L'], 'Move the slides to a separate window, or bring them back'],
   [['Enter'], [], 'In the large slide view: show it in the notes'],
 ];
+
+// Dark slides (lib/slideTone.ts): listed only where the page has them
+const SLIDE_TONE_ROW: [string[], string[], string] = [[altKey('T', true)], ['Shift T'], 'Slide colours: original or dark'];
+const SLIDE_ROWS = SLIDE_DARK_ON ? [...SLIDE_SHORTCUTS.slice(0, -1), SLIDE_TONE_ROW, ...SLIDE_SHORTCUTS.slice(-1)] : SLIDE_SHORTCUTS;
 
 // The five tables share fixed columns (HS1); only the first shows its header
 // row, the others keep it for screen readers.
@@ -144,7 +149,7 @@ export function HelpDialog() {
         {HAS_SLIDES && (
           <>
             <h3 className="help-sub">Lecture slides</h3>
-            <KeyTable rows={SLIDE_SHORTCUTS} />
+            <KeyTable rows={SLIDE_ROWS} />
           </>
         )}
         <p className="help-note">

@@ -115,6 +115,14 @@
 //    is owed.
 // S9. (in slide-audit.ts) every configured page is in index.json with a
 //    nonempty WebP.
+// S10. Dark slides (ratings/pdf-dark/final/SPEC.md 4.3; the rules live in
+//    scripts/slide-dark.ts, checkDarkMeta), when index.json lists slides and
+//    config.slideDark is not false: web-content/slides/dark.json exists, has
+//    the classifier's version and the stamp (slide count and totalBytes) of
+//    index.json, else "run build-slides.ts --dark-meta"; every key of it and
+//    of notes.json "dark" is a slide of index.json; every plan is "keep"
+//    ("fold" too in notes.json) or an object of img, cut and box lists of
+//    four integers that touch the slide. All errors.
 // Needs web-app/node_modules (KaTeX). explain-checks.ts, build-slides.ts and
 // slide-audit.ts do not; when the link is broken this script says so and how
 // to repair it (template/README.md).
@@ -127,6 +135,7 @@ import { fileURLToPath } from 'node:url';
 import { parseInline, parseMarkdown, parseTermsTable, plainInline, slugify, TERMS_HEADER } from '../src/lib/parser.ts';
 import type { Block, Inline } from '../src/lib/parser.ts';
 import { checkSlides, headingText, partFiles } from './slide-audit.ts';
+import { checkDarkMeta } from './slide-dark.ts';
 import project, { projectEnv } from './active-project.ts';
 import { loadChecks, oneOf } from './project-checks.ts';
 import type { Check } from './project-checks.ts';
@@ -310,6 +319,32 @@ const mdText: Record<string, string> = {};
 for (const f of mdFiles) mdText[f] = fs.readFileSync(path.join(CONTENT, f), 'utf8').replace(/\r\n?/g, '\n');
 const slides = checkSlides(CONTENT, mdText, { strict: STRICT, force: FORCE_SLIDES });
 let slideLinks = 0;
+
+// S10: dark slide metadata
+let darkSummary = '';
+{
+  const read = (f: string): unknown => {
+    const p = path.join(CONTENT, 'slides', f);
+    if (!fs.existsSync(p)) return undefined;
+    try {
+      return JSON.parse(fs.readFileSync(p, 'utf8'));
+    } catch (e) {
+      return e instanceof Error ? e : new Error(String(e));
+    }
+  };
+  // a broken index.json is reported by the slide rules; S10 needs a readable one
+  const idx = project.slideDark === false ? undefined : read('index.json');
+  const index = idx && typeof idx === 'object' && !(idx instanceof Error) && Array.isArray((idx as { order?: unknown }).order) ? (idx as Parameters<typeof checkDarkMeta>[0]) : null;
+  if (index && index.order.length) {
+    const dark = read('dark.json');
+    const notes = read('notes.json');
+    const notesDark = notes && typeof notes === 'object' && !(notes instanceof Error) ? (notes as Record<string, unknown>).dark : undefined;
+    const found = checkDarkMeta(index, dark, notesDark);
+    for (const m of found) err(`${m} (S10)`);
+    const n = dark && typeof dark === 'object' && !(dark instanceof Error) && (dark as { slides?: object }).slides ? Object.keys((dark as { slides: object }).slides).length : 0;
+    darkSummary = `, dark.json ${found.length ? `${found.length} problem(s)` : `ok (${n} slides keep something)`}`;
+  } else darkSummary = project.slideDark === false ? ', dark slides off' : '';
+}
 
 // Em and en dashes are errors everywhere; "--" and "---" only outside code
 // (a fenced block or an inline code span), so C such as count-- can be quoted.
@@ -1300,7 +1335,7 @@ console.log(
     `${widgetsPlaced} widgets placed (${placedWidgetIds.size} distinct), ` +
     `registry ${registryPresent}/${registryTotal}, ` +
     `terms ${termsFiles.length}/${mdFiles.length} files (${termsCurated} curated, ${termsHidden} hide), ` +
-    `${slides.summary}, ${slideLinks} slide links${planSummary}${unwritten.length ? `, ${unwritten.length} unwritten part(s)` : ''}${explainSummary}; ` +
+    `${slides.summary}${darkSummary}, ${slideLinks} slide links${planSummary}${unwritten.length ? `, ${unwritten.length} unwritten part(s)` : ''}${explainSummary}; ` +
     `${errors.length} errors, ${warnings.length} warnings`,
 );
 process.exitCode = errors.length ? 1 : 0;

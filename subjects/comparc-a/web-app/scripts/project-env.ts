@@ -133,6 +133,22 @@ export async function loadProject(): Promise<ProjectEnv> {
     if (lectureIds.has(s.id)) throw new Error(`${file}: source id "${s.id}" is also a lecture id; slide keys would clash`);
     if (!lectureIds.has(s.unit)) throw new Error(`${file}: source ${s.id} names unit "${s.unit}", which is not a lecture id of this project`);
   }
+  // slideDark: false, or { default?, decks? } (dark slides, scripts/slide-dark.ts)
+  const SD: unknown = config.slideDark;
+  if (SD !== undefined && SD !== false) {
+    if (!SD || typeof SD !== 'object' || Array.isArray(SD)) throw new Error(`${file}: slideDark must be false or an object { default?, decks? }`);
+    const sd = SD as Record<string, unknown>;
+    for (const k of Object.keys(sd)) if (k !== 'default' && k !== 'decks') throw new Error(`${file}: slideDark has an unknown field "${k}" (only default and decks)`);
+    if (sd.default !== undefined && !['match', 'original', 'dark'].includes(sd.default as string)) throw new Error(`${file}: slideDark.default must be 'match', 'original' or 'dark', got ${JSON.stringify(sd.default)}`);
+    if (sd.decks !== undefined) {
+      if (!sd.decks || typeof sd.decks !== 'object' || Array.isArray(sd.decks)) throw new Error(`${file}: slideDark.decks must be an object such as { L3: 'keep' }`);
+      const deckIds = new Set([...lectureIds, ...(config.sources || []).map((s) => s.id)]);
+      for (const [k, v] of Object.entries(sd.decks)) {
+        if (!deckIds.has(k)) throw new Error(`${file}: slideDark.decks names "${k}", which is not a lecture or source id of this project`);
+        if (v !== 'keep') throw new Error(`${file}: slideDark.decks.${k} must be 'keep', got ${JSON.stringify(v)}`);
+      }
+    }
+  }
   const configDir = path.dirname(file);
   const at = (p: string | undefined, fallback: string) => (p ? path.resolve(configDir, p) : fallback);
   const P = config.paths || {};
