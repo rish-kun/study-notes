@@ -8,11 +8,19 @@
 //        instead of config paths.decks)
 //   node web-app/scripts/build-slides.ts --max-effort  (lossless at cwebp -z 9 from
 //        the start: about 1.5 percent smaller, about 20 times slower)
+//   node web-app/scripts/build-slides.ts --dark-meta   (only web-content/slides/dark.json,
+//        from the existing index.json and WebPs: nothing is rendered or encoded,
+//        index.json and the WebPs are not written; how an existing project gets
+//        the file, and what to run after a notes.json or config change)
+//   node web-app/scripts/build-slides.ts --dark-meta --dark-previews  (also contact
+//        sheets in <paths.ratings>/slides/dark/<deck>-<n>.png: each slide as the
+//        original, with the kept rectangles outlined, beside the dark version;
+//        --dark-previews works with a full build too)
 //
 // Decks, page counts and target sizes come from the active project config
 // (scripts/project-env.ts finds it). Output: <paths.content>/slides/.
 // Uses only tools that are already installed: pdfinfo, pdftoppm, pdftotext,
-// pdftohtml (poppler) and cwebp.
+// pdftohtml (poppler), cwebp and dwebp (dwebp ships with cwebp in libwebp).
 //
 // The instructor notes documents of config.sources with show 'link' are built
 // the same way after the decks, into the same index.json ('N3-4' is page 4);
@@ -54,8 +62,17 @@
 //    the slide's "unknownGlyphs"; the report names those slides so a writer
 //    compares their text with the image. The title is the first line that is
 //    not a page number or a footer line of config.slideTitleIgnore.
-// 5. web-content/slides/index.json (format below).
-// 6. Prints per deck totals, the ten largest slides and every slide over 60 KB.
+// 5. Dark slide metadata (scripts/slide-dark.ts, ratings/pdf-dark/final/SPEC.md
+//    1.4 and 4.1), unless config.slideDark is false: each shipped WebP is
+//    decoded with dwebp, the PDF's picture boxes come from pdftohtml -xml, and
+//    web-content/slides/dark.json gets per slide what the page must not
+//    darken (pictures, panels that are already dark, or the whole slide).
+//    Its "stamp" is the slide count and totalBytes of the index.json written
+//    next, so check-content.ts (S10) sees a stale file. A failure here is
+//    reported and the build still writes index.json.
+// 6. web-content/slides/index.json (format below).
+// 7. Prints per deck totals, the ten largest slides and every slide over 60 KB,
+//    then the dark.json report.
 //
 // index.json:
 //   {
@@ -78,6 +95,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import project, { projectEnv as ENV } from './active-project.ts';
+import { buildDarkMeta } from './slide-dark.ts';
 import { cleanSlideText, deckRunsAsync } from './slide-text.ts';
 
 const run = promisify(execFile);
@@ -92,6 +110,9 @@ const OUT = path.join(ENV.content, 'slides');
 const PREVIEW = path.join(ENV.ratings, 'slides', 'preview');
 const PREVIEWS = process.argv.includes('--previews');
 const MAX_EFFORT = process.argv.includes('--max-effort');
+const DARK_META = process.argv.includes('--dark-meta'); // only dark.json (step 5), from the existing index.json
+const DARK_PREVIEWS = process.argv.includes('--dark-previews');
+const DARK_ON = project.slideDark !== false;
 const LL_Z = MAX_EFFORT ? '9' : '8'; // cwebp lossless effort (see step 2 of the header)
 
 // Raw WebP budget (PLAN.md section 3.1): 3.6 MB keeps the single file under
@@ -189,6 +210,20 @@ const mb = (n: number) => `${(n / 1024 / 1024).toFixed(2)} MB`;
 
 async function encodeLossy(png: string, out: string, q: number) {
   await run('cwebp', ['-quiet', '-q', String(q), '-sharp_yuv', '-m', '6', png, '-o', out]);
+}
+
+// --dark-meta: dark.json from the committed index.json and WebPs (step 5 alone).
+async function darkMetaOnly() {
+  if (project.readOnlyContent) throw new Error(`project ${project.id} sets readOnlyContent: build-slides would write into ${OUT}`);
+  if (!DARK_ON) throw new Error(`project ${project.id} sets slideDark: false; there is no dark.json to make`);
+  const idx = path.join(OUT, 'index.json');
+  if (!fs.existsSync(idx)) throw new Error(`no ${idx}: run a full build (node web-app/scripts/build-slides.ts) first`);
+  const index = JSON.parse(fs.readFileSync(idx, 'utf8'));
+  if (!index.order?.length) throw new Error(`${idx} lists no slides; a project with no slides has no dark.json`);
+  await buildDarkMeta({ previews: DARK_PREVIEWS, index, pdfOf: (deck) => {
+    const d = DECKS.find((x) => x.lec === deck);
+    return d ? path.resolve(PDF_DIR, d.pdf) : null;
+  } });
 }
 
 async function main() {
@@ -355,6 +390,19 @@ async function main() {
     totalBytes: total,
     slides: Object.fromEntries(entries.map((e) => [e.key, e])),
   };
+  // 5. dark.json, from the WebPs just written and the index about to be written
+  const darkReport: string[] = [];
+  if (DARK_ON && entries.length) {
+    try {
+      await buildDarkMeta({ previews: DARK_PREVIEWS, index, log: (l) => darkReport.push(l), pdfOf: (deck) => {
+        const d = DECKS.find((x) => x.lec === deck);
+        return d ? path.resolve(PDF_DIR, d.pdf) : null;
+      } });
+    } catch (e) {
+      darkReport.push(`ERROR dark.json was not written (${e instanceof Error ? e.message : String(e)}); run node web-app/scripts/build-slides.ts --dark-meta after fixing it`);
+      process.exitCode = 1;
+    }
+  } else if (!DARK_ON) darkReport.push('  dark: config slideDark is false, no dark.json');
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index, null, 1) + '\n');
   fs.rmSync(tmp, { recursive: true, force: true });
 
@@ -401,6 +449,7 @@ async function main() {
   const odd = entries.filter((e) => e.unknownGlyphs?.length);
   console.log(`  slides with unmapped glyphs, compare their text with the image (${odd.length}): ${odd.map((e) => `${e.key} [${e.unknownGlyphs!.join(', ')}]`).join('; ') || 'none'}`);
   if (PREVIEWS) console.log(`  previews: ${path.relative(ROOT, PREVIEW)}/ (half size PNG, same aspect)`);
+  for (const l of darkReport) console.log(l);
   if (total > BUDGET) {
     console.log(`ERROR total WebP ${mb(total)} exceeds the budget of ${mb(BUDGET)} even at q${LOSSY_STEPS[LOSSY_STEPS.length - 1]} and near lossless ${NEAR_STEPS[NEAR_STEPS.length - 1]}; lower a deck's render width in the project config`);
     process.exitCode = 1;
@@ -408,7 +457,7 @@ async function main() {
 }
 
 if (import.meta.main) {
-  main().catch((e) => {
+  (DARK_META ? darkMetaOnly() : main()).catch((e) => {
     console.error(`ERROR ${e instanceof Error ? e.message : String(e)}`);
     process.exitCode = 1;
   });

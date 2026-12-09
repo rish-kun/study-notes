@@ -28,6 +28,30 @@
   }
 }
 
+/* ------------------------------------------------------------ dark slides
+   (ratings/pdf-dark/final/SPEC.md, 3.4) A slide shown dark is an image made
+   in the page (lib/slideDarkUrl.ts) and carries data-dk: CSS never filters
+   it, so it looks the same in every theme. --sl-paper is the paper behind a
+   slide image: white, or the dark paper while the slides are dark
+   (html[data-slides='dark'], lib/slideTone.ts), so no white box shows before
+   the first dark slide paints. */
+:root {
+  --sl-dark-bg: #1c1f23;
+}
+html[data-tone='night'] {
+  --sl-dark-bg: #131416;
+}
+html[data-slides='dark'] {
+  --sl-paper: var(--sl-dark-bg);
+}
+html[data-slides='dark'] :is(.sl-imgbox, .sl-strip-item) {
+  background: var(--sl-paper);
+}
+/* the original under a dark slide, for print only (SlideRail.tsx SlideImage) */
+.sl-print {
+  display: none;
+}
+
 /* --------------------------------------------------------------- the card */
 
 .sl-card {
@@ -91,7 +115,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fff;
+  background: var(--sl-paper, #fff);
   opacity: 0;
   -webkit-user-drag: none;
   user-select: none;
@@ -112,12 +136,13 @@
   transition: none;
 }
 
-/* the slides are white pages: not inverted in the dark theme, dimmed paper */
-html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+/* the slides are white pages: not inverted in the dark theme, dimmed paper
+   (an original only: a dark slide image, data-dk, is never filtered) */
+html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
   filter: brightness(0.88);
 }
 /* night dims them further, so opening a slide is not a flash of white */
-html[data-tone='night'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+html[data-tone='night'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
   filter: brightness(0.7);
 }
 /* paper: the page colour multiplied over the slide, so its white becomes the
@@ -135,7 +160,11 @@ html[data-tone='paper'] .sl-imgbox::after {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+/* no cream over a dark slide */
+.sl-imgbox[data-dk]::after {
+  display: none;
+}
+html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
   filter: sepia(0.3) brightness(0.95);
 }
 
@@ -292,7 +321,7 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   height: auto;
   aspect-ratio: auto var(--sl-ar, 1.3333);
   border-radius: 4px;
-  background: #fff;
+  background: var(--sl-paper, #fff);
   object-fit: contain;
 }
 .sl-thumb-n {
@@ -461,7 +490,7 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-  background: #fff;
+  background: var(--sl-paper, #fff);
 }
 .sl-peek-side {
   min-height: 0;
@@ -607,7 +636,7 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
 .xcard-slide-thumb {
   padding: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--sl-paper, #fff);
 }
 /* height from the slide's own aspect: the width and height attributes when
    the card sets them, else --sl-ar, else 4:3 until the image is decoded
@@ -648,6 +677,18 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   .slides-btn,
   .focus-btn {
     display: none !important;
+  }
+  /* a dark slide prints as the original (the slides window prints its slide) */
+  .sl-imgbox[data-dk] .sl-img {
+    display: none;
+  }
+  .sl-imgbox[data-dk] .sl-print {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 }
 

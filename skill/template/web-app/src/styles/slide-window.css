@@ -280,6 +280,14 @@
   background: var(--surface-2);
   color: var(--text);
 }
+/* "Original" on a dark slide (components/SlideTone.tsx), as tall as the link status beside it */
+.sw-tools .sl-orig {
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+}
 
 /* small windows: the status keeps its dot, the words go */
 @media (max-width: 620px) {

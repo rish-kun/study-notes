@@ -193,6 +193,14 @@ export interface ProjectConfig {
   slideBudgetMB?: number; // raw WebP budget of build-slides.ts (default 3.6)
   sourceBudgetMB?: number; // raw WebP budget of the source pages (config.sources), a second budget line of build-slides.ts
   maxHtmlMB?: number; // size cap of the published file in publish.ts (default 8.0)
+  /**
+   * Dark slides (the reader's "Slide colours" row). false: no row and no
+   * pipeline, and build-slides.ts writes no dark.json. Default: on.
+   */
+  slideDark?: false | {
+    default?: 'match' | 'original' | 'dark'; // the reader's starting choice; default 'match'
+    decks?: Record<string, 'keep'>; // a deck (lecture or source id) that is already dark: every slide kept whole
+  };
   // Lectures that came from one source notes file, for a page that merges
   // several (lecture ids, in reading order). A hover term (curated or
   // automatic) shows its card only within its own group, as in the separate

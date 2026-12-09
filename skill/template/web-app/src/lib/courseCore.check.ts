@@ -36,6 +36,16 @@ r = readSection(r.blob, 'settings', { focus: true }, F);
 ok(r.changed && r.values.focus === true && r.values.theme === 'dark', 'a field the course blob lacks is migrated too');
 const w = writeSection(r.blob, 'settings', { theme: 'light', fs: 2, focus: false, collapsed: {} }, F);
 ok(w.sections.settings.theme === 'light' && w.sections.settings.focus === false && !('collapsed' in w.sections.settings), 'writes only the shared fields');
+// the slide colours (lib/slideTone.ts, section 'slides'): part 1's own choice
+// migrates into the course blob, part 2 then reads it, and the one time line
+// is shared once said
+const SF = ['tone', 'hint'] as const;
+let sl = readSection(w, 'slides', { tone: 'dark' }, SF);
+ok(sl.changed && sl.values.tone === 'dark' && !('hint' in sl.values) && sl.blob.sections.settings.theme === 'light', 'slides: a part\'s own choice migrates beside the other sections');
+sl = readSection(sl.blob, 'slides', {}, SF);
+ok(!sl.changed && sl.values.tone === 'dark', 'slides: the other part reads the shared choice');
+sl = readSection(writeSection(sl.blob, 'slides', { tone: 'original', hint: true }, SF), 'slides', { tone: 'match' }, SF);
+ok(!sl.changed && sl.values.tone === 'original' && sl.values.hint === true, 'slides: a new choice and the hint flag are shared, not the part\'s old value');
 ok(parseBlob({ sections: { a: [1], b: { x: 1 } } }).sections.b.x === 1 && !parseBlob({ sections: { a: [1] } }).sections.a, 'parses defensively');
 
 // A: hop messages

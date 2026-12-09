@@ -8,10 +8,11 @@
 //
 // Shared: theme, text size, Focus, Slides, the Notes Solutions switch, the
 // one time hints (settings); the side panel width, row share and fold
-// (panel); the diagram style in the dark theme (fig); Revise "Hide answers"
+// (panel); the diagram style in the dark theme (fig); the slide colours and
+// their one time line (slides: lib/slideTone.ts); Revise "Hide answers"
 // (revise); the Practice slide hint (hints). Per part: reading position,
 // open solutions, grades, the review queue, pins, widget inputs, the folded
-// contents groups.
+// contents groups, the slides switched back to the original.
 //
 // Imports only the project config and the pure core, so store.ts can use it.
 
