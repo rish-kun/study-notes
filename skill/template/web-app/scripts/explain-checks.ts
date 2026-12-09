@@ -46,6 +46,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { withoutPinMarkers } from '../src/lib/parser.ts';
+import { checkGraphs } from './graph-checks.ts';
 
 export type Level = 'error' | 'warn' | 'read' | 'list';
 
@@ -99,6 +100,8 @@ const RE_MARKER = /^\s*\{\s*slides\s*:([^{}\n]*)\}\s*$/;
 const ALIASES: Record<string, string> = {
   key: 'keyidea', idea: 'keyidea', warning: 'pitfall', trap: 'pitfall', q: 'question', answer: 'solution',
   sol: 'solution', figure: 'diagram', fig: 'diagram', explanation: 'explain',
+  // a graph is a figure: the figure rules (F, S5, FP) read it as a diagram (ratings/graphs/SPEC.md 8.4)
+  graph: 'diagram', chart: 'diagram', plot: 'diagram',
 };
 
 export interface Item {
@@ -1605,6 +1608,11 @@ function main(argv: string[]) {
       console.log(`-- ${LIST_TITLE[r][1]}: ${n} in ${f}`);
       show((x) => x.rule === r, LIST_TITLE[r][0]);
     }
+    // the graph rules G1 to G17 on this file alone (scripts/graph-checks.ts; without the slide
+    // index a slide key in "from" is checked for its grammar only, and ids for no prefix)
+    const graphFound = isBrief ? [] : checkGraphs([{ file: path.basename(f), text: src }]).problems;
+    for (const g of graphFound) console.log(`${g.level === 'error' ? 'ERROR' : g.level === 'warn' ? 'warn ' : 'read '} ${f}:${g.line}: [${g.rule}] ${g.msg}`);
+    errorsTotal += graphFound.filter((g) => g.level === 'error').length;
     const ne = all.filter((x) => x.level === 'error').length;
     errorsTotal += ne;
     const listCounts = (lists ?? []).map((r) => `${r} ${all.filter((x) => x.rule === r).length}`).join(', ');

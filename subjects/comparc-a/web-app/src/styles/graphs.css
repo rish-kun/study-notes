@@ -1,0 +1,543 @@
+/* Graphs (ratings/graphs/SPEC.md 4.1 to 4.3 and 7). Imported by
+   components/Graph.tsx only, so it leaves the build with the renderer.
+
+   1. looks: the neutrals of each look (data-look) and the series colours of
+      each kind (data-kind), from the themes' own tokens (SPEC 7.2 to 7.4;
+      lib/graphLookCore.ts holds the same values for the swatches)
+   2. the figure card: the graph paints its own paper inside the card
+   3. the parts: head, legend, readout, plot, controls, table
+   4. the marks drawn in the SVG
+   5. views: pin board, large view, hover card thumbnail, Aa swatches
+   6. print and forced colours: white paper, the light set, a dash pattern per line */
+
+/* ------------------------------------------------------------- 1. looks */
+.gr[data-look='light'] { --g-surface: #fffefb; --g-ink: #1d1c1a; --g-muted: #5d5a53; --g-grid: #e6e5e2; --g-axis: #a09f9d; }
+.gr[data-look='paper'] { --g-surface: #fbf6e8; --g-ink: #3a2e21; --g-muted: #6b5c48; --g-grid: #e6e0d2; --g-axis: #aaa294; }
+.gr[data-look='sepia'] { --g-surface: #f3ead4; --g-ink: #2e2316; --g-muted: #594a36; --g-grid: #ddd4bf; --g-axis: #a09684; }
+.gr[data-look='dark'] { --g-surface: #1c1f23; --g-ink: #e9e6e0; --g-muted: #a5a199; --g-grid: #333538; --g-axis: #727372; }
+.gr[data-look='dusk'] { --g-surface: #26211c; --g-ink: #dcd2c2; --g-muted: #a69a88; --g-grid: #3a342e; --g-axis: #726b62; }
+.gr[data-look='night'] { --g-surface: #131416; --g-ink: #d8d5ce; --g-muted: #918d85; --g-grid: #29292a; --g-axis: #666563; }
+.gr[data-look='contrast'] { --g-surface: #000000; --g-ink: #ffffff; --g-muted: #cfcfcf; --g-grid: #383838; --g-axis: #999999; }
+.gr[data-kind='light'] {
+  --g-blue: #00538f; --g-red: #91220f; --g-green: #0c794f; --g-amber: #ae7c02; --g-violet: #8e66c9; --g-grey: #878581;
+  --g-r0: #59aaf8; --g-r1: #3e8fdc; --g-r2: #2075c0; --g-r3: #015ca0; --g-r4: #01457a; --g-r5: #012f56;
+}
+.gr[data-kind='dark'] {
+  --g-blue: #129fe7; --g-red: #bc484f; --g-green: #1db77a; --g-amber: #cc8d02; --g-violet: #8158ba; --g-grey: #6f6d69;
+  --g-r0: #0465af; --g-r1: #2c7fca; --g-r2: #4999e7; --g-r3: #69b4ff; --g-r4: #a0cefe; --g-r5: #d1e7ff;
+}
+.g-c-blue { --c: var(--g-blue); }
+.g-c-red { --c: var(--g-red); }
+.g-c-green { --c: var(--g-green); }
+.g-c-amber { --c: var(--g-amber); }
+.g-c-violet { --c: var(--g-violet); }
+.g-c-grey { --c: var(--g-grey); }
+.g-c-r0 { --c: var(--g-r0); }
+.g-c-r1 { --c: var(--g-r1); }
+.g-c-r2 { --c: var(--g-r2); }
+.g-c-r3 { --c: var(--g-r3); }
+.g-c-r4 { --c: var(--g-r4); }
+.g-c-r5 { --c: var(--g-r5); }
+
+/* --------------------------------------------------- 2. the figure card */
+.fig-paper.fig-graph {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: inherit;
+  border-bottom: 1px solid var(--border);
+}
+.fig-graph > .gr {
+  flex: 1 1 auto;
+}
+/* split: the graph column about 62 percent from about 760px of card width up, else the note wraps under it */
+.fig-group[data-kind='graph'][data-layout='split'] {
+  --fig-flex: 62 1 470px;
+  --exp-flex: 38 1 280px;
+}
+/* in the page the plot is at most 720px wide and centred, in every layout
+   (stack, a split whose note has wrapped under it, a graph without a note,
+   a link peek). .gr-body has no padding, so its width is the plot's
+   (.gr-plot, whose clientWidth the SVG is drawn to); graphDraw.check.ts
+   holds this rule to PAGE_MAX_W */
+.fig-graph > .gr:is([data-view='inline'], [data-view='doc']) > .gr-body {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------ 3. parts */
+.gr {
+  position: relative;
+  background: var(--g-surface);
+  color: var(--g-ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  padding: 14px 16px 10px;
+  min-width: 0;
+  text-align: left;
+}
+.gr-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.gr-ytitle {
+  color: var(--g-muted);
+  font-size: var(--t-micro);
+}
+.gr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+.gr-leg {
+  appearance: none;
+  font: inherit;
+  font-size: var(--t-micro);
+  color: var(--g-ink);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gr-leg:hover {
+  border-color: var(--g-grid);
+}
+.gr-leg[aria-pressed='false'] {
+  color: var(--g-muted);
+  text-decoration: line-through;
+}
+.gr-leg[aria-pressed='false'] .gr-key {
+  opacity: 0.3;
+}
+.gr :is(.gr-leg, .gr-plot, .gr-btn, input):focus-visible {
+  outline: 2px solid var(--g-ink);
+  outline-offset: 2px;
+}
+.gr-key {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--c);
+  border-radius: 1px;
+  flex: none;
+}
+.gr-key.g-dash {
+  border-top-style: dashed;
+}
+.gr-key-box {
+  height: 10px;
+  width: 10px;
+  border: 0;
+  background: var(--c);
+  border-radius: 2px;
+}
+/* the readout line keeps its height, so nothing moves when it fills: the live
+   line shares one grid cell with two invisible copies (the hint and the widest
+   reading), so the cell is as tall as the tallest at every width (QA2) */
+.gr-readline {
+  display: grid;
+  margin: 4px 0 2px;
+}
+.gr-readline > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.gr-ghost {
+  visibility: hidden;
+}
+.gr-readout,
+.gr-ghost {
+  min-height: 1.75em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  font-size: var(--t-micro);
+  color: var(--g-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gr-readline b {
+  color: var(--g-ink);
+  font-weight: 600;
+}
+.gr-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gr-sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gr-hint {
+  color: var(--g-muted);
+}
+.gr-plot {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  border-radius: var(--r-sm);
+}
+.g-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gr-xtitle {
+  text-align: center;
+  color: var(--g-muted);
+  font-size: var(--t-micro);
+  margin-top: 2px;
+}
+/* a selection never starts or ends in the picture or the controls (Ask AI quotes the caption, the note and a table) */
+.gr :is(.gr-head, .gr-readline, .gr-plot, .gr-xtitle, .gr-controls, .gr-foot) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gr-controls {
+  border-top: 1px solid var(--g-grid);
+  margin-top: 10px;
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+  border-radius: var(--r-sm);
+}
+.gr-controls[data-flash] {
+  animation: gr-flash 1.2s ease-out;
+}
+@keyframes gr-flash {
+  from {
+    background: color-mix(in srgb, var(--g-blue) 22%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr-controls[data-flash] {
+    animation: none;
+    outline: 2px solid var(--g-blue);
+    outline-offset: 2px;
+  }
+}
+.gr-rule {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  overflow-x: auto;
+}
+.gr-rule .math-block {
+  margin: 0;
+  text-align: left;
+}
+.gr-outs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--g-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gr-outs b {
+  color: var(--g-ink);
+}
+.gr-param {
+  display: grid;
+  grid-template-columns: minmax(7em, auto) minmax(80px, 1fr) 4.6em;
+  gap: 10px;
+  align-items: center;
+}
+.gr-param output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.gr-param input[type='range'] {
+  width: 100%;
+  accent-color: var(--g-blue);
+  min-height: 24px;
+  margin: 0;
+}
+.gr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.gr-row:empty {
+  display: none;
+}
+.gr-btn {
+  appearance: none;
+  font: inherit;
+  font-size: var(--t-micro);
+  color: var(--g-ink);
+  background: none;
+  border: 1px solid var(--g-axis);
+  border-radius: var(--r-sm);
+  padding: 3px 9px;
+  cursor: pointer;
+  min-height: 26px;
+}
+.gr-btn:hover {
+  background: color-mix(in srgb, var(--g-ink) 7%, transparent);
+}
+.gr-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.gr-tablewrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+.gr-table {
+  border-collapse: collapse;
+  font-size: var(--t-micro);
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+.gr-table caption {
+  text-align: left;
+  color: var(--g-muted);
+  padding-bottom: 4px;
+}
+.gr-table :is(th, td) {
+  border-bottom: 1px solid var(--g-grid);
+  padding: 3px 10px 3px 0;
+  text-align: right;
+  font-weight: 400;
+}
+.gr-table th:first-child {
+  text-align: left;
+}
+.gr-table thead th {
+  color: var(--g-muted);
+  font-weight: 600;
+}
+.gr-print {
+  display: none;
+}
+.gr-broken {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------- 4. marks */
+.g-grid {
+  stroke: var(--g-grid);
+  stroke-width: 1;
+}
+.g-axis {
+  stroke: var(--g-axis);
+  stroke-width: 1;
+}
+.g-tick,
+.g-note,
+.g-end {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  fill: var(--g-muted);
+  font-variant-numeric: tabular-nums;
+}
+.g-end,
+.g-note-pt {
+  fill: var(--g-ink);
+}
+.g-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.g-line.g-dash {
+  stroke-dasharray: 6 4;
+}
+.g-dot {
+  fill: var(--c);
+  stroke: var(--g-surface);
+  stroke-width: 2;
+}
+.g-bar {
+  fill: var(--c);
+}
+.g-area {
+  fill: var(--c);
+  opacity: 0.12;
+}
+.g-ref {
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.g-band {
+  fill: var(--g-ink);
+  opacity: 0.06;
+}
+.g-hover {
+  fill: var(--g-ink);
+  opacity: 0.07;
+}
+.g-cross {
+  stroke: var(--g-ink);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.g-cur {
+  fill: var(--c);
+  stroke: var(--g-surface);
+  stroke-width: 2;
+}
+.g-mark {
+  fill: var(--g-surface);
+  stroke: var(--c);
+  stroke-width: 2.5;
+}
+
+/* ------------------------------------------------------------- 5. views */
+/* the pin board: the plot at the pane's width, the pane scrolls when it is short */
+.pin-stage.fig-paper.pin-graph {
+  overflow: auto;
+  padding: 0;
+  display: block;
+}
+.gr[data-view='pin'] {
+  padding: 8px 10px 6px;
+}
+.gr[data-view='pin'] .gr-controls {
+  margin-top: 6px;
+  padding-top: 6px;
+  gap: 4px;
+}
+.gr[data-view='pin'] .gr-param {
+  grid-template-columns: minmax(5em, auto) minmax(60px, 1fr) 4.2em;
+  gap: 6px;
+}
+/* the large view: up to 1100px wide, beside or above its note */
+.peek-stage .gr[data-view='peek'] {
+  max-width: 1100px;
+  margin: 0 auto;
+  border-radius: var(--r-md);
+}
+.peek-stage[data-graph] {
+  overflow: auto;
+  background: var(--surface);
+  color: var(--text);
+}
+.peek-stage[data-graph] .peek-canvas {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 1156px;
+  line-height: normal;
+}
+/* the hover card's thumbnail: no text under 11px */
+.gr-thumb {
+  padding: 6px 8px 4px;
+  border-radius: var(--r-sm);
+}
+.gr-thumb .g-svg {
+  max-width: 280px;
+  margin-inline: auto;
+}
+.gr-thumb .g-tick {
+  font-size: 11px;
+}
+/* Graph colours swatches (the Aa panel) */
+.gr-swatch {
+  place-items: stretch;
+}
+.gr.gr-tiny {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.gr-tiny > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gr-tiny .gt-axis {
+  stroke: var(--g-axis);
+  stroke-width: 1;
+}
+.gr-tiny .gt-a {
+  stroke: var(--g-blue);
+}
+.gr-tiny .gt-b {
+  stroke: var(--g-amber);
+}
+
+/* --------------------------------------------- 6. print, forced colours */
+@media print, (forced-colors: active) {
+  .g-line:not(.g-dash)[data-k='1'] { stroke-dasharray: 7 4; }
+  .g-line:not(.g-dash)[data-k='2'] { stroke-dasharray: 2 3; }
+  .g-line:not(.g-dash)[data-k='3'] { stroke-dasharray: 9 3 2 3; }
+  .g-line:not(.g-dash)[data-k='4'] { stroke-dasharray: 5 2; }
+  .g-line:not(.g-dash)[data-k='5'] { stroke-dasharray: 1 3; }
+}
+@media print {
+  .gr {
+    --g-surface: #fff !important;
+    --g-ink: #111 !important;
+    --g-muted: #444 !important;
+    --g-grid: #ddd !important;
+    --g-axis: #888 !important;
+    --g-blue: #00538f !important;
+    --g-red: #91220f !important;
+    --g-green: #0c794f !important;
+    --g-amber: #ae7c02 !important;
+    --g-violet: #8e66c9 !important;
+    --g-grey: #878581 !important;
+    --g-r0: #59aaf8 !important;
+    --g-r1: #3e8fdc !important;
+    --g-r2: #2075c0 !important;
+    --g-r3: #015ca0 !important;
+    --g-r4: #01457a !important;
+    --g-r5: #012f56 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .gr :is(.gr-param, .gr-btn, .gr-foot, .gr-row, .gr-hint, .gr-ghost) {
+    display: none !important;
+  }
+  .gr-print {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--g-muted);
+    font-size: var(--t-micro);
+  }
+}
+@media (forced-colors: active) {
+  .gr {
+    --g-surface: Canvas;
+    --g-ink: CanvasText;
+    --g-muted: CanvasText;
+    --g-grid: GrayText;
+    --g-axis: CanvasText;
+    --c: CanvasText;
+  }
+  .gr [class*='g-c-'] {
+    --c: CanvasText;
+  }
+  .g-area,
+  .g-band,
+  .g-hover {
+    fill: GrayText;
+  }
+}

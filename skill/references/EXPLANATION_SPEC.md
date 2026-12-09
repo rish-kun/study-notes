@@ -411,6 +411,29 @@ Do not pin a figure that the text reads once and leaves, a passage that fits on 
 
 The test: cover the pinned figure and read the passage. If you never wanted to look across, remove the marker.
 
+**Graphs** (`:::graph`, `CONTENT_FORMAT.md` section 7.10). A graph plots numbers: a curve of a rule, values read from a chart, bars. The reader can read any value off it, move a slider and switch a line off. Draw one only when all of these hold.
+
+1. It shows how one quantity changes as another runs through a range (five or more positions that matter), or how a few series compare across the same positions. A few separate numbers are not a range.
+2. The shape has a feature that your text names and reasons from: a ceiling, a lowest point, a crossover, a bend, a gap that widens.
+3. Nothing simpler shows that feature. Open the graph's own data table and cover the plot: if the passage teaches the same, write the table or the sentence and drop the graph.
+4. The sentence before it says what it is for, and its note gives one value to find or one slider to move and what to watch.
+
+A slider needs one more reason: the effect of that number is the lesson, and your text says what changes when it changes. A slider added because the formula has a letter in it is decoration.
+
+Do not draw a graph for one number, for two or three values (write the sentence or a small table), for numbers that feed a calculation (they go in **Given**), for a straight line (say the proportion), for a structure or a sequence (that is a diagram), for a calculation the reader should try with other inputs (that is a widget), or because a section has no picture. No part needs a graph, there is no target, and a graph of your own (`"from": "own"`) never counts toward the figures of a part.
+
+A chart on a slide is source content and is covered. Redraw it as a graph with `"from"` naming the slide, the values read from the slide, and a caption that says so, whenever it fits the limits (five series, or six steps of one ordered family; 40 points a series). When it has more lines or points, draw it in TikZ.
+
+Write the `why` field first: one sentence saying what the reader sees in the graph that your text cannot show. If the sentence would fit under any graph ("helps to understand the trend"), you do not have a reason yet, and the graph goes. Nobody else reviews your graphs: the `why`, the checker's rules G1 to G17 and your own answer in the hand-in are the whole gate.
+
+| Warranted | Not warranted |
+| :- | :- |
+| Amdahl's law: speedup against the improvement factor with a slider for the affected fraction. The worked examples give single values; the curve shows the ceiling $1 / (1 - f)$ the text reasons from, and moving $f$ moves it. | Three bars for three execution times (8.00, 8.04 and 2.365 ns): no range, no shape; the table above already holds the values and the ratio. |
+| Miss rate against block size for five cache sizes, redrawn from the slide's chart: each line falls and rises again, steeply for a small cache. The note asks for the block size where the 8 KB line is lowest. | An instruction mix as bars (23, 13, 19, 2 and 43 percent): the reader multiplies and adds these, never compares them. They go in **Given**. |
+| The share of time spent in stalls against the miss penalty for two base CPIs: the share climbs and flattens, and halving the CPI lands on the same share as doubling the clock. | CPU time against CPI with everything else fixed: a straight line through zero. "Proportional to" says all of it. |
+
+The figure note of a graph has the same three parts. It names each line by its label ("the 1 KB line"), and may add the hue after it. Its thing to find is a value the reader can check with the cursor, and for a graph with a slider, one move to make and what to watch ("raise $f$ to 0.95 and watch the limit leave the frame"; a link `#fig:id?f=0.95` lets the reader do it in one press). The numbers on a graph are computed by the page from your rule; recompute every value your text reads off it, as for any number (`graph-checks.ts --table <id>` prints the table the page shows).
+
 **The figure note** (`:::explain`) has three parts and no word limit.
 
 1. **What it shows**, in one sentence.
@@ -822,6 +845,7 @@ Do the steps in order. Each one ends with something you hand in with your reply.
 7. **Numbers and checks** (section 4). Recompute every number twice, the second time by another route where one exists. Point at the source of every number in a prose sentence. For each check, write the mistake it would catch. *Hand in: the numbers recomputed, any erratum, and one "fails if" line per check.*
 8. **Cold read, then the checker again.** Read the section top to bottom as the student in section 1, with the slides beside you. At each heading ask: does it open with a plain sentence, do C1, C2, C3, C4 and C6 come in that order, and does each block sit where the reader first needs it (section 3)? Fix every place where you stop. Then cover one worked solution and redo it from the notes above it, once with its own inputs and once with inputs that make a different rule fire (a tie, an idle gap, the other pair of failed disks); fix whatever you had to guess. Then run step 1 again, because the fixes of steps 2 to 7 can break a rule. *Hand in: the final count line, the slide-to-heading map, and anything in this standard you found unclear.*
    For each `{pin:}` marker, do the cover test of section 9 and check that the pin ends where the text stops reading the figure.
+   For every graph: read its `why`, and do the data table test of section 9 (cover the plot, read the table). *Hand in: per graph, its `from` and what the reader sees that the text cannot show.*
 
 **Done.** A part is done when every section in it, each Quick Revision included, meets this standard on its own: the checker prints 0 errors, every hand-in of steps 1 to 8 is ready, and the cold read and the redo found no stop. A good average over the part does not make up for one section that falls short. Nothing in this standard is relaxed for a later fix, a short section or a deadline. A fix of one sentence or one number is followed by steps 1 and 8 again on that section.
 

@@ -1,0 +1,38 @@
+% Diagrams of part1 of the graph fixture (scripts/fixtures/graphs/README.md).
+% Copied to <project>/tex/parts/part1.tex; extract with python3 -I tex/extract_diagrams.py part1.
+% Two plain TikZ diagrams, so the page numbers diagrams and graphs in one run and a pin
+% board can hold both kinds. Each drawing carries its id in large type. Preamble colours only.
+% gx-tikz sits between the graphs gx-family and gx-data; gx-tikz2 comes after gx-break.
+
+% ============================================================
+% gx-tikz: four blocks in a square (section gx-between)
+% ============================================================
+\begin{diagram}{gx-tikz}{Diagram one: four blocks in a square.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=4.6cm, minimum height=3.4cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (3.3, 2.6) {gx-tikz};
+  \node[box] (a) at (0, 0) {\Large One a};
+  \node[box] (b) at (6.6, 0) {\Large One b};
+  \node[box, draw=amber, fill=amberlight] (c) at (6.6, -5.6) {\Large One c};
+  \node[box, draw=amber, fill=amberlight] (d) at (0, -5.6) {\Large One d};
+  \draw[->, ink, line width=0.9pt] (a) -- (b);
+  \draw[->, ink, line width=0.9pt] (b) -- (c);
+  \draw[->, ink, line width=0.9pt] (c) -- (d);
+  \draw[->, ink, line width=0.9pt] (d) -- (a);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% gx-tikz2: two boxes and a diamond (section gx-break-sec)
+% ============================================================
+\begin{diagram}{gx-tikz2}{Diagram two: two boxes and a diamond.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.0cm, minimum height=3.6cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (4.4, 2.9) {gx-tikz2};
+  \node[box] (a) at (0, 0) {\Large Two a};
+  \node[draw=violet, fill=violetlight, diamond, aspect=1.6, line width=0.8pt, minimum width=3.0cm] (m) at (4.4, 0) {\Large Two b};
+  \node[box] (b) at (8.8, 0) {\Large Two c};
+  \draw[->, ink, line width=0.9pt] (a) -- (m);
+  \draw[->, ink, line width=0.9pt] (m) -- (b);
+\end{tikzpicture}
+\end{diagram}

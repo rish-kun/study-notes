@@ -54,6 +54,8 @@ export type Block = (
       explain: Block[] | null;
       opts: Record<string, string>; // ":::diagram <id> key=value", for example layout=split
       n?: number;
+      kind?: 'graph'; // a ":::graph" (ratings/graphs/SPEC.md 3.1); a diagram has none
+      graph?: GraphBlock;
     }
   | {
       t: 'qa';
@@ -1198,8 +1200,31 @@ const ALIASES: Record<string, string> = {
   sol: 'solution',
   figure: 'diagram',
   fig: 'diagram',
+  chart: 'graph',
+  plot: 'graph',
   explanation: 'explain',
 };
+
+/* ------------------------------------------------------------------ graphs
+   A ":::graph <id>" (ratings/graphs/SPEC.md 3.1) is a figure whose picture
+   the page draws from a JSON spec. Its body: the caption (one paragraph), at
+   most one $$ block (the rule the graph plots) and one ```graph fence. Here
+   the fence is kept as text; the graph module parses and tests it
+   (lib/graphSpec.ts, only in a page that has graphs) and the checker applies
+   the rules G1 to G17 (scripts/graph-checks.ts). */
+
+export interface GraphBlock {
+  src: string; // the text of the graph fence ('' when there is none)
+  rule: string | null; // TeX of the $$ block, or null
+}
+
+function graphBody(blocks: Block[]): { caption: Inline[]; graph: GraphBlock } {
+  const pick = (t: Block['t']) => blocks.find((x) => x.t === t);
+  const p = pick('p');
+  const m = pick('math');
+  const code = blocks.find((x) => x.t === 'code' && x.lang === 'graph') || pick('code');
+  return { caption: p && p.t === 'p' ? p.inl : [], graph: { src: code && code.t === 'code' ? code.v : '', rule: m && m.t === 'math' ? m.v : null } };
+}
 
 // "key=value" tokens of a directive line. Tokens without "=" are skipped
 // (the checker reports them). Later keys win.
@@ -1354,23 +1379,26 @@ function resolveDirectives(raw: (Block | RawDir)[]): Block[] {
       return { title: plainInline(titleInl), titleInl };
     };
     let b: Block;
-    if (name === 'diagram') {
+    if (name === 'diagram' || name === 'graph') {
       // no explicit anchor on a figure: it is addressed as "fig:<id>"
       const tokens = r.arg.split(/\s+/).filter(Boolean);
       const id = tokens[0] || '';
-      const captionSrc = r.lines.map((l) => l.trim()).filter(Boolean).join(' ');
-      const caption = parseInline(captionSrc);
+      const gb = name === 'graph' ? graphBody(parseRaw(r.lines, false) as Block[]) : null;
+      const caption = gb ? gb.caption : parseInline(r.lines.map((l) => l.trim()).filter(Boolean).join(' '));
       const ex = nextDir('explain');
-      out.push(
-        withSl({
-          t: 'figure',
-          id,
-          caption,
-          captionText: plainInline(caption),
-          explain: ex ? parseBlocks(ex.lines, false) : null,
-          opts: parseKeyValues(tokens.slice(1)),
-        }),
-      );
+      const fig: Extract<Block, { t: 'figure' }> = {
+        t: 'figure',
+        id,
+        caption,
+        captionText: plainInline(caption),
+        explain: ex ? parseBlocks(ex.lines, false) : null,
+        opts: parseKeyValues(tokens.slice(1)),
+      };
+      if (gb) {
+        fig.kind = 'graph';
+        fig.graph = gb.graph;
+      }
+      out.push(withSl(fig));
       continue;
     } else if (name === 'question') {
       const sol = nextDir('solution');

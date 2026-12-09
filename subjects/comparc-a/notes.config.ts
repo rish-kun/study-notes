@@ -16,6 +16,8 @@ const config: ProjectConfig = {
   output: {
     html: "CompArch_Notes_L1_L20.html"
   },
+  // Ask AI: "Edit the prompt" in the Aa menu opens the site home page's Settings (docs/index.html#settings)
+  siteHome: "../",
   course: {
     id: "comparc",
     name: "Computer Architecture",
@@ -253,7 +255,8 @@ const config: ProjectConfig = {
       "./web-app/src/lib/searchNorm.check.ts",
       "./web-app/src/lib/recapEcho.check.ts",
       "./web-app/src/lib/widgetMemoryCore.check.ts",
-      "./web-app/src/lib/courseCore.check.ts"
+      "./web-app/src/lib/courseCore.check.ts",
+      "./web-app/src/lib/askCore.check.ts"
     ],
     verified: {},
     minFigures: 0,

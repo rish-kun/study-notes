@@ -23,6 +23,7 @@ import { togglePin, usePinned } from '../lib/pins';
 import { altKey } from '../lib/keys';
 import { IconExpand, IconPin } from './Icons';
 import { Blocks, Inl } from './Render';
+import { GraphView } from 'virtual:notes-graphs';
 
 type FigureBlock = Extract<Block, { t: 'figure' }>;
 export type FigLayout = 'split' | 'stack';
@@ -42,6 +43,8 @@ const LONG_NOTE = 900;
 export function figureLayout(b: FigureBlock, size: { w: number; h: number } | null, hasExplain: boolean): FigLayout {
   const forced = b.opts && b.opts.layout;
   if (hasExplain && (forced === 'split' || forced === 'stack')) return forced;
+  // a graph has no natural size: beside its note unless layout=stack (ratings/graphs/SPEC.md 4.2)
+  if (b.kind === 'graph') return hasExplain ? 'split' : 'stack';
   if (!hasExplain || !size || !size.w || !size.h) return 'stack';
   const sideScale = SIDE_COLUMN / size.w;
   return sideScale >= MIN_SIDE_SCALE && size.w / size.h < MAX_SIDE_ASPECT ? 'split' : 'stack';
@@ -75,8 +78,12 @@ function PinButton({ figId, label }: { figId: string; label: string }) {
 
 export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
   const tone = useDiagramTone();
-  const url = diagramUrl(b.id, tone);
-  const size = diagramSize(b.id);
+  const graph = b.kind === 'graph';
+  const url = graph ? null : diagramUrl(b.id, tone);
+  const size = graph ? null : diagramSize(b.id);
+  // a graph is shown (pinned, opened large) once its spec parsed; GraphView draws the fallback otherwise
+  const shown = graph ? !!b.graph?.src.trim() : !!(url && size);
+  const noun = graph ? 'graph' : 'diagram';
   const label = b.n ? `Figure ${b.n}` : 'Figure';
   const hasExplain = !!b.explain && b.explain.length > 0;
   const layout = figureLayout(b, size, hasExplain);
@@ -92,14 +99,17 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
       id={id}
       className={'fig-group' + (hasExplain && layout === 'split' ? ' fig-split' : '')}
       data-fig={b.id || undefined}
+      data-kind={graph ? 'graph' : undefined}
       data-aspect={aspect}
       data-layout={layout}
       data-cols={cols === 2 ? '2' : undefined}
       style={vars}
     >
       <figure className="fig" id={id ? `fig-${b.id}` : undefined}>
-        <div className="fig-paper">
-          {url && size ? (
+        <div className={graph ? 'fig-paper fig-graph' : 'fig-paper'}>
+          {graph ? (
+            <GraphView fig={b} view={id ? 'inline' : 'doc'} />
+          ) : url && size ? (
             <div className="fig-stage">
               <div className="fig-scroll">
                 <img
@@ -126,8 +136,8 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
           <span className="fig-cap">
             <Inl nodes={b.caption} />
           </span>
-          {url && size && !!b.n && <PinButton figId={b.id} label={label} />}
-          {url && size && (
+          {shown && !!b.n && <PinButton figId={b.id} label={label} />}
+          {shown && (
             <button
               type="button"
               className="fig-expand"
@@ -143,8 +153,8 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
         </figcaption>
       </figure>
       {hasExplain && (
-        <div className="explain" role="note" aria-label={`Reading the diagram, ${label}`}>
-          <p className="explain-label">Reading the diagram</p>
+        <div className="explain" role="note" aria-label={`Reading the ${noun}, ${label}`}>
+          <p className="explain-label">Reading the {noun}</p>
           <Blocks blocks={b.explain!} nested />
         </div>
       )}

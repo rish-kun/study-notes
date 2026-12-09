@@ -14,6 +14,7 @@ import { Practice } from './components/Practice';
 import { Revise } from './components/Revise';
 import { DocHead } from './components/DocHead';
 import { LinkLayer } from './components/LinkLayer';
+import { AskAI } from './components/AskAI';
 import { WIDGETS_AT, WIDGETS_UNPLACED, WidgetPanels } from './components/Widgets';
 import { IconUp } from './components/Icons';
 import { startMathFit } from './lib/mathFit';
@@ -30,6 +31,7 @@ import './styles/slides.css';
 import './styles/panel.css';
 import './styles/pins.css';
 import './styles/perf.css';
+import './styles/ask.css';
 
 /* ----------------------------------------------------------------- article */
 
@@ -272,6 +274,7 @@ export default function App() {
         <IconUp />
       </button>
       <LinkLayer />
+      <AskAI />
       <SearchDialog />
       <HelpDialog />
       <FigurePeek />

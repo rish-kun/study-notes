@@ -4,7 +4,7 @@
 // markers) and the section pin stretches ({pin:...} markers, lib/sectionPins.ts).
 
 import { buildPinStretches, buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBlocks, plainInline, slideImageKey, slugify } from './parser';
-import type { Block, Inline, PinItem, PinMark, PinStretch, SlideItem, SlideSet, TermRow } from './parser';
+import type { Block, GraphBlock, Inline, PinItem, PinMark, PinStretch, SlideItem, SlideSet, TermRow } from './parser';
 import { parseParams } from './widgetBus';
 import { FIG_PALETTES, darkSvg } from './figTone';
 import { parsePlan, resolvePlan } from './slideDark';
@@ -197,6 +197,7 @@ export interface FigureInfo {
   captionText: string;
   secId: string;
   explain: Block[] | null; // "Reading the diagram" blocks, shown beside the figure in the peek overlay
+  graph?: GraphBlock; // a :::graph (ratings/graphs/SPEC.md): drawn by the page from its fence, no SVG file
 }
 
 export interface QuestionInfo {
@@ -288,6 +289,30 @@ export function diagramUrl(id: string, tone: DiagramTone = 'light'): string | nu
 export function diagramSize(id: string): { w: number; h: number } | null {
   const info = svgs.get(id);
   return info ? { w: info.w, h: info.h } : null;
+}
+
+/* ---------------------------------------------------------------- graphs
+   A graph (ratings/graphs/SPEC.md) is a figure with no SVG file: the page
+   draws it from its spec (components/Graph.tsx, through the virtual module
+   "virtual:notes-graphs", which is a stub in a page without graphs). Pins,
+   section pins and the pin board ask these two instead of diagramUrl and
+   diagramSize. */
+
+// filled once DOC is built (below)
+const graphById = new Map<string, GraphBlock>();
+
+/** The figure can be shown (pinned, kept beside the text): a diagram with its SVG, or a graph with its fence. */
+export function figureReady(id: string): boolean {
+  const g = graphById.get(id);
+  return g ? !!g.src.trim() : svgs.has(id);
+}
+
+/** The natural size in pt of a figure: the SVG's, or the nominal size of a graph (480 wide, its aspect). */
+export function figureSize(id: string): { w: number; h: number } | null {
+  const g = graphById.get(id);
+  if (!g) return diagramSize(id);
+  const a = /"aspect"\s*:\s*"(\w+)"/.exec(g.src)?.[1];
+  return a === 'wide' ? { w: 480, h: 270 } : a === 'square' ? { w: 400, h: 400 } : { w: 480, h: 320 };
 }
 
 /* ------------------------------------------------------------- document */
@@ -431,7 +456,7 @@ function build() {
           b.bid = b.id;
         } else if (b.t === 'figure') {
           b.n = figures.length + 1;
-          figures.push({ n: b.n, id: b.id, caption: b.caption, captionText: b.captionText, secId: g.id, explain: b.explain });
+          figures.push({ n: b.n, id: b.id, caption: b.caption, captionText: b.captionText, secId: g.id, explain: b.explain, graph: b.graph });
         } else if (b.t === 'qa') {
           b.n = questions.length + 1;
           b.qid = `q${b.n}`;
@@ -457,6 +482,10 @@ function build() {
 }
 
 export const DOC = build();
+
+for (const f of DOC.figures) if (f.graph && !graphById.has(f.id)) graphById.set(f.id, f.graph);
+/** The page has at least one graph: the Graph colours block and the Help table exist only then. */
+export const HAS_GRAPHS: boolean = graphById.size > 0;
 
 // Curated key terms of the ":::terms" blocks of all parts, in file order
 // (round 3 plan, contract L1). `target` is the "Defined at" id without "#".
@@ -936,7 +965,7 @@ for (const g of GROUPS) {
   }
 }
 // a figure can be kept beside the text only when its drawing is in the page
-const PIN_MAP = buildPinStretches(pinItems, (id) => svgs.has(id));
+const PIN_MAP = buildPinStretches(pinItems, (id) => figureReady(id));
 // the checker (scripts/pin-markers.ts, FP2 to FP4) stops these before a publish
 if (PIN_MAP.unknown.length) warnOnce(`pin markers name figures that are not in this page: ${PIN_MAP.unknown.join(', ')}`);
 if (PIN_MAP.forward.length) warnOnce(`pin markers keep a figure that comes later: ${PIN_MAP.forward.map((f) => `${f.fig} at #${f.at}`).join(', ')}`);
@@ -999,7 +1028,7 @@ export function tryPresetFor(slot: WidgetSlotInfo | undefined, preset: Record<st
 // link layer picks the nearest candidate after the link itself.
 export function resolveHref(
   href: string,
-): { anchor: AnchorInfo | null; domId: string; slot?: WidgetSlotInfo; preset?: Record<string, string> } | null {
+): { anchor: AnchorInfo | null; domId: string; slot?: WidgetSlotInfo; preset?: Record<string, string>; gset?: Record<string, string> } | null {
   let body = String(href || '').replace(/^#/, '');
   if (!body) return null;
   if (body.startsWith('slide:')) {
@@ -1015,6 +1044,12 @@ export function resolveHref(
     const preset = q === -1 ? {} : parseParams(body.slice(q + 1));
     const slot = trySlotCandidates(widget, preset)[0];
     return { anchor: null, domId: slot ? slot.domId : `widget-${widget}`, slot, preset: tryPresetFor(slot, preset) };
+  }
+  // "#fig:<id>?name=value": a link that sets the sliders of a graph (ratings/graphs/SPEC.md 3.6)
+  const gq = body.startsWith('fig:') ? body.indexOf('?') : -1;
+  if (gq !== -1) {
+    const fa = ANCHORS[body.slice(0, gq)];
+    return fa ? { anchor: fa, domId: fa.id, gset: parseParams(body.slice(gq + 1)) } : null;
   }
   const anchor = ANCHORS[body];
   return anchor ? { anchor, domId: anchor.id } : null;

@@ -12,6 +12,7 @@ import { parseInline } from './parser';
 import { DECK, SLIDES } from './slides';
 import type { Block, Inline } from './parser';
 import { lectureAliases, lectureNumbers, normSearch } from './searchNorm';
+import { graphWords } from 'virtual:notes-graphs';
 
 export type SearchKind = 'heading' | 'term' | 'formula' | 'figure' | 'question' | 'recap' | 'text' | 'solution' | 'slide';
 
@@ -678,7 +679,8 @@ function buildSearch(): SearchEntry[] {
             add('heading', b.id || target, inlText(b.inl));
             break;
           case 'figure':
-            add('figure', target, `Figure ${b.n}. ${inlText(b.caption)}`, { n: b.n });
+            // a graph is also found by its axis, series and slider labels (ratings/graphs/SPEC.md 3.8)
+            add('figure', target, `Figure ${b.n}. ${inlText(b.caption)}`, b.graph ? { n: b.n, lower: plainText(tidy(`Figure ${b.n}. ${inlText(b.caption)} ${graphWords(b.graph)}`)).toLowerCase() } : { n: b.n });
             if (b.explain) prose(b.explain, target, 'text', false);
             break;
           case 'qa': {

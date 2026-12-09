@@ -834,12 +834,30 @@ Larger caches suffer much less. In the table, the 64 KB and 256 KB rows do not r
 
 Larger blocks also lead to a larger miss penalty, because more words must move on each miss. The slide names two ideas that can help: **early restart** and **critical word first**. Both let the processor continue before the whole block has arrived; the [second half of the lecture](#l30b-memory-hierarchy) explains them. {{fig:l30a-block-size-chart}} redraws the chart.
 
-:::diagram l30a-block-size-chart
+:::graph l30a-block-size-chart
 Miss rate against block size for five cache sizes, with values read from the chart on slide 27.
+
+```graph
+{
+  "why": "The 1 KB line falls to its minimum at 64 bytes and then climbs steeply, while the larger caches flatten out and the 64 KB and 256 KB lines never rise; the table gives the 20 numbers but not those shapes side by side.",
+  "from": "L30-27",
+  "x": { "label": "Block size", "unit": "bytes", "min": 4, "max": 256, "scale": "log2", "ticks": [4, 16, 64, 256] },
+  "y": { "label": "Miss rate", "unit": "%", "min": 0, "max": 40, "ticks": [0, 5, 10, 15, 20, 25, 30, 35, 40] },
+  "colors": "ramp",
+  "series": [
+    { "id": "k1", "label": "1 KB", "data": [[4, 37.5], [16, 22], [64, 18.5], [256, 27]] },
+    { "id": "k8", "label": "8 KB", "data": [[4, 16], [16, 10], [64, 7.5], [256, 8]] },
+    { "id": "k16", "label": "16 KB", "data": [[4, 11.5], [16, 6], [64, 5], [256, 6]] },
+    { "id": "k64", "label": "64 KB", "data": [[4, 5.5], [16, 3], [64, 2], [256, 2]] },
+    { "id": "k256", "label": "256 KB", "data": [[4, 2.5], [16, 1], [64, 1], [256, 1]] }
+  ],
+  "digits": 1
+}
+```
 :::
 
 :::explain
-Block size runs along the bottom, 4 to 256 bytes, with each step four times the last; miss rate in percent runs up the side. Each line is one cache size, and the legend gives its hue and marker. Start with the amber line for 1 KB: it falls to its lowest point at 64 bytes, then climbs again. Then compare the green line for 256 KB, which stays near 1% from 16 bytes on. Find the block size where the 8 KB line, in violet, is lowest.
+Block size runs along the bottom, 4 to 256 bytes, with each step four times the last; miss rate in percent runs up the side. Each line is one cache size, named in the legend, and the lines are drawn in one hue that gets stronger as the cache gets larger. Start with the 1 KB line: it falls to its lowest point at 64 bytes, then climbs again. Then compare the 256 KB line, which stays near 1% from 16 bytes on. Point at a block size, or focus the graph and press the arrow keys, and the line above the plot gives the miss rate of all five caches there. Find the block size where the 8 KB line is lowest, and read its miss rate.
 :::
 
 ### Counting the Bits of a Cache {slides:L30-28} {#l30a-cache-bits}

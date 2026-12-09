@@ -6,6 +6,7 @@ import { SLIDE_DARK_ON } from '../lib/slideTone';
 import { HAS_PIN_STRETCHES } from '../lib/sectionPins';
 import { Modal } from './Modal';
 import { IconClose } from './Icons';
+import { GRAPH_HELP_ROWS } from 'virtual:notes-graphs';
 
 /* -------------------------------------------------------------------- help */
 
@@ -31,6 +32,7 @@ const SHORTCUTS: [string[], string[], string][] = [
   [[altKey('R')], ['r'], 'Notes or Revise'],
   [[altKey('F')], ['f'], 'Focus: hide or show the contents'],
   [[altKey('T')], ['t'], 'Switch between your light and dark theme'],
+  [[altKey('A')], ['a'], 'Ask ChatGPT or Claude about the selected text'],
   [['+', '-'], [], 'Larger or smaller text'],
   [['Left', 'Right'], [], 'Previous or next figure or slide in the large view'],
 ];
@@ -163,11 +165,21 @@ export function HelpDialog() {
             <KeyTable rows={SLIDE_ROWS} />
           </>
         )}
+        {/* the keys of a graph's plot (components/Graph.tsx): only on a page with graphs */}
+        {GRAPH_HELP_ROWS.length > 0 && (
+          <>
+            <h3 className="help-sub">Graphs</h3>
+            <KeyTable rows={GRAPH_HELP_ROWS} />
+          </>
+        )}
         <p className="help-note">
           If a single key does nothing, an extension such as Vimium has taken it. The {IS_MAC ? 'Option (\u2325)' : 'Alt'} shortcuts always work. In the slides window, {altKey('F')} is full screen.
         </p>
         <p className="help-note">
           Your place, grades and settings are saved in this browser only. Print shows every solution.
+        </p>
+        <p className="help-note">
+          Ask opens ChatGPT or Claude in a new tab with the text you selected, your prompt, the subject and topic it is from, and what the text needs around it: its question, the section's key idea or the paragraph before it, a caption or a table header. Nothing leaves this page until you click Ask or press {altKey('A')}. Aa chooses which of the two. With Attach the slide image on, Ask also copies the slide to your clipboard; it reaches the assistant only if you paste it.
         </p>
       </div>
     </Modal>

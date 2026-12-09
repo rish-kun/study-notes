@@ -23,10 +23,12 @@ import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
 import { OutLine } from './SlideRail';
 import { SlideColoursRow } from './SlideTone';
 import { SwatchPicker } from './SwatchPicker';
+import { AskAiRow } from './AskAI';
 import type { SwatchItem } from './SwatchPicker';
 import { panel } from '../lib/panel';
 import { cancelLanding } from '../lib/jump';
 import { IconChevron, IconClose, IconFocus, IconMenu, IconSearch, IconSlides } from './Icons';
+import { GraphColoursRow } from 'virtual:notes-graphs';
 
 const INL_BY_ID: Record<string, Inline[]> = {};
 for (const ch of DOC.chapters) {
@@ -178,6 +180,8 @@ function OptionsPanel() {
           </div>
           {/* slide colours (lib/slideTone.ts): a choice of its own in every theme */}
           <SlideColoursRow />
+          {/* graph colours (components/Graph.tsx): only on a page with graphs */}
+          <GraphColoursRow />
           {shown === 'dark' && (
             <div className="opt-row">
               <span className="opt-label" id="opt-figs">
@@ -210,6 +214,8 @@ function OptionsPanel() {
               <Switch checked={slides} onChange={() => toggleSlides()} label="Slides" />
             </div>
           )}
+          {/* Ask AI (components/AskAI.tsx): the assistant for the whole site */}
+          <AskAiRow />
           <button type="button" className="opt-link" onClick={() => ui.set({ options: false, help: true })}>
             Keyboard shortcuts
             <kbd>?</kbd>

@@ -36,7 +36,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { LECTURES, diagramSize, diagramUrl } from '../lib/content';
+import { LECTURES, diagramSize, diagramUrl, figureSize } from '../lib/content';
+import { GraphView } from 'virtual:notes-graphs';
 import type { FigureInfo } from '../lib/content';
 import { markTone, useDiagramTone } from '../lib/figPrefs';
 import { goTo } from '../lib/nav';
@@ -135,9 +136,10 @@ function PinPicture({ fig, box, label }: { fig: FigureInfo; box: Box; label: str
 }
 
 function Explanation({ fig, label, noteRef }: { fig: FigureInfo; label: string; noteRef?: (el: HTMLDivElement | null) => void }) {
+  const noun = fig.graph ? 'graph' : 'diagram';
   return (
-    <div className="pin-note" role="note" aria-label={`Reading the diagram, ${label}`} ref={noteRef}>
-      <p className="explain-label">Reading the diagram</p>
+    <div className="pin-note" role="note" aria-label={`Reading the ${noun}, ${label}`} ref={noteRef}>
+      <p className="explain-label">Reading the {noun}</p>
       <Blocks blocks={fig.explain!} nested />
     </div>
   );
@@ -209,7 +211,8 @@ function onHide() {
 
 function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin, auto, leaving }: PaneProps) {
   const id = fig.id;
-  const size = diagramSize(id);
+  const size = figureSize(id);
+  const isGraph = !!fig.graph;
   const { lec, label, long } = labels(fig);
   const hasExplain = !!fig.explain && fig.explain.length > 0;
   const patch = patchOf(auto, id);
@@ -227,7 +230,7 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin, auto, leaving }: PanePr
   // fit and whether Fill height helps; a filled picture takes the height left
   // under a sideways scrollbar
   const fit = size && st.bw > 0 ? fitOne(st.bw, st.bh, size.w, size.h) : null;
-  const canFill = !!fit?.fill;
+  const canFill = !isGraph && !!fit?.fill; // a graph always fits: no Fill height
   const filled = canFill && pin.fill;
   let box: Box = fit ? { w: fit.w, h: fit.h } : { w: 0, h: 0 };
   if (filled && size) {
@@ -328,8 +331,8 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin, auto, leaving }: PanePr
           )}
         </span>
       </div>
-      <div className="pin-stage fig-paper" ref={setStage} data-fill={filled ? '' : undefined}>
-        {fit && <PinPicture fig={fig} box={box} label={label} />}
+      <div className={'pin-stage fig-paper' + (isGraph ? ' pin-graph' : '')} ref={setStage} data-fill={filled ? '' : undefined}>
+        {isGraph ? st.bw > 0 && <GraphView fig={fig} view="pin" fitH={st.h} /> : fit && <PinPicture fig={fig} box={box} label={label} />}
       </div>
       {hasExplain && pin.note && <Explanation fig={fig} label={label} />}
     </div>
@@ -437,8 +440,8 @@ function AllPane({
           )}
         </span>
       </div>
-      <div className="pin-stage fig-paper" style={{ height: `${Math.round(pic.h) + 12}px` }}>
-        <PinPicture fig={fig} box={pic} label={label} />
+      <div className={'pin-stage fig-paper' + (fig.graph ? ' pin-graph' : '')} style={{ height: `${Math.round(pic.h) + 12}px` }}>
+        {fig.graph ? <GraphView fig={fig} view="pin" fitH={pic.h + 12} /> : <PinPicture fig={fig} box={pic} label={label} />}
       </div>
       {showNote && <Explanation fig={fig} label={label} noteRef={noteRef} />}
     </div>
@@ -792,7 +795,7 @@ export function PinShelf() {
       return;
     }
     const items = allPins.map((p) => {
-      const s = diagramSize(pinFigId(p.k));
+      const s = figureSize(pinFigId(p.k));
       return { w: s?.w || 0, h: s?.h || 0, extra: p.note ? notes[p.k] || 0 : 0 };
     });
     const want = allocStack(1e9, box.w - STAGE_MX, items).total;
@@ -852,7 +855,7 @@ export function PinShelf() {
       ) : null;
   } else {
     const items = allPins.map((p) => {
-      const s = diagramSize(pinFigId(p.k));
+      const s = figureSize(pinFigId(p.k));
       return { w: s?.w || 0, h: s?.h || 0, extra: p.note ? notes[p.k] || 0 : 0 };
     });
     const stack = allocStack(box.h, box.w - STAGE_MX, items);

@@ -671,6 +671,8 @@ const config = {
   pageTitle,
   docTitle,
   output: { html },
+  // inside a site repo the page is published at docs/<slug>/: Ask AI's "Edit the prompt" opens the home page's Settings
+  ...(REPO ? { siteHome: '../' } : {}),
   ui: { brand: `${spec.subject} Notes`, subject: spec.subject, unit, units },
   lectures: lectures.map((l) => ({
     id: l.id,

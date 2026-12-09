@@ -93,6 +93,7 @@ All of `SKILL/references/CONTENT_FORMAT.md` applies. Project specifics:
 - Every `#`, `##` and `###` heading has an explicit `{#id}` with your prefix.
 - Each chapter ends with `## Quick Revision: <topic> {slides:none} {#<<prefix>>rev-...}` holding `:::recap` cards (CONTENT_FORMAT section 9).
 - A figure kept beside the text: where a passage keeps reading one figure (a numerical or a trace worked against it, or a later section that reads it again), mark the passage with `{pin:<diagram id>}` on its `##` or `###` heading, or on a line of its own above its first block (CONTENT_FORMAT section 8.8; when to pin is spec section 9). The figure stays where it is in the text. Answer every FP5 to FP8 warning in your report. <<Passages the orchestrator already knows need one, by heading id and figure id, or "decide per section".>>
+- Graphs (`:::graph`, CONTENT_FORMAT section 7.10): none is required and there is no target. Draw one only where spec section 9 says a graph is warranted (a range, a shape your text reasons from, nothing simpler shows it, the reader is sent to it), and never to give a section a picture. Write its `why` first. Charts on your slides, which must be covered: <<slide keys with a one line description each, or "none in your range">>; redraw each as a graph with `"from"` naming the slide and the values read from it, unless it is over the limits (5 series, or 6 steps of an ordered family; 40 points a series), then in TikZ. Answer every G10 to G17 finding in your report.
 - Your md file ends with one `:::terms` block. Curate <<15 to 25>> terms; add `hide` rows for bold phrases that are not terms. <<Any project-specific term rules, for example two units defining the same abbreviation differently.>>
 - `:::overview` and `:::related` are not used (the checker rejects them).
 - Conventions for this subject: <<notation, units, index naming, sign conventions, number format, names of algorithms; or "none beyond the sources">>.
@@ -121,6 +122,8 @@ Targets, not caps. Every diagram is TikZ in your `tex/parts/partN.tex` (CONTENT_
 | :- | :-: | :-: | :- | :- |
 | 1 | <<20>> | <<10>> | <<every structure, flow, chart and state machine on the slides, named one by one>> | <<numericals, traces, why questions, compare and contrast; "reduce to normal form showing each step">> |
 | 2 | <<20>> | <<10>> | <<...>> | <<...>> |
+
+A chart on a slide that you redraw as a graph counts as its diagram. Graphs of your own (`"from": "own"`) are not diagrams and never count toward these numbers.
 
 ### Practice sheet problems and past paper questions
 
@@ -160,7 +163,8 @@ tex/build-part.sh partN                                   # must print OK and no
 pdftoppm -r 70 -png tex/build/partN.pdf /tmp/<<tmpPrefix>>-wN/fig   # look at every diagram: nothing clipped, overlapping or unreadable
 python3 -I tex/extract_diagrams.py partN                  # SVGs for the page; safe while other parts extract; removes drawings your part no longer has; report a failure, never edit the script
 node web-app/scripts/check-content.ts --strict --slides   # structure, ids, links, KaTeX, slides, dashes, the course plan rules and the writing checks: 0 errors in your file (unknown widget ids excepted, section 9)
-node web-app/scripts/explain-checks.ts web-content/partN.md --claims   # spec section 12 step 1: 0 errors, then its claim, names and long-sentence work lists
+node web-app/scripts/explain-checks.ts web-content/partN.md --claims   # spec section 12 step 1: 0 errors, then its claim, names and long-sentence work lists (also runs the graph rules G1 to G17 on the file)
+node web-app/scripts/graph-checks.ts web-content/partN.md --table <id>   # the data table the page will show for a graph: check every value your text reads off it
 rg -n '\x{2014}|\x{2013}|---|(^|[^<-])--([^>-]|$)' web-content/partN.md   # hits inside code are allowed; nothing else may print
 rg -n '\x{2014}|\x{2013}' tex/parts/partN.tex             # must print nothing
 ```
@@ -174,6 +178,7 @@ Reply with these, in this order, when the whole part is written and checked:
 1. **Sections**: every `#`, `##` and `###` heading with its id, in order.
 2. **Diagrams**: each id with its caption; say which ones you drew without seeing the slide picture clearly, so the note is checked against the drawing.
    Then each `{pin:}` marker: the figure, the heading or block it starts at, and where it ends.
+   Then each graph: its id, its `from` and its `why`, and your answer to "what does the reader see here that the text cannot show"; for a graph of your own, what a table of the same numbers would lose. Then every chart on your slides that you did not draw as a graph, with the reason.
 3. **Questions**: each id with its title and the branch it fires that no worked example fired; sheet problems marked with their sheet and number.
 4. **Widgets placed**: id, presets and the section it sits in.
 5. **Source to section map**: every slide and notes page of your range with the section id that explains it, or "skip" with the reason.

@@ -17,7 +17,7 @@
 // undone: an Undo chip in the strip while other pins remain (undo, below),
 // Option Shift D once the board is empty (kept, below).
 
-import { DOC, diagramSize, diagramUrl } from './content';
+import { DOC, diagramUrl, figureReady, figureSize } from './content';
 import type { FigureInfo } from './content';
 import { PINS_KEY, createStore, readJSON, settings, toast, useStore, writeJSON } from './store';
 import { keepPlace } from './anchor';
@@ -78,7 +78,8 @@ export function figureLecture(fig: FigureInfo): string {
 }
 
 function available(figId: string): boolean {
-  return !!figId && FIG_BY_ID.has(figId) && !!diagramUrl(figId) && !!diagramSize(figId);
+  // a graph has no SVG: content.ts figureReady (ratings/graphs/SPEC.md 3.7)
+  return !!figId && FIG_BY_ID.has(figId) && figureReady(figId) && !!figureSize(figId) && (!!FIG_BY_ID.get(figId)!.graph || !!diagramUrl(figId));
 }
 
 interface Saved {

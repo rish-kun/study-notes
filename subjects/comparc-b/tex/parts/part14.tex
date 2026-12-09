@@ -402,32 +402,6 @@
 \end{tikzpicture}
 \end{diagram}
 
-\begin{diagram}{l30a-block-size-chart}{Miss rate against block size for five cache sizes, with values read from the chart on slide 27.}
-\begin{tikzpicture}[font=\sffamily\small]
-\begin{axis}[
-  width=12cm, height=7cm,
-  xmode=log, log basis x=2,
-  xtick={4,16,64,256}, xticklabels={4,16,64,256},
-  xlabel={Block size (bytes)}, ylabel={Miss rate (\%)},
-  ymin=0, ymax=40, ytick={0,5,10,15,20,25,30,35,40},
-  ymajorgrids, grid style={gridgray, line width=0.4pt},
-  legend style={at={(1.03,1)}, anchor=north west, draw=gridgray, font=\sffamily\small},
-  every axis plot/.append style={line width=0.9pt, mark size=2.2pt},
-  tick label style={font=\sffamily\small}, label style={font=\sffamily\small}]
-  \addplot[amber, mark=square*] coordinates {(4,37.5) (16,22) (64,18.5) (256,27)};
-  \addlegendentry{1 KB}
-  \addplot[violet, mark=*] coordinates {(4,16) (16,10) (64,7.5) (256,8)};
-  \addlegendentry{8 KB}
-  \addplot[muted, mark=triangle*] coordinates {(4,11.5) (16,6) (64,5) (256,6)};
-  \addlegendentry{16 KB}
-  \addplot[accent, mark=diamond*] coordinates {(4,5.5) (16,3) (64,2) (256,2)};
-  \addlegendentry{64 KB}
-  \addplot[okgreen, mark=pentagon*] coordinates {(4,2.5) (16,1) (64,1) (256,1)};
-  \addlegendentry{256 KB}
-\end{axis}
-\end{tikzpicture}
-\end{diagram}
-
 \begin{diagram}{l30a-memory-organisations}{Three ways to connect main memory to the cache: one word wide (a), four words wide (b), and four interleaved one-word banks sharing a one-word bus (c) (slide 29).}
 \begin{tikzpicture}[font=\sffamily\small, >=Stealth,
   box/.style={draw=ink, line width=0.6pt, rounded corners=2pt, minimum height=0.6cm, align=center}]

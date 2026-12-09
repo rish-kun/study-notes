@@ -120,8 +120,10 @@ export interface ProjectChecks {
   verified?: Record<string, string[]>;
   /** Widget id -> preset key -> check. Merged over the KEYS export of each widget pack (config wins). */
   widgetKeys?: Record<string, Record<string, CheckSpec>>;
-  minFigures?: number; // default 0
-  exactFigures?: number; // pins the figure count when set
+  minFigures?: number; // default 0; counts diagrams and graphs that redraw a slide, never own graphs
+  exactFigures?: number; // pins the figure count when set (the same count)
+  /** Graphs of the writer's own ("from": "own") a part file may hold before G13 warns (scripts/graph-checks.ts). Default 3. */
+  maxOwnGraphs?: number;
   minQuestions?: number; // default 0
   /** Directive names that are errors, for example ['overview', 'related']. */
   forbiddenDirectives?: string[];
@@ -187,6 +189,16 @@ export interface ProjectConfig {
   continueTo?: ContinueTo;
   /** Optional: the parts of a course split over several pages (see Course). Wins over continueTo. */
   course?: Course;
+  /**
+   * Optional: the home page of the site this page is published on, relative
+   * to the page, for example '../' for docs/<slug>/index.html on the
+   * study-notes site (skill/scripts/site.ts). The Aa menu's "Edit the prompt"
+   * link of Ask AI opens <siteHome>#settings there; it is shown only when the
+   * page is served over http or https. Without it (or in a saved offline
+   * copy) the page uses the standard prompt. new-project.ts writes '../' for
+   * a project made inside a site repo.
+   */
+  siteHome?: string;
   lectures: LectureDef[]; // in reading order
   /** Documents with a coverage duty besides the decks (instructor notes); see SourceDef. */
   sources?: SourceDef[];

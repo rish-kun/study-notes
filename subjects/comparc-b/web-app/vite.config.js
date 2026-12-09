@@ -56,6 +56,34 @@ function widgetPacks() {
   };
 }
 
+// "virtual:notes-graphs" (ratings/graphs/SPEC.md 9.4): components/Graph.tsx
+// when a part file of the config has a :::graph block (or its aliases chart
+// and plot), else components/GraphStub.tsx, which draws nothing. A page
+// without graphs therefore carries none of the renderer, its look store or
+// styles/graphs.css. publish.ts checks the built file for the renderer.
+const RE_GRAPH_BLOCK = /^\s{0,3}:::+\s*(?:graph|chart|plot)\b/im;
+function partsHaveGraphs(parts = project.parts, dir = CONTENT_DIR) {
+  return parts.some((p) => {
+    const f = path.join(dir, `${p.file}.md`);
+    return fs.existsSync(f) && RE_GRAPH_BLOCK.test(fs.readFileSync(f, 'utf8'));
+  });
+}
+function notesGraphs() {
+  const ID = 'virtual:notes-graphs';
+  const RESOLVED = '\0notes-graphs';
+  return {
+    name: 'notes-graphs',
+    resolveId(source) {
+      return source === ID ? RESOLVED : null;
+    },
+    load(id) {
+      if (id !== RESOLVED) return null;
+      const file = path.join(SRC, 'components', partsHaveGraphs() ? 'Graph.tsx' : 'GraphStub.tsx');
+      return `export * from ${JSON.stringify(file)};\n`;
+    },
+  };
+}
+
 // Widget packs outside this web-app. "@notes/<path>" names a module of this
 // app's src (for example "@notes/widgets/ui"). A pack written inside another
 // copy of this app (relative imports such as "../ui" or "../../lib/widgetBus")
@@ -183,6 +211,7 @@ export default defineConfig({
   plugins: [
     activeProject(),
     widgetPacks(),
+    notesGraphs(),
     packImports(),
     contentGlobBase(),
     projectHtml(),

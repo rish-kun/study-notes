@@ -134,6 +134,13 @@
 //    blocks), FP7 (more than 8 stretches in a file, or one of more than 30
 //    blocks) and FP8 (a marker that changes nothing) are warnings. A file with
 //    an FP1 error skips its other FP rules.
+// G1 to G17. Graphs, :::graph blocks (ratings/graphs/SPEC.md 8.4; the rules
+//    live in scripts/graph-checks.ts, checkGraphs, run on every part file).
+//    Dormant while no part file has a graph. G1 to G9 are errors, G10 to G14
+//    and G17 warnings, G15 and G16 read items. A graph is a figure: it needs
+//    its :::explain, its {{fig:id}} and links resolve, its rule and labels go
+//    through KaTeX; a graph of the writer's own ("from": "own") never counts
+//    toward minFigures or exactFigures.
 // Needs web-app/node_modules (KaTeX). explain-checks.ts, build-slides.ts and
 // slide-audit.ts do not; when the link is broken this script says so and how
 // to repair it (template/README.md).
@@ -148,6 +155,8 @@ import type { Block, Inline } from '../src/lib/parser.ts';
 import { checkSlides, headingText, partFiles } from './slide-audit.ts';
 import { checkDarkMeta } from './slide-dark.ts';
 import { checkPinMarkers } from './pin-markers.ts';
+import { checkGraphs } from './graph-checks.ts';
+import { parseSpecSrc } from '../src/lib/graphSpec.ts';
 import project, { projectEnv } from './active-project.ts';
 import { loadChecks, oneOf } from './project-checks.ts';
 import type { Check } from './project-checks.ts';
@@ -246,12 +255,13 @@ const RE_ID = /^[a-z][a-z0-9-]*$/;
 const ALIASES: Record<string, string> = {
   key: 'keyidea', idea: 'keyidea', warning: 'pitfall', trap: 'pitfall', q: 'question', answer: 'solution',
   sol: 'solution', figure: 'diagram', fig: 'diagram', explanation: 'explain',
+  chart: 'graph', plot: 'graph',
 };
 const KNOWN_DIRECTIVES = new Set([
   'keyidea', 'formula', 'pitfall', 'example', 'explain', 'question', 'solution', 'diagram',
-  'widget', 'overview', 'related', 'steps', 'recap', 'terms',
+  'widget', 'overview', 'related', 'steps', 'recap', 'terms', 'graph',
 ]);
-const NO_ANCHOR_DIRECTIVES = new Set(['diagram', 'explain', 'solution', 'terms']);
+const NO_ANCHOR_DIRECTIVES = new Set(['diagram', 'explain', 'solution', 'terms', 'graph']);
 
 const DASH_CHARS = /[\u2013\u2014]/;
 const BRIEF_DASH = /\u2014|\u2013|---|(^|[^<-])--([^>-]|$)/;
@@ -587,6 +597,9 @@ for (const f of mdFiles) {
             if (why) err(`${where(i)}: :::diagram ${k}=${v}: ${why}`);
           }
         }
+      } else if (openName === 'graph') {
+        // a graph's id is a figure id; the rules of its block are G1 to G17 (scripts/graph-checks.ts)
+        if (tokens[0]) diagramIdsInContent.add(tokens[0]);
       } else if (openName === 'widget') {
         const widget = tokens[0] || '';
         const { params, bad } = parseKV(tokens.slice(1));
@@ -669,7 +682,8 @@ for (const l of links) {
   const b = l.body;
   linkCount++;
   if (b.startsWith('fig:')) {
-    if (!diagramIdsInContent.has(b.slice(4))) err(`${where}: link to unknown figure "${b}"`);
+    // "#fig:<id>?name=value" sets a graph's sliders: its query is checked by G5
+    if (!diagramIdsInContent.has(b.slice(4).split('?')[0])) err(`${where}: link to unknown figure "${b}"`);
   } else if (b.startsWith('q:')) {
     if (!questionIds.has(b.slice(2))) err(`${where}: link to unknown question "${b}" (put {#id} on its :::question line)`);
   } else if (b.startsWith('slide:')) {
@@ -839,6 +853,9 @@ let questionCount = 0;
 let mathCount = 0;
 let mathFailures = 0;
 const figureUses = new Map<string, number>();
+// graphs (ratings/graphs/SPEC.md 8.4): own graphs never count toward minFigures or exactFigures
+let graphCount = 0;
+let ownGraphCount = 0;
 
 function renderTex(file: string, tex: string, display: boolean) {
   mathCount++;
@@ -894,7 +911,15 @@ function walkBlocks(file: string, blocks: Block[]) {
         break;
       case 'figure':
         figureCount++;
-        figureUses.set(b.id, (figureUses.get(b.id) || 0) + 1);
+        if (b.graph) {
+          // a graph has no SVG; its rule and its labels are KaTeX like any math
+          graphCount++;
+          const sp = parseSpecSrc(b.graph.src) as { x?: { label?: unknown }; y?: { label?: unknown }; series?: { label?: unknown }[]; params?: { label?: unknown }[]; readouts?: { label?: unknown }[] } | null;
+          const labels = sp ? [sp.x?.label, sp.y?.label, ...[sp.series, sp.params, sp.readouts].flatMap((l) => (Array.isArray(l) ? l.map((o) => o?.label) : []))] : [];
+          for (const l of labels) if (typeof l === 'string') walkInline(file, parseInline(l));
+          if ((sp as { from?: unknown } | null)?.from === 'own') ownGraphCount++;
+          if (b.graph.rule) renderTex(file, b.graph.rule, true);
+        } else figureUses.set(b.id, (figureUses.get(b.id) || 0) + 1);
         if (!b.explain || b.explain.length === 0) {
           err(`web-content/${file}: figure "${b.id}" is not followed by a :::explain block`);
         }
@@ -1045,8 +1070,11 @@ if (unusedPending) warn(`${unusedPending} diagram SVG(s) wait for their part fil
 // P4: the minimums wait until every part file exists.
 const countIssue = missingParts.length ? warn : err;
 const countWhy = missingParts.length ? ` (a warning while ${missingParts.join(', ')} ${missingParts.length > 1 ? 'are' : 'is'} missing)` : '';
-if (EXPECTED_FIGURES !== undefined && figureCount !== EXPECTED_FIGURES) countIssue(`expected ${EXPECTED_FIGURES} figures, found ${figureCount}${countWhy}`);
-else if (figureCount < MIN_FIGURE_COUNT) countIssue(`expected at least ${MIN_FIGURE_COUNT} figures, found ${figureCount}${countWhy}`);
+// a graph of the writer's own ("from": "own") never counts toward the figure targets
+const countedFigures = figureCount - ownGraphCount;
+const ownNote = ownGraphCount ? ` (own graphs not counted: ${ownGraphCount})` : '';
+if (EXPECTED_FIGURES !== undefined && countedFigures !== EXPECTED_FIGURES) countIssue(`expected ${EXPECTED_FIGURES} figures, found ${countedFigures}${ownNote}${countWhy}`);
+else if (countedFigures < MIN_FIGURE_COUNT) countIssue(`expected at least ${MIN_FIGURE_COUNT} figures, found ${countedFigures}${ownNote}${countWhy}`);
 if (questionCount < MIN_QUESTIONS) countIssue(`expected at least ${MIN_QUESTIONS} questions, found ${questionCount}${countWhy}`);
 
 /* ------------------------------------------------------------ 5. numbers */
@@ -1337,6 +1365,21 @@ if (EXPLAIN !== 'off') {
   explainSummary = `, explain [${EXPLAIN}]: ${ne} ${asError ? 'errors' : 'error findings as warnings'}, ${nw} warnings, ${readLines.length} read items`;
 }
 
+/* ------------------------------------------------------------ G1 to G17 */
+
+// graphs (scripts/graph-checks.ts; dormant while no part file has a :::graph)
+const graphCheck = checkGraphs(
+  mdFiles.map((f) => ({ file: f, text: mdText[f] })),
+  { slideKeys: slides.keys.size ? slides.keys : null, prefixOf: PREFIX_OF, maxOwnGraphs: (project.checks as { maxOwnGraphs?: number } | undefined)?.maxOwnGraphs },
+);
+for (const p of graphCheck.problems) {
+  const line = `web-content/${p.file}${p.line ? `:${p.line}` : ''}: ${p.msg} (${p.rule})`;
+  if (p.level === 'error') err(line);
+  else if (p.level === 'warn') warn(line);
+  else readLines.push(line);
+}
+const graphSummary = graphCount ? `, ${graphCount} graph(s) (${ownGraphCount} own)` : '';
+
 /* ------------------------------------------------------------ report */
 
 for (const w of warnings) console.log(`warn  ${w}`);
@@ -1347,7 +1390,7 @@ if (readLines.length) {
   for (const j of readLines) console.log(`read  ${j}`);
 }
 console.log(
-  `check-content [${PID}]${STRICT ? ' --strict' : ''}: ${figureCount} figures, ${questionCount} questions, ` +
+  `check-content [${PID}]${STRICT ? ' --strict' : ''}: ${figureCount} figures${graphSummary}, ${questionCount} questions, ` +
     `${dashHits} dash hits, ${mathFailures} math failures (${mathCount} formulas), ` +
     `${explicit.size} anchors, ${linkCount} links (${tryCount} try), ${refCount} refs, ` +
     `${widgetsPlaced} widgets placed (${placedWidgetIds.size} distinct), ` +

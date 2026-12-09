@@ -32,6 +32,8 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
 The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark; each card shows the subject's page icon, the first `<link rel="icon">` of its page, inline at 28 px, or the site's `favicon.png` for a page built before the badges). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
 
+The home page also has a Settings panel for Ask AI ("Ask AI about a selection" below): the assistant, the slide image and the prompt for every subject, saved in the browser under `study-notes:site-prefs`, so `study-notes` is a reserved storage prefix that `site.ts add` refuses. Its script is the page's second script element; the first stays free of any address.
+
 The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every check of a real publish, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs) and `notes.config.ts`.
 
 ## Project config
@@ -51,6 +53,8 @@ without optimisation.
 Every relative path in the config resolves against the config file's folder
 (deck PDFs against `paths.decks`). The page receives only a plain data copy of
 the config: no `checks`, `merge`, `paths`, `slideTitleIgnore` or deck file paths.
+The optional `siteHome` (the site's home page, for Ask AI's "Edit the prompt"
+link) is described under "Ask AI about a selection".
 
 ### A course split over several pages
 
@@ -285,6 +289,150 @@ decisions are in `references/UI_DECISIONS.md` (A.5), the browser checks in
   `subjects/comparc-a/ratings/section-pins/` (SPEC.md, the impl notes and the
   QA rounds).
 
+## Ask AI about a selection
+
+Select text in the notes (Notes, Practice or Revise) and one small button
+appears right at the selection where it covers no text (the empty end of
+the last selected line, the margin beside it, under it or above it; outside a
+table; never over the selection): "Ask ChatGPT" or "Ask Claude". It goes when
+the selection or the view changes. It is a real
+link to a new chat with the prompt typed in: the reader's template, the
+subject and the topic in words, what the text needs around it (in a question
+or its worked solution the whole question; in a figure's note the caption; in
+a table the header row and the row; elsewhere the section's key idea, else
+the paragraph before), for a short fragment the sentence around it, and the
+selection, formulas as TeX. The excerpts share 1,200 characters, cut at a
+sentence. The assistant has never seen the notes, so the prompt names no
+slide, lecture, part, figure or question number and no page or id (`{part}`,
+`{slide}` and `{page}` of the first version fill in as nothing). With
+"Attach the slide image" on (Aa, and the home page), the click also copies the
+slide the passage follows to the clipboard as a PNG, for the reader to paste
+into the chat with ⌘V; neither service takes a picture in a link (A.7 rule
+14). Option A (`a`) does the same. A link holds
+6,000 characters; past that the button copies the prompt (and no slide) and
+opens the plain new chat page. Rules: `references/UI_DECISIONS.md` A.7; browser checks 145 to
+172 of `references/UI_ACCEPTANCE.md`; design record in the study-notes repo,
+`subjects/comparc-a/ratings/ask-ai/`.
+
+- **Code:** `src/lib/askCore.ts` (pure: the key, the standard prompt, the
+  placeholders, `validateTemplate`, `fillTemplate`, `contextBlock` with
+  `clipStart` and `clipEnd`, `buildAsk`, the limits, `plainTitle`, `unpoint`,
+  `usable` and `aroundText` for the context in words, `slideFor` and
+  `imageCopyPossible` for the slide image, and `serialise`), `src/lib/askPrefs.ts` (the setting), `src/lib/ask.ts` (the
+  selection tracker, the context and its excerpts, the placement, opening,
+  copying, the slide as a PNG),
+  `components/AskAI.tsx` (the button, mounted once in `App.tsx`, and the Aa
+  row above "Keyboard shortcuts"), `styles/ask.css`. Debug: `ask=debug` in the
+  query or the hash opens and copies nothing and writes `data-ask-url`,
+  `data-ask-prompt`, `data-ask-mode`, `data-ask-via` and `data-ask-image` on `<html>`.
+- **Settings for the whole site**, not per subject: the assistant (ChatGPT by
+  default), the prompt and the slide image (on by default) live in
+  `localStorage['study-notes:site-prefs']`
+  (`{"v":1,"sections":{"ask":{"ai":"claude","prompt":"...","image":false}}}`), a key no
+  subject owns. So `study-notes` is a reserved storage prefix: `site.ts add`
+  refuses it (project prefixes are letters and digits only anyway).
+  `publish.ts` requires the key in the built file and no other
+  `study-notes:` key.
+- **`siteHome`** (config, optional): the home page of the site the page is
+  published on, relative to the page; `'../'` for `docs/<slug>/index.html`.
+  With it, and the page served over http or https, the Aa row's "Edit the
+  prompt" opens `<siteHome>#settings` in a new tab, where the home page's
+  Settings panel edits the prompt and the assistant. Without it (or in a saved
+  offline copy) the row says "This copy uses the standard prompt." and the page
+  uses the standard prompt (its own choice of assistant is still kept).
+  `new-project.ts` writes `siteHome: '../'` for a project made inside a site
+  repo; `project-env.ts` accepts a relative path or an https address.
+- **The home page's Settings panel** is made by `skill/scripts/site.ts`
+  (`SETTINGS_SCRIPT`, in a script element of its own) and carries its own copy
+  of the key, the standard prompt, the limits, the two addresses, the image
+  line and the fill and context rules (excerpt cutting included);
+  `skill/scripts/site.check.ts` runs it in `node:vm` and proves the
+  copies equal to `askCore.ts`. Change both together.
+- **Checks:** `src/lib/askCore.check.ts` (run by `publish.ts`): filling,
+  context (question, solution, key idea, paragraph before, caption, table,
+  the 1,200 character cap, the image line), validation, link and copy mode at
+  6,000 and 6,001 characters, the cut fallback, titles in words, references
+  dropped from excerpts, the surrounding text, the removed placeholders, the
+  slide choice and the image copy rule, the settings blob, the prompt link
+  rule for http, https and file, and the serialiser on plain object trees.
+  `publish.ts --qa-facts` prints the passages the browser checks use, with
+  the exact context of four of them (`scripts/ask-facts.ts`, which serialises
+  a copy of the page's markup made from the part files).
+
+## Graphs
+
+A writer can declare a graph in a part file: `:::graph <id>`, a caption, an
+optional `$$` rule and one fenced JSON spec (`references/CONTENT_FORMAT.md`
+7.10; when one is warranted, `EXPLANATION_SPEC.md` section 9). It is a figure:
+same numbering, `{{fig:id}}`, note, Pin, `{pin:id}`, large view, hover card
+and search as a diagram, but the page draws it live, with a cursor that reads
+every series, up to three sliders, legend toggles and a data table. Rules G1
+to G17 in `scripts/graph-checks.ts`, run by `check-content.ts` and, for one
+file, by `explain-checks.ts`. Decisions: `references/UI_DECISIONS.md` A.8;
+browser checks 175 to 208 of `references/UI_ACCEPTANCE.md`; design record in
+the study-notes repo, `subjects/comparc-a/ratings/graphs/` (SPEC.md,
+DECISIONS.md, impl/SYNTAX-NOTES.md for where the code differs from the spec).
+
+- **Code:** `src/lib/graphExpr.ts` (the expression compiler: closures, no
+  `eval`), `src/lib/graphSpec.ts` (the spec's types, the limits and
+  `validateSpec`, shared by the page and the checker), `src/lib/graphScale.ts`
+  (scales, ticks, formats, sampling), `src/lib/graphDraw.ts` (spec, state and
+  width to primitives; the table and the summary sentence),
+  `src/lib/graphState.ts` (slider values and hidden series per graph for the
+  visit, links that set sliders, `window.__graphProbe()`),
+  `src/lib/graphLookCore.ts` and `src/lib/graphLook.ts` (Graph colours),
+  `src/components/Graph.tsx` (`GraphView` for the views `inline`, `doc`,
+  `pin` and `peek`, `GraphThumb` for the hover card, `GraphColoursRow` for
+  the Aa block, `GRAPH_HELP_ROWS` for the Help sheet's "Graphs" table),
+  `src/styles/graphs.css` (the seven looks, the two series sets,
+  print).
+- **Only on a page with graphs.** `vite.config.js` builds
+  `virtual:notes-graphs` (types in `src/graphs.d.ts`) from `Graph.tsx` when a
+  listed part file has a `:::graph` (or `:::chart`, `:::plot`), else from
+  `components/GraphStub.tsx`, which draws nothing. A page without graphs
+  carries under 2 KB of the feature and no Aa block or Help table; G1 to G17
+  are dormant. `publish.ts` checks that the built file holds the renderer
+  exactly when a part has a graph.
+- **Graph colours** (Aa panel, after Slide colours, only with graphs): the
+  `SwatchPicker` with Match theme (the default), Light, Paper, Sepia, Dark,
+  Dusk, Night, Contrast. Match follows the theme on screen; any other look
+  draws every graph in that look in every theme. Stored as
+  `<prefix>:graphlook` and, with a course, in the `graph` section of
+  `<id>:course-prefs` (field `look`); an unknown value reads as Match. No key.
+  Diagram style does not apply to graphs. Series colours keep the diagrams'
+  six names (blue, red, green, amber, violet, grey) with one set for the light
+  looks and one for the dark looks.
+- **Config:** `checks.maxOwnGraphs` (G13, default 3 own graphs a part).
+  Own graphs (`"from": "own"`) never count toward `minFigures` or
+  `exactFigures`; graphs that redraw a slide's chart do.
+- **Not kept:** slider values and hidden series last for the visit only; a
+  pinned graph is `fig:<id>` in `<prefix>:pins` like a diagram.
+- **`publish.ts --qa-facts`** prints `qa    graphs: N graph(s), M own; <gfn>
+  ...; <gdata> ...; <gbars> ...; <gpin> ... under #<heading id>` and the
+  Graph colours key, or `none (...)`.
+- **The graph fixture**, `web-app/scripts/fixtures/graphs/`: a scratch
+  project with every case of the browser checks (lecture L1, prefix `gx-`:
+  one graph per kind and interaction, two TikZ diagrams, a far pin and an own
+  pin; lecture L2, prefix `gy-`: twelve graphs in a row, a pin across parts, a
+  graph as the last block), since published notes are never edited for a
+  test. Files: `part1.md`, `part2.md`, `part1.tex` (the diagrams `gx-tikz`,
+  `gx-tikz2`), `notes.json` (slide titles), `broken-variant.md` (a graph whose
+  fence is not JSON, for check 208) and `bad-graphs.md` (the checker's cases,
+  never built). It is rebuilt like the section pin fixture: the two decks from
+  `fixtures/section-pins/deck.tex` with `pdflatex` (L1 10 pages at 16:9, L2 4
+  pages at 4:3), `new-project.ts` into `/tmp/graphs-fixture` with
+  `--prefixes gx-,gy-` and storage prefix `graphsfix`, the parts, `part1.tex`
+  and `notes.json` copied in, `checks.explain` set to `warn` (the filler is
+  not written to the standard), `tex/build-part.sh part1` and
+  `extract_diagrams.py part1`, then `publish.ts --dry-run --serve-copy
+  /tmp/graphs-qa` and `--qa-facts`, served from `/tmp/graphs-qa` on its own
+  port (8766). Nothing is installed. For check 208, append
+  `broken-variant.md` to the project's `web-content/part1.md` and build that
+  variant with vite directly, in a folder of its own: the checker refuses it
+  (G1), so `publish.ts` cannot. After a template change, copy the template's
+  `web-app` over the project's (every file but `node_modules`) and repeat the
+  publish step.
+
 ## Widget packs
 
 `widgetPacks` lists pack folders (with `index.ts` or `index.tsx` exporting
@@ -318,12 +466,16 @@ node web-app/scripts/test-pin-markers.ts             # and web-app/scripts/pin-m
 node web-app/src/lib/jumpSettle.check.ts             # and panel, pinFit, courseCore, searchNorm, recapEcho, widgetMemoryCore (.check.ts, all run by publish.ts)
 node web-app/src/lib/slideDark.check.ts              # and slideTone, slideDarkUrl, slidePixels, and web-app/scripts/slide-dark.check.ts (dark slides, all run by publish.ts)
 node web-app/src/lib/themes.check.ts                 # themes and slide colours: lists, Option T, the first paint script, tokens (run by publish.ts)
+node web-app/src/lib/askCore.check.ts                # Ask AI: prompt, link and copy mode, settings, the serialiser (run by publish.ts)
+node web-app/scripts/graph-checks.ts [web-content/partN.md ...]   # graph rules G1 to G17 (default: every part file)
+node web-app/scripts/graph-checks.ts web-content/partN.md --table <id>   # the data table the page shows for that graph at its authored values
+node web-app/scripts/graph-checks.check.ts           # and src/lib/graphExpr, graphSpec, graphScale, graphDraw, graphLookCore (.check.ts, all run by publish.ts)
 node web-app/scripts/slide-audit.ts [--suggest]      # coverage audit into <paths.ratings>/slides/, topic matrix into <ratings>/coverage/TOPICS.md
 node <skill>/scripts/new-project.ts --plan <approved course-plan.json> --page <id> --sync <project>   # after the approved plan changed and intake.ts plan ran again: plan copy, plan sha256, ledgers
 node web-app/scripts/sync-sources.ts [--check]       # only for a config with merge (several projects in one page)
 node web-app/scripts/publish.ts [--dry-run] [--serve-copy /tmp/<dir>]   # every check, a build in a new /tmp/<tmpPrefix>-build-publish-XXXXXX, its sha256, then the copy
 node web-app/scripts/publish.ts --expect <QA sha256>   # real publish: every check, then the copy only when the build's sha256 is the QA build's
-node web-app/scripts/publish.ts --qa-facts           # the storage keys (and course keys), decks, figures and dark slide facts the browser checklist must use
+node web-app/scripts/publish.ts --qa-facts           # the storage keys (and course keys), decks, figures, dark slide facts, Ask AI passages and graph facts the browser checklist must use
 node web-app/scripts/publish.ts --ci-out <dir>       # the Build site workflow's release build (GITHUB_ACTIONS=true or NOTES_CI=1); WARN when it differs from qa.sha256
 ```
 
@@ -377,7 +529,22 @@ and `src/lib/slidePixels.check.ts` (the WebCodecs and canvas pixel paths, I420
 conversion, the canaries). These all run inside `publish.ts`. The intake
 fixture has a `dark.json` so S10 passes there. The themes and slide colours
 have `src/lib/themes.check.ts` ("Themes and slide colours" above), also run
-by `publish.ts`.
+by `publish.ts`. Ask AI has `src/lib/askCore.check.ts` ("Ask AI about a
+selection" above), also run by `publish.ts`, and its home page half is in
+`node <skill>/scripts/site.check.ts`. The graphs have six, all run by
+`publish.ts`: `src/lib/graphExpr.check.ts` (grammar, precedence, every
+function, every refusal with its position, the length and depth limits,
+prototype names such as `constructor`), `src/lib/graphSpec.check.ts` (one
+passing spec per series type, one failing spec per structure rule),
+`src/lib/graphScale.check.ts` (linear and log scales, ticks, formats,
+snapping, sampling, gaps), `src/lib/graphDraw.check.ts` (the sample graphs at
+several widths: no NaN in any primitive, the Amdahl point and limit, stack
+tops, hidden series keeping the others' colours, the summary, table rows),
+`src/lib/graphLookCore.check.ts` (Match theme for every theme and System,
+unknown stored values) and `scripts/graph-checks.check.ts` (every rule G1 to
+G17 on `scripts/fixtures/graphs/bad-graphs.md`, one case that fires and one
+neighbour that must not, and the fixture's own parts and `--qa-facts` line).
+The browser build to check them on is the graph fixture ("Graphs" above).
 `node <skill>/scripts/intake.check.ts` (the skill's own scripts, not copied into
 projects) covers the inventory (single files, possible duplicates and twins,
 the font aware preview), the plan check (page collisions, writers, papers, the

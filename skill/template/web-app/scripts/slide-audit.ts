@@ -171,6 +171,8 @@ const RE_ANCHOR_END = /\s*\{#([^}]*)\}\s*$/;
 const ALIASES: Record<string, string> = {
   key: 'keyidea', idea: 'keyidea', warning: 'pitfall', trap: 'pitfall', q: 'question', answer: 'solution',
   sol: 'solution', figure: 'diagram', fig: 'diagram', explanation: 'explain',
+  // a graph is a figure: the figure rules (F, S5, FP) read it as a diagram (ratings/graphs/SPEC.md 8.4)
+  graph: 'diagram', chart: 'diagram', plot: 'diagram',
 };
 
 export type Rule = 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8' | 'S9' | 'CP5';

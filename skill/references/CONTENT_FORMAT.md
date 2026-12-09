@@ -10,6 +10,7 @@ Ground truth, checked line by line for this file:
 | `web-app/scripts/check-content.ts` | Errors and warnings for ids, links, references, directives, KaTeX, terms, figures, questions, dashes |
 | `web-app/scripts/slide-audit.ts` | Slide marker grammar and placement (rules S1 to S8), `notes.json` |
 | `web-app/scripts/pin-markers.ts` | Pin marker grammar, placement and stretches (rules FP1 to FP8); the markers and their stretches are parsed in `parser.ts` (`takePin`, `buildPinStretches`) |
+| `web-app/scripts/graph-checks.ts`, `web-app/src/lib/graphSpec.ts`, `web-app/src/lib/graphExpr.ts` | The `:::graph` block, its JSON spec and expressions (rules G1 to G17, section 7.10) |
 | `web-app/src/lib/content.ts` | Chapters, sections, ids, question keys, the terms block leaving the document |
 | `web-app/src/components/Render.tsx`, `Figure.tsx`, `Revise.tsx` | What each block looks like and which blocks Revise collects |
 | `tex/extract_diagrams.py`, `tex/preamble.tex`, `tex/build-part.sh` | The diagrams-only TikZ part format and its colours |
@@ -28,7 +29,7 @@ Examples use a made up economics lecture `L2` with the id prefix `p2-`. Replace 
 | `web-content/slides/index.json`, `*.webp` | generated | Written by `node web-app/scripts/build-slides.ts`. Decides which slide keys exist. |
 | `web-content/slides/notes.json` | orchestrator | Slides deliberately mapped nowhere (`skip`), titles for slides with no text (`titles`) and the dark slide overrides (`dark`). Section 8.6. |
 | `web-content/slides/dark.json` | generated | What the dark slides leave alone (pictures, dark panels, dark pages), written by `build-slides.ts` (a full build, or `--dark-meta` alone). Never edit by hand; overrides go in `notes.json` `dark`. Rule S10. |
-| `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, `iconBadge` (optional: the 1 or 2 letters, A-Z or 0-9, of the badge on the page icon; default the subject title's initials, `template/README.md`, "The page icon"), and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`. |
+| `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, `iconBadge` (optional: the 1 or 2 letters, A-Z or 0-9, of the badge on the page icon; default the subject title's initials, `template/README.md`, "The page icon"), and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`, `maxOwnGraphs` (G13, default 3). |
 
 ## 2. Document structure
 
@@ -77,7 +78,7 @@ Order inside a file: chapters in reading order; each chapter ends with its Quick
 - A pin marker line (`{pin:...}` alone on its line, section 8.8) starts a new block in the same way.
 - Trap: a wrapped paragraph line that happens to start with `3. ` or `- ` becomes a list. Rewrap the line.
 - Horizontal rules (`***`, `___`) parse but are not used; `---` is a dash error (section 15).
-- There are no images, no raw HTML, no footnotes, no strikethrough, no task lists. Every picture is a TikZ diagram.
+- There are no images, no raw HTML, no footnotes, no strikethrough, no task lists. Every picture is a TikZ diagram or a graph (section 7.10).
 
 ## 4. Inline syntax
 
@@ -116,14 +117,15 @@ The same holds for a `{pin:...}` marker (section 8.8, FP1). A marker quoted in i
 | Target | Goes to | Checked |
 | :- | :- | :- |
 | `[text](#p2-demand-curve)` | the heading or block with that explicit id | Must exist. Across files only to registry ids (error otherwise). An automatic heading id is warned. |
-| `[text](#fig:p2-demand-shift)` | the figure with that diagram id | Any file. |
+| `[text](#fig:p2-demand-shift)` | the figure with that diagram or graph id | Any file. |
+| `[raise $f$ to 0.95](#fig:p2-amdahl-curve?f=0.95)` | the graph, with these slider values set | After `?`, `name=value` pairs joined by `&`, each a parameter of that graph, in its range and on its step (G5). Section 7.10. |
 | `[text](#q:p2-q-elasticity)` | the question whose opening line carries that id | Any file. |
 | `[Slide 7](#slide:L2-7)` | that slide in the side panel | The lecture must be in the project and the slide in `slides/index.json` (S4, an error in every phase). No zero padding. |
 | `[try it](#try:weighted-average?items=90:1,70:3&digits=2)` | the placed widget, with these presets loaded | Widget id and every key and value checked against the widget's preset table. `#try:weighted-average` with no `?` is allowed. Pairs are joined by `&`; lists inside a value use commas; no spaces. |
 
 ### 6.2 Automatic references
 
-`{{fig:<diagram id>}}` and `{{q:<question id>}}` render the current number as a link ("Figure 8", "Question 13"). Never type a figure or question number by hand. The id after the colon is lower case `[a-z0-9][a-z0-9-]*`; an unknown id, a malformed `{{...}}` or a `{{` without `}}` is an error. They resolve across files.
+`{{fig:<diagram or graph id>}}` and `{{q:<question id>}}` render the current number as a link ("Figure 8", "Question 13"). Never type a figure or question number by hand. The id after the colon is lower case `[a-z0-9][a-z0-9-]*`; an unknown id, a malformed `{{...}}` or a `{{` without `}}` is an error. They resolve across files.
 
 ## 7. Directives
 
@@ -138,7 +140,7 @@ body: ordinary Markdown (paragraphs, lists, tables, math, code)
 - The opener is `:::` (or more colons) and a name at the start of a line (up to three spaces before it). The closer is a line holding only `:::`. Names are case insensitive.
 - **Never nested.** A body is parsed without directives, ids or slide markers. An opener inside a body closes the open block there and starts a new one; a `#` or `##` heading also closes it. A forgotten closer therefore swallows everything up to the next opener or section heading. Always close.
 - A code fence inside a body is safe: `:::` lines inside the fence do not close the block.
-- Aliases: `key`, `idea` = `keyidea`; `warning`, `trap` = `pitfall`; `q` = `question`; `answer`, `sol` = `solution`; `figure`, `fig` = `diagram`; `explanation` = `explain`. Write the full names.
+- Aliases: `key`, `idea` = `keyidea`; `warning`, `trap` = `pitfall`; `q` = `question`; `answer`, `sol` = `solution`; `figure`, `fig` = `diagram`; `chart`, `plot` = `graph` (warned, G1); `explanation` = `explain`. Write the full names.
 - An unknown name renders as a "Note" box and is warned. Names listed in `checks.forbiddenDirectives` are errors (P3).
 - A slide marker on an opener line is removed and is an error (S1).
 - A pin marker on an opener line or inside a body is removed, never applies, and is an error (FP1).
@@ -154,7 +156,8 @@ body: ordinary Markdown (paragraphs, lists, tables, math, code)
 | `:::question` | short title | the question | yes, and give one (section 5) | numbered question card | Practice |
 | `:::solution` | none | the full solution | no | hidden behind "Show solution" | |
 | `:::diagram` | diagram id, then options | the caption | no | numbered figure | figure peek, pins, search |
-| `:::explain` | none | the figure note | no | "Reading the diagram" beside or under the figure | |
+| `:::graph` | graph id, then `layout=` | the caption, at most one `$$` block, one `graph` code fence (section 7.10) | no | numbered figure drawn by the page | figure peek, pins, search |
+| `:::explain` | none | the figure note | no | "Reading the diagram" (after a graph: "Reading the graph") beside or under the figure | |
 | `:::steps` | title | optional lead, one ordered list, optional text after | yes | vertical stepper | |
 | `:::recap` | title | Markdown with `==cloze==` | yes | "Quick revision" card | Revise (Recaps) |
 | `:::widget` | widget id, then `key=value` presets | an optional short note | yes | the interactive widget | sidebar Playground |
@@ -217,7 +220,7 @@ The figure note, written by spec section 9.
 - `:::explain` must follow directly (blank lines are fine; no marker between, S5). A figure without one is an error.
 - Option `layout=split` (figure beside its note) or `layout=stack` (figure across the card, note below). Without it the app chooses from the SVG's size. Set it only when browser QA asks. Any other option, or a token without `=`, is an error.
 - Figure notes name hues only (red, blue, green, amber, violet, grey, unshaded) and drawing words (solid, dashed, outlined, hatched). The checker warns on white, black, darker and lighter inside `:::explain`, because the dark theme remaps diagram colours by hue.
-- To keep a figure in the side panel beside a passage that keeps reading it, see section 8.8. The `:::diagram` block is always written, pinned or not.
+- To keep a figure in the side panel beside a passage that keeps reading it, see section 8.8. The `:::diagram` or `:::graph` block is always written, pinned or not.
 
 ### 7.6 `:::steps`
 
@@ -254,6 +257,174 @@ One line saying what to try and what to watch.
 ### 7.9 `:::terms`
 
 See section 10.
+
+### 7.10 `:::graph`
+
+A graph is a figure the page draws from numbers the writer declares: curves of a rule, values read from a chart on a slide, bars. It shares everything with `:::diagram` except the picture: one figure numbering, `{{fig:id}}` and `#fig:id`, the `:::explain` note, the Pin button, `{pin:id}`, the large view, the hover card and search. The reader can read any value with a cursor, move up to three sliders, switch a series off and open a data table. When a graph is warranted is spec section 9; this section says what is legal. Example from a computer architecture course (prefix `l1-`):
+
+````md
+{{fig:l1-amdahl-curve}} draws the law for one affected fraction.
+
+:::graph l1-amdahl-curve
+Overall speedup against the improvement factor $P$ of the affected part.
+
+$$
+\text{Speedup} = \frac{1}{(1 - f) + f / P}
+$$
+
+```graph
+{
+  "why": "The curve flattens under 1 / (1 - f) however large P gets; the two worked examples give single values and do not show that there is a ceiling or how early the curve bends.",
+  "from": "own",
+  "x": { "var": "P", "label": "Improvement factor $P$", "min": 1, "max": 64, "scale": "log2", "snap": 1 },
+  "y": { "label": "Overall speedup", "min": 1, "max": 6 },
+  "params": [
+    { "name": "f", "label": "Affected fraction $f$", "min": 0.1, "max": 0.95, "step": 0.05, "value": 0.8 }
+  ],
+  "series": [ { "id": "s", "label": "Speedup", "fn": "1 / ((1 - f) + f / P)" } ],
+  "marks": [
+    { "kind": "hline", "y": "1 / (1 - f)", "label": "limit", "color": "grey" },
+    { "kind": "point", "series": "s", "x": 16, "label": "P = 16" }
+  ],
+  "readouts": [ { "label": "Limit 1 / (1 - f)", "expr": "1 / (1 - f)", "digits": 2 } ],
+  "digits": 2
+}
+```
+:::
+
+:::explain
+The improvement factor runs along the bottom, doubling at each step; the overall speedup runs up the side. Follow the curve to the right: it climbs quickly at first and then flattens under the dashed limit line. Find the speedup at $P = 16$, then move the slider for $f$ and watch the limit move.
+:::
+````
+
+**The block.**
+
+- **Opener**: `:::graph <id>` and at most `layout=split` or `layout=stack`, as for a diagram. The id follows the diagram id rules (prefix P1, `[a-z][a-z0-9-]*`); diagrams and graphs share one namespace. No `{#id}`. The aliases `chart` and `plot` parse but are warned: write `graph`.
+- **Body**, in this order and nothing else: the caption (one paragraph of inline Markdown), at most one display math block (the rule the graph plots, shown beside the sliders), and exactly one code fence with the language word `graph` holding the spec, at most 4000 characters.
+- **`:::explain` follows directly**, as for a diagram (S5), and is labelled "Reading the graph". It names each series by its label ("the 1 KB line"), and may add the hue after it.
+- No slide marker or pin marker on the opener or inside the body (S1, FP1).
+- A spec that does not parse or fails the structure test is drawn as "This graph could not be drawn (<id>)"; the checker reports it as an error first.
+
+**The spec** is strict JSON. A field not listed here is an error (G2); a missing, malformed or contradictory one is G3.
+
+| Top level field | Required | Value |
+| :- | :- | :- |
+| `why` | yes | One sentence of 12 words or more: what the reader sees in the graph that the text, a table or a diagram cannot show. Never drawn, printed or indexed. G7, G16 |
+| `from` | yes | `"own"`, or the one slide key whose chart this redraws (`"L30-27"`; never a list or a range), which must exist (G5) and be mapped to the graph by its slide marker (G17) |
+| `x`, `y` | yes | the axes, below |
+| `series` | yes | 1 to 5 series; 2 to 6 with `"colors": "ramp"` |
+| `params` | no | up to 3 sliders |
+| `marks` | no | up to 6 marks |
+| `readouts` | no | up to 3 named values computed from the sliders, shown on the formula's line |
+| `presets` | no | up to 4 buttons that set sliders; only with `params`, each value on its parameter's step |
+| `colors` | no | `"hues"` (default) or `"ramp"`: one hue from faint to strong for an ordered family (cache sizes 1 KB to 256 KB), listed smallest first; series of type `line`, `step` or `area` only |
+| `stack` | no | `true` stacks the bar series of each category (category axis only) |
+| `aspect` | no | `"standard"` (3:2, default), `"wide"` (16:9), `"square"` |
+| `digits` | no | decimal places of series values in the readout and the table, 0 to 6; default three significant figures |
+
+| Axis field | Value |
+| :- | :- |
+| `label` | required; inline Markdown, `$...$` allowed |
+| `unit` | plain text, shown after the label in brackets and after values |
+| `var` | `x` only: the name of x inside expressions, default `x` |
+| `min`, `max` | required on a numeric x axis. On `y` both or neither, and **both when the graph has parameters**, so the frame holds still while a slider moves |
+| `scale` | `"linear"` (default), `"log2"`, `"log10"`; a log scale needs `min` above 0 |
+| `ticks` | a list of tick values; default round values or the powers of the base |
+| `snap` | `x` only: the step the cursor and the samples land on (`1` for a count) |
+| `categories` | `x` only: 2 to 12 names, a category axis for bars or points; then no `min`, `max`, `scale`, `ticks` or `snap` |
+
+There is one y axis. Two measures of different scale are two graphs.
+
+| Item | Fields |
+| :- | :- |
+| parameter (slider) | `name` (a letter, then letters, digits or `_`, at most 12 characters, not a function or constant name), `label` (inline Markdown), `unit`, `min`, `max`, `step` (at most 200 steps over the range), `value` (on a step: the state the text describes) |
+| series | `id` (`[a-z][a-z0-9-]*`, at most 24 characters, unique in the graph), `label` (inline Markdown; the legend, the end label, the readout, the table), `type` (`line` default, `points`, `area`, `step`; on a category axis `bars` default or `points`), exactly one of `fn` (an expression, numeric axis only) and `data` (numeric axis: `[[x, y], ...]` in rising x, at most 40 pairs; category axis: one number or `null` per category), `color` (`blue`, `red`, `green`, `amber`, `violet`, `grey`; default the hues in that order; not with a ramp), `dash` (`true`: a bound, an ideal, a prediction), `domain` (`[from, to]`: draw the function only there) |
+| mark `hline` | `y` (number or expression of the parameters), `label`, `color`: a dashed line with its label and value; one that leaves the frame is named at its edge "off this scale" |
+| mark `vline` | `x`, `label`, `color`: a dashed vertical line |
+| mark `point` | `series`, `x`, `label`: a ring on that series with its computed y (never typed) |
+| mark `band` | `x: [from, to]`, `label`, `color`: a faint band over an x range |
+| mark `text` | `x`, `y`, `label`: a plain label |
+| readout | `label`, `expr` (number or expression of the parameters), `unit`, `digits` |
+| preset | `label`, `set` (`{ "f": 0.1 }`, each value in the parameter's range) |
+
+Mark labels are plain text (no TeX). Values in marks and readouts may use the parameters, never x.
+
+**Labels and TeX.** Axis, series and parameter labels may hold `$...$`. Inside JSON a backslash is written twice (`"$\\alpha$"`): a single backslash before `f`, `t`, `b`, `n` or `r` is a control character that silently eats the command (`"\frac"` becomes a form feed and "rac"), so any control character in a string is an error (G4).
+
+**Expressions** (`fn`, mark values, readouts), compiled by `src/lib/graphExpr.ts`, never by `eval`:
+
+| Part | What is allowed |
+| :- | :- |
+| Operators | `+ - * /`, `^` (right associative; `-x^2` is `-(x^2)`), brackets, comparisons `< <= > >= == !=` (give 1 or 0) |
+| Names | the x variable, the parameters, `pi`, `e` |
+| Functions | `abs sqrt exp ln log2 log10 floor ceil round` (one value), `min max pow` (two), `clamp(v, lo, hi)`, `if(test, a, b)` |
+| Not allowed | strings, `**`, implicit products (`2x`), a leading `+`, logical words (use `min`, `max` or a product of comparisons), any other name |
+| Limits | 160 characters, nesting depth 24 |
+
+An expression that does not compile is an error with its character position (G4). Where it gives no finite number (a division by zero) the line breaks and the readout says "no value". A function series is evaluated at 161 positions, or exactly on the `snap` grid when that has at most 160. A graph is numeric or categorical, never both.
+
+**Limits** (G6): 5 series by hue, 6 in a ramp, 40 points per data series, 3 parameters, 6 marks, 3 readouts, 4 presets, 12 categories, 4000 characters of spec. A chart that needs more is two graphs, or a TikZ figure.
+
+**Numbering, references, links.** A graph takes the next figure number in document order, shared with diagrams; `{{fig:id}}` prints "Figure 12" and `[text](#fig:id)` links to it, across part files. A link may set sliders: `[raise $f$ to 0.95](#fig:l1-amdahl-curve?f=0.95)`, pairs joined by `&` (`#fig:gx-two?a=2&b=0.5`), each a parameter of that graph, in range and on a step (G5). With the graph mostly on screen (or its pinned copy showing) it sets the values at once and marks the slider rows for about a second; otherwise it first goes to the figure. The text then says what to watch.
+
+**Pins.** `{pin:<id>}` takes a graph id like a diagram id (section 8.8), and the reader's Pin and ⌥D pin it as `fig:<id>`. A worked example that reads several values off one curve is a good case for a section pin.
+
+**Search** finds a graph by its caption and by its axis, series and parameter labels. `why` is never indexed.
+
+**Colours.** The six names above are the only colours. They keep their names in every look the reader chooses (Graph colours, `references/UI_DECISIONS.md` A.8); a caption or note names a hue only with those words, only a hue the graph has, and in a ramp graph only blue (G14). The project's meanings of section 16 hold.
+
+**Where the data lives:** inline in the part file, always. There is no `web-content/graphs/` folder, no generated file and no build step; `publish.ts` only checks.
+
+A chart redrawn from a slide, as an ordered family (values read from slide 27):
+
+````md
+:::graph l30a-block-size-chart
+Miss rate against block size for five cache sizes, with values read from the chart on slide 27.
+
+```graph
+{
+  "why": "Each line falls and then rises again, and the rise is steep for a small cache and absent for a large one; the table gives the 20 numbers but not that shape.",
+  "from": "L30-27",
+  "x": { "label": "Block size", "unit": "bytes", "min": 4, "max": 256, "scale": "log2", "ticks": [4, 16, 64, 256] },
+  "y": { "label": "Miss rate", "unit": "%", "min": 0, "max": 40 },
+  "colors": "ramp",
+  "series": [
+    { "id": "k1", "label": "1 KB", "data": [[4, 37.5], [16, 22], [64, 18.5], [256, 27]] },
+    { "id": "k8", "label": "8 KB", "data": [[4, 16], [16, 10], [64, 7.5], [256, 8]] },
+    { "id": "k16", "label": "16 KB", "data": [[4, 11.5], [16, 6], [64, 5], [256, 6]] },
+    { "id": "k64", "label": "64 KB", "data": [[4, 5.5], [16, 3], [64, 2], [256, 2]] },
+    { "id": "k256", "label": "256 KB", "data": [[4, 2.5], [16, 1], [64, 1], [256, 1]] }
+  ]
+}
+```
+:::
+````
+
+Stacked bars over categories:
+
+````md
+:::graph l30a-stall-share
+Clock cycles per instruction for the three machines of slide 31, split into execution and memory stalls.
+
+```graph
+{
+  "why": "The stall parts stay the same height when the base CPI halves, and double when the clock doubles, so the share of the bar that is waiting grows; the results table lists the totals but not the shares side by side.",
+  "from": "own",
+  "x": { "label": "Machine", "categories": ["As given", "CPI 1", "Doubled clock"] },
+  "y": { "label": "Cycles per instruction", "min": 0, "max": 5 },
+  "stack": true,
+  "series": [
+    { "id": "base", "label": "Execution", "data": [2, 1, 2], "color": "grey" },
+    { "id": "ic", "label": "Instruction cache stalls", "data": [0.8, 0.8, 1.6], "color": "blue" },
+    { "id": "dc", "label": "Data cache stalls", "data": [0.576, 0.576, 1.152], "color": "amber" }
+  ],
+  "digits": 3
+}
+```
+:::
+````
+
+`node web-app/scripts/graph-checks.ts web-content/partN.md --table <id>` prints the data table the page shows for a graph at its authored values: recompute every value the text reads off it.
 
 ## 8. Slide markers
 
@@ -347,7 +518,7 @@ A pin marker asks the page to hold one figure in the side panel while the reader
 {pin:none}                no figure beside this stretch
 ```
 
-- The body is the id of one `:::diagram` of this page (any part file of it; the file's prefix rule P1 does not apply to it), or `none`. No spaces, lower case, one id (a comma list is an error). A figure of another page of a split course cannot be pinned (FP2).
+- The body is the id of one `:::diagram` or `:::graph` of this page (any part file of it; the file's prefix rule P1 does not apply to it), or `none`. No spaces, lower case, one id (a comma list is an error). A figure of another page of a split course cannot be pinned (FP2).
 - **On a `##` or `###` heading**, after the slide marker and before the id: `### Reading the Shift {slides:L2-9} {pin:p2-demand-shift} {#p2-shift-read}`. The stretch is that heading's section: a `##` runs to the next `##` or `#` (through the `###` headings inside it), a `###` to the next heading of any level.
 - **On a line of its own**, at the first column, with a blank line before and after, between two top level blocks. The stretch runs from the next block to the next heading of any level or the next lone pin marker. A lone slide marker and a lone pin marker may both stand above the same block, each on its own line, in either order. A lone pin marker followed at once by another one, or by the end of the file, is dropped (FP3).
 - The innermost marker decides (a lone marker over a `###` over a `##`), and when its stretch ends the one around it applies again. `{pin:none}` is a stretch like any other: a lone `{pin:none}` ends a pin early, and `### Title {pin:none} {#id}` keeps one subsection of a pinned `##` section free.
@@ -360,7 +531,7 @@ A pin marker asks the page to hold one figure in the side panel while the reader
 | Rule | What | Level |
 | :- | :- | :- |
 | FP1 | Marker grammar and placement (above); also a marker inside a code fence | error |
-| FP2 | The id is not a `:::diagram` of this page | error |
+| FP2 | The id is not a `:::diagram` or `:::graph` of this page | error |
 | FP3 | Empty stretch: no block is pinned (a heading or another marker follows at once, the file ends, or the figure is the last block of its own stretch) | error |
 | FP4 | The figure comes after the end of the stretch (a later section, or a later part file in the order of `config.parts`) | error |
 | FP5 | A stretch with fewer than 3 pinned blocks and under 120 words (a question's words include its solution) | warning |
@@ -500,6 +671,7 @@ int x = count--;   /* "--" is fine inside code */
 | no fill | unshaded |
 
 - Keep a hue's meaning fixed within a project (for example green for allowed or safe, red for refused or wrong, blue for the item in focus) and say it once in the text.
+- The same six names (blue, red, green, amber, violet, grey) are the `color` values of a graph (section 7.10), and series follow the project's meanings where one applies. A graph's note names a series by its label first and may add the hue ("the 8 KB line, in violet"); a hue alone ("the amber line") is not enough, and a hue the graph does not have is warned (G14).
 - Labels `\small` or larger, sans serif (`font=\sffamily\small`), never `\tiny`. Width under about 16.5 cm. Thin lines (0.6 to 0.8 pt), `Stealth` arrow tips, rounded corners.
 - Check the TikZ alone with `tex/build-part.sh partN` (compiles in `/tmp`, writes `tex/build/partN.pdf`), look at every page, then `python3 -I tex/extract_diagrams.py partN` writes the SVGs.
 
@@ -511,20 +683,23 @@ int x = count--;   /* "--" is fine inside code */
 | Block id (box, question, steps, recap, widget, paragraph) | same | yes | project | end of the opener line or of the paragraph's last line |
 | Question id | same | yes | project | end of the `:::question` line; also the Practice key |
 | Diagram id | same | yes | project | `:::diagram <id>` and `\begin{diagram}{<id>}` |
+| Graph id | same | yes | project, shared with diagram ids | `:::graph <id>` |
+| Graph slider link | a graph id, `?`, `name=value` pairs joined by `&` | no (a reference) | | `[text](#fig:<id>?name=value)` (7.10) |
 | First chapter id of a part | same | yes | project | the first `#` heading; fixed by the brief and in the registry |
 | Slide key | `L2-7` | no | | markers and `#slide:` links |
-| Pin marker | a diagram id or `none` | no (a reference) | | heading lines and lone lines (8.8) |
+| Pin marker | a diagram or graph id, or `none` | no (a reference) | | heading lines and lone lines (8.8) |
 | Widget id and keys | from the preset tables | no | | `:::widget` and `#try:` |
 
 ## 18. What the checker reports
 
 `node web-app/scripts/check-content.ts --strict --slides` must end with 0 errors before anything is published. Besides the rules above:
 
-- Figures: at least `checks.minFigures` (or exactly `checks.exactFigures`); questions: at least `checks.minQuestions`. While a part file is missing these are warnings.
+- Figures: at least `checks.minFigures` (or exactly `checks.exactFigures`); questions: at least `checks.minQuestions`. While a part file is missing these are warnings. Figures counted are diagrams and graphs that redraw a slide; a graph of the writer's own (`"from": "own"`) never counts, so no target is met by adding one.
 - Verified numbers (`checks.verified`): each listed substring must stay in its file (spaces ignored). Never remove one.
 - A part file listed in the config but missing: an error with `--strict` (P4). A `part*.md` in `web-content/` that the config does not list (an old copy): an error (P5); parts are edited in place, and any copy lives outside `web-content/`.
 - Course plan rules CP0 to CP6 (section 8.7) and S9 (section 8.4).
 - Pin marker rules FP1 to FP8 (section 8.8).
+- Graph rules G1 to G17 (section 7.10; the table with levels is in `MECHANICAL_CHECKS.md`, "Graphs"): G1 to G9 are errors, G10 to G14 and G17 warnings, G15 and G16 read items. Printed as `web-content/<file>:<line>: <message> (Gn)`; dormant while no part file has a `:::graph`; the summary line adds `N graph(s) (M own)`. A graph is also a figure for the existing rules: it needs its `:::explain` (F1, F2, F4), its `{{fig:id}}` (F3, D1), S5, FP1 to FP8, P1 on its id, and KaTeX on its rule and labels.
 - Writing warnings (never errors): navigation wording ("the table below", "the figure above", "next section"); colour words in figure notes; a figure note over 110 words; a formula of some substance written four or more times in one `##` section outside questions. See section 19 for the two that conflict with the spec.
 - `node web-app/scripts/explain-checks.ts web-content/partN.md --claims` (from the project folder) runs the explanation checks of `references/MECHANICAL_CHECKS.md` on one file and prints the claim, names and long-sentence work lists of spec section 12. `check-content.ts` runs the same rules on every part (without the work lists). On a brief (`node web-app/scripts/explain-checks.ts WRITING_BRIEF.md`) it runs rule B1, the banned brief phrases.
 

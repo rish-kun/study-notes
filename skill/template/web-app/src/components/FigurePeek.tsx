@@ -10,6 +10,7 @@ import { altKey } from '../lib/keys';
 import { Modal } from './Modal';
 import { Blocks, Inl } from './Render';
 import { IconClose, IconLeft, IconRight } from './Icons';
+import { GraphView } from 'virtual:notes-graphs';
 
 /* ------------------------------------------------------------ figure peek
    A near full viewport overlay for one diagram, with zoom and pan.
@@ -78,8 +79,10 @@ export function FigurePeek() {
   };
 
   const tone = useDiagramTone();
-  const url = fig ? diagramUrl(fig.id, tone) : null;
-  const size = fig ? diagramSize(fig.id) : null;
+  // a graph is redrawn at the stage's size: no zoom group, no Diagram style (ratings/graphs/SPEC.md 6)
+  const isGraph = !!fig && !!fig.graph;
+  const url = fig && !isGraph ? diagramUrl(fig.id, tone) : null;
+  const size = fig && !isGraph ? diagramSize(fig.id) : null;
   const hasExplain = !!fig && !!fig.explain && fig.explain.length > 0;
   const arrange = size && size.w / size.h >= TOP_ASPECT ? 'top' : 'side';
   // same rule as the inline figure: two columns only for a long note of two or more blocks
@@ -349,6 +352,7 @@ export function FigurePeek() {
               </button>
             </div>
 
+            {!isGraph && (
             <div className="peek-zoom" role="group" aria-label="Zoom" title={ZOOM_HINT} aria-describedby="peek-zoom-hint">
               <span id="peek-zoom-hint" className="sr-only">
                 {ZOOM_HINT}
@@ -386,6 +390,7 @@ export function FigurePeek() {
                 Fit
               </button>
             </div>
+            )}
 
             {hasExplain && (
               <button
@@ -400,6 +405,7 @@ export function FigurePeek() {
             )}
 
             {/* FG2: one segmented choice, labelled as the Aa panel labels it */}
+            {!isGraph && (
             <div className="peek-figstyle">
               <span className="peek-figstyle-label" id="peek-figstyle-label">
                 Diagram style
@@ -423,8 +429,9 @@ export function FigurePeek() {
                 </button>
               </div>
             </div>
+            )}
 
-            {url && size && (
+            {(isGraph || (url && size)) && (
               <button
                 type="button"
                 className="peek-chip peek-pin"
@@ -458,6 +465,7 @@ export function FigurePeek() {
                 ref={setStage}
                 className="peek-stage"
                 data-pan={canPan ? '1' : undefined}
+                data-graph={isGraph ? '' : undefined}
                 data-dragging={dragging ? '1' : undefined}
                 tabIndex={canPan ? 0 : -1}
                 aria-label={canPan ? 'Zoomed diagram. Scroll or drag to pan.' : undefined}
@@ -469,7 +477,9 @@ export function FigurePeek() {
                 onDoubleClick={onDoubleClick}
               >
                 <div className="peek-canvas">
-                  {url && size ? (
+                  {isGraph ? (
+                    <GraphView key={fig.id} fig={fig} view="peek" fitH={box ? box.h - 2 * PAD : 0} />
+                  ) : url && size ? (
                     <img
                       key={fig.id}
                       ref={imgRef}
@@ -505,11 +515,11 @@ export function FigurePeek() {
                 ref={textRef}
                 tabIndex={0}
                 role="note"
-                aria-label={`Reading the diagram, Figure ${fig.n}`}
+                aria-label={`Reading the ${isGraph ? 'graph' : 'diagram'}, Figure ${fig.n}`}
                 data-cols={arrange === 'top' && longNote ? '2' : undefined}
               >
                 <div className="peek-text-flow" key={fig.id}>
-                  <p className="explain-label">Reading the diagram</p>
+                  <p className="explain-label">Reading the {isGraph ? 'graph' : 'diagram'}</p>
                   <Blocks blocks={fig.explain!} nested />
                 </div>
               </div>

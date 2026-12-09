@@ -40,7 +40,13 @@
 // subject already uses. It also refuses a page over GitHub's 100 MB file limit
 // (warns over 50 MB), a page that contains the local home folder path (the repo
 // is public), a hash that differs from --expect, and titles with an em or en dash.
-// It installs nothing and never touches git: it prints the commit and push to run (stats only reads\n// GitHub through gh).
+// It installs nothing and never touches git: it prints the commit and push to run (stats only reads
+// GitHub through gh).
+//
+// The home page also has a Settings panel (Ask AI about a selection: ChatGPT or Claude, and the
+// prompt), saved in the browser under study-notes:site-prefs, a key that belongs to no subject and
+// that every notes page on the site reads (web-app src/lib/askCore.ts and askPrefs.ts). So the
+// storage prefix "study-notes" is reserved: add refuses a page that uses it.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -181,6 +187,285 @@ export function setupPrompt(m: Manifest): string {
   ].join('\n');
 }
 
+/** The storage prefix no subject may use: the site wide settings key study-notes:site-prefs (Ask AI) is not a subject's. */
+export const RESERVED_PREFIX = 'study-notes';
+
+// The Settings panel's script (Ask AI about a selection), in a script element of its own after the
+// first one: site.check.ts requires the first script to hold no address at all, and tests this one
+// the same way once the two prompt addresses are taken out. Nowhere the letters u, r, l and "(" in
+// a row (the page's case blind check for CSS url( would see them), so the link maker is linkFor.
+// Its key, standard prompt, limits, addresses, image line, validateTemplate, contextBlock (with its
+// excerpt cutting) and fillTemplate are a copy of the notes app's web-app/src/lib/askCore.ts;
+// site.check.ts runs this script in node:vm and compares. The prompt carries only what an assistant
+// that never saw the notes can use: the subject, the topic in words, the question, key idea,
+// paragraph, caption or table header the text needs, for a few words the sentence around them, and
+// one line when the slide image is on the clipboard. No backquote and no dollar sign before a brace
+// in the script: it sits in a template literal here (a backquote is written \x60).
+export const SETTINGS_SCRIPT = String.raw`
+// Settings: which assistant the Ask button of the notes opens, and the prompt it sends. Saved in this
+// browser for every subject on this site under one key that no subject owns; the notes pages read it.
+var askSettings = (function () {
+  var KEY = 'study-notes:site-prefs';
+  var STANDARD = 'This text is from my own course notes on {subject}. Explain the concept or the question in simple terms, in depth, without using complicated terms. If you use any terms then explain that. You may assume that I know the basic terms which are required so no need to explain everything from scratch. Use visuals, SVGs, or in-chat visualisations wherever possible to make the explanation easier.\n{context}\n\nText:\n"""\n{selection}\n"""';
+  var TEMPLATE_MAX = 1200;
+  var PLACEHOLDERS = ['selection', 'context', 'subject', 'lecture', 'section'];
+  var REMOVED = ['part', 'slide', 'page'];
+  var ADDRESS = { chatgpt: 'https://chatgpt.com/?q=', claude: 'https://claude.ai/new?q=' };
+  var NAME = { chatgpt: 'ChatGPT', claude: 'Claude' };
+  function validateTemplate(t) {
+    var s = typeof t === 'string' ? t : '', error = '', unknown = [], removed = [], re = /\{([A-Za-z][A-Za-z0-9_]+)\}/g, m, list;
+    if (!s.trim()) error = 'empty';
+    else if (s.indexOf('{selection}') === -1) error = 'selection';
+    else if (s.length > TEMPLATE_MAX) error = 'long';
+    while ((m = re.exec(s))) {
+      list = REMOVED.indexOf(m[1]) !== -1 ? removed : PLACEHOLDERS.indexOf(m[1]) === -1 ? unknown : null;
+      if (list && list.indexOf(m[0]) === -1) list.push(m[0]);
+    }
+    return { ok: !error, error: error, unknown: unknown, removed: removed };
+  }
+  var CONTEXT_MAX = 1200;
+  var IMAGE_LINE = 'The image I will paste is the lecture slide this text is based on.';
+  function topicOf(lecture, section) {
+    var lec = (lecture || '').trim(), sec = (section || '').trim();
+    if (!lec) return sec;
+    if (!sec) return lec;
+    return sec.split(' > ')[0].toLowerCase().indexOf(lec.toLowerCase()) !== -1 ? sec : lec + ' > ' + sec;
+  }
+  // excerpts are cut at a sentence end, else at white space outside formulas (askCore.ts clipStart, clipEnd)
+  var ABBREV = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf|approx|fig|eq|no|resp|al)\.$/i;
+  function oneLine(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function dollars(s) { return (s.replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g, '').replace(/\x60[^\x60\n]*\x60/g, '').replace(/\\\$/g, '').match(/\$/g) || []).length; }
+  function sentenceEnds(s) {
+    var ends = [], re = /[.!?]["')\]]*(?=\s|$)/g, m, at;
+    while ((m = re.exec(s))) {
+      at = m.index + m[0].length;
+      if (dollars(s.slice(0, at)) % 2) continue;
+      if (s.charAt(m.index) === '.' && ABBREV.test(s.slice(0, m.index + 1))) continue;
+      ends.push(at);
+    }
+    return ends;
+  }
+  function keepEnd(s, n) {
+    if (s.length <= n) return s;
+    for (var i = s.length - n + 3; i < s.length; i++) if (/\s/.test(s.charAt(i)) && dollars(s.slice(i)) % 2 === 0) return '...' + s.slice(i + 1);
+    return '';
+  }
+  function keepStart(s, n) {
+    if (s.length <= n) return s;
+    for (var i = n - 3; i > 0; i--) if (/\s/.test(s.charAt(i)) && dollars(s.slice(0, i)) % 2 === 0) return s.slice(0, i) + '...';
+    return '';
+  }
+  function closeOpen(s) {
+    if ((s.match(/\x60\x60\x60/g) || []).length % 2) s += '\n\x60\x60\x60';
+    if ((s.match(/\$\$/g) || []).length % 2) s += '\n$$';
+    return s;
+  }
+  function clipStart(s, n) {
+    s = s.trim();
+    if (s.length <= n) return s;
+    if (n < 40) return '';
+    var ends = sentenceEnds(s).filter(function (e) { return e + 4 <= n; }), at = ends.length ? ends[ends.length - 1] : -1;
+    return closeOpen(at >= n / 2 ? s.slice(0, at) + ' ...' : keepStart(s, n));
+  }
+  function clipEnd(s, n) {
+    s = s.trim();
+    if (s.length <= n) return s;
+    if (n < 40) return '';
+    var ends = sentenceEnds(s), at, i;
+    for (i = 0; i < ends.length; i++) if (ends[i] < s.length && s.length - ends[i] + 4 <= n) { at = ends[i]; break; }
+    return at !== undefined && s.length - at >= n / 2 ? '... ' + s.slice(at).trim() : keepEnd(s, n);
+  }
+  function contextBlock(v) {
+    var lines = [], topic = topicOf(v.lecture || '', v.section || ''), room = CONTEXT_MAX, held = [];
+    function take(s, most, fromEnd) {
+      var t = s ? (fromEnd ? clipEnd : clipStart)(s, Math.min(most, room)) : '';
+      room -= t.length;
+      return t;
+    }
+    if (topic) lines.push('Topic: ' + topic);
+    var q = take((v.question || '').trim(), CONTEXT_MAX);
+    if (q) {
+      lines.push((v.inSolution ? 'The text is from the worked solution to this question:' : 'Question:') + '\n"""\n' + q + '\n"""');
+      held.push(q);
+    }
+    var sum = take(oneLine(v.summary), 700), bef = sum ? '' : take(oneLine(v.before), 700, true);
+    if (sum) lines.push('Summary of the topic: "' + sum + '"');
+    if (bef) lines.push('Paragraph before the text: "' + bef + '"');
+    held.push(sum, bef);
+    var cap = take(oneLine(v.caption), 400);
+    if (cap) lines.push('The text explains a figure captioned: "' + cap + '"');
+    var head = take(oneLine(v.tableHead), 400);
+    if (head) lines.push('Table header: ' + head);
+    var row = take(oneLine(v.tableRow), 600);
+    if (row) lines.push('Table row: ' + row);
+    held.push(cap, row);
+    var around = oneLine(v.around);
+    if (around && !held.some(function (h) { return !!h && oneLine(h).indexOf(around) !== -1; })) lines.push('Surrounding text, for context: "' + v.around + '"');
+    if (v.image) lines.push(IMAGE_LINE);
+    return lines.join('\n');
+  }
+  function fillTemplate(t, v) {
+    var all = { selection: v.selection || '', subject: v.subject || '', lecture: v.lecture || '', section: v.section || '', context: contextBlock(v), part: '', slide: '', page: '' };
+    return String(t)
+      .replace(/\{(selection|context|subject|lecture|section|part|slide|page)\}/g, function (_m, k) { return all[k]; })
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  function linkFor(ai, prompt) { return ADDRESS[ai] + encodeURIComponent(prompt); }
+  var api = { key: KEY, standard: STANDARD, templateMax: TEMPLATE_MAX, contextMax: CONTEXT_MAX, imageLine: IMAGE_LINE, address: ADDRESS, validateTemplate: validateTemplate, contextBlock: contextBlock, fillTemplate: fillTemplate, linkFor: linkFor };
+
+  var box = document.getElementById('settings');
+  if (!box) return api;
+  function get(id) { return document.getElementById(id); }
+  var radios = { chatgpt: get('ask-ai-chatgpt'), claude: get('ask-ai-claude') };
+  var area = get('ask-prompt'), reset = get('ask-reset'), status = get('ask-status'), note = get('ask-unknown'), preview = get('ask-preview'), gone = get('ask-removed'), tryIt = get('ask-try'), image = get('ask-image');
+  var subject = box.getAttribute('data-subject') || 'Physics';
+  var SAMPLE = { subject: subject, lecture: 'Example topic', section: 'Example section > Example heading', summary: 'The key idea of the section, or else the paragraph before the text, goes here.', around: 'In the notes, the words you select are sent with the sentence around them when you select only a few.', selection: 'the words you select' };
+  function sample() {
+    var s = {}, k;
+    for (k in SAMPLE) if (Object.prototype.hasOwnProperty.call(SAMPLE, k)) s[k] = SAMPLE[k];
+    s.image = image.checked;
+    return s;
+  }
+  var ERR = {
+    empty: 'Not saved: the prompt is empty.',
+    selection: 'Not saved: the prompt needs {selection}, the place where your selected text goes.',
+    long: 'Not saved: keep the prompt under 1,200 characters so the selection still fits in the link.'
+  };
+  var blocked = false, timer = 0;
+  // the stored blob, {"v":1,"sections":{...}}; other sections are kept as they are
+  function readBlob() {
+    var raw = null, b = null, out = { v: 1, sections: {} };
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { blocked = true; }
+    try { b = raw ? JSON.parse(raw) : null; } catch (e) { b = null; }
+    var secs = b && typeof b === 'object' ? b.sections : null;
+    if (secs && typeof secs === 'object' && !Array.isArray(secs)) {
+      for (var k in secs) {
+        if (Object.prototype.hasOwnProperty.call(secs, k) && secs[k] && typeof secs[k] === 'object' && !Array.isArray(secs[k])) out.sections[k] = secs[k];
+      }
+    }
+    return out;
+  }
+  // read, merge, write: a notes page may have changed the other field meanwhile
+  function save(change) {
+    var b = readBlob(), a = {}, cur = b.sections.ask || {};
+    for (var k in cur) if (Object.prototype.hasOwnProperty.call(cur, k)) a[k] = cur[k];
+    change(a);
+    b.sections.ask = a;
+    try { window.localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) { blocked = true; }
+  }
+  function say(text) { status.textContent = blocked ? 'This browser does not let the page save settings.' : text; }
+  function currentAi() { return radios.claude.checked ? 'claude' : 'chatgpt'; }
+  function pickAi(ai) { radios.chatgpt.checked = ai !== 'claude'; radios.claude.checked = ai === 'claude'; }
+  function unknownLine(u) {
+    if (!u.length) return '';
+    var list = u.length === 1 ? u[0] : u.slice(0, -1).join(', ') + ' and ' + u[u.length - 1];
+    return list + (u.length === 1 ? ' is not a placeholder, so it will be sent as written.' : ' are not placeholders, so they will be sent as written.');
+  }
+  function removedLine(u) {
+    if (!u.length) return '';
+    var list = u.length === 1 ? u[0] : u.slice(0, -1).join(', ') + ' and ' + u[u.length - 1];
+    return list + (u.length === 1 ? ' is no longer filled in and is' : ' are no longer filled in and are') + ' left out of the prompt, because the AI cannot see your notes, slides or lectures.';
+  }
+  // the preview, the Try link, Reset and the marks follow the text as it is typed
+  function refresh() {
+    var t = area.value, v = validateTemplate(t), ai = currentAi(), filled = fillTemplate(t, sample());
+    preview.textContent = filled;
+    tryIt.textContent = 'Try it in ' + NAME[ai];
+    if (v.ok) { tryIt.setAttribute('href', linkFor(ai, filled)); tryIt.removeAttribute('aria-disabled'); }
+    else { tryIt.removeAttribute('href'); tryIt.setAttribute('aria-disabled', 'true'); }
+    reset.disabled = t === STANDARD;
+    if (v.ok) area.removeAttribute('aria-invalid');
+    else area.setAttribute('aria-invalid', 'true');
+    note.textContent = unknownLine(v.unknown);
+    note.hidden = !v.unknown.length;
+    gone.textContent = removedLine(v.removed);
+    gone.hidden = !v.removed.length;
+    return v;
+  }
+  function savePrompt() {
+    var t = area.value;
+    if (!validateTemplate(t).ok) return;
+    save(function (a) { if (t === STANDARD) delete a.prompt; else a.prompt = t; });
+    say('Saved in this browser.');
+  }
+  area.addEventListener('input', function () {
+    var v = refresh();
+    clearTimeout(timer);
+    if (!v.ok) { say(ERR[v.error]); return; }
+    say('');
+    timer = setTimeout(savePrompt, 400);
+  });
+  reset.addEventListener('click', function () {
+    clearTimeout(timer);
+    area.value = STANDARD;
+    save(function (a) { delete a.prompt; });
+    refresh();
+    say('Saved in this browser.');
+  });
+  ['chatgpt', 'claude'].forEach(function (ai) {
+    radios[ai].addEventListener('change', function () {
+      if (!radios[ai].checked) return;
+      save(function (a) { a.ai = ai; });
+      refresh();
+      say('Saved in this browser.');
+    });
+  });
+  // the slide image: on unless stored as false
+  image.addEventListener('change', function () {
+    var on = image.checked;
+    save(function (a) { if (on) delete a.image; else a.image = false; });
+    refresh();
+    say('Saved in this browser.');
+  });
+  // from storage: on load, and when a notes page (another tab) changes the choice
+  function load() {
+    var a = readBlob().sections.ask || {};
+    pickAi(a.ai === 'claude' ? 'claude' : 'chatgpt');
+    image.checked = a.image !== false;
+    if (document.activeElement !== area) area.value = typeof a.prompt === 'string' ? a.prompt : STANDARD;
+    var v = refresh();
+    if (!v.ok) say(ERR[v.error]);
+    else if (blocked) say('');
+  }
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) load(); });
+  load();
+  box.hidden = false;
+  if (location.hash === '#settings' && box.scrollIntoView) box.scrollIntoView();
+  return api;
+})();
+`;
+
+/** The Settings panel (Ask AI about a selection), hidden until its script runs. `subject`: the preview's sample subject. */
+function settingsSection(subject: string): string {
+  return `  <section class="how settings" id="settings" data-subject="${esc(subject || 'Physics')}" hidden>
+    <h2>Settings</h2>
+    <div class="box">
+      <h3>Ask AI about a selection</h3>
+      <p>Select text in the notes and an Ask button appears next to it. It opens ChatGPT or Claude in a new tab with the prompt below, your selection, the subject and topic it is from, and the notes around it that it needs. Nothing is sent until you click.</p>
+      <fieldset>
+        <legend class="field">Ask with</legend>
+        <label class="opt"><input type="radio" name="ask-ai" value="chatgpt" id="ask-ai-chatgpt"> ChatGPT</label>
+        <label class="opt"><input type="radio" name="ask-ai" value="claude" id="ask-ai-claude"> Claude</label>
+      </fieldset>
+      <p class="field-row"><label class="opt"><input type="checkbox" id="ask-image" aria-describedby="ask-image-help" checked> Attach the slide image</label></p>
+      <p class="hint" id="ask-image-help">When the text follows a lecture slide, Ask also copies that slide: press Cmd+V on a Mac, Ctrl+V elsewhere, in the chat to attach it. Saved offline copies send text only.</p>
+      <label class="field" for="ask-prompt">Prompt</label>
+      <textarea id="ask-prompt" rows="7" spellcheck="true" aria-describedby="ask-help ask-unknown ask-removed ask-status"></textarea>
+      <p class="hint" id="ask-help">Write {selection} where the selected text should go. You can also use {context} (the topic; the question, key idea, paragraph before, caption or table header the text needs; for a few words the sentence around them; and a line about the slide image), {subject}, {lecture} and {section}.</p>
+      <p class="hint" id="ask-unknown" hidden></p>
+      <p class="row"><button type="button" id="ask-reset">Reset to the standard prompt</button><span class="status" id="ask-status" role="status" aria-live="polite"></span></p>
+      <p class="field" id="ask-preview-label">Preview</p>
+      <pre id="ask-preview" aria-labelledby="ask-preview-label"></pre>
+      <p class="hint" id="ask-removed" hidden></p>
+      <p class="row"><span class="hint">With a sample selection. In the notes the real topic and notes are filled in, in words: the prompt names no slide or lecture numbers.</span><a class="btn" id="ask-try" target="_blank" rel="noopener noreferrer" aria-disabled="true">Try it in ChatGPT</a></p>
+      <p class="hint last">Saved in this browser for every subject on this site. A saved offline copy keeps its own choice and uses the standard prompt.</p>
+    </div>
+  </section>
+`;
+}
+
 /** `icons`: each subject's page icon (subjectIcons); a card without one shows favicon.png. */
 export function renderIndex(m: Manifest, icons: Record<string, string> = {}): string {
   // one card per course: a page that continues another is listed on the first page's card
@@ -233,12 +518,12 @@ export function renderIndex(m: Manifest, icons: Record<string, string> = {}): st
   /* the notes app's palette and type (web-app/src/styles.css), so the first click stays in one product */
   :root {
     --bg: #fbfaf7; --paper: #ffffff; --ink: #1d1c1a; --muted: #5d5a53; --rule: #e0dcd2;
-    --accent: #1f5f8b; --accent-ink: #ffffff;
+    --accent: #1f5f8b; --accent-ink: #ffffff; --warn: #b23b3b;
     --serif: "Iowan Old Style", "Charter", "Source Serif Pro", "Source Serif 4", Georgia, serif;
     --sans: -apple-system, "SF Pro Text", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #15171a; --paper: #1c1f23; --ink: #e9e6e0; --muted: #a5a199; --rule: #32373e; --accent: #80b6dc; --accent-ink: #0f171d; }
+    :root { --bg: #15171a; --paper: #1c1f23; --ink: #e9e6e0; --muted: #a5a199; --rule: #32373e; --accent: #80b6dc; --accent-ink: #0f171d; --warn: #e58e88; }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -284,11 +569,30 @@ export function renderIndex(m: Manifest, icons: Record<string, string> = {}): st
   .copy { position: absolute; top: 8px; right: 8px; height: 28px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); font: 600 .75rem/1 var(--sans); cursor: pointer; }
   .copy:hover { border-color: var(--muted); }
   .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .settings .box { margin-top: .6rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 24px; }
+  .settings .box h3 { margin: 0 0 .3rem; }
+  .settings .field { display: block; margin: 1.1rem 0 .4rem; padding: 0; font-weight: 600; color: var(--ink); }
+  .settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .settings .opt { display: inline-flex; align-items: center; gap: 6px; margin: 0 18px 0 0; min-height: 32px; color: var(--ink); cursor: pointer; }
+  .settings input[type="radio"], .settings input[type="checkbox"] { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+  .settings .field-row { margin: .8rem 0 0; }
+  .settings textarea { display: block; width: 100%; margin: 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); font: .9rem/1.5 var(--sans); resize: vertical; }
+  .settings textarea[aria-invalid="true"] { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+  .settings .hint { margin: .45rem 0 0; font-size: .8125rem; color: var(--muted); }
+  .settings .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: .6rem 0 0; }
+  .settings .row .hint { margin: 0; flex: 1 1 14rem; }
+  .settings button, .settings .btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); font: 600 .8125rem/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .settings button:hover:not(:disabled), .settings .btn[href]:hover { border-color: var(--muted); text-decoration: none; }
+  .settings button:disabled, .settings .btn:not([href]) { opacity: .5; cursor: default; }
+  .settings button:focus-visible, .settings textarea:focus-visible, .settings input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .settings pre { margin: 0; padding: 10px 12px; max-height: 16rem; overflow: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; font: .85rem/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .settings .status { font-size: .8125rem; color: var(--muted); }
+  .settings .last { margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
   .repo { margin: .15rem 0 0; font-size: .9rem; }
   .repo a, footer a { color: var(--accent); text-decoration: none; }
   .repo a:hover, footer a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .8rem; color: var(--muted); }
-  @media (max-width: 40rem) { main { padding: 2.5rem 1rem 2rem; } header { margin-bottom: 2rem; } }
+  @media (max-width: 40rem) { main { padding: 2.5rem 1rem 2rem; } header { margin-bottom: 2rem; } .settings .box { padding: 16px; } }
 </style>
 </head>
 <body>
@@ -315,7 +619,7 @@ ${m.skillUrl ? `  <section class="how">
       <button type="button" class="copy" data-copy="setup-prompt">Copy</button>
     </div>
   </section>
-` : ''}  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.${m.repoUrl ? ` <a href="${esc(m.repoUrl)}">Source on GitHub</a>` : ''}</footer>
+` : ''}${settingsSection(courses[0] ? courses[0].s.title : '')}  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.${m.repoUrl ? ` <a href="${esc(m.repoUrl)}">Source on GitHub</a>` : ''}</footer>
 </main>
 <script>
 // Copy buttons: put the text of the element named in data-copy on the clipboard.
@@ -426,6 +730,7 @@ ${m.skillUrl ? `  <section class="how">
   });
 })();
 </script>
+<script id="settings-script">${SETTINGS_SCRIPT}</script>
 </body>
 </html>
 `;
@@ -477,6 +782,7 @@ export function addSubject(repo: string, slug: string, file: string, o: AddOptio
     if (found.length === 1) prefix = found[0];
     else r.errors.push(`cannot tell the page's storage prefix (found: ${found.join(', ') || 'none'}); pass --storage-prefix`);
   }
+  if (prefix === RESERVED_PREFIX) r.errors.push(`storage prefix "${RESERVED_PREFIX}" is reserved: the site wide settings key ${RESERVED_PREFIX}:site-prefs (Ask AI) belongs to no subject. Give the page another storagePrefix`);
   let m: Manifest = { version: 1, subjects: [] };
   try {
     m = readManifest(repo);

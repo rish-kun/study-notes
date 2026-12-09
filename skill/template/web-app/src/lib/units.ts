@@ -164,8 +164,10 @@ function blockEm(b: Block, perLine: number): number {
       // the solution starts closed
       return 6.4 + blocksEm(b.question, CARD_CH);
     case 'figure': {
-      const size = diagramSize(b.id);
       const note = b.explain && b.explain.length ? b.explain : null;
+      // a graph: head, readout, a plot of about 400px, its controls (ratings/graphs/SPEC.md 4.1)
+      if (b.graph) return 2.6 + 30 + (note && b.opts?.layout === 'stack' ? 2.4 + blocksEm(note, CARD_CH) : 0);
+      const size = diagramSize(b.id);
       const capEm = 2.6;
       if (!size || !size.w) return capEm + 18 + (note ? blocksEm(note, CARD_CH) : 0);
       const split = !!note && (b.opts?.layout === 'split' || (b.opts?.layout !== 'stack' && SPLIT_PX / size.w >= 1.5 && size.w / size.h < 3.2));

@@ -65,6 +65,8 @@ const RE_SLIDES_LONE = /^\s*\{\s*slides\s*:[^{}\n]*\}\s*$/;
 const ALIASES: Record<string, string> = {
   key: 'keyidea', idea: 'keyidea', warning: 'pitfall', trap: 'pitfall', q: 'question', answer: 'solution',
   sol: 'solution', figure: 'diagram', fig: 'diagram', explanation: 'explain',
+  // a graph is a figure: the figure rules (F, S5, FP) read it as a diagram (ratings/graphs/SPEC.md 8.4)
+  graph: 'diagram', chart: 'diagram', plot: 'diagram',
 };
 
 const RE_LOOSE = /\{\s*pin\s*:/i; // any attempt at a marker

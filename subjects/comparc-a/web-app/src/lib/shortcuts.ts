@@ -9,6 +9,9 @@
 // beside this passage, or show it again; and Option D (d), with no figure on
 // screen and a section pin in the panel, keeps it pinned. A page without
 // {pin:} markers has neither.
+//
+// Ask AI (lib/ask.ts) adds Option A (a): ask ChatGPT or Claude about the
+// selected text. Option Shift A stays with the pinned diagrams.
 
 import { useEffect } from 'react';
 import { NAV_IDS } from './content';
@@ -34,6 +37,7 @@ import { nudgeHeight, nudgeWidth, panelOpen, resetPanel } from './panel';
 import { cancelLanding } from './jump';
 import { togglePanelFocus } from './panelFocus';
 import { SLIDE_DARK_ON, toggleSlideTone } from './slideTone';
+import { askFromKey } from './ask';
 
 export function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -66,7 +70,8 @@ type Action =
   | 'slidesWindow'
   | 'pin'
   | 'pinsClear'
-  | 'secPin';
+  | 'secPin'
+  | 'ask';
 
 const SINGLE: Record<string, Action> = {
   j: 'next',
@@ -84,6 +89,7 @@ const SINGLE: Record<string, Action> = {
   o: 'slideLarge',
   d: 'pin',
   h: 'secPin',
+  a: 'ask',
 };
 
 const WITH_ALT: Record<string, Action> = {
@@ -102,6 +108,7 @@ const WITH_ALT: Record<string, Action> = {
   KeyO: 'slideLarge',
   KeyD: 'pin',
   KeyH: 'secPin',
+  KeyA: 'ask',
 };
 
 // The key trace (?keys=debug, or keys=debug in the #hash): every key event
@@ -205,6 +212,9 @@ function run(a: Action, viaAlt: boolean) {
       break;
     case 'slidesWindow':
       toggleSlidesWindow();
+      break;
+    case 'ask':
+      askFromKey(); // opens the new tab inside this key handler (a user gesture)
       break;
   }
 }

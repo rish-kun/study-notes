@@ -279,11 +279,6 @@
   "caption": "A direct mapped cache with 4K entries of 4 words: the index selects an entry, the tag check gives Hit, and a multiplexor uses the block offset to pick one word (slide 25).",
   "file": "l30a-multiword-cache.svg"
  },
- "l30a-block-size-chart": {
-  "part": "part14",
-  "caption": "Miss rate against block size for five cache sizes, with values read from the chart on slide 27.",
-  "file": "l30a-block-size-chart.svg"
- },
  "l30a-memory-organisations": {
   "part": "part14",
   "caption": "Three ways to connect main memory to the cache: one word wide (a), four words wide (b), and four interleaved one-word banks sharing a one-word bus (c) (slide 29).",

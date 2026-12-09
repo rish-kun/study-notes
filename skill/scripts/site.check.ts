@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { ASK_ADDRESS, CONTEXT_MAX, IMAGE_LINE, SITE_PREFS_KEY, STANDARD_TEMPLATE, TEMPLATE_MAX, askFromSection, contextBlock, fillTemplate, linkFor, validateTemplate } from '../template/web-app/src/lib/askCore.ts';
 import { addSubject, checkSite, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, subjectIcons } from './site.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -212,6 +214,185 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   ok('check finds a home page whose icons are stale', checkSite(repo3).errors.some((e) => /docs\/index.html is not/.test(e)));
   fs.writeFileSync(pageFile, was);
   ok('without page icons every card falls back to favicon.png', (renderIndex(readManifest(repo3)).match(/src="favicon.png"/g) || []).length === 2);
+}
+
+// the home page Settings panel (Ask AI about a selection: ratings/ask-ai/SPEC.md 6.5 and 9.2)
+{
+  const repo3 = path.join(root, 'repo3'); // the site of the icon checks above, still on disk
+  const m = { version: 1 as const, subjects: [] as never[] };
+  const home = renderIndex(readManifest(repo3), subjectIcons(repo3, readManifest(repo3)));
+  ok('settings: the panel, its two radios, the prompt box, the preview and the standard prompt', home.includes('id="settings"') && (home.match(/<input type="radio" name="ask-ai"/g) || []).length === 2 && home.includes('<textarea id="ask-prompt"') && home.includes('<pre id="ask-preview"') && home.includes(`'${STANDARD_TEMPLATE.replace(/\n/g, '\\n')}'`));
+  ok('settings: "Attach the slide image", a checkbox checked in the markup, with its hint', /<label class="opt"><input type="checkbox" id="ask-image" aria-describedby="ask-image-help" checked> Attach the slide image<\/label>/.test(home) && home.includes('id="ask-image-help"') && home.includes('Cmd+V on a Mac, Ctrl+V elsewhere'));
+  ok('settings: hidden until its script runs, after the existing sections', home.includes('<section class="how settings" id="settings" data-subject="Computer Architecture" hidden>') && home.indexOf('id="settings"') > home.indexOf('<h2>Reading offline</h2>') && home.indexOf('id="settings"') < home.indexOf('<footer>'));
+  ok('settings: the preview subject falls back to Physics', renderIndex(m).includes('data-subject="Physics"'));
+  // the "no external request" check, extended and not loosened: the first script holds no address, the
+  // settings script none but the two prompt addresses, the rest of the page no external reference
+  const scripts = (h: string) => {
+    const first = (h.match(/<script>([\s\S]*?)<\/script>/) || ['', ''])[1];
+    const settings = (h.match(/<script id="settings-script">([\s\S]*?)<\/script>/) || ['', ''])[1];
+    return { first, settings, rest: h.replace(first, '').replace(settings, '') };
+  };
+  const noComments = (s: string) => s.replace(/^\s*\/\/.*$/gm, '');
+  for (const [name, h] of [['with subjects', home], ['empty', renderIndex(m)], ['with the skill link', renderIndex({ ...m, skillUrl: 'https://github.com/someone/notes/releases/latest/download/study-notes-skill.zip', repoUrl: 'https://github.com/someone/notes' })]] as const) {
+    const s = scripts(h);
+    ok(`settings (${name}): two scripts, the settings one second`, !!s.first && !!s.settings && h.indexOf('<script>') < h.indexOf('<script id="settings-script">'));
+    ok(`settings (${name}): the first script holds no address`, !/https?:|\/\//.test(noComments(s.first)));
+    const bare = noComments(s.settings).split(ASK_ADDRESS.chatgpt).join('').split(ASK_ADDRESS.claude).join('');
+    ok(`settings (${name}): the settings script holds no address but the two prompt addresses`, noComments(s.settings).includes(ASK_ADDRESS.chatgpt) && noComments(s.settings).includes(ASK_ADDRESS.claude) && !/https?:|\/\//.test(bare), (bare.match(/.{0,40}(https?:|\/\/).{0,40}/) || [''])[0]);
+    // the skill section's links to GitHub are anchors the reader follows, not requests of the page
+    const ext = name === 'with the skill link' ? /src=["']?(https?:|\/\/)|@import|url\(/i : /(src|href)=["']?(https?:|\/\/)|@import|url\(/i;
+    ok(`settings (${name}): no href= or src= before an address, no @import, no url( in any case`, !ext.test(h.replace(s.first, '').replace(s.settings, '')) && !/(src|href)=["']?(https?:|\/\/)|@import|url\(/i.test(s.settings));
+  }
+  ok('settings: no em or en dash, deterministic', !/[\u2013\u2014]/.test(home) && renderIndex(readManifest(repo3), subjectIcons(repo3, readManifest(repo3))) === home);
+  ok('settings: the home page has no storage prefix', storagePrefixes(home).length === 0 && storagePrefixes(renderIndex(m)).length === 0);
+  ok('settings: the site key is not read as a prefix', storagePrefixes(page('chemnotes', "const s='study-notes:site-prefs';")).join() === 'chemnotes');
+  const reserved = addSubject(repo3, 'sitewide', write('SW.html', page('study-notes')), { title: 'Site', date: '2026-12-09' });
+  ok('settings: add refuses the reserved storage prefix study-notes, naming it', reserved.errors.some((e) => /"study-notes" is reserved/.test(e)) && !fs.existsSync(path.join(repo3, 'docs', 'sitewide')), reserved.errors.join('; '));
+
+  // the script's copy of the app's rules (web-app/src/lib/askCore.ts), run in node:vm with a stub page
+  const script = scripts(home).settings;
+  type El = Record<string, any>;
+  const run = (stored: string | null, opts: { blocked?: boolean; hash?: string } = {}) => {
+    const els: Record<string, El> = {};
+    for (const id of ['settings', 'ask-ai-chatgpt', 'ask-ai-claude', 'ask-image', 'ask-prompt', 'ask-reset', 'ask-status', 'ask-unknown', 'ask-preview', 'ask-removed', 'ask-try']) {
+      const attrs: Record<string, string> = {};
+      const on: Record<string, ((e: unknown) => void)[]> = {};
+      els[id] = {
+        id, hidden: id === 'settings', checked: false, value: '', disabled: false, textContent: '', attrs,
+        setAttribute: (k: string, v: unknown) => { attrs[k] = String(v); },
+        getAttribute: (k: string) => (k in attrs ? attrs[k] : null),
+        removeAttribute: (k: string) => { delete attrs[k]; },
+        addEventListener: (t: string, f: (e: unknown) => void) => { (on[t] ||= []).push(f); },
+        fire: (t: string) => (on[t] || []).forEach((f) => f({})),
+        scrollIntoView: () => { els[id].scrolled = true; },
+      };
+    }
+    els.settings.attrs['data-subject'] = 'Chemistry';
+    const store = new Map<string, string>();
+    if (stored !== null) store.set(SITE_PREFS_KEY, stored);
+    const timers: (() => void)[] = [];
+    const win: Record<string, ((e: unknown) => void)[]> = {};
+    const deny = () => { throw new Error('denied'); };
+    const ctx: Record<string, unknown> = {
+      document: { getElementById: (id: string) => els[id] || null, activeElement: null },
+      localStorage: opts.blocked ? { getItem: deny, setItem: deny } : { getItem: (k: string) => (store.has(k) ? store.get(k) : null), setItem: (k: string, v: string) => store.set(k, String(v)) },
+      location: { hash: opts.hash || '' },
+      setTimeout: (f: () => void) => timers.push(f),
+      clearTimeout: () => {},
+      addEventListener: (t: string, f: (e: unknown) => void) => { (win[t] ||= []).push(f); },
+    };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(script, ctx);
+    const flush = () => timers.splice(0).forEach((f) => f());
+    const blob = () => JSON.parse(store.get(SITE_PREFS_KEY) || 'null');
+    return { els, store, ctx, win, flush, blob, api: ctx.askSettings as Record<string, any> };
+  };
+  const t0 = run(null);
+  const api = t0.api;
+  ok('copies equal: the key, the standard prompt, the limits, the image line and the two addresses', api.key === SITE_PREFS_KEY && api.standard === STANDARD_TEMPLATE && api.templateMax === TEMPLATE_MAX && api.contextMax === CONTEXT_MAX && api.imageLine === IMAGE_LINE && api.address.chatgpt === ASK_ADDRESS.chatgpt && api.address.claude === ASK_ADDRESS.claude);
+  const full: Record<string, unknown> = { selection: 'when $C_{n-1} \\oplus C_n$ is 1', subject: 'Computer Architecture', lecture: 'Arithmetic for Computers', section: 'Arithmetic for Computers: Signed Numbers > Overflow', around: 'Overflow happens when $C_{n-1} \\oplus C_n$ is 1, so the sum is wrong.' };
+  const longText = (w: string, n: number) => Array.from({ length: n }, (_, i) => `${w} ${i} holds for $x_{${i}}$ (e.g. here).`).join(' ');
+  const question = 'Overflow in a sum\n\nAdd $0111_2$ and $0001_2$.\n\n- (a) What is the sum?\n- (b) Did it overflow?\n\n```mips\nadd $t0, $t1, $t2\n```';
+  const cases: [string, string, Record<string, unknown>][] = [
+    ['the standard template', STANDARD_TEMPLATE, full],
+    ['a custom template', 'Summarise {selection}   \n\n\n\nfor my {subject} exam ({lecture}: {section}). {context} {unknown} $\\frac{a}{b}$', full],
+    ['a template with the removed placeholders', 'Explain {selection} from {part}, {slide} of {page} in {subject}.', full],
+    ['a lecture the path does not hold', STANDARD_TEMPLATE, { ...full, section: 'Signed Numbers > Overflow' }],
+    ['a template without {selection}', 'Explain this part of my {subject} notes.', full],
+    ['a template over 1,200 characters', '{selection} ' + 'x'.repeat(1300), full],
+    ['a selection that holds {subject}', STANDARD_TEMPLATE, { ...full, selection: 'about {subject}, {context} and {selection}' }],
+    ['an empty context', STANDARD_TEMPLATE, { ...full, lecture: '', section: '', around: '' }],
+    ['a question', STANDARD_TEMPLATE, { ...full, question, around: 'Add $0111_2$ and $0001_2$.' }],
+    ['a worked solution with the image', STANDARD_TEMPLATE, { ...full, question, inSolution: true, image: true }],
+    ['a key idea and a paragraph before', STANDARD_TEMPLATE, { ...full, summary: 'The design: weight $-2^{n-1}$ on the MSB.', before: 'Ignored.' }],
+    ['a paragraph before only', STANDARD_TEMPLATE, { ...full, before: 'Unsigned binary cannot store negative numbers.' }],
+    ['a caption and a table', STANDARD_TEMPLATE, { ...full, caption: 'Moore\'s Law trend redrawn.', tableHead: '| a | b |', tableRow: '| 1 | 2 |', image: true }],
+    ['long excerpts, cut and capped', STANDARD_TEMPLATE, { ...full, question: longText('Part', 90), before: longText('Fact', 50), caption: longText('Cap', 30), tableHead: longText('Head', 30), tableRow: longText('Row', 30) }],
+    ['a long paragraph before, cut at its start', STANDARD_TEMPLATE, { ...full, before: longText('Fact', 60) }],
+    ['a long key idea without sentence ends', STANDARD_TEMPLATE, { ...full, summary: Array.from({ length: 300 }, (_, i) => `w${i}`).join(' ') + ' $a + b$' }],
+  ];
+  for (const [name, t, v] of cases) {
+    ok(`copies equal: validateTemplate, ${name}`, JSON.stringify(api.validateTemplate(t)) === JSON.stringify(validateTemplate(t)), `${JSON.stringify(api.validateTemplate(t))} vs ${JSON.stringify(validateTemplate(t))}`);
+    ok(`copies equal: contextBlock, ${name}`, api.contextBlock(v) === contextBlock(v), JSON.stringify([api.contextBlock(v), contextBlock(v)]));
+    ok(`copies equal: fillTemplate, ${name}`, api.fillTemplate(t, v) === fillTemplate(t, v), JSON.stringify([api.fillTemplate(t, v), fillTemplate(t, v)]));
+    ok(`copies equal: the link, ${name}`, api.linkFor('claude', fillTemplate(t, v)) === linkFor('claude', fillTemplate(t, v)));
+  }
+  // the panel with nothing stored: ChatGPT, the standard prompt, Reset off, the filled preview
+  const e0 = t0.els;
+  ok('panel: shown by its script', e0.settings.hidden === false && !e0.settings.scrolled);
+  ok('panel, nothing stored: ChatGPT, the slide image on, the standard prompt, Reset disabled, nothing written', e0['ask-ai-chatgpt'].checked && !e0['ask-ai-claude'].checked && e0['ask-image'].checked === true && e0['ask-prompt'].value === STANDARD_TEMPLATE && e0['ask-reset'].disabled === true && t0.store.size === 0);
+  const SAMPLE = { subject: 'Chemistry', lecture: 'Example topic', section: 'Example section > Example heading', summary: 'The key idea of the section, or else the paragraph before the text, goes here.', around: 'In the notes, the words you select are sent with the sentence around them when you select only a few.', selection: 'the words you select' };
+  ok('panel: the preview is the standard prompt filled with the sample, the image line last in the context', e0['ask-preview'].textContent === fillTemplate(STANDARD_TEMPLATE, { ...SAMPLE, image: true }) && e0['ask-preview'].textContent.includes('\nSummary of the topic: "') && e0['ask-preview'].textContent.includes(IMAGE_LINE + '\n\nText:'), e0['ask-preview'].textContent);
+  // the slide image switch: off is saved as false and drops the line from the preview; on again forgets it
+  e0['ask-image'].checked = false;
+  e0['ask-image'].fire('change');
+  ok('panel: the slide image off is saved, and the preview loses its line', t0.blob()?.sections?.ask?.image === false && !e0['ask-preview'].textContent.includes(IMAGE_LINE) && e0['ask-status'].textContent === 'Saved in this browser.');
+  e0['ask-image'].checked = true;
+  e0['ask-image'].fire('change');
+  ok('panel: the slide image on again forgets the stored value', !('image' in (t0.blob()?.sections?.ask || {})) && e0['ask-preview'].textContent.includes(IMAGE_LINE));
+  t0.store.clear();
+  // (the image line speaks of "the lecture slide" the reader pastes, and names no number)
+  ok('panel: the preview names no slide, lecture number or page', !/\b(?:slides?|lectures? \d|L\d|part \d|notes:)/i.test(e0['ask-preview'].textContent.replace(IMAGE_LINE, '')) && e0['ask-removed'].hidden === true, e0['ask-preview'].textContent);
+  ok('panel: "Try it in ChatGPT" opens the preview there', e0['ask-try'].textContent === 'Try it in ChatGPT' && e0['ask-try'].attrs.href === linkFor('chatgpt', e0['ask-preview'].textContent) && !('aria-disabled' in e0['ask-try'].attrs));
+  // an invalid prompt is not saved; a valid one is, 400 ms after the last key
+  e0['ask-prompt'].value = 'Explain this.';
+  e0['ask-prompt'].fire('input');
+  t0.flush();
+  ok('panel: without {selection} it is not saved, marked, and Try is off', t0.store.size === 0 && e0['ask-status'].textContent === 'Not saved: the prompt needs {selection}, the place where your selected text goes.' && e0['ask-prompt'].attrs['aria-invalid'] === 'true' && !('href' in e0['ask-try'].attrs) && e0['ask-try'].attrs['aria-disabled'] === 'true');
+  e0['ask-prompt'].value = '';
+  e0['ask-prompt'].fire('input');
+  ok('panel: an empty prompt', e0['ask-status'].textContent === 'Not saved: the prompt is empty.');
+  e0['ask-prompt'].value = '{selection}' + 'y'.repeat(1200);
+  e0['ask-prompt'].fire('input');
+  ok('panel: a long prompt', e0['ask-status'].textContent === 'Not saved: keep the prompt under 1,200 characters so the selection still fits in the link.');
+  e0['ask-prompt'].value = 'Summarise {selection} for {exam} and {level}';
+  e0['ask-prompt'].fire('input');
+  ok('panel: unknown names are allowed and named', e0['ask-unknown'].hidden === false && e0['ask-unknown'].textContent === '{exam} and {level} are not placeholders, so they will be sent as written.' && !('aria-invalid' in e0['ask-prompt'].attrs));
+  e0['ask-prompt'].value = 'Explain {selection} (slide: {slide}).';
+  e0['ask-prompt'].fire('input');
+  ok('panel: a removed placeholder is named under the preview and fills in as nothing', e0['ask-removed'].hidden === false && e0['ask-removed'].textContent === '{slide} is no longer filled in and is left out of the prompt, because the AI cannot see your notes, slides or lectures.' && e0['ask-preview'].textContent === 'Explain the words you select (slide: ).' && e0['ask-unknown'].hidden === true && !('aria-invalid' in e0['ask-prompt'].attrs));
+  e0['ask-prompt'].value = '{part} {page} {selection}';
+  e0['ask-prompt'].fire('input');
+  ok('panel: two removed placeholders', e0['ask-removed'].textContent === '{part} and {page} are no longer filled in and are left out of the prompt, because the AI cannot see your notes, slides or lectures.');
+  e0['ask-prompt'].value = 'Summarise {selection} for {exam} and {level}';
+  e0['ask-prompt'].fire('input');
+  ok('panel: the removed note goes when the placeholder goes', e0['ask-removed'].hidden === true && e0['ask-removed'].textContent === '');
+  t0.flush();
+  ok('panel: a valid prompt is saved', t0.blob()?.sections?.ask?.prompt === 'Summarise {selection} for {exam} and {level}' && e0['ask-status'].textContent === 'Saved in this browser.' && e0['ask-reset'].disabled === false);
+  e0['ask-ai-claude'].checked = true;
+  e0['ask-ai-chatgpt'].checked = false;
+  e0['ask-ai-claude'].fire('change');
+  ok('panel: Claude is saved with the prompt kept, and Try follows', t0.blob()?.sections?.ask?.ai === 'claude' && t0.blob()?.sections?.ask?.prompt === 'Summarise {selection} for {exam} and {level}' && e0['ask-try'].textContent === 'Try it in Claude' && String(e0['ask-try'].attrs.href).startsWith(ASK_ADDRESS.claude));
+  e0['ask-reset'].fire('click');
+  ok('panel: Reset brings the standard prompt back and forgets the custom one', e0['ask-prompt'].value === STANDARD_TEMPLATE && !('prompt' in (t0.blob()?.sections?.ask || {})) && t0.blob()?.sections?.ask?.ai === 'claude' && e0['ask-reset'].disabled === true);
+  // a stored choice is shown, and a change keeps the rest of the blob (SPEC 9.2, item 6)
+  const t1 = run(JSON.stringify({ v: 1, sections: { ask: { ai: 'claude' }, other: { x: 1 } } }), { hash: '#settings' });
+  ok('stored Claude is selected', t1.els['ask-ai-claude'].checked && !t1.els['ask-ai-chatgpt'].checked && t1.els['ask-try'].textContent === 'Try it in Claude');
+  const t6 = run(JSON.stringify({ v: 1, sections: { ask: { image: false } } }));
+  ok('a stored "image": false loads unchecked, the preview without the image line', t6.els['ask-image'].checked === false && !t6.els['ask-preview'].textContent.includes(IMAGE_LINE) && askFromSection({ image: false }).image === false);
+  ok('#settings scrolls to the panel', t1.els.settings.scrolled === true);
+  t1.els['ask-ai-chatgpt'].checked = true;
+  t1.els['ask-ai-claude'].checked = false;
+  t1.els['ask-ai-chatgpt'].fire('change');
+  ok('a change to ChatGPT keeps v, sections and the other section', JSON.stringify(t1.blob()) === JSON.stringify({ v: 1, sections: { ask: { ai: 'chatgpt' }, other: { x: 1 } } }), JSON.stringify(t1.blob()));
+  // a change from a notes page arrives through the storage event
+  t1.store.set(SITE_PREFS_KEY, JSON.stringify({ v: 1, sections: { ask: { ai: 'claude', prompt: 'Quiz me on {selection}' } } }));
+  (t1.win.storage || []).forEach((f) => f({ key: SITE_PREFS_KEY }));
+  ok('the storage event updates the panel', t1.els['ask-ai-claude'].checked && t1.els['ask-prompt'].value === 'Quiz me on {selection}');
+  // a stored template the notes ignore is shown here to correct
+  const t2 = run(JSON.stringify({ v: 1, sections: { ask: { prompt: 'no placeholder here' } } }));
+  ok('a stored invalid template is shown with its problem', t2.els['ask-prompt'].value === 'no placeholder here' && t2.els['ask-status'].textContent.startsWith('Not saved: the prompt needs {selection}') && askFromSection(JSON.parse(t2.store.get(SITE_PREFS_KEY)!).sections.ask).prompt === null);
+  const t5 = run(JSON.stringify({ v: 1, sections: { ask: { prompt: 'Explain {selection}\nWhere: {part}, {slide}' } } }));
+  ok('a saved template with removed placeholders loads with the note and is still valid', t5.els['ask-prompt'].value === 'Explain {selection}\nWhere: {part}, {slide}' && t5.els['ask-removed'].hidden === false && t5.els['ask-removed'].textContent.startsWith('{part} and {slide} are no longer filled in') && t5.els['ask-preview'].textContent === 'Explain the words you select\nWhere: ,' && askFromSection({ prompt: 'Explain {selection}\nWhere: {part}, {slide}' }).prompt !== null);
+  const t3 = run('not json');
+  ok('a malformed blob reads as nothing stored', t3.els['ask-ai-chatgpt'].checked && t3.els['ask-prompt'].value === STANDARD_TEMPLATE);
+  const t4 = run(null, { blocked: true });
+  ok('storage blocked: the controls work and the status says so', t4.els['ask-prompt'].value === STANDARD_TEMPLATE && t4.els['ask-status'].textContent === 'This browser does not let the page save settings.');
+  t4.els['ask-ai-claude'].checked = true;
+  t4.els['ask-ai-chatgpt'].checked = false;
+  t4.els['ask-ai-claude'].fire('change');
+  ok('storage blocked: a choice still shows', t4.els['ask-try'].textContent === 'Try it in Claude' && t4.els['ask-status'].textContent === 'This browser does not let the page save settings.');
 }
 
 fs.rmSync(root, { recursive: true, force: true });

@@ -151,6 +151,11 @@ export async function loadProject(): Promise<ProjectEnv> {
     }
   }
   checkCourse(config, file);
+  // siteHome (Ask AI's "Edit the prompt" link): a relative path or an https address, nothing that could run
+  const SH = (config as { siteHome?: unknown }).siteHome;
+  if (SH !== undefined && (typeof SH !== 'string' || !SH.trim() || (/^[a-z][a-z0-9+.-]*:/i.test(SH) && !/^https:\/\//i.test(SH)) ||/["'<>\s#?]/.test(SH))) {
+    throw new Error(`${file}: siteHome must be a relative path such as '../' or an https address, without quotes, spaces, # or ?; got ${JSON.stringify(SH)}`);
+  }
   const configDir = path.dirname(file);
   const at = (p: string | undefined, fallback: string) => (p ? path.resolve(configDir, p) : fallback);
   const P = config.paths || {};

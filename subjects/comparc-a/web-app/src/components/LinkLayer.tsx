@@ -44,6 +44,7 @@ import { resumeNote, startFromTop } from '../lib/scrollspy';
 import { parseParams, sendPreset } from '../lib/widgetBus';
 import { clearBack, closePeek, distanceFrom, dropBack, goBack, linkNav, openPeek, peekBack, retireBack } from '../lib/linkNav';
 import { markTone, useDiagramTone, useDiagramUrl } from '../lib/figPrefs';
+import { GraphThumb, graphLink } from 'virtual:notes-graphs';
 import { installMotion, motionOK, motionTimeout } from '../lib/motion';
 import { SLIDES } from '../lib/slides';
 import { SlideThumb } from './SlideThumb';
@@ -186,6 +187,8 @@ function activate(link: HTMLElement, mode: 'go' | 'peek') {
     openPeek(body);
     return;
   }
+  // "#fig:<id>?name=value": set the graph's sliders; the page moves only when the graph is not mostly on screen
+  if (r.gset && r.anchor?.fig && graphLink(r.anchor.fig.id, r.gset)) return;
   jump(r.domId, link);
 }
 
@@ -462,18 +465,21 @@ function HoverCard({ card, onGo, onPeek }: { card: CardState; onGo: () => void; 
   const d = describe(a);
   // the thumbnail follows the theme and the diagram style, like the figure
   const tone = useDiagramTone();
-  const url = useDiagramUrl(a.kind === 'figure' && a.fig ? a.fig.id : '');
+  // a graph's thumbnail is drawn by the page, in the current Graph colours look
+  const gfig = a.kind === 'figure' && a.fig && a.fig.graph ? a.fig : null;
+  const url = useDiagramUrl(a.kind === 'figure' && a.fig && !gfig ? a.fig.id : '');
+  const pic = !!url || !!gfig;
   usePlacement(ref, card);
-  const named = url ? null : card.named;
-  const lead = url || named ? null : leadInline(a.preview);
+  const named = pic ? null : card.named;
+  const lead = pic || named ? null : leadInline(a.preview);
   // a paragraph target's label is its own opening words: no separate title;
   // a figure's caption goes under its thumbnail
-  const showTitle = !url && (named || a.kind !== 'block' || !lead || a.preview[0]?.t !== 'p');
+  const showTitle = !pic && (named || a.kind !== 'block' || !lead || a.preview[0]?.t !== 'p');
 
   return createPortal(
     <div
       ref={ref}
-      className={'xcard' + (url ? ' xcard-fig' : '') + (card.closing ? ' is-closing' : '')}
+      className={'xcard' + (pic ? ' xcard-fig' : '') + (card.closing ? ' is-closing' : '')}
       role="group"
       aria-label={`Preview: ${d.plain}`}
       style={{ visibility: 'hidden' }}
@@ -483,10 +489,10 @@ function HoverCard({ card, onGo, onPeek }: { card: CardState; onGo: () => void; 
         {crumb(a, d) && <span className="xcard-sec">{crumb(a, d)}</span>}
       </p>
       {showTitle && <p className="xcard-title">{d.title}</p>}
-      {url && a.fig ? (
+      {pic && a.fig ? (
         <>
           <div className="xcard-thumb">
-            <img className="fig-art" src={url} alt="" onLoad={markTone(tone)} />
+            {gfig ? <GraphThumb fig={gfig} /> : <img className="fig-art" src={url!} alt="" onLoad={markTone(tone)} />}
           </div>
           <p className="xcard-cap">{d.title}</p>
         </>

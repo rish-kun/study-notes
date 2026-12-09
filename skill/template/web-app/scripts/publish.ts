@@ -34,7 +34,10 @@
 //        (from web-content/slides/dark.json: a slide kept whole, one with a
 //        kept picture and a cut, one with a dark panel), and the section pin
 //        facts (scripts/pin-markers.ts pinFacts: the stretches <ownpin>,
-//        <farpin>, <adjpins> and <chain> of the browser checks 97 to 120)
+//        <farpin>, <adjpins> and <chain> of the browser checks 97 to 120), and
+//        the Ask AI facts (scripts/ask-facts.ts: the site settings key, the
+//        "Edit the prompt" link and the passages <askslide>, <asktwo>,
+//        <asknotes>, <askmath> and <asktable> of the checks 145 on)
 //
 // Every run that builds prints the built file and its hash on one line:
 //   build <abs path of the built index.html> sha256 <64 hex> <bytes> bytes
@@ -56,7 +59,7 @@
 //      present), scripts/explain-checks.check.ts, scripts/slide-text.check.ts,
 //      scripts/intake-rules.check.ts, scripts/subject-icon.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
 //      when present, src/lib/pinFit.check.ts, courseCore.check.ts, searchNorm.check.ts,
-//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts and keys.check.ts), the dark slide checks
+//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts, keys.check.ts and askCore.check.ts), the dark slide checks
 //      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
 //      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
 //      src/lib/slidePixels.check.ts when present), the theme tests
@@ -68,11 +71,17 @@
 //      file checks: one file, under config.maxHtmlMB (default 8.0 MB), the
 //      configured page title, the subject's badged icon (config.iconBadge, or
 //      the subject title's initials: scripts/subject-icon.ts), storage keys
-//      under the configured prefix only,
+//      under the configured prefix only (and, with Ask AI, the one site wide
+//      key study-notes:site-prefs and no other "study-notes:" key),
 //      no external script or stylesheet, no local path (the home folder, the
 //      project folder or the folder of any deck or source PDF)
 // The other .html files in the output folder are hashed before and after the
 // copy and must come out byte identical. HTML only: there is no PDF step.
+// Graphs (ratings/graphs/SPEC.md 9.1 and 12): step 1 also runs the graph
+// check files (src/lib/graphExpr, graphSpec, graphScale, graphDraw and
+// graphLookCore .check.ts, scripts/graph-checks.check.ts) when present; step
+// 4 checks that the page carries the graph renderer exactly when a part file
+// has a :::graph; --qa-facts prints the graph line (scripts/graph-checks.ts graphFacts).
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -82,6 +91,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
 import { pinFacts } from './pin-markers.ts';
+import { graphFacts } from './graph-checks.ts';
+import { askFacts } from './ask-facts.ts';
 import { badgeIndexHtml, badgeProblem, pageIconBase64, projectBadge, subjectTitle } from './subject-icon.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -226,6 +237,11 @@ if (process.argv.includes('--qa-facts')) {
   const pinParts = project.parts.map((p) => `${p.file}.md`).filter((f) => fs.existsSync(path.join(ENV.content, f)));
   const pins = pinFacts(pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })));
   console.log(`qa    section pins: ${pins ?? 'none (checks 97 to 120 run on the section pin fixture, or are not applicable)'}`);
+  // Ask AI about a selection (checks 145 on): the site key, the prompt link and five passages
+  if (fs.existsSync(path.join(WEB_APP, 'src/lib/askCore.ts'))) for (const line of askFacts(project, ENV.content)) console.log(line);
+  // graphs (checks 175 on): <gfn>, <gdata>, <gbars>, <gpin> of this project, or the fixture
+  const graphs = graphFacts(pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })));
+  console.log(`qa    graphs: ${graphs ? `${graphs}; Graph colours under ${P}:graphlook (with a course, the section graph of the course preferences)` : 'none (the graph checks run on the graph fixture, or are not applicable; the no-graph check applies to this page)'}`);
   console.log(`qa    output ${target}${fs.existsSync(target) ? ' (a published file exists: compare layout rects with it)' : ' (no published file yet: the "equal to the published file" comparisons are not applicable; record the rects for the next edition)'}`);
   process.exit(0);
 }
@@ -274,6 +290,7 @@ for (const [name, file] of [
   ['widget memory tests', 'src/lib/widgetMemoryCore.check.ts'],
   ['section pin rule tests', 'src/lib/sectionPinsCore.check.ts'],
   ['single key matching tests', 'src/lib/keys.check.ts'],
+  ['ask AI tests', 'src/lib/askCore.check.ts'],
 ]) {
   if (fs.existsSync(path.join(WEB_APP, file))) step(name, process.execPath, [file]);
 }
@@ -284,6 +301,17 @@ if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideTone.check.ts'))) step('slide
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDarkUrl.check.ts'))) step('dark slide cache tests', process.execPath, ['src/lib/slideDarkUrl.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/slidePixels.check.ts'))) step('dark slide pixel tests', process.execPath, ['src/lib/slidePixels.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/themes.check.ts'))) step('theme and slide colour list tests', process.execPath, ['src/lib/themes.check.ts']);
+// graphs (ratings/graphs/SPEC.md 12.1): expressions, the spec test, scales, drawing, looks and the rules G1 to G17
+for (const [name, file] of [
+  ['graph expression tests', 'src/lib/graphExpr.check.ts'],
+  ['graph spec tests', 'src/lib/graphSpec.check.ts'],
+  ['graph scale tests', 'src/lib/graphScale.check.ts'],
+  ['graph drawing tests', 'src/lib/graphDraw.check.ts'],
+  ['graph colours tests', 'src/lib/graphLookCore.check.ts'],
+  ['graph rule tests', 'scripts/graph-checks.check.ts'],
+]) {
+  if (fs.existsSync(path.join(WEB_APP, file))) step(name, process.execPath, [file]);
+}
 for (const p of ENV.packs) {
   if (p.dir && !ENV.selfChecks.some((c) => c.startsWith(p.dir + path.sep))) console.log(`note  widget pack ${p.spec} has no *.check.ts self-check`);
 }
@@ -406,6 +434,13 @@ const KEY_TAIL = String.raw`(?::(?:v1|scroll|sol|pins|panel|figdark|study|slidel
 const found = [...new Set([...html.matchAll(new RegExp(String.raw`["'\x60]([a-z][a-z0-9_-]*?)${KEY_TAIL}`, 'g'))].map((m) => m[1]))];
 const foreign = found.filter((p) => p !== project.storagePrefix);
 if (foreign.length) fail(`storage keys outside the prefix ${project.storagePrefix}: ${foreign.join(', ')}`);
+// Ask AI: the one site wide key (no subject owns it; src/lib/askCore.ts SITE_PREFS_KEY), and no other "study-notes:" key
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/askCore.ts'))) {
+  const site = [...new Set([...html.matchAll(/["'\x60](study-notes:[^"'\x60]*)["'\x60]/g)].map((m) => m[1]))];
+  if (!site.includes('study-notes:site-prefs')) fail('the built file does not hold the Ask AI settings key study-notes:site-prefs');
+  const other = site.filter((k) => k !== 'study-notes:site-prefs');
+  if (other.length) fail(`the built file holds site wide keys besides study-notes:site-prefs: ${other.join(', ')}`);
+}
 if (/<script[^>]+\bsrc=["']?https?:|<link[^>]+\bhref=["']?https?:|@import\s+url\(["']?https?:/i.test(html)) {
   fail('the built file loads an external script or stylesheet');
 }
@@ -416,6 +451,19 @@ for (const l of project.lectures) localDirs.add(path.dirname(path.resolve(ENV.de
 for (const x of project.sources || []) localDirs.add(path.dirname(path.resolve(ENV.decks, x.pdf)));
 const leaked = [...localDirs].filter((d) => d.length > 4 && html.includes(d));
 if (leaked.length) fail(`the built file contains local path(s): ${leaked.join(', ')}; drop them from the page config (scripts/project-env.ts appConfig)`);
+// graphs (ratings/graphs/SPEC.md 9.1 and 9.4): a page whose parts have a :::graph carries the
+// renderer (its marker string), and a page without one carries none of it (vite.config.js notesGraphs)
+if (fs.existsSync(path.join(WEB_APP, 'src/components/GraphStub.tsx'))) {
+  const RE_GRAPH = /^\s{0,3}:::+\s*(?:graph|chart|plot)\b/im;
+  const wantGraphs = project.parts.some((p) => {
+    const f = path.join(ENV.content, `${p.file}.md`);
+    return fs.existsSync(f) && RE_GRAPH.test(fs.readFileSync(f, 'utf8'));
+  });
+  const hasRenderer = html.includes('notes-graphs-1');
+  if (wantGraphs && !hasRenderer) fail('the part files have a :::graph but the built file has no graph renderer (vite.config.js notesGraphs)');
+  if (!wantGraphs && hasRenderer) fail('the built file carries the graph renderer, but no part file has a :::graph');
+  console.log(`ok    graphs: ${wantGraphs ? 'the renderer is in the page' : 'none in the parts, and no renderer in the page'}`);
+}
 console.log(`ok    built file: ${(bytes / 1048576).toFixed(2)} MB of ${MAX_MB.toFixed(1)} MB, title "${project.pageTitle}", icon badge ${BADGE}, storage prefix ${project.storagePrefix} (prefixes found: ${found.join(', ') || 'none'})`);
 const builtHash = sha256(file);
 console.log(`build ${file} sha256 ${builtHash} ${bytes} bytes`);
