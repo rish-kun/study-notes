@@ -1,0 +1,23 @@
+
+match-light: blue #00538f (L 0.43)  red #91220f (L 0.43)  green #0c794f (L 0.51)  amber #ae7c02 (L 0.62)  violet #8e66c9 (L 0.59)
+  all pairs: worst CVD 8.7, worst normal 18.0
+  on light    #fffefb: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.66
+  on paper    #fbf6e8: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.42
+  on sepia    #f3ead4: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.08
+  grey #4b4741: nearest hue at 6.8 (min of CVD distance and half the normal distance); contrast light 9.15, paper 8.54, sepia 7.70
+bold-light: no candidates for amber
+ramp-light-4: #012f56 #015493 #2b7ec9 #59aaf8  ordinal checks: light ok, paper ok, sepia ok; step dL 0.140
+ramp-light-6: #012f56 #01457a #015ca0 #2075c0 #3e8fdc #59aaf8  ordinal checks: light ok, paper ok, sepia ok; step dL 0.084
+ramp-light-8: #012f56 #023f6f #054f89 #0060a6 #1b71bc #3284d0 #4697e4 #59aaf8  ordinal checks: light FAIL, paper FAIL, sepia FAIL; step dL 0.060
+
+match-dark: blue #129fe7 (L 0.67)  red #bc484f (L 0.56)  green #1db77a (L 0.69)  amber #cc8d02 (L 0.69)  violet #8158ba (L 0.55)
+  all pairs: worst CVD 10.1, worst normal 19.1
+  on dark     #1c1f23: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.18
+  on dusk     #26211c: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.07
+  on night    #131416: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 3.54
+  on contrast #000000: validator (all pairs) no FAIL [Lightness band: pass; Chroma floor: pass; CVD separation: pass; Normal-vision floor: pass; Contrast vs surface: pass], lowest contrast 4.04
+  grey #898680: nearest hue at 7.3 (min of CVD distance and half the normal distance); contrast dark 4.56, dusk 4.39, night 5.08, contrast 5.79
+bold-dark: no candidates for amber
+ramp-dark-4: #d1e7ff #7cbdff #3f90dd #0465af  ordinal checks: dark ok, dusk ok, night ok, contrast ok; step dL 0.140
+ramp-dark-6: #d1e7ff #a0cefe #69b4ff #4999e7 #2c7fca #0465af  ordinal checks: dark ok, dusk ok, night ok, contrast ok; step dL 0.084
+ramp-dark-8: #d1e7ff #b0d5fd #89c3fe #63b0fd #4c9deb #398ad6 #2378c2 #0465af  ordinal checks: dark FAIL, dusk FAIL, night FAIL, contrast FAIL; step dL 0.060

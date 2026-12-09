@@ -30,7 +30,7 @@ const SHORTCUTS: [string[], string[], string][] = [
   [[altKey('P')], ['p'], 'Notes or Practice'],
   [[altKey('R')], ['r'], 'Notes or Revise'],
   [[altKey('F')], ['f'], 'Focus: hide or show the contents'],
-  [[altKey('T')], ['t'], 'Switch between light and dark'],
+  [[altKey('T')], ['t'], 'Switch between your light and dark theme'],
   [['+', '-'], [], 'Larger or smaller text'],
   [['Left', 'Right'], [], 'Previous or next figure or slide in the large view'],
 ];
@@ -84,8 +84,8 @@ const SLIDE_SHORTCUTS: [string[], string[], string][] = [
   [['Enter'], [], 'In the large slide view: show it in the notes'],
 ];
 
-// Dark slides (lib/slideTone.ts): listed only where the page has them
-const SLIDE_TONE_ROW: [string[], string[], string] = [[altKey('T', true)], ['Shift T'], 'Slide colours: original or dark'];
+// Slide colours (lib/slideTone.ts): listed only where the page has dark slides
+const SLIDE_TONE_ROW: [string[], string[], string] = [[altKey('T', true)], ['Shift T'], 'Slide colours: light or dark'];
 const SLIDE_ROWS = SLIDE_DARK_ON ? [...SLIDE_SHORTCUTS.slice(0, -1), SLIDE_TONE_ROW, ...SLIDE_SHORTCUTS.slice(-1)] : SLIDE_SHORTCUTS;
 
 // The five tables share fixed columns (HS1); only the first shows its header

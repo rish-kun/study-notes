@@ -1,0 +1,31 @@
+== Match theme (chroma 0.13 to 0.16) ==
+light     blue #075683  red #8a2a32  green #09a773  amber #c47b07  violet #9258bf
+          all pairs: worst CVD 10.1, worst normal 20.3; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+paper     blue #1a83db  red #951b05  green #017e55  amber #b3850b  violet #5638a0
+          all pairs: worst CVD 10.0, worst normal 19.6; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+sepia     blue #21539c  red #8a2a32  green #089868  amber #b26f06  violet #9a6dc0
+          all pairs: worst CVD 9.3, worst normal 19.0; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+dark      blue #0974a6  red #bb3e48  green #10b980  amber #d38c12  violet #b386db
+          all pairs: worst CVD 10.6, worst normal 20.3; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+dusk      blue #1171b2  red #af4c50  green #10b980  amber #cf8e05  violet #aa89e1
+          all pairs: worst CVD 10.7, worst normal 19.7; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+night     blue #036b9a  red #b1343f  green #10b980  amber #d9880d  violet #aa71d9
+          all pairs: worst CVD 10.8, worst normal 21.9; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+contrast  blue #086693  red #9b3a3f  green #10b980  amber #d9880d  violet #a66cd4
+          all pairs: worst CVD 10.8, worst normal 21.9; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+
+== Bold (strongest chroma in gamut) ==
+light     blue #065390  red #fe4527  green #129d63  amber #7d4d05  violet #a008ff
+          all pairs: worst CVD 11.1, worst normal 22.2; validator all-pairs FAIL: Lightness band=true, Chroma floor=false, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+paper     blue #065390  red #fe4527  green #129d63  amber #7d4d05  violet #8c38fd
+          all pairs: worst CVD 11.1, worst normal 22.2; validator all-pairs FAIL: Lightness band=true, Chroma floor=false, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+sepia     blue #014ca7  red #c00910  green #0b6b42  amber #a87d05  violet #8204f6
+          all pairs: worst CVD 9.8, worst normal 20.0; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+dark      blue #1398e2  red #d90c14  green #0b7a54  amber #ca9113  violet #8139fe
+          all pairs: worst CVD 11.5, worst normal 21.7; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+dusk      blue #00a6f9  red #e30010  green #058057  amber #c6940e  violet #8444fe
+          all pairs: worst CVD 11.1, worst normal 22.9; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+night     blue #0b699f  red #c90c27  green #10b980  amber #d9880d  violet #aa6cff
+          all pairs: worst CVD 10.8, worst normal 22.0; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass
+contrast  blue #5097ff  red #d90c14  green #0b7a54  amber #c6940e  violet #8004df
+          all pairs: worst CVD 11.5, worst normal 23.1; validator all-pairs no FAIL: Lightness band=true, Chroma floor=true, CVD separation=pass, Normal-vision floor=pass, Contrast vs surface=pass

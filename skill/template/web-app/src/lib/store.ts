@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { DOC } from './content';
 import project from '../../project.config.ts';
 import { sharedLoad, sharedSave } from './coursePrefs';
+import { THEME_KIND, isThemeChoice, isThemeId, toggledTheme } from './themes';
+import type { ThemeChoice, ThemeId, ThemeKind } from './themes';
 
 export interface Store<T> {
   get(): T;
@@ -60,20 +62,20 @@ export function writeJSON(key: string, value: unknown) {
   }
 }
 
-// 'paper' is a warm light theme and 'night' a deeper dark one: each is a tone
-// on top of its base (html[data-theme] light or dark, html[data-tone]), so
-// every rule written for the dark theme also applies to night.
-export type ThemeChoice = 'system' | 'light' | 'paper' | 'dark' | 'night';
-export type ThemeTone = 'paper' | 'night';
-const THEMES: readonly ThemeChoice[] = ['system', 'light', 'paper', 'dark', 'night'];
-export const isThemeChoice = (v: unknown): v is ThemeChoice => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
-/** The tone a theme adds over its light or dark base, or null. */
-export function themeTone(theme: ThemeChoice): ThemeTone | null {
-  return theme === 'paper' || theme === 'night' ? theme : null;
-}
+// The themes (lib/themes.ts, ratings/themes/SPEC.md 5 and 6): Light, Paper
+// and Sepia are the light kind, Dark, Dusk, Night and Contrast the dark kind.
+// Every theme but plain Light and Dark is a tone on top of its base
+// (html[data-theme] light or dark, html[data-tone]), so every rule written
+// for the dark theme also applies to Dusk, Night and Contrast.
+export type { ThemeChoice, ThemeId, ThemeKind, ThemeTone } from './themes';
+export { isThemeChoice, themeTone } from './themes';
 
 export interface Settings {
   theme: ThemeChoice;
+  // the reader's last theme of each kind (Option T switches between them);
+  // unset until the reader picks a theme of that kind
+  themeLight?: ThemeId;
+  themeDark?: ThemeId;
   fs: 1 | 2 | 3;
   revealAll: boolean;
   focus: boolean;
@@ -91,12 +93,17 @@ export interface Settings {
 // Course-wide (UX round 5): with `course` configured, these fields come from
 // the course's shared preferences (migrated from this part's key the first
 // time); the folded and opened contents groups stay with the part.
-const SHARED_SETTINGS = ['theme', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint', 'secPins', 'secPinsHint'] as const;
+const SHARED_SETTINGS = ['theme', 'themeLight', 'themeDark', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint', 'secPins', 'secPinsHint'] as const;
 const ownSaved = readJSON(KEY) || {};
 const saved = { ...ownSaved, ...sharedLoad('settings', ownSaved, SHARED_SETTINGS) };
 
+// a stored theme of the given kind, else undefined
+const themeOfKind = (v: unknown, kind: ThemeKind): ThemeId | undefined => (isThemeId(v) && THEME_KIND[v] === kind ? v : undefined);
+
 export const settings = createStore<Settings>({
   theme: isThemeChoice(saved.theme) ? saved.theme : 'system',
+  themeLight: themeOfKind(saved.themeLight, 'light'),
+  themeDark: themeOfKind(saved.themeDark, 'dark'),
   fs: saved.fs === 1 || saved.fs === 3 ? saved.fs : 2,
   revealAll: saved.revealAll === true,
   focus: saved.focus === true,
@@ -294,10 +301,9 @@ export function toggleFocus(via: 'button' | 'alt' | 'key' = 'button') {
   // no status message: the Focus button's pressed state and the contents say it (4.6)
 }
 
-// The theme actually shown: "system" follows the operating system.
-export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light' | 'dark' {
-  if (theme === 'light' || theme === 'paper') return 'light';
-  if (theme === 'dark' || theme === 'night') return 'dark';
+// The kind of theme actually shown: "system" follows the operating system.
+export function resolveTheme(theme: ThemeChoice = settings.get().theme): ThemeKind {
+  if (theme !== 'system') return THEME_KIND[theme];
   try {
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
@@ -305,20 +311,26 @@ export function resolveTheme(theme: ThemeChoice = settings.get().theme): 'light'
   }
 }
 
-// Option T: switch between a light and a dark theme, starting from whatever
-// is on screen now; paper and night are each other's pair. "System" and the
-// other themes stay available in the Aa panel.
-export function toggleTheme() {
-  const cur = settings.get().theme;
-  const next: ThemeChoice = cur === 'paper' ? 'night' : cur === 'night' ? 'paper' : resolveTheme() === 'dark' ? 'light' : 'dark';
-  settings.set({ theme: next }); // the page itself shows it (4.6)
+// The field of Settings that remembers the last theme of a kind.
+const kindField = (t: ThemeId) => (THEME_KIND[t] === 'dark' ? 'themeDark' : 'themeLight');
+
+/** The theme picker: the theme, and for a theme that is not System also the reader's last theme of its kind. */
+export function setTheme(v: ThemeChoice) {
+  settings.set(v === 'system' ? { theme: v } : { theme: v, [kindField(v)]: v });
 }
 
-// Kept for compatibility; the shell now uses toggleTheme.
-export function cycleTheme() {
-  const order = THEMES;
-  const next = order[(order.indexOf(settings.get().theme) + 1) % order.length];
-  settings.set({ theme: next });
+// Option T: switch between the reader's light theme and dark theme (the
+// last one of each kind they used), starting from whatever is on screen now;
+// until they pick another, Light pairs with Dark, Paper with Night and Sepia
+// with Dusk (lib/themes.ts toggledTheme). "System" and every theme stay
+// available in the Aa panel.
+export function toggleTheme() {
+  const s = settings.get();
+  const cur = s.theme;
+  const next = toggledTheme(cur, resolveTheme(), { light: s.themeLight, dark: s.themeDark });
+  const patch: Partial<Settings> = { theme: next, [kindField(next)]: next };
+  if (cur !== 'system') patch[kindField(cur)] = cur;
+  settings.set(patch); // the page itself shows it (4.6)
 }
 
 // A message that the slides are hidden goes as soon as they show again.

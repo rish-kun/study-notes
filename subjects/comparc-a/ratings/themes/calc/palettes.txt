@@ -1,0 +1,45 @@
+Dark and Night through the scratch copy equal the shipped file: yes
+
+Paper and ink of each palette (white and black through the pass):
+dark       paper #1c1f23 ink #e9e6e0 ratio 13.3
+night      paper #131416 ink #d8d5ce ratio 12.6
+dusk       paper #26211c ink #dcd2c2 ratio 10.7
+contrast   paper #000000 ink #ffffff ratio 21.0
+
+Stroke ink (text and lines under 7 px) on the dark paper: result and WCAG ratio. Dark and Night are shipped.
+ink          on white  dark              night             dusk              contrast          
+black        21.00     #e9e6e0 13.28     #d8d5ce 12.58     #dcd2c2 10.66     #ffffff 21.00     
+grey 50%     3.95      #91918f 5.24      #84827f 4.81      #8e867b 4.44      #929292 6.75      
+dark red     6.48      #fc8e7f 7.34      #fa7f6f 7.31      #fb7f6d 6.35      #ff9283 9.69      
+red          4.00      #ff8271 6.84      #ff7361 6.91      #ff7361 5.98      #ff8271 8.68      
+blue         5.15      #72b7fb 7.78      #5cacf9 7.66      #5dacf7 6.61      #75baff 10.22     
+navy         15.27     #acc3f0 9.31      #9db6e7 9.02      #9fb5e1 7.72      #b7cfff 13.38     
+purple       8.02      #ac92d4 6.16      #a386cd 6.01      #a787cb 5.29      #ad94d7 7.99      
+green        2.87      #29df7a 9.40      #26d171 9.16      #27d06f 7.85      #2de37f 12.41     
+dark green   7.44      #70e26b 10.07     #68d363 9.73      #69d25d 8.34      #7aee7a 14.34     
+orange text  2.77      #da7e5d 5.61      #d86f48 5.52      #db7149 4.91      #d67958 6.74      
+gold line    1.64      #ffa73a 8.54      #f89a00 8.44      #f89a00 7.30      #ffa73a 10.84     
+yellow line  1.07      #febe00 9.91      #eeb200 9.66      #eeb200 8.36      #febe00 12.58     
+pure green   1.37      #00df00 9.10      #00d100 8.88      #00d100 7.69      #00df00 11.56     
+cyan line    1.25      #00d9d9 9.39      #00cbcb 9.13      #00cbcb 7.90      #00d9d9 11.93     
+
+A flat fill (21 px or more across) and black text on it: the fill, then the ratio of the palette ink on it.
+fill         before  dark              night             dusk              contrast          
+yellow       19.6    #735400 5.63      #664a00 5.63      #664a00 5.52      #735400 7.01      
+gold         12.8    #814d00 5.63      #734400 5.61      #734400 5.49      #814d00 7.01      
+orange       9.8     #8c4600 5.64      #7d3e00 5.59      #7d3e00 5.48      #8c4600 7.02      
+dark orange  7.6     #943403 6.13      #842d02 6.08      #862e02 5.84      #923100 7.89      
+pale yellow  18.8    #3a2d19 10.74     #2f2210 10.56     #3d2b14 9.03      #261700 17.43     
+peach        17.1    #442b17 10.51     #38210f 10.29     #452a13 8.81      #311700 16.76     
+lime         11.4    #1c5808 6.89      #174c05 6.91      #1b4f06 6.48      #165100 9.50      
+green        7.3     #00682b 5.59      #005c25 5.60      #005c25 5.49      #00682b 6.97      
+cyan         16.7    #006464 5.61      #005959 5.57      #005959 5.46      #006464 6.98      
+sky          8.5     #006085 5.60      #005576 5.59      #005576 5.48      #006085 6.97      
+pale blue    17.3    #182837 12.06     #101d29 11.65     #20282e 10.00     #000e19 19.50     
+light grey   11.4    #1c1f23 13.28     #131416 12.58     #26211c 10.66     #000000 21.00     
+
+Swatch colours (paper, ink, blue heading #0070c0 as a stroke, gold fill #ffc000 as a ground):
+dark       #1c1f23 #e9e6e0 #72b7fb #814d00
+night      #131416 #d8d5ce #5cacf9 #734400
+dusk       #26211c #dcd2c2 #5dacf7 #734400
+contrast   #000000 #ffffff #75baff #814d00

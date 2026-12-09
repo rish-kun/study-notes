@@ -1,0 +1,14 @@
+59 distinct colours in the diagrams of parts A and B
+
+dark (shipped): surface #1c1f23, text #e9e6e0
+  white becomes #1c1f23, the diagram ink becomes #e9e6e0, ratio 13.28
+  weakest stroke or text hue against the surface: 6.16 (#5e4fa2 to #a197cc)
+  weakest text on a pastel fill: 5.01 (#b6d1c1 to #296d46)
+dusk: surface #26211c, text #dcd2c2
+  white becomes #26211c, the diagram ink becomes #dcd2c2, ratio 10.66
+  weakest stroke or text hue against the surface: 5.94 (#5e4fa2 to #a197cc)
+  weakest text on a pastel fill: 5.01 (#cfe8d6 to #246035)
+contrast: surface #000000, text #ffffff
+  white becomes #000000, the diagram ink becomes #ffffff, ratio 21.00
+  weakest stroke or text hue against the surface: 7.82 (#5e4fa2 to #a197cc)
+  weakest text on a pastel fill: 5.65 (#b6d1c1 to #2c744a)

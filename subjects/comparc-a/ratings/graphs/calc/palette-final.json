@@ -1,0 +1,66 @@
+{
+  "match-light": {
+    "blue": "#00538f",
+    "red": "#91220f",
+    "green": "#0c794f",
+    "amber": "#ae7c02",
+    "violet": "#8e66c9",
+    "grey": "#4b4741"
+  },
+  "ramp-light-4": [
+    "#012f56",
+    "#015493",
+    "#2b7ec9",
+    "#59aaf8"
+  ],
+  "ramp-light-6": [
+    "#012f56",
+    "#01457a",
+    "#015ca0",
+    "#2075c0",
+    "#3e8fdc",
+    "#59aaf8"
+  ],
+  "ramp-light-8": [
+    "#012f56",
+    "#023f6f",
+    "#054f89",
+    "#0060a6",
+    "#1b71bc",
+    "#3284d0",
+    "#4697e4",
+    "#59aaf8"
+  ],
+  "match-dark": {
+    "blue": "#129fe7",
+    "red": "#bc484f",
+    "green": "#1db77a",
+    "amber": "#cc8d02",
+    "violet": "#8158ba",
+    "grey": "#898680"
+  },
+  "ramp-dark-4": [
+    "#d1e7ff",
+    "#7cbdff",
+    "#3f90dd",
+    "#0465af"
+  ],
+  "ramp-dark-6": [
+    "#d1e7ff",
+    "#a0cefe",
+    "#69b4ff",
+    "#4999e7",
+    "#2c7fca",
+    "#0465af"
+  ],
+  "ramp-dark-8": [
+    "#d1e7ff",
+    "#b0d5fd",
+    "#89c3fe",
+    "#63b0fd",
+    "#4c9deb",
+    "#398ad6",
+    "#2378c2",
+    "#0465af"
+  ]
+}

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-tone="paper">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Themes and slide colours: mockup</title>
+<!--
+  Mockup for SPEC.md in this folder. Hand written and NOT opened in a browser
+  by its author. It shows the two swatch pickers (section 3) with the real
+  markup, CSS and keyboard rules, the token sets of all seven themes, and a
+  sample slide drawn in HTML.
+  What is real: the pickers, the tokens, the light tints (a multiply overlay,
+  as in the app). What is imitated: the dark slide colours. The app makes them
+  from the slide's pixels; here the sample slide is simply redrawn with the
+  colours that transform gives (calc/palettes.txt).
+-->
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1eb; --text: #1d1c1a; --text-muted: #5d5a53; --border: #e0dcd2;
+  --accent: #1f5f8b; --accent-soft: #e5eef5; --amber: #b7791f; --amber-soft: #f8efdb;
+  --shadow-lg: 0 12px 40px rgba(30, 26, 16, 0.18), 0 2px 8px rgba(30, 26, 16, 0.08);
+  --r-md: 8px; --r-lg: 12px; --t-micro: 0.75rem; --t-small: 0.8125rem; --t-ui: 0.875rem; --topbar-h: 52px;
+  --font-body: 'Iowan Old Style', 'Charter', Georgia, serif;
+  --font-ui: -apple-system, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --ease-std: cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme='dark'] {
+  --bg: #15171a; --surface: #1c1f23; --surface-2: #24282e; --text: #e9e6e0; --text-muted: #a5a199; --border: #32373e;
+  --accent: #80b6dc; --accent-soft: #1b2e3c; --amber: #dcaa58; --amber-soft: #332914;
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+[data-tone='paper'] {
+  --bg: #f4ecd8; --surface: #f9f3e3; --surface-2: #ece2c9; --text: #3a2e21; --text-muted: #6b5c48; --border: #dccfb0;
+  --accent: #1f5f8b; --accent-soft: #dfe5e4; --amber: #7f550b; --amber-soft: #f0dfb5;
+}
+[data-tone='sepia'] {
+  --bg: #e8dabb; --surface: #efe4ca; --surface-2: #dccba6; --text: #2e2316; --text-muted: #594a36; --border: #c9b68f;
+  --accent: #1a527a; --accent-soft: #d0d6cb; --amber: #6b4504; --amber-soft: #e5ce98;
+}
+[data-tone='dusk'] {
+  --bg: #1e1a16; --surface: #26211c; --surface-2: #302a24; --text: #dcd2c2; --text-muted: #a69a88; --border: #40382f;
+  --accent: #93b7d1; --accent-soft: #25303a; --amber: #d9aa5e; --amber-soft: #362b15;
+}
+[data-tone='night'] {
+  --bg: #0b0b0c; --surface: #131416; --surface-2: #1b1c1f; --text: #d8d5ce; --text-muted: #918d85; --border: #303338;
+  --accent: #79abd2; --accent-soft: #11212e; --amber: #cf9f50; --amber-soft: #271e0e;
+}
+[data-tone='contrast'] {
+  --bg: #000000; --surface: #000000; --surface-2: #1a1a1a; --text: #ffffff; --text-muted: #cfcfcf; --border: #7a7a7a;
+  --accent: #8fd0ff; --accent-soft: #0b2a40; --amber: #ffc857; --amber-soft: #352500;
+  --shadow-lg: 0 0 0 1px #7a7a7a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 16px; line-height: 1.5; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) 420px 296px; gap: 28px; max-width: 1380px; margin: 0 auto; padding: 28px; align-items: start; }
+@media (max-width: 1100px) { .page { grid-template-columns: 1fr; } }
+.notes { font-family: var(--font-body); font-size: 17.5px; max-width: 35em; }
+.notes h1 { font-size: 1.5rem; margin: 0 0 0.6em; }
+.notes a { color: var(--accent); }
+.muted { color: var(--text-muted); font-family: var(--font-ui); font-size: var(--t-small); }
+.callout { margin: 1em 0; padding: 1em 1.2em; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--amber-soft); }
+.callout b { color: var(--amber); font-family: var(--font-ui); font-size: var(--t-ui); }
+.card { margin: 1em 0; padding: 1em 1.2em; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+
+/* ---- the panel and the pickers: SPEC 3.4 ---- */
+.options-panel {
+  width: 296px; padding: 16px; display: grid; gap: 12px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-lg);
+  max-height: calc(100vh - var(--topbar-h) - 20px); max-height: calc(100dvh - var(--topbar-h) - 20px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.opt-themes { display: grid; gap: 8px; }
+.opt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.opt-label { color: var(--text-muted); font-size: var(--t-ui); }
+.opt-value { color: var(--text); font-size: var(--t-small); white-space: nowrap; }
+.swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+.swatch-pick { display: grid; justify-items: center; gap: 4px; padding: 0; color: var(--text-muted); font-size: var(--t-micro); font-weight: 500; }
+.swatch-pick:hover, .swatch-pick[aria-checked='true'] { color: var(--text); }
+.swatch-pick[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+.swatch {
+  display: grid; place-items: center; width: 100%; height: 34px; border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); overflow: hidden;
+  font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+}
+.swatch-pick[aria-checked='true'] .swatch { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.swatch-pick:focus-visible { outline: none; }
+.swatch-pick:focus-visible .swatch { outline: 2px solid var(--text); outline-offset: 4px; }
+.theme-swatch-system { background: linear-gradient(135deg, #fbfaf7 50%, #15171a 50%); color: transparent; }
+.theme-swatch-light { background: #fbfaf7; color: #1d1c1a; }
+.theme-swatch-paper { background: #f4ecd8; color: #3a2e21; }
+.theme-swatch-sepia { background: #e8dabb; color: #2e2316; }
+.theme-swatch-dark { background: #15171a; color: #e9e6e0; }
+.theme-swatch-dusk { background: #1e1a16; color: #dcd2c2; }
+.theme-swatch-night { background: #0b0b0c; color: #d8d5ce; }
+.theme-swatch-contrast { background: #000000; color: #ffffff; }
+.slide-swatch {
+  --p: #ffffff; --i: #1d1c1a; --h: #0070c0; --f: #ffc000;
+  background:
+    linear-gradient(var(--h), var(--h)) 6px 6px / 26px 4px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 14px / 30px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 19px / 22px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 24px / 26px 2px no-repeat,
+    linear-gradient(var(--f), var(--f)) right 6px top 13px / 13px 13px no-repeat,
+    var(--p);
+}
+.slide-swatch.is-narrow {
+  background:
+    linear-gradient(var(--h), var(--h)) 5px 6px / 14px 4px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 14px / 16px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 19px / 12px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 24px / 14px 2px no-repeat,
+    linear-gradient(var(--f), var(--f)) right 5px top 13px / 9px 9px no-repeat,
+    var(--p);
+}
+.slide-swatch-paper { --p: #f4ecd8; --i: #1c1a16; --h: #0068a3; --f: #f4b200; }
+.slide-swatch-sepia { --p: #e8dabb; --i: #1a1813; --h: #00608d; --f: #e8a400; }
+.slide-swatch-dark { --p: #1c1f23; --i: #e9e6e0; --h: #72b7fb; --f: #814d00; }
+.slide-swatch-dusk { --p: #26211c; --i: #dcd2c2; --h: #5dacf7; --f: #734400; }
+.slide-swatch-night { --p: #131416; --i: #d8d5ce; --h: #5cacf9; --f: #734400; }
+.slide-swatch-contrast { --p: #000000; --i: #ffffff; --h: #75baff; --f: #814d00; }
+.match-swatch { grid-template-columns: 20px 1fr; place-items: stretch; }
+.match-notes { display: grid; place-items: center; border-right: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.68rem; }
+
+/* ---- the sample slide ---- */
+.sl-stage { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.sl-imgbox { position: relative; aspect-ratio: 16 / 9; }
+/* the "image": in the app this is the slide's WebP (or the dark image made from it) */
+.fake-slide {
+  --p: #ffffff; --i: #000000; --red: #c00000; --blue: #0070c0; --fill: #ffc000; --fillink: #000000;
+  position: absolute; inset: 0; padding: 5% 6%; background: var(--p); color: var(--i);
+  font-family: Calibri, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.35;
+}
+.fake-slide h2 { margin: 0 0 0.5em; font-size: 1.5em; font-weight: 400; }
+.fake-slide ul { margin: 0; padding-left: 1.1em; }
+.fake-slide .r { color: var(--red); } .fake-slide .b { color: var(--blue); }
+.fake-slide .box { display: inline-block; margin-top: 0.8em; padding: 0.4em 0.9em; border-radius: 8px; background: var(--fill); color: var(--fillink); }
+/* light tints: SPEC 4.2 */
+html[data-slide-look='paper'] { --sl-tint: #f4ecd8; }
+html[data-slide-look='sepia'] { --sl-tint: #e8dabb; }
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) .sl-imgbox { isolation: isolate; }
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) .sl-imgbox::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; background: var(--sl-tint); mix-blend-mode: multiply; pointer-events: none;
+  transition: background-color 140ms var(--ease-std); animation: sl-tint-in 140ms var(--ease-std);
+}
+@keyframes sl-tint-in { from { opacity: 0; } }
+/* imitation of the dark colours (the app runs the transform instead) */
+html[data-slide-look='dark'] .fake-slide { --p: #1c1f23; --i: #e9e6e0; --red: #fc8e7f; --blue: #72b7fb; --fill: #814d00; --fillink: #e9e6e0; }
+html[data-slide-look='dusk'] .fake-slide { --p: #26211c; --i: #dcd2c2; --red: #fb7f6d; --blue: #5dacf7; --fill: #734400; --fillink: #dcd2c2; }
+html[data-slide-look='night'] .fake-slide { --p: #131416; --i: #d8d5ce; --red: #fa7f6f; --blue: #5cacf9; --fill: #734400; --fillink: #d8d5ce; }
+html[data-slide-look='contrast'] .fake-slide { --p: #000000; --i: #ffffff; --red: #ff9283; --blue: #75baff; --fill: #814d00; --fillink: #ffffff; }
+.cap { margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { .sl-imgbox::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="notes">
+    <h1>Single cycle implementation</h1>
+    <p>Every instruction begins on one clock edge and ends on the next. This is body text in the theme's ink, and this is <a href="#">a link in the accent colour</a>.</p>
+    <div class="callout"><b>Exam trap</b><br />The clock period is set by the slowest instruction, here the load.</div>
+    <div class="card">A card on the surface colour. <span class="muted">Muted text looks like this.</span></div>
+    <p class="muted">Pick a theme and a slide colour in the panel on the right. Arrow keys work inside each picker; Tab moves between them.</p>
+  </main>
+
+  <aside>
+    <div class="sl-stage"><div class="sl-imgbox">
+      <div class="fake-slide">
+        <h2>Single-cycle Implementation of MIPS</h2>
+        <ul>
+          <li class="r">Our first implementation uses a single long clock cycle</li>
+          <li class="b">Every instruction begins on one clock edge</li>
+          <li>The slowest instruction sets the period</li>
+        </ul>
+        <span class="box">The clock cannot be faster than a load.</span>
+      </div>
+    </div></div>
+    <p class="muted cap" id="slide-cap"></p>
+  </aside>
+
+  <div class="options-panel" role="group" aria-label="Reading options">
+    <div class="opt-themes">
+      <div class="opt-head"><span class="opt-label" id="opt-theme">Theme</span><span class="opt-value" id="val-theme" aria-hidden="true"></span></div>
+      <div class="swatch-grid" role="radiogroup" aria-labelledby="opt-theme" id="pick-theme"></div>
+    </div>
+    <div class="opt-themes">
+      <div class="opt-head"><span class="opt-label" id="opt-slidecol">Slide colours</span><span class="opt-value" id="val-look" aria-hidden="true"></span></div>
+      <div class="swatch-grid" role="radiogroup" aria-labelledby="opt-slidecol" id="pick-look"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KIND = { light: 0, paper: 0, sepia: 0, dark: 1, dusk: 1, night: 1, contrast: 1 };
+  var NAME = { system: 'System', light: 'Light', paper: 'Paper', sepia: 'Sepia', dark: 'Dark', dusk: 'Dusk', night: 'Night', contrast: 'Contrast', match: 'Match theme', original: 'Original' };
+  var THEMES = [['system', 'Follow the system setting'], ['light', 'Light'], ['paper', 'Paper: warm cream page'], ['sepia', 'Sepia: tan page, brown ink'],
+    ['dark', 'Dark'], ['dusk', 'Dusk: warm dark page, softer text'], ['night', 'Night: near black, softer text'], ['contrast', 'Contrast: black page, white text, strong borders']];
+  var LOOKS = [['match', 'Match theme: the slide colour that goes with the theme'], ['original', 'Original: the slides as the lecturer made them, in every theme'],
+    ['paper', 'Paper: cream paper'], ['sepia', 'Sepia: tan paper'], ['dark', 'Dark: charcoal paper, light ink'], ['dusk', 'Dusk: warm dark paper'],
+    ['night', 'Night: near black paper, softer ink'], ['contrast', 'Contrast: black paper, white ink']];
+  var state = { theme: 'paper', tone: 'match' };
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function themeId() { return state.theme === 'system' ? (mq && mq.matches ? 'dark' : 'light') : state.theme; }
+  function look() { var id = themeId(); return state.tone === 'match' ? (id === 'light' ? 'original' : id) : state.tone; }
+
+  function apply() {
+    var id = themeId(), lk = look();
+    root.setAttribute('data-theme', KIND[id] ? 'dark' : 'light');
+    if (id === 'light' || id === 'dark') root.removeAttribute('data-tone'); else root.setAttribute('data-tone', id);
+    if (lk === 'original') delete root.dataset.slideLook; else root.dataset.slideLook = lk;
+    document.getElementById('val-theme').textContent = state.theme === 'system' ? 'System (' + NAME[id] + ')' : NAME[id];
+    document.getElementById('val-look').textContent = state.tone === 'match' ? 'Match theme (' + NAME[lk] + ')' : NAME[lk];
+    document.getElementById('slide-cap').textContent = 'Slide colour on screen: ' + NAME[lk] + (KIND[lk] ? ' (imitated here; the app makes it from the slide)' : lk === 'original' ? ' (nothing applied)' : ' (a multiply tint, as in the app)');
+    render();
+  }
+
+  function picker(el, items, value, onPick, swatch) {
+    el.textContent = '';
+    items.forEach(function (it) {
+      var v = it[0], b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch-pick'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(v === value)); b.tabIndex = v === value ? 0 : -1; b.title = it[1]; b.dataset.v = v;
+      if (v === 'match') b.setAttribute('aria-label', 'Match theme');
+      var s = swatch(v); s.setAttribute('aria-hidden', 'true');
+      var l = document.createElement('span'); l.className = 'swatch-label'; l.textContent = v === 'match' ? 'Match' : NAME[v];
+      b.append(s, l);
+      b.addEventListener('click', function () { onPick(v, true); });
+      el.append(b);
+    });
+    el.onkeydown = function (e) {
+      var btns = Array.prototype.slice.call(el.querySelectorAll('[role=radio]'));
+      var i = btns.indexOf(document.activeElement), n = btns.length, j = -1;
+      if (i < 0) return;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i + n - 1) % n;
+      else if (e.key === 'ArrowDown') j = i + 4 < n ? i + 4 : -1;
+      else if (e.key === 'ArrowUp') j = i - 4 >= 0 ? i - 4 : -1;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j < 0) return;
+      e.preventDefault();
+      onPick(btns[j].dataset.v, true);
+    };
+  }
+
+  function span(cls, text) { var s = document.createElement('span'); s.className = cls; if (text) s.textContent = text; return s; }
+
+  function render() {
+    var keep = document.activeElement && document.activeElement.closest ? document.activeElement.closest('[role=radiogroup]') : null;
+    picker(document.getElementById('pick-theme'), THEMES, state.theme, function (v) { state.theme = v; apply(); focusChecked('pick-theme'); },
+      function (v) { return span('swatch theme-swatch-' + v, 'Aa'); });
+    picker(document.getElementById('pick-look'), LOOKS, state.tone, function (v) { state.tone = v; apply(); focusChecked('pick-look'); },
+      function (v) {
+        if (v !== 'match') return span('swatch slide-swatch slide-swatch-' + v);
+        var m = span('swatch match-swatch');
+        m.append(span('match-notes', 'Aa'), span('slide-swatch slide-swatch-' + look() + ' is-narrow'));
+        return m;
+      });
+    if (keep) focusChecked(keep.id);
+  }
+  function focusChecked(id) { var b = document.querySelector('#' + id + ' [aria-checked=true]'); if (b) b.focus(); }
+
+  if (mq && mq.addEventListener) mq.addEventListener('change', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

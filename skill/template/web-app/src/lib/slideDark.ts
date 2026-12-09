@@ -59,7 +59,8 @@ export interface SlideRects { img?: Rect[]; cut?: Rect[]; box?: Rect[] }
 /** 'keep': the whole slide is left alone. undefined: the whole slide is folded. */
 export type SlidePlan = 'keep' | SlideRects;
 export type PlanOverride = 'keep' | 'fold' | SlideRects;
-export type Palette = 'dark' | 'night';
+/** The dark slide colours of the picker (lib/slideToneCore.ts DarkLook): each a paper and an ink. */
+export type Palette = 'dark' | 'night' | 'dusk' | 'contrast';
 export interface FoldParams {
   yDark: number; yLight: number; yPow: number; gamma: number; white: number; black: number;
   core0: number; core1: number; cover: number; toe: number; chromaGain: number; warp: [number, number][];
@@ -186,13 +187,18 @@ export const FOLD: FoldParams = {
   warp: [[29, 0], [55, -6], [86, -18], [110, -26], [126, -8], [136, 0]],
 };
 
-// bg and fg are the site's --surface and --text; dim is what styles/slides.css
-// does to a slide today, so a kept picture looks as it does now. Night has
-// dimmer text, so its hue luminances are lower by the same factor: text on a
-// fill keeps the contrast it has in Dark.
-export const PALETTES: Record<Palette, { bg: string; fg: string; dim: number; fold: Partial<FoldParams> }> = {
+// bg and fg are the --surface and --text of the theme of that name; dim is
+// what styles/slides.css does to an original shown in that colour, so a kept
+// picture looks the same as the slide around it. Night has dimmer text, so
+// its hue luminances are lower by the same factor: text on a fill keeps the
+// contrast it has in Dark. Dusk's ink is as dim as Night's (luminance 0.652
+// against 0.666), so it takes Night's hue luminances and M2 rims
+// (ratings/themes/SPEC.md 4.3); Contrast is Dark's rules on black and white.
+export const PALETTES: Record<Palette, { bg: string; fg: string; dim: number; fold: Partial<FoldParams>; rims?: Partial<M2Rims> }> = {
   dark: { bg: '#1c1f23', fg: '#e9e6e0', dim: 0.88, fold: {} },
   night: { bg: '#131416', fg: '#d8d5ce', dim: 0.7, fold: { yDark: 0.33, yLight: 0.1 } },
+  dusk: { bg: '#26211c', fg: '#dcd2c2', dim: 0.85, fold: { yDark: 0.33, yLight: 0.1 }, rims: { sLo: 0.3, sHi: 0.5, fY: 0.078, lLo: 0.37, lHi: 0.54 } },
+  contrast: { bg: '#000000', fg: '#ffffff', dim: 1, fold: {} },
 };
 
 /** The fold constants of a palette. */
@@ -251,7 +257,7 @@ export const M2: M2Params = {
 /** The luminance rules of M2's three rims (stroke, ground, figure) for a palette. */
 function m2Lums(palette: Palette, C: M2Params = M2): [RimLum, RimLum, RimLum] {
   const mY = mLum(paramsFor(palette));
-  const n: M2Rims = palette === 'night' ? { ...C, ...C.night } : C;
+  const n: M2Rims = palette === 'night' ? { ...C, ...C.night } : { ...C, ...(PALETTES[palette].rims ?? {}) };
   return [
     (rel) => Math.max(mY(rel), n.sLo + (n.sHi - n.sLo) * rel ** C.sPow),
     () => n.fY,

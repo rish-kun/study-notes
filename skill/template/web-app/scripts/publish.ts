@@ -59,8 +59,9 @@
 //      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts and keys.check.ts), the dark slide checks
 //      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
 //      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
-//      src/lib/slidePixels.check.ts when present), config.checks.selfChecks and every
-//      *.check.ts in the widget pack folders
+//      src/lib/slidePixels.check.ts when present), the theme tests
+//      (src/lib/themes.check.ts when present), config.checks.selfChecks and
+//      every *.check.ts in the widget pack folders
 //   2. node scripts/check-content.ts --strict --slides with 0 errors
 //   3. the dash scan over everything this project writes
 //   4. a fresh vite build into /tmp/<tmpPrefix>-build-publish, then the built
@@ -166,7 +167,7 @@ if (process.argv.includes('--qa-facts')) {
   if (C && Array.isArray(C.parts) && C.parts.length > 1) {
     const cid = C.id || String(C.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
     const others = C.parts.filter((_, i) => i !== C.index).map((x) => `${x.label} (${x.site}, ${x.file})`).join(', ');
-    console.log(`qa    course "${cid}", this page is ${C.parts[C.index]?.label ?? '?'} of ${C.parts.length}: shared settings (with Slide colours and its one time line) in localStorage ${cid}:course-prefs, the slides window flag in sessionStorage ${cid}:course-deck. Clear both with the prefix keys. Other parts: ${others}; the course checks need them served from the same origin (UI_ACCEPTANCE.md, "Course parts")`);
+    console.log(`qa    course "${cid}", this page is ${C.parts[C.index]?.label ?? '?'} of ${C.parts.length}: shared settings (with the theme and the reader's last light and dark theme, Slide colours and its one time line) in localStorage ${cid}:course-prefs, the slides window flag in sessionStorage ${cid}:course-deck. Clear both with the prefix keys. Other parts: ${others}; the course checks need them served from the same origin (UI_ACCEPTANCE.md, "Course parts")`);
   } else console.log('qa    no course (config.course): the course part checks are not applicable');
   const idxFile = path.join(ENV.content, 'slides', 'index.json');
   const decks: Record<string, { width: number; height: number; count: number }> = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).decks ?? {} : {};
@@ -206,9 +207,10 @@ if (process.argv.includes('--qa-facts')) {
     const pd = srcIds.map((id) => decks[id]).find(Boolean);
     console.log(`qa    source pages ${srcIds.join(', ')}${pd ? ` at ${pd.width} x ${pd.height}` : ''}; links that open one (checks 58 to 61): ${links.slice(0, 5).join(', ') || 'none yet: report checks 58 to 61 as not applicable'}`);
   } else console.log('qa    no source pages (config.sources): checks 58 to 61 are not applicable');
-  // dark slides (checks 79 to 96): the slides to use for <keepslide>, <imgslide> and <boxslide>
+  // dark slides and the slide colours (checks 79 to 96 and 121 to 144): the
+  // slides to use for <keepslide>, <imgslide> and <boxslide>
   const darkFile = path.join(ENV.content, 'slides', 'dark.json');
-  if (project.slideDark === false) console.log('qa    dark slides: off (config slideDark: false); checks 79 to 96 are not applicable');
+  if (project.slideDark === false) console.log('qa    dark slides: off (config slideDark: false); checks 79 to 96 are not applicable, and checks 121 to 144 run without the four dark slide colours (check 141 applies)');
   else if (!fs.existsSync(darkFile)) console.log('qa    dark slides: no web-content/slides/dark.json yet (run node web-app/scripts/build-slides.ts --dark-meta); keepslide none, imgslide none, boxslide none');
   else {
     const plans: Record<string, 'keep' | { img?: number[][]; cut?: number[][]; box?: number[][] }> = JSON.parse(fs.readFileSync(darkFile, 'utf8')).slides ?? {};
@@ -218,7 +220,7 @@ if (process.argv.includes('--qa-facts')) {
     const img = all.find(([, p]) => rects(p, 'cut').length)?.[0] ?? all.find(([, p]) => rects(p, 'img').length > 1)?.[0];
     // the slide with the most dark panels (a table with dark header rows), the first of equals
     const boxed = all.filter(([, p]) => rects(p, 'box').length).sort((a, b) => rects(b[1], 'box').length - rects(a[1], 'box').length);
-    console.log(`qa    dark slides: keepslide ${keep ?? 'none'} (kept whole), imgslide ${img ?? 'none'} (a kept picture${img && rects(plans[img], 'cut').length ? ' and a cut' : ''}), boxslide ${boxed[0]?.[0] ?? 'none'} (a dark panel); a slide with coloured fills is not recorded by the build: pick one from the --dark-previews sheets, or report check 83's fill half as not applicable`);
+    console.log(`qa    dark slides (checks 79 to 96 and 121 to 144): keepslide ${keep ?? 'none'} (kept whole), imgslide ${img ?? 'none'} (a kept picture${img && rects(plans[img], 'cut').length ? ' and a cut' : ''}), boxslide ${boxed[0]?.[0] ?? 'none'} (a dark panel); a slide with coloured fills is not recorded by the build: pick one from the --dark-previews sheets, or report check 83's fill half as not applicable`);
   }
   // section pins (checks 97 to 120): the stretches of the browser checks, from the part files
   const pinParts = project.parts.map((p) => `${p.file}.md`).filter((f) => fs.existsSync(path.join(ENV.content, f)));
@@ -281,6 +283,7 @@ if (fs.existsSync(path.join(WEB_APP, 'scripts/slide-dark.check.ts'))) step('dark
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideTone.check.ts'))) step('slide colours setting tests', process.execPath, ['src/lib/slideTone.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDarkUrl.check.ts'))) step('dark slide cache tests', process.execPath, ['src/lib/slideDarkUrl.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/slidePixels.check.ts'))) step('dark slide pixel tests', process.execPath, ['src/lib/slidePixels.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/themes.check.ts'))) step('theme and slide colour list tests', process.execPath, ['src/lib/themes.check.ts']);
 for (const p of ENV.packs) {
   if (p.dir && !ENV.selfChecks.some((c) => c.startsWith(p.dir + path.sep))) console.log(`note  widget pack ${p.spec} has no *.check.ts self-check`);
 }

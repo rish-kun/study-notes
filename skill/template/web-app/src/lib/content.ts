@@ -6,7 +6,7 @@
 import { buildPinStretches, buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBlocks, plainInline, slideImageKey, slugify } from './parser';
 import type { Block, Inline, PinItem, PinMark, PinStretch, SlideItem, SlideSet, TermRow } from './parser';
 import { parseParams } from './widgetBus';
-import { darkSvg } from './figTone';
+import { FIG_PALETTES, darkSvg } from './figTone';
 import { parsePlan, resolvePlan } from './slideDark';
 import type { SlidePlan } from './slideDark';
 import project from '../../project.config.ts';
@@ -252,10 +252,11 @@ for (const path of Object.keys(svgFiles)) {
   svgs.set(id, { src, w: w || 480, h: h || 300 });
 }
 
-const urlCache = new Map<string, string>();
-const darkUrlCache = new Map<string, string>();
+/** The palette a diagram is drawn in: the light drawing, or a dark theme's own colours (lib/figTone.ts FIG_PALETTES). */
+export type DiagramTone = 'light' | 'dark' | 'dusk' | 'contrast';
 
-export type DiagramTone = 'light' | 'dark';
+// one URL cache per tone, each made on first use
+const urlCaches = new Map<DiagramTone, Map<string, string>>();
 
 function svgUrl(src: string): string {
   try {
@@ -268,15 +269,17 @@ function svgUrl(src: string): string {
 // Each SVG is shown through <img> with its own object URL. That keeps the
 // generic pdftocairo ids (glyph-0-1, clip-2, ...) isolated per document, so
 // they cannot collide, and avoids both base64 bloat and thousands of extra
-// DOM nodes per figure. tone "dark" is the same drawing with its colours
-// remapped for the dark theme (lib/figTone.ts), made on first use.
+// DOM nodes per figure. The tones "dark", "dusk" and "contrast" are the same
+// drawing with its colours remapped for that dark theme (lib/figTone.ts),
+// made on first use.
 export function diagramUrl(id: string, tone: DiagramTone = 'light'): string | null {
   const info = svgs.get(id);
   if (!info) return null;
-  const cache = tone === 'dark' ? darkUrlCache : urlCache;
+  let cache = urlCaches.get(tone);
+  if (!cache) urlCaches.set(tone, (cache = new Map()));
   let url = cache.get(id);
   if (!url) {
-    url = svgUrl(tone === 'dark' ? darkSvg(info.src) : info.src);
+    url = svgUrl(tone === 'light' ? info.src : darkSvg(info.src, FIG_PALETTES[tone]));
     cache.set(id, url);
   }
   return url;

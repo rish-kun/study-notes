@@ -244,7 +244,7 @@ export function useShortcuts(): void {
             e.preventDefault();
             run('slidesWindow', true);
           }
-          // Option Shift T: slide colours, Original or Dark (lib/slideTone.ts)
+          // Option Shift T: slide colours, a light and a dark one (lib/slideTone.ts)
           if (e.code === 'KeyT' && SLIDE_DARK_ON) {
             e.preventDefault();
             if (slidesShown(true)) toggleSlideTone();
@@ -308,8 +308,10 @@ export function useShortcuts(): void {
         run('slidesWindow', false);
         return;
       }
-      // Shift T: slide colours, Original or Dark, starting from what is on
-      // screen (the pair of t for the site theme); only while slides are shown
+      // Shift T: slide colours, a light and a dark one, starting from what is
+      // on screen and returning to the one it left (the pair of t for the
+      // site theme, which switches between the reader's light and dark
+      // theme); only while slides are shown
       if (k === 'T' && e.shiftKey && SLIDE_DARK_ON) {
         if (slidesShown(false)) toggleSlideTone();
         return;

@@ -76,7 +76,7 @@ differ. `site` is the part's folder on the study-notes site, `file` its
 published file name (used when the page is opened from a file). The page then
 shows "Part N of M" in its header, a part switch in the top bar, Continue at
 the end and Back at the start, and the `refs` links under the header. The
-reader's settings (theme, text size, Focus, Slides, Solutions, panel sizes,
+reader's settings (theme and the last light and dark theme, text size, Focus, Slides, Solutions, panel sizes,
 diagram style, Revise "Hide recap answers", one time hints) are shared under
 localStorage `<id>:course-prefs`, and a slides window follows the reader to
 another part (sessionStorage `<id>:course-deck`); reading position, grades,
@@ -118,8 +118,8 @@ badge.
 On by default; a project sets it only to change that:
 
 ```ts
-slideDark: false,                       // no "Slide colours" row, no pipeline, no dark.json
-slideDark: { default: 'original' },     // the reader's starting choice: 'match' (default), 'original' or 'dark'
+slideDark: false,                       // no dark slide colours (the picker keeps Match, Original, Paper, Sepia), no pipeline, no dark.json
+slideDark: { default: 'original' },     // the reader's starting choice: 'match' (default) or a look: 'original', 'paper', 'sepia', 'dark', 'dusk', 'night', 'contrast'
 slideDark: { decks: { L3: 'keep' } },   // a deck (lecture or source id) that is already dark: every slide kept whole
 ```
 
@@ -128,10 +128,11 @@ that is not a lecture or source of the project. See "Dark slides" below.
 
 ## Dark slides
 
-The reader's Aa panel has a "Slide colours" row (Match theme, Original, Dark;
-default Match theme) that recolours the lecture slides in the page: paper
-becomes the dark surface, ink becomes light text, hues are kept
-(`src/lib/slideDark.ts`). Nothing is added to the page but the code and one
+The reader's Aa panel has a "Slide colours" picker (Match theme, Original,
+Paper, Sepia, Dark, Dusk, Night, Contrast; default Match theme; see "Themes
+and slide colours" below). Its four dark colours recolour the lecture slides
+in the page: paper becomes that colour's dark surface, ink becomes light text,
+hues are kept (`src/lib/slideDark.ts`, one palette each). Nothing is added to the page but the code and one
 small file; the shipped WebP is decoded in the browser (WebCodecs
 `ImageDecoder`, the canvas as a fallback) and shown as a BMP behind a `blob:`
 URL. The decisions are in `references/UI_DECISIONS.md` (A.4), the browser
@@ -164,8 +165,9 @@ checks in `references/UI_ACCEPTANCE.md` ("Slide colours", 79 to 96).
   the reader switched to Original, per part), `<prefix>:slidehint` (the one
   time message); with a course, the choice and the message flag are shared in
   the course preferences (section `slides`). `index.html` sets
-  `html[data-slides="dark"]` before the first paint (the `%NOTES_SLIDE_TONE%`
-  placeholder: the project default, or `off`).
+  `html[data-slide-look]` and, for a dark colour, `html[data-slides="dark"]`
+  before the first paint (the `%NOTES_SLIDE_TONE%` placeholder: the project
+  default, or `off`).
 - **Browser debug aids** (in every build): `window.__slideDarkProbe()` runs
   the pixel canaries and returns which way the pixels come (`decoder`,
   `canvas`, `canvas-noisy` or `off`); `window.__slideDarkStats()` returns the
@@ -173,6 +175,57 @@ checks in `references/UI_ACCEPTANCE.md` ("Slide colours", 79 to 96).
 - Code comments cite the design record of the project the feature was built
   on (`ratings/pdf-dark/...`: SPEC.md, the impl notes and the QA rounds); in
   the study-notes repo it is `subjects/comparc-a/ratings/pdf-dark/`.
+
+## Themes and slide colours
+
+Two independent choices in the Aa panel, each a picker of eight swatches in
+two rows of four, light kinds on top and dark kinds below:
+
+- **Theme**: System, Light, Paper, Sepia; Dark, Dusk, Night, Contrast. The
+  lists and Option T's rule are `src/lib/themes.ts` (pure); the setting is
+  `settings.theme` in `src/lib/store.ts`. `html[data-theme]` is the kind
+  (`light` or `dark`, so every dark rule also applies to Dusk, Night and
+  Contrast) and `html[data-tone]` names every theme but Light and Dark; the
+  tokens of each are in `src/styles.css`.
+- **Slide colours**: Match theme, Original, Paper, Sepia; Dark, Dusk, Night,
+  Contrast. Match theme (the default) shows the theme's namesake (Light gives
+  Original). Original is the untouched slide in every theme; Paper and Sepia
+  multiply the theme's page colour over the original image; the four dark
+  colours are made in the page ("Dark slides" above). `src/lib/slideToneCore.ts`
+  (pure) and `src/lib/slideTone.ts`; the look on screen is
+  `html[data-slide-look]` (absent for Original), and no slide rule in
+  `src/styles/slides.css` reads the theme.
+- **The picker** is `src/components/SwatchPicker.tsx`, used by the Theme
+  block (`Chrome.tsx`) and the Slide colours block (`SlideTone.tsx`): a radio
+  group with one tab stop, the arrow keys (Right and Left wrap, Down and Up a
+  row, Home, End), moving chooses, and the dark slide swatches
+  `aria-disabled` where the browser cannot make dark slides. A value line
+  names the choice ("System (Dark)", "Match theme (Paper)"). The Aa panel
+  scrolls inside itself; below 640px it is placed in the window under the bar.
+- **Keys**: ⌥T (`t`) switches between the reader's last light theme and last
+  dark theme (until they used one: Light and Dark, Paper and Night, Sepia and
+  Dusk, Contrast and Light); ⌥⇧T (⇧T) between a light and a dark slide
+  colour, from what is on screen, returning to the one it left.
+- **Storage**: no new key. `theme`, `themeLight` and `themeDark` live in
+  `<prefix>:v1` and, with a course, in the `settings` section of
+  `<id>:course-prefs`; the slide colour is `<prefix>:slidetone` (or the
+  course's `slides` section). Old values (`match`, `original`, `dark`; the
+  themes `system`, `light`, `paper`, `dark`, `night`) stay valid.
+- **First paint**: the inline script of `index.html` sets `data-theme`,
+  `data-tone`, `data-slide-look` and `data-slides` before the first frame and
+  keeps its own copy of the lists.
+- **`src/lib/themes.check.ts`** (run by `publish.ts`): the lists and pairs,
+  Option T's rule, the kinds and looks of `index.html` against `themes.ts`
+  and `slideToneCore.ts`, the first paint script run in a `node:vm` sandbox
+  for every theme and slide colour, the tokens and WCAG pairs of Sepia, Dusk
+  and Contrast, that every swatch and palette colour equals its token, that
+  no slide image rule reads `data-theme` or `data-tone`, and that no slide
+  colour variable is set on `html` or `:root`.
+- The decisions are in `references/UI_DECISIONS.md` (A.6), the browser checks
+  in `references/UI_ACCEPTANCE.md` ("Themes and slide colours", 121 to 144).
+  Code comments cite the design record, in the study-notes repo
+  `subjects/comparc-a/ratings/themes/` (SPEC.md, impl/IMPL.md, impl/FIX1.md,
+  qa/QA1.md, qa/QA2.md).
 
 ## Section pins
 
@@ -264,6 +317,7 @@ node web-app/scripts/test-slide-markers.ts
 node web-app/scripts/test-pin-markers.ts             # and web-app/scripts/pin-markers.check.ts (rules FP1 to FP8), src/lib/sectionPinsCore.check.ts, src/lib/keys.check.ts (all run by publish.ts)
 node web-app/src/lib/jumpSettle.check.ts             # and panel, pinFit, courseCore, searchNorm, recapEcho, widgetMemoryCore (.check.ts, all run by publish.ts)
 node web-app/src/lib/slideDark.check.ts              # and slideTone, slideDarkUrl, slidePixels, and web-app/scripts/slide-dark.check.ts (dark slides, all run by publish.ts)
+node web-app/src/lib/themes.check.ts                 # themes and slide colours: lists, Option T, the first paint script, tokens (run by publish.ts)
 node web-app/scripts/slide-audit.ts [--suggest]      # coverage audit into <paths.ratings>/slides/, topic matrix into <ratings>/coverage/TOPICS.md
 node <skill>/scripts/new-project.ts --plan <approved course-plan.json> --page <id> --sync <project>   # after the approved plan changed and intake.ts plan ran again: plan copy, plan sha256, ledgers
 node web-app/scripts/sync-sources.ts [--check]       # only for a config with merge (several projects in one page)
@@ -321,7 +375,9 @@ plans on synthetic slides, `pdftohtml -xml` parsing on
 messages), `src/lib/slideDarkUrl.check.ts` (the URL cache and the job queue)
 and `src/lib/slidePixels.check.ts` (the WebCodecs and canvas pixel paths, I420
 conversion, the canaries). These all run inside `publish.ts`. The intake
-fixture has a `dark.json` so S10 passes there.
+fixture has a `dark.json` so S10 passes there. The themes and slide colours
+have `src/lib/themes.check.ts` ("Themes and slide colours" above), also run
+by `publish.ts`.
 `node <skill>/scripts/intake.check.ts` (the skill's own scripts, not copied into
 projects) covers the inventory (single files, possible duplicates and twins,
 the font aware preview), the plan check (page collisions, writers, papers, the

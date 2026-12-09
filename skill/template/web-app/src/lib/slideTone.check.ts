@@ -1,7 +1,8 @@
-// Self-check of the slide colours (WP4 of ratings/pdf-dark/final/SPEC.md):
-// the pure rules of lib/slideToneCore.ts and the two wire additions of
-// lib/slideLink.ts (the state fields `slides` and `orig`, the `orig` message).
-// Run with plain node (it strips the types):
+// Self-check of the slide colours (WP4 of ratings/pdf-dark/final/SPEC.md and
+// ratings/themes/SPEC.md 6.3 and 6.4): the pure rules of lib/slideToneCore.ts
+// (the seven looks, Match theme in every theme, Shift T) and the wire fields
+// of lib/slideLink.ts (the state fields `tone`, `slides`, `look` and `orig`,
+// the `orig` message). Run with plain node (it strips the types):
 //
 //   node web-app/src/lib/slideTone.check.ts
 //
@@ -10,7 +11,13 @@
 // small data module, so no project file is needed. Exits 1 if any case fails.
 
 import { registerHooks } from 'node:module';
-import { ORIG_MAX, isSlideTone, origRecord, parseOrigList, projectTone, resolveDark, toggledTone, withOrig } from './slideToneCore.ts';
+import {
+  LOOK_NAME, ORIG_MAX, SLIDE_LOOKS, SLIDE_TONES, isDarkLook, isSlideLook, isSlideTone, matchLook, origRecord, parseOrigList, projectTone,
+  resolveLook, toggledLook, withOrig,
+} from './slideToneCore.ts';
+import type { SlideLook } from './slideToneCore.ts';
+import { THEME_IDS } from './themes.ts';
+import type { ThemeId } from './themes.ts';
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -36,20 +43,71 @@ function ok(cond: boolean, name: string) {
 
 /* ------------------------------------------------------------- the choice */
 
-// the six pairs of choice and theme on screen
-ok(resolveDark('match', true) === true, 'match in a dark theme: dark');
-ok(resolveDark('match', false) === false, 'match in a light theme: original');
-ok(resolveDark('original', true) === false, 'original in a dark theme: original');
-ok(resolveDark('original', false) === false, 'original in a light theme: original');
-ok(resolveDark('dark', true) === true, 'dark in a dark theme: dark');
-ok(resolveDark('dark', false) === true, 'dark in a light theme: dark');
+// the lists and names
+ok(SLIDE_LOOKS.join() === 'original,paper,sepia,dark,dusk,night,contrast', 'the seven looks in picker order');
+ok(SLIDE_TONES.join() === 'match,' + SLIDE_LOOKS.join(), 'Match theme first, then the looks');
+ok(SLIDE_TONES.every((t) => typeof LOOK_NAME[t] === 'string' && LOOK_NAME[t].length > 0) && LOOK_NAME.match === 'Match theme', 'every choice has a name');
+ok(SLIDE_LOOKS.filter((l) => isDarkLook(l)).join() === 'dark,dusk,night,contrast', 'the four dark looks');
+ok(SLIDE_LOOKS.every(isSlideLook) && !isSlideLook('match') && !isSlideLook('banana') && !isSlideLook(null), 'isSlideLook');
+ok(SLIDE_TONES.every(isSlideTone), 'every choice is valid');
+ok(!isSlideTone('banana') && !isSlideTone('light') && !isSlideTone('system') && !isSlideTone(null) && !isSlideTone(3), 'anything else is not');
+// the values stored before this change are still valid
+ok(isSlideTone('match') && isSlideTone('original') && isSlideTone('dark'), 'the three old values');
 
-ok(toggledTone(true) === 'original' && toggledTone(false) === 'dark', 'Shift T: from what is on screen to the other');
-ok(isSlideTone('match') && isSlideTone('original') && isSlideTone('dark') && !isSlideTone('night') && !isSlideTone(null), 'only the three choices');
+// Match theme: Light gives Original, every other theme its namesake
+const MATCH: Record<ThemeId, SlideLook> = { light: 'original', paper: 'paper', sepia: 'sepia', dark: 'dark', dusk: 'dusk', night: 'night', contrast: 'contrast' };
+for (const t of THEME_IDS) {
+  ok(matchLook(t) === MATCH[t], `Match theme in ${t}: ${MATCH[t]}`);
+  ok(resolveLook('match', t) === MATCH[t], `resolveLook match in ${t}`);
+  // every other choice shows its own colour in every theme
+  for (const l of SLIDE_LOOKS) ok(resolveLook(l, t) === l, `${l} in ${t}: ${l}`);
+}
+// today's four pairs are unchanged (Light, Paper, Dark, Night with Match theme)
+ok(resolveLook('match', 'light') === 'original' && resolveLook('match', 'paper') === 'paper', 'Match theme in Light and Paper as before');
+ok(resolveLook('match', 'dark') === 'dark' && resolveLook('match', 'night') === 'night', 'Match theme in Dark and Night as before');
+// the request: Original is the untouched slide in Paper
+ok(resolveLook('original', 'paper') === 'original', 'Original in Paper is the original');
+// a stored "dark" is Dark's paper in Night too (SPEC 6.5)
+ok(resolveLook('dark', 'night') === 'dark', 'Dark in Night stays Dark');
+
+// Shift T (SPEC 6.3 and check 133), with the session memory slideTone.ts keeps
+function walk(theme: ThemeId, start: SlideLook, presses: number, picks: Record<number, SlideLook> = {}): SlideLook[] {
+  const last: { light?: SlideLook; dark?: SlideLook } = {};
+  const remember = (l: SlideLook) => {
+    if (isDarkLook(l)) last.dark = l;
+    else last.light = l;
+  };
+  let cur = start;
+  remember(cur);
+  const seen: SlideLook[] = [];
+  for (let i = 0; i < presses; i++) {
+    if (picks[i]) {
+      cur = picks[i];
+      remember(cur);
+    }
+    remember(cur);
+    cur = toggledLook(cur, theme, last);
+    remember(cur);
+    seen.push(cur);
+  }
+  return seen;
+}
+ok(walk('light', 'original', 2).join() === 'dark,original', 'Light, Match: Dark, then Original');
+ok(walk('paper', 'paper', 2).join() === 'dark,paper', 'Paper, Match: Dark, then Paper again');
+ok(walk('night', 'night', 2).join() === 'original,night', 'Night, Match: Original, then Night again');
+ok(walk('dark', 'dark', 2).join() === 'original,dark', 'Dark, Match: Original, then Dark');
+ok(walk('light', 'sepia', 3, { 1: 'dusk' }).join() === 'dark,sepia,dusk', 'Light: Sepia, Shift T (Dark), Dusk, Shift T: Sepia, Shift T: Dusk');
+ok(walk('dusk', 'dusk', 2).join() === 'original,dusk', 'Dusk, Match: Original, then Dusk');
+ok(walk('sepia', 'sepia', 2).join() === 'dark,sepia', 'Sepia, Match: Dark, then Sepia');
+ok(toggledLook('original', 'light', {}) === 'dark' && toggledLook('contrast', 'light', {}) === 'original', 'no memory: Dark or Original');
+ok(toggledLook('paper', 'contrast', {}) === 'contrast' && toggledLook('contrast', 'sepia', {}) === 'sepia', "no memory: the theme's own look when it is of the other kind");
+ok(toggledLook('original', 'light', { dark: 'original' }) === 'dark', 'a remembered look of the wrong kind is ignored');
+
 ok(projectTone(undefined) === 'match' && projectTone({}) === 'match', 'no slideDark: Match theme');
 ok(projectTone(false) === 'off', 'slideDark: false turns it off');
 ok(projectTone({ default: 'original' }) === 'original' && projectTone({ default: 'dark', decks: { L1: 'keep' } }) === 'dark', 'the project default');
-ok(projectTone({ default: 'night' }) === 'match' && projectTone('dark') === 'match', 'a bad default falls back to Match theme');
+ok(SLIDE_TONES.every((t) => projectTone({ default: t }) === t), 'every choice can be the project default');
+ok(projectTone({ default: 'banana' }) === 'match' && projectTone('dark') === 'match', 'a bad default falls back to Match theme');
 
 /* ------------------------------------------------------ the originals list */
 
@@ -92,6 +150,15 @@ ok(og?.slides === 'dark' && og?.orig === true, 'orig: true is copied through');
 ok(L.decodeState({ ...base, slides: 'blue' }) === null, "slides: 'blue' is rejected");
 ok(L.decodeState({ ...base, orig: 'yes' }) === null, "orig: 'yes' is rejected");
 ok(L.decodeState({ ...base, orig: false }) === null && L.decodeState({ ...base, slides: true }) === null, 'other values are rejected too');
+
+// the themes' tones and the slide looks (ratings/themes/SPEC.md 6.4)
+for (const t of ['paper', 'sepia', 'dusk', 'night', 'contrast']) ok(L.decodeState({ ...base, tone: t })?.tone === t, `tone ${t} is copied through`);
+for (const t of ['light', 'dark', 'system', 'banana', 3]) ok(L.decodeState({ ...base, tone: t }) === null, `tone ${t} is rejected`);
+ok(!('look' in (plain || {})), 'a state without look passes (a notes page built before the slide looks)');
+for (const l of SLIDE_LOOKS) ok(L.decodeState({ ...base, look: l })?.look === l, `look ${l} is copied through`);
+for (const l of ['match', 'light', 'banana', true, 1]) ok(L.decodeState({ ...base, look: l }) === null, `look ${l} is rejected`);
+const all = L.decodeState({ ...base, tone: 'dusk', slides: 'dark', look: 'contrast', orig: true });
+ok(all?.tone === 'dusk' && all?.slides === 'dark' && all?.look === 'contrast' && all?.orig === true, 'every field together');
 
 const DOC = 'L1+L4:abc';
 const head = (role: 'deck' | 'notes', seq = 1) => ({ ch: L.CHANNEL, v: L.VERSION, doc: DOC, k: 'SID12345', from: 'DECK0001', role, seq });

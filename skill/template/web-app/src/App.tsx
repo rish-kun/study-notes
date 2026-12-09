@@ -2,7 +2,7 @@ import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BACK_TO, CONTINUE_TO, COURSE, DOC, LECTURES, partHref } from './lib/content';
 import type { Chapter } from './lib/content';
-import { settings, ui, useStore, themeTone } from './lib/store';
+import { resolveTheme, settings, ui, useStore, themeTone } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
 import { Sidebar, TopBar } from './components/Chrome';
 import { SidePanel } from './components/SidePanel';
@@ -182,13 +182,13 @@ export default function App() {
   // the notes units (lib/units.ts): which ones are near the viewport
   useEffect(() => observeUnits(document.querySelector('.article') || document), []);
 
-  // theme: resolve "system" and follow OS changes
+  // theme: html[data-theme] is the kind (resolving "system" and following OS
+  // changes), html[data-tone] the theme over its base (lib/themes.ts)
   useEffect(() => {
     const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => {
-      const dark = theme === 'dark' || theme === 'night' || (theme === 'system' && !!mq && mq.matches);
       const root = document.documentElement;
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      root.setAttribute('data-theme', resolveTheme(theme));
       const tone = themeTone(theme);
       if (tone) root.setAttribute('data-tone', tone);
       else root.removeAttribute('data-tone');

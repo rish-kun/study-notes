@@ -8,7 +8,8 @@
 
 /* ------------------------------------------------------- 1. dark theme
    invert (default, shown as "Dark"): the paper becomes the page surface and
-   the image is the dark palette of lib/figTone.ts, marked data-tone="dark";
+   the image is the dark palette of lib/figTone.ts (Dusk and Contrast have
+   their own, Dark and Night share one), marked data-tone="dark";
    every hue keeps its name, so no filter applies to it. An image without
    data-tone (the light drawing while its dark one loads, or a link preview
    thumbnail that has not switched to useDiagramUrl yet) keeps the old
@@ -36,8 +37,24 @@
   html[data-tone='night'][data-fig-dark='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
     filter: brightness(0.8);
   }
-  /* paper: diagrams take the warm page (any white in a drawing multiplies away) */
-  html[data-tone='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
+  /* Dusk and Contrast with the style "paper" (ratings/themes/SPEC.md 5.4):
+     Dusk a warm paper, a little dimmed; Contrast plain white paper, no filter.
+     With the style "invert" they draw in their own palettes (lib/figTone.ts). */
+  html[data-tone='dusk'][data-fig-dark='paper'] {
+    --paper: #d3cab9;
+  }
+  html[data-tone='dusk'][data-fig-dark='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
+    filter: brightness(0.9);
+  }
+  html[data-tone='contrast'][data-fig-dark='paper'] {
+    --paper: #ffffff;
+    --paper-ink: #000000;
+  }
+  html[data-tone='contrast'][data-fig-dark='paper'] :is(.fig-paper img, .peek-stage img, img.fig-art) {
+    filter: none;
+  }
+  /* Paper and Sepia: diagrams take the warm page (any white in a drawing multiplies away) */
+  html:is([data-tone='paper'], [data-tone='sepia']) :is(.fig-paper img, .peek-stage img, img.fig-art) {
     mix-blend-mode: multiply;
   }
 }

@@ -203,11 +203,13 @@ export interface ProjectConfig {
   sourceBudgetMB?: number; // raw WebP budget of the source pages (config.sources), a second budget line of build-slides.ts
   maxHtmlMB?: number; // size cap of the published file in publish.ts (default 8.0)
   /**
-   * Dark slides (the reader's "Slide colours" row). false: no row and no
-   * pipeline, and build-slides.ts writes no dark.json. Default: on.
+   * Dark slides (the dark looks of the reader's "Slide colours" picker).
+   * false: no dark slides and no pipeline, and build-slides.ts writes no
+   * dark.json; the picker then offers Match, Original, Paper and Sepia only.
+   * Default: on.
    */
   slideDark?: false | {
-    default?: 'match' | 'original' | 'dark'; // the reader's starting choice; default 'match'
+    default?: 'match' | 'original' | 'paper' | 'sepia' | 'dark' | 'dusk' | 'night' | 'contrast'; // the reader's starting slide colour (src/lib/slideToneCore.ts); default 'match'
     decks?: Record<string, 'keep'>; // a deck (lecture or source id) that is already dark: every slide kept whole
   };
   // Lectures that came from one source notes file, for a page that merges

@@ -1,0 +1,60 @@
+{
+  "light": {
+    "kind": "light",
+    "surface": "#fffefb",
+    "ink": "#1d1c1a",
+    "muted": "#5d5a53",
+    "grid": "#e6e5e2",
+    "axis": "#a09f9d"
+  },
+  "paper": {
+    "kind": "light",
+    "surface": "#fbf6e8",
+    "ink": "#3a2e21",
+    "muted": "#6b5c48",
+    "grid": "#e6e0d2",
+    "axis": "#aaa294"
+  },
+  "sepia": {
+    "kind": "light",
+    "surface": "#f3ead4",
+    "ink": "#2e2316",
+    "muted": "#594a36",
+    "grid": "#ddd4bf",
+    "axis": "#a09684"
+  },
+  "dark": {
+    "kind": "dark",
+    "surface": "#1c1f23",
+    "ink": "#e9e6e0",
+    "muted": "#a5a199",
+    "grid": "#333538",
+    "axis": "#727372"
+  },
+  "dusk": {
+    "kind": "dark",
+    "surface": "#26211c",
+    "ink": "#dcd2c2",
+    "muted": "#a69a88",
+    "grid": "#3a342e",
+    "axis": "#726b62"
+  },
+  "night": {
+    "kind": "dark",
+    "surface": "#131416",
+    "ink": "#d8d5ce",
+    "muted": "#918d85",
+    "grid": "#29292a",
+    "axis": "#666563"
+  },
+  "contrast": {
+    "kind": "dark",
+    "surface": "#000000",
+    "ink": "#ffffff",
+    "muted": "#cfcfcf",
+    "grid": "#383838",
+    "axis": "#999999"
+  },
+  "grey-light": "#878581",
+  "grey-dark": "#6f6d69"
+}

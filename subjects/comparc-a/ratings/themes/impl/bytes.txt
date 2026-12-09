@@ -1,0 +1,135 @@
+before: git HEAD subjects/comparc-a/web-app/src/lib/slideDark.ts; after: the working copy
+
+L12-8 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 9765750f54ce4923
+  dark M2 fold 8ac4242b73a1db06
+  dark M2 keep e48b692427593260
+  dark M own f6d80476184c32bd
+  dark M fold a6fac33a95a7f2c7
+  dark M keep e48b692427593260
+  night M2 own 122b893fa0ce42a9
+  night M2 fold 9db40bd8891289b4
+  night M2 keep 846f814c1b3518ce
+  night M own ddb782e4ef205ef7
+  night M fold 7437cdbf1eff733e
+  night M keep 846f814c1b3518ce
+L1-6 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 71771d7469af344f
+  dark M2 fold b7a6034ab8ed06c7
+  dark M2 keep 4742a356a49308fe
+  dark M own c19b471802c2201a
+  dark M fold 5744ca90c32f7a22
+  dark M keep 4742a356a49308fe
+  night M2 own 6f593231f26f02c1
+  night M2 fold 9627de3756c3e16e
+  night M2 keep 9f3afe176ec525c8
+  night M own 6c1c52e3cd578b47
+  night M fold affd20c4ac3d37cf
+  night M keep 9f3afe176ec525c8
+L14-12 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 519060f4200ae214
+  dark M2 fold 34a9274523f2cb2d
+  dark M2 keep 9f2aee9524cfa102
+  dark M own 0fd827b716480b01
+  dark M fold 96a03b5705afa638
+  dark M keep 9f2aee9524cfa102
+  night M2 own 944119a3590d838a
+  night M2 fold d24854a82f3a4873
+  night M2 keep 1a3b702fa14b7ead
+  night M own 17d3f9d769a02e9f
+  night M fold 30b884941cef6796
+  night M keep 1a3b702fa14b7ead
+L7-9 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 72a2210da4a1cb6e
+  dark M2 fold becd3068e6a10f7b
+  dark M2 keep 1e7551df4e099ada
+  dark M own a93c96872f9e8525
+  dark M fold 4962733fb10e7851
+  dark M keep 1e7551df4e099ada
+  night M2 own 8444689247f56647
+  night M2 fold d31d965eafa655d5
+  night M2 keep a90047dd3b0f0f3e
+  night M own fecc44f39750ca7c
+  night M fold 0bced7aaf9fe13ac
+  night M keep a90047dd3b0f0f3e
+L16-17 1280x720, dark.json plan 1 img 2 box (sha256 prefix of the output, after):
+  dark M2 own a17ae8b7a982f4c5
+  dark M2 fold c62ace37c139b429
+  dark M2 keep 62be963d884457fc
+  dark M own 33bf506f6ba4df63
+  dark M fold cbf879b6f7f64f73
+  dark M keep 62be963d884457fc
+  night M2 own f73276cdb11a9d3e
+  night M2 fold cbf29386e70602b7
+  night M2 keep f07b476f1dda2da5
+  night M own 1d91f152931007d5
+  night M fold 6fa7377e5dbf0a03
+  night M keep f07b476f1dda2da5
+L1-4 1280x720, dark.json plan 3 img (sha256 prefix of the output, after):
+  dark M2 own 83e052009abab1b1
+  dark M2 fold 7eada4926e3c6f10
+  dark M2 keep a589c923d42c6a98
+  dark M own 39277cf3eb10a273
+  dark M fold 77d6a6c7919fd923
+  dark M keep a589c923d42c6a98
+  night M2 own 88081f7f552c1970
+  night M2 fold 1772f68f8c3af4db
+  night M2 keep 93bb40d45c2baa6b
+  night M own 993dc320338c1834
+  night M fold e81411bd16b65f77
+  night M keep 93bb40d45c2baa6b
+L18-38 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 732c71ea82a068ef
+  dark M2 fold aa8d9ce6c2a3664d
+  dark M2 keep a9983df58aaaa180
+  dark M own fd8e76df1f934ea1
+  dark M fold 0ee3c63097fe694c
+  dark M keep a9983df58aaaa180
+  night M2 own dd009b6c96049c3e
+  night M2 fold a7c343aa0723dcf2
+  night M2 keep 77b87da06b86b05b
+  night M own 7760a4313deebd08
+  night M fold 49c77206cb8bafd2
+  night M keep 77b87da06b86b05b
+L7-25 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 9684a82258b2747a
+  dark M2 fold c60aa0fc027793fb
+  dark M2 keep f49863f183921cd7
+  dark M own a38de89aa8823212
+  dark M fold ebeaec761ae7142e
+  dark M keep f49863f183921cd7
+  night M2 own ee0b7c6424d91f95
+  night M2 fold e61e819e68f330e0
+  night M2 keep 08100b7a9310cbc7
+  night M own 863a45855270e323
+  night M fold 52cd03908ced420d
+  night M keep 08100b7a9310cbc7
+L4-10 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 548a76302faddf8a
+  dark M2 fold 939d2385a769cbc3
+  dark M2 keep 4dc2e2a49101f51c
+  dark M own ab91bd33cb054c90
+  dark M fold 552dd694dd989ed8
+  dark M keep 4dc2e2a49101f51c
+  night M2 own 908226e7d344850d
+  night M2 fold c2c15f82084807a2
+  night M2 keep 13454fdeef99d51b
+  night M own 7c2e0510d54b69b1
+  night M fold 5ea4876cfe3575a0
+  night M keep 13454fdeef99d51b
+L13-20 1280x720, dark.json plan 1 img (sha256 prefix of the output, after):
+  dark M2 own 9e2f4396c6680ea9
+  dark M2 fold a545027a228e5e37
+  dark M2 keep 27cc31786c348205
+  dark M own db286044db31c1cf
+  dark M fold 7781b46b0f4b96b8
+  dark M keep 27cc31786c348205
+  night M2 own b7ca5ea85b283334
+  night M2 fold 64a626d57b0e0aa6
+  night M2 keep 897310f56bf0778f
+  night M own d74f40616067aec3
+  night M fold 2b6b23f9862d02d4
+  night M keep 897310f56bf0778f
+
+Dark and Night: 120 runs, 0 differ
+Dusk and Contrast: 20 runs, 20 differ from Dark (expected: all)

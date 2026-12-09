@@ -1,0 +1,5 @@
+l1-amdahl-curve          draw 0.064 ms   elements 34   svg text 2.9 KB
+l30a-block-size-chart    draw 0.024 ms   elements 46   svg text 3.1 KB
+l30a-stall-share         draw 0.012 ms   elements 27   svg text 2.1 KB
+161 evaluations of the Amdahl rule: 2.1 microseconds
+one compile: 1.1 microseconds

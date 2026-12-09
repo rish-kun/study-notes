@@ -1,0 +1,23 @@
+look      surface  ink      muted    grid     axis     | contrast: ink, muted, axis, grid on surface
+light     #fffefb  #1d1c1a  #5d5a53  #e6e5e2  #a09f9d  | 16.88, 6.82, 2.62, 1.25
+paper     #fbf6e8  #3a2e21  #6b5c48  #e6e0d2  #aaa294  | 12.21, 5.99, 2.34, 1.22
+sepia     #f3ead4  #2e2316  #594a36  #ddd4bf  #a09684  | 12.81, 7.13, 2.44, 1.23
+dark      #1c1f23  #e9e6e0  #a5a199  #333538  #727372  | 13.28, 6.43, 3.47, 1.34
+dusk      #26211c  #dcd2c2  #a69a88  #3a342e  #726b62  | 10.66, 5.77, 3.03, 1.30
+night     #131416  #d8d5ce  #918d85  #29292a  #666563  | 12.58, 5.58, 3.17, 1.27
+contrast  #000000  #ffffff  #cfcfcf  #383838  #999999  | 21.00, 13.48, 7.37, 1.79
+
+light series on each surface (WCAG contrast):
+  light     blue 7.91  red 8.53  green 5.39  amber 3.66  violet 4.25  grey 9.15
+  paper     blue 7.38  red 7.97  green 5.03  amber 3.42  violet 3.97  grey 8.54
+  sepia     blue 6.66  red 7.19  green 4.54  amber 3.08  violet 3.58  grey 7.70
+
+dark series on each surface (WCAG contrast):
+  dark      blue 5.62  red 3.29  green 6.39  amber 5.81  violet 3.18  grey 4.56
+  dusk      blue 5.42  red 3.17  green 6.16  amber 5.60  violet 3.07  grey 4.39
+  night     blue 6.27  red 3.67  green 7.12  amber 6.48  violet 3.54  grey 5.08
+  contrast  blue 7.14  red 4.18  green 8.11  amber 7.38  violet 4.04  grey 5.79
+
+calm grey for light: #878581 (3.65, 3.41, 3.07)
+
+calm grey for dark: #6f6d69 (3.20, 3.09, 3.57, 4.07)

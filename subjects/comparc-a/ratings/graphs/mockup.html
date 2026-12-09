@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Graph module mockup</title>
+<!--
+  Mockup for SPEC.md in this folder: a graph block as a figure, its controls,
+  and the Graph colours picker. Built by calc/build-mockup.mjs from
+  calc/mockup.src.html plus the prototype modules (graph-core.mjs,
+  graph-render.mjs, samples.mjs), so the drawing code here is the code the
+  node checks ran. Hand written and not opened in a browser by its author.
+  The Pin and Open large buttons are drawn but do nothing here.
+-->
+<style>
+  :root {
+    --font-body: 'Iowan Old Style', 'Charter', 'Source Serif 4', Georgia, serif;
+    --font-ui: -apple-system, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --r-sm: 6px; --r-md: 8px; --t-micro: 0.75rem; --t-small: 0.8125rem; --t-ui: 0.875rem;
+  }
+  /* the seven notes themes (page tokens of themes/SPEC.md 5.2) */
+  body, body[data-theme='light'] { --bg: #fbfaf7; --surface: #ffffff; --surface-2: #f3f1eb; --text: #1d1c1a; --text-muted: #5d5a53; --border: #e0dcd2; --accent: #1f5f8b; --accent-soft: #e5eef5; }
+  body[data-theme='paper'] { --bg: #f4ecd8; --surface: #f9f3e3; --surface-2: #ece2c9; --text: #3a2e21; --text-muted: #6b5c48; --border: #dccfb0; --accent: #1f5f8b; --accent-soft: #dfe5e4; }
+  body[data-theme='sepia'] { --bg: #e8dabb; --surface: #efe4ca; --surface-2: #dccba6; --text: #2e2316; --text-muted: #594a36; --border: #c9b68f; --accent: #1a527a; --accent-soft: #d0d6cb; }
+  body[data-theme='dark'] { --bg: #15171a; --surface: #1c1f23; --surface-2: #24282e; --text: #e9e6e0; --text-muted: #a5a199; --border: #32373e; --accent: #80b6dc; --accent-soft: #1b2e3c; }
+  body[data-theme='dusk'] { --bg: #1e1a16; --surface: #26211c; --surface-2: #302a24; --text: #dcd2c2; --text-muted: #a69a88; --border: #40382f; --accent: #93b7d1; --accent-soft: #25303a; }
+  body[data-theme='night'] { --bg: #0b0b0c; --surface: #131416; --surface-2: #1b1c1f; --text: #d8d5ce; --text-muted: #918d85; --border: #303338; --accent: #79abd2; --accent-soft: #11212e; }
+  body[data-theme='contrast'] { --bg: #000000; --surface: #000000; --surface-2: #1a1a1a; --text: #ffffff; --text-muted: #cfcfcf; --border: #7a7a7a; --accent: #8fd0ff; --accent-soft: #0b2a40; }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 17.5px; line-height: 1.6; }
+  .page { max-width: 1020px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lead { color: var(--text-muted); font-family: var(--font-ui); font-size: var(--t-ui); margin: 0 0 22px; max-width: 46em; }
+  p.prose { max-width: 35em; margin: 22px auto 14px; }
+
+  /* ---------------------------------------------------- the Aa panel block */
+  .panel { font-family: var(--font-ui); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; width: 296px; }
+  .panel-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 26px; }
+  .opt-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .opt-label { font-size: var(--t-small); font-weight: 600; }
+  .opt-value { font-size: var(--t-micro); color: var(--text-muted); }
+  .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 6px; row-gap: 8px; }
+  .swatch-pick { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 4px; justify-items: center; border-radius: var(--r-md); }
+  .swatch { display: block; width: 100%; height: 34px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 40%, transparent); overflow: hidden; position: relative; }
+  .swatch svg { display: block; width: 100%; height: 100%; }
+  .swatch-label { font-size: var(--t-micro); color: var(--text-muted); }
+  .swatch-pick[aria-checked='true'] .swatch { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+  .swatch-pick[aria-checked='true'] .swatch-label { color: var(--text); font-weight: 600; }
+  .swatch-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+  .match-swatch { display: grid; grid-template-columns: 20px 1fr; }
+  .match-notes { background: var(--bg); color: var(--text); font-size: 10px; display: grid; place-items: center; border-right: 1px solid var(--border); }
+  .theme-row { font-family: var(--font-ui); font-size: var(--t-small); display: grid; gap: 6px; align-content: start; }
+  .theme-row select { font: inherit; padding: 6px 8px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+
+  /* ------------------------------------------------------- the figure card */
+  .fig-group { max-width: 980px; margin: 18px auto 30px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+  .fig-group[data-layout='stack'] { grid-template-columns: 1fr; }
+  @media (max-width: 760px) { .fig-group { grid-template-columns: 1fr; } }
+  .fig { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+  figcaption { font-family: var(--font-ui); font-size: var(--t-small); display: flex; gap: 10px; align-items: baseline; padding: 9px 14px; border-top: 1px solid var(--border); color: var(--text-muted); }
+  .fig-n { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .fig-cap { flex: 1; }
+  figcaption button { font: inherit; color: var(--text-muted); background: none; border: 1px solid var(--border); border-radius: var(--r-sm); padding: 2px 8px; cursor: default; white-space: nowrap; }
+  .explain { padding: 14px 16px; border-left: 1px solid var(--border); font-size: 0.94em; }
+  .fig-group[data-layout='stack'] .explain { border-left: 0; border-top: 1px solid var(--border); }
+  @media (max-width: 760px) { .explain { border-left: 0; border-top: 1px solid var(--border); } }
+  .explain-label { font-family: var(--font-ui); font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--text-muted); margin: 0 0 6px; }
+  .explain p { margin: 0; }
+
+  /* --------------------------------------------- graph looks (styles/graphs.css)
+     One block per look: surface, ink, muted ink, grid, axis. The values are
+     the look's own theme tokens; calc/looks.txt has the contrasts. */
+  .gr[data-look='light'] { --g-surface: #fffefb; --g-ink: #1d1c1a; --g-muted: #5d5a53; --g-grid: #e6e5e2; --g-axis: #a09f9d; }
+  .gr[data-look='paper'] { --g-surface: #fbf6e8; --g-ink: #3a2e21; --g-muted: #6b5c48; --g-grid: #e6e0d2; --g-axis: #aaa294; }
+  .gr[data-look='sepia'] { --g-surface: #f3ead4; --g-ink: #2e2316; --g-muted: #594a36; --g-grid: #ddd4bf; --g-axis: #a09684; }
+  .gr[data-look='dark'] { --g-surface: #1c1f23; --g-ink: #e9e6e0; --g-muted: #a5a199; --g-grid: #333538; --g-axis: #727372; }
+  .gr[data-look='dusk'] { --g-surface: #26211c; --g-ink: #dcd2c2; --g-muted: #a69a88; --g-grid: #3a342e; --g-axis: #726b62; }
+  .gr[data-look='night'] { --g-surface: #131416; --g-ink: #d8d5ce; --g-muted: #918d85; --g-grid: #29292a; --g-axis: #666563; }
+  .gr[data-look='contrast'] { --g-surface: #000000; --g-ink: #ffffff; --g-muted: #cfcfcf; --g-grid: #383838; --g-axis: #999999; }
+  /* series colours: one set per kind, each checked on every surface of its kind (calc/palette-final.txt) */
+  .gr[data-kind='light'] { --g-blue: #00538f; --g-red: #91220f; --g-green: #0c794f; --g-amber: #ae7c02; --g-violet: #8e66c9; --g-grey: #878581;
+    --g-r0: #59aaf8; --g-r1: #3e8fdc; --g-r2: #2075c0; --g-r3: #015ca0; --g-r4: #01457a; --g-r5: #012f56; }
+  .gr[data-kind='dark'] { --g-blue: #129fe7; --g-red: #bc484f; --g-green: #1db77a; --g-amber: #cc8d02; --g-violet: #8158ba; --g-grey: #6f6d69;
+    --g-r0: #0465af; --g-r1: #2c7fca; --g-r2: #4999e7; --g-r3: #69b4ff; --g-r4: #a0cefe; --g-r5: #d1e7ff; }
+  .g-c-blue { --c: var(--g-blue); } .g-c-red { --c: var(--g-red); } .g-c-green { --c: var(--g-green); }
+  .g-c-amber { --c: var(--g-amber); } .g-c-violet { --c: var(--g-violet); } .g-c-grey { --c: var(--g-grey); }
+  .g-c-r0 { --c: var(--g-r0); } .g-c-r1 { --c: var(--g-r1); } .g-c-r2 { --c: var(--g-r2); }
+  .g-c-r3 { --c: var(--g-r3); } .g-c-r4 { --c: var(--g-r4); } .g-c-r5 { --c: var(--g-r5); }
+
+  .gr { background: var(--g-surface); color: var(--g-ink); font-family: var(--font-ui); font-size: var(--t-small); padding: 14px 14px 10px; flex: 1; min-width: 0; }
+  .gr-head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; justify-content: space-between; }
+  .gr-ytitle { color: var(--g-muted); font-size: var(--t-micro); }
+  .gr-legend { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+  .gr-leg { appearance: none; font: inherit; font-size: var(--t-micro); color: var(--g-ink); background: none; border: 1px solid transparent; border-radius: var(--r-sm); padding: 2px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .gr-leg:hover { border-color: var(--g-grid); }
+  .gr-leg[aria-pressed='false'] { color: var(--g-muted); text-decoration: line-through; }
+  .gr-leg[aria-pressed='false'] .gr-key { opacity: 0.3; }
+  .gr-leg:focus-visible, .gr-plot:focus-visible, .gr button:focus-visible, .gr input:focus-visible { outline: 2px solid var(--g-ink); outline-offset: 2px; }
+  .gr-key { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--c); border-radius: 1px; flex: none; }
+  .gr-key.g-dash { border-top-style: dashed; }
+  .gr-key-box { height: 10px; width: 10px; border: 0; background: var(--c); border-radius: 2px; }
+  .gr-readout { min-height: 1.7em; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; font-size: var(--t-micro); color: var(--g-muted); font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+  .gr-readout b { color: var(--g-ink); font-weight: 600; }
+  .gr-readout .gr-val { display: inline-flex; align-items: center; gap: 6px; }
+  .gr-hint { color: var(--g-muted); }
+  .gr-plot { position: relative; touch-action: pan-y; cursor: crosshair; border-radius: var(--r-sm); }
+  .g-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .gr-xtitle { text-align: center; color: var(--g-muted); font-size: var(--t-micro); margin-top: 2px; }
+
+  .g-grid { stroke: var(--g-grid); stroke-width: 1; }
+  .g-grid-x { display: none; }
+  .gr[data-xgrid] .g-grid-x { display: inline; }
+  .g-axis { stroke: var(--g-axis); stroke-width: 1; }
+  .g-tick, .g-note, .g-end { font-family: var(--font-ui); font-size: 12px; fill: var(--g-muted); font-variant-numeric: tabular-nums; }
+  .g-end { fill: var(--g-ink); }
+  .g-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .g-line.g-dash { stroke-dasharray: 6 4; }
+  .g-dot { fill: var(--c); stroke: var(--g-surface); stroke-width: 2; }
+  .g-bar { fill: var(--c); }
+  .g-area { fill: var(--c); opacity: 0.12; }
+  .g-ref { stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .g-band { fill: var(--g-ink); opacity: 0.06; }
+  .g-hover { fill: var(--g-ink); opacity: 0.07; }
+  .g-cross { stroke: var(--g-ink); stroke-width: 1; opacity: 0.55; }
+  .g-cur { fill: var(--c); stroke: var(--g-surface); stroke-width: 2; }
+  .g-mark { fill: var(--g-surface); stroke: var(--c); stroke-width: 2.5; }
+  .g-note-pt { fill: var(--g-ink); }
+  .g-hit { fill: transparent; }
+
+  .gr-controls { border-top: 1px solid var(--g-grid); margin-top: 10px; padding-top: 10px; display: grid; gap: 8px; }
+  .gr-controls[hidden], .gr-tablewrap[hidden] { display: none; }
+  .gr-rule { font-family: var(--font-body); font-size: 1rem; }
+  .gr-outs { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--g-muted); font-variant-numeric: tabular-nums; }
+  .gr-outs b { color: var(--g-ink); }
+  .gr-param { display: grid; grid-template-columns: minmax(8em, auto) 1fr 4.2em; gap: 10px; align-items: center; }
+  .gr-param output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .gr-param input[type='range'] { width: 100%; accent-color: var(--g-blue); min-height: 24px; }
+  .gr-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gr-btn { appearance: none; font: inherit; font-size: var(--t-micro); color: var(--g-ink); background: none; border: 1px solid var(--g-axis); border-radius: var(--r-sm); padding: 3px 9px; cursor: pointer; min-height: 26px; }
+  .gr-btn:hover { background: color-mix(in srgb, var(--g-ink) 7%, transparent); }
+  .gr-btn[hidden] { display: none; }
+  .gr-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .gr-tablewrap { overflow-x: auto; margin-top: 8px; }
+  .gr-table { border-collapse: collapse; font-size: var(--t-micro); font-variant-numeric: tabular-nums; width: 100%; }
+  .gr-table caption { text-align: left; color: var(--g-muted); padding-bottom: 4px; }
+  .gr-table th, .gr-table td { border-bottom: 1px solid var(--g-grid); padding: 3px 10px 3px 0; text-align: right; font-weight: 400; }
+  .gr-table th:first-child { text-align: left; }
+  .gr-table thead th { color: var(--g-muted); font-weight: 600; }
+  .gr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* print and forced colours: white paper, the light set, a pattern per line */
+  @media print, (forced-colors: active) {
+    .g-line[data-k='1'] { stroke-dasharray: 7 4; } .g-line[data-k='2'] { stroke-dasharray: 2 3; }
+    .g-line[data-k='3'] { stroke-dasharray: 9 3 2 3; } .g-line[data-k='4'] { stroke-dasharray: 5 2; } .g-line[data-k='5'] { stroke-dasharray: 1 3; }
+  }
+  @media print {
+    .gr { --g-surface: #fff !important; --g-ink: #111 !important; --g-muted: #444 !important; --g-grid: #ddd !important; --g-axis: #888 !important; }
+    .gr-param input, .gr-btn, .gr-foot, .panel-row { display: none !important; }
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="page">
+  <h1>Graph module mockup</h1>
+  <p class="lead">Three graphs with numbers from the Computer Architecture notes, drawn by the prototype in <code>calc/</code>. Move over a graph or focus it and press the arrow keys, drag the slider, press a series name, open the data table, and change Graph colours. Theme changes the page around the graphs; with Match the graphs follow it.</p>
+
+  <div class="panel-row">
+    <div class="panel">
+      <div class="opt-head"><span class="opt-label" id="opt-graphcol">Graph colours</span><span class="opt-value" id="graphcol-value" aria-hidden="true"></span></div>
+      <div class="swatch-grid" role="radiogroup" aria-labelledby="opt-graphcol" id="graphcol"></div>
+    </div>
+    <label class="theme-row">Theme (stands in for the real Theme picker)
+      <select id="theme">
+        <option value="light">Light</option><option value="paper">Paper</option><option value="sepia">Sepia</option>
+        <option value="dark">Dark</option><option value="dusk">Dusk</option><option value="night">Night</option><option value="contrast">Contrast</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="figs"></div>
+</div>
+
+<script>
+// Prototype of the pure parts of the graph module (SPEC.md sections 3, 4 and
+// 9): the expression compiler, the spec validation, scales, ticks, number
+// formatting and sampling. No DOM, no imports. graph-core.check.mjs runs it
+// with plain node; build-mockup.mjs inlines it into ../mockup.html.
+//
+// In the app these become src/lib/graphExpr.ts, graphSpec.ts and
+// graphScale.ts. Nothing here uses eval or the Function constructor.
+
+/* ------------------------------------------------------------ expressions
+   Grammar (lowest binding first):
+     cmp   := sum (('<' | '<=' | '>' | '>=' | '==' | '!=') sum)?
+     sum   := prod (('+' | '-') prod)*
+     prod  := unary (('*' | '/') unary)*
+     unary := '-' unary | power
+     power := atom ('^' unary)?            right associative, -x^2 is -(x^2)
+     atom  := number | name | name '(' cmp (',' cmp)* ')' | '(' cmp ')'
+   A comparison gives 1 or 0. Names are the x variable, the parameters and the
+   constants pi and e. Anything else is a compile error with a position. */
+
+const MAX_EXPR = 160;
+const MAX_DEPTH = 24;
+
+const FUNCS = {
+  abs: [1, Math.abs],
+  sqrt: [1, Math.sqrt],
+  exp: [1, Math.exp],
+  ln: [1, Math.log],
+  log2: [1, Math.log2],
+  log10: [1, Math.log10],
+  floor: [1, Math.floor],
+  ceil: [1, Math.ceil],
+  round: [1, Math.round],
+  min: [2, Math.min],
+  max: [2, Math.max],
+  pow: [2, Math.pow],
+  clamp: [3, (v, lo, hi) => Math.min(hi, Math.max(lo, v))],
+  if: [3, (c, a, b) => (c !== 0 ? a : b)],
+};
+const CONSTS = { pi: Math.PI, e: Math.E };
+const RESERVED = new Set([...Object.keys(FUNCS), ...Object.keys(CONSTS)]);
+
+class GraphError extends Error {
+  constructor(message, at) {
+    super(message);
+    this.at = at;
+  }
+}
+
+/**
+ * Compiles an expression into a function of an environment object.
+ * `names` lists the variables it may use (the x variable and the parameters).
+ * Returns { fn, uses } where uses is the set of variables it reads.
+ */
+function compile(src, names) {
+  if (typeof src !== 'string' || !src.trim()) throw new GraphError('empty expression', 0);
+  if (src.length > MAX_EXPR) throw new GraphError(`expression longer than ${MAX_EXPR} characters`, MAX_EXPR);
+  const allowed = new Set(names);
+  const uses = new Set();
+  let i = 0;
+  let depth = 0;
+
+  const ws = () => {
+    while (i < src.length && src[i] === ' ') i++;
+  };
+  const fail = (msg) => {
+    throw new GraphError(msg, i);
+  };
+  const eat = (s) => {
+    ws();
+    if (src.startsWith(s, i)) {
+      i += s.length;
+      return true;
+    }
+    return false;
+  };
+
+  function atom() {
+    ws();
+    const c = src[i];
+    if (c === '(') {
+      i++;
+      const v = cmp();
+      if (!eat(')')) fail('missing )');
+      return v;
+    }
+    const num = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(src.slice(i));
+    if (num) {
+      i += num[0].length;
+      const n = Number(num[0]);
+      return () => n;
+    }
+    const id = /^[A-Za-z][A-Za-z0-9_]*/.exec(src.slice(i));
+    if (!id) fail(i >= src.length ? 'the expression ends too early' : `unexpected "${c}"`);
+    const at = i;
+    const name = id[0];
+    i += name.length;
+    ws();
+    if (src[i] === '(') {
+      const f = Object.prototype.hasOwnProperty.call(FUNCS, name) ? FUNCS[name] : null;
+      if (!f) {
+        i = at;
+        fail(`unknown function "${name}"`);
+      }
+      i++;
+      const args = [cmp()];
+      while (eat(',')) args.push(cmp());
+      if (!eat(')')) fail('missing )');
+      if (args.length !== f[0]) {
+        i = at;
+        fail(`${name} takes ${f[0]} value${f[0] === 1 ? '' : 's'}, not ${args.length}`);
+      }
+      const g = f[1];
+      if (name === 'if') return (env) => (args[0](env) !== 0 ? args[1](env) : args[2](env));
+      if (args.length === 1) return (env) => g(args[0](env));
+      if (args.length === 2) return (env) => g(args[0](env), args[1](env));
+      return (env) => g(args[0](env), args[1](env), args[2](env));
+    }
+    if (allowed.has(name)) {
+      uses.add(name);
+      return (env) => env[name];
+    }
+    if (Object.prototype.hasOwnProperty.call(CONSTS, name)) {
+      const k = CONSTS[name];
+      return () => k;
+    }
+    i = at;
+    return fail(`unknown name "${name}"`);
+  }
+  function power() {
+    const base = atom();
+    if (eat('^')) {
+      const exp = unary();
+      return (env) => Math.pow(base(env), exp(env));
+    }
+    return base;
+  }
+  function unary() {
+    if (++depth > MAX_DEPTH) fail('the expression is nested too deeply');
+    ws();
+    let out;
+    if (src[i] === '-') {
+      i++;
+      const v = unary();
+      out = (env) => -v(env);
+    } else if (src[i] === '+') {
+      fail('write the value without a leading +');
+    } else out = power();
+    depth--;
+    return out;
+  }
+  function prod() {
+    let left = unary();
+    for (;;) {
+      ws();
+      const c = src[i];
+      if (c === '*' && src[i + 1] === '*') fail('write a power as a ^ b');
+      if (c !== '*' && c !== '/') return left;
+      i++;
+      const a = left;
+      const b = unary();
+      left = c === '*' ? (env) => a(env) * b(env) : (env) => a(env) / b(env);
+    }
+  }
+  function sum() {
+    let left = prod();
+    for (;;) {
+      ws();
+      const c = src[i];
+      if (c !== '+' && c !== '-') return left;
+      i++;
+      const a = left;
+      const b = prod();
+      left = c === '+' ? (env) => a(env) + b(env) : (env) => a(env) - b(env);
+    }
+  }
+  function cmp() {
+    if (++depth > MAX_DEPTH) fail('the expression is nested too deeply');
+    const a = sum();
+    ws();
+    const m = /^(<=|>=|==|!=|<|>)/.exec(src.slice(i));
+    let out = a;
+    if (m) {
+      i += m[0].length;
+      const b = sum();
+      const op = m[0];
+      out =
+        op === '<' ? (env) => +(a(env) < b(env))
+        : op === '<=' ? (env) => +(a(env) <= b(env))
+        : op === '>' ? (env) => +(a(env) > b(env))
+        : op === '>=' ? (env) => +(a(env) >= b(env))
+        : op === '==' ? (env) => +(a(env) === b(env))
+        : (env) => +(a(env) !== b(env));
+    }
+    depth--;
+    return out;
+  }
+
+  const fn = cmp();
+  ws();
+  if (i < src.length) fail(`unexpected "${src[i]}"`);
+  return { fn, uses };
+}
+
+/* ------------------------------------------------------------------ spec */
+
+const HUES = ['blue', 'red', 'green', 'amber', 'violet'];
+const COLORS = [...HUES, 'grey'];
+const LIMITS = { series: 5, ramp: 6, params: 3, marks: 6, points: 40, readouts: 3, presets: 4, json: 4000, samples: 160 };
+
+const TOP = ['why', 'from', 'x', 'y', 'params', 'series', 'colors', 'marks', 'readouts', 'presets', 'stack', 'aspect', 'digits'];
+const X_KEYS = ['var', 'label', 'unit', 'min', 'max', 'scale', 'ticks', 'snap', 'categories'];
+const Y_KEYS = ['label', 'unit', 'min', 'max', 'scale', 'ticks'];
+const PARAM_KEYS = ['name', 'label', 'unit', 'min', 'max', 'step', 'value'];
+const SERIES_KEYS = ['id', 'label', 'type', 'fn', 'data', 'color', 'dash', 'domain'];
+const MARK_KEYS = { hline: ['kind', 'y', 'label', 'color'], vline: ['kind', 'x', 'label', 'color'], point: ['kind', 'series', 'x', 'label'], band: ['kind', 'x', 'label', 'color'], text: ['kind', 'x', 'y', 'label'] };
+const TYPES = ['line', 'points', 'bars', 'area', 'step'];
+const SCALES = ['linear', 'log2', 'log10'];
+const RE_NAME = /^[A-Za-z][A-Za-z0-9_]{0,11}$/;
+const RE_ID = /^[a-z][a-z0-9-]{0,23}$/;
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v) => typeof v === 'string' && v.trim() !== '';
+
+/**
+ * Structure of a spec: fields, types, limits and expressions that compile.
+ * Returns problems as { rule, msg }. The page runs this too and draws the
+ * fallback when it returns any; the checker (scripts/graph-checks.ts) adds
+ * the rules that need the document around the graph.
+ */
+function validateSpec(spec) {
+  const out = [];
+  const bad = (rule, msg) => out.push({ rule, msg });
+  const unknown = (obj, keys, where) => {
+    for (const k of Object.keys(obj)) if (!keys.includes(k)) bad('G2', `unknown field "${k}" in ${where}`);
+  };
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return [{ rule: 'G1', msg: 'the graph block is not a JSON object' }];
+  unknown(spec, TOP, 'the graph');
+
+  const x = spec.x && typeof spec.x === 'object' ? spec.x : null;
+  const y = spec.y && typeof spec.y === 'object' ? spec.y : null;
+  if (!x) bad('G3', 'x is missing');
+  if (!y) bad('G3', 'y is missing');
+  const cats = x && Array.isArray(x.categories) ? x.categories : null;
+  const xVar = x && isStr(x.var) ? x.var : 'x';
+  if (x) {
+    unknown(x, X_KEYS, 'x');
+    if (!isStr(x.label)) bad('G3', 'x.label is missing');
+    if (x.var !== undefined && (!RE_NAME.test(String(x.var)) || RESERVED.has(x.var))) bad('G3', `x.var "${x.var}" is not a usable name`);
+    if (cats) {
+      if (cats.length < 2 || cats.length > 12 || !cats.every(isStr)) bad('G3', 'x.categories holds 2 to 12 names');
+      for (const k of ['min', 'max', 'scale', 'snap', 'ticks']) if (x[k] !== undefined) bad('G3', `x.${k} does not go with x.categories`);
+    } else {
+      if (!isNum(x.min) || !isNum(x.max) || !(x.min < x.max)) bad('G3', 'x.min and x.max are numbers with min below max');
+      if (x.scale !== undefined && !SCALES.includes(x.scale)) bad('G3', `x.scale is one of ${SCALES.join(', ')}`);
+      if (x.scale && x.scale !== 'linear' && !(x.min > 0)) bad('G3', 'a log scale needs x.min above 0');
+      if (x.snap !== undefined && !(isNum(x.snap) && x.snap > 0)) bad('G3', 'x.snap is a step above 0');
+    }
+  }
+  if (y) {
+    unknown(y, Y_KEYS, 'y');
+    if (!isStr(y.label)) bad('G3', 'y.label is missing');
+    if ((y.min === undefined) !== (y.max === undefined)) bad('G3', 'give both y.min and y.max, or neither');
+    if (y.min !== undefined && (!isNum(y.min) || !isNum(y.max) || !(y.min < y.max))) bad('G3', 'y.min and y.max are numbers with min below max');
+    if (y.scale !== undefined && !SCALES.includes(y.scale)) bad('G3', `y.scale is one of ${SCALES.join(', ')}`);
+    if (y.scale && y.scale !== 'linear' && !(y.min > 0)) bad('G3', 'a log scale needs y.min above 0');
+  }
+
+  const params = Array.isArray(spec.params) ? spec.params : [];
+  if (spec.params !== undefined && !Array.isArray(spec.params)) bad('G3', 'params is a list');
+  if (params.length > LIMITS.params) bad('G3', `at most ${LIMITS.params} parameters`);
+  const names = [xVar];
+  for (const p of params) {
+    if (!p || typeof p !== 'object') { bad('G3', 'a parameter is an object'); continue; }
+    unknown(p, PARAM_KEYS, `parameter "${p.name}"`);
+    if (!RE_NAME.test(String(p.name)) || RESERVED.has(p.name) || names.includes(p.name)) bad('G3', `parameter name "${p.name}" is not usable (letters and digits, not a function name, not used twice)`);
+    else names.push(p.name);
+    if (!isStr(p.label)) bad('G3', `parameter "${p.name}" has no label`);
+    if (!isNum(p.min) || !isNum(p.max) || !isNum(p.step) || !isNum(p.value) || !(p.min < p.max) || !(p.step > 0)) bad('G3', `parameter "${p.name}" needs min, max, step and value as numbers`);
+    else {
+      if (p.value < p.min || p.value > p.max) bad('G3', `parameter "${p.name}": value is outside min to max`);
+      const n = (p.max - p.min) / p.step;
+      if (Math.abs(n - Math.round(n)) > 1e-6 || n > 200) bad('G3', `parameter "${p.name}": step must divide the range into at most 200 steps`);
+      const k = (p.value - p.min) / p.step;
+      if (Math.abs(k - Math.round(k)) > 1e-6) bad('G3', `parameter "${p.name}": value is not on a step`);
+    }
+  }
+  if (params.length && y && y.min === undefined) bad('G3', 'a graph with parameters fixes y.min and y.max, so the frame holds still while a slider moves');
+
+  const ramp = spec.colors === 'ramp';
+  if (spec.colors !== undefined && spec.colors !== 'hues' && spec.colors !== 'ramp') bad('G3', 'colors is "hues" or "ramp"');
+  const series = Array.isArray(spec.series) ? spec.series : [];
+  if (!series.length) bad('G3', 'series is missing or empty');
+  if (series.length > (ramp ? LIMITS.ramp : LIMITS.series)) bad('G6', `${series.length} series: at most ${LIMITS.series} hues, or ${LIMITS.ramp} steps with "colors": "ramp"`);
+  const ids = new Set();
+  const used = new Set();
+  const compiled = [];
+  series.forEach((s, k) => {
+    if (!s || typeof s !== 'object') { bad('G3', 'a series is an object'); return; }
+    unknown(s, SERIES_KEYS, `series "${s.id}"`);
+    if (!RE_ID.test(String(s.id)) || ids.has(s.id)) bad('G3', `series id "${s.id}" is not usable or is used twice`);
+    ids.add(s.id);
+    if (!isStr(s.label)) bad('G3', `series "${s.id}" has no label`);
+    const type = s.type === undefined ? (cats ? 'bars' : 'line') : s.type;
+    if (!TYPES.includes(type)) bad('G3', `series "${s.id}": type is one of ${TYPES.join(', ')}`);
+    if (cats && type !== 'bars' && type !== 'points') bad('G3', `series "${s.id}": with x.categories the type is bars or points`);
+    if (!cats && type === 'bars') bad('G3', `series "${s.id}": bars need x.categories`);
+    if (s.color !== undefined && (ramp || !COLORS.includes(s.color))) bad('G3', ramp ? `series "${s.id}": a ramp sets the colours itself` : `series "${s.id}": color is one of ${COLORS.join(', ')}`);
+    if ((s.fn === undefined) === (s.data === undefined)) bad('G3', `series "${s.id}": give exactly one of fn and data`);
+    if (s.fn !== undefined) {
+      if (cats) bad('G3', `series "${s.id}": fn needs a numeric x`);
+      try {
+        const c = compile(s.fn, names);
+        c.uses.forEach((n) => used.add(n));
+        compiled[k] = c.fn;
+      } catch (e) {
+        bad('G4', `series "${s.id}": ${e.message} at character ${e.at + 1} of "${s.fn}"`);
+      }
+    }
+    if (s.data !== undefined) {
+      const ok = Array.isArray(s.data) && s.data.length >= 1 && s.data.length <= LIMITS.points &&
+        (cats ? s.data.length === cats.length && s.data.every((v) => v === null || isNum(v)) : s.data.every((p) => Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1])));
+      if (!ok) bad('G3', cats ? `series "${s.id}": data is one number (or null) per category` : `series "${s.id}": data is a list of [x, y] pairs, at most ${LIMITS.points}`);
+      else if (!cats && s.data.some((p, j) => j > 0 && p[0] <= s.data[j - 1][0])) bad('G3', `series "${s.id}": data is in rising x order`);
+    }
+    if (s.domain !== undefined && !(Array.isArray(s.domain) && s.domain.length === 2 && s.domain.every(isNum) && s.domain[0] < s.domain[1])) bad('G3', `series "${s.id}": domain is [from, to]`);
+  });
+
+  const exprOrNum = (v, where) => {
+    if (isNum(v)) return;
+    try {
+      const c = compile(v, names.slice(1)); // marks and readouts use parameters, not x
+      c.uses.forEach((n) => used.add(n));
+    } catch (e) {
+      bad('G4', `${where}: ${e.message}${typeof v === 'string' ? ` at character ${e.at + 1} of "${v}"` : ''}`);
+    }
+  };
+  const marks = Array.isArray(spec.marks) ? spec.marks : [];
+  if (marks.length > LIMITS.marks) bad('G3', `at most ${LIMITS.marks} marks`);
+  for (const m of marks) {
+    const keys = m && MARK_KEYS[m.kind];
+    if (!keys) { bad('G3', `a mark's kind is one of ${Object.keys(MARK_KEYS).join(', ')}`); continue; }
+    unknown(m, keys, `the ${m.kind} mark`);
+    if (m.kind !== 'point' && !isStr(m.label)) bad('G3', `the ${m.kind} mark has no label`);
+    if (m.kind === 'hline') exprOrNum(m.y, 'hline y');
+    if (m.kind === 'vline') exprOrNum(m.x, 'vline x');
+    if (m.kind === 'point') {
+      if (!ids.has(m.series)) bad('G3', `a point mark names series "${m.series}", which does not exist`);
+      exprOrNum(m.x, 'point x');
+    }
+    if (m.kind === 'band' && !(Array.isArray(m.x) && m.x.length === 2 && m.x.every(isNum) && m.x[0] < m.x[1])) bad('G3', 'band x is [from, to]');
+    if (m.kind === 'text' && !(isNum(m.x) && isNum(m.y))) bad('G3', 'a text mark needs x and y');
+    if (m.color !== undefined && !COLORS.includes(m.color)) bad('G3', `mark color is one of ${COLORS.join(', ')}`);
+  }
+  const readouts = Array.isArray(spec.readouts) ? spec.readouts : [];
+  if (readouts.length > LIMITS.readouts) bad('G3', `at most ${LIMITS.readouts} readouts`);
+  for (const r of readouts) {
+    if (!r || !isStr(r.label)) { bad('G3', 'a readout needs a label'); continue; }
+    unknown(r, ['label', 'expr', 'unit', 'digits'], `readout "${r.label}"`);
+    exprOrNum(r.expr, `readout "${r.label}"`);
+  }
+  for (const p of params) if (RE_NAME.test(String(p.name)) && !used.has(p.name)) bad('G8', `parameter "${p.name}" is used by no series, mark or readout`);
+  const presets = Array.isArray(spec.presets) ? spec.presets : [];
+  if (presets.length > LIMITS.presets) bad('G3', `at most ${LIMITS.presets} presets`);
+  for (const p of presets) {
+    if (!p || !isStr(p.label) || !p.set || typeof p.set !== 'object') { bad('G3', 'a preset needs a label and a set'); continue; }
+    for (const [k, v] of Object.entries(p.set)) {
+      const q = params.find((a) => a.name === k);
+      if (!q) bad('G3', `preset "${p.label}" sets "${k}", which is not a parameter`);
+      else if (!isNum(v) || v < q.min || v > q.max) bad('G3', `preset "${p.label}": ${k} is outside its range`);
+    }
+  }
+  if (spec.stack !== undefined && typeof spec.stack !== 'boolean') bad('G3', 'stack is true or false');
+  if (spec.aspect !== undefined && !['wide', 'standard', 'square'].includes(spec.aspect)) bad('G3', 'aspect is wide, standard or square');
+  if (spec.digits !== undefined && !(Number.isInteger(spec.digits) && spec.digits >= 0 && spec.digits <= 6)) bad('G3', 'digits is a whole number from 0 to 6');
+  return out;
+}
+
+/* ---------------------------------------------------------------- scales */
+
+const LOG = { log2: Math.log2, log10: Math.log10 };
+
+/** A scale from data to pixels and back. kind is linear, log2 or log10. */
+function makeScale(kind, d0, d1, p0, p1) {
+  const f = LOG[kind] || ((v) => v);
+  const inv = kind === 'log2' ? (v) => 2 ** v : kind === 'log10' ? (v) => 10 ** v : (v) => v;
+  const a = f(d0);
+  const b = f(d1);
+  return {
+    to: (v) => p0 + ((f(v) - a) / (b - a)) * (p1 - p0),
+    from: (p) => inv(a + ((p - p0) / (p1 - p0)) * (b - a)),
+  };
+}
+
+/** Round tick values on a linear axis: about `want` of them, steps of 1, 2 or 5 times a power of ten. */
+function niceTicks(min, max, want = 5) {
+  const span = max - min;
+  if (!(span > 0)) return [min];
+  const raw = span / Math.max(1, want);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  const step = (norm >= 7.5 ? 10 : norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1) * mag;
+  const out = [];
+  for (let k = Math.ceil(min / step - 1e-9); k * step <= max + step * 1e-9; k++) out.push(+(k * step).toPrecision(12));
+  return out;
+}
+
+/** Ticks on a log axis: the powers of the base inside the range, thinned to at most `max` of them. */
+function logTicks(min, max, kind, most = 8) {
+  const base = kind === 'log2' ? 2 : 10;
+  const f = LOG[kind];
+  const out = [];
+  for (let k = Math.ceil(f(min) - 1e-9); k <= Math.floor(f(max) + 1e-9); k++) out.push(base ** k);
+  const every = Math.ceil(out.length / most);
+  return every > 1 ? out.filter((_, i) => i % every === 0) : out;
+}
+
+/** Decimal places that show a step of this size (0.05 gives 2, 4 gives 0). */
+function decimalsFor(step) {
+  if (!(step > 0)) return 0;
+  const s = step.toPrecision(6);
+  const m = /\.(\d*?)0*(?:e|$)/.exec(Number(s).toString());
+  if (/e-/.test(Number(s).toString())) return Math.min(6, -Math.floor(Math.log10(step)));
+  return m ? Math.min(6, m[1].length) : 0;
+}
+
+/** A number for a readout or a tick. Without digits: three significant figures, plain notation, thousands grouped by a thin space. */
+function fmt(v, digits) {
+  if (!Number.isFinite(v)) return 'no value';
+  let s;
+  if (digits !== undefined) s = v.toFixed(digits);
+  else {
+    const a = Math.abs(v);
+    if (a !== 0 && (a >= 1e9 || a < 1e-4)) return v.toExponential(2).replace('e+', 'e');
+    s = a >= 100 ? String(Math.round(v)) : String(+v.toPrecision(3));
+  }
+  if (s === '-0') s = '0';
+  const [int, frac] = s.split('.');
+  const grouped = Math.abs(Number(int)) >= 10000 ? int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : int;
+  return frac !== undefined ? `${grouped}.${frac}` : grouped;
+}
+
+/* -------------------------------------------------------------- sampling */
+
+/** The x positions a function series is drawn at: the snap grid when it has at most `n` points, else n + 1 positions even in scale space. */
+function sampleXs(x, n = LIMITS.samples) {
+  const out = [];
+  if (x.snap && (x.max - x.min) / x.snap <= n) {
+    for (let k = 0; x.min + k * x.snap <= x.max + x.snap * 1e-9; k++) out.push(+(x.min + k * x.snap).toPrecision(12));
+    return out;
+  }
+  const s = makeScale(x.scale || 'linear', x.min, x.max, 0, n);
+  for (let k = 0; k <= n; k++) out.push(k === 0 ? x.min : k === n ? x.max : s.from(k));
+  return out;
+}
+
+/** Points of a function series: [x, y] with y NaN where the function has no finite value (the line breaks there). */
+function sampleFn(fn, xVar, xs, params, domain) {
+  const env = { ...params };
+  return xs.map((v) => {
+    if (domain && (v < domain[0] || v > domain[1])) return [v, NaN];
+    env[xVar] = v;
+    const y = fn(env);
+    return [v, Number.isFinite(y) ? y : NaN];
+  });
+}
+
+/** The x a pointer or a key lands on: the nearest snap position, or the nearest of `xs`. */
+function snapX(x, v, xs) {
+  const c = Math.min(x.max, Math.max(x.min, v));
+  if (x.snap) return +(x.min + Math.round((c - x.min) / x.snap) * x.snap).toPrecision(12);
+  if (xs && xs.length) return xs.reduce((best, p) => (Math.abs(p - c) < Math.abs(best - c) ? p : best), xs[0]);
+  return c;
+}
+
+/** The y range of everything drawn, padded to round ticks, for a graph that fixes none. */
+function autoRange(values, includeZero) {
+  const fin = values.filter(Number.isFinite);
+  if (!fin.length) return [0, 1];
+  let lo = Math.min(...fin);
+  let hi = Math.max(...fin);
+  if (includeZero) lo = Math.min(0, lo);
+  if (lo === hi) hi = lo + 1;
+  const t = niceTicks(lo, hi, 5);
+  const step = t.length > 1 ? t[1] - t[0] : hi - lo;
+  return [Math.floor(lo / step + 1e-9) * step, Math.ceil(hi / step - 1e-9) * step];
+}
+
+/** An SVG path through the points, broken where y is NaN. step draws a staircase. */
+function pathOf(points, sx, sy, step = false) {
+  let d = '';
+  let pen = false;
+  let prevY = 0;
+  for (const [x, y] of points) {
+    if (Number.isNaN(y)) {
+      pen = false;
+      continue;
+    }
+    const px = +sx(x).toFixed(1);
+    const py = +sy(y).toFixed(1);
+    if (!pen) d += `M${px} ${py}`;
+    else d += step ? `H${px}V${py}` : `L${px} ${py}`;
+    pen = true;
+    prevY = py;
+  }
+  return d;
+}
+
+// Prototype of the drawing half of the graph module (SPEC.md sections 5 and
+// 6): a pure function from (spec, state, width) to markup strings. No DOM, so
+// graph-render.check.mjs can run it with node; ../mockup.html wires the
+// pointer, the keys and the sliders around it. In the app this is
+// components/Graph.tsx (the same geometry, written as React elements).
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** A label: escaped text, with $...$ set in italics (the app renders these through KaTeX). */
+const label = (s) => esc(s).replace(/\$([^$]+)\$/g, '<i>$1</i>');
+const plain = (s) => String(s).replace(/\$/g, '');
+
+const ASPECT = { wide: 16 / 9, standard: 3 / 2, square: 1 };
+const MARKERS = ['circle', 'square', 'diamond', 'triangle', 'circle', 'square'];
+const DASH = ['', '7 4', '2 3', '9 3 2 3', '5 2', '1 3']; // print and forced colours only (graphs.css)
+
+/** The state a graph starts in: the authored parameter values, nothing hidden, no cursor. */
+function initialState(spec) {
+  const params = {};
+  for (const p of spec.params || []) params[p.name] = p.value;
+  return { params, hidden: {}, cursor: null, table: false };
+}
+
+/** Everything the drawing needs, computed once per (spec, parameters). */
+function model(spec, state) {
+  const x = spec.x;
+  const cats = x.categories || null;
+  const xVar = x.var || 'x';
+  const names = [xVar, ...(spec.params || []).map((p) => p.name)];
+  const ramp = spec.colors === 'ramp';
+  const xs = cats ? cats.map((_, i) => i) : sampleXs(x);
+  let hue = 0;
+  const series = spec.series.map((s, k) => {
+    const type = s.type || (cats ? 'bars' : 'line');
+    const pts = s.fn !== undefined ? sampleFn(compile(s.fn, names).fn, xVar, xs, state.params, s.domain) : cats ? s.data.map((v, i) => [i, v === null ? NaN : v]) : s.data.map((p) => [p[0], p[1]]);
+    // colour follows the series, never its place among the visible ones
+    const color = ramp ? `r${Math.round((k * 5) / Math.max(1, spec.series.length - 1))}` : s.color || HUES[hue++ % HUES.length];
+    return { ...s, type, pts, color, k, at: s.fn !== undefined ? compile(s.fn, names).fn : null };
+  });
+  const val = (v) => (typeof v === 'number' ? v : compile(v, names.slice(1)).fn(state.params));
+  const marks = (spec.marks || []).map((m) => ({ ...m, xv: m.x !== undefined && !Array.isArray(m.x) ? val(m.x) : undefined, yv: m.y !== undefined ? val(m.y) : undefined }));
+  const readouts = (spec.readouts || []).map((r) => ({ ...r, value: val(r.expr) }));
+  // stacked bars: running totals per category
+  const stack = !!spec.stack && !!cats;
+  if (stack) {
+    const base = cats.map(() => 0);
+    for (const s of series) if (s.type === 'bars') s.pts = s.pts.map(([i, v]) => { const lo = base[i]; base[i] += Number.isNaN(v) ? 0 : v; return [i, v, lo]; });
+  }
+  let yr;
+  if (spec.y.min !== undefined) yr = [spec.y.min, spec.y.max];
+  else {
+    const all = [];
+    for (const s of series) for (const p of s.pts) all.push(stack && s.type === 'bars' ? p[1] + p[2] : p[1]);
+    for (const m of marks) if (m.yv !== undefined) all.push(m.yv);
+    yr = autoRange(all, series.some((s) => s.type === 'bars' || s.type === 'area'));
+  }
+  return { x, cats, xVar, xs, series, marks, readouts, yr, stack, ramp };
+}
+
+/** The value of a series at x: the function itself, or the data point at that x. */
+function valueAt(s, xv, params, xVar) {
+  if (s.at) return s.at({ ...params, [xVar]: xv });
+  const p = s.pts.find((q) => q[0] === xv);
+  return p ? p[1] : NaN;
+}
+
+/** Positions the cursor can rest on, for the pointer and the arrow keys. */
+function cursorStops(m) {
+  if (m.cats) return m.cats.map((_, i) => i);
+  if (m.series.every((s) => !s.at)) return [...new Set(m.series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
+  return null; // a function: the snap grid, or any x
+}
+
+function render(spec, state, width = 640, opts = {}) {
+  const m = model(spec, state);
+  const { x, cats } = m;
+  const W = Math.max(260, Math.round(width));
+  const narrow = W < 420;
+  const H = Math.round(Math.min(opts.maxHeight || 420, Math.max(200, W / ASPECT[spec.aspect || 'standard'])));
+  const shown = m.series.filter((s) => !state.hidden[s.id]);
+  const endLabels = !cats && !narrow && m.series.length >= 2 && m.series.length <= 4 && m.series.every((s) => s.type !== 'points');
+  const L = 46;
+  const R = endLabels ? Math.min(120, 16 + 7 * Math.max(...m.series.map((s) => plain(s.label).length))) : 16;
+  const T = 10;
+  const B = 28;
+  const x0 = L;
+  const x1 = W - R;
+  const y0 = H - B;
+  const y1 = T;
+  const band = cats ? (x1 - x0) / cats.length : 0;
+  const sx = cats ? { to: (i) => x0 + band * (i + 0.5), from: (p) => Math.min(cats.length - 1, Math.max(0, Math.floor((p - x0) / band))) } : makeScale(x.scale || 'linear', x.min, x.max, x0, x1);
+  const sy = makeScale(spec.y.scale || 'linear', m.yr[0], m.yr[1], y0, y1);
+  const yTicks = spec.y.ticks || (spec.y.scale && spec.y.scale !== 'linear' ? logTicks(m.yr[0], m.yr[1], spec.y.scale, narrow ? 4 : 7) : niceTicks(m.yr[0], m.yr[1], narrow ? 4 : 5));
+  const xTicks = cats ? [] : x.ticks || (x.scale && x.scale !== 'linear' ? logTicks(x.min, x.max, x.scale, narrow ? 4 : 8) : niceTicks(x.min, x.max, narrow ? 4 : 7));
+  const yd = yTicks.length > 1 ? decimalsFor(Math.abs(yTicks[1] - yTicks[0])) : 0;
+  const tick = (v, d) => fmt(v, Number.isInteger(v) ? 0 : d);
+  const clipY = (v) => Math.min(y0, Math.max(y1, sy.to(v)));
+  const g = [];
+
+  // grid and axes: solid hairlines, one step off the surface
+  for (const t of yTicks) g.push(`<line class="g-grid" x1="${x0}" x2="${x1}" y1="${sy.to(t).toFixed(1)}" y2="${sy.to(t).toFixed(1)}"/><text class="g-tick" x="${x0 - 8}" y="${(sy.to(t) + 4).toFixed(1)}" text-anchor="end">${tick(t, yd)}</text>`);
+  for (const t of xTicks) g.push(`<line class="g-grid g-grid-x" x1="${sx.to(t).toFixed(1)}" x2="${sx.to(t).toFixed(1)}" y1="${y0}" y2="${y1}"/><text class="g-tick" x="${sx.to(t).toFixed(1)}" y="${y0 + 18}" text-anchor="middle">${tick(t, 2)}</text>`);
+  if (cats) cats.forEach((c, i) => g.push(`<text class="g-tick" x="${sx.to(i).toFixed(1)}" y="${y0 + 18}" text-anchor="middle">${esc(c)}</text>`));
+  g.push(`<line class="g-axis" x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}"/>`);
+
+  // marks under the data: bands and reference lines
+  for (const k of m.marks) {
+    if (k.kind === 'band') g.push(`<rect class="g-band" x="${sx.to(k.x[0]).toFixed(1)}" y="${y1}" width="${(sx.to(k.x[1]) - sx.to(k.x[0])).toFixed(1)}" height="${y0 - y1}"/><text class="g-note" x="${(sx.to(k.x[0]) + 6).toFixed(1)}" y="${y1 + 14}">${esc(k.label)}</text>`);
+    if (k.kind === 'hline' && k.yv >= m.yr[0] && k.yv <= m.yr[1]) g.push(`<line class="g-ref g-c-${k.color || 'grey'}" x1="${x0}" x2="${x1}" y1="${sy.to(k.yv).toFixed(1)}" y2="${sy.to(k.yv).toFixed(1)}"/><text class="g-note" x="${x1 - 4}" y="${(sy.to(k.yv) - 6).toFixed(1)}" text-anchor="end">${esc(k.label)} ${fmt(k.yv)}</text>`);
+    if (k.kind === 'hline' && (k.yv < m.yr[0] || k.yv > m.yr[1])) g.push(`<text class="g-note" x="${x1 - 4}" y="${y1 + 12}" text-anchor="end">${esc(k.label)} ${fmt(k.yv)}, off this scale</text>`);
+    if (k.kind === 'vline') g.push(`<line class="g-ref g-c-${k.color || 'grey'}" x1="${sx.to(k.xv).toFixed(1)}" x2="${sx.to(k.xv).toFixed(1)}" y1="${y0}" y2="${y1}"/><text class="g-note" x="${(sx.to(k.xv) + 6).toFixed(1)}" y="${y1 + 14}">${esc(k.label)}</text>`);
+    if (k.kind === 'text') g.push(`<text class="g-note" x="${sx.to(k.x).toFixed(1)}" y="${sy.to(k.y).toFixed(1)}">${esc(k.label)}</text>`);
+  }
+
+  // the data
+  const bars = shown.filter((s) => s.type === 'bars');
+  const barW = cats ? Math.min(24, m.stack ? band * 0.5 : (band * 0.7) / Math.max(1, bars.length) - 2) : 0;
+  const ends = [];
+  for (const s of shown) {
+    const cls = `g-s g-c-${s.color}${s.dash ? ' g-dash' : ''}`;
+    if (s.type === 'bars') {
+      const j = bars.indexOf(s);
+      for (const p of s.pts) {
+        if (Number.isNaN(p[1])) continue;
+        const cx = m.stack ? sx.to(p[0]) : sx.to(p[0]) + (j - (bars.length - 1) / 2) * (barW + 2);
+        const top = sy.to(m.stack ? p[2] + p[1] : p[1]);
+        const bot = m.stack ? sy.to(p[2]) - (p[2] > 0 ? 2 : 0) : y0; // 2px surface gap between stacked parts
+        const r = Math.min(4, barW / 2, Math.max(0, bot - top));
+        // rounded at the data end, square at the baseline
+        g.push(`<path class="g-bar g-c-${s.color}" data-s="${s.id}" data-i="${p[0]}" d="M${(cx - barW / 2).toFixed(1)} ${bot.toFixed(1)}V${(top + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(barW - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${bot.toFixed(1)}z"/>`);
+      }
+      continue;
+    }
+    const pts = s.pts.map(([a, b]) => [a, Number.isNaN(b) ? NaN : Math.min(m.yr[1] + (m.yr[1] - m.yr[0]), Math.max(m.yr[0] - (m.yr[1] - m.yr[0]), b))]);
+    const toX = (v) => sx.to(v);
+    if (s.type === 'area') g.push(`<path class="g-area g-c-${s.color}" d="${pathOf(pts, toX, clipY)}V${y0}H${sx.to(pts[0][0]).toFixed(1)}z"/>`);
+    if (s.type !== 'points') g.push(`<path class="${cls} g-line" data-s="${s.id}" data-k="${s.k}" d="${pathOf(pts, toX, clipY, s.type === 'step')}"/>`);
+    if (s.type === 'points' || !s.at) for (const [a, b] of pts) if (!Number.isNaN(b)) g.push(marker(MARKERS[s.k], sx.to(a), clipY(b), `g-dot g-c-${s.color}`));
+    const last = [...pts].reverse().find((p) => !Number.isNaN(p[1]));
+    if (last) ends.push({ s, y: clipY(last[1]) });
+  }
+  // direct labels at the line ends, kept only when they do not collide
+  if (endLabels) {
+    ends.sort((a, b) => a.y - b.y);
+    if (ends.every((e, i) => i === 0 || e.y - ends[i - 1].y >= 14)) for (const e of ends) g.push(`<text class="g-end" x="${x1 + 8}" y="${(e.y + 4).toFixed(1)}">${esc(plain(e.s.label))}</text>`);
+  }
+  // marks over the data: highlighted points
+  for (const k of m.marks) {
+    if (k.kind !== 'point') continue;
+    const s = shown.find((q) => q.id === k.series);
+    if (!s) continue;
+    const yv = valueAt(s, k.xv, state.params, m.xVar);
+    if (!Number.isFinite(yv)) continue;
+    g.push(`<circle class="g-mark g-c-${s.color}" cx="${sx.to(k.xv).toFixed(1)}" cy="${clipY(yv).toFixed(1)}" r="5"/><text class="g-note g-note-pt" x="${(sx.to(k.xv) + 9).toFixed(1)}" y="${(clipY(yv) + 16).toFixed(1)}">${esc(k.label || `${plain(spec.x.label)} ${fmt(k.xv)}`)}: ${fmt(yv, spec.digits)}</text>`);
+  }
+  // the cursor
+  let readout = '';
+  if (state.cursor !== null) {
+    const cx = sx.to(state.cursor);
+    if (!cats) g.push(`<line class="g-cross" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${y0}" y2="${y1}"/>`);
+    else g.push(`<rect class="g-hover" x="${(cx - band / 2 + 2).toFixed(1)}" y="${y1}" width="${(band - 4).toFixed(1)}" height="${y0 - y1}"/>`);
+    const rows = [];
+    for (const s of shown) {
+      const v = valueAt(s, state.cursor, state.params, m.xVar);
+      if (!cats && Number.isFinite(v) && s.type !== 'bars') g.push(`<circle class="g-cur g-c-${s.color}" cx="${cx.toFixed(1)}" cy="${clipY(v).toFixed(1)}" r="4.5"/>`);
+      rows.push(`<span class="gr-val"><span class="gr-key g-c-${s.color}"></span>${label(s.label)} <b>${fmt(v, spec.digits)}</b>${spec.y.unit ? ' ' + esc(spec.y.unit) : ''}</span>`);
+    }
+    const xText = cats ? esc(cats[state.cursor]) : `${label(spec.x.label)} <b>${fmt(state.cursor)}</b>${x.unit ? ' ' + esc(x.unit) : ''}`;
+    readout = `<span class="gr-x">${xText}</span>${rows.join('')}`;
+  }
+  const svg = `<svg class="g-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">${g.join('')}<rect class="g-hit" x="${x0}" y="${y1}" width="${x1 - x0}" height="${y0 - y1}"/></svg>`;
+  return { svg, readout, W, H, plot: { x0, x1, y0, y1 }, sx, m };
+}
+
+function marker(shape, cx, cy, cls) {
+  const x = cx.toFixed(1);
+  const y = cy.toFixed(1);
+  if (shape === 'square') return `<rect class="${cls}" x="${(cx - 3.6).toFixed(1)}" y="${(cy - 3.6).toFixed(1)}" width="7.2" height="7.2"/>`;
+  if (shape === 'diamond') return `<path class="${cls}" d="M${x} ${(cy - 5).toFixed(1)}l5 5l-5 5l-5 -5z"/>`;
+  if (shape === 'triangle') return `<path class="${cls}" d="M${x} ${(cy - 5).toFixed(1)}l5 8.6h-10z"/>`;
+  return `<circle class="${cls}" cx="${x}" cy="${y}" r="4"/>`;
+}
+
+/** The legend: one button per series when there are two or more (a single series is named by the caption). */
+function legend(spec, state, m) {
+  if (m.series.length < 2) return '';
+  return m.series.map((s) => `<button type="button" class="gr-leg" data-s="${s.id}" aria-pressed="${state.hidden[s.id] ? 'false' : 'true'}" title="${state.hidden[s.id] ? 'Show' : 'Hide'} ${esc(plain(s.label))}"><span class="gr-key gr-key-${s.type === 'bars' || s.type === 'area' ? 'box' : 'line'} g-c-${s.color}${s.dash ? ' g-dash' : ''}"></span>${label(s.label)}</button>`).join('');
+}
+
+/** The sentence a screen reader hears for the picture. */
+function summary(spec, state, m) {
+  const kinds = [...new Set(m.series.map((s) => s.type))];
+  const what = kinds.length === 1 ? { line: 'Line graph', points: 'Scatter plot', bars: spec.stack ? 'Stacked bar chart' : 'Bar chart', area: 'Area graph', step: 'Step graph' }[kinds[0]] : 'Graph';
+  const sc = (a) => (a.scale && a.scale !== 'linear' ? ', logarithmic' : '');
+  const xs = m.cats ? `${plain(spec.x.label)}: ${m.cats.join(', ')}` : `${plain(spec.x.label)}, ${fmt(spec.x.min)} to ${fmt(spec.x.max)}${sc(spec.x)}`;
+  const ps = (spec.params || []).map((p) => `${plain(p.label)}, now ${fmt(state.params[p.name])}`);
+  return `${what}. Horizontal axis: ${xs}. Vertical axis: ${plain(spec.y.label)}, ${fmt(m.yr[0])} to ${fmt(m.yr[1])}${sc(spec.y)}. ${m.series.length === 1 ? 'One series' : `${m.series.length} series`}: ${m.series.map((s) => plain(s.label)).join(', ')}.${ps.length ? ` Adjustable: ${ps.join('; ')}.` : ''}`;
+}
+
+/** The data table: the rows a reader can also reach with the cursor, at the current parameter values. */
+function table(spec, state, m) {
+  let rows;
+  if (m.cats) rows = m.cats.map((c, i) => [esc(c), i]);
+  else {
+    const stops = cursorStops(m);
+    const at = stops || [...new Set([...(spec.x.ticks || (spec.x.scale && spec.x.scale !== 'linear' ? logTicks(spec.x.min, spec.x.max, spec.x.scale, 12) : niceTicks(spec.x.min, spec.x.max, 8))), ...m.marks.filter((k) => k.kind === 'point').map((k) => k.xv)])].sort((a, b) => a - b);
+    rows = at.slice(0, 40).map((v) => [fmt(v), v]);
+  }
+  const ps = (spec.params || []).map((p) => `${plain(p.label)} = ${fmt(state.params[p.name])}`);
+  const head = `<tr><th scope="col">${label(spec.x.label)}${spec.x.unit ? ` (${esc(spec.x.unit)})` : ''}</th>${m.series.map((s) => `<th scope="col">${label(s.label)}${spec.y.unit ? ` (${esc(spec.y.unit)})` : ''}</th>`).join('')}</tr>`;
+  const body = rows.map(([name, v]) => `<tr><th scope="row">${name}</th>${m.series.map((s) => `<td>${fmt(valueAt(s, v, state.params, m.xVar), spec.digits)}</td>`).join('')}</tr>`).join('');
+  return `<table class="gr-table"><caption>${label(spec.y.label)}${ps.length ? `, at ${esc(ps.join(', '))}` : ''}</caption><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+
+// Three sample graphs, all with numbers from the Comparc notes (SPEC.md
+// section 8.4 says why each is a good graph). Shared by the mockup and by
+// graph-render.check.mjs.
+
+// Part 1, "Amdahl's Law" (l1-amdahls-law). The notes work f = 0.8: P = 16
+// gives 4.0 and the limit is 5.0 (Example 2 from slide 45).
+const amdahl = {
+  id: 'l1-amdahl-curve',
+  caption: 'Overall speedup against the improvement factor $P$ of the affected part.',
+  rule: 'Speedup = 1 / ((1 - f) + f / P)',
+  note: 'The improvement factor runs along the bottom, doubling at each step; the overall speedup runs up the side. Follow the curve to the right: it climbs quickly at first and then flattens under the dashed limit line. Find the speedup at $P$ = 16, then move the slider for $f$ and watch the limit move.',
+  spec: {
+    why: 'The curve flattens under 1 / (1 - f) however large P gets; the two worked examples give single values and do not show that there is a ceiling or how early the curve bends.',
+    from: 'own',
+    x: { var: 'P', label: 'Improvement factor $P$', min: 1, max: 64, scale: 'log2', snap: 1 },
+    y: { label: 'Overall speedup', min: 1, max: 6 },
+    params: [{ name: 'f', label: 'Affected fraction $f$', min: 0.1, max: 0.95, step: 0.05, value: 0.8 }],
+    series: [{ id: 's', label: 'Speedup', fn: '1 / ((1 - f) + f / P)' }],
+    marks: [
+      { kind: 'hline', y: '1 / (1 - f)', label: 'limit', color: 'grey' },
+      { kind: 'point', series: 's', x: 16, label: 'P = 16' },
+    ],
+    readouts: [{ label: 'Limit 1 / (1 - f)', expr: '1 / (1 - f)', digits: 2 }],
+    presets: [{ label: 'f = 0.1 (slide 44)', set: { f: 0.1 } }, { label: 'f = 0.8 (slide 45)', set: { f: 0.8 } }],
+    digits: 2,
+  },
+};
+
+// Part 14, "Larger Blocks" (l30a-larger-blocks): the chart of slide 27, today
+// a pgfplots drawing (l30a-block-size-chart). Cache size is an ordered
+// quantity, so the five lines take one hue in five steps.
+const blocks = {
+  id: 'l30a-block-size-chart',
+  caption: 'Miss rate against block size for five cache sizes, with values read from the chart on slide 27.',
+  note: 'Block size runs along the bottom, 4 to 256 bytes, with each step four times the last; miss rate in percent runs up the side. Each line is one cache size, named at its right end, and a stronger line is a larger cache. Start with the 1 KB line: it falls to its lowest point at 64 bytes, then climbs again. Find the block size where the 8 KB line is lowest.',
+  spec: {
+    why: 'Each line falls and then rises again, and the rise is steep for a small cache and absent for a large one; the table gives the 20 numbers but not that shape.',
+    from: 'L30-27',
+    x: { label: 'Block size', unit: 'bytes', min: 4, max: 256, scale: 'log2', ticks: [4, 16, 64, 256] },
+    y: { label: 'Miss rate', unit: '%', min: 0, max: 40 },
+    colors: 'ramp',
+    series: [
+      { id: 'k1', label: '1 KB', data: [[4, 37.5], [16, 22], [64, 18.5], [256, 27]] },
+      { id: 'k8', label: '8 KB', data: [[4, 16], [16, 10], [64, 7.5], [256, 8]] },
+      { id: 'k16', label: '16 KB', data: [[4, 11.5], [16, 6], [64, 5], [256, 6]] },
+      { id: 'k64', label: '64 KB', data: [[4, 5.5], [16, 3], [64, 2], [256, 2]] },
+      { id: 'k256', label: '256 KB', data: [[4, 2.5], [16, 1], [64, 1], [256, 1]] },
+    ],
+  },
+};
+
+// Part 14, "Cache Performance" (l30a-performance-example, slides 31 to 34):
+// the three machines of the worked example. CPI with stalls: 3.376, 2.376,
+// 4.752, as in the notes' collected results table.
+const stalls = {
+  id: 'l30a-stall-share',
+  caption: 'Clock cycles per instruction for the three machines of slide 31, split into execution and memory stalls.',
+  note: 'Each bar is one machine, and its full height is the CPI with stalls. The bottom part is the CPI without stalls; the two parts above it are the stall cycles of the instruction cache and of the data cache. Compare how much of each bar is stall: it is the smallest share for the machine as given and the largest for the doubled clock. Find the bar whose stall parts add up to 2.752.',
+  spec: {
+    why: 'The stall parts stay the same height when the base CPI halves, and double when the clock doubles, so the share of the bar that is waiting grows; the results table lists the totals but not the shares side by side.',
+    from: 'own',
+    x: { label: 'Machine', categories: ['As given', 'CPI 1', 'Doubled clock'] },
+    y: { label: 'Cycles per instruction', min: 0, max: 5 },
+    stack: true,
+    series: [
+      { id: 'base', label: 'Execution', data: [2, 1, 2], color: 'grey' },
+      { id: 'ic', label: 'Instruction cache stalls', data: [0.8, 0.8, 1.6], color: 'blue' },
+      { id: 'dc', label: 'Data cache stalls', data: [0.576, 0.576, 1.152], color: 'amber' },
+    ],
+    digits: 3,
+  },
+};
+
+const SAMPLES = [amdahl, blocks, stalls];
+
+</script>
+<script>
+// ------------------------------------------------------------ the page glue
+const LOOKS = ['light', 'paper', 'sepia', 'dark', 'dusk', 'night', 'contrast'];
+const KIND = { light: 'light', paper: 'light', sepia: 'light', dark: 'dark', dusk: 'dark', night: 'dark', contrast: 'dark' };
+const NAME = { match: 'Match', light: 'Light', paper: 'Paper', sepia: 'Sepia', dark: 'Dark', dusk: 'Dusk', night: 'Night', contrast: 'Contrast' };
+const TIP = {
+  match: 'Match theme: graphs in the colours of the theme',
+  light: 'Light: white paper', paper: 'Paper: cream paper', sepia: 'Sepia: tan paper', dark: 'Dark: charcoal, light ink',
+  dusk: 'Dusk: warm dark', night: 'Night: near black, softer ink', contrast: 'Contrast: black, white ink',
+};
+// the colours of a swatch: surface, axis, and the blue and amber of the look's kind
+const SW = {
+  light: ['#fffefb', '#a09f9d', '#00538f', '#ae7c02'], paper: ['#fbf6e8', '#aaa294', '#00538f', '#ae7c02'], sepia: ['#f3ead4', '#a09684', '#00538f', '#ae7c02'],
+  dark: ['#1c1f23', '#727372', '#129fe7', '#cc8d02'], dusk: ['#26211c', '#726b62', '#129fe7', '#cc8d02'], night: ['#131416', '#666563', '#129fe7', '#cc8d02'], contrast: ['#000000', '#999999', '#129fe7', '#cc8d02'],
+};
+const tiny = (look) => {
+  const [p, a, b, c] = SW[look];
+  return `<svg viewBox="0 0 60 34" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="34" fill="${p}"/><path d="M8 5V27H54" fill="none" stroke="${a}" stroke-width="1"/><path d="M9 25C20 12 34 9 53 8" fill="none" stroke="${b}" stroke-width="2" stroke-linecap="round"/><path d="M9 26C24 24 38 20 53 15" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`;
+};
+
+let choice = 'match';
+const themeSel = document.getElementById('theme');
+const picker = document.getElementById('graphcol');
+const resolved = () => (choice === 'match' ? document.body.dataset.theme : choice);
+
+function drawPicker() {
+  const items = ['match', ...LOOKS];
+  picker.innerHTML = items.map((v) => {
+    const sw = v === 'match'
+      ? `<span class="swatch match-swatch" aria-hidden="true"><span class="match-notes">Aa</span>${tiny(document.body.dataset.theme)}</span>`
+      : `<span class="swatch" aria-hidden="true">${tiny(v)}</span>`;
+    return `<button type="button" class="swatch-pick" role="radio" data-v="${v}" aria-checked="${v === choice}" tabindex="${v === choice ? 0 : -1}" title="${TIP[v]}"${v === 'match' ? ' aria-label="Match theme"' : ''}>${sw}<span class="swatch-label">${NAME[v]}</span></button>`;
+  }).join('');
+  document.getElementById('graphcol-value').textContent = choice === 'match' ? `Match theme (${NAME[resolved()]})` : NAME[choice];
+}
+function pick(v, focus) {
+  choice = v;
+  drawPicker();
+  if (focus) picker.querySelector(`[data-v="${v}"]`).focus();
+  applyLook();
+}
+picker.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) pick(b.dataset.v, true); });
+picker.addEventListener('keydown', (e) => {
+  const items = ['match', ...LOOKS];
+  const i = items.indexOf(choice);
+  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + 4, ArrowUp: i - 4, Home: 0, End: items.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  pick(items[(to + items.length) % items.length], true);
+});
+themeSel.addEventListener('change', () => { document.body.dataset.theme = themeSel.value; drawPicker(); applyLook(); });
+function applyLook() {
+  for (const el of document.querySelectorAll('.gr')) { el.dataset.look = resolved(); el.dataset.kind = KIND[resolved()]; }
+}
+
+// ------------------------------------------------------------ one graph
+function mount(host, sample, n) {
+  const spec = sample.spec;
+  const state = initialState(spec);
+  const stacked = n === 3;
+  host.insertAdjacentHTML('beforeend', `
+    <div class="fig-group" data-layout="${stacked ? 'stack' : 'split'}">
+      <figure class="fig">
+        <div class="gr"${spec.x.scale && spec.x.scale !== 'linear' ? ' data-xgrid' : ''}>
+          <div class="gr-head"><span class="gr-ytitle">${label(spec.y.label)}${spec.y.unit ? ` (${spec.y.unit})` : ''}</span><div class="gr-legend" role="group" aria-label="Series of Figure ${n}"></div></div>
+          <div class="gr-readout" aria-hidden="true"></div>
+          <div class="gr-plot" tabindex="0" role="slider" aria-label="Read values on Figure ${n}" aria-describedby="sum-${n}"><div class="gr-svgbox"></div></div>
+          <div class="gr-xtitle">${label(spec.x.label)}${spec.x.unit ? ` (${spec.x.unit})` : ''}</div>
+          <div class="gr-controls"${spec.params || sample.rule ? '' : ' hidden'}></div>
+          <p class="gr-sr" id="sum-${n}"></p>
+          <div class="gr-foot"><button type="button" class="gr-btn gr-tbl" aria-expanded="false">Data table</button></div>
+          <div class="gr-tablewrap" hidden></div>
+        </div>
+        <figcaption><span class="fig-n">Figure ${n}</span><span class="fig-cap">${label(sample.caption)}</span><button type="button" tabindex="-1">Pin</button><button type="button" tabindex="-1">Open large</button></figcaption>
+      </figure>
+      <div class="explain" role="note" aria-label="Reading the graph, Figure ${n}"><p class="explain-label">Reading the graph</p><p>${label(sample.note)}</p></div>
+    </div>`);
+  const root = host.lastElementChild.querySelector('.gr');
+  const $ = (s) => root.querySelector(s);
+  const plot = $('.gr-plot');
+  const box = $('.gr-svgbox');
+  const controls = $('.gr-controls');
+  let width = 640;
+  let last = null;
+
+  // the controls are built once; draw() only updates their values
+  if (!controls.hidden) {
+    controls.innerHTML =
+      (sample.rule ? `<div class="gr-rule">${label(sample.rule)}</div>` : '') +
+      `<div class="gr-outs"></div>` +
+      (spec.params || []).map((p) => `<div class="gr-param"><label for="p-${n}-${p.name}">${label(p.label)}</label><input type="range" id="p-${n}-${p.name}" data-p="${p.name}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}"><output for="p-${n}-${p.name}"></output></div>`).join('') +
+      `<div class="gr-row">${(spec.presets || []).map((p, i) => `<button type="button" class="gr-btn" data-preset="${i}">${esc(p.label)}</button>`).join('')}<button type="button" class="gr-btn gr-reset" hidden>Reset</button></div>`;
+  }
+
+  function draw() {
+    const r = render(spec, state, width);
+    last = r;
+    box.innerHTML = r.svg;
+    $('.gr-readout').innerHTML = r.readout || `<span class="gr-hint">Move over the graph, or focus it and press the arrow keys, to read values</span>`;
+    const lg = $('.gr-legend');
+    const focused = document.activeElement && document.activeElement.closest('.gr-legend') === lg ? document.activeElement.dataset.s : null;
+    lg.innerHTML = legend(spec, state, r.m);
+    if (focused) lg.querySelector(`[data-s="${focused}"]`).focus();
+    $(`#sum-${n}`).textContent = summary(spec, state, r.m);
+    plot.setAttribute('aria-valuetext', r.readout ? $('.gr-readout').textContent.replace(/\s+/g, ' ').trim() : 'No position chosen');
+    // a slider needs its three numbers: the position among the stops, or the x value itself
+    const st = cursorStops(r.m);
+    plot.setAttribute('aria-valuemin', st ? 0 : spec.x.min);
+    plot.setAttribute('aria-valuemax', st ? st.length - 1 : spec.x.max);
+    plot.setAttribute('aria-valuenow', state.cursor === null ? (st ? 0 : spec.x.min) : st ? st.indexOf(state.cursor) : state.cursor);
+    if (!controls.hidden) {
+      let changed = false;
+      for (const p of spec.params || []) {
+        const d = decimalsFor(p.step);
+        const input = controls.querySelector(`[data-p="${p.name}"]`);
+        input.value = state.params[p.name];
+        input.setAttribute('aria-valuetext', `${plain(p.label)} ${fmt(state.params[p.name], d)}`);
+        input.nextElementSibling.textContent = fmt(state.params[p.name], d);
+        if (state.params[p.name] !== p.value) changed = true;
+      }
+      controls.querySelector('.gr-outs').innerHTML = r.m.readouts.map((o) => `<span>${esc(o.label)} = <b>${fmt(o.value, o.digits)}</b></span>`).join('');
+      const reset = controls.querySelector('.gr-reset');
+      reset.hidden = !changed;
+      reset.textContent = `Reset to ${(spec.params || []).map((p) => `${plain(p.label).split(' ').pop()} = ${p.value}`).join(', ')}`;
+    }
+    if (state.table) $('.gr-tablewrap').innerHTML = table(spec, state, r.m);
+  }
+
+  // the cursor: pointer and keys
+  const stops = () => cursorStops(last.m);
+  const toCursor = (clientX) => {
+    const rect = box.getBoundingClientRect();
+    const px = Math.min(last.plot.x1, Math.max(last.plot.x0, ((clientX - rect.left) / rect.width) * last.W));
+    const v = last.sx.from(px);
+    const st = stops();
+    return last.m.cats ? v : st ? snapX(spec.x, v, st) : snapX(spec.x, v);
+  };
+  plot.addEventListener('pointermove', (e) => { const c = toCursor(e.clientX); if (c !== state.cursor) { state.cursor = c; draw(); } });
+  plot.addEventListener('pointerdown', (e) => { state.cursor = toCursor(e.clientX); draw(); });
+  plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== plot) { state.cursor = null; draw(); } });
+  plot.addEventListener('blur', () => { state.cursor = null; draw(); });
+  plot.addEventListener('keydown', (e) => {
+    const st = stops();
+    const big = e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown' ? 10 : 1;
+    const dir = { ArrowRight: 1, PageUp: 1, ArrowLeft: -1, PageDown: -1 }[e.key];
+    let next;
+    if (e.key === 'Escape') next = null;
+    else if (st) {
+      const i = state.cursor === null ? (dir < 0 ? st.length : -1) : st.indexOf(state.cursor);
+      if (e.key === 'Home') next = st[0];
+      else if (e.key === 'End') next = st[st.length - 1];
+      else if (dir) next = st[Math.min(st.length - 1, Math.max(0, i + dir * (big > 1 ? Math.max(1, Math.round(st.length / 10)) : 1)))];
+      else return;
+    } else {
+      const x = spec.x;
+      if (e.key === 'Home') next = x.min;
+      else if (e.key === 'End') next = x.max;
+      else if (dir) {
+        const from = state.cursor === null ? (dir > 0 ? x.min : x.max) : state.cursor;
+        // one snap step, or a hundredth of the plot's width where there is no grid
+        next = x.snap ? snapX(x, from + dir * big * x.snap) : snapX(x, last.sx.from(last.sx.to(from) + (dir * big * (last.plot.x1 - last.plot.x0)) / 100));
+      } else return;
+    }
+    e.preventDefault();
+    state.cursor = next;
+    draw();
+  });
+  // sliders, presets, reset, series, table
+  controls.addEventListener('input', (e) => { const p = e.target.dataset.p; if (p) { state.params[p] = Number(e.target.value); draw(); } });
+  controls.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.preset !== undefined) Object.assign(state.params, spec.presets[+b.dataset.preset].set);
+    else if (b.classList.contains('gr-reset')) { Object.assign(state.params, initialState(spec).params); controls.querySelector('input').focus(); }
+    draw();
+  });
+  $('.gr-legend').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-s]');
+    if (!b) return;
+    const visible = spec.series.filter((s) => !state.hidden[s.id]);
+    if (!state.hidden[b.dataset.s] && visible.length === 1) return; // the last line stays
+    state.hidden[b.dataset.s] = !state.hidden[b.dataset.s];
+    draw();
+    $(`.gr-legend [data-s="${b.dataset.s}"]`).focus();
+  });
+  $('.gr-tbl').addEventListener('click', (e) => {
+    state.table = !state.table;
+    e.currentTarget.setAttribute('aria-expanded', String(state.table));
+    $('.gr-tablewrap').hidden = !state.table;
+    draw();
+  });
+  const measure = () => { const w = Math.round(box.clientWidth); if (w > 0 && w !== width) { width = w; draw(); } };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(box);
+  else window.addEventListener('resize', measure);
+  draw();
+  measure();
+}
+
+const figs = document.getElementById('figs');
+const PROSE = [
+  'The two worked examples each give one speedup. The curve shows what they share: however fast the affected part becomes, the overall speedup stays under a ceiling.',
+  'The slide plots the miss rate for five cache sizes. Every line dips and then rises again; the smaller the cache, the earlier and the steeper the rise.',
+  'The stall cycles do not shrink when the processor gets faster, so they take a larger share of every instruction.',
+];
+SAMPLES.forEach((s, i) => { figs.insertAdjacentHTML('beforeend', `<p class="prose">${PROSE[i]}</p>`); mount(figs, s, i + 1); });
+drawPicker();
+applyLook();
+</script>
+</body>
+</html>

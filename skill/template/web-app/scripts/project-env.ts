@@ -139,7 +139,8 @@ export async function loadProject(): Promise<ProjectEnv> {
     if (!SD || typeof SD !== 'object' || Array.isArray(SD)) throw new Error(`${file}: slideDark must be false or an object { default?, decks? }`);
     const sd = SD as Record<string, unknown>;
     for (const k of Object.keys(sd)) if (k !== 'default' && k !== 'decks') throw new Error(`${file}: slideDark has an unknown field "${k}" (only default and decks)`);
-    if (sd.default !== undefined && !['match', 'original', 'dark'].includes(sd.default as string)) throw new Error(`${file}: slideDark.default must be 'match', 'original' or 'dark', got ${JSON.stringify(sd.default)}`);
+    const tones = ['match', 'original', 'paper', 'sepia', 'dark', 'dusk', 'night', 'contrast']; // src/lib/slideToneCore.ts SLIDE_TONES
+    if (sd.default !== undefined && !tones.includes(sd.default as string)) throw new Error(`${file}: slideDark.default must be one of ${tones.map((t) => `'${t}'`).join(', ')}, got ${JSON.stringify(sd.default)}`);
     if (sd.decks !== undefined) {
       if (!sd.decks || typeof sd.decks !== 'object' || Array.isArray(sd.decks)) throw new Error(`${file}: slideDark.decks must be an object such as { L3: 'keep' }`);
       const deckIds = new Set([...lectureIds, ...(config.sources || []).map((s) => s.id)]);

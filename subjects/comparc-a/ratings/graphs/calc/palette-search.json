@@ -1,0 +1,104 @@
+{
+  "match": {
+    "light": {
+      "blue": "#075683",
+      "red": "#8a2a32",
+      "green": "#09a773",
+      "amber": "#c47b07",
+      "violet": "#9258bf"
+    },
+    "paper": {
+      "blue": "#1a83db",
+      "red": "#951b05",
+      "green": "#017e55",
+      "amber": "#b3850b",
+      "violet": "#5638a0"
+    },
+    "sepia": {
+      "blue": "#21539c",
+      "red": "#8a2a32",
+      "green": "#089868",
+      "amber": "#b26f06",
+      "violet": "#9a6dc0"
+    },
+    "dark": {
+      "blue": "#0974a6",
+      "red": "#bb3e48",
+      "green": "#10b980",
+      "amber": "#d38c12",
+      "violet": "#b386db"
+    },
+    "dusk": {
+      "blue": "#1171b2",
+      "red": "#af4c50",
+      "green": "#10b980",
+      "amber": "#cf8e05",
+      "violet": "#aa89e1"
+    },
+    "night": {
+      "blue": "#036b9a",
+      "red": "#b1343f",
+      "green": "#10b980",
+      "amber": "#d9880d",
+      "violet": "#aa71d9"
+    },
+    "contrast": {
+      "blue": "#086693",
+      "red": "#9b3a3f",
+      "green": "#10b980",
+      "amber": "#d9880d",
+      "violet": "#a66cd4"
+    }
+  },
+  "bold": {
+    "light": {
+      "blue": "#065390",
+      "red": "#fe4527",
+      "green": "#129d63",
+      "amber": "#7d4d05",
+      "violet": "#a008ff"
+    },
+    "paper": {
+      "blue": "#065390",
+      "red": "#fe4527",
+      "green": "#129d63",
+      "amber": "#7d4d05",
+      "violet": "#8c38fd"
+    },
+    "sepia": {
+      "blue": "#014ca7",
+      "red": "#c00910",
+      "green": "#0b6b42",
+      "amber": "#a87d05",
+      "violet": "#8204f6"
+    },
+    "dark": {
+      "blue": "#1398e2",
+      "red": "#d90c14",
+      "green": "#0b7a54",
+      "amber": "#ca9113",
+      "violet": "#8139fe"
+    },
+    "dusk": {
+      "blue": "#00a6f9",
+      "red": "#e30010",
+      "green": "#058057",
+      "amber": "#c6940e",
+      "violet": "#8444fe"
+    },
+    "night": {
+      "blue": "#0b699f",
+      "red": "#c90c27",
+      "green": "#10b980",
+      "amber": "#d9880d",
+      "violet": "#aa6cff"
+    },
+    "contrast": {
+      "blue": "#5097ff",
+      "red": "#d90c14",
+      "green": "#0b7a54",
+      "amber": "#c6940e",
+      "violet": "#8004df"
+    }
+  }
+}

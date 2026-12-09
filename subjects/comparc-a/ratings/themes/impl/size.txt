@@ -1,0 +1,3 @@
+before 20892485 bytes sha256 8c7b94c52e0145c5e2ee72e3be235d518d90d04391e7532e61eaaff6e7d2af7e (docs/comparc-a/index.html)
+after  20906075 bytes sha256 085f3e002e8294245a59bf29912b6672db4890c63dd60974ab286306bc1f3a8c (/tmp/comparcanotes-themes-qa/CompArch_Notes_L1_L20.html)
+grew 13590 bytes (13.3 KB) of a 16384 byte cap: pass

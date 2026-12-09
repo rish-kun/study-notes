@@ -1,0 +1,151 @@
+WCAG 2 contrast ratios. Columns: light, paper, sepia, dark, dusk, night, contrast. A value marked ! is under the target in the last column.
+Light, Paper, Dark and Night are the shipped themes (baseline); Sepia, Dusk and Contrast are proposed.
+
+pair                    light     paper     sepia     dark      dusk      night     contrast  target
+text on bg              16.31     11.20     11.09     14.42     11.56     13.42     21.00     7
+text on surface         17.03     11.90     12.15     13.28     10.66     12.58     21.00     7
+text on surface-2       15.08     10.23     9.60      11.89     9.47      11.63     17.40     7
+muted on bg             6.59      5.49      6.18      6.98      6.26      5.95      13.48     4.5
+muted on surface        6.88      5.83      6.76      6.43      5.77      5.58      13.48     4.5
+muted on surface-2      6.09      5.01      5.35      5.75      5.13      5.15      11.17     4.5
+accent on bg            6.56      5.81      5.99      8.25      8.18      8.03      12.63     4.5
+accent on surface       6.84      6.18      6.56      7.59      7.55      7.52      12.63     4.5
+accent on surface-2     6.06      5.31      5.19      6.80      6.70      6.95      10.47     4.5
+accent on accent-soft   5.83      5.37      5.59      6.42      6.36      6.69      8.90      4.5
+ok on ok-soft           4.34!     4.85      5.43      6.87      6.58      6.66      9.73      4.5
+ok on surface           5.05      5.65      6.35      7.86      7.36      7.46      13.27     4.5
+warn on warn-soft       4.94      4.80      5.05      6.19      6.17      6.22      8.45      4.5
+warn on surface         5.86      5.90      6.41      6.74      6.71      6.71      10.80     4.5
+amber on amber-soft     3.18!     4.97      5.49      6.77      6.52      6.83      9.64      4.5
+amber on surface        3.64!     5.91      6.71      7.82      7.49      7.66      13.65     4.5
+violet on violet-soft   5.73      5.26      5.55      6.22      6.51      6.19      9.50      4.5
+violet on surface       6.74      6.12      6.70      6.82      7.13      6.80      12.18     4.5
+text on accent-soft     14.50     10.34     10.35     11.22     8.99      11.19     14.79     7
+text on ok-soft         14.64     10.21     10.38     11.61     9.53      11.22     15.39     7
+text on warn-soft       14.33     9.69      9.58      12.19     9.80      11.67     16.43     7
+text on amber-soft      14.89     10.00     9.95      11.48     9.28      11.21     14.83     7
+text on violet-soft     14.48     10.23     10.06     12.11     9.74      11.45     16.39     7
+text on hit             13.98     9.90      9.96      9.70      8.09      9.72      12.78     7
+text on fault           12.54     8.87      8.82      10.48     8.71      10.40     14.17     7
+text on mark            13.20     8.43      8.45      5.02      5.13      6.21      7.57      4.5
+on-accent on accent     6.84      6.84      8.29      8.31      8.46      7.75      12.63     4.5
+paper-ink on paper      16.88     12.21     12.81     14.96     13.48     13.17     21.00     7
+border on bg            1.31      1.31      1.44      1.50      1.50      1.55      4.89      none
+border on surface       1.37      1.39      1.57      1.38      1.39      1.45      4.89      none
+
+proposed themes under a target: 0
+
+Luminance of page and text (Y), for the slide palettes:
+light      bg 0.9560 surface 1.0000 text 0.0117
+paper      bg 0.8418 surface 0.8979 text 0.0296
+sepia      bg 0.7089 surface 0.7810 text 0.0184
+dark       bg 0.0085 surface 0.0135 text 0.7930
+dusk       bg 0.0107 surface 0.0158 text 0.6520
+night      bg 0.0034 surface 0.0070 text 0.6664
+contrast   bg 0.0000 surface 0.0000 text 1.0000
+[data-tone='sepia'] {
+  --bg: #e8dabb;
+  --surface: #efe4ca;
+  --surface-2: #dccba6;
+  --text: #2e2316;
+  --text-muted: #594a36;
+  --border: #c9b68f;
+  --accent: #1a527a;
+  --accent-soft: #d0d6cb;
+  --ok: #2f5a29;
+  --ok-soft: #d3d8ae;
+  --warn: #8f2f1f;
+  --warn-soft: #e8c6ad;
+  --amber: #6b4504;
+  --amber-soft: #e5ce98;
+  --violet: #57427d;
+  --violet-soft: #ddcfc0;
+  --hit: #cbd5a9;
+  --fault: #e3bda2;
+  --shadow-sm: 0 1px 2px rgba(70, 50, 20, 0.1), 0 2px 8px rgba(70, 50, 20, 0.07);
+  --paper: #f3ead4;
+  --paper-ink: #2e2316;
+  --paper-border: #c9b68f;
+  --shadow-lg: 0 12px 40px rgba(60, 42, 14, 0.22), 0 2px 8px rgba(60, 42, 14, 0.12);
+  --mark: #e6bb45;
+  --on-accent: #ffffff;
+  --scrim: rgba(45, 32, 12, 0.5);
+  --switch-thumb: #fff8ea;
+}
+
+[data-tone='dusk'] {
+  --bg: #1e1a16;
+  --surface: #26211c;
+  --surface-2: #302a24;
+  --text: #dcd2c2;
+  --text-muted: #a69a88;
+  --border: #40382f;
+  --accent: #93b7d1;
+  --accent-soft: #25303a;
+  --ok: #86bd8f;
+  --ok-soft: #202e20;
+  --warn: #e39484;
+  --warn-soft: #3b221d;
+  --amber: #d9aa5e;
+  --amber-soft: #362b15;
+  --violet: #b5a5dd;
+  --violet-soft: #2c2638;
+  --hit: #263b25;
+  --fault: #4b2721;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.26);
+  --paper: #ece4d5;
+  --paper-ink: #1d1c1a;
+  --paper-border: #473e34;
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --mark: #6a4f08;
+  --on-accent: #12181d;
+  --scrim: rgba(8, 6, 4, 0.55);
+  --switch-thumb: #efe7d8;
+}
+
+[data-tone='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --text: #ffffff;
+  --text-muted: #cfcfcf;
+  --border: #7a7a7a;
+  --accent: #8fd0ff;
+  --accent-soft: #0b2a40;
+  --ok: #7ee2a0;
+  --ok-soft: #062b15;
+  --warn: #ffa198;
+  --warn-soft: #3d100c;
+  --amber: #ffc857;
+  --amber-soft: #352500;
+  --violet: #cbbcff;
+  --violet-soft: #211845;
+  --hit: #0e3a1e;
+  --fault: #521612;
+  --shadow-sm: none;
+  --paper: #ffffff;
+  --paper-ink: #000000;
+  --paper-border: #7a7a7a;
+  --shadow-lg: 0 0 0 1px #7a7a7a;
+  --mark: #6b5000;
+  --on-accent: #000000;
+  --scrim: rgba(0, 0, 0, 0.75);
+  --switch-thumb: #ffffff;
+}
+
+| Pair | Light | Paper | Sepia | Dark | Dusk | Night | Contrast |
+|---|---|---|---|---|---|---|---|
+| Body text on the page | 16.3 | 11.2 | 11.1 | 14.4 | 11.6 | 13.4 | 21.0 |
+| Body text on a card | 17.0 | 11.9 | 12.1 | 13.3 | 10.7 | 12.6 | 21.0 |
+| Body text on the second surface | 15.1 | 10.2 | 9.6 | 11.9 | 9.5 | 11.6 | 17.4 |
+| Muted text on the page | 6.6 | 5.5 | 6.2 | 7.0 | 6.3 | 6.0 | 13.5 |
+| Muted text on a card | 6.9 | 5.8 | 6.8 | 6.4 | 5.8 | 5.6 | 13.5 |
+| Muted text on the second surface | 6.1 | 5.0 | 5.3 | 5.8 | 5.1 | 5.2 | 11.2 |
+| Link on the page | 6.6 | 5.8 | 6.0 | 8.2 | 8.2 | 8.0 | 12.6 |
+| Link on a card | 6.8 | 6.2 | 6.6 | 7.6 | 7.5 | 7.5 | 12.6 |
+| Link on its soft tint | 5.8 | 5.4 | 5.6 | 6.4 | 6.4 | 6.7 | 8.9 |
+| Weakest label on its tint | 3.2 | 4.8 | 5.1 | 6.2 | 6.2 | 6.2 | 8.5 |
+| Body text on the weakest tint | 12.5 | 8.9 | 8.8 | 9.7 | 8.1 | 9.7 | 12.8 |
+| Body text on a search mark | 13.2 | 8.4 | 8.4 | 5.0 | 5.1 | 6.2 | 7.6 |
+| Button label on the accent | 6.8 | 6.8 | 8.3 | 8.3 | 8.5 | 7.7 | 12.6 |
+| Border against the page | 1.3 | 1.3 | 1.4 | 1.5 | 1.5 | 1.6 | 4.9 |

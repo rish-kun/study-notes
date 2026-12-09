@@ -28,20 +28,42 @@
   }
 }
 
-/* ------------------------------------------------------------ dark slides
-   (ratings/pdf-dark/final/SPEC.md, 3.4) A slide shown dark is an image made
-   in the page (lib/slideDarkUrl.ts) and carries data-dk: CSS never filters
-   it, so it looks the same in every theme. --sl-paper is the paper behind a
-   slide image: white, or the dark paper while the slides are dark
-   (html[data-slides='dark'], lib/slideTone.ts), so no white box shows before
-   the first dark slide paints. */
-:root {
+/* ---------------------------------------------------------- slide colours
+   (ratings/pdf-dark/final/SPEC.md 3.4, ratings/themes/SPEC.md 4) The look of
+   a slide image depends only on the slide colour on screen, never on the
+   notes theme: html[data-slide-look] (paper, sepia, dark, dusk, night or
+   contrast; absent for Original, which has no rule at all), html[data-slides]
+   and data-dk (lib/slideTone.ts). A slide shown dark is an image made in the
+   page (lib/slideDarkUrl.ts) and carries data-dk: CSS never filters it, so it
+   looks the same in every theme. --sl-paper is the paper behind a slide
+   image: white, or the dark look's paper while the slides are dark
+   (html[data-slides='dark']), so no white box shows before the first dark
+   slide paints. --sl-tint is the colour a light look multiplies over the
+   original (rules further down).
+   The three are set on the slide boxes and images themselves, never on
+   html: a custom property that changes on html restyles every element of
+   the page (about 212,000 here, styles/perf.css), so each change of slide
+   colour cost a full style pass. Set here, it restyles the slides only
+   (ratings/themes/impl/FIX1.md 3). */
+:is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
   --sl-dark-bg: #1c1f23;
 }
-html[data-tone='night'] {
+html[data-slide-look='dusk'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
+  --sl-dark-bg: #26211c;
+}
+html[data-slide-look='night'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
   --sl-dark-bg: #131416;
 }
-html[data-slides='dark'] {
+html[data-slide-look='contrast'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
+  --sl-dark-bg: #000000;
+}
+html[data-slide-look='paper'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
+  --sl-tint: #f4ecd8;
+}
+html[data-slide-look='sepia'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
+  --sl-tint: #e8dabb;
+}
+html[data-slides='dark'] :is(.sl-imgbox, .sl-img, .sl-strip-item, .sl-thumb-img, .xcard-slide-thumb) {
   --sl-paper: var(--sl-dark-bg);
 }
 html[data-slides='dark'] :is(.sl-imgbox, .sl-strip-item) {
@@ -136,36 +158,55 @@ html[data-slides='dark'] :is(.sl-imgbox, .sl-strip-item) {
   transition: none;
 }
 
-/* the slides are white pages: not inverted in the dark theme, dimmed paper
-   (an original only: a dark slide image, data-dk, is never filtered) */
-html[data-theme='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
+/* an original shown inside a dark slide colour (a slide the reader switched
+   back, a kept picture's slide, or every slide when the browser cannot make
+   dark ones) takes that colour's dim, the dim of lib/slideDark.ts PALETTES;
+   Contrast softens nothing. A dark image (data-dk) is never filtered. */
+html[data-slide-look='dark'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
   filter: brightness(0.88);
 }
-/* night dims them further, so opening a slide is not a flash of white */
-html[data-tone='night'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
+html[data-slide-look='dusk'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
+  filter: brightness(0.85);
+}
+html[data-slide-look='night'] :is(.sl-img, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
   filter: brightness(0.7);
 }
-/* paper: the page colour multiplied over the slide, so its white becomes the
-   cream of the page and every colour warms by the same amount (the box is
-   isolated, so the backdrop behind it never matters) */
-html[data-tone='paper'] .sl-imgbox {
+
+/* light looks (Paper, Sepia): the tint multiplied over the slide, so its
+   white becomes the tint and every colour warms by the same amount (the box
+   is isolated, so the backdrop behind it never matters). --sl-paper stays
+   white: the overlay tints the letterbox margins too, once. */
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) .sl-imgbox {
   isolation: isolate;
 }
-html[data-tone='paper'] .sl-imgbox::after {
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) .sl-imgbox::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 3; /* over both crossfading images (1 and 2) */
-  background: #f4ecd8;
+  background: var(--sl-tint);
   mix-blend-mode: multiply;
   pointer-events: none;
+  transition: background-color 140ms var(--ease-std);
+  animation: sl-tint-in 140ms var(--ease-std);
 }
-/* no cream over a dark slide */
+@keyframes sl-tint-in {
+  from {
+    opacity: 0;
+  }
+}
+/* no tint over a dark slide (the outgoing one, for the length of a switch) */
 .sl-imgbox[data-dk]::after {
   display: none;
 }
-html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img):not([data-dk]) {
-  filter: sepia(0.3) brightness(0.95);
+/* thumbnails: the same multiply, against the thumbnail's own box (the
+   scrubber's .sl-thumb-img wrapper, a filmstrip item, a hover card) */
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) :is(.sl-thumb-img, .sl-strip-item, .xcard-slide-thumb) {
+  background: var(--sl-tint);
+  isolation: isolate;
+}
+html:is([data-slide-look='paper'], [data-slide-look='sepia']) :is(.sl-thumb-img, .sl-strip-item, .xcard-slide-thumb) img:not([data-dk]) {
+  mix-blend-mode: multiply;
 }
 
 /* meta row: lecture and number, pips, tools */
@@ -312,6 +353,12 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   pointer-events: none;
+}
+/* the image's own box, so a light look can tint the thumbnail alone */
+.sl-thumb-img {
+  display: block;
+  border-radius: 4px;
+  overflow: hidden;
 }
 /* fixed width, height from the slide's own aspect (--sl-ar on .sl-thumb,
    and the image's width and height attributes) */
@@ -666,6 +713,10 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   html[data-sl-anim] .app .sidebar {
     transition: none;
   }
+  html:is([data-slide-look='paper'], [data-slide-look='sepia']) .sl-imgbox::after {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------- print */
@@ -678,7 +729,15 @@ html[data-tone='paper'] :is(.sl-thumb img, .sl-strip-item img, .xcard-slide-thum
   .focus-btn {
     display: none !important;
   }
-  /* a dark slide prints as the original (the slides window prints its slide) */
+  /* a dark slide prints as the original (the slides window prints its
+     slide); a tinted or dimmed one prints without the tint and the filter */
+  .sl-imgbox::after {
+    display: none !important;
+  }
+  :is(.sl-img, .sl-print, .sl-thumb img, .sl-strip-item img, .xcard-slide-thumb img) {
+    filter: none !important;
+    mix-blend-mode: normal !important;
+  }
   .sl-imgbox[data-dk] .sl-img {
     display: none;
   }

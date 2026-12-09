@@ -1,0 +1,22 @@
+Ink on the slide paper, WCAG ratio (the paper is white times the tint):
+ink          original #ffffff    paper #f4ecd8       sepia #e8dabb       
+black        #000000 21.00       #000000 17.84       #000000 15.18       
+grey 50%     #808080 3.95        #7a766c 3.82        #746d5e 3.69        
+dark red     #c00000 6.48        #b80000 5.88        #af0000 5.39        
+red          #ff0000 4.00        #f40000 3.68        #e80000 3.43        
+blue         #0070c0 5.15        #0068a3 5.11        #00608d 4.98        
+navy         #002060 15.27       #001e51 13.70       #001b46 12.15       
+purple       #7030a0 8.02        #6b2c88 7.60        #662975 7.09        
+green        #00b050 2.87        #00a344 2.83        #00963b 2.78        
+orange text  #ed7d31 2.77        #e3742a 2.63        #d86b24 2.52        
+gold line    #ffc000 1.64        #f4b200 1.59        #e8a400 1.56        
+yellow line  #ffff00 1.07        #f4ec00 1.06        #e8da00 1.05        
+
+Swatch colours (paper, ink #1d1c1a, blue heading #0070c0, gold fill #ffc000):
+original   #ffffff #1d1c1a #0070c0 #ffc000
+paper      #f4ecd8 #1c1a16 #0068a3 #f4b200
+sepia      #e8dabb #1a1813 #00608d #e8a400
+
+Thumbnail filters on white, against the exact tint:
+paper    sepia(0.3) brightness(0.95) gives #f2f2ee exact #f4ecd8
+sepia    sepia(0.5) brightness(0.88) gives #e0e0d9 exact #e8dabb
