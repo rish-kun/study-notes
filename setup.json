@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "repo": "~/Coding/study-notes",
+  "github": "rish-kun/study-notes",
+  "site": "https://rish-kun.github.io/study-notes/",
+  "pushSkill": true,
+  "skillRelease": true,
+  "outputDir": "per course, chosen in intake step 1: a notes folder beside the course's lectures folder",
+  "writers": "Gemini 4 Neon (delegate_task, provider antigravity, thinking high); for now the user asked for Opus, Fable or Sol subagents only",
+  "browserQA": "Codex GPT-6.2 Sol through the Helium extension (cua), normal speed",
+  "modelExplanation": "references/model-explanation/"
+}
