@@ -88,6 +88,8 @@ fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest
   const url = 'https://github.com/someone/notes/releases/latest/download/study-notes-skill.zip';
   const m = readManifest(repo);
   ok('no skill link without skillUrl', !renderIndex(m).includes('Download the skill'));
+  ok('no repository link without repoUrl', !renderIndex(m).includes('Read the source on GitHub'));
+  ok('the repository links use repoUrl', (renderIndex({ ...m, repoUrl: 'https://github.com/someone/notes' }).match(/href="https:\/\/github.com\/someone\/notes"/g) || []).length === 2);
   ok('the skill link uses skillUrl', renderIndex({ ...m, skillUrl: url }).includes(`<a class="skill" href="${url}">Download the skill (.zip)</a>`));
   fs.writeFileSync(path.join(repo, 'docs', 'subjects.json'), JSON.stringify({ ...m, skillUrl: url }, null, 2) + '\n');
   fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
