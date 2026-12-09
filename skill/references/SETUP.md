@@ -8,7 +8,7 @@ The skill needs a home: a local repo `<repo>` that holds the skill at `<repo>/sk
 2. **GitHub.** Create a new repository (ask its name, default `study-notes`, and whether it is public; GitHub Pages on a private repo needs a paid plan, so public is recommended when they want the website), use an existing one (`owner/name`), or none (local only: no website, no pushes).
 3. **Website.** Publish the study pages as a GitHub Pages site from `main`, folder `/docs` (Recommended when there is a GitHub repo), or keep the pages only as local files in the output folder.
 4. **Keeping the skill in sync.** Push every change to the skill to GitHub (Recommended when there is a repo), and also publish each change as a release so the home page offers "Download the skill"; or neither.
-5. **The standing choices:** the output folder for the published HTML (never inside the repo; may be in OneDrive), who writes and who tests (the Who does what table below: offer the defaults and take the user's), and a model explanation the writers should imitate (default `references/model-explanation/`).
+5. **The standing choices:** the output folder for the published HTML (never inside the repo; may be in OneDrive), who writes (the Who does what table in SKILL.md: offer the defaults and take the user's; browser QA is not offered, it is the maintainer's own step and stays `null`), and a model explanation the writers should imitate (default `references/model-explanation/`).
 
 Then set it up, saying each step as you go and stopping at the first failure:
 
@@ -21,7 +21,7 @@ Then set it up, saying each step as you go and stopping at the first failure:
 ```json
 { "version": 1, "repo": "~/Coding/study-notes", "github": "owner/name", "site": "https://owner.github.io/name/",
   "pushSkill": true, "skillRelease": true, "outputDir": "<folder>", "writers": "<model and route>",
-  "browserQA": "<model and route>", "modelExplanation": "references/model-explanation/" }
+  "browserQA": null, "modelExplanation": "references/model-explanation/" }
 ```
 
 Use `null` for a choice the user declined (`"github": null` means no pushes and no website). Change a field only when the user asks; tell them where the file is. **Gate:** `setup.json` written; with GitHub, `git push` worked; with a website, the home page loads at the `site` address.

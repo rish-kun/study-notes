@@ -83,8 +83,8 @@ function main() {
   run('git', ['add', 'skill/version.json'], 'git add');
   run('git', ['commit', '-q', '-m', `skill: version ${tag} [skip ci]`], 'git commit');
   run('git', ['push', '-q'], 'git push');
-  const zip = path.join(os.tmpdir(), 'study-notes-skill.zip');
-  fs.rmSync(zip, { force: true });
+  // a private folder (mode 0700), so nothing else on the computer can swap the zip before upload
+  const zip = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'study-notes-release-')), 'study-notes-skill.zip');
   run('git', ['archive', '--format=zip', '--prefix=study-notes-site/', '-o', zip, 'HEAD:skill'], 'git archive');
   run('gh', ['release', 'create', tag, zip, '-R', setup.github, '--target', 'main', '--latest', '--title', title, '--notes', notes], 'gh release create');
   const latest = run('gh', ['api', `repos/${setup.github}/releases/latest`, '--jq', '.tag_name'], 'gh api latest').trim();

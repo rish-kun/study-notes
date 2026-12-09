@@ -8,7 +8,7 @@ Each page is one self-contained HTML file: notes that explain every topic from b
 
 | Path | What it is |
 | :- | :- |
-| `skill/` | The `study-notes-site` agent skill, the single canonical copy (its icon is `skill/icon.png`; `skill/assets/` holds the favicon sizes the site and the notes pages use): `SKILL.md` (the procedure), `references/` (writing standard, rubric, briefs, checks), `scripts/` (course intake, project scaffold, `site.ts`), `template/` (the React + Vite single-file app in `template/web-app`, the TikZ diagram tools in `template/tex`, an example widget pack). |
+| `skill/` | The `study-notes-site` agent skill, the single canonical copy (its icon is `skill/icon.png`; `skill/assets/` holds the favicon sizes the site and the notes pages use): `SKILL.md` (the procedure), `references/` (writing standard, briefs, checks, setup), `scripts/` (course intake, project scaffold, `site.ts`), `template/` (the React + Vite single-file app in `template/web-app`, the TikZ diagram tools in `template/tex`, an example widget pack). |
 | `subjects/<slug>/` | One project per subject, made by `skill/scripts/new-project.ts`: `notes.config.ts`, `web-content/`, `tex/`, extracted slide text, ratings. |
 | `docs/` | The GitHub Pages site: `index.html` (home page), `<slug>/index.html` (one released page per subject), `subjects.json` (manifest), `.nojekyll`. |
 | `.claude/skills/study-notes-site` | Link to `skill/`, so agents started in this repo find the skill. |
@@ -29,7 +29,7 @@ Ask an agent to use the `study-notes-site` skill on the course folder or syllabu
 
 1. `node skill/scripts/intake.ts inventory "<course folder>" --out /tmp/<course>-intake`, then a course plan the user approves (`intake.ts plan course-plan.json`).
 2. `node skill/scripts/new-project.ts --plan course-plan.json --page <id> --out subjects/<slug> --output-dir <output folder> --build-slides`. The project's `web-app/node_modules` is linked to the repo's install.
-3. Writers draft the parts, judges score them, the checks pass, the release build passes browser QA, and `publish.ts --expect <QA sha256>` writes the page.
+3. Writers write the parts and run their own checks, the project checks pass, and `publish.ts --expect <release build sha256>` writes the page (on the maintainer's computer the release build also passes browser QA first).
 4. `node skill/scripts/site.ts add <slug> <published html> --title "<subject>" --subtitle "<units>" --expect <published sha256>`, then commit `docs/` and `subjects/<slug>/` (`notes: <subject> <what changed>`) and push. Or push the sources only and let the Build site workflow publish (next section).
 
 Course PDFs and other raw course files are never committed: `.gitignore` drops them, and the deck paths in each `notes.config.ts` point at the local course folder. Slide images inside the released pages do become public.
@@ -46,7 +46,7 @@ Course PDFs and other raw course files are never committed: `.gitignore` drops t
 Both feed the same folder, `docs/` on `main`, which Pages serves.
 
 - **Local (default).** `publish.ts --expect <QA sha256>` builds and checks the page on this machine, `site.ts add` puts it in `docs/`, and the commit of `docs/` with `subjects/<slug>/` is pushed.
-- **On GitHub (the Build site workflow, `.github/workflows/build-site.yml`).** Commit only the subject's sources (`subjects/<slug>/`: `web-content/` with the slide WebP and diagram SVGs, `ratings/` with `promotions.jsonl` and the accepted packets, `notes.config.ts`, `site.json`, and `qa.sha256` holding the hash browser QA passed) and push. The workflow runs on a push to `main` that touches `subjects/**` or `skill/template/**` (a commit that only changes `docs/` never starts it), or by hand (Actions, Build site, Run workflow; `subject` is a folder name, `all`, or `none` to only check the site). It installs the app with `pnpm install --frozen-lockfile` on Node 26, runs every gate of a local publish (self-checks, `check-content --strict --slides`, the dash scan, accepted packets only; `--allow-unjudged` is refused), builds, prints the build sha256 and warns when it differs from `qa.sha256`, runs `site.ts add` and `site.ts check`, and commits `docs/` back to `main` as `github-actions[bot]` (`site: build <slug> [ci]`). It needs no deck PDFs, no LaTeX and no secrets: the commit uses the workflow's own token (`permissions: contents: write`), and one run at a time (`concurrency: build-site`).
+- **On GitHub (the Build site workflow, `.github/workflows/build-site.yml`).** Commit only the subject's sources (`subjects/<slug>/`: `web-content/` with the slide WebP and diagram SVGs, `notes.config.ts`, `site.json`, and `qa.sha256` holding the hash browser QA passed) and push. The workflow runs on a push to `main` that touches `subjects/**` or `skill/template/**` (a commit that only changes `docs/` never starts it), or by hand (Actions, Build site, Run workflow; `subject` is a folder name, `all`, or `none` to only check the site). It installs the app with `pnpm install --frozen-lockfile` on Node 26, runs every gate of a local publish (self-checks, `check-content --strict --slides`, the dash scan), builds, prints the build sha256 and warns when it differs from `qa.sha256`, runs `site.ts add` and `site.ts check`, and commits `docs/` back to `main` as `github-actions[bot]` (`site: build <slug> [ci]`). It needs no deck PDFs, no LaTeX and no secrets: the commit uses the workflow's own token (`permissions: contents: write`), and one run at a time (`concurrency: build-site`).
 
 Browser QA always runs locally on the QA build, so the CI path is for publishing after QA recorded its hash, or for rebuilds after a template change. Pull before working locally after a workflow run, since it commits to `main`.
 
@@ -60,7 +60,8 @@ In the repository on GitHub: **Settings, Pages, Build and deployment, Source: De
 node skill/scripts/site.check.ts                    # the site script
 NOTES_CI=1 node skill/scripts/site-build.ts --all   # the workflow's build step, run on this machine
 node skill/scripts/intake.check.ts                  # intake, plan rules, scaffold
-cd skill/template/web-app && node scripts/explain-checks.check.ts && node scripts/promote.check.ts \
+node skill/scripts/update-check.check.ts            # version check and release tags
+cd skill/template/web-app && node scripts/explain-checks.check.ts \
   && node scripts/slide-text.check.ts && node scripts/intake-rules.check.ts && node scripts/test-slide-markers.ts
 ```
 

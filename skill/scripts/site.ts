@@ -94,11 +94,41 @@ const writeManifest = (repo: string, m: Manifest) => {
 // The site's icons, copied from the skill's assets beside the home page on every write
 // (favicon.png for browsers, apple-touch-icon.png for phones' home screens).
 const ICONS: [string, string][] = [['favicon-64.png', 'favicon.png'], ['apple-touch-icon.png', 'apple-touch-icon.png']];
+
+// Each subject's own icon (the default icon with its two letter badge, drawn by the
+// web-app build: template/web-app/scripts/subject-icon.ts) is the first <link rel="icon">
+// of its page, a data:image/png URI. The home page shows it on the subject's card, inline,
+// so the page asks nothing of another site; a page without one (built before the badges,
+// with href="data:,") gets the site's favicon.png.
+const ICON_LINK = /<link\b[^>]*\brel=["']?icon["']?[^>]*>/i;
+const DATA_PNG = /\bhref=(["'])(data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2})\1/;
+const HEAD_BYTES = 256 * 1024; // the icon links sit at the top of <head>
+/** The data:image/png URI of the first <link rel="icon"> of a page, or null when that link holds none. */
+export function pageIcon(html: string): string | null {
+  const link = ICON_LINK.exec(html)?.[0];
+  return link ? (DATA_PNG.exec(link)?.[2] ?? null) : null;
+}
+/** Each subject's page icon (slug -> data URI), read from the head of docs/<slug>/index.html; subjects without one are left out. */
+export function subjectIcons(repo: string, m: Manifest): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const s of m.subjects) {
+    const f = path.join(repo, 'docs', s.path);
+    if (!fs.existsSync(f)) continue;
+    const fd = fs.openSync(f, 'r');
+    const buf = Buffer.alloc(Math.min(HEAD_BYTES, fs.fstatSync(fd).size));
+    fs.readSync(fd, buf, 0, buf.length, 0);
+    fs.closeSync(fd);
+    const icon = pageIcon(buf.toString('utf8'));
+    if (icon) out[s.slug] = icon;
+  }
+  return out;
+}
+
 /** Write the home page and its icons into docs/. */
 export function writeHome(repo: string, m: Manifest) {
   const docs = path.join(repo, 'docs');
   fs.mkdirSync(docs, { recursive: true });
-  fs.writeFileSync(path.join(docs, 'index.html'), renderIndex(m));
+  fs.writeFileSync(path.join(docs, 'index.html'), renderIndex(m, subjectIcons(repo, m)));
   for (const [from, to] of ICONS) {
     const src = path.join(HERE, '..', 'assets', from);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(docs, to));
@@ -151,7 +181,8 @@ export function setupPrompt(m: Manifest): string {
   ].join('\n');
 }
 
-export function renderIndex(m: Manifest): string {
+/** `icons`: each subject's page icon (subjectIcons); a card without one shows favicon.png. */
+export function renderIndex(m: Manifest, icons: Record<string, string> = {}): string {
   // one card per course: a page that continues another is listed on the first page's card
   const firsts = m.subjects.filter((s) => !s.continues);
   const courses = firsts.map((s) => {
@@ -178,7 +209,7 @@ export function renderIndex(m: Manifest): string {
   const cards = courses
     .map(
       ({ s, pages, updated, bytes }) => `    <li class="card">
-      <h2><a href="${esc(s.slug)}/">${esc(s.title)}</a></h2>
+      <h2><a href="${esc(s.slug)}/"><img class="icon" src="${esc(icons[s.slug] || 'favicon.png')}" alt="" width="28" height="28"><span>${esc(s.title)}</span></a></h2>
       ${s.subtitle ? `<p class="sub">${esc(s.subtitle)}</p>` : '<p class="sub"></p>'}
       <p class="meta">${niceSize(bytes)} · ${pages.length > 1 ? `${pages.length} parts · ` : ''}Updated <time datetime="${esc(updated)}">${niceDate(updated)}</time></p>
       <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a></p>
@@ -220,8 +251,9 @@ export function renderIndex(m: Manifest): string {
   .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
   .card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 24px; }
   .card h2 { margin: 0; font: 600 1.45rem/1.2 var(--serif); }
-  .card h2 a { color: inherit; text-decoration: none; }
-  .card h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .card h2 a { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+  .card h2 .icon { flex: none; width: 28px; height: 28px; }
+  .card h2 a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .sub { margin: .35rem 0 0; color: var(--muted); min-height: 1.55em; }
   .meta { margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .actions { display: flex; margin: 16px 0 0; }
@@ -558,7 +590,7 @@ export function checkSite(repo: string): Result {
     }
     const idx = path.join(docs, 'index.html');
     if (!fs.existsSync(idx)) r.errors.push('docs/index.html is missing (site.ts render)');
-    else if (fs.readFileSync(idx, 'utf8') !== renderIndex(m)) r.errors.push('docs/index.html is not the page the manifest gives (site.ts render)');
+    else if (fs.readFileSync(idx, 'utf8') !== renderIndex(m, subjectIcons(repo, m))) r.errors.push('docs/index.html is not the page the manifest gives (site.ts render)');
     for (const [, to] of ICONS) if (!fs.existsSync(path.join(repo, 'docs', to))) r.warnings.push(`docs/${to} is missing (site.ts render copies it from skill/assets/)`);
   } else r.errors.push('docs/ is missing');
   const files: string[] = [];

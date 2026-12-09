@@ -221,7 +221,7 @@ function checkCourse(config: ProjectConfig, file: string): void {
 
 /** The part of the config the page needs: plain data, no checker data, merge plan, course plan record, paths or file locations. */
 export function appConfig(config: ProjectConfig): Record<string, unknown> {
-  const { checks: _c, merge: _m, paths: _p, slideTitleIgnore: _s, readOnlyContent: _r, plan: _pl, ...rest } = config;
+  const { checks: _c, merge: _m, paths: _p, slideTitleIgnore: _s, readOnlyContent: _r, plan: _pl, iconBadge: _ib, ...rest } = config;
   return {
     ...rest,
     lectures: config.lectures.map((l) => ({ ...l, deck: { pages: l.deck.pages, render: l.deck.render } })),

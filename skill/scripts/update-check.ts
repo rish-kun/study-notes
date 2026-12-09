@@ -98,9 +98,8 @@ function tree(dir: string): Map<string, string> {
 }
 
 async function download(latest: Latest, skill: string) {
-  const dir = path.join(os.tmpdir(), `study-notes-${latest.tag}`);
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(dir, { recursive: true });
+  // a private folder (mode 0700): the files the update would copy in cannot be swapped by anyone else
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `study-notes-${latest.tag}-`));
   const r = await fetch(latest.zip, { headers: { 'User-Agent': 'study-notes-skill-update-check' }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`download answered ${r.status}`);
   const zip = path.join(dir, ZIP);

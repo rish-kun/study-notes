@@ -54,7 +54,7 @@
 //   1. tests and self-checks: scripts/test-slide-markers.ts,
 //      scripts/test-pin-markers.ts and scripts/pin-markers.check.ts (when
 //      present), scripts/explain-checks.check.ts, scripts/slide-text.check.ts,
-//      scripts/intake-rules.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
+//      scripts/intake-rules.check.ts, scripts/subject-icon.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
 //      when present, src/lib/pinFit.check.ts, courseCore.check.ts, searchNorm.check.ts,
 //      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts and keys.check.ts), the dark slide checks
 //      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
@@ -65,7 +65,9 @@
 //   3. the dash scan over everything this project writes
 //   4. a fresh vite build into /tmp/<tmpPrefix>-build-publish, then the built
 //      file checks: one file, under config.maxHtmlMB (default 8.0 MB), the
-//      configured page title, storage keys under the configured prefix only,
+//      configured page title, the subject's badged icon (config.iconBadge, or
+//      the subject title's initials: scripts/subject-icon.ts), storage keys
+//      under the configured prefix only,
 //      no external script or stylesheet, no local path (the home folder, the
 //      project folder or the folder of any deck or source PDF)
 // The other .html files in the output folder are hashed before and after the
@@ -79,6 +81,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
 import { pinFacts } from './pin-markers.ts';
+import { badgeIndexHtml, badgeProblem, pageIconBase64, projectBadge, subjectTitle } from './subject-icon.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_APP = path.resolve(HERE, '..');
@@ -124,6 +127,11 @@ if (CI_AT !== -1) {
   if (DRY) fail('--ci-out is a release build; it does not combine with --dry-run');
   fs.mkdirSync(CI_OUT, { recursive: true });
 }
+if (project.iconBadge !== undefined) {
+  const p = badgeProblem(project.iconBadge);
+  if (p) fail(`${p} (config iconBadge; leave it out for the initials of "${subjectTitle(project)}")`);
+}
+const BADGE = projectBadge(project);
 if (path.dirname(target) !== OUTPUT_DIR) fail(`unexpected target ${target}`);
 if (!DRY && !fs.existsSync(OUTPUT_DIR)) fail(`the output folder ${OUTPUT_DIR} does not exist (config paths.output)`);
 if (SERVE_AT !== -1) {
@@ -166,6 +174,7 @@ if (process.argv.includes('--qa-facts')) {
     const d = decks[l.id];
     console.log(`qa    deck ${l.id} "${l.label ?? l.id}": ${d ? `${d.width} x ${d.height}, aspect ${(d.width / d.height).toFixed(4)}, ${d.count} slides` : 'no slide index yet'}`);
   }
+  console.log(`qa    page icon badge "${BADGE}" (${project.iconBadge !== undefined ? 'config iconBadge' : `initials of "${subjectTitle(project)}"`}), the same on every part of the course`);
   const first = project.lectures[0];
   console.log(`qa    first unit: ${first ? `${first.id} ("${first.label ?? first.id}"), the label a pinned figure's head shows` : 'none'}`);
   const figs: { id: string; part: string; aspect: number | null }[] = [];
@@ -251,6 +260,7 @@ if (fs.existsSync(path.join(WEB_APP, 'scripts/pin-markers.check.ts'))) step('pin
 step('writing standard checker tests', process.execPath, ['scripts/explain-checks.check.ts']);
 step('slide text cleaning tests', process.execPath, ['scripts/slide-text.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'scripts/intake-rules.check.ts'))) step('course plan rule tests', process.execPath, ['scripts/intake-rules.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'scripts/subject-icon.check.ts'))) step('subject icon tests', process.execPath, ['scripts/subject-icon.check.ts']);
 step('jump settle tests', process.execPath, ['src/lib/jumpSettle.check.ts']);
 step('side panel layout tests', process.execPath, ['src/lib/panel.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/pinFit.check.ts'))) step('pin fit tests', process.execPath, ['src/lib/pinFit.check.ts']);
@@ -380,6 +390,11 @@ const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
 const esc = project.pageTitle.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 if (title !== esc) fail(`page title "${title}" is not the configured "${project.pageTitle}"`);
 if (/%(NOTES|OSN)_[A-Z]+%/.test(html)) fail('an index.html placeholder was not replaced');
+// the subject's icon: the first icon link is the template's icon with this project's badge (vite.config.js projectHtml)
+{
+  const want = pageIconBase64(badgeIndexHtml(fs.readFileSync(path.join(WEB_APP, 'index.html'), 'utf8'), BADGE));
+  if (want && pageIconBase64(html) !== want) fail(`the page icon is not the default icon with the badge "${BADGE}" (vite.config.js projectHtml, scripts/subject-icon.ts)`);
+}
 if (!html.includes(`'${project.storagePrefix}:v1'`)) fail(`the theme bootstrap does not read ${project.storagePrefix}:v1`);
 // Storage keys and channel names the app writes: "<prefix>:v1", ":scroll",
 // ":sol", ":pins", ":panel", ":figdark", ":study...", ":slidelink...",
@@ -398,7 +413,7 @@ for (const l of project.lectures) localDirs.add(path.dirname(path.resolve(ENV.de
 for (const x of project.sources || []) localDirs.add(path.dirname(path.resolve(ENV.decks, x.pdf)));
 const leaked = [...localDirs].filter((d) => d.length > 4 && html.includes(d));
 if (leaked.length) fail(`the built file contains local path(s): ${leaked.join(', ')}; drop them from the page config (scripts/project-env.ts appConfig)`);
-console.log(`ok    built file: ${(bytes / 1048576).toFixed(2)} MB of ${MAX_MB.toFixed(1)} MB, title "${project.pageTitle}", storage prefix ${project.storagePrefix} (prefixes found: ${found.join(', ') || 'none'})`);
+console.log(`ok    built file: ${(bytes / 1048576).toFixed(2)} MB of ${MAX_MB.toFixed(1)} MB, title "${project.pageTitle}", icon badge ${BADGE}, storage prefix ${project.storagePrefix} (prefixes found: ${found.join(', ') || 'none'})`);
 const builtHash = sha256(file);
 console.log(`build ${file} sha256 ${builtHash} ${bytes} bytes`);
 // finding H6 of review 2: the release build must be the QA build, checked before anything is replaced

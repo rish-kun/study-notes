@@ -30,7 +30,7 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
 ## The site (GitHub Pages)
 
-The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
+The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark; each card shows the subject's page icon, the first `<link rel="icon">` of its page, inline at 28 px, or the site's `favicon.png` for a page built before the badges). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
 
 The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every check of a real publish, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs) and `notes.config.ts`.
 
@@ -88,6 +88,30 @@ outside them, a part without `label`, `title`, `site` or `file`, an invalid
 `id` (lower case letters, digits, `-` and `_`, 2 to 41 characters) and a
 `refs` entry that names this part. `continueTo` (one Continue button to the
 next page) is the older form and is ignored when `course` is set.
+
+### The page icon (`iconBadge`)
+
+Every page carries the default pixel-art icon of `web-app/index.html` (the
+64 px `skill/assets/favicon-64.png` as a data URI) with a small badge in its
+bottom-right corner holding the subject's letters, so each subject's tab is
+recognisable: cream letters on a dark green rounded rectangle with a cream
+outline, in the icon's own pixel style. The build (`vite.config.js`,
+`scripts/subject-icon.ts`) writes three icon links: 64 px (a 5x7 pixel font
+at 2x), 32 px (that halved, still crisp) and 16 px (its own 3x5 font at 1x,
+because the 64 px letters blur at 16 px). Plain node does the PNG work
+(`node:zlib`); nothing is installed.
+
+The letters are `iconBadge` when the config sets it (1 or 2 characters, each
+A-Z or 0-9: `iconBadge: 'CA'`), else the initials of the first two
+significant words of the subject title (`course.name`, then `ui.subject`, then
+`docTitle`; "of", "and", "the", "to", "in", "for", "a" and "an" are skipped),
+or the first two letters of a one word title: "Computer Architecture" gives
+CA, "Operating Systems" OS, "Theory of Computation" TC, "Chemistry" CH. Every
+part of a split course has the same `course.name`, so the same icon; set
+`iconBadge` on every part when you set it on one. `publish.ts` refuses an
+invalid `iconBadge`, checks that the built page carries the badged icon, and
+runs `scripts/subject-icon.check.ts`; `publish.ts --qa-facts` prints the
+badge.
 
 ### Dark slides (`slideDark`)
 
@@ -279,7 +303,10 @@ sha256>`, and CP0), however few slides the deck has. `node web-app/scripts/expla
 tests, including the two regression fixtures in `web-app/scripts/fixtures/explain/`;
 `node web-app/scripts/intake-rules.check.ts` runs the course plan rules (S3 on
 notes pages, CP0, CP1, CP3, CP4, CP5, CP6, CP7, P5, S9 including a renamed image)
-on `web-app/scripts/fixtures/intake/`. The app's own pure self-checks are
+on `web-app/scripts/fixtures/intake/`. `node web-app/scripts/subject-icon.check.ts`
+runs the page icon's PNG codec (every filter type, the base icon byte for
+byte), the badge (pixels inside its box only, two colours, no blending at
+32 px), the default letters and `iconBadge` validation. The app's own pure self-checks are
 `web-app/src/lib/*.check.ts`: `jumpSettle`, `panel` (side panel layout),
 `pinFit`, `courseCore` (course id, shared settings sections, the slides window
 hop between parts), `searchNorm` (math symbol normaliser, lecture and slide

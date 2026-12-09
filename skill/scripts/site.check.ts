@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { addSubject, checkSite, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes } from './site.ts';
+import { addSubject, checkSite, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, subjectIcons } from './site.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let pass = 0;
@@ -173,6 +173,45 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   ok('the first page cannot be removed while another continues it', r.errors.some((e) => /continues "arch-a"/.test(e)));
   r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', continues: 'none', date: '2026-12-07' });
   ok('continues none clears it', r.errors.length === 0 && readManifest(repo).subjects.find((x) => x.slug === 'arch-b')?.continues === undefined && fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8').includes('href="arch-b/"'));
+}
+
+// each card shows its subject's page icon (the first icon link of the page, a data:image/png URI), or favicon.png
+{
+  const repo3 = path.join(root, 'repo3');
+  fs.mkdirSync(path.join(repo3, 'skill'), { recursive: true });
+  fs.mkdirSync(path.join(repo3, 'docs'));
+  const png = fs.readFileSync(path.join(HERE, '..', 'assets', 'favicon-64.png')).toString('base64');
+  const uri = `data:image/png;base64,${png}`;
+  const other = `data:image/png;base64,${Buffer.concat([fs.readFileSync(path.join(HERE, '..', 'assets', 'favicon-64.png')), Buffer.from([0])]).toString('base64')}`;
+  const withIcon = (prefix: string, href: string, more = '') => `<!doctype html><head><link rel="icon" type="image/png" sizes="64x64" href="${href}">${more}</head><title>T</title><script>const a='${prefix}:v1';</script>`;
+  ok('pageIcon reads the first icon link', pageIcon(withIcon('x', uri)) === uri);
+  ok('pageIcon: an old page with data:, has none', pageIcon(withIcon('x', 'data:,')) === null);
+  ok('pageIcon: only the first icon link counts', pageIcon(withIcon('x', 'data:,', `<link rel="icon" type="image/png" href="${uri}">`)) === null);
+  ok('pageIcon: a remote icon is not taken', pageIcon(withIcon('x', 'https://example.com/i.png')) === null);
+  ok('pageIcon: a data URI that is not a PNG is not taken', pageIcon(withIcon('x', 'data:image/png;base64,R0lGODlh')) === null);
+  r = addSubject(repo3, 'ca', write('CA.html', withIcon('canotes', uri)), { title: 'Computer Architecture', date: '2026-12-03' });
+  ok('add a page with an icon', r.errors.length === 0, r.errors.join('; '));
+  addSubject(repo3, 'ca-b', write('CA2.html', withIcon('cabnotes', other)), { title: 'Computer Architecture', continues: 'ca', date: '2026-12-03' });
+  addSubject(repo3, 'old', write('Old.html', withIcon('oldnotes', 'data:,')), { title: 'Old Subject', date: '2026-12-02' });
+  const home = fs.readFileSync(path.join(repo3, 'docs', 'index.html'), 'utf8');
+  ok('the card shows the icon from its page, before the title', home.includes(`<h2><a href="ca/"><img class="icon" src="${uri}" alt="" width="28" height="28"><span>Computer Architecture</span></a></h2>`));
+  ok('a course in parts shows its first page\'s icon', !home.includes(other));
+  ok('a page without a data icon falls back to favicon.png', home.includes('<h2><a href="old/"><img class="icon" src="favicon.png" alt="" width="28" height="28"><span>Old Subject</span></a></h2>'));
+  ok('icons are 28 px with an empty alt', (home.match(/<img class="icon" src="[^"]+" alt="" width="28" height="28">/g) || []).length === 2);
+  {
+    const script = (home.match(/<script>([\s\S]*?)<\/script>/) || ['', ''])[1];
+    ok('home page with icons has no external request', !/(src|href)=["']https?:|@import|url\(/i.test(home.replace(script, '')) && !/(src|href)=["']\/\//.test(home));
+  }
+  ok('subjectIcons maps each page with an icon', JSON.stringify(subjectIcons(repo3, readManifest(repo3))) === JSON.stringify({ ca: uri, 'ca-b': other }));
+  ok('the home page is deterministic', renderIndex(readManifest(repo3), subjectIcons(repo3, readManifest(repo3))) === home);
+  ok('check passes with icons', checkSite(repo3).errors.length === 0, checkSite(repo3).errors.join('; '));
+  // a page whose icon changed without a new home page: the home page is stale
+  const pageFile = path.join(repo3, 'docs', 'old', 'index.html');
+  const was = fs.readFileSync(pageFile);
+  fs.writeFileSync(pageFile, withIcon('oldnotes', uri));
+  ok('check finds a home page whose icons are stale', checkSite(repo3).errors.some((e) => /docs\/index.html is not/.test(e)));
+  fs.writeFileSync(pageFile, was);
+  ok('without page icons every card falls back to favicon.png', (renderIndex(readManifest(repo3)).match(/src="favicon.png"/g) || []).length === 2);
 }
 
 fs.rmSync(root, { recursive: true, force: true });

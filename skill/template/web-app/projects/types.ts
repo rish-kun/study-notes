@@ -173,6 +173,15 @@ export interface ProjectConfig {
   tmpPrefix: string; // 'chem1notes' -> /tmp/chem1notes-build-publish, -slides-*, ...
   pageTitle: string;
   docTitle: string;
+  /**
+   * The letters of the badge on the page icon (scripts/subject-icon.ts): 1 or
+   * 2 characters, each A-Z or 0-9, for example 'CA'. Every page of a course
+   * should carry the same one. Default: the initials of the first two
+   * significant words of the subject title (course.name, then ui.subject,
+   * then docTitle; "of", "and", "the", "to", "in", "for", "a" and "an" are
+   * skipped), or the first two letters of a one word title.
+   */
+  iconBadge?: string;
   output: { html: string; pdf?: string }; // file name written into paths.output
   /** Optional: the page that follows this one when a course is split over several pages; a button at the end of the notes opens it. */
   continueTo?: ContinueTo;

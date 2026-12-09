@@ -28,7 +28,7 @@ Examples use a made up economics lecture `L2` with the id prefix `p2-`. Replace 
 | `web-content/slides/index.json`, `*.webp` | generated | Written by `node web-app/scripts/build-slides.ts`. Decides which slide keys exist. |
 | `web-content/slides/notes.json` | orchestrator | Slides deliberately mapped nowhere (`skip`), titles for slides with no text (`titles`) and the dark slide overrides (`dark`). Section 8.6. |
 | `web-content/slides/dark.json` | generated | What the dark slides leave alone (pictures, dark panels, dark pages), written by `build-slides.ts` (a full build, or `--dark-meta` alone). Never edit by hand; overrides go in `notes.json` `dark`. Rule S10. |
-| `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`. |
+| `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, `iconBadge` (optional: the 1 or 2 letters, A-Z or 0-9, of the badge on the page icon; default the subject title's initials, `template/README.md`, "The page icon"), and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`. |
 
 ## 2. Document structure
 
