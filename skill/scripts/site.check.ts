@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { addSubject, checkSite, readManifest, removeSubject, renderIndex, storagePrefixes } from './site.ts';
+import { addSubject, checkSite, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes } from './site.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let pass = 0;
@@ -90,6 +90,11 @@ fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest
   ok('no skill link without skillUrl', !renderIndex(m).includes('Download the skill'));
   ok('no repository link without repoUrl', !renderIndex(m).includes('Read the source on GitHub'));
   ok('the repository links use repoUrl', (renderIndex({ ...m, repoUrl: 'https://github.com/someone/notes' }).match(/href="https:\/\/github.com\/someone\/notes"/g) || []).length === 2);
+  {
+    const home = renderIndex({ ...m, skillUrl: url, repoUrl: 'https://github.com/someone/notes' });
+    ok('the setup prompt names the zip, SKILL.md setup and the repository', home.includes('id="setup-prompt"') && home.includes(`download ${url} into it`) && home.includes('&quot;Setup (first use on a computer, before anything else)&quot;') && home.includes('Source and documentation: https://github.com/someone/notes') && home.includes('data-copy="setup-prompt"'));
+    ok('the setup prompt has no em or en dash', !/[\u2013\u2014]/.test(setupPrompt({ ...m, skillUrl: url })));
+  }
   ok('the skill link uses skillUrl', renderIndex({ ...m, skillUrl: url }).includes(`<a class="skill" href="${url}">Download the skill (.zip)</a>`));
   fs.writeFileSync(path.join(repo, 'docs', 'subjects.json'), JSON.stringify({ ...m, skillUrl: url }, null, 2) + '\n');
   fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));

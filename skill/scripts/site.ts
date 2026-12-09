@@ -21,6 +21,11 @@
 //   node <skill>/scripts/site.ts remove <slug>
 //   node <skill>/scripts/site.ts skill-url <https url> | none
 //        the home page's "Download the skill" link (kept in the manifest as skillUrl).
+//   node <skill>/scripts/site.ts stats
+//        how many people took the skill: downloads of study-notes-skill.zip per release
+//        (the home page link and the setup prompt both download it from the latest release),
+//        and the repository's views and clones over the last 14 days. Uses gh; GitHub keeps
+//        no visit counts for the Pages site itself.
 //   node <skill>/scripts/site.ts repo-url <https url> | none
 //        the home page's link to the repository, for people who want to read the source
 //        (kept in the manifest as repoUrl), e.g. https://github.com/<user>/<repo>
@@ -35,7 +40,7 @@
 // subject already uses. It also refuses a page over GitHub's 100 MB file limit
 // (warns over 50 MB), a page that contains the local home folder path (the repo
 // is public), a hash that differs from --expect, and titles with an em or en dash.
-// It installs nothing and never touches git: it prints the commit and push to run.
+// It installs nothing and never touches git: it prints the commit and push to run (stats only reads\n// GitHub through gh).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -130,6 +135,20 @@ export function coursePages(m: Manifest, first: Subject): Subject[] {
     if (!next || pages.includes(next)) return pages;
     pages.push(next);
   }
+}
+
+/** The prompt a visitor pastes into their agent to download and set up the skill (shown under "Download the skill"). */
+export function setupPrompt(m: Manifest): string {
+  return [
+    'Set up the study-notes-site agent skill for me. It turns a course folder (slides, notes, handouts, past papers) into offline study pages that explain every topic from the basics.',
+    '',
+    `1. Make a new empty folder under /tmp, download ${m.skillUrl} into it and unzip it there. It holds one folder, study-notes-site/.`,
+    '2. Read study-notes-site/SKILL.md in full before doing anything else. Do not install, upgrade or remove any software without asking me first.',
+    '3. Follow its section "Setup (first use on a computer, before anything else)": ask me its questions with your question tool (where to keep the notes repo, GitHub, the website, keeping the skill in sync), then set everything up from my answers.',
+    '4. Make the skill available to you from the repo copy that setup creates at <repo>/skill: link your skills folder to it (Claude Code: ~/.claude/skills/study-notes-site; other agents: your own skills folder), then delete the download in /tmp.',
+    '5. Tell me what you set up, and wait for me to point you at a course folder or syllabus.',
+    ...(m.repoUrl ? ['', `Source and documentation: ${m.repoUrl}`] : []),
+  ].join('\n');
 }
 
 export function renderIndex(m: Manifest): string {
@@ -227,6 +246,12 @@ export function renderIndex(m: Manifest): string {
   .how code { font: .85em ui-monospace, "SF Mono", Menlo, monospace; }
   .how a { color: var(--accent); text-decoration: none; }
   .how a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .how h3 { margin: 1.25rem 0 .3rem; font: 600 .95rem/1.3 var(--sans); color: var(--ink); }
+  .prompt { position: relative; margin: .6rem 0 0; }
+  .prompt pre { margin: 0; padding: 12px 64px 12px 14px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; font: .8rem/1.55 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .copy { position: absolute; top: 8px; right: 8px; height: 28px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); font: 600 .75rem/1 var(--sans); cursor: pointer; }
+  .copy:hover { border-color: var(--muted); }
+  .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .repo { margin: .15rem 0 0; font-size: .9rem; }
   .repo a, footer a { color: var(--accent); text-decoration: none; }
   .repo a:hover, footer a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -251,10 +276,30 @@ ${m.skillUrl ? `  <section class="how">
     <h2>Make notes for your own course</h2>
     <p>These notes are made by an AI agent skill. Download it, add the folder to your agent's skills (for example <code>~/.claude/skills/</code> for Claude Code), then point the agent at a course folder or syllabus.</p>
     <p><a class="skill" href="${esc(m.skillUrl)}">Download the skill (.zip)</a></p>
+    <h3 id="setup-with-agent">Set it up with your agent</h3>
+    <p>Or copy this prompt into your coding agent (Claude Code, Codex or another). It downloads the skill, asks you a few questions and sets everything up.</p>
+    <div class="prompt">
+      <pre id="setup-prompt" aria-labelledby="setup-with-agent">${esc(setupPrompt(m))}</pre>
+      <button type="button" class="copy" data-copy="setup-prompt">Copy</button>
+    </div>
   </section>
 ` : ''}  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.${m.repoUrl ? ` <a href="${esc(m.repoUrl)}">Source on GitHub</a>` : ''}</footer>
 </main>
 <script>
+// Copy buttons: put the text of the element named in data-copy on the clipboard.
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-copy')), text = el ? el.textContent : '';
+      function done(ok) { b.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function () { b.textContent = 'Copy'; }, 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else {
+        var r = document.createRange(); r.selectNodeContents(el); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok);
+      }
+    });
+  });
+})();
 // Save for offline (.zip): download every part of the course from this site into the browser and
 // hand over one zip (stored, not compressed: the pages are mostly WebP, already compressed). The
 // zip is made here on the reader's computer; nothing is sent anywhere. While it runs, the link's
@@ -545,7 +590,7 @@ function main() {
       else flags.set(argv[i], argv[++i]);
     } else pos.push(argv[i]);
   }
-  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] [--continues <slug>|none] | check | list | render | remove <slug> | skill-url <https url>|none | repo-url <https url>|none   [--repo <dir>]';
+  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] [--continues <slug>|none] | check | list | render | remove <slug> | skill-url <https url>|none | repo-url <https url>|none | stats   [--repo <dir>]';
   const repo = flags.get('--repo') ? path.resolve(flags.get('--repo')!) : defaultRepo();
   if (!repo) {
     console.error('site.ts: no site repo found (the skill is not inside a repo with skill/ and docs/); pass --repo <dir>');
@@ -601,6 +646,37 @@ function main() {
     writeManifest(repo, m);
     writeHome(repo, m);
     console.log(a === 'none' ? `ok    the home page has no ${what} link` : `ok    the home page links the ${what} at ${a}`);
+  } else if (cmd === 'stats') {
+    const m = readManifest(repo);
+    const slug = (m.repoUrl || m.skillUrl || '').match(/github\.com\/([^/]+\/[^/]+)/)?.[1];
+    if (!slug) {
+      console.error('site.ts stats: no GitHub repository in the manifest (site.ts repo-url or skill-url)');
+      process.exit(2);
+    }
+    const gh = (q: string) => {
+      const r = spawnSync('gh', ['api', '--paginate', q], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error(`gh api ${q}: ${(r.stderr || r.error?.message || '').trim()}`);
+      return JSON.parse(r.stdout.replace(/\]\s*\[/g, ','));
+    };
+    try {
+      const rel = gh(`repos/${slug}/releases?per_page=100`) as { tag_name: string; published_at: string; assets: { name: string; download_count: number }[] }[];
+      let total = 0;
+      for (const x of rel) {
+        const n = x.assets.filter((a) => a.name === 'study-notes-skill.zip').reduce((k, a) => k + a.download_count, 0);
+        total += n;
+        console.log(`${x.tag_name}\t${x.published_at.slice(0, 10)}\t${n} download${n === 1 ? '' : 's'}`);
+      }
+      console.log(`skill downloads, all releases: ${total}`);
+      try {
+        const v = gh(`repos/${slug}/traffic/views`), c = gh(`repos/${slug}/traffic/clones`);
+        console.log(`repository, last 14 days: ${v.count} views (${v.uniques} people), ${c.count} clones (${c.uniques} unique)`);
+      } catch {
+        console.log('repository traffic: needs push access to the repository');
+      }
+    } catch (e) {
+      console.error(`site.ts stats: ${(e as Error).message}`);
+      process.exit(1);
+    }
   } else if (cmd === 'list') {
     for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}${s.continues ? `\tcontinues ${s.continues}` : ''}`);
   } else if (cmd === 'check') {
