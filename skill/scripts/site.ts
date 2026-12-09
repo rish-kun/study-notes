@@ -103,7 +103,7 @@ const niceSize = (b: number) => (b >= MB ? `${(b / MB).toFixed(1)} MB` : `${Math
 /** Newest first, then by title: the order of the manifest and of the home page. */
 export const order = (a: Subject, b: Subject) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug);
 
-/** The home page: self-contained (no external request), light and dark, laptop first, deterministic for a given manifest. */
+/** The home page: self-contained (no request off this site), light and dark, laptop first, deterministic for a given manifest. */
 /** The pages of the course whose first page is `first`, in reading order (each later page names the one before it in `continues`). */
 export function coursePages(m: Manifest, first: Subject): Subject[] {
   const pages = [first];
@@ -123,12 +123,21 @@ export function renderIndex(m: Manifest): string {
     return { s, pages, updated, bytes: pages.reduce((n, p) => n + p.bytes, 0) };
   });
   courses.sort((a, b) => order({ ...a.s, updated: a.updated }, { ...b.s, updated: b.updated }));
-  // one quiet line under the button: "Save for offline: Part 1, Part 2", or the single link "Save for offline"
-  const saveLinks = (pages: Subject[]) =>
-    pages.length === 1
-      ? `<a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(pages[0].source || `${pages[0].slug}-notes.html`)}">Save for offline</a>`
-      : 'Save for offline: ' +
-        pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(p.source || `${p.slug}-notes.html`)}">Part ${i + 1}</a>`).join(', ');
+  // one quiet line under the button: the single link "Save for offline", or for a course in parts
+  // "Save for offline (.zip)", which the page's script builds in the browser from the parts it serves
+  // (one folder holding every part under its own file name, so the links between parts work), and
+  // "or one part at a time: Part 1, Part 2" (also the way without scripts)
+  const saveLinks = (s: Subject, pages: Subject[], updated: string) => {
+    const file = (p: Subject) => p.source || `${p.slug}-notes.html`;
+    if (pages.length === 1) return `<a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(file(pages[0]))}">Save for offline</a>`;
+    const folder = `${s.title} notes`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const list = JSON.stringify(pages.map((p) => ({ href: `${p.slug}/index.html`, name: file(p) })));
+    return (
+      `<a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(file(pages[0]))}" data-zip="${esc(list)}" data-folder="${esc(folder)}" data-date="${esc(updated)}">Save for offline (.zip)</a> <span class="zipnote" role="status"></span><br>` +
+      'or one part at a time: ' +
+      pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(file(p))}">Part ${i + 1}</a>`).join(', ')
+    );
+  };
   const cards = courses
     .map(
       ({ s, pages, updated, bytes }) => `    <li class="card">
@@ -136,7 +145,7 @@ export function renderIndex(m: Manifest): string {
       ${s.subtitle ? `<p class="sub">${esc(s.subtitle)}</p>` : '<p class="sub"></p>'}
       <p class="meta">${niceSize(bytes)} · ${pages.length > 1 ? `${pages.length} parts · ` : ''}Updated <time datetime="${esc(updated)}">${niceDate(updated)}</time></p>
       <p class="actions"><a class="open" href="${esc(s.slug)}/">Open notes</a></p>
-      <p class="saves">${saveLinks(pages)}</p>
+      <p class="saves">${saveLinks(s, pages, updated)}</p>
     </li>`,
     )
     .join('\n');
@@ -183,6 +192,7 @@ export function renderIndex(m: Manifest): string {
   .save { color: var(--accent); text-decoration: none; }
   .save:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .zipnote { color: var(--muted); }
   .empty { color: var(--muted); }
   .how { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
   .how h2 { margin: 0 0 .4rem; font: 600 1rem/1.3 var(--sans); color: var(--ink); }
@@ -204,7 +214,7 @@ export function renderIndex(m: Manifest): string {
 ${subjects.length ? `  <ul class="grid">\n${cards}\n  </ul>` : '  <p class="empty">No subjects yet.</p>'}
   <section class="how">
     <h2>Reading offline</h2>
-    <p>Each subject is one file with its slides, figures and maths inside. Save it, open it in any browser, and it works without a connection. A long course comes in parts: save every part into the same folder so the link from one part to the next still works.</p>
+    <p>Each subject is one file with its slides, figures and maths inside. Save it, open it in any browser, and it works without a connection. A long course comes in parts: Save for offline gives one zip with every part in one folder. Unzip it and keep the parts together, so the link from one part to the next still works.</p>
     <p>Your place, grades and pins are saved in this browser only, separately for each subject.</p>
   </section>
 ${m.skillUrl ? `  <section class="how">
@@ -214,6 +224,63 @@ ${m.skillUrl ? `  <section class="how">
   </section>
 ` : ''}  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
 </main>
+<script>
+// Save for offline (.zip): fetch every part of the course from this site and hand over one zip
+// (stored, not compressed: the pages are mostly WebP and already compressed). Nothing leaves the browser.
+(function () {
+  if (!window.fetch || !window.Blob || !window.TextEncoder || !window.URL) return;
+  var T = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+  function crc(b) { var c = 0xffffffff; for (var i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function zip(files, date) {
+    var d = String(date || '1980-01-01').split('-'), dt = ((+d[0] - 1980) << 9) | (+d[1] << 5) | +d[2];
+    var parts = [], dir = [], off = 0, dirLen = 0, enc = new TextEncoder();
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), sum = crc(f.data), len = f.data.length;
+      var h = new DataView(new ArrayBuffer(30 + nm.length));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, dt, true);
+      h.setUint32(14, sum, true); h.setUint32(18, len, true); h.setUint32(22, len, true); h.setUint16(26, nm.length, true);
+      new Uint8Array(h.buffer).set(nm, 30);
+      var e = new DataView(new ArrayBuffer(46 + nm.length));
+      e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(14, dt, true);
+      e.setUint32(16, sum, true); e.setUint32(20, len, true); e.setUint32(24, len, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
+      new Uint8Array(e.buffer).set(nm, 46);
+      parts.push(h.buffer, f.data); dir.push(e.buffer); off += 30 + nm.length + len; dirLen += 46 + nm.length;
+    });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, dirLen, true); end.setUint32(16, off, true);
+    return new Blob(parts.concat(dir, [end.buffer]), { type: 'application/zip' });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-zip]'), function (a) {
+    var note = a.nextElementSibling;
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (a.getAttribute('aria-busy') === 'true') return;
+      var list = JSON.parse(a.getAttribute('data-zip')), folder = a.getAttribute('data-folder'), got = [], i = 0;
+      a.setAttribute('aria-busy', 'true');
+      function say(t) { if (note) note.textContent = t; }
+      function next() {
+        if (i === list.length) return done();
+        say('Preparing part ' + (i + 1) + ' of ' + list.length + '...');
+        fetch(list[i].href, { cache: 'no-cache' })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+          .then(function (b) { got.push({ name: folder + '/' + list[i].name, data: new Uint8Array(b) }); i++; next(); })
+          .catch(fail);
+      }
+      function done() {
+        var url = URL.createObjectURL(zip(got, a.getAttribute('data-date'))), t = document.createElement('a');
+        t.href = url; t.download = folder + '.zip'; document.body.appendChild(t); t.click(); t.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        a.removeAttribute('aria-busy'); say('Saved. Unzip it and open any part.');
+        setTimeout(function () { say(''); }, 8000);
+      }
+      function fail() { a.removeAttribute('aria-busy'); say('Could not prepare the zip. Save each part below instead.'); }
+      next();
+    });
+  });
+})();
+</script>
 </body>
 </html>
 `;

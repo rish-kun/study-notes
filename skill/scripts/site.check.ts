@@ -40,7 +40,10 @@ const m = readManifest(repo);
 ok('manifest entry', m.subjects.length === 1 && m.subjects[0].storagePrefix === 'chemnotes' && m.subjects[0].updated === '2026-12-06' && m.subjects[0].source === 'A.html');
 const idx = fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8');
 ok('home page lists it with its link', idx.includes('href="chem/"') && idx.includes('Chemistry') && idx.includes('Units 1 to 3') && idx.includes('6 Dec 2026'));
-ok('home page has no external request', !/(src|href)=["']https?:|@import|url\(/i.test(idx));
+{
+  const script = (idx.match(/<script>([\s\S]*?)<\/script>/) || ['', ''])[1];
+  ok('home page has no external request', !/(src|href)=["']https?:|@import|url\(/i.test(idx.replace(script, '')) && !/https?:|\/\//.test(script.replace(/^\s*\/\/.*$/gm, '')));
+}
 ok('home page has light and dark', idx.includes('prefers-color-scheme: dark'));
 ok('home page has no em or en dash', !/[\u2013\u2014]/.test(idx));
 r = checkSite(repo);
@@ -150,7 +153,7 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   ok('add the second page with continues', r.errors.length === 0, r.errors.join('; '));
   const home = fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8');
   ok('the second page has no card of its own', (home.match(/<h2><a href="arch-/g) || []).length === 1 && !home.includes('href="arch-b/"'));
-  ok('the card saves both pages under their own names', home.includes('Save for offline: <a') && home.includes('download="Arch_L1.html">Part 1') && home.includes('download="Arch_L2.html">Part 2'));
+  ok('the card saves both pages under their own names', home.includes('>Save for offline (.zip)</a>') && home.includes('data-zip="[{&quot;href&quot;:&quot;arch-a/index.html&quot;,&quot;name&quot;:&quot;Arch_L1.html&quot;},{&quot;href&quot;:&quot;arch-b/index.html&quot;,&quot;name&quot;:&quot;Arch_L2.html&quot;}]"') && home.includes('or one part at a time: <a') && home.includes('download="Arch_L1.html">Part 1') && home.includes('download="Arch_L2.html">Part 2'));
   ok('check passes with a split course', checkSite(repo).errors.length === 0, checkSite(repo).errors.join('; '));
   r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', date: '2026-12-07' });
   ok('a later add keeps continues', r.errors.length === 0 && readManifest(repo).subjects.find((x) => x.slug === 'arch-b')?.continues === 'arch-a');
