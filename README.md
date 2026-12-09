@@ -1,4 +1,4 @@
-<p align="center"><img src="skill/icon.png" width="128" height="128" alt="Study notes icon: a note page with a green bookmark and a spark"></p>
+<p align="center"><img src="skill/icon.png" width="128" height="128" alt="Study notes icon: a pixel-art stack of note pages with a green bookmark and a spark"></p>
 
 # study-notes
 
