@@ -6,12 +6,12 @@
 // symbols a reader sees in the notes, the ASCII they would type and the TeX
 // they might paste all meet in one form:
 //
-//   x * × ⋅ · \times \cdot     ->  *        (x only as an operator: "IC x CPI", "4x10")
+//   x * × ⋅ · \times \cdot     ->  *        (x only as an operator: "N x W", "4x10")
 //   / ÷ \div                   ->  /
 //   <= ≤ \le \leq              ->  <=       (and >= ≥ \ge \geq, != ≠ \ne \neq)
 //   α \alpha alpha             ->  alpha    (every Greek letter by its name)
-//   CPI_{i} CPIᵢ CPI_i         ->  cpi_i    (braces and dollar signs dropped)
-//   "IC × CPI" "IC×CPI"        ->  ic*cpi   (no spaces around operators)
+//   W_{i} Wᵢ W_i               ->  w_i      (braces and dollar signs dropped)
+//   "N × W" "N×W"              ->  n*w      (no spaces around operators)
 //
 // Lecture numbers: lectureNumbers() reads the numbers a lecture group's label
 // covers ("Lectures 18 to 20" is 18, 19 and 20), lectureAliases() spells the
@@ -68,7 +68,7 @@ export function normSearch(input: string): string {
   s = s.replace(/[α-ωϵϑµϕς]/g, (c) => (GREEK_CHARS[c] ? ` ${GREEK_CHARS[c]} ` : c));
   s = s.replace(/\b(varepsilon|vartheta|varphi|varpi|varrho|varsigma)\b/g, (m) => GREEK_VARIANTS[m]);
   // "x" as the multiplication sign: on its own between spaces or brackets
-  // ("IC x CPI", "2 x (3)"), or between digits ("4x10", but not hex "0x1f")
+  // ("N x W", "2 x (3)"), or between digits ("4x10", but not hex "0x1f")
   s = s.replace(/(^|[\s)])x(?=[\s(]|$)/g, '$1*');
   s = s.replace(/(\d)x(?=\d)/g, (m: string, d: string, off: number, all: string) =>
     d === '0' && (off === 0 || !/[\d.]/.test(all[off - 1])) ? m : `${d}*`,

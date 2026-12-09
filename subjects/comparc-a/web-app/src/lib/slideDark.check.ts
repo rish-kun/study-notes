@@ -15,8 +15,11 @@
 // "m2", from ratings/pdf-dark/refine2/golden.mjs); the contrast figures are
 // those of SPEC 1.5, ratings/pdf-dark/final/contrast.txt, and for M2 the
 // values FILLTEXT-FIX.md lists (refine/contrast.txt before it).
-// Synthetic pixels only, so it runs in the template too. Exits 1 if any case
-// fails.
+// Section 14 holds the two palettes of ratings/themes/SPEC.md 4.3 (Dusk and
+// Contrast): their paper and ink, the stroke and fill colours of
+// ratings/themes/calc/palettes.txt and the picker's slide swatches in
+// styles.css. Synthetic pixels only, so it runs in the template too. Exits 1
+// if any case fails.
 
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -556,7 +559,7 @@ for (const pal of PALS) {
 
 /* ------------------------------------------------ 3c. M2: a fill's outline */
 
-// A lime fill with a 3 px dark orange outline (L1-6), at both parities of the 2 x 2
+// A lime fill with a 3 px dark orange outline (as on a real slide), at both parities of the 2 x 2
 // cells, with black and dark red text bars in it. The outline's inner pixels are deep
 // in the ink and of another hue than the fill, so the map took them for text on the
 // fill (L, lifted: a pale line inside the outline); step 10a gives them M. The dark red
@@ -934,6 +937,101 @@ for (const pal of PALS) {
   const t = performance.now();
   buildRim(paramsFor('dark'));
   console.log(`  rim table build ${(performance.now() - t).toFixed(1)} ms`);
+}
+
+/* --------------------------------------- 14. the Dusk and Contrast palettes */
+
+// ratings/themes/SPEC.md 4.3: two more dark slide colours, the same transform
+// with another paper and ink. Dark and Night above are unchanged (golden.json).
+// The colours and ratios are those of ratings/themes/calc/palettes.txt.
+{
+  ok('14 palettes: dark, night, dusk, contrast', Object.keys(PALETTES).join() === 'dark,night,dusk,contrast');
+  ok('14 dusk paper, ink, dim', PALETTES.dusk.bg === '#26211c' && PALETTES.dusk.fg === '#dcd2c2' && PALETTES.dusk.dim === 0.85);
+  ok('14 contrast paper, ink, dim', PALETTES.contrast.bg === '#000000' && PALETTES.contrast.fg === '#ffffff' && PALETTES.contrast.dim === 1);
+  ok('14 dusk takes Night\'s fold', JSON.stringify(paramsFor('dusk')) === JSON.stringify(paramsFor('night')));
+  ok('14 contrast takes Dark\'s fold', JSON.stringify(paramsFor('contrast')) === JSON.stringify(FOLD));
+  ok('14 dusk takes Night\'s M2 rims', JSON.stringify(PALETTES.dusk.rims) === JSON.stringify(M2.night));
+  ok('14 dark and night name no rims of their own', PALETTES.dark.rims === undefined && PALETTES.night.rims === undefined);
+
+  const NEW = { dusk: classColours('dusk'), contrast: classColours('contrast') };
+  const STROKE: [string, string, number, string, number][] = [
+    // ink, Dusk result and ratio on Dusk's paper, Contrast result and ratio on black
+    ['#000000', '#dcd2c2', 10.66, '#ffffff', 21.0], ['#808080', '#8e867b', 4.44, '#929292', 6.75], ['#c00000', '#fb7f6d', 6.35, '#ff9283', 9.69],
+    ['#ff0000', '#ff7361', 5.98, '#ff8271', 8.68], ['#0070c0', '#5dacf7', 6.61, '#75baff', 10.22], ['#002060', '#9fb5e1', 7.72, '#b7cfff', 13.38],
+    ['#7030a0', '#a787cb', 5.29, '#ad94d7', 7.99], ['#00b050', '#27d06f', 7.85, '#2de37f', 12.41], ['#006400', '#69d25d', 8.34, '#7aee7a', 14.34],
+    ['#ed7d31', '#db7149', 4.91, '#d67958', 6.74], ['#ffc000', '#f89a00', 7.3, '#ffa73a', 10.84], ['#ffff00', '#eeb200', 8.36, '#febe00', 12.58],
+    ['#00ff00', '#00d100', 7.69, '#00df00', 11.56], ['#00ffff', '#00cbcb', 7.9, '#00d9d9', 11.93],
+  ];
+  const GROUND: [string, string, number, string, number][] = [
+    // fill, Dusk ground and the ratio of Dusk's ink on it, Contrast ground and white on it
+    ['#ffff00', '#664a00', 5.52, '#735400', 7.01], ['#ffc000', '#734400', 5.49, '#814d00', 7.01], ['#ff9900', '#7d3e00', 5.48, '#8c4600', 7.02],
+    ['#ed7d31', '#862e02', 5.84, '#923100', 7.89], ['#fff2cc', '#3d2b14', 9.03, '#261700', 17.43], ['#ffe4c4', '#452a13', 8.81, '#311700', 16.76],
+    ['#92d050', '#1b4f06', 6.48, '#165100', 9.5], ['#00b050', '#005c25', 5.49, '#00682b', 6.97], ['#00ffff', '#005959', 5.46, '#006464', 6.98],
+    ['#00b0f0', '#005576', 5.48, '#006085', 6.97], ['#ddebf7', '#20282e', 10.0, '#000e19', 19.5], ['#bfbfbf', '#26211c', 10.66, '#000000', 21.0],
+  ];
+  for (const pal of ['dusk', 'contrast'] as const) {
+    const cc = NEW[pal];
+    const paper = cc.band(255, 255, 255);
+    const ink = cc.band(0, 0, 0);
+    ok(`14 ${pal}: white gives the paper`, hex(paper) === PALETTES[pal].bg && hex(makeFold(pal)(255, 255, 255)) === PALETTES[pal].bg, hex(paper));
+    ok(`14 ${pal}: black gives the ink`, hex(ink) === PALETTES[pal].fg && hex(makeFold(pal)(0, 0, 0)) === PALETTES[pal].fg, hex(ink));
+    for (const k of ['stroke', 'ground'] as const) {
+      ok(`14 ${pal}: white is paper and black is ink as a ${k}`, hex(cc[k](255, 255, 255)) === PALETTES[pal].bg && hex(cc[k](0, 0, 0)) === PALETTES[pal].fg);
+    }
+    const col = pal === 'dusk' ? 1 : 3;
+    let bad = 0;
+    for (const row of STROKE) {
+      const o = cc.stroke(...unhex(row[0]));
+      const r = contrastRatio(lumOf(o), lumOf(paper));
+      if (hex(o) !== row[col] || !near(r, row[col + 1] as number, 0.006)) {
+        bad++;
+        console.log(`  14 ${pal} stroke ${row[0]}: ${hex(o)} ${r.toFixed(2)}, want ${row[col]} ${row[col + 1]}`);
+      }
+    }
+    ok(`14 ${pal}: ${STROKE.length} stroke inks and their ratios`, bad === 0);
+    bad = 0;
+    for (const row of GROUND) {
+      const o = cc.ground(...unhex(row[0]));
+      const r = contrastRatio(lumOf(ink), lumOf(o));
+      if (hex(o) !== row[col] || !near(r, row[col + 1] as number, 0.006)) {
+        bad++;
+        console.log(`  14 ${pal} ground ${row[0]}: ${hex(o)} ${r.toFixed(2)}, want ${row[col]} ${row[col + 1]}`);
+      }
+    }
+    ok(`14 ${pal}: ${GROUND.length} fills and the ink on them`, bad === 0);
+  }
+  // the four colours the picker's slide swatches draw (styles.css .slide-swatch-*)
+  const SWATCH: Record<Palette, string> = { dark: '#1c1f23 #e9e6e0 #72b7fb #814d00', night: '#131416 #d8d5ce #5cacf9 #734400', dusk: '#26211c #dcd2c2 #5dacf7 #734400', contrast: '#000000 #ffffff #75baff #814d00' };
+  const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  for (const pal of Object.keys(SWATCH) as Palette[]) {
+    const cc = classColours(pal);
+    const got = [cc.band(255, 255, 255), cc.band(0, 0, 0), cc.stroke(0, 0x70, 0xc0), cc.ground(0xff, 0xc0, 0)].map(hex).join(' ');
+    ok(`14 swatch colours of ${pal}`, got === SWATCH[pal], got);
+    const [p, i, h, f] = SWATCH[pal].split(' ');
+    ok(`14 styles.css .slide-swatch-${pal} draws them`, css.includes(`.slide-swatch-${pal} { --p: ${p}; --i: ${i}; --h: ${h}; --f: ${f}; }`));
+  }
+  // both new palettes run through the whole pass, and their rim tables build in slices
+  const { w: W, h: H, plan } = golden.synthetic;
+  const syn = synthetic();
+  for (const pal of ['dusk', 'contrast'] as const) {
+    let calls = 0;
+    while (!prepareRim(pal, 400) && calls < 100) calls++;
+    ok(`14 ${pal}: prepareRim finishes`, calls < 100 && rimTablesOf(pal).every((t) => t instanceof Float64Array));
+    const dst = new Uint8ClampedArray(syn.length);
+    getDarkener(pal)(syn, dst, W, H, plan);
+    const d2 = new Uint8ClampedArray(syn.length);
+    createDarkener(pal)(syn, d2, W, H, plan);
+    ok(`14 ${pal}: the pass runs, a fresh memo gives the same bytes`, sha(dst) === sha(d2));
+    const white = new Uint8ClampedArray(16 * 16 * 4).fill(255);
+    const out = new Uint8ClampedArray(white.length);
+    getDarkener(pal)(white, out, 16, 16, undefined);
+    ok(`14 ${pal}: a white slide becomes the paper`, hex((out[0] << 16) | (out[1] << 8) | out[2]) === PALETTES[pal].bg);
+    // a kept picture is dimmed by the palette's dim (Contrast: not at all)
+    const grey = new Uint8ClampedArray(16 * 16 * 4).fill(200);
+    const kept = new Uint8ClampedArray(grey.length);
+    getDarkener(pal)(grey, kept, 16, 16, 'keep');
+    ok(`14 ${pal}: a kept slide is dimmed by ${PALETTES[pal].dim}`, kept[0] === Math.round(200 * PALETTES[pal].dim));
+  }
 }
 
 console.log(`${passed} passed, ${failed} failed`);

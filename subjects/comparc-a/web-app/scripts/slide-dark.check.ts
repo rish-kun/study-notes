@@ -5,9 +5,8 @@
 //
 //   node scripts/slide-dark.check.ts
 //
-// The plans of the real course are checked against the reference elsewhere
-// (ratings/pdf-dark/final/golden.json "plans", by running build-slides.ts
-// --dark-meta). Here each rule of SPEC 1.4 gets one small slide that only it
+// A real course's plans are checked by eye on the contact sheets of
+// build-slides.ts --dark-meta --dark-previews (SKILL.md step 3). Here each rule of SPEC 1.4 gets one small slide that only it
 // can explain: a picture box with a white margin, a photograph with a white
 // title panel, a navy bar with white marks, a lime box with dark marks, a dark
 // page, line art inside a picture box, a picture with no PDF information.

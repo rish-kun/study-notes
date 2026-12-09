@@ -67,12 +67,23 @@ export interface WireState {
   readTick: string; // primary slide at the reading line
   view: 'notes' | 'practice' | 'revise';
   theme: 'light' | 'dark';
-  tone?: 'paper' | 'night'; // the theme's tone over its base (optional: older pages send none)
-  // Dark slides (lib/slideTone.ts). Optional, so VERSION stays 1: an older
+  tone?: WireTone; // the theme's tone over its base (optional: older pages send none)
+  // Slide colours (lib/slideTone.ts). Optional, so VERSION stays 1: an older
   // page ignores them, and a state without them means original slides.
-  slides?: 'dark'; // the notes window shows slides dark
+  slides?: 'dark'; // the notes window shows slides dark and can make them
+  // the slide colour on screen (ratings/themes/SPEC.md 6.4). A notes page of
+  // this build always sends it, Original too; absent: a page built before
+  // the eight slide colours (the slides window then keeps today's picture)
+  look?: WireLook;
   orig?: true; // the slide in `key` is one the reader switched back to the original
 }
+
+/** html[data-tone] values (lib/themes.ts ThemeTone). */
+export type WireTone = 'paper' | 'sepia' | 'dusk' | 'night' | 'contrast';
+/** The slide colours (lib/slideToneCore.ts SlideLook). */
+export type WireLook = 'original' | 'paper' | 'sepia' | 'dark' | 'dusk' | 'night' | 'contrast';
+const TONES = new Set<string>(['paper', 'sepia', 'dusk', 'night', 'contrast']);
+const LOOKS = new Set<string>(['original', 'paper', 'sepia', 'dark', 'dusk', 'night', 'contrast']);
 
 export type Body =
   | { t: 'hello' }
@@ -141,8 +152,9 @@ export function decodeState(v: unknown): WireState | null {
   if (typeof s.sec !== 'string' || s.sec.length > 200) return null;
   if (typeof s.view !== 'string' || !VIEWS.has(s.view)) return null;
   if (s.theme !== 'light' && s.theme !== 'dark') return null;
-  if (s.tone !== undefined && s.tone !== 'paper' && s.tone !== 'night') return null;
+  if (s.tone !== undefined && !(typeof s.tone === 'string' && TONES.has(s.tone))) return null;
   if (s.slides !== undefined && s.slides !== 'dark') return null;
+  if (s.look !== undefined && !(typeof s.look === 'string' && LOOKS.has(s.look))) return null;
   if (s.orig !== undefined && s.orig !== true) return null;
   return {
     key: s.key,
@@ -155,8 +167,9 @@ export function decodeState(v: unknown): WireState | null {
     readTick: s.readTick,
     view: s.view as WireState['view'],
     theme: s.theme,
-    ...(s.tone ? { tone: s.tone as 'paper' | 'night' } : {}),
+    ...(s.tone ? { tone: s.tone as WireTone } : {}),
     ...(s.slides === 'dark' ? { slides: 'dark' as const } : {}),
+    ...(s.look ? { look: s.look as WireLook } : {}),
     ...(s.orig === true ? { orig: true as const } : {}),
   };
 }

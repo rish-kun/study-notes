@@ -25,6 +25,11 @@
 //     lightness about 0.66 to 0.74 (deeper shades in print become lighter
 //     ones here), at least 4.5:1 against the surface.
 //
+// The surface and text come from a palette (FIG_PALETTES): Dark's pair, which
+// Night also uses, and one each for the Dusk and Contrast themes
+// (ratings/themes/SPEC.md 5.4), so a diagram's white box becomes the card
+// colour of the theme on screen. Dark's numbers are the ones shipped before.
+//
 // Import free on purpose: a node one-off can load it to print the table.
 
 export type RGB = [number, number, number]; // 0..1
@@ -32,6 +37,17 @@ export type RGB = [number, number, number]; // 0..1
 /** --surface and --text of the dark theme (styles.css). Keep in step. */
 export const DARK_SURFACE: RGB = [0x1c / 255, 0x1f / 255, 0x23 / 255];
 export const DARK_TEXT: RGB = [0xe9 / 255, 0xe6 / 255, 0xe0 / 255];
+
+export interface FigPalette {
+  surface: RGB;
+  text: RGB;
+}
+/** The --surface and --text of each dark theme that draws diagrams in its own colours (Night uses Dark's). Keep in step with styles.css. */
+export const FIG_PALETTES: Record<'dark' | 'dusk' | 'contrast', FigPalette> = {
+  dark: { surface: DARK_SURFACE, text: DARK_TEXT },
+  dusk: { surface: [0x26 / 255, 0x21 / 255, 0x1c / 255], text: [0xdc / 255, 0xd2 / 255, 0xc2 / 255] },
+  contrast: { surface: [0, 0, 0], text: [1, 1, 1] },
+};
 
 /** Lightness of the diagram ink (#1F2328); anything this dark maps to the text colour. */
 const INK_L = 0.14;
@@ -96,8 +112,9 @@ export function toneKind(c: RGB): ToneKind {
   return l > DEEP_TINT_L ? 'tint' : 'strong';
 }
 
-/** The dark theme counterpart of one diagram colour. */
-export function toneDark(c: RGB): RGB {
+/** The dark theme counterpart of one diagram colour, for a palette (Dark's by default). */
+export function toneDark(c: RGB, pal: FigPalette = FIG_PALETTES.dark): RGB {
+  const { surface: DARK_SURFACE, text: DARK_TEXT } = pal;
   const [h, s, l] = rgbToHsl(c);
   const kind = toneKind(c);
   if (kind === 'neutral') {
@@ -133,14 +150,14 @@ function hexToRgb(hex: string): RGB {
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
 }
 
-/** Rewrites every colour of an SVG source to the dark palette. */
-export function darkSvg(src: string): string {
+/** Rewrites every colour of an SVG source to a dark palette (Dark's by default). */
+export function darkSvg(src: string, pal: FigPalette = FIG_PALETTES.dark): string {
   const memo = new Map<string, string>();
   const map = (c: RGB): string => {
     const key = c.map((v) => v.toFixed(5)).join(',');
     let out = memo.get(key);
     if (!out) {
-      const d = toneDark(c);
+      const d = toneDark(c, pal);
       out = `rgb(${pct(d[0])}, ${pct(d[1])}, ${pct(d[2])})`;
       memo.set(key, out);
     }

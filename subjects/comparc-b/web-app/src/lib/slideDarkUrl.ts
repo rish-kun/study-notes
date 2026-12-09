@@ -71,12 +71,15 @@
 // slideDarkUrl.check.ts) and lib/slidePixels.ts (checked by
 // slidePixels.check.ts).
 
-import { useStore } from './store';
+import { settings, useStore } from './store';
 import { SLIDES } from './slides';
 import { HAS_DARK_META } from './content';
 import { getDarkener, getDarkenerM, isDarkPage, prepareRim, scalePlan } from './slideDark';
 import type { Palette, SlidePlan, SteppedDarkener } from './slideDark';
 import { SLIDE_DARK_ON, isDarkSlide, setDarkUnavailable, slideTone } from './slideTone';
+import type { SlideToneState } from './slideTone';
+import { isDarkLook, matchLook } from './slideToneCore';
+import { toggledTheme } from './themes';
 import { createUrlCache } from './slideDarkCache';
 import type { UrlCache } from './slideDarkCache';
 import { TIER, createJobQueue } from './slideDarkQueue';
@@ -341,14 +344,25 @@ function passFor(palette: Palette, kind: PassKind): SteppedDarkener {
   }
   return pass;
 }
-/** Builds the rim tables of a pass a slice a task, then the pass. False when stopped (alive turned false). */
-async function setUp(palette: Palette, kind: PassKind, alive: () => boolean): Promise<boolean> {
+/**
+ * Builds the rim tables of a pass in tasks of about PASS_SLICE ms (slices of
+ * RIM_SLICE entries until the time is up), then the pass. False when stopped
+ * (alive turned false). One slice a task made a palette's 31 slices 31
+ * yields, and a yield can wait behind a whole frame: right after a theme
+ * switch restyles the page that put seconds on a cold job
+ * (ratings/themes/impl/FIX1.md 2). next is the wait between tasks: a job
+ * yields; the setup ahead of time waits for the next idle period, so it
+ * never slows a slide someone is waiting for.
+ */
+async function setUp(palette: Palette, kind: PassKind, alive: () => boolean, next: () => Promise<void> = yieldTask): Promise<boolean> {
   for (;;) {
     const t0 = now();
-    const done = prepareRim(palette, RIM_SLICE, tablesFor(kind));
+    let done = false;
+    do done = prepareRim(palette, RIM_SLICE, tablesFor(kind));
+    while (!done && now() - t0 < PASS_SLICE);
     addSetup(palette, t0);
     if (done) break;
-    await yieldTask();
+    await next();
     if (!alive()) return false;
   }
   passFor(palette, kind);
@@ -476,16 +490,37 @@ const jobs = createJobQueue<Want>({
   },
 });
 
-/* ahead of time: the canaries, then the pass of the palette on screen, each
-   in an idle callback of its own, so a first dark slide finds them ready */
+/* ahead of time: the canaries, then the pass of the palette a slide would be
+   made in next, each in an idle callback of its own, so a first dark slide
+   finds them ready */
+
+/**
+ * The palette the next dark slide would be made in: the one on screen; while
+ * Match theme shows a light look, the dark look of the theme a switch would
+ * most likely go to (Option T's target: the reader's last dark theme, else
+ * the pair of the theme on screen, else Dark). Null when no theme switch can
+ * make the slides dark (an explicit light look).
+ *
+ * Before, the pass of a palette was set up ahead only while it was on
+ * screen, so the first switch from a light theme to a dark one built the
+ * four rim tables (about 120 ms in 31 slices) inside the slide's own job,
+ * just as the theme switch restyled the whole page (FIX1.md 2).
+ */
+function nextPalette(s: SlideToneState = slideTone.get()): Palette | null {
+  if (s.dark) return s.palette;
+  if (s.tone !== 'match') return null;
+  const st = settings.get();
+  const look = matchLook(toggledTheme(st.theme, 'light', { light: st.themeLight, dark: st.themeDark }));
+  return isDarkLook(look) ? look : null;
+}
 
 let probeAhead = false;
 const setupAhead = new Set<Palette>();
 function prepare(): void {
   if (!available()) return;
   const s = slideTone.get();
-  // Match theme or Dark could show a slide dark (Original never does)
-  if (!s.dark && s.tone === 'original') return;
+  // Match theme or a dark look could show a slide dark (a light look never does)
+  if (!s.dark && s.tone !== 'match') return;
   if (!probed) {
     if (!probeAhead) {
       probeAhead = true;
@@ -494,22 +529,22 @@ function prepare(): void {
     return;
   }
   const kind = kindOf(probed.source);
-  if (probed.source === 'off' || !s.dark || passes.has(passId(s.palette, kind)) || setupAhead.has(s.palette)) return;
-  const palette = s.palette;
+  const palette = nextPalette(s);
+  if (probed.source === 'off' || !palette || passes.has(passId(palette, kind)) || setupAhead.has(palette)) return;
   setupAhead.add(palette);
-  // still the palette on screen: else it is set up when a slide asks for it
-  const wanted = () => {
-    const t = slideTone.get();
-    return t.dark && t.palette === palette && available();
-  };
+  // carries on while some slide could still be made dark, even when the
+  // likely palette changed meanwhile (Light, Paper, Sepia, Dark in a row):
+  // the tables are kept, and at most the four palettes are ever built
+  const wanted = () => available() && nextPalette() !== null;
   whenIdle(() => {
     if (!wanted()) {
       setupAhead.delete(palette);
       return;
     }
-    // the rim slices, each its own task; a job that needs them meanwhile
-    // builds the same tables (prepareRim carries on where either stopped)
-    void setUp(palette, kind, wanted).then((ok) => {
+    // the rim slices, each in an idle period of its own; a job that needs
+    // them meanwhile builds the same tables (prepareRim carries on where
+    // either stopped)
+    void setUp(palette, kind, wanted, () => new Promise<void>((r) => whenIdle(r, 2000))).then((ok) => {
       if (!ok) setupAhead.delete(palette);
     });
   }, 2000);
@@ -573,7 +608,7 @@ export interface SlideDarkStats {
   queued: number;
   /** The job queue: waiting (urgent of them), running, and counts of jobs made, dropped unrun, stopped mid way, failed. */
   jobs: JobQueueStats;
-  /** The first 16 jobs waiting, in the order they would run now ("thumb:L18-20|dark"; warm ones last). */
+  /** The first 16 jobs waiting, in the order they would run now ("thumb:L7-12|dark"; warm ones last). */
   waiting: string[];
   /** ms: the canaries (null before they ran), each palette's pass setup, and the steps of the last slide made. */
   timing: { probe: number | null; setup: Partial<Record<Palette, number>>; last: JobTimes | null };

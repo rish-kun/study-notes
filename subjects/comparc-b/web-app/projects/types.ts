@@ -58,9 +58,9 @@ export interface PartDef {
 /** The next page of a course split over several pages (shown as a button at the end of the notes). */
 export interface ContinueTo {
   label: string; // button text, for example 'Continue to next section'
-  title: string; // what the next page holds, for example 'Lectures 21 to 43'
-  site: string; // relative address on the study-notes site, for example '../comparc-b/'
-  file: string; // file name of the next released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
+  title: string; // what the next page holds, for example 'Lectures 21 to 40'
+  site: string; // relative address on the study-notes site, for example '../signals-b/'
+  file: string; // file name of the next released page in the same folder, for example 'Signals_Notes_L21_L40.html'
 }
 
 /**
@@ -75,24 +75,24 @@ export interface CoursePart {
   label: string; // 'Part 1'
   title: string; // 'Lectures 1 to 20': what the reader looks for; its numbers also tell search which part holds a lecture
   topics?: string; // one line of what the part covers, shown under the continue and back buttons
-  site: string; // relative address on the study-notes site, for example '../comparc-b/' (the current part's own entry is not linked)
-  file: string; // file name of the released page in the same folder, for example 'CompArch_Notes_L21_L43.html'
+  site: string; // relative address on the study-notes site, for example '../signals-b/' (the current part's own entry is not linked)
+  file: string; // file name of the released page in the same folder, for example 'Signals_Notes_L21_L40.html'
 }
 export interface Course {
   /**
    * The course id (UX round 5), the same on every part: lower case letters,
-   * digits, '-' and '_', 2 to 41 characters, for example 'comparc'. The parts
+   * digits, '-' and '_', 2 to 41 characters, for example 'signals'. The parts
    * share the reader's settings under '<id>:course-prefs' and the slides
    * window follows the reader between them. Default: a slug of `name`.
    */
   id?: string;
-  name?: string; // the course name, for example 'Computer Architecture' (default: docTitle)
+  name?: string; // the course name, for example 'Signals and Systems' (default: docTitle)
   parts: CoursePart[];
   index: number; // which of `parts` this page is, from 0
   /**
    * Places in another part that this page builds on (UX round 3), linked under
    * the header beside "Back to Part 1": for example
-   * { part: 0, label: 'Lecture 18: Pipeline Hazards', target: 'l18a-hazards' }.
+   * { part: 0, label: 'Lecture 12: Fourier Series', target: 'l12a-fourier' }.
    * `target` is an id on that page; the link carries it as the hash, and that
    * page lands there over its saved reading position.
    */
@@ -173,6 +173,15 @@ export interface ProjectConfig {
   tmpPrefix: string; // 'chem1notes' -> /tmp/chem1notes-build-publish, -slides-*, ...
   pageTitle: string;
   docTitle: string;
+  /**
+   * The letters of the badge on the page icon (scripts/subject-icon.ts): 1 or
+   * 2 characters, each A-Z or 0-9, for example 'CA'. Every page of a course
+   * should carry the same one. Default: the initials of the first two
+   * significant words of the subject title (course.name, then ui.subject,
+   * then docTitle; "of", "and", "the", "to", "in", "for", "a" and "an" are
+   * skipped), or the first two letters of a one word title.
+   */
+  iconBadge?: string;
   output: { html: string; pdf?: string }; // file name written into paths.output
   /** Optional: the page that follows this one when a course is split over several pages; a button at the end of the notes opens it. */
   continueTo?: ContinueTo;
@@ -194,11 +203,13 @@ export interface ProjectConfig {
   sourceBudgetMB?: number; // raw WebP budget of the source pages (config.sources), a second budget line of build-slides.ts
   maxHtmlMB?: number; // size cap of the published file in publish.ts (default 8.0)
   /**
-   * Dark slides (the reader's "Slide colours" row). false: no row and no
-   * pipeline, and build-slides.ts writes no dark.json. Default: on.
+   * Dark slides (the dark looks of the reader's "Slide colours" picker).
+   * false: no dark slides and no pipeline, and build-slides.ts writes no
+   * dark.json; the picker then offers Match, Original, Paper and Sepia only.
+   * Default: on.
    */
   slideDark?: false | {
-    default?: 'match' | 'original' | 'dark'; // the reader's starting choice; default 'match'
+    default?: 'match' | 'original' | 'paper' | 'sepia' | 'dark' | 'dusk' | 'night' | 'contrast'; // the reader's starting slide colour (src/lib/slideToneCore.ts); default 'match'
     decks?: Record<string, 'keep'>; // a deck (lecture or source id) that is already dark: every slide kept whole
   };
   // Lectures that came from one source notes file, for a page that merges

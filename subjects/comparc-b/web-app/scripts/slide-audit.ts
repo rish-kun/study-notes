@@ -21,11 +21,16 @@
 // before {#id}; otherwise it is a line of its own at top level with a blank
 // line before and after. Scope is sticky: a marker applies to every following
 // block until the next marker. Every "#" and "##" heading carries one.
+//
+// Pin markers ({pin:...}, scripts/pin-markers.ts) are invisible here: every
+// file is read through withoutPinMarkers (src/lib/parser.ts), which blanks a
+// lone marker line and cuts a marker out of a heading, keeping the line
+// count, so S1 to S8 see exactly what they saw before pin markers.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import project, { projectEnv } from './active-project.ts';
-import { slideImageKey } from '../src/lib/parser.ts';
+import { slideImageKey, takePin, withoutPinMarkers } from '../src/lib/parser.ts';
 
 const ROOT = projectEnv.root;
 
@@ -205,11 +210,11 @@ export interface ScannedFile {
 const stripCode = (line: string) => line.replace(/(`+)[\s\S]*?\1/g, '');
 
 export function headingText(raw: string): string {
-  return raw.replace(RE_ANCHOR_END, '').replace(/\s*\{slides:[^}]*\}\s*$/, '').trim();
+  return takePin(raw)[0].replace(RE_ANCHOR_END, '').replace(/\s*\{slides:[^}]*\}\s*$/, '').trim();
 }
 
 export function scanMarkdown(file: string, text: string, keys?: Set<string>): ScannedFile {
-  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const lines = withoutPinMarkers(text.replace(/\r\n?/g, '\n')).split('\n');
   const blocks: MdBlock[] = [];
   const markers: Marker[] = [];
   const problems: Problem[] = [];

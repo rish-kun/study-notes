@@ -1,10 +1,12 @@
 // Loads whichever content parts and diagrams exist at build time and turns them
 // into the document model used by the shell: lectures > chapters (#) > sections (##).
+// Also the two maps that follow the reading: the slide runs ({slides:...}
+// markers) and the section pin stretches ({pin:...} markers, lib/sectionPins.ts).
 
-import { buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBlocks, plainInline, slideImageKey, slugify } from './parser';
-import type { Block, Inline, SlideItem, SlideSet, TermRow } from './parser';
+import { buildPinStretches, buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBlocks, plainInline, slideImageKey, slugify } from './parser';
+import type { Block, Inline, PinItem, PinMark, PinStretch, SlideItem, SlideSet, TermRow } from './parser';
 import { parseParams } from './widgetBus';
-import { darkSvg } from './figTone';
+import { FIG_PALETTES, darkSvg } from './figTone';
 import { parsePlan, resolvePlan } from './slideDark';
 import type { SlidePlan } from './slideDark';
 import project from '../../project.config.ts';
@@ -175,6 +177,7 @@ export interface Section {
   blocks: Block[];
   chapter: Chapter;
   sl?: SlideSet; // slide marker on the "##" heading
+  pin?: PinMark; // pin marker on the "##" heading
 }
 
 export interface Chapter {
@@ -249,10 +252,11 @@ for (const path of Object.keys(svgFiles)) {
   svgs.set(id, { src, w: w || 480, h: h || 300 });
 }
 
-const urlCache = new Map<string, string>();
-const darkUrlCache = new Map<string, string>();
+/** The palette a diagram is drawn in: the light drawing, or a dark theme's own colours (lib/figTone.ts FIG_PALETTES). */
+export type DiagramTone = 'light' | 'dark' | 'dusk' | 'contrast';
 
-export type DiagramTone = 'light' | 'dark';
+// one URL cache per tone, each made on first use
+const urlCaches = new Map<DiagramTone, Map<string, string>>();
 
 function svgUrl(src: string): string {
   try {
@@ -265,15 +269,17 @@ function svgUrl(src: string): string {
 // Each SVG is shown through <img> with its own object URL. That keeps the
 // generic pdftocairo ids (glyph-0-1, clip-2, ...) isolated per document, so
 // they cannot collide, and avoids both base64 bloat and thousands of extra
-// DOM nodes per figure. tone "dark" is the same drawing with its colours
-// remapped for the dark theme (lib/figTone.ts), made on first use.
+// DOM nodes per figure. The tones "dark", "dusk" and "contrast" are the same
+// drawing with its colours remapped for that dark theme (lib/figTone.ts),
+// made on first use.
 export function diagramUrl(id: string, tone: DiagramTone = 'light'): string | null {
   const info = svgs.get(id);
   if (!info) return null;
-  const cache = tone === 'dark' ? darkUrlCache : urlCache;
+  let cache = urlCaches.get(tone);
+  if (!cache) urlCaches.set(tone, (cache = new Map()));
   let url = cache.get(id);
   if (!url) {
-    url = svgUrl(tone === 'dark' ? darkSvg(info.src) : info.src);
+    url = svgUrl(tone === 'light' ? info.src : darkSvg(info.src, FIG_PALETTES[tone]));
     cache.set(id, url);
   }
   return url;
@@ -365,9 +371,10 @@ function build() {
     return ch;
   };
 
-  // A slide marker right before a ":::terms" block passes to the next block,
-  // since the terms block leaves the document.
+  // A slide or pin marker right before a ":::terms" block passes to the next
+  // block, since the terms block leaves the document.
   let slCarry: SlideSet | undefined;
+  let pinCarry: PinMark | undefined;
   for (const { part, blocks } of parsed) {
     for (const b of blocks) {
       if (b.t === 'terms') {
@@ -375,11 +382,16 @@ function build() {
         // number, no search text, no preview, no Practice or Revise entry)
         terms.push(...b.rows.map((r) => ({ ...r, lecture: part.lecture })));
         if (b.sl !== undefined) slCarry = b.sl;
+        if (b.pin !== undefined) pinCarry = b.pin;
         continue;
       }
       if (slCarry !== undefined) {
         if (b.sl === undefined) b.sl = slCarry;
         slCarry = undefined;
+      }
+      if (pinCarry !== undefined) {
+        if (b.pin === undefined) b.pin = pinCarry;
+        pinCarry = undefined;
       }
       if (b.t === 'heading' && b.level === 1) {
         chapter = newChapter(b.text, b.inl, part.lecture, b.aid, b.sl);
@@ -395,6 +407,7 @@ function build() {
       if (b.t === 'heading' && b.level === 2) {
         section = { id: b.aid || uniqueId(b.text), title: b.text, inl: b.inl, blocks: [], chapter };
         if (b.sl !== undefined) section.sl = b.sl;
+        if (b.pin !== undefined) section.pin = b.pin;
         chapter.sections.push(section);
         continue;
       }
@@ -899,6 +912,42 @@ for (const key of [...SLIDE_KEYS, ...SOURCE_DECKS.flatMap((d) => DECK[d.id] || [
     slide: key,
   });
 }
+
+/* ------------------------------------------------------------ section pins
+   The stretches the writer marked with {pin:...} (parser.ts, buildPinStretches;
+   subjects/comparc-a/ratings/section-pins/SPEC.md 9.1): the figure each one
+   keeps in the side panel. lib/sectionPins.ts follows the reading over them.
+   Built over the same top level elements as the slide map. */
+
+const pinItems: PinItem[] = [];
+for (const g of GROUPS) {
+  const isChapter = g.id === g.ch.id;
+  const head = isChapter ? undefined : g.ch.sections.find((s) => s.id === g.id);
+  pinItems.push({ id: g.id, secId: g.id, shown: true, level: isChapter ? 1 : 2, pin: head ? head.pin : undefined });
+  for (const b of g.blocks) {
+    pinItems.push({
+      id: b.bid || '',
+      secId: g.id,
+      shown: !NO_ELEMENT.has(b.t),
+      level: b.t === 'heading' ? 3 : undefined,
+      pin: b.pin,
+      fig: b.t === 'figure' ? b.id : undefined,
+    });
+  }
+}
+// a figure can be kept beside the text only when its drawing is in the page
+const PIN_MAP = buildPinStretches(pinItems, (id) => svgs.has(id));
+// the checker (scripts/pin-markers.ts, FP2 to FP4) stops these before a publish
+if (PIN_MAP.unknown.length) warnOnce(`pin markers name figures that are not in this page: ${PIN_MAP.unknown.join(', ')}`);
+if (PIN_MAP.forward.length) warnOnce(`pin markers keep a figure that comes later: ${PIN_MAP.forward.map((f) => `${f.fig} at #${f.at}`).join(', ')}`);
+if (PIN_MAP.empty.length) warnOnce(`pin markers that keep nothing beside the text: ${PIN_MAP.empty.map((a) => `#${a}`).join(', ')}`);
+
+/** The stretches of the page in document order (empty without {pin:} markers). */
+export const PIN_STRETCHES: PinStretch[] = PIN_MAP.stretches;
+/** DOM id of a top level element to the index of its stretch in PIN_STRETCHES. */
+export const STRETCH_OF_BLOCK: Record<string, number> = PIN_MAP.stretchOf;
+/** The page has at least one stretch: the tracker, the Aa row and the Help row exist only then. */
+export const HAS_PIN_STRETCHES: boolean = PIN_STRETCHES.length > 0;
 
 /* ----------------------------------------------------------------- resolve */
 

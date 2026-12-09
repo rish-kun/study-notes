@@ -1,11 +1,16 @@
-// Dark slides, the two controls (ratings/pdf-dark/final/SPEC.md 2.1, 2.4 and
-// 5.4). Both read lib/slideTone.ts and draw nothing on a page without dark
-// slides (no slides, or `slideDark: false` in the project config).
+// Slide colours, the two controls (ratings/pdf-dark/final/SPEC.md 2.1, 2.4
+// and 5.4, ratings/themes/SPEC.md 3 and 7). Both read lib/slideTone.ts.
 //
-// SlideColoursRow is the "Slide colours" row of the Aa panel (Chrome.tsx),
-// stacked like the Theme block above it so three text buttons fit at every
-// text size: Match theme, Original, Dark. When the browser will not let the
-// page read canvas pixels, the buttons are disabled and a line says so.
+// SlideColoursRow is the "Slide colours" picker of the Aa panel (Chrome.tsx),
+// the same swatch grid as the Theme block above it (SwatchPicker.tsx): Match
+// theme, Original, Paper, Sepia on the top row, Dark, Dusk, Night, Contrast
+// on the bottom row, so the slide colour that goes with a theme sits at the
+// same place in its grid. Each swatch is a tiny slide in that colour; Match's
+// shows the notes beside the slide it resolves to now, and the line right of
+// the label names it ("Match theme (Paper)"). It shows on every page with
+// slides; a page built with `slideDark: false` offers the top row only. When
+// the browser cannot make dark slides, the four dark swatches are disabled
+// and a line says so.
 //
 // SlideOrigToggle is "Original" on one slide: the slide card's tools
 // (SlideRail.tsx), the large view's bar (SlidePeek.tsx) and the slides
@@ -16,31 +21,58 @@
 
 import { SLIDES } from '../lib/content';
 import { useStore } from '../lib/store';
-import { SLIDE_DARK_ON, setSlideOriginal, setSlideTone, slideTone } from '../lib/slideTone';
-import type { SlideTone } from '../lib/slideTone';
+import { SLIDE_DARK_ON, SLIDE_TONE_ON, setSlideOriginal, setSlideTone, slideTone } from '../lib/slideTone';
+import { LOOK_NAME, SLIDE_TONES, isDarkLook } from '../lib/slideToneCore';
+import type { SlideTone } from '../lib/slideToneCore';
+import { SwatchPicker } from './SwatchPicker';
+import type { SwatchItem } from './SwatchPicker';
 
-const CHOICES: [SlideTone, string, string][] = [
-  ['match', 'Match theme', 'Match theme: dark slides in a dark theme, original slides in a light one'],
-  ['original', 'Original', 'Original: the slides as the lecturer made them'],
-  ['dark', 'Dark', 'Dark: dark slides in every theme'],
-];
+const TIPS: Record<SlideTone, string> = {
+  match: 'Match theme: the slide colour that goes with the theme',
+  original: 'Original: the slides as the lecturer made them, in every theme',
+  paper: 'Paper: cream paper',
+  sepia: 'Sepia: tan paper',
+  dark: 'Dark: charcoal paper, light ink',
+  dusk: 'Dusk: warm dark paper',
+  night: 'Night: near black paper, softer ink',
+  contrast: 'Contrast: black paper, white ink',
+};
+
+// a page without dark slides offers Match and the light looks only
+const CHOICES = SLIDE_TONES.filter((t) => SLIDE_DARK_ON || t === 'match' || !isDarkLook(t));
 
 export function SlideColoursRow() {
   const tone = useStore(slideTone, (s) => s.tone);
+  const look = useStore(slideTone, (s) => s.look);
   const ok = useStore(slideTone, (s) => s.ok);
-  if (!SLIDE_DARK_ON) return null;
+  if (!SLIDE_TONE_ON) return null;
+  const items: SwatchItem<SlideTone>[] = CHOICES.map((t) => ({
+    v: t,
+    label: t === 'match' ? 'Match' : LOOK_NAME[t],
+    name: t === 'match' ? LOOK_NAME.match : undefined,
+    tip: TIPS[t],
+    disabled: !ok && t !== 'match' && isDarkLook(t),
+    swatch:
+      t === 'match' ? (
+        <span className="pick-swatch match-swatch" aria-hidden="true">
+          <span className="match-notes">Aa</span>
+          <span className={`slide-swatch slide-swatch-${look} is-narrow`} />
+        </span>
+      ) : (
+        <span className={`pick-swatch slide-swatch slide-swatch-${t}`} aria-hidden="true" />
+      ),
+  }));
   return (
-    <div className="opt-themes opt-stack">
-      <span className="opt-label" id="opt-slidecol">
-        Slide colours
-      </span>
-      <div className="seg seg-fill" role="group" aria-labelledby="opt-slidecol" aria-describedby={ok ? undefined : 'opt-slidecol-off'}>
-        {CHOICES.map(([v, label, tip]) => (
-          <button key={v} type="button" aria-pressed={tone === v} title={tip} disabled={!ok} onClick={() => setSlideTone(v)}>
-            {label}
-          </button>
-        ))}
+    <div className="opt-themes">
+      <div className="opt-head">
+        <span className="opt-label" id="opt-slidecol">
+          Slide colours
+        </span>
+        <span className="opt-value" aria-hidden="true">
+          {tone === 'match' ? `${LOOK_NAME.match} (${LOOK_NAME[look]})` : LOOK_NAME[tone]}
+        </span>
       </div>
+      <SwatchPicker labelId="opt-slidecol" value={tone} items={items} onPick={setSlideTone} describedBy={ok ? undefined : 'opt-slidecol-off'} />
       {!ok && (
         <p className="opt-note" id="opt-slidecol-off">
           Dark slides are not available in this browser.

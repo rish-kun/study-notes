@@ -1,5 +1,9 @@
 // Markdown + directive parser for the notes format (see WRITING_BRIEF.md, Deliverable 2).
 // Small, regular, and forgiving about blank lines, trailing spaces and missing titles.
+// Also the two marker grammars of the format and their pure cores: slide
+// markers {slides:...} with the slide map (buildSlideMap), and pin markers
+// {pin:...} with the section pin stretches (buildPinStretches). This file
+// must stay free of imports: the node checks and scripts load it as is.
 
 export type Inline =
   | { t: 'text'; v: string }
@@ -67,11 +71,13 @@ export type Block = (
   | { t: 'widget'; widget: string; params: Record<string, string>; note: Block[]; domId?: string }
   | { t: 'terms'; rows: TermRow[] } // never rendered; content.ts lifts it out of the document
   | { t: 'hr' }
-) & { bid?: string; aid?: string; sl?: SlideSet };
+) & { bid?: string; aid?: string; sl?: SlideSet; pin?: PinMark };
 // aid = explicit {#id}; content.ts sets bid = aid when present.
 // sl = a slide marker that starts at this block (top level only): the marker
 // on a heading line, or a standalone "{slides:...}" line right before the
 // block. Absent means the block inherits the scope of the marker before it.
+// pin = a pin marker that starts at this block (top level only), placed the
+// same two ways; its scope is a stretch (see "pins" below), not sticky.
 
 /* ------------------------------------------------------------------ slides
    Slide markers (ratings/slides-proposal-fable.md, section 3.2):
@@ -281,6 +287,245 @@ export function notesOnlyFallbacks(
   });
 }
 
+/* -------------------------------------------------------------------- pins
+   Pin markers (subjects/comparc-a/ratings/section-pins/SPEC.md, sections 2
+   and 9.1): the writer keeps one figure in the side panel beside a stretch
+   of text.
+     {pin:<diagram id>}       keep that figure beside this stretch
+     {pin:none}               no figure beside this stretch
+   On a "##" or "###" heading (after any {slides:...}, before {#id}) the
+   stretch is the heading's section; on a line of its own it runs from the
+   next block to the next heading or the next lone pin marker. The innermost
+   marker decides. A marker anywhere else is removed so it never shows and
+   does not apply (scripts/pin-markers.ts reports it, rule FP1). The parser
+   forgives spaces and letter case; the checker holds writers to the exact
+   grammar. */
+
+export type PinMark = string; // a diagram id; '' means none
+
+const RE_PIN_AT = /^\{\s*pin\s*:([^{}\n]*)\}/i;
+const RE_PIN_ALL = /\{\s*pin\s*:([^{}\n]*)\}/gi; // only with String.replace
+const RE_PIN_LINE = /^\s*\{\s*pin\s*:([^{}\n]*)\}\s*$/i;
+const RE_PIN_CUT = /\s*\{\s*pin\s*:[^{}\n]*\}/gi; // a marker and the space before it
+const RE_PIN_ID = /^[a-z][a-z0-9-]*$/i;
+
+// The body of a marker: 'none' gives '', a diagram id gives the id (lower
+// case), anything else (empty, a comma list, a bad id) null.
+export function parsePinBody(body: string): PinMark | null {
+  const s = String(body).trim();
+  if (/^none$/i.test(s)) return '';
+  return RE_PIN_ID.test(s) ? s.toLowerCase() : null;
+}
+
+// A line that holds only a pin marker: { pin } (pin is null when malformed),
+// or null when the line is something else.
+export function pinMarkerLine(line: string): { pin: PinMark | null } | null {
+  const m = RE_PIN_LINE.exec(line);
+  return m ? { pin: parsePinBody(m[1]) } : null;
+}
+
+// Removes every pin marker from a line of text. Returns the rest and the
+// first well formed marker (undefined when there is none).
+export function takePin(text: string): [string, PinMark | undefined] {
+  if (text.indexOf('{') === -1) return [text, undefined];
+  let pin: PinMark | undefined;
+  const rest = text.replace(RE_PIN_ALL, (_m, body: string) => {
+    if (pin === undefined) {
+      const p = parsePinBody(body);
+      if (p !== null) pin = p;
+    }
+    return '';
+  });
+  return [rest, pin];
+}
+
+// The text the line based scripts read (slide-audit.ts, explain-checks.ts):
+// a lone marker line becomes an empty line and a marker on a heading line is
+// cut out; fenced code is untouched and the line count is kept, so their
+// rules and line numbers see exactly what they saw before pin markers.
+export function withoutPinMarkers(src: string): string {
+  if (!/\{\s*pin\s*:/i.test(src)) return src;
+  let fence = '';
+  return src
+    .split('\n')
+    .map((line) => {
+      if (fence) {
+        if (line.trim().startsWith(fence)) fence = '';
+        return line;
+      }
+      const fm = RE_FENCE.exec(line);
+      if (fm) {
+        fence = fm[1].slice(0, 3);
+        return line;
+      }
+      if (RE_PIN_LINE.test(line)) return '';
+      if (RE_HEADING.test(line)) return line.replace(RE_PIN_CUT, '');
+      return line;
+    })
+    .join('\n');
+}
+
+// Pure core of the section pins (content.ts feeds it the document; the
+// checker and the node test feed it parsed files). Items are the top level
+// elements of the article in document order, like SlideItem.
+export interface PinItem {
+  id: string; // DOM id of the element
+  secId: string; // the chapter intro or section it lies in
+  shown: boolean; // has an element in the reading flow
+  level?: 1 | 2 | 3; // a heading of that level (the group's own heading, or a ### block)
+  pin?: PinMark; // a marker starts here
+  fig?: string; // this item is the :::diagram with this id
+}
+
+export interface PinStretch {
+  i: number; // index in the list
+  fig: string; // diagram id
+  first: string; // DOM id of the first pinned element
+  last: string; // DOM id of the last pinned element
+  ids: string[]; // every pinned element, in order
+  secId: string;
+  chain: number; // index of the first stretch of its chain
+  own: boolean; // the figure is drawn inside the marker's stretch
+  adj: boolean; // its first element is the next shown element after the stretch before it (neighbours, no gap)
+  before: string; // DOM id of the shown element directly before `first`, '' at the start of the page
+  after: string; // DOM id of the shown element directly after `last`, '' at the end of the page
+  lead: boolean; // `before` is the stretch's own figure (its section, or a lone marker under it)
+}
+
+// One marker as the builder resolved it (for the checker, scripts/pin-markers.ts).
+export interface PinMarkInfo {
+  at: string; // DOM id of the item that carries it
+  item: number; // index of that item
+  pin: PinMark;
+  kind: 'fig' | 'none' | 'unknown' | 'ignored'; // ignored: on a "#" heading
+  inForce: PinMark | undefined; // what applied at this item without the marker
+  scope: number; // shown items it decides
+  pinned: number; // of those, the ones pinned
+  blocks: number; // of those, the pinned ones that are not headings (none: the stretch is empty, rule FP3)
+  stretches: number[]; // the stretches it starts or continues
+}
+
+export function buildPinStretches(
+  items: PinItem[],
+  known?: (fig: string) => boolean,
+): {
+  stretches: PinStretch[];
+  stretchOf: Record<string, number>;
+  unknown: string[];
+  forward: { fig: string; at: string }[];
+  empty: string[];
+  marks: PinMarkInfo[];
+} {
+  const stretches: PinStretch[] = [];
+  const stretchOf: Record<string, number> = {};
+  const unknown: string[] = [];
+  const forward: { fig: string; at: string }[] = [];
+  const empty: string[] = [];
+  const marks: PinMarkInfo[] = [];
+  // positions over all items of the page, so "before" works across sections and part files
+  const figPos = new Map<string, number>();
+  items.forEach((it, k) => {
+    if (it.fig && !figPos.has(it.fig)) figPos.set(it.fig, k);
+  });
+  const isFig = (p: string) => figPos.has(p) && (!known || known(p));
+  const lastPos: number[] = []; // per mark: index of the last shown item it decides
+
+  // the state of the group: [value, index into marks] of each scope
+  type Scope = [PinMark, number] | undefined;
+  let group: string | null = null;
+  let sec: Scope;
+  let sub: Scope;
+  let lone: Scope;
+  let cur: PinStretch | null = null;
+  let lastShownIn = -1; // stretch of the last shown item, -1 when it was not pinned
+
+  items.forEach((it, k) => {
+    if (it.secId !== group) {
+      group = it.secId;
+      sec = sub = lone = undefined;
+      cur = null;
+    }
+    const head = !!it.level && it.id === it.secId;
+    const eff0 = lone ?? sub ?? sec;
+    let mk: Scope;
+    if (it.pin !== undefined) {
+      const ignored = head && it.level !== 2; // a marker on "#" is ignored
+      const p = it.pin;
+      const kind: PinMarkInfo['kind'] = ignored ? 'ignored' : p === '' ? 'none' : isFig(p) ? 'fig' : 'unknown';
+      if (kind === 'unknown' && !unknown.includes(p)) unknown.push(p);
+      const inForce = head ? undefined : it.level === 3 ? sec?.[0] : eff0?.[0];
+      marks.push({ at: it.id, item: k, pin: p, kind, inForce, scope: 0, pinned: 0, blocks: 0, stretches: [] });
+      lastPos.push(-1);
+      // an unknown id is treated as no marker
+      if (kind === 'fig' || kind === 'none') mk = [p, marks.length - 1];
+    }
+    if (head) sec = it.level === 2 ? mk : undefined;
+    else if (it.level === 3) {
+      sub = mk;
+      lone = undefined;
+    } else if (mk) lone = mk;
+    const eff = lone ?? sub ?? sec;
+    if (!it.shown || !it.id) return; // not shown: does not break a stretch
+    const m = eff ? marks[eff[1]] : null;
+    const fig = eff ? eff[0] : '';
+    const pinned = !!fig && figPos.get(fig)! < k;
+    if (m && eff) {
+      m.scope++;
+      lastPos[eff[1]] = k;
+      if (pinned) m.pinned++;
+      if (pinned && !it.level) m.blocks++;
+    }
+    if (!pinned || !m || !eff) {
+      cur = null;
+      lastShownIn = -1;
+      return;
+    }
+    if (!cur || cur.fig !== fig) {
+      const prev = stretches.length ? stretches[stretches.length - 1] : null;
+      const adj = !!prev && lastShownIn === prev.i;
+      const i = stretches.length;
+      const s: PinStretch = { i, fig, first: it.id, last: it.id, ids: [], secId: it.secId, chain: i, own: figPos.get(fig)! >= m.item, adj, before: '', after: '', lead: false };
+      if (adj && prev!.fig === fig) s.chain = prev!.chain;
+      stretches.push(s);
+      cur = s;
+    }
+    const s = cur;
+    s.ids.push(it.id);
+    s.last = it.id;
+    stretchOf[it.id] = s.i;
+    if (!m.stretches.includes(s.i)) m.stretches.push(s.i);
+    lastShownIn = s.i;
+  });
+
+  // the shown elements around each stretch: the tracker's extent runs from
+  // its own figure when that is directly above it, to the top of the element
+  // after it (lib/sectionPinsCore.ts, extentsOf)
+  const shownIds: string[] = [];
+  const posOf = new Map<string, number>();
+  const figOf = new Map<string, string>();
+  for (const it of items) {
+    if (!it.shown || !it.id) continue;
+    posOf.set(it.id, shownIds.length);
+    shownIds.push(it.id);
+    if (it.fig) figOf.set(it.id, it.fig);
+  }
+  for (const s of stretches) {
+    const a = posOf.get(s.first) ?? -1;
+    const z = posOf.get(s.last) ?? -1;
+    s.before = a > 0 ? shownIds[a - 1] : '';
+    s.after = z >= 0 && z + 1 < shownIds.length ? shownIds[z + 1] : '';
+    s.lead = !!s.before && figOf.get(s.before) === s.fig;
+  }
+
+  marks.forEach((m, j) => {
+    if (m.kind !== 'fig' || m.pinned) return;
+    // pins nothing: its figure comes after everything it decides, or nothing is left after the figure
+    if (m.scope && figPos.get(m.pin)! > lastPos[j]) forward.push({ fig: m.pin, at: m.at });
+    else empty.push(m.at);
+  });
+  return { stretches, stretchOf, unknown, forward, empty, marks };
+}
+
 /* ------------------------------------------------------------------ inline */
 
 function findCodeEnd(s: string, i: number): [number, number] | null {
@@ -458,9 +703,9 @@ export function parseInline(src: string): Inline[] {
       }
     }
     if (ch === '{' && s[i + 1] !== '{') {
-      // a slide marker in running text is never shown (it applies only on a
-      // heading or on its own line; the checker reports this one)
-      const m = RE_SLIDES_AT.exec(s.slice(i));
+      // a slide or pin marker in running text is never shown (it applies only
+      // on a heading or on its own line; the checker reports this one)
+      const m = RE_SLIDES_AT.exec(s.slice(i)) || RE_PIN_AT.exec(s.slice(i));
       if (m) {
         i += m[0].length;
         if (buf.endsWith(' ') || (buf === '' && out.length === 0)) while (s[i] === ' ') i++;
@@ -607,7 +852,7 @@ const RE_LIST = /^(\s*)([-*+]|\d{1,4}[.)])\s+(.*)$/;
 const RE_HR = /^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/;
 const RE_TABLE_SEP = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 
-type RawDir = { t: 'dir'; name: string; arg: string; lines: string[]; aid?: string; sl?: SlideSet };
+type RawDir = { t: 'dir'; name: string; arg: string; lines: string[]; aid?: string; sl?: SlideSet; pin?: PinMark };
 
 // A trailing "{#id}" on a heading, a directive opening line or a paragraph
 // line. The id grammar is checked by scripts/check-content.ts; here any
@@ -667,6 +912,7 @@ function isBlockStart(line: string, next: string | undefined): boolean {
   return (
     RE_HEADING.test(line) ||
     RE_SLIDES_LINE.test(line) ||
+    RE_PIN_LINE.test(line) ||
     RE_FENCE.test(line) ||
     /^\s{0,3}:::/.test(line) ||
     tr.startsWith('$$') ||
@@ -709,6 +955,8 @@ function parseRaw(lines: string[], allowDirectives: boolean): (Block | RawDir)[]
   const out: (Block | RawDir)[] = [];
   // standalone slide markers: [index of the block they start at, set]
   const marks: [number, SlideSet][] = [];
+  // standalone pin markers: [index of the block they start at, pin]
+  const pinMarks: [number, PinMark][] = [];
   let i = 0;
   const n = lines.length;
   while (i < n) {
@@ -724,6 +972,13 @@ function parseRaw(lines: string[], allowDirectives: boolean): (Block | RawDir)[]
     const sm = slideMarkerLine(line);
     if (sm) {
       if (sm.set && allowDirectives) marks.push([out.length, sm.set]);
+      i++;
+      continue;
+    }
+    // a pin marker on its own line, the same way
+    const pm = pinMarkerLine(line);
+    if (pm) {
+      if (pm.pin !== null && allowDirectives) pinMarks.push([out.length, pm.pin]);
       i++;
       continue;
     }
@@ -772,8 +1027,8 @@ function parseRaw(lines: string[], allowDirectives: boolean): (Block | RawDir)[]
         body.push(l);
         i++;
       }
-      // a slide marker on a directive line is removed, not applied
-      const [arg, aid] = takeAnchor(takeSlides(dm[2])[0]);
+      // a slide or pin marker on a directive line is removed, not applied
+      const [arg, aid] = takeAnchor(takePin(takeSlides(dm[2])[0])[0]);
       out.push({ t: 'dir', name: dm[1].toLowerCase(), arg: arg.trim(), lines: body, aid: allowDirectives ? aid : undefined });
       continue;
     }
@@ -782,14 +1037,16 @@ function parseRaw(lines: string[], allowDirectives: boolean): (Block | RawDir)[]
     const hm = RE_HEADING.exec(line);
     if (hm) {
       const level = Math.min(hm[1].length, 3) as 1 | 2 | 3;
-      // "## Title {slides:L8-16} {#id}": the marker goes before the anchor;
-      // one anywhere else on the line is still taken
+      // "## Title {slides:L8-16} {pin:p8-graph} {#id}": the markers go before
+      // the anchor; one anywhere else on the line is still taken
       const [noSl, hsl] = takeSlides(hm[2]);
-      const [src, aid] = takeAnchor(noSl);
+      const [noPin, hpin] = takePin(noSl);
+      const [src, aid] = takeAnchor(noPin);
       const inl = parseInline(src.trim());
       const h: Block = { t: 'heading', level, inl, text: plainInline(inl) };
       if (aid && allowDirectives) h.aid = aid;
       if (hsl && allowDirectives) h.sl = hsl;
+      if (hpin !== undefined && allowDirectives) h.pin = hpin;
       out.push(h);
       i++;
       continue;
@@ -918,6 +1175,14 @@ function parseRaw(lines: string[], allowDirectives: boolean): (Block | RawDir)[]
   for (const [at, set] of last) {
     const b = out[at];
     if (b && b.sl === undefined) b.sl = set;
+  }
+  // Pin markers attach the same way (the later of two in a row wins, a
+  // heading's own marker wins over a lone one right above it).
+  const lastPin = new Map<number, PinMark>();
+  for (const [at, pin] of pinMarks) lastPin.set(at, pin);
+  for (const [at, pin] of lastPin) {
+    const b = out[at];
+    if (b && b.pin === undefined) b.pin = pin;
   }
   return out;
 }
@@ -1065,20 +1330,23 @@ function resolveDirectives(raw: (Block | RawDir)[]): Block[] {
     const name = ALIASES[r.name] || r.name;
     const body = () => parseBlocks(r.lines, false);
     // A figure and its explain, a question and its solution, are one block
-    // with one slide set: the marker before the first, else (misplaced) one
-    // between the two.
+    // with one slide set and one pin marker: the marker before the first,
+    // else (misplaced) one between the two.
     let sl = r.sl;
+    let pin = r.pin;
     const nextDir = (want: string): RawDir | null => {
       const nx = raw[i + 1];
       if (nx && nx.t === 'dir' && (ALIASES[nx.name] || nx.name) === want) {
         i++;
         if (sl === undefined) sl = nx.sl;
+        if (pin === undefined) pin = nx.pin;
         return nx;
       }
       return null;
     };
     const withSl = <T extends Block>(x: T): T => {
       if (sl !== undefined) x.sl = sl;
+      if (pin !== undefined) x.pin = pin;
       return x;
     };
     const titled = () => {

@@ -23,27 +23,27 @@ const eq = (name: string, got: unknown, want: unknown) =>
 // The index side gets plain text from searchIndex.ts cleanMath ("\times" is
 // written " x "); the reader types or pastes any of the other forms. A query
 // matches when its normal form is a substring of the entry's normal form.
-const INDEX = 'Performance Equation II T CPU = (IC x CPI) / f';
+const INDEX = 'Cost Equation II T total = (QTY x RATE) / f';
 const finds = (q: string, text = INDEX) => normSearch(text).includes(normSearch(q));
 
 // Multiplication
-for (const q of ['IC × CPI', 'IC x CPI', 'IC * CPI', 'IC \\times CPI', 'IC⋅CPI', 'ic×cpi', 'IC  ×  CPI', 'IC \\cdot CPI']) {
+for (const q of ['QTY × RATE', 'QTY x RATE', 'QTY * RATE', 'QTY \\times RATE', 'QTY⋅RATE', 'qty×rate', 'QTY  ×  RATE', 'QTY \\cdot RATE']) {
   ok(`multiply: "${q}" finds the formula`, finds(q), `${normSearch(q)} in ${normSearch(INDEX)}`);
 }
 eq('x between digits is a product', normSearch('4x10^9'), '4*10^9');
 eq('hex is not a product', normSearch('0x1f'), '0x1f');
 eq('x inside a word stays', normSearch('max index'), 'max index');
-eq('CPI_X keeps its subscript letter', normSearch('CPI_X'), 'cpi_x');
+eq('RATE_X keeps its subscript letter', normSearch('RATE_X'), 'rate_x');
 
 // Division
-for (const q of ['(IC × CPI) / f', '(IC x CPI) ÷ f', '(IC*CPI)/f', '\\frac{IC \\times CPI}{f}', '(IC \\times CPI) \\div f']) {
+for (const q of ['(QTY × RATE) / f', '(QTY x RATE) ÷ f', '(QTY*RATE)/f', '\\frac{QTY \\times RATE}{f}', '(QTY \\times RATE) \\div f']) {
   ok(`divide: "${q}" finds the formula`, finds(q), `${normSearch(q)} in ${normSearch(INDEX)}`);
 }
 
 // Comparisons
-const CMP = 'requires 0.85 <= 1.00 and CPI >= 1 and x != y';
+const CMP = 'requires 0.85 <= 1.00 and RATE >= 1 and x != y';
 for (const q of ['0.85 ≤ 1.00', '0.85 <= 1.00', '0.85 \\le 1.00', '0.85 \\leq 1.00']) ok(`le: "${q}"`, finds(q, CMP));
-for (const q of ['CPI ≥ 1', 'CPI >= 1', 'CPI \\ge 1', 'CPI \\geq 1']) ok(`ge: "${q}"`, finds(q, CMP));
+for (const q of ['RATE ≥ 1', 'RATE >= 1', 'RATE \\ge 1', 'RATE \\geq 1']) ok(`ge: "${q}"`, finds(q, CMP));
 for (const q of ['x ≠ y', 'x != y', 'x \\neq y', 'x \\ne y']) ok(`ne: "${q}"`, finds(q, CMP));
 ok('Unicode comparisons in the index', finds('a <= b', 'a ≤ b'));
 
@@ -56,28 +56,28 @@ eq('varepsilon is epsilon', normSearch('varepsilon'), 'epsilon');
 ok('Greek name finds the symbol text', finds('lambda', 'arrival rate λ = 4'));
 
 // Subscripts
-const SUB = 'Weighted CPI = sum of CPI_i x F_i';
-for (const q of ['CPI_i', 'CPI_{i}', 'CPIᵢ', '$CPI_i$', 'CPI_i × F_i', 'CPI_i x F_i']) ok(`subscript: "${q}"`, finds(q, SUB), `${normSearch(q)} in ${normSearch(SUB)}`);
-// "CPI i" is two query terms; each is found on its own
-ok('subscript as two words', normSearch('CPI i').split(' ').every((t) => normSearch(SUB).includes(t)));
+const SUB = 'Weighted RATE = sum of RATE_i x F_i';
+for (const q of ['RATE_i', 'RATE_{i}', 'RATEᵢ', '$RATE_i$', 'RATE_i × F_i', 'RATE_i x F_i']) ok(`subscript: "${q}"`, finds(q, SUB), `${normSearch(q)} in ${normSearch(SUB)}`);
+// "RATE i" is two query terms; each is found on its own
+ok('subscript as two words', normSearch('RATE i').split(' ').every((t) => normSearch(SUB).includes(t)));
 eq('superscript digits', normSearch('10⁹'), '10^9');
 
 // Spacing
-eq('spaces around operators go', normSearch('  T  =  IC × CPI / f '), 't=ic*cpi/f');
-eq('words keep single spaces', normSearch('Pipeline   Hazards'), 'pipeline hazards');
+eq('spaces around operators go', normSearch('  T  =  QTY × RATE / f '), 't=qty*rate/f');
+eq('words keep single spaces', normSearch('Weighted   Averages'), 'weighted averages');
 
 // Symbolic
-ok('IC × CPI is symbolic', isSymbolic('IC × CPI'));
-ok('CPI_i is symbolic', isSymbolic('CPI_i'));
-ok('forwarding is not symbolic', !isSymbolic('forwarding'));
-ok('a long sentence is not symbolic', !isSymbolic('why does the load use hazard need one stall = always'));
+ok('QTY × RATE is symbolic', isSymbolic('QTY × RATE'));
+ok('RATE_i is symbolic', isSymbolic('RATE_i'));
+ok('scheduling is not symbolic', !isSymbolic('scheduling'));
+ok('a long sentence is not symbolic', !isSymbolic('why does the second pass need one more step = always'));
 
 // Lecture numbers
 eq('range label', lectureNumbers('Lectures 18 to 20', 18), [18, 19, 20]);
 eq('pair label', lectureNumbers('Lectures 7 and 8', 7), [7, 8]);
 eq('single label', lectureNumbers('Lecture 13', 13), [13]);
 eq('no number in the label', lectureNumbers('Week one', 4), [4]);
-eq('part title', lectureNumbers('Lectures 21 to 43'), Array.from({ length: 23 }, (_, i) => 21 + i));
+eq('part title', lectureNumbers('Lectures 21 to 40'), Array.from({ length: 20 }, (_, i) => 21 + i));
 
 const AL = lectureAliases('Lectures 18 to 20', [18, 19, 20]);
 for (const q of ['lecture 18', 'l18', 'lec 18', '18 to 20', 'lecture 19', 'l20', 'lectures 18 to 20']) {
@@ -105,7 +105,7 @@ eq('a sentence is not a range', rangeQuery('cycle 4 to 5 stall'), null);
 // Slide aliases (UX round 3): every typed form of "L1, slide 8" means the
 // slide, before any lecture range reading; the compact "L18" is flagged as
 // unseparated so a lecture of that number can win
-const IDS = ['L1', 'L4', 'L7', 'L10', 'L12', 'L13', 'L14', 'L16', 'L18'];
+const IDS = ['L1', 'L3', 'L5', 'L9', 'L11', 'L15', 'L18'];
 for (const q of ['L1-8', 'L1 8', 'l1\u20138', 'L1 \u2013 8', 'L1:8', 'L1 slide 8', 'L1slide8', 'l1 - 8']) {
   eq(`slide alias "${q}"`, slideQuery(q, IDS), { id: 'L1', n: 8, sep: true });
   eq(`slide alias "${q}" after normalising`, slideQuery(normSearch(q), IDS), { id: 'L1', n: 8, sep: true });

@@ -2,7 +2,7 @@ import { memo, startTransition, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { BACK_TO, CONTINUE_TO, COURSE, DOC, LECTURES, partHref } from './lib/content';
 import type { Chapter } from './lib/content';
-import { settings, ui, useStore, themeTone } from './lib/store';
+import { resolveTheme, settings, ui, useStore, themeTone } from './lib/store';
 import { Blocks, Heading, Inl } from './components/Render';
 import { Sidebar, TopBar } from './components/Chrome';
 import { SidePanel } from './components/SidePanel';
@@ -21,6 +21,7 @@ import { installAnchorGuard, useTextSizeAnchor } from './lib/anchor';
 import { useScrollSpy } from './lib/scrollspy';
 import { useShortcuts } from './lib/shortcuts';
 import { useSlideSync } from './lib/slideSync';
+import { useSectionPins } from './lib/sectionPins';
 import { panel, usePanelLayout } from './lib/panel';
 import { chapterHeadEm, observeUnits, sectionEm } from './lib/units';
 import { cancelLanding } from './lib/jump';
@@ -137,7 +138,7 @@ export default function App() {
   const theme = useStore(settings, (s) => s.theme);
   const fs = useStore(settings, (s) => s.fs);
   // the side panel on the right (lib/panel.ts): open while the slide card or
-  // at least one pinned diagram is in it; is-folded while the contents are
+  // at least one pinned diagram (a reader's pin or the section pin) is in it; is-folded while the contents are
   // not a permanent rail (Focus, or the automatic fold below three columns)
   const hasSide = useStore(panel, (s) => s.open);
   const panelSlides = useStore(panel, (s) => s.slide);
@@ -181,13 +182,13 @@ export default function App() {
   // the notes units (lib/units.ts): which ones are near the viewport
   useEffect(() => observeUnits(document.querySelector('.article') || document), []);
 
-  // theme: resolve "system" and follow OS changes
+  // theme: html[data-theme] is the kind (resolving "system" and following OS
+  // changes), html[data-tone] the theme over its base (lib/themes.ts)
   useEffect(() => {
     const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const apply = () => {
-      const dark = theme === 'dark' || theme === 'night' || (theme === 'system' && !!mq && mq.matches);
       const root = document.documentElement;
-      root.setAttribute('data-theme', dark ? 'dark' : 'light');
+      root.setAttribute('data-theme', resolveTheme(theme));
       const tone = themeTone(theme);
       if (tone) root.setAttribute('data-tone', tone);
       else root.removeAttribute('data-tone');
@@ -215,6 +216,10 @@ export default function App() {
   // the slide that follows the reader (after the scrollspy, so the restored
   // place is already on screen when it first looks)
   useSlideSync();
+
+  // the figure the writer pinned beside a passage (lib/sectionPins.ts; no
+  // tracker on a page without {pin:} markers)
+  useSectionPins();
 
   // the side panel's layout, dividers and saved sizes
   usePanelLayout();

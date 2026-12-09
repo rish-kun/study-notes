@@ -185,7 +185,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding-inline: 7px; /* PR4: no orphan lecture on a second row (6px if L18 still wraps) */
+  padding-inline: 7px; /* PR4: no orphan lecture on a second row (6px if a long lecture label still wraps) */
 }
 .pr-status .grade-mark {
   width: 0.95em;

@@ -27,8 +27,8 @@
 //
 // The constants and the order of every step are ported from the reference
 // scripts (ratings/pdf-dark/colour/scripts/regions.mjs, proto/lib/
-// transforms.mjs and final/scripts/merged.mjs); final/golden.json "plans"
-// holds what they gave. Change a constant and the plans change with it.
+// transforms.mjs and final/scripts/merged.mjs, in the design record named in
+// template/README.md, Dark slides). Change a constant and the plans change with it.
 //
 // buildDarkMeta() is what build-slides.ts calls (a full build, or
 // --dark-meta alone); with previews it also writes contact sheets of the

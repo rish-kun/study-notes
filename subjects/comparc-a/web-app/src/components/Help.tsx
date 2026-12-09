@@ -3,6 +3,7 @@ import { MOD_CMD } from '../lib/shortcuts';
 import { IS_MAC, altKey } from '../lib/keys';
 import { HAS_SLIDES } from '../lib/slideSync';
 import { SLIDE_DARK_ON } from '../lib/slideTone';
+import { HAS_PIN_STRETCHES } from '../lib/sectionPins';
 import { Modal } from './Modal';
 import { IconClose } from './Icons';
 
@@ -29,7 +30,7 @@ const SHORTCUTS: [string[], string[], string][] = [
   [[altKey('P')], ['p'], 'Notes or Practice'],
   [[altKey('R')], ['r'], 'Notes or Revise'],
   [[altKey('F')], ['f'], 'Focus: hide or show the contents'],
-  [[altKey('T')], ['t'], 'Switch between light and dark'],
+  [[altKey('T')], ['t'], 'Switch between your light and dark theme'],
   [['+', '-'], [], 'Larger or smaller text'],
   [['Left', 'Right'], [], 'Previous or next figure or slide in the large view'],
 ];
@@ -43,6 +44,16 @@ const PIN_SHORTCUTS: [string[], string[], string][] = [
   [[altKey('O', true)], [], 'Open the selected pinned diagram large'],
   [['Enter'], [], 'On a pinned diagram: open it large'],
 ];
+
+// A page with figures the writer keeps beside passages (lib/sectionPins.ts):
+// Option D also keeps the one beside the passage, and Option H hides it
+const PIN_ROWS: [string[], string[], string][] = HAS_PIN_STRETCHES
+  ? [
+      [[altKey('D')], ['d'], 'Pin or unpin the diagram you are reading, or keep the one beside the passage'],
+      [[altKey('H')], ['h'], 'Hide or show the diagram beside this passage'],
+      ...PIN_SHORTCUTS.slice(1),
+    ]
+  : PIN_SHORTCUTS;
 
 // The side panel on the right (slides and pinned diagrams), always shown:
 // [modifier forms, single keys, what it does]
@@ -73,8 +84,8 @@ const SLIDE_SHORTCUTS: [string[], string[], string][] = [
   [['Enter'], [], 'In the large slide view: show it in the notes'],
 ];
 
-// Dark slides (lib/slideTone.ts): listed only where the page has them
-const SLIDE_TONE_ROW: [string[], string[], string] = [[altKey('T', true)], ['Shift T'], 'Slide colours: original or dark'];
+// Slide colours (lib/slideTone.ts): listed only where the page has dark slides
+const SLIDE_TONE_ROW: [string[], string[], string] = [[altKey('T', true)], ['Shift T'], 'Slide colours: light or dark'];
 const SLIDE_ROWS = SLIDE_DARK_ON ? [...SLIDE_SHORTCUTS.slice(0, -1), SLIDE_TONE_ROW, ...SLIDE_SHORTCUTS.slice(-1)] : SLIDE_SHORTCUTS;
 
 // The five tables share fixed columns (HS1); only the first shows its header
@@ -145,7 +156,7 @@ export function HelpDialog() {
         <h3 className="help-sub">Side panel</h3>
         <KeyTable rows={PANEL_SHORTCUTS} />
         <h3 className="help-sub">Pinned diagrams</h3>
-        <KeyTable rows={PIN_SHORTCUTS} />
+        <KeyTable rows={PIN_ROWS} />
         {HAS_SLIDES && (
           <>
             <h3 className="help-sub">Lecture slides</h3>

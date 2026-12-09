@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BRAND, CHAPTER_BY_ID, COURSE, DOC, LECTURES, TITLE_BY_ID, partHref } from '../lib/content';
 import type { Section } from '../lib/content';
 import type { Inline } from '../lib/parser';
-import { resolveTheme, settings, toggleFocus, toggleRevealAll, ui, useStore } from '../lib/store';
+import { resolveTheme, setTheme, settings, toggleFocus, toggleRevealAll, ui, useStore } from '../lib/store';
 import { toggleSolutions, useRevealAll } from '../lib/practiceReveal';
 import type { ThemeChoice } from '../lib/store';
+import { THEME_IDS, THEME_NAME } from '../lib/themes';
 import { goTo, setView } from '../lib/nav';
 import { lecturePos, resumeLecture, subSpy } from '../lib/scrollspy';
 import { LANDMARKS_BY_SEC } from '../lib/landmarks';
@@ -14,12 +15,15 @@ import type { FigDark } from '../lib/figPrefs';
 import { MOD_CMD } from '../lib/shortcuts';
 import { altKey } from '../lib/keys';
 import { HAS_SLIDES, markJump, toggleSlides, useSlidesShown } from '../lib/slideSync';
+import { toggleSecPins, useSecPinsRow } from '../lib/sectionPins';
 import { Inl } from './Render';
 import { TopNotice } from './LinkLayer';
 import { QueueChip } from './Practice';
 import { WIDGETS_SHOWN, widgetDomId } from './Widgets';
 import { OutLine } from './SlideRail';
 import { SlideColoursRow } from './SlideTone';
+import { SwatchPicker } from './SwatchPicker';
+import type { SwatchItem } from './SwatchPicker';
 import { panel } from '../lib/panel';
 import { cancelLanding } from '../lib/jump';
 import { IconChevron, IconClose, IconFocus, IconMenu, IconSearch, IconSlides } from './Icons';
@@ -43,7 +47,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
   );
 }
 
-// The theme on screen, following the operating system while the choice is "system".
+// The kind of theme on screen, following the operating system while the choice is "system".
 function useResolvedTheme(theme: ThemeChoice): 'light' | 'dark' {
   const [, bump] = useState(0);
   useEffect(() => {
@@ -56,6 +60,17 @@ function useResolvedTheme(theme: ThemeChoice): 'light' | 'dark' {
   return resolveTheme(theme);
 }
 
+const THEME_TIPS: Record<ThemeChoice, string> = {
+  system: 'Follow the system setting',
+  light: 'Light',
+  paper: 'Paper: warm cream page',
+  sepia: 'Sepia: tan page, brown ink',
+  dark: 'Dark',
+  dusk: 'Dusk: warm dark page, softer text',
+  night: 'Night: near black, softer text',
+  contrast: 'Contrast: black page, white text, strong borders',
+};
+
 function OptionsPanel() {
   const open = useStore(ui, (s) => s.options);
   const theme = useStore(settings, (s) => s.theme);
@@ -64,6 +79,10 @@ function OptionsPanel() {
   const focus = useStore(settings, (s) => s.focus);
   const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const figDark = useStore(figPrefs, (s) => s.dark);
+  // the figures the writer keeps beside passages (lib/sectionPins.ts): only on
+  // a page with {pin:} markers and a window wide enough for the side panel
+  const secPinsRow = useSecPinsRow();
+  const secPins = useStore(settings, (s) => s.secPins);
   const shown = useResolvedTheme(theme);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -86,13 +105,18 @@ function OptionsPanel() {
     };
   }, [open]);
 
-  const themes: [ThemeChoice, string, string][] = [
-    ['system', 'System', 'Follow the system setting'],
-    ['light', 'Light', 'Light'],
-    ['paper', 'Paper', 'Paper: warm cream page'],
-    ['dark', 'Dark', 'Dark'],
-    ['night', 'Night', 'Night: near black, softer text'],
-  ];
+  // the Theme picker (ratings/themes/SPEC.md 3): eight swatches in two rows,
+  // the light kinds on top, each in its own page and ink colours (styles.css)
+  const themes: SwatchItem<ThemeChoice>[] = (['system', ...THEME_IDS] as ThemeChoice[]).map((v) => ({
+    v,
+    label: THEME_NAME[v],
+    tip: THEME_TIPS[v],
+    swatch: (
+      <span className={`pick-swatch theme-swatch-${v}`} aria-hidden="true">
+        Aa
+      </span>
+    ),
+  }));
   // how diagrams look in the dark theme (lib/figPrefs.ts)
   const figStyles: [FigDark, string, string][] = [
     ['invert', 'Dark', 'Light lines on the dark page'],
@@ -142,28 +166,17 @@ function OptionsPanel() {
             </div>
           </div>
           <div className="opt-themes">
-            <span className="opt-label" id="opt-theme">
-              Theme
-            </span>
-            <div className="theme-picks" role="group" aria-labelledby="opt-theme">
-              {themes.map(([v, label, tip]) => (
-                <button
-                  key={v}
-                  type="button"
-                  className="theme-pick"
-                  aria-pressed={theme === v}
-                  title={tip}
-                  onClick={() => settings.set({ theme: v })}
-                >
-                  <span className={`theme-swatch theme-swatch-${v}`} aria-hidden="true">
-                    Aa
-                  </span>
-                  <span className="theme-pick-label">{label}</span>
-                </button>
-              ))}
+            <div className="opt-head">
+              <span className="opt-label" id="opt-theme">
+                Theme
+              </span>
+              <span className="opt-value" aria-hidden="true">
+                {theme === 'system' ? `${THEME_NAME.system} (${shown === 'dark' ? THEME_NAME.dark : THEME_NAME.light})` : THEME_NAME[theme]}
+              </span>
             </div>
+            <SwatchPicker labelId="opt-theme" value={theme} items={themes} onPick={setTheme} />
           </div>
-          {/* dark slides (lib/slideTone.ts): in every theme, since Light with dark slides is a real choice */}
+          {/* slide colours (lib/slideTone.ts): a choice of its own in every theme */}
           <SlideColoursRow />
           {shown === 'dark' && (
             <div className="opt-row">
@@ -183,6 +196,11 @@ function OptionsPanel() {
           <div className="opt-row">
             <Switch checked={revealAll} onChange={toggleSolutions} label="Show all solutions" />
           </div>
+          {secPinsRow && (
+            <div className="opt-row">
+              <Switch checked={secPins} onChange={toggleSecPins} label="Diagrams beside the text" />
+            </div>
+          )}
           {/* TB4: these two repeat top bar controls; shown only where the bar hides them */}
           <div className="opt-row opt-row-dup">
             <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus" />
@@ -230,11 +248,22 @@ function Crumb() {
     };
     fit();
     // the notice beside the crumb takes its width from the crumb: fit again
-    // when the crumb's own box changes, not only on a window resize
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    // when the crumb's own box changes, not only on a window resize. From the
+    // observer the fit waits for the next frame: fit() changes the crumb's own
+    // width (is-tight drops the chapter), and changing an observed box inside
+    // its own callback is the browser error "ResizeObserver loop completed
+    // with undelivered notifications" (themes QA2: the crumb coming back
+    // after a message in the status slot, tight again)
+    let raf = 0;
+    const fitLater = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fitLater) : null;
     ro?.observe(el);
     window.addEventListener('resize', fit);
     return () => {
+      cancelAnimationFrame(raf);
       ro?.disconnect();
       window.removeEventListener('resize', fit);
     };

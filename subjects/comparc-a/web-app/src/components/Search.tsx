@@ -53,7 +53,7 @@ const GROUPS: { id: GroupId; label: string; kinds: SearchKind[] }[] = [
 ];
 const GROUP_OF = {} as Record<SearchKind, GroupId>;
 for (const g of GROUPS) for (const k of g.kinds) GROUP_OF[k] = g.id;
-// A short symbolic query ("IC × CPI", "CPI_i") is most likely after a
+// A short symbolic query ("N × W", "W_i") is most likely after a
 // formula: its group comes first and its hits score higher (UX round 1).
 const SYMBOLIC_GROUPS = [GROUPS.find((g) => g.id === 'formula')!, ...GROUPS.filter((g) => g.id !== 'formula')];
 const SYMBOLIC_BOOST = 30;

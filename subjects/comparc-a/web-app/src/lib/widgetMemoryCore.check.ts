@@ -20,12 +20,12 @@ ok(sameShape({ cc: 4 }, { cc: null }) && sameShape({ cc: null }, { cc: 4 }), 'nu
 ok(sameShape({ xs: [1, 2] }, { xs: [3] }) && !sameShape({ xs: ['a'] }, { xs: [3] }), 'arrays by element kind');
 
 // restore choice
-const ex = { blocks: '32', ways: '1' };
-const e: Entry = { p: '{"preset":"l30-12"}', s: { blocks: '128', ways: '1' }, t: 1 };
-ok(JSON.stringify(pickRestore(e, '{"preset":"l30-12"}', 0, ex)) === '{"blocks":"128","ways":"1"}', 'restores the saved inputs on a plain load');
-ok(pickRestore(e, '{"preset":"l30-12"}', 3, ex) === null, 'a link preset on load wins');
+const ex = { items: '32', groups: '1' };
+const e: Entry = { p: '{"preset":"l3-12"}', s: { items: '128', groups: '1' }, t: 1 };
+ok(JSON.stringify(pickRestore(e, '{"preset":"l3-12"}', 0, ex)) === '{"items":"128","groups":"1"}', 'restores the saved inputs on a plain load');
+ok(pickRestore(e, '{"preset":"l3-12"}', 3, ex) === null, 'a link preset on load wins');
 ok(pickRestore(e, '{"preset":"other"}', 0, ex) === null, 'another authored preset starts from its example');
-ok(pickRestore({ ...e, s: { blocks: 128 } }, '{"preset":"l30-12"}', 0, ex) === null, 'a saved state of another shape is ignored');
+ok(pickRestore({ ...e, s: { items: 128 } }, '{"preset":"l3-12"}', 0, ex) === null, 'a saved state of another shape is ignored');
 ok(pickRestore(undefined, '{}', 0, ex) === null, 'nothing saved');
 
 // pruning

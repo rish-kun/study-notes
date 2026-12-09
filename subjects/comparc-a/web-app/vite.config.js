@@ -8,6 +8,7 @@ import { optimizeSvg } from './scripts/svg-optimize.ts';
 import { appConfig, loadProject } from './scripts/project-env.ts';
 import { courseIdOf, coursePrefsKey } from './src/lib/courseCore.ts';
 import { projectTone } from './src/lib/slideToneCore.ts';
+import { badgeIndexHtml, projectBadge } from './scripts/subject-icon.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, 'src');
@@ -119,7 +120,9 @@ function contentGlobBase() {
 // '' without a course: src/lib/courseCore.ts, UX round 5) and
 // %NOTES_SLIDE_TONE% (the reader's starting slide colours from the project's
 // slideDark.default, or 'off' when slideDark is false or there are no slides:
-// src/lib/slideToneCore.ts).
+// src/lib/slideToneCore.ts). The icon link (a 64 px data:image/png) becomes
+// the subject's icon: the default icon with a badge of iconBadge, or the
+// subject title's initials, in 64, 32 and 16 px (scripts/subject-icon.ts).
 function projectHtml() {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return {
@@ -128,11 +131,12 @@ function projectHtml() {
       const courseId = courseIdOf(project.course);
       const hasSlides = fs.existsSync(path.join(CONTENT_DIR, 'slides', 'index.json'));
       const slideTone = hasSlides ? projectTone(project.slideDark) : 'off';
-      return html
+      const out = html
         .replaceAll('%NOTES_TITLE%', esc(project.pageTitle))
         .replaceAll('%NOTES_STORE%', project.storagePrefix)
         .replaceAll('%NOTES_COURSE_PREFS%', courseId ? coursePrefsKey(courseId) : '')
         .replaceAll('%NOTES_SLIDE_TONE%', slideTone);
+      return badgeIndexHtml(out, projectBadge(project));
     },
   };
 }

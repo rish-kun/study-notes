@@ -175,6 +175,109 @@
   --switch-thumb: #e6e3dc;
 }
 
+/* Sepia: a tan page and dark brown ink, dimmer than Paper, for long sessions
+   in a bright room (data-theme="light" plus data-tone="sepia"). The blue
+   accent of the other light themes, a shade deeper for the darker page.
+   Tokens from ratings/themes/calc/tokens.mjs; lib/themes.check.ts holds
+   their contrast pairs. */
+[data-tone='sepia'] {
+  --bg: #e8dabb;
+  --surface: #efe4ca;
+  --surface-2: #dccba6;
+  --text: #2e2316;
+  --text-muted: #594a36;
+  --border: #c9b68f;
+  --accent: #1a527a;
+  --accent-soft: #d0d6cb;
+  --ok: #2f5a29;
+  --ok-soft: #d3d8ae;
+  --warn: #8f2f1f;
+  --warn-soft: #e8c6ad;
+  --amber: #6b4504;
+  --amber-soft: #e5ce98;
+  --violet: #57427d;
+  --violet-soft: #ddcfc0;
+  --hit: #cbd5a9;
+  --fault: #e3bda2;
+  --shadow-sm: 0 1px 2px rgba(70, 50, 20, 0.1), 0 2px 8px rgba(70, 50, 20, 0.07);
+  --paper: #f3ead4;
+  --paper-ink: #2e2316;
+  --paper-border: #c9b68f;
+  --shadow-lg: 0 12px 40px rgba(60, 42, 14, 0.22), 0 2px 8px rgba(60, 42, 14, 0.12);
+  --mark: #e6bb45;
+  --on-accent: #ffffff;
+  --scrim: rgba(45, 32, 12, 0.5);
+  --switch-thumb: #fff8ea;
+}
+
+/* Dusk: a warm dark page with softer text than Dark, for the evening
+   (data-theme="dark", so every dark rule applies). A blue link, slightly
+   greyed, since amber is already the warning colour. */
+[data-tone='dusk'] {
+  --bg: #1e1a16;
+  --surface: #26211c;
+  --surface-2: #302a24;
+  --text: #dcd2c2;
+  --text-muted: #a69a88;
+  --border: #40382f;
+  --accent: #93b7d1;
+  --accent-soft: #25303a;
+  --ok: #86bd8f;
+  --ok-soft: #202e20;
+  --warn: #e39484;
+  --warn-soft: #3b221d;
+  --amber: #d9aa5e;
+  --amber-soft: #362b15;
+  --violet: #b5a5dd;
+  --violet-soft: #2c2638;
+  --hit: #263b25;
+  --fault: #4b2721;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.26);
+  --paper: #ece4d5;
+  --paper-ink: #1d1c1a;
+  --paper-border: #473e34;
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --mark: #6a4f08;
+  --on-accent: #12181d;
+  --scrim: rgba(8, 6, 4, 0.55);
+  --switch-thumb: #efe7d8;
+}
+
+/* Contrast: black page, white text, borders that can be seen (4.9:1), no
+   soft shadows (data-theme="dark"). The page and the cards are both black,
+   so cards, the top bar and floating panels are told apart by their borders;
+   --shadow-lg is a 1px edge for the few floating surfaces that rely on a
+   shadow. */
+[data-tone='contrast'] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1a1a1a;
+  --text: #ffffff;
+  --text-muted: #cfcfcf;
+  --border: #7a7a7a;
+  --accent: #8fd0ff;
+  --accent-soft: #0b2a40;
+  --ok: #7ee2a0;
+  --ok-soft: #062b15;
+  --warn: #ffa198;
+  --warn-soft: #3d100c;
+  --amber: #ffc857;
+  --amber-soft: #352500;
+  --violet: #cbbcff;
+  --violet-soft: #211845;
+  --hit: #0e3a1e;
+  --fault: #521612;
+  --shadow-sm: none;
+  --paper: #ffffff;
+  --paper-ink: #000000;
+  --paper-border: #7a7a7a;
+  --shadow-lg: 0 0 0 1px #7a7a7a;
+  --mark: #6b5000;
+  --on-accent: #000000;
+  --scrim: rgba(0, 0, 0, 0.75);
+  --switch-thumb: #ffffff;
+}
+
 /* -------------------------------------------------------------------- base */
 
 *,
@@ -516,53 +619,102 @@ kbd {
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
-/* the theme picker: one swatch per theme, drawn in that theme's own page and
-   ink colours (fixed values, so every swatch looks the same in any theme) */
+/* the panel grows with the two swatch grids: it keeps inside the window and
+   scrolls in itself (ratings/themes/SPEC.md 3.1) */
+.options-panel {
+  max-height: calc(100vh - var(--topbar-h) - 20px);
+  max-height: calc(100dvh - var(--topbar-h) - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* the Theme and Slide colours pickers (components/SwatchPicker.tsx): a head
+   line (label left, the current value right) and a grid of four columns,
+   light kinds on the top row and dark kinds on the bottom row */
 .opt-themes {
   display: grid;
   gap: 8px;
 }
-.theme-picks {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+.opt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
 }
-.theme-pick {
+/* the value line goes under the label when the two do not fit one line,
+   and ends in an ellipsis if even a line of its own is too short */
+.opt-value {
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+/* four columns always (Up and Down move a row of four); a column may be
+   narrower than its word, which then ends in an ellipsis */
+.swatch-grid {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 6px;
+}
+.swatch-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 4px;
+  min-width: 0;
   padding: 0;
   color: var(--text-muted);
   font-size: var(--t-micro);
   font-weight: 500;
 }
-.theme-pick:hover,
-.theme-pick[aria-pressed='true'] {
+.swatch-pick:hover,
+.swatch-pick[aria-checked='true'] {
   color: var(--text);
 }
-.theme-swatch {
+.swatch-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.swatch-pick[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.swatch-pick[aria-disabled='true']:hover {
+  color: var(--text-muted);
+}
+/* a swatch's picture: fixed colours, so it looks the same in every theme
+   (named pick-swatch: .swatch is the cache trace legend's square) */
+.pick-swatch {
   display: grid;
   place-items: center;
   width: 100%;
   height: 34px;
   border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35);
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
 }
-.theme-pick[aria-pressed='true'] .theme-swatch {
+.swatch-pick[aria-checked='true'] .pick-swatch {
   box-shadow:
     inset 0 0 0 1px rgba(128, 128, 128, 0.35),
     0 0 0 2px var(--surface),
     0 0 0 4px var(--accent);
 }
-.theme-pick:focus-visible {
+/* keyboard focus is always on the chosen swatch, so it needs its own mark outside the ring */
+.swatch-pick:focus-visible {
   outline: none;
 }
-.theme-pick:focus-visible .theme-swatch {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.swatch-pick:focus-visible .pick-swatch {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 .theme-swatch-system {
   background: linear-gradient(135deg, #fbfaf7 50%, #15171a 50%);
@@ -576,13 +728,69 @@ kbd {
   background: #f4ecd8;
   color: #3a2e21;
 }
+.theme-swatch-sepia {
+  background: #e8dabb;
+  color: #2e2316;
+}
 .theme-swatch-dark {
   background: #15171a;
   color: #e9e6e0;
 }
+.theme-swatch-dusk {
+  background: #1e1a16;
+  color: #dcd2c2;
+}
 .theme-swatch-night {
   background: #0b0b0c;
   color: #d8d5ce;
+}
+.theme-swatch-contrast {
+  background: #000000;
+  color: #ffffff;
+}
+/* a tiny slide: the paper, a heading bar, three ink lines and a filled box,
+   in the colours that slide colour gives a white page, black ink, a blue
+   heading and a gold fill (lib/slideDark.check.ts holds the dark ones) */
+.slide-swatch {
+  --p: #ffffff;
+  --i: #1d1c1a;
+  --h: #0070c0;
+  --f: #ffc000;
+  background:
+    linear-gradient(var(--h), var(--h)) 6px 6px / 26px 4px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 14px / 30px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 19px / 22px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 6px 24px / 26px 2px no-repeat,
+    linear-gradient(var(--f), var(--f)) right 6px top 13px / 13px 13px no-repeat,
+    var(--p);
+}
+.slide-swatch.is-narrow {
+  background:
+    linear-gradient(var(--h), var(--h)) 5px 6px / 14px 4px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 14px / 16px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 19px / 12px 2px no-repeat,
+    linear-gradient(var(--i), var(--i)) 5px 24px / 14px 2px no-repeat,
+    linear-gradient(var(--f), var(--f)) right 5px top 13px / 9px 9px no-repeat,
+    var(--p);
+}
+.slide-swatch-paper { --p: #f4ecd8; --i: #1c1a16; --h: #0068a3; --f: #f4b200; }
+.slide-swatch-sepia { --p: #e8dabb; --i: #1a1813; --h: #00608d; --f: #e8a400; }
+.slide-swatch-dark { --p: #1c1f23; --i: #e9e6e0; --h: #72b7fb; --f: #814d00; }
+.slide-swatch-dusk { --p: #26211c; --i: #dcd2c2; --h: #5dacf7; --f: #734400; }
+.slide-swatch-night { --p: #131416; --i: #d8d5ce; --h: #5cacf9; --f: #734400; }
+.slide-swatch-contrast { --p: #000000; --i: #ffffff; --h: #75baff; --f: #814d00; }
+/* Match theme: the notes (the theme on screen) beside the slide it resolves to */
+.match-swatch {
+  grid-template-columns: 20px 1fr;
+  place-items: stretch;
+}
+.match-notes {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.68rem;
 }
 .opt-row {
   display: flex;
@@ -598,15 +806,6 @@ kbd {
 .opt-label {
   color: var(--text-muted);
   font-size: var(--t-ui);
-}
-/* a stacked row whose segmented control fills the panel's width ("Slide
-   colours", components/SlideTone.tsx): three text buttons fit at every text size */
-.opt-stack .seg-fill {
-  display: flex;
-}
-.opt-stack .seg-fill button {
-  flex: 1 1 auto;
-  padding-inline: 6px;
 }
 .seg button:disabled {
   opacity: 0.45;
@@ -2029,8 +2228,15 @@ h4.heading {
   .seg button {
     padding-inline: 9px;
   }
+  /* the panel is placed in the window, not under Aa: it stays whole even
+     when the bar is wider than the window (ratings/themes/impl/FIX1.md 1) */
   .options-panel {
+    position: fixed;
+    top: calc(var(--topbar-h) + 4px);
+    right: 8px;
     width: min(296px, calc(100vw - 16px));
+    max-height: calc(100vh - var(--topbar-h) - 12px);
+    max-height: calc(100dvh - var(--topbar-h) - 12px);
   }
   .callout,
   .qa-q,
@@ -2049,6 +2255,36 @@ h4.heading {
   }
   .help-row dt {
     width: 7.2em;
+  }
+}
+/* a phone: the bar's controls add up to about 434px, so they did not fit a
+   390px window and Aa sat outside it (ratings/themes/impl/FIX1.md 1). Focus
+   leaves the bar (the Aa panel repeats it below 1181px), the spacing
+   tightens, and the view group is the one item that may shrink, its words
+   ending in an ellipsis before anything is pushed off the window. */
+@media (max-width: 480px) {
+  .topbar {
+    gap: 4px;
+  }
+  .topbar .focus-btn {
+    display: none;
+  }
+  .topbar .view-seg,
+  .topbar .search-btn {
+    margin-right: 0;
+  }
+  .topbar .view-seg {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .topbar .view-seg button {
+    min-width: 0;
+    padding-inline: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .search-btn {
+    width: var(--ctl-h);
   }
 }
 

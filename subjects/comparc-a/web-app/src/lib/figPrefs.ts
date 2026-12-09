@@ -5,9 +5,11 @@
 // html[data-fig-dark] (figures.css reads it) and kept under its own key. The
 // stored value keeps its old name "invert".
 //
-// useDiagramUrl(id) gives the image URL for the current theme and style. An
-// image showing the dark palette carries data-tone="dark" (set by
-// markTone once it has loaded), so figures.css applies no filter to it.
+// useDiagramUrl(id) gives the image URL for the current theme and style: in
+// a dark theme with the style "invert", the palette of that theme (Dusk and
+// Contrast have their own, Dark and Night share Dark's; ratings/themes/
+// SPEC.md 5.4). An image showing any dark palette carries data-tone="dark"
+// (set by markTone once it has loaded), so figures.css applies no filter to it.
 
 import { diagramUrl } from './content';
 import type { DiagramTone } from './content';
@@ -60,36 +62,45 @@ export function setFigDark(v: FigDark): void {
 
 /* ------------------------------------------------------- tone of diagrams */
 
-function readThemeDark(): boolean {
+// The palette a dark theme draws diagrams in: Dusk and Contrast their own,
+// Dark and Night Dark's.
+type DarkTone = Exclude<DiagramTone, 'light'>;
+function readTheme(): DarkTone | null {
   try {
-    return document.documentElement.getAttribute('data-theme') === 'dark';
+    const root = document.documentElement;
+    if (root.getAttribute('data-theme') !== 'dark') return null;
+    const tone = root.getAttribute('data-tone');
+    return tone === 'dusk' || tone === 'contrast' ? tone : 'dark';
   } catch {
-    return false;
+    return null;
   }
 }
 
-// The theme actually on screen, read from html[data-theme] (index.html and
-// App.tsx set it, also for the "system" choice).
-const themeDark = createStore<{ dark: boolean }>({ dark: readThemeDark() });
+// The theme actually on screen, read from html[data-theme] and
+// html[data-tone] (index.html and App.tsx set them, also for the "system"
+// choice): null in a light theme.
+const themeDark = createStore<{ dark: DarkTone | null }>({ dark: readTheme() });
 try {
   new MutationObserver(() => {
-    const dark = readThemeDark();
+    const dark = readTheme();
     if (dark !== themeDark.get().dark) themeDark.set({ dark });
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-tone'] });
 } catch {
   /* no document (node checks) */
 }
 
+const toneOf = (dark: DarkTone | null, style: FigDark): DiagramTone => (dark && style === 'invert' ? dark : 'light');
+
 /** The palette diagrams are drawn in right now. */
 export function diagramTone(): DiagramTone {
-  return themeDark.get().dark && figPrefs.get().dark === 'invert' ? 'dark' : 'light';
+  return toneOf(themeDark.get().dark, figPrefs.get().dark);
 }
 
 /** Follows the theme and the diagram style. */
 export function useDiagramTone(): DiagramTone {
   const dark = useStore(themeDark, (s) => s.dark);
   const style = useStore(figPrefs, (s) => s.dark);
-  return dark && style === 'invert' ? 'dark' : 'light';
+  return toneOf(dark, style);
 }
 
 /** The URL of a diagram for the current theme and diagram style (contract K9). */
@@ -99,14 +110,14 @@ export function useDiagramUrl(id: string): string | null {
 
 /**
  * onLoad handler for a diagram <img> whose src was chosen for `tone`: marks
- * the image with data-tone="dark" once the dark palette is on screen, and
+ * the image with data-tone="dark" once a dark palette is on screen, and
  * clears the mark otherwise. Doing it on load (not on render) means the old
  * picture keeps its look until the new one is ready, so a theme switch never
  * flashes an unfiltered or doubly filtered frame.
  */
 export function markTone(tone: DiagramTone): (e: { currentTarget: HTMLImageElement }) => void {
   return (e) => {
-    if (tone === 'dark') e.currentTarget.setAttribute('data-tone', 'dark');
+    if (tone !== 'light') e.currentTarget.setAttribute('data-tone', 'dark');
     else e.currentTarget.removeAttribute('data-tone');
   };
 }

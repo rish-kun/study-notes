@@ -15,8 +15,9 @@
 // letterboxed slide.
 //
 // Dark slides (ratings/pdf-dark/final/SPEC.md, 3.4): what a layer shows is the
-// slide and its variant together (original, or dark in the dark or night
-// palette, from lib/slideTone.ts). A dark layer's image is a blob: URL made by
+// slide and its variant together (original, or dark in the palette of the
+// slide colour on screen, from lib/slideTone.ts; a light slide colour is a
+// CSS tint over the original, ratings/themes/SPEC.md 4.2). A dark layer's image is a blob: URL made by
 // lib/slideDarkUrl.ts; while it is made the old layer stays drawn, exactly as
 // while an image decodes, and a change of variant on the same slide is an
 // ordinary crossfade. A dark layer carries data-dk (the box too, while it is
@@ -137,7 +138,11 @@ export function SlideImage({ k, className, onAspect }: { k: string; className?: 
   const held = useRef<[string, string]>(['', '']);
   // the dark image asked for: aborted when the element moves on, so a slide
   // stepped past is not made (lib/slideDarkQueue.ts)
-  const asked = useRef<AbortController | null>(null);
+  const asked = useRef<{ ac: AbortController; palette: string } | null>(null);
+  // a dark image still being made when the slide turned light (a light look
+  // or theme on the way back to a dark one): kept wanted, so the return finds
+  // it made or nearly so; let go on another slide or palette (FIX1.md 2)
+  const parked = useRef<{ ac: AbortController; palette: string } | null>(null);
   const aspectCb = useRef(onAspect);
   aspectCb.current = onAspect;
   const look = useSlideLook(k);
@@ -155,8 +160,24 @@ export function SlideImage({ k, className, onAspect }: { k: string; className?: 
     const instant = (!sameSlide && consumeInstant(k)) || mount || !motionOK();
     shown.current = id;
     const t = ++token.current;
-    asked.current?.abort();
+    const prev = asked.current;
     asked.current = null;
+    if (prev) {
+      if (sameSlide && !look.dk) {
+        parked.current?.ac.abort();
+        parked.current = prev;
+      } else prev.ac.abort();
+    }
+    const park = parked.current;
+    if (park && !(sameSlide && (!look.dk || look.palette === park.palette))) {
+      park.ac.abort();
+      parked.current = null;
+    }
+    // the parked want goes once this effect has wanted the same job again
+    const unpark = () => {
+      parked.current?.ac.abort();
+      parked.current = null;
+    };
     const imgs = [a, b];
     const ni = 1 - front.current;
     const cur = imgs[front.current];
@@ -201,7 +222,7 @@ export function SlideImage({ k, className, onAspect }: { k: string; className?: 
         void getComputedStyle(next).opacity;
         if (instant) box.setAttribute('data-instant', '');
         else box.removeAttribute('data-instant');
-        // the box's data-dk lifts Paper's cream overlay, which covers both
+        // the box's data-dk lifts a light look's tint overlay, which covers both
         // layers: a dark slide fading in over a creamed original takes it off
         // only once the fade is over (else the outgoing original flashes pure
         // white); an original coming in puts it back at once
@@ -237,12 +258,13 @@ export function SlideImage({ k, className, onAspect }: { k: string; className?: 
       if (hit) load(hit);
       else {
         const ac = new AbortController();
-        asked.current = ac;
+        asked.current = { ac, palette: look.palette };
         void darkUrl(k, look.palette, 'full', ac.signal).then((url) => {
           // a null result (dark slides unavailable) shows the original
           if (t === token.current) load(url || '');
         });
       }
+      unpark();
     }
     warmAround(k);
   }, [k, look.dk, look.palette]);
@@ -252,8 +274,10 @@ export function SlideImage({ k, className, onAspect }: { k: string; className?: 
   useLayoutEffect(
     () => () => {
       token.current++;
-      asked.current?.abort();
+      asked.current?.ac.abort();
       asked.current = null;
+      parked.current?.ac.abort();
+      parked.current = null;
       for (const url of held.current) if (url) release(url);
       held.current = ['', ''];
     },
@@ -350,7 +374,10 @@ export function Scrubber({ shown, read, sec }: { shown: string; read: string; se
       </div>
       {hk && SLIDES[hk] && (
         <div className="sl-thumb" style={arStyle(SLIDES[hk].ar, { left: thumbLeft })} aria-hidden="true">
-          <SlideThumb k={hk} alt="" decoding="async" />
+          {/* its own box, so a light slide colour tints the thumbnail alone (slides.css) */}
+          <span className="sl-thumb-img">
+            <SlideThumb k={hk} alt="" decoding="async" />
+          </span>
           <span className="sl-thumb-n">Slide {slideNumber(hk)}</span>
         </div>
       )}

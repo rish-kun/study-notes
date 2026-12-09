@@ -52,6 +52,7 @@ import { altKey } from './keys';
 import { pinCount, pins } from './pins';
 import { onUnitsNear, unitOf } from './units';
 import { isLanding, onLanded } from './jump';
+import { noteJump, sectionPin } from './sectionPins';
 
 export { HAS_SLIDES, followReading, showSlide, slideState, stepSlide };
 export type { SlideState };
@@ -361,10 +362,11 @@ const JUMP_MS = 600; // ms after a programmatic jump during which the landing co
 let jumpUntil = 0;
 let poke: (() => void) | null = null;
 
-/** Call right before a programmatic jump (contents, search, Back, j and k): the landing commits at once. */
+/** Call right before a programmatic jump (contents, search, Back, j and k): the landing commits at once (the slide, and the section pin of lib/sectionPins.ts). */
 export function markJump(): void {
   jumpUntil = performance.now() + JUMP_MS;
   poke?.();
+  noteJump();
 }
 
 function dialogOpen(): boolean {
@@ -766,10 +768,13 @@ function slideRail(on: boolean) {
 }
 
 function installSlidesMotion(): () => void {
-  // pinned diagrams (lib/pins.ts) open the side panel the same way
-  // (the slide folded away in Practice and Revise does not count; a view
-  // switch itself is not animated, it only updates the baseline)
-  const wide = () => (HAS_SLIDES && settings.get().slides && !slideState.get().out && !slideFoldedHere()) || (pinCount() > 0 && !pinsFoldedHere());
+  // pinned diagrams (lib/pins.ts) and a section pin (lib/sectionPins.ts)
+  // open the side panel the same way (the slide folded away in Practice and
+  // Revise does not count; a view switch itself is not animated, it only
+  // updates the baseline, and neither is a section pin's change marked
+  // instant: on load and on coming back to Notes)
+  const wide = () =>
+    (HAS_SLIDES && settings.get().slides && !slideState.get().out && !slideFoldedHere()) || (pinCount() > 0 && !pinsFoldedHere()) || !!sectionPin.get().shown;
   let prev = wide();
   const check = () => {
     const next = wide();
@@ -784,6 +789,10 @@ function installSlidesMotion(): () => void {
   const u5 = ui.subscribe(() => {
     prev = wide();
   });
+  const u6 = sectionPin.subscribe(() => {
+    if (sectionPin.get().instant) prev = wide();
+    else check();
+  });
   return () => {
     u1();
     u2();
@@ -791,6 +800,7 @@ function installSlidesMotion(): () => void {
     u4();
     u4b();
     u5();
+    u6();
     window.clearTimeout(animTimer);
     document.documentElement.removeAttribute('data-sl-anim');
     if (flipAnim) flipAnim.cancel();

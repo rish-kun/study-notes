@@ -766,8 +766,8 @@ function withCurated(search: SearchEntry[]): SearchEntry[] {
 }
 
 // The lines of a deck's slide text worth showing (finesse SE3): the footer
-// lines that repeat on more than half of the deck's slides ("Computer
-// Architecture CS F342 BITS Pilani, Pilani Campus") and the bare slide number
+// lines that repeat on more than half of the deck's slides (a course code
+// and the institute's name, for example) and the bare slide number
 // are dropped, and a list dash that starts a line becomes "; " between the
 // fragments, so a snippet reads "will be...; Issues affecting ...".
 function deckLines(keys: string[]): (key: string) => string {
@@ -879,7 +879,7 @@ function lectureEntries(): SearchEntry[] {
 }
 
 // Every entry is matched in the normal form of lib/searchNorm.ts (the query
-// gets the same), so "IC × CPI", "IC x CPI" and "IC \times CPI" all meet.
+// gets the same), so "N × W", "N x W" and "N \times W" all meet.
 export const SEARCH: SearchEntry[] = [...lectureEntries(), ...withCurated(buildSearch()), ...slideEntries()].map((e) => ({
   ...e,
   lower: normSearch(e.lower),

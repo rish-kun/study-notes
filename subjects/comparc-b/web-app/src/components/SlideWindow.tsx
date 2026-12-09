@@ -54,12 +54,14 @@ import {
   saveOutFlag,
   shortHash,
 } from '../lib/slideLink';
-import type { DeckLink, DeckStatus, LinkStats, Via, WireState } from '../lib/slideLink';
+import type { DeckLink, DeckStatus, LinkStats, Via, WireLook, WireState, WireTone } from '../lib/slideLink';
 import { COURSE_ID } from '../lib/coursePrefs';
 import { decodeHop, hopDeckUrl, hopGo, hopHere } from '../lib/courseCore';
 import { Scrubber, SlideImage, heldText, slideLabel } from './SlideRail';
 import { SlideOrigToggle } from './SlideTone';
 import { SLIDE_DARK_ON, setRemoteTone, setSlideOriginal, slideTone } from '../lib/slideTone';
+import type { SlideLook } from '../lib/slideTone';
+import { themeOnScreen, themeTone } from '../lib/themes';
 import { IconNext, IconPrev } from './Icons';
 import { IS_MAC, MOD_CMD, altKey, keyHint } from '../lib/keys';
 import { inFullscreen, toggleFullscreen } from '../lib/fullscreen';
@@ -105,9 +107,10 @@ export function startNotesLink(): void {
     return slideAspect(s.key || s.readKey || SLIDE_ORDER[0] || '');
   });
   const theme = (): 'light' | 'dark' => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-  const tone = (): 'paper' | 'night' | undefined => {
-    const t = document.documentElement.getAttribute('data-tone');
-    return t === 'paper' || t === 'night' ? t : undefined;
+  // the tone of the theme on screen (lib/themes.ts), so a stray attribute is never sent
+  const tone = (): WireTone | undefined => {
+    const root = document.documentElement;
+    return themeTone(themeOnScreen(root.getAttribute('data-theme'), root.getAttribute('data-tone'))) ?? undefined;
   };
 
   // remember in this tab whether the slides are out (the reload case)
@@ -136,8 +139,10 @@ export function startNotesLink(): void {
         view: ui.get().view,
         theme: theme(),
         ...(tone() ? { tone: tone() } : {}),
-        // dark slides (lib/slideTone.ts): the variant this window resolved, and the shown slide's "Original"
+        // slide colours (lib/slideTone.ts): the look this window resolved, whether
+        // it shows slides dark, and the shown slide's "Original"
         ...(SLIDE_DARK_ON && d.dark ? { slides: 'dark' as const } : {}),
+        look: d.look as WireLook, // always, Original too (lib/slideLink.ts)
         ...(SLIDE_DARK_ON && s.key && d.orig[s.key] ? { orig: true as const } : {}),
       };
     },
@@ -246,7 +251,8 @@ function deckFollow() {
 // which owns the list (its state holds back until it has applied this)
 function deckOrig(key: string, on: boolean) {
   if (!SLIDES[key] || deckUi.get().status !== 'linked') return;
-  setRemoteTone(slideTone.get().dark, key, on);
+  const d = slideTone.get();
+  setRemoteTone(d.look, d.dark, key, on);
   deckLink?.intent({ t: 'orig', key, on });
 }
 
@@ -255,7 +261,7 @@ function deckGoto(key: string) {
   deckLink?.intent({ t: 'goto', key });
 }
 
-function setTheme(t: 'light' | 'dark', tone?: 'paper' | 'night') {
+function setTheme(t: 'light' | 'dark', tone?: WireTone) {
   const root = document.documentElement;
   if (root.getAttribute('data-theme') !== t) root.setAttribute('data-theme', t);
   if (tone) {
@@ -281,7 +287,11 @@ function applyRemote(st: WireState) {
     if (ui.get().view !== st.view) ui.set({ view: st.view });
   });
   setTheme(st.theme, st.tone);
-  setRemoteTone(st.slides === 'dark', st.key, st.orig === true);
+  // a state without `look` (a notes page built before the eight slide
+  // colours of ratings/themes/SPEC.md) gets that page's picture: Dark,
+  // Night's paper in Night, cream in Paper, else the original
+  const look: SlideLook = st.look ?? (st.slides === 'dark' ? (st.tone === 'night' ? 'night' : 'dark') : st.tone === 'paper' ? 'paper' : 'original');
+  setRemoteTone(look, st.slides === 'dark', st.key, st.orig === true);
 }
 
 /**

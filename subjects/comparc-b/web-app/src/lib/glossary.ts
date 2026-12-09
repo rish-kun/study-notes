@@ -82,7 +82,7 @@ const TOO_COMMON = new Set([
 
 // Context rules for running prose (UX round 1, finding 4). The marks are
 // found by plain word matching, which cannot tell a term from the same word
-// used in its ordinary sense ("and" the MIPS instruction against "and" the
+// used in its ordinary sense ("and" an instruction name against "and" the
 // conjunction, "a way of the cache" against "in the same way"). So:
 //
 //  1. A term written in bold only as code (**`and`**, **`add`**) names an

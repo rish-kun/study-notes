@@ -2,8 +2,8 @@
 //
 // With "Hide answers in recaps" on, each ==answer== of a recap card is a
 // blurred blank. The same answer can still show elsewhere in its row: a link
-// in the Where column labelled "Forwarding" beside the hidden "forwarding",
-// or "one stall" beside a hidden cycle count of 1. rowEchoes() finds those
+// in the Where column labelled "Round robin" beside the hidden "round robin",
+// or "one switch" beside a hidden cycle count of 1. rowEchoes() finds those
 // repeats in one table row and rewrites the row's cells:
 //
 //   echo      a run of plain text that repeats answer i (the same words, or a
