@@ -35,7 +35,7 @@ page.
 - **Permissions:** `storage` only. No host permissions, no background script,
   no remote code, no network requests of its own.
 - **Where it runs:** content scripts on the notes pages
-  (`https://rish-kun.github.io/*`, `http://localhost/*`, `http://127.0.0.1/*`,
+  (`https://rish-kun.github.io/study-notes/*`, `http://localhost/*`, `http://127.0.0.1/*`,
   and `file:///*` when you allow file URLs) and on `https://chatgpt.com/*` and
   `https://claude.ai/*`.
 - **On a notes page** it sets `data-sn-helper="1"` on `<html>` so the page
@@ -166,3 +166,7 @@ and reload the extension.
   the helper takes a real attachment for a failure, tries again, and the
   slide can be attached more than once (remove the extra ones), with the note
   as well. Update `preview` then.
+
+## Trust boundary
+
+The helper accepts a hand-off (a slide, and for a long selection the prompt text) only from pages it runs on: the study notes site path (`https://rish-kun.github.io/study-notes/*`), `localhost` and `127.0.0.1` (testing), and local files (saved offline copies, only when "Allow access to file URLs" is on). Any page there could hand over text that the helper then types into the ChatGPT or Claude message box. It never presses Send, so the reader always sees the prompt first. To narrow it further, remove the `localhost`, `127.0.0.1` or `file:///*` lines from `manifest.json` and reload the extension. A site at another address needs its exact path added here.
