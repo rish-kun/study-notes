@@ -39,7 +39,13 @@
   .save { color: var(--accent); text-decoration: none; }
   .save:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .zipline { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
   .zipnote { color: var(--muted); }
+  .zipnote:empty { display: none; }
+  .zipbar { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .zipbar .track { flex: none; width: 9rem; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+  .zipbar .fill { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .2s linear; }
+  @media (prefers-reduced-motion: reduce) { .zipbar .fill { transition: none; } }
   .empty { color: var(--muted); }
   .how { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
   .how h2 { margin: 0 0 .4rem; font: 600 1rem/1.3 var(--sans); color: var(--ink); }
@@ -64,7 +70,7 @@
       <p class="sub">Lectures 1 to 43</p>
       <p class="meta">36.5 MB · 2 parts · Updated <time datetime="2026-12-09">9 Dec 2026</time></p>
       <p class="actions"><a class="open" href="comparc-a/">Open notes</a></p>
-      <p class="saves"><a class="save" href="comparc-a/index.html" download="CompArch_Notes_L1_L20.html" data-zip="[{&quot;href&quot;:&quot;comparc-a/index.html&quot;,&quot;name&quot;:&quot;CompArch_Notes_L1_L20.html&quot;},{&quot;href&quot;:&quot;comparc-b/index.html&quot;,&quot;name&quot;:&quot;CompArch_Notes_L21_L43.html&quot;}]" data-folder="Computer Architecture notes" data-date="2026-12-09">Save for offline (.zip)</a> <span class="zipnote" role="status"></span><br>or one part at a time: <a class="save" href="comparc-a/index.html" download="CompArch_Notes_L1_L20.html">Part 1</a>, <a class="save" href="comparc-b/index.html" download="CompArch_Notes_L21_L43.html">Part 2</a></p>
+      <p class="saves"><span class="zipline"><a class="save" href="comparc-a/index.html" download="CompArch_Notes_L1_L20.html" data-zip="[{&quot;href&quot;:&quot;comparc-a/index.html&quot;,&quot;name&quot;:&quot;CompArch_Notes_L1_L20.html&quot;,&quot;bytes&quot;:20892485},{&quot;href&quot;:&quot;comparc-b/index.html&quot;,&quot;name&quot;:&quot;CompArch_Notes_L21_L43.html&quot;,&quot;bytes&quot;:17424895}]" data-folder="Computer Architecture notes" data-date="2026-12-09">Save for offline (.zip)</a><span class="zipnote" role="status"></span></span><br>or one part at a time: <a class="save" href="comparc-a/index.html" download="CompArch_Notes_L1_L20.html">Part 1</a>, <a class="save" href="comparc-b/index.html" download="CompArch_Notes_L21_L43.html">Part 2</a></p>
     </li>
     <li class="card">
       <h2><a href="os/">Operating Systems</a></h2>
@@ -87,18 +93,20 @@
   <footer>2 subjects, last updated 9 Dec 2026.</footer>
 </main>
 <script>
-// Save for offline (.zip): fetch every part of the course from this site and hand over one zip
-// (stored, not compressed: the pages are mostly WebP and already compressed). Nothing leaves the browser.
+// Save for offline (.zip): download every part of the course from this site into the browser and
+// hand over one zip (stored, not compressed: the pages are mostly WebP, already compressed). The
+// zip is made here on the reader's computer; nothing is sent anywhere. While it runs, the link's
+// line becomes one progress bar with "Downloading 45%, 17 of 38 MB".
 (function () {
   if (!window.fetch || !window.Blob || !window.TextEncoder || !window.URL) return;
   var T = new Uint32Array(256);
   for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
-  function crc(b) { var c = 0xffffffff; for (var i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  function crcAdd(c, b) { for (var i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return c; }
   function zip(files, date) {
     var d = String(date || '1980-01-01').split('-'), dt = ((+d[0] - 1980) << 9) | (+d[1] << 5) | +d[2];
     var parts = [], dir = [], off = 0, dirLen = 0, enc = new TextEncoder();
     files.forEach(function (f) {
-      var nm = enc.encode(f.name), sum = crc(f.data), len = f.data.length;
+      var nm = enc.encode(f.name), sum = f.crc, len = f.size;
       var h = new DataView(new ArrayBuffer(30 + nm.length));
       h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, dt, true);
       h.setUint32(14, sum, true); h.setUint32(18, len, true); h.setUint32(22, len, true); h.setUint16(26, nm.length, true);
@@ -107,38 +115,68 @@
       e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(14, dt, true);
       e.setUint32(16, sum, true); e.setUint32(20, len, true); e.setUint32(24, len, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
       new Uint8Array(e.buffer).set(nm, 46);
-      parts.push(h.buffer, f.data); dir.push(e.buffer); off += 30 + nm.length + len; dirLen += 46 + nm.length;
+      parts.push(h.buffer); parts = parts.concat(f.chunks); dir.push(e.buffer); off += 30 + nm.length + len; dirLen += 46 + nm.length;
     });
     var end = new DataView(new ArrayBuffer(22));
     end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
     end.setUint32(12, dirLen, true); end.setUint32(16, off, true);
     return new Blob(parts.concat(dir, [end.buffer]), { type: 'application/zip' });
   }
+  function mb(b) { return (b / 1048576).toFixed(b < 10485760 ? 1 : 0); }
+  // one part: stream it, keeping its chunks and its CRC as they arrive, and report each chunk's bytes
+  function get(item, onBytes) {
+    return fetch(item.href, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var chunks = [], size = 0, c = 0xffffffff;
+      function add(u) { chunks.push(u); size += u.length; c = crcAdd(c, u); onBytes(u.length); }
+      if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { add(new Uint8Array(b)); return { chunks: chunks, size: size, crc: (c ^ 0xffffffff) >>> 0 }; });
+      var rd = r.body.getReader();
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) return { chunks: chunks, size: size, crc: (c ^ 0xffffffff) >>> 0 };
+          add(x.value); return pump();
+        });
+      })();
+    });
+  }
   Array.prototype.forEach.call(document.querySelectorAll('a[data-zip]'), function (a) {
-    var note = a.nextElementSibling;
+    var line = a.parentNode, note = a.nextElementSibling;
     a.addEventListener('click', function (ev) {
       ev.preventDefault();
-      if (a.getAttribute('aria-busy') === 'true') return;
+      if (line.querySelector('.zipbar')) return;
       var list = JSON.parse(a.getAttribute('data-zip')), folder = a.getAttribute('data-folder'), got = [], i = 0;
-      a.setAttribute('aria-busy', 'true');
-      function say(t) { if (note) note.textContent = t; }
-      function next() {
-        if (i === list.length) return done();
-        say('Preparing part ' + (i + 1) + ' of ' + list.length + '...');
-        fetch(list[i].href, { cache: 'no-cache' })
-          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-          .then(function (b) { got.push({ name: folder + '/' + list[i].name, data: new Uint8Array(b) }); i++; next(); })
-          .catch(fail);
+      var total = list.reduce(function (s, x) { return s + (x.bytes || 0); }, 0) || 1, have = 0;
+      var bar = document.createElement('span'), track = document.createElement('span'), fill = document.createElement('span'), txt = document.createElement('span');
+      bar.className = 'zipbar'; track.className = 'track'; fill.className = 'fill'; txt.className = 'ztext';
+      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Downloading the course'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+      track.appendChild(fill); bar.appendChild(track); bar.appendChild(txt);
+      if (note) note.textContent = '';
+      a.hidden = true; line.insertBefore(bar, a);
+      var last = -1;
+      function show(word) {
+        var pct = Math.min(100, Math.floor((have / total) * 100));
+        if (pct === last && !word) return;
+        last = pct; fill.style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(pct));
+        txt.textContent = word || 'Downloading ' + pct + '%, ' + mb(have) + ' of ' + mb(total) + ' MB';
       }
-      function done() {
-        var url = URL.createObjectURL(zip(got, a.getAttribute('data-date'))), t = document.createElement('a');
-        t.href = url; t.download = folder + '.zip'; document.body.appendChild(t); t.click(); t.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-        a.removeAttribute('aria-busy'); say('Saved. Unzip it and open any part.');
-        setTimeout(function () { say(''); }, 8000);
-      }
-      function fail() { a.removeAttribute('aria-busy'); say('Could not prepare the zip. Save each part below instead.'); }
-      next();
+      function finish(msg) { bar.remove(); a.hidden = false; if (note) note.textContent = msg; }
+      show();
+      (function next() {
+        if (i === list.length) {
+          show('Making the zip...');
+          return setTimeout(function () {
+            var url = URL.createObjectURL(zip(got, a.getAttribute('data-date'))), t = document.createElement('a');
+            t.href = url; t.download = folder + '.zip'; document.body.appendChild(t); t.click(); t.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            finish('Saved. Unzip it and open any part.');
+            setTimeout(function () { if (note) note.textContent = ''; }, 8000);
+          }, 30);
+        }
+        var item = list[i];
+        get(item, function (n) { have += n; show(); })
+          .then(function (f) { f.name = folder + '/' + item.name; got.push(f); i++; next(); })
+          .catch(function () { finish('Could not download the course. Save each part below instead.'); });
+      })();
     });
   });
 })();
