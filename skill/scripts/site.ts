@@ -82,6 +82,20 @@ const writeManifest = (repo: string, m: Manifest) => {
   fs.writeFileSync(manifestFile(repo), `${JSON.stringify(m, null, 2)}\n`);
 };
 
+// The site's icons, copied from the skill's assets beside the home page on every write
+// (favicon.png for browsers, apple-touch-icon.png for phones' home screens).
+const ICONS: [string, string][] = [['favicon-64.png', 'favicon.png'], ['apple-touch-icon.png', 'apple-touch-icon.png']];
+/** Write the home page and its icons into docs/. */
+export function writeHome(repo: string, m: Manifest) {
+  const docs = path.join(repo, 'docs');
+  fs.mkdirSync(docs, { recursive: true });
+  fs.writeFileSync(path.join(docs, 'index.html'), renderIndex(m));
+  for (const [from, to] of ICONS) {
+    const src = path.join(HERE, '..', 'assets', from);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(docs, to));
+  }
+}
+
 export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
 
 // Storage keys and channel names the app writes (the rule of publish.ts):
@@ -133,7 +147,7 @@ export function renderIndex(m: Manifest): string {
     const folder = `${s.title} notes`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
     const list = JSON.stringify(pages.map((p) => ({ href: `${p.slug}/index.html`, name: file(p), bytes: p.bytes })));
     return (
-      `<span class="zipline"><a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(file(pages[0]))}" data-zip="${esc(list)}" data-folder="${esc(folder)}" data-date="${esc(updated)}">Save for offline (.zip)</a><span class="zipnote" role="status"></span></span><br>` +
+      `<span class="zipline"><a class="save" href="${esc(pages[0].slug)}/index.html" download="${esc(file(pages[0]))}" data-zip="${esc(list)}" data-folder="${esc(folder)}" data-date="${esc(updated)}">Save for offline (.zip)</a><span class="zipnote" role="status"></span></span>` +
       'or one part at a time: ' +
       pages.map((p, i) => `<a class="save" href="${esc(p.slug)}/index.html" download="${esc(file(p))}">Part ${i + 1}</a>`).join(', ')
     );
@@ -159,6 +173,8 @@ export function renderIndex(m: Manifest): string {
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Offline study notes for each subject: notes that explain from the basics beside the lecture slides.">
 <title>Study notes</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   /* the notes app's palette and type (web-app/src/styles.css), so the first click stays in one product */
   :root {
@@ -192,12 +208,13 @@ export function renderIndex(m: Manifest): string {
   .save { color: var(--accent); text-decoration: none; }
   .save:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .zipline { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
-  .zipnote { color: var(--muted); }
+  .zipline { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 1.55em; }
+  .zipnote { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .zipnote:empty { display: none; }
-  .zipbar { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .zipbar .track { flex: none; width: 9rem; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+  .zipbar { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .zipbar .track { flex: 1; min-width: 3rem; max-width: 12rem; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
   .zipbar .fill { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .2s linear; }
+  .zipbar .ztext { flex: none; }
   @media (prefers-reduced-motion: reduce) { .zipbar .fill { transition: none; } }
   .empty { color: var(--muted); }
   .how { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
@@ -234,7 +251,8 @@ ${m.skillUrl ? `  <section class="how">
 // Save for offline (.zip): download every part of the course from this site into the browser and
 // hand over one zip (stored, not compressed: the pages are mostly WebP, already compressed). The
 // zip is made here on the reader's computer; nothing is sent anywhere. While it runs, the link's
-// line becomes one progress bar with "Downloading 45%, 17 of 38 MB".
+// line becomes one progress bar with "Downloading 45%" (the megabytes go to screen readers), and
+// the messages after it take the same line, so the card never changes height.
 (function () {
   if (!window.fetch || !window.Blob || !window.TextEncoder || !window.URL) return;
   var T = new Uint32Array(256);
@@ -295,9 +313,15 @@ ${m.skillUrl ? `  <section class="how">
         var pct = Math.min(100, Math.floor((have / total) * 100));
         if (pct === last && !word) return;
         last = pct; fill.style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(pct));
-        txt.textContent = word || 'Downloading ' + pct + '%, ' + mb(have) + ' of ' + mb(total) + ' MB';
+        txt.textContent = word || 'Downloading ' + pct + '%';
+        bar.setAttribute('aria-valuetext', word || pct + '%, ' + mb(have) + ' of ' + mb(total) + ' MB');
       }
-      function finish(msg) { bar.remove(); a.hidden = false; if (note) note.textContent = msg; }
+      // the message stands in the link's place for a few seconds, then the link comes back
+      function finish(msg) {
+        bar.remove();
+        if (note) note.textContent = msg;
+        setTimeout(function () { if (note) note.textContent = ''; a.hidden = false; }, 7000);
+      }
       show();
       (function next() {
         if (i === list.length) {
@@ -307,13 +331,12 @@ ${m.skillUrl ? `  <section class="how">
             t.href = url; t.download = folder + '.zip'; document.body.appendChild(t); t.click(); t.remove();
             setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
             finish('Saved. Unzip it and open any part.');
-            setTimeout(function () { if (note) note.textContent = ''; }, 8000);
           }, 30);
         }
         var item = list[i];
         get(item, function (n) { have += n; show(); })
           .then(function (f) { f.name = folder + '/' + item.name; got.push(f); i++; next(); })
-          .catch(function () { finish('Could not download the course. Save each part below instead.'); });
+          .catch(function () { finish('Could not download. Save each part below.'); });
       })();
     });
   });
@@ -398,7 +421,7 @@ export function addSubject(repo: string, slug: string, file: string, o: AddOptio
   m.subjects = [...m.subjects.filter((s) => s.slug !== slug), entry];
   writeManifest(repo, m);
   fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
-  fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+  writeHome(repo, m);
   r.notes.push(`${old ? 'updated' : 'added'} docs/${rel} sha256 ${hash} (${niceSize(buf.length)}), storage prefix ${prefix}`);
   return r;
 }
@@ -418,7 +441,7 @@ export function removeSubject(repo: string, slug: string): Result {
   m.subjects = m.subjects.filter((s) => s.slug !== slug);
   fs.rmSync(path.join(repo, 'docs', slug), { recursive: true, force: true });
   writeManifest(repo, m);
-  fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+  writeHome(repo, m);
   r.notes.push(`removed docs/${slug}/`);
   return r;
 }
@@ -474,7 +497,7 @@ export function checkSite(repo: string): Result {
   }
   if (fs.existsSync(docs)) {
     // site.ts add is the only way a subject reaches docs/: anything else there is an error
-    const allowed = new Set(['index.html', 'subjects.json', '.nojekyll']);
+    const allowed = new Set(['index.html', 'subjects.json', '.nojekyll', ...ICONS.map(([, to]) => to)]);
     for (const e of fs.readdirSync(docs, { withFileTypes: true })) {
       if (e.isDirectory()) {
         if (!slugs.has(e.name)) r.errors.push(`docs/${e.name}/ is not in docs/subjects.json (add subjects with site.ts add, remove them with site.ts remove)`);
@@ -484,6 +507,7 @@ export function checkSite(repo: string): Result {
     const idx = path.join(docs, 'index.html');
     if (!fs.existsSync(idx)) r.errors.push('docs/index.html is missing (site.ts render)');
     else if (fs.readFileSync(idx, 'utf8') !== renderIndex(m)) r.errors.push('docs/index.html is not the page the manifest gives (site.ts render)');
+    for (const [, to] of ICONS) if (!fs.existsSync(path.join(repo, 'docs', to))) r.warnings.push(`docs/${to} is missing (site.ts render copies it from skill/assets/)`);
   } else r.errors.push('docs/ is missing');
   const files: string[] = [];
   walk(repo, files);
@@ -552,7 +576,7 @@ function main() {
     process.exit(r.errors.length ? 1 : 0);
   } else if (cmd === 'render') {
     fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
-    fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
+    writeHome(repo, readManifest(repo));
     fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
     if (!fs.existsSync(manifestFile(repo))) writeManifest(repo, { version: 1, subjects: [] });
     console.log('ok    docs/index.html written');
@@ -566,7 +590,7 @@ function main() {
     else m.skillUrl = a;
     fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
     writeManifest(repo, m);
-    fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+    writeHome(repo, m);
     console.log(a === 'none' ? 'ok    the home page has no skill link' : `ok    the home page links the skill at ${a}`);
   } else if (cmd === 'list') {
     for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}${s.continues ? `\tcontinues ${s.continues}` : ''}`);

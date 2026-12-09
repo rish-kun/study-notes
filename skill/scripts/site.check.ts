@@ -39,6 +39,7 @@ ok('.nojekyll written', fs.existsSync(path.join(repo, 'docs', '.nojekyll')));
 const m = readManifest(repo);
 ok('manifest entry', m.subjects.length === 1 && m.subjects[0].storagePrefix === 'chemnotes' && m.subjects[0].updated === '2026-12-06' && m.subjects[0].source === 'A.html');
 const idx = fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8');
+ok('the home page gets its icons', fs.existsSync(path.join(repo, 'docs', 'favicon.png')) && fs.existsSync(path.join(repo, 'docs', 'apple-touch-icon.png')) && idx.includes('<link rel="icon" type="image/png" href="favicon.png">'));
 ok('home page lists it with its link', idx.includes('href="chem/"') && idx.includes('Chemistry') && idx.includes('Units 1 to 3') && idx.includes('6 Dec 2026'));
 {
   const script = (idx.match(/<script>([\s\S]*?)<\/script>/) || ['', ''])[1];

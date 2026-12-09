@@ -1,3 +1,5 @@
+<p align="center"><img src="skill/icon.png" width="128" height="128" alt="Study notes icon: a note page with a green bookmark and a spark"></p>
+
 # study-notes
 
 Offline study pages for university courses, one per subject, and the tools that make them.
@@ -6,7 +8,7 @@ Each page is one self-contained HTML file: notes that explain every topic from b
 
 | Path | What it is |
 | :- | :- |
-| `skill/` | The `study-notes-site` agent skill, the single canonical copy: `SKILL.md` (the procedure), `references/` (writing standard, rubric, briefs, checks), `scripts/` (course intake, project scaffold, `site.ts`), `template/` (the React + Vite single-file app in `template/web-app`, the TikZ diagram tools in `template/tex`, an example widget pack). |
+| `skill/` | The `study-notes-site` agent skill, the single canonical copy (its icon is `skill/icon.png`; `skill/assets/` holds the favicon sizes the site and the notes pages use): `SKILL.md` (the procedure), `references/` (writing standard, rubric, briefs, checks), `scripts/` (course intake, project scaffold, `site.ts`), `template/` (the React + Vite single-file app in `template/web-app`, the TikZ diagram tools in `template/tex`, an example widget pack). |
 | `subjects/<slug>/` | One project per subject, made by `skill/scripts/new-project.ts`: `notes.config.ts`, `web-content/`, `tex/`, extracted slide text, ratings. |
 | `docs/` | The GitHub Pages site: `index.html` (home page), `<slug>/index.html` (one released page per subject), `subjects.json` (manifest), `.nojekyll`. |
 | `.claude/skills/study-notes-site` | Link to `skill/`, so agents started in this repo find the skill. |
