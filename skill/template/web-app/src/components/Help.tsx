@@ -179,7 +179,7 @@ export function HelpDialog() {
           Your place, grades and settings are saved in this browser only. Print shows every solution.
         </p>
         <p className="help-note">
-          Ask opens ChatGPT or Claude in a new tab with the text you selected, your prompt, the subject and topic it is from, and what the text needs around it: its question, the section's key idea or the paragraph before it, a caption or a table header. Nothing leaves this page until you click Ask or press {altKey('A')}. Aa chooses which of the two. With Attach the slide image on, Ask also copies the slide to your clipboard; it reaches the assistant only if you paste it.
+          Ask opens ChatGPT or Claude in a new tab with the text you selected, your prompt, the subject and topic it is from, and what the text needs around it: its question, the section's key idea or the paragraph before it, a caption or a table header. Nothing leaves this page until you click Ask or press {altKey('A')}. Aa chooses which of the two. With Attach the slide image on, Ask also copies the slide to your clipboard, or, with the Study notes helper extension installed, the helper attaches it in the chat; it reaches the assistant only when you paste it or press Send.
         </p>
       </div>
     </Modal>

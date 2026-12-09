@@ -14,7 +14,9 @@
 // with them in hand: no slide, lecture, part, figure or question numbers, no
 // ids, no page names. A link holds about 700 words; past that the prompt is
 // copied and the plain new chat page opens. Where the browser can, the slide
-// the passage follows goes to the clipboard as a picture to paste (IMAGE_LINE).
+// the passage follows goes to the clipboard as a picture to paste (IMAGE_LINE);
+// with the Study notes helper extension on the page (skill/helper-extension),
+// the helper attaches it in the chat instead (ATTACHED_LINE, attachWay).
 
 /** localStorage key of the site wide settings: {"v":1,"sections":{"ask":{"ai":"claude","prompt":"...","image":false}}}. No subject owns it. */
 export const SITE_PREFS_KEY = 'study-notes:site-prefs';
@@ -60,6 +62,8 @@ export const CONTEXT_MAX = 1200;
 export const BEFORE_MIN = 40;
 /** The last line of {context} when the slide goes to the clipboard as a picture to paste. */
 export const IMAGE_LINE = 'The image I will paste is the lecture slide this text is based on.';
+/** The same line when the Study notes helper attaches the slide in the chat (no paste). */
+export const ATTACHED_LINE = 'The attached image is the lecture slide this text is based on.';
 
 export interface AskValues {
   selection: string;
@@ -74,7 +78,8 @@ export interface AskValues {
   caption?: string; // the caption of the figure whose note the text is in
   tableHead?: string; // "| a | b |": the header row of the table the text is in
   tableRow?: string; // the whole row a text inside one row is in
-  image?: boolean; // the slide is on the clipboard to be pasted: IMAGE_LINE
+  image?: boolean; // the slide goes along: IMAGE_LINE (on the clipboard to be pasted)
+  attached?: boolean; // with image: the Study notes helper attaches it, ATTACHED_LINE instead
 }
 
 /* ---------------------------------------------------------------- template */
@@ -126,7 +131,8 @@ const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
  * quote marks; "Summary of the topic: ..." (the section's key idea), else
  * "Paragraph before the text: ..."; "The text explains a figure captioned:
  * ..."; "Table header: | ... |" and "Table row: | ... |"; "Surrounding text,
- * for context: ..." unless an excerpt above already holds it; IMAGE_LINE.
+ * for context: ..." unless an excerpt above already holds it; IMAGE_LINE
+ * (ATTACHED_LINE when the Study notes helper attaches the slide).
  * The excerpts share CONTEXT_MAX characters, each cut at a sentence end where
  * one keeps at least half, else at white space outside formulas, with "...".
  */
@@ -160,7 +166,7 @@ export function contextBlock(v: Partial<AskValues>): string {
   held.push(cap, row);
   const around = oneLine(v.around || '');
   if (around && !held.some((h) => !!h && oneLine(h).indexOf(around) !== -1)) lines.push('Surrounding text, for context: "' + v.around + '"');
-  if (v.image) lines.push(IMAGE_LINE);
+  if (v.image) lines.push(v.attached ? ATTACHED_LINE : IMAGE_LINE);
   return lines.join('\n');
 }
 
@@ -224,6 +230,84 @@ export function unpoint(s: string): string {
 export function usable(s: string): boolean {
   const t = unpoint(s);
   return /[A-Za-z]{3,}/.test(t) && !pointsAway(t);
+}
+
+const SLIDE_NUMS = String.raw`slides?\s+\d+[a-z]?(?:\s*(?:,|and|to|&)\s*\d+[a-z]?)*`;
+const CAPTION_WORDS: [RegExp, string][] = [
+  // "Slide 4 redrawn: ...", "Slides 15 to 19: ..." (a label in front of the words)
+  [new RegExp(String.raw`^${SLIDE_NUMS}(?:\s+redrawn)?\s*:\s*`, 'i'), ''],
+  // "Slide 14's code ..." and "for Slide 11's sequence": the thing the slide shows
+  [new RegExp(String.raw`(^|\b(?:the|a|an|for|of|in|on|from|with|to)\s+)${SLIDE_NUMS}'s\s+`, 'gi'), '$1the '],
+  // "Slide 4 on a diagram: ...", "Slide 5 with two nops: ..." (the slide as the subject)
+  [new RegExp(String.raw`^${SLIDE_NUMS}\s+(?:on|in)\s+`, 'i'), ''],
+  [new RegExp(String.raw`^${SLIDE_NUMS}\s+`, 'i'), ''],
+  // "as the slide 7 figure draws it"
+  [new RegExp(String.raw`\s+as\s+the\s+(?:${SLIDE_NUMS}\s+)?(?:figure|diagram|slide)\s+(?:draws|shows)\s+it\b`, 'gi'), ''],
+  // "the Slide 22 beq encoding", "canonical Slide 24 mux polarity": a slide number used as a word before a noun
+  [new RegExp(String.raw`\b[Ss]${SLIDE_NUMS.slice(1)}\s+(?=[a-z])`, 'g'), ''],
+  // "CPI Example-2" reads "CPI Example" (as plainTitle)
+  [/\b(examples?|exercises?|problems?)[ -]?\d+[a-z]?\b/gi, '$1'],
+];
+
+/**
+ * A figure's caption for {context}, with no slide or figure number in it: the
+ * caption after unpoint when it is usable as it is; else with its references
+ * to slides taken out ("Slide 4 redrawn: three loads ..." reads "Three loads
+ * ...", "Slide 14's code ..." reads "The code ...", "the Slide 22 beq
+ * encoding" reads "the beq encoding"); else, for "label: words" whose label
+ * still points away, the words after the colon. '' when nothing usable is left.
+ */
+export function captionText(caption: string): string {
+  const c = unpoint(String(caption || '').replace(/\s+/g, ' ').trim());
+  if (usable(c)) return c;
+  let s = c;
+  for (const [re, by] of CAPTION_WORDS) s = s.replace(re, by);
+  s = s.replace(/\s+/g, ' ').replace(/\s+([.,;:!?)])/g, '$1').trim();
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  if (usable(s)) return cap(s);
+  const colon = s.indexOf(': ');
+  if (colon > 0 && pointsAway(s.slice(0, colon))) {
+    const rest = s.slice(colon + 2).trim();
+    if (usable(rest)) return cap(rest);
+  }
+  // the clauses after a comma or semicolon that still point away go, when the first one does not
+  const parts = s.split(/(?<=[,;])\s+/);
+  if (parts.length > 1 && !pointsAway(parts[0])) {
+    const kept = parts.filter((p) => !pointsAway(p)).join(' ').replace(/[,;]$/, '');
+    const t = /[.!?]$/.test(kept) || !/[.!?]$/.test(s) ? kept : kept + '.';
+    if (usable(t)) return cap(t);
+  }
+  return '';
+}
+
+/** At least this share of an excerpt's words in the selection means the selection already holds it. */
+export const HOLDS_SHARE = 0.9;
+
+// the words of a text for holdsMost: maths and formatting signs dropped, \text{...} read as its words, lower case
+const wordsOf = (s: string) => String(s || '').replace(/\\(?:text|mathrm|mathbf|textbf|mathit)\s*\{([^{}]*)\}/g, ' $1 ').toLowerCase().match(/[a-z]+|[0-9]+/g) || [];
+
+/**
+ * Whether the selection already holds (nearly) all of an excerpt: at least
+ * HOLDS_SHARE of the excerpt's words, counted with repeats, are in the
+ * selection. White space, maths signs, list markers and punctuation do not
+ * count, so a whole question selected with its "Figure 2" link, or with the
+ * title, holds the question that unpoint cleaned. An excerpt with no words is
+ * never held.
+ */
+export function holdsMost(selection: string, excerpt: string): boolean {
+  const want = wordsOf(excerpt);
+  if (!want.length) return false;
+  const have = new Map<string, number>();
+  for (const w of wordsOf(selection)) have.set(w, (have.get(w) || 0) + 1);
+  let got = 0;
+  for (const w of want) {
+    const n = have.get(w) || 0;
+    if (n > 0) {
+      have.set(w, n - 1);
+      got++;
+    }
+  }
+  return got >= HOLDS_SHARE * want.length;
 }
 
 const NUM_WORD = String.raw`(?:lectures?|lec\.?|l|parts?|units?|weeks?|chapters?|ch\.?|modules?|sessions?|sections?|slides?|figures?|fig\.?|tables?|questions?|q|examples?|exercises?|problems?)`;
@@ -611,6 +695,64 @@ export function imageCopyPossible(e: { protocol: string; secure: boolean; write:
   return /^https?:$/i.test(e.protocol) && e.secure && e.write && e.item && e.png;
 }
 
+/* ---------------------------------------------- the Study notes helper */
+
+// The browser extension in skill/helper-extension (its core.js holds the same
+// constants; skill/scripts/helper.check.ts proves them equal). It marks the
+// page with <html data-sn-helper="1">. On Ask the page makes a token, opens
+// the chat link with "#sn=<token>" after it, and posts {type: HELPER_SLIDE,
+// v, token, ai, png} to its own window; the helper keeps the slide, answers
+// {type: HELPER_ACK, v, token, ok, text}, and attaches it in the chat tab
+// that carries the token. Nothing goes to the clipboard then. In copy mode
+// the message carries the prompt as `text` too (an optional field, so the
+// protocol stays 1), and the helper (1.0.2 on) puts it in the message box in
+// place of any old draft; its answer says so with `text: true`.
+
+/** The hand-off's version; the page's mark must read the same. */
+export const HELPER_PROTOCOL = 1;
+export const HELPER_SLIDE = 'study-notes-helper/slide';
+export const HELPER_ACK = 'study-notes-helper/ack';
+/** The fragment's name: link + "#sn=" + token. */
+export const HELPER_HASH = 'sn';
+/** A token is 16 random bytes in base64url: 22 characters. */
+export const HELPER_TOKEN_LENGTH = 22;
+
+/** Whether the value of <html data-sn-helper> says the helper (this protocol) is on the page. */
+export function helperPresent(mark: string | null | undefined): boolean {
+  return mark === String(HELPER_PROTOCOL);
+}
+
+/** A token from random bytes (16 of them): base64url, no padding. */
+export function helperToken(bytes: ArrayLike<number>): string {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const n = ((bytes[i] & 255) << 16) | (((i + 1 < bytes.length ? bytes[i + 1] : 0) & 255) << 8) | ((i + 2 < bytes.length ? bytes[i + 2] : 0) & 255);
+    const k = Math.min(4, Math.ceil(((bytes.length - i) * 8) / 6));
+    for (let j = 0; j < k; j++) out += A[(n >> (18 - 6 * j)) & 63];
+  }
+  return out;
+}
+
+/** The chat link that carries the token for the helper (our links have no fragment of their own). */
+export function helperUrl(url: string, token: string): string {
+  return url.replace(/#.*$/, '') + '#' + HELPER_HASH + '=' + token;
+}
+
+export type AttachWay = 'helper' | 'clipboard' | '';
+
+/**
+ * How the slide goes along with an Ask: the Study notes helper attaches it
+ * when it is on the page (it needs no clipboard, so it works in a saved
+ * offline copy too), else the clipboard where the page can write a picture
+ * (imageCopyPossible), else not at all. Never with the setting off or
+ * without a slide picture.
+ */
+export function attachWay(e: { image: boolean; slide: boolean; helper: boolean; clipboard: boolean }): AttachWay {
+  if (!e.image || !e.slide) return '';
+  return e.helper ? 'helper' : e.clipboard ? 'clipboard' : '';
+}
+
 /* --------------------------------------------------------------- settings */
 
 /**
@@ -642,6 +784,12 @@ export function askSectionOf(blob: unknown): unknown {
 export function promptLink(siteHome: unknown, protocol: string): string | null {
   if (typeof siteHome !== 'string' || !siteHome.trim() || !/^https?:$/i.test(protocol)) return null;
   return siteHome.trim().replace(/#.*$/, '') + '#settings';
+}
+
+/** Where the Study notes helper's download and install steps are (the home page's #helper, in Settings): the same rule as promptLink. */
+export function helperLink(siteHome: unknown, protocol: string): string | null {
+  const p = promptLink(siteHome, protocol);
+  return p ? p.replace(/#settings$/, '#helper') : null;
 }
 
 /* ---------------------------------------------------------------- selection */

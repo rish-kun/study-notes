@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { useStore } from '../lib/store';
 import { MOD_CMD, altKey } from '../lib/keys';
 import { AI_IDS, AI_NAME } from '../lib/askCore';
-import { CAN_COPY_IMAGE, PROMPT_LINK, askPrefs, setAskAi, setAskImage } from '../lib/askPrefs';
+import { CAN_COPY_IMAGE, HELPER_LINK, PROMPT_LINK, askPrefs, helperHere, setAskAi, setAskImage } from '../lib/askPrefs';
 import { HAS_SLIDE_MAP } from '../lib/slides';
 import { askClick, askUi, currentAsk, placeAsk, startAskTracker, watchLayout } from '../lib/ask';
 
@@ -36,6 +36,7 @@ export function AskAI() {
   if (!ask) return null;
   const name = AI_NAME[ai];
   const copy = ask.mode === 'copy';
+  const helper = ask.attach === 'helper';
   return createPortal(
     <div className="ask-float" ref={ref}>
       <a
@@ -47,17 +48,26 @@ export function AskAI() {
         data-ai={ai}
         data-mode={ask.mode}
         data-slide={ask.slide || undefined}
+        data-attach={ask.attach || undefined}
         aria-label={
           copy
-            ? `Copy prompt, open ${name}, in a new tab. The selection is too long for a link.`
-            : `Ask ${name} about the selected text, opens a new tab` + (ask.slide ? ', and copies the slide image to paste there' : '')
+            ? `Copy prompt, open ${name}, in a new tab. The selection is too long for a link.` +
+              (helper ? ' The Study notes helper puts the prompt and the slide image in the message box there.' : '')
+            : `Ask ${name} about the selected text, opens a new tab` +
+              (helper ? ', and attaches the slide image there' : ask.slide ? ', and copies the slide image to paste there' : '')
         }
         aria-keyshortcuts="Alt+A"
         title={
           copy
-            ? `This selection is too long for a link. The prompt is copied and ${name} opens: paste it there.`
+            ? helper
+              ? `This selection is too long for a link. The prompt is copied and ${name} opens; the Study notes helper puts the prompt and the slide image in its message box.`
+              : `This selection is too long for a link. The prompt is copied and ${name} opens: paste it there.`
             : `Ask ${name} about the selected text (${altKey('A')}). Opens a new tab.` +
-              (ask.slide ? ` The slide image is copied too: press ${MOD_CMD}+V in the chat to attach it.` : '')
+              (helper
+                ? ' The Study notes helper attaches the slide image there.'
+                : ask.slide
+                  ? ` The slide image is copied too: press ${MOD_CMD}+V in the chat to attach it.`
+                  : '')
         }
         onClick={(e) => askClick(e)}
       >
@@ -70,12 +80,15 @@ export function AskAI() {
 
 /**
  * The Aa row: the assistant for the whole site, where the prompt is edited,
- * and "Attach the slide image" (only where the page can copy a picture and
- * has slides mapped to the notes).
+ * and "Attach the slide image" (only where the page can copy a picture or
+ * the Study notes helper is on the page, and the notes have slides mapped),
+ * with a line under it: the helper attaches the slide, or a link to its
+ * install steps on the home page.
  */
 export function AskAiRow() {
   const ai = useStore(askPrefs, (s) => s.ai);
   const image = useStore(askPrefs, (s) => s.image);
+  const helper = helperHere();
   return (
     <>
       <div className="opt-row ask-row">
@@ -97,14 +110,18 @@ export function AskAiRow() {
       ) : (
         <p className="opt-note ask-note">This copy uses the standard prompt.</p>
       )}
-      {CAN_COPY_IMAGE && HAS_SLIDE_MAP && (
+      {(CAN_COPY_IMAGE || helper) && HAS_SLIDE_MAP && (
         <div className="opt-row ask-image-row">
           <button
             type="button"
             role="switch"
             aria-checked={image}
             className="switch"
-            title={`Ask also copies the slide the text follows: press ${MOD_CMD}+V in the chat to attach it`}
+            title={
+              helper
+                ? 'Ask also sends the slide the text follows: the Study notes helper attaches it in the chat'
+                : `Ask also copies the slide the text follows: press ${MOD_CMD}+V in the chat to attach it`
+            }
             onClick={() => setAskImage(!image)}
           >
             <span className="switch-track" aria-hidden="true">
@@ -114,6 +131,14 @@ export function AskAiRow() {
           </button>
         </div>
       )}
+      {HAS_SLIDE_MAP &&
+        (helper ? (
+          <p className="opt-note ask-note ask-helper">Slide attached automatically by the Study notes helper</p>
+        ) : HELPER_LINK ? (
+          <a className="ask-edit ask-helper" href={HELPER_LINK} target="_blank" rel="noopener">
+            Install the Study notes helper to attach the slide automatically
+          </a>
+        ) : null)}
     </>
   );
 }

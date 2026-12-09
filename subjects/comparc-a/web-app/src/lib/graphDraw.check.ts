@@ -234,7 +234,7 @@ for (const [name, spec] of SAMPLES) {
   eq('its value is PAGE_MAX_W', /max-width:\s*(\d+)px/.exec(r.body)?.[1], String(PAGE_MAX_W));
   ok('it is centred', /margin-inline:\s*auto/.test(r.body));
   ok('it does not depend on the layout', !/data-layout/.test(r.sel), r.sel);
-  ok('it applies to the inline and the doc view, not pin or peek', /data-view='inline'/.test(r.sel) && /data-view='doc'/.test(r.sel) && !/'pin'|'peek'/.test(r.sel), r.sel);
+  ok('it applies to the inline, doc and revise views, not pin or peek', /data-view='inline'/.test(r.sel) && /data-view='doc'/.test(r.sel) && /data-view='revise'/.test(r.sel) && !/'pin'|'peek'/.test(r.sel), r.sel);
   ok('nothing pads .gr-body or .gr-plot sideways', !rules.some((x) => /\.gr-(body|plot)\b[^,]*$/.test(x.sel) && /padding(-inline|-left|-right)?\s*:/.test(x.body)));
 }
 // the readout line is as tall idle as reading, at every width (QA 2, check 181)

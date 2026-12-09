@@ -47,6 +47,11 @@
 // prompt), saved in the browser under study-notes:site-prefs, a key that belongs to no subject and
 // that every notes page on the site reads (web-app src/lib/askCore.ts and askPrefs.ts). So the
 // storage prefix "study-notes" is reserved: add refuses a page that uses it.
+//
+// The Settings panel also offers the Study notes helper, the browser extension in
+// skill/helper-extension that attaches the slide in the chat: every write of the home page also
+// writes docs/study-notes-helper.zip, a zip of that folder made here (stored, sorted, a fixed date,
+// so the same files give the same bytes), and check requires it to be current.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -130,7 +135,93 @@ export function subjectIcons(repo: string, m: Manifest): Record<string, string> 
   return out;
 }
 
-/** Write the home page and its icons into docs/. */
+// The Study notes helper (skill/helper-extension), offered on the home page as a zip that holds
+// one folder, study-notes-helper/, to unzip and load unpacked in a Chromium browser.
+export const HELPER_DIR = path.join(HERE, '..', 'helper-extension');
+export const HELPER_ZIP = 'study-notes-helper.zip';
+const HELPER_FOLDER = 'study-notes-helper';
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+const crc32 = (b: Buffer) => {
+  let c = 0xffffffff;
+  for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+/** A zip of the files (name, bytes), stored, in the order given, dated 1 Jan 2020 00:00, each a plain file (mode 644). */
+export function storedZip(files: [string, Buffer][]): Buffer {
+  const DATE = ((2020 - 1980) << 9) | (1 << 5) | 1;
+  const parts: Buffer[] = [];
+  const dir: Buffer[] = [];
+  let off = 0;
+  for (const [name, data] of files) {
+    const nm = Buffer.from(name, 'utf8');
+    const crc = crc32(data);
+    const h = Buffer.alloc(30);
+    h.writeUInt32LE(0x04034b50, 0);
+    h.writeUInt16LE(20, 4);
+    h.writeUInt16LE(0x0800, 6);
+    h.writeUInt16LE(0, 8);
+    h.writeUInt16LE(0, 10);
+    h.writeUInt16LE(DATE, 12);
+    h.writeUInt32LE(crc, 14);
+    h.writeUInt32LE(data.length, 18);
+    h.writeUInt32LE(data.length, 22);
+    h.writeUInt16LE(nm.length, 26);
+    h.writeUInt16LE(0, 28);
+    const e = Buffer.alloc(46);
+    e.writeUInt32LE(0x02014b50, 0);
+    e.writeUInt16LE((3 << 8) | 20, 4); // made on Unix, so the mode below counts
+    e.writeUInt16LE(20, 6);
+    e.writeUInt16LE(0x0800, 8);
+    e.writeUInt16LE(0, 10);
+    e.writeUInt16LE(0, 12);
+    e.writeUInt16LE(DATE, 14);
+    e.writeUInt32LE(crc, 16);
+    e.writeUInt32LE(data.length, 20);
+    e.writeUInt32LE(data.length, 24);
+    e.writeUInt16LE(nm.length, 28);
+    e.writeUInt32LE(((0o100644 << 16) >>> 0), 38);
+    e.writeUInt32LE(off, 42);
+    parts.push(h, nm, data);
+    dir.push(e, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const dirLen = dir.reduce((n, b) => n + b.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(dirLen, 12);
+  end.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, ...dir, end]);
+}
+
+/** The helper's zip: every file of the folder but dot files (a Finder .DS_Store), sorted, under study-notes-helper/. null when the folder is missing. */
+export function helperZip(dir = HELPER_DIR): Buffer | null {
+  if (!fs.existsSync(path.join(dir, 'manifest.json'))) return null;
+  const files: string[] = [];
+  const walkDir = (d: string, rel: string) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      if (e.name.startsWith('.')) continue;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walkDir(path.join(d, e.name), r);
+      else if (e.isFile()) files.push(r);
+    }
+  };
+  walkDir(dir, '');
+  return storedZip(files.map((f) => [`${HELPER_FOLDER}/${f}`, fs.readFileSync(path.join(dir, f))]));
+}
+
+/** Write the home page, its icons and the helper's zip into docs/. */
 export function writeHome(repo: string, m: Manifest) {
   const docs = path.join(repo, 'docs');
   fs.mkdirSync(docs, { recursive: true });
@@ -139,6 +230,8 @@ export function writeHome(repo: string, m: Manifest) {
     const src = path.join(HERE, '..', 'assets', from);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(docs, to));
   }
+  const zip = helperZip();
+  if (zip) fs.writeFileSync(path.join(docs, HELPER_ZIP), zip);
 }
 
 export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
@@ -199,8 +292,9 @@ export const RESERVED_PREFIX = 'study-notes';
 // site.check.ts runs this script in node:vm and compares. The prompt carries only what an assistant
 // that never saw the notes can use: the subject, the topic in words, the question, key idea,
 // paragraph, caption or table header the text needs, for a few words the sentence around them, and
-// one line when the slide image is on the clipboard. No backquote and no dollar sign before a brace
-// in the script: it sits in a template literal here (a backquote is written \x60).
+// one line about the slide image (pasted from the clipboard, or attached by the Study notes helper
+// when its extension marked this page with data-sn-helper="1"). No backquote and no dollar sign
+// before a brace in the script: it sits in a template literal here (a backquote is written \x60).
 export const SETTINGS_SCRIPT = String.raw`
 // Settings: which assistant the Ask button of the notes opens, and the prompt it sends. Saved in this
 // browser for every subject on this site under one key that no subject owns; the notes pages read it.
@@ -225,6 +319,7 @@ var askSettings = (function () {
   }
   var CONTEXT_MAX = 1200;
   var IMAGE_LINE = 'The image I will paste is the lecture slide this text is based on.';
+  var ATTACHED_LINE = 'The attached image is the lecture slide this text is based on.';
   function topicOf(lecture, section) {
     var lec = (lecture || '').trim(), sec = (section || '').trim();
     if (!lec) return sec;
@@ -301,7 +396,7 @@ var askSettings = (function () {
     held.push(cap, row);
     var around = oneLine(v.around);
     if (around && !held.some(function (h) { return !!h && oneLine(h).indexOf(around) !== -1; })) lines.push('Surrounding text, for context: "' + v.around + '"');
-    if (v.image) lines.push(IMAGE_LINE);
+    if (v.image) lines.push(v.attached ? ATTACHED_LINE : IMAGE_LINE);
     return lines.join('\n');
   }
   function fillTemplate(t, v) {
@@ -313,7 +408,10 @@ var askSettings = (function () {
       .trim();
   }
   function linkFor(ai, prompt) { return ADDRESS[ai] + encodeURIComponent(prompt); }
-  var api = { key: KEY, standard: STANDARD, templateMax: TEMPLATE_MAX, contextMax: CONTEXT_MAX, imageLine: IMAGE_LINE, address: ADDRESS, validateTemplate: validateTemplate, contextBlock: contextBlock, fillTemplate: fillTemplate, linkFor: linkFor };
+  // the Study notes helper (skill/helper-extension) marks the page before this script runs
+  var root = document.documentElement;
+  var HELPER = !!root && typeof root.getAttribute === 'function' && root.getAttribute('data-sn-helper') === '1';
+  var api = { key: KEY, standard: STANDARD, templateMax: TEMPLATE_MAX, contextMax: CONTEXT_MAX, imageLine: IMAGE_LINE, attachedLine: ATTACHED_LINE, helper: HELPER, address: ADDRESS, validateTemplate: validateTemplate, contextBlock: contextBlock, fillTemplate: fillTemplate, linkFor: linkFor };
 
   var box = document.getElementById('settings');
   if (!box) return api;
@@ -326,6 +424,7 @@ var askSettings = (function () {
     var s = {}, k;
     for (k in SAMPLE) if (Object.prototype.hasOwnProperty.call(SAMPLE, k)) s[k] = SAMPLE[k];
     s.image = image.checked;
+    s.attached = HELPER;
     return s;
   }
   var ERR = {
@@ -430,9 +529,13 @@ var askSettings = (function () {
     else if (blocked) say('');
   }
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) load(); });
+  // the helper's line: attached by it, or where to get it
+  var on = get('ask-helper-on'), off = get('ask-helper-off'), helperBox = get('helper');
+  if (on && off) { on.hidden = !HELPER; off.hidden = HELPER; }
   load();
   box.hidden = false;
   if (location.hash === '#settings' && box.scrollIntoView) box.scrollIntoView();
+  else if (location.hash === '#helper' && helperBox && helperBox.scrollIntoView) helperBox.scrollIntoView();
   return api;
 })();
 `;
@@ -450,7 +553,17 @@ function settingsSection(subject: string): string {
         <label class="opt"><input type="radio" name="ask-ai" value="claude" id="ask-ai-claude"> Claude</label>
       </fieldset>
       <p class="field-row"><label class="opt"><input type="checkbox" id="ask-image" aria-describedby="ask-image-help" checked> Attach the slide image</label></p>
-      <p class="hint" id="ask-image-help">When the text follows a lecture slide, Ask also copies that slide: press Cmd+V on a Mac, Ctrl+V elsewhere, in the chat to attach it. Saved offline copies send text only.</p>
+      <p class="hint" id="ask-image-help">When the text follows a lecture slide, Ask also copies that slide: press Cmd+V on a Mac, Ctrl+V elsewhere, in the chat to attach it. Saved offline copies send text only, unless the helper below is installed.</p>
+      <div class="helper" id="helper">
+        <p class="hint helper-on" id="ask-helper-on" hidden>Slide attached automatically by the Study notes helper.</p>
+        <div id="ask-helper-off">
+          <p class="hint">Skip the paste: the Study notes helper, a small extension for Chrome, Helium and other Chromium browsers, attaches the slide in the chat for you, so you only press Send. <a href="${HELPER_ZIP}" download="${HELPER_ZIP}">Download the helper (.zip)</a></p>
+          <ol class="hint steps">
+            <li>Unzip it, open chrome://extensions (helium://extensions in Helium) and turn on Developer mode.</li>
+            <li>Click Load unpacked and choose the study-notes-helper folder. For saved offline copies, also turn on Allow access to file URLs in its Details.</li>
+          </ol>
+        </div>
+      </div>
       <label class="field" for="ask-prompt">Prompt</label>
       <textarea id="ask-prompt" rows="7" spellcheck="true" aria-describedby="ask-help ask-unknown ask-removed ask-status"></textarea>
       <p class="hint" id="ask-help">Write {selection} where the selected text should go. You can also use {context} (the topic; the question, key idea, paragraph before, caption or table header the text needs; for a few words the sentence around them; and a line about the slide image), {subject}, {lecture} and {section}.</p>
@@ -588,6 +701,9 @@ export function renderIndex(m: Manifest, icons: Record<string, string> = {}): st
   .settings pre { margin: 0; padding: 10px 12px; max-height: 16rem; overflow: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; font: .85rem/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
   .settings .status { font-size: .8125rem; color: var(--muted); }
   .settings .last { margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+  .settings .steps { margin: .35rem 0 0; padding-left: 1.3rem; }
+  .settings .steps li { margin: .15rem 0 0; }
+  .settings .helper-on { color: var(--ink); }
   .repo { margin: .15rem 0 0; font-size: .9rem; }
   .repo a, footer a { color: var(--accent); text-decoration: none; }
   .repo a:hover, footer a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -887,7 +1003,7 @@ export function checkSite(repo: string): Result {
   }
   if (fs.existsSync(docs)) {
     // site.ts add is the only way a subject reaches docs/: anything else there is an error
-    const allowed = new Set(['index.html', 'subjects.json', '.nojekyll', ...ICONS.map(([, to]) => to)]);
+    const allowed = new Set(['index.html', 'subjects.json', '.nojekyll', HELPER_ZIP, ...ICONS.map(([, to]) => to)]);
     for (const e of fs.readdirSync(docs, { withFileTypes: true })) {
       if (e.isDirectory()) {
         if (!slugs.has(e.name)) r.errors.push(`docs/${e.name}/ is not in docs/subjects.json (add subjects with site.ts add, remove them with site.ts remove)`);
@@ -898,6 +1014,10 @@ export function checkSite(repo: string): Result {
     if (!fs.existsSync(idx)) r.errors.push('docs/index.html is missing (site.ts render)');
     else if (fs.readFileSync(idx, 'utf8') !== renderIndex(m, subjectIcons(repo, m))) r.errors.push('docs/index.html is not the page the manifest gives (site.ts render)');
     for (const [, to] of ICONS) if (!fs.existsSync(path.join(repo, 'docs', to))) r.warnings.push(`docs/${to} is missing (site.ts render copies it from skill/assets/)`);
+    const zip = helperZip();
+    const zf = path.join(docs, HELPER_ZIP);
+    if (zip && !fs.existsSync(zf)) r.errors.push(`docs/${HELPER_ZIP} is missing (site.ts render makes it from skill/helper-extension/)`);
+    else if (zip && !fs.readFileSync(zf).equals(zip)) r.errors.push(`docs/${HELPER_ZIP} is not the zip of skill/helper-extension/ (site.ts render)`);
   } else r.errors.push('docs/ is missing');
   const files: string[] = [];
   walk(repo, files);

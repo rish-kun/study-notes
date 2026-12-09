@@ -7,23 +7,28 @@ import { createStore, useStore } from '../lib/store';
 import { sharedLoad, sharedSave } from '../lib/coursePrefs';
 import { goTo } from '../lib/nav';
 import { Blocks, Inl } from './Render';
+import { Figure } from './Figure';
 import { groupEm, observeUnits } from '../lib/units';
 import { landAtStart } from '../lib/jump';
 import { PartKicker } from './DocHead'; // PR2 (Engineer A): the part kicker on all three views
 
 // The revision view (third tab beside Notes and Practice): every recap card,
-// formula, exam trap and key idea of the notes, in reading order and grouped
-// by chapter, each with a link back to its place in the notes.
+// formula, exam trap, key idea and figure (TikZ diagram or graph) of the
+// notes, in reading order and grouped by chapter, each with a link back to
+// its place in the notes. A figure is drawn as in the notes (Figure.tsx,
+// `revise`): stacked, its note closed behind a toggle, a graph mounted only
+// near the screen.
 
 /* ------------------------------------------------------------------ items */
 
-type Kind = 'recap' | 'formula' | 'trap' | 'keyidea';
+type Kind = 'recap' | 'formula' | 'trap' | 'keyidea' | 'figure';
 
 const KINDS: { v: Kind; label: string }[] = [
   { v: 'recap', label: 'Recaps' },
   { v: 'formula', label: 'Formulas' },
   { v: 'trap', label: 'Exam traps' },
   { v: 'keyidea', label: 'Key ideas' },
+  { v: 'figure', label: 'Diagrams' },
 ];
 
 interface Item {
@@ -36,6 +41,7 @@ interface Item {
 
 function kindOf(b: Block): Kind | null {
   if (b.t === 'recap') return 'recap';
+  if (b.t === 'figure') return 'figure';
   if (b.t !== 'callout') return null;
   if (b.kind === 'formula') return 'formula';
   if (b.kind === 'pitfall') return 'trap';
@@ -88,7 +94,8 @@ interface ReviseState {
 
 // Module level, so the choice survives switching between views.
 const rev = createStore<ReviseState>({
-  kinds: { recap: true, formula: true, trap: true, keyidea: false },
+  // not stored (the visit only), so there is no older saved filter to read
+  kinds: { recap: true, formula: true, trap: true, keyidea: false, figure: true },
   lecture: 'all',
   // course-wide (UX round 5): the reader's "Hide answers" choice is kept for
   // every part of the course (lib/coursePrefs.ts; nothing without a course)
@@ -135,8 +142,8 @@ export const Revise = memo(function Revise() {
         <PartKicker />
         <h1 className="doc-title">Revise</h1>
         <p className="doc-meta">
-          The recaps, formulas, exam traps and key ideas of this part on one page, in reading order. Show in notes opens
-          an item where it sits.
+          The recaps, formulas, exam traps, key ideas and diagrams of this part on one page, in reading order. Show in
+          notes opens an item where it sits.
         </p>
 
         <div className="pr-filters">
@@ -201,7 +208,7 @@ export const Revise = memo(function Revise() {
         <div className="flow">
           <p className="empty-note">
             {noKind
-              ? 'Nothing selected. Choose Recaps, Formulas, Exam traps or Key ideas above'
+              ? 'Nothing selected. Choose Recaps, Formulas, Exam traps, Key ideas or Diagrams above'
               : 'This lecture has none of these. Choose another type or lecture'}
           </p>
         </div>
@@ -214,7 +221,8 @@ export const Revise = memo(function Revise() {
             <PhaseJump to="rv-check">Go to Check</PhaseJump>
           </p>
           <p className="rv-phase-note">
-            Blanks first. Answer them in your head before you read the formulas, exam traps and key ideas below.
+            Blanks first. Answer them in your head before you read the formulas, exam traps, key ideas and diagrams
+            below.
           </p>
         </div>
       )}
@@ -225,7 +233,7 @@ export const Revise = memo(function Revise() {
             Check
             <PhaseJump to="rv-recall">Back to Recall</PhaseJump>
           </p>
-          <p className="rv-phase-note">The formulas, exam traps, key ideas and the recaps without blanks.</p>
+          <p className="rv-phase-note">The formulas, exam traps, key ideas, diagrams and the recaps without blanks.</p>
         </div>
       )}
       {recall && <GroupList groups={afterGroups} prefix="after-" />}
@@ -266,6 +274,19 @@ function groupItems(list: Item[]): { ch: Chapter; items: Item[] }[] {
   return groups;
 }
 
+// A figure's note starts closed in Revise: its placeholder height is the
+// figure without the note, plus the toggle's row.
+const NOTE_TOGGLE_EM = 2.6;
+function groupHeightEm(items: Item[]): number {
+  let toggles = 0;
+  const blocks = items.map((it) => {
+    if (it.b.t !== 'figure' || !it.b.explain || !it.b.explain.length) return it.b;
+    toggles++;
+    return { ...it.b, explain: null };
+  });
+  return groupEm(blocks, 2) + Math.round(toggles * NOTE_TOGGLE_EM);
+}
+
 function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[]; prefix: string }) {
   return (
     <>
@@ -274,7 +295,7 @@ function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[
           key={prefix + g.ch.id}
           className="practice-group rv-group flow cv"
           aria-label={g.ch.title}
-          style={{ '--cis': `${groupEm(g.items.map((it) => it.b), 2)}em` } as CSSProperties}
+          style={{ '--cis': `${groupHeightEm(g.items)}em` } as CSSProperties}
         >
           <h2 className="practice-chapter">
             <span className="crumb-lec">{g.ch.lecture}</span>
@@ -301,7 +322,7 @@ function GroupList({ groups, prefix }: { groups: { ch: Chapter; items: Item[] }[
                     </a>
                   )}
                 </p>
-                <Blocks blocks={[it.b]} nested />
+                {it.b.t === 'figure' ? <Figure b={it.b} revise /> : <Blocks blocks={[it.b]} nested />}
               </div>
             );
           })}

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { ASK_ADDRESS, CONTEXT_MAX, IMAGE_LINE, SITE_PREFS_KEY, STANDARD_TEMPLATE, TEMPLATE_MAX, askFromSection, contextBlock, fillTemplate, linkFor, validateTemplate } from '../template/web-app/src/lib/askCore.ts';
-import { addSubject, checkSite, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, subjectIcons } from './site.ts';
+import { ASK_ADDRESS, ATTACHED_LINE, CONTEXT_MAX, IMAGE_LINE, SITE_PREFS_KEY, STANDARD_TEMPLATE, TEMPLATE_MAX, askFromSection, contextBlock, fillTemplate, linkFor, validateTemplate } from '../template/web-app/src/lib/askCore.ts';
+import { HELPER_DIR, HELPER_ZIP, addSubject, checkSite, helperZip, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, storedZip, subjectIcons } from './site.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let pass = 0;
@@ -136,7 +136,7 @@ spawnSync('git', ['-C', repo, 'rm', '-q', '--cached', 'subjects/deck.pdf']);
   ok('the re-added entry is updated (date, size, hash, subtitle)', mm.subjects.length === 2 && al.updated === '2026-12-05' && al.bytes === fs.statSync(again).size && al.subtitle === 'Lectures 1 to 5');
   const home = fs.readFileSync(path.join(repo2, 'docs', 'index.html'), 'utf8');
   ok('newest first on the home page', home.indexOf('>Alpha<') < home.indexOf('>Beta<') && home.includes('Lectures 1 to 5') && !home.includes('Lectures 1 to 3'));
-  ok('each card has an open link and a save link', (home.match(/class="open"/g) || []).length === 2 && (home.match(/download=/g) || []).length === 2);
+  ok('each card has an open link and a save link', (home.match(/class="open"/g) || []).length === 2 && (home.match(/<a class="save"[^>]* download=/g) || []).length === 2);
   fs.writeFileSync(path.join(repo2, 'docs', 'stray.html'), 'x');
   fs.mkdirSync(path.join(repo2, 'docs', 'manual'));
   const rc = checkSite(repo2);
@@ -252,13 +252,13 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   // the script's copy of the app's rules (web-app/src/lib/askCore.ts), run in node:vm with a stub page
   const script = scripts(home).settings;
   type El = Record<string, any>;
-  const run = (stored: string | null, opts: { blocked?: boolean; hash?: string } = {}) => {
+  const run = (stored: string | null, opts: { blocked?: boolean; hash?: string; helper?: boolean } = {}) => {
     const els: Record<string, El> = {};
-    for (const id of ['settings', 'ask-ai-chatgpt', 'ask-ai-claude', 'ask-image', 'ask-prompt', 'ask-reset', 'ask-status', 'ask-unknown', 'ask-preview', 'ask-removed', 'ask-try']) {
+    for (const id of ['settings', 'ask-ai-chatgpt', 'ask-ai-claude', 'ask-image', 'ask-prompt', 'ask-reset', 'ask-status', 'ask-unknown', 'ask-preview', 'ask-removed', 'ask-try', 'helper', 'ask-helper-on', 'ask-helper-off']) {
       const attrs: Record<string, string> = {};
       const on: Record<string, ((e: unknown) => void)[]> = {};
       els[id] = {
-        id, hidden: id === 'settings', checked: false, value: '', disabled: false, textContent: '', attrs,
+        id, hidden: id === 'settings' || id === 'ask-helper-on', checked: false, value: '', disabled: false, textContent: '', attrs,
         setAttribute: (k: string, v: unknown) => { attrs[k] = String(v); },
         getAttribute: (k: string) => (k in attrs ? attrs[k] : null),
         removeAttribute: (k: string) => { delete attrs[k]; },
@@ -274,7 +274,7 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
     const win: Record<string, ((e: unknown) => void)[]> = {};
     const deny = () => { throw new Error('denied'); };
     const ctx: Record<string, unknown> = {
-      document: { getElementById: (id: string) => els[id] || null, activeElement: null },
+      document: { getElementById: (id: string) => els[id] || null, activeElement: null, documentElement: opts.helper ? { getAttribute: (k: string) => (k === 'data-sn-helper' ? '1' : null) } : undefined },
       localStorage: opts.blocked ? { getItem: deny, setItem: deny } : { getItem: (k: string) => (store.has(k) ? store.get(k) : null), setItem: (k: string, v: string) => store.set(k, String(v)) },
       location: { hash: opts.hash || '' },
       setTimeout: (f: () => void) => timers.push(f),
@@ -393,6 +393,88 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   t4.els['ask-ai-chatgpt'].checked = false;
   t4.els['ask-ai-claude'].fire('change');
   ok('storage blocked: a choice still shows', t4.els['ask-try'].textContent === 'Try it in Claude' && t4.els['ask-status'].textContent === 'This browser does not let the page save settings.');
+
+  // the Study notes helper in Settings (skill/helper-extension; UI_DECISIONS.md A.7 rule 15)
+  ok('helper: the copies equal on the attached line', api.attachedLine === ATTACHED_LINE && api.helper === false);
+  for (const [name, v] of [
+    ['the attached line', { ...full, image: true, attached: true }],
+    ['the attached line after a question', { ...full, question, inSolution: true, image: true, attached: true }],
+    ['attached without the image', { ...full, image: false, attached: true }],
+  ] as [string, Record<string, unknown>][]) {
+    ok(`helper: copies equal, contextBlock, ${name}`, api.contextBlock(v) === contextBlock(v), JSON.stringify([api.contextBlock(v), contextBlock(v)]));
+    ok(`helper: copies equal, fillTemplate, ${name}`, api.fillTemplate(STANDARD_TEMPLATE, v) === fillTemplate(STANDARD_TEMPLATE, v));
+  }
+  ok('helper: the markup, a block #helper inside Settings with the state line, the download and two steps', home.indexOf('id="helper"') > home.indexOf('id="ask-image-help"') && home.indexOf('id="helper"') < home.indexOf('id="ask-prompt"') && home.includes('<p class="hint helper-on" id="ask-helper-on" hidden>Slide attached automatically by the Study notes helper.</p>') && home.includes(`<a href="${HELPER_ZIP}" download="${HELPER_ZIP}">Download the helper (.zip)</a>`) && (home.slice(home.indexOf('id="ask-helper-off"'), home.indexOf('id="ask-prompt"')).match(/<li>/g) || []).length === 2 && home.includes('helium://extensions') && home.includes('Load unpacked') && home.includes('Allow access to file URLs'));
+  ok('helper: the checkbox is described by its hint only (a hidden line is never read out)', home.includes('<input type="checkbox" id="ask-image" aria-describedby="ask-image-help" checked>'));
+  ok('helper: the hint says a saved copy sends the slide with the helper', home.includes('Saved offline copies send text only, unless the helper below is installed.'));
+  {
+    const e = t0.els;
+    ok('helper absent: the download shows, the attached line is hidden, the preview has the paste line', e['ask-helper-on'].hidden === true && e['ask-helper-off'].hidden === false && e['ask-preview'].textContent.includes(IMAGE_LINE) && !e['ask-preview'].textContent.includes(ATTACHED_LINE));
+    const th = run(null, { helper: true, hash: '#helper' });
+    ok('helper present: the attached line shows, the download is hidden', th.api.helper === true && th.els['ask-helper-on'].hidden === false && th.els['ask-helper-off'].hidden === true);
+    ok('helper present: the preview ends its context with the attached line', th.els['ask-preview'].textContent === fillTemplate(STANDARD_TEMPLATE, { ...SAMPLE, image: true, attached: true }) && th.els['ask-preview'].textContent.includes(ATTACHED_LINE + '\n\nText:') && !th.els['ask-preview'].textContent.includes(IMAGE_LINE), th.els['ask-preview'].textContent);
+    ok('helper present: the image off drops the line', (() => { th.els['ask-image'].checked = false; th.els['ask-image'].fire('change'); return !th.els['ask-preview'].textContent.includes(ATTACHED_LINE); })());
+    ok('#helper scrolls to the helper block, not the panel', th.els.helper.scrolled === true && !th.els.settings.scrolled);
+    const tx = run(null, { hash: '#settings' });
+    ok('#settings still scrolls to the panel', tx.els.settings.scrolled === true && !tx.els.helper.scrolled);
+  }
+}
+
+// the helper's zip (docs/study-notes-helper.zip): what it holds, its bytes, and check
+{
+  // a small reader of stored zips: the central directory, each file's bytes and CRC
+  const readZip = (b: Buffer) => {
+    const end = b.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    const n = b.readUInt16LE(end + 10);
+    let at = b.readUInt32LE(end + 16);
+    const out: { name: string; data: Buffer; crc: number; method: number; mode: number }[] = [];
+    for (let i = 0; i < n; i++) {
+      const nameLen = b.readUInt16LE(at + 28);
+      const name = b.subarray(at + 46, at + 46 + nameLen).toString('utf8');
+      const off = b.readUInt32LE(at + 42);
+      const size = b.readUInt32LE(at + 24);
+      const local = off + 30 + b.readUInt16LE(off + 26) + b.readUInt16LE(off + 28);
+      out.push({ name, data: b.subarray(local, local + size), crc: b.readUInt32LE(at + 16), method: b.readUInt16LE(at + 10), mode: b.readUInt32LE(at + 38) >>> 16 });
+      at += 46 + nameLen + b.readUInt16LE(at + 30) + b.readUInt16LE(at + 32);
+    }
+    return out;
+  };
+  const zip = helperZip();
+  ok('helper zip: made from skill/helper-extension', !!zip && zip.length > 1000);
+  const entries = zip ? readZip(zip) : [];
+  const want = fs.readdirSync(HELPER_DIR).filter((f) => !f.startsWith('.')).sort();
+  ok('helper zip: every file of the folder under study-notes-helper/, sorted, no dot files', JSON.stringify(entries.map((e) => e.name)) === JSON.stringify(want.map((f) => `study-notes-helper/${f}`)), entries.map((e) => e.name).join(', '));
+  ok('helper zip: holds the manifest, the three scripts, the README and the icons', ['manifest.json', 'core.js', 'notes.js', 'chat.js', 'README.md', 'icon-48.png', 'icon-128.png'].every((f) => want.includes(f)));
+  ok('helper zip: each file stored with its own bytes, plain files', entries.every((e) => e.method === 0 && e.mode === 0o100644 && e.data.equals(fs.readFileSync(path.join(HELPER_DIR, e.name.replace(/^study-notes-helper\//, ''))))));
+  const crcOf = (b: Buffer) => {
+    let c = 0xffffffff;
+    for (const x of b) {
+      c ^= x;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  ok('helper zip: each CRC is right', entries.every((e) => e.crc === crcOf(e.data)));
+  ok('helper zip: the same bytes every time', !!zip && zip.equals(helperZip()!));
+  ok('helper zip: storedZip of nothing is an empty zip', storedZip([]).length === 22 && storedZip([]).readUInt32LE(0) === 0x06054b50);
+  // a scratch folder with a dot file: the dot file stays out
+  const dir = path.join(root, 'helper-copy');
+  fs.mkdirSync(dir);
+  for (const f of want) fs.copyFileSync(path.join(HELPER_DIR, f), path.join(dir, f));
+  fs.writeFileSync(path.join(dir, '.DS_Store'), 'x');
+  ok('helper zip: a Finder .DS_Store changes nothing', !!zip && zip.equals(helperZip(dir)!));
+  ok('helper zip: no folder, no zip', helperZip(path.join(root, 'nope')) === null);
+  // site.ts writes it beside the home page, and check wants it current
+  const repo4 = path.join(root, 'repo4');
+  fs.mkdirSync(path.join(repo4, 'skill'), { recursive: true });
+  fs.mkdirSync(path.join(repo4, 'docs'));
+  addSubject(repo4, 'zz', write('ZZ.html', page('zznotes')), { title: 'Zz', date: '2026-12-09' });
+  const zf = path.join(repo4, 'docs', HELPER_ZIP);
+  ok('helper zip: written beside the home page, and check passes', fs.existsSync(zf) && fs.readFileSync(zf).equals(zip!) && checkSite(repo4).errors.length === 0, checkSite(repo4).errors.join('; '));
+  fs.writeFileSync(zf, Buffer.concat([zip!, Buffer.from([0])]));
+  ok('helper zip: check finds a stale zip', checkSite(repo4).errors.some((e) => e.includes(`docs/${HELPER_ZIP} is not the zip`)));
+  fs.rmSync(zf);
+  ok('helper zip: check finds a missing zip', checkSite(repo4).errors.some((e) => e.includes(`docs/${HELPER_ZIP} is missing`)));
 }
 
 fs.rmSync(root, { recursive: true, force: true });

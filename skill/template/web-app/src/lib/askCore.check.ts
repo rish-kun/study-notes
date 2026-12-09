@@ -3,6 +3,13 @@
 import {
   AI_NAME,
   ASK_ADDRESS,
+  ATTACHED_LINE,
+  HELPER_ACK,
+  HELPER_HASH,
+  HELPER_PROTOCOL,
+  HELPER_SLIDE,
+  HELPER_TOKEN_LENGTH,
+  HOLDS_SHARE,
   BEFORE_MIN,
   CONTEXT_MAX,
   CUT_LINE,
@@ -21,12 +28,19 @@ import {
   askSectionOf,
   aroundText,
   askGone,
+  attachWay,
   buildAsk,
+  captionText,
   chooseSpot,
   clipEnd,
   clipStart,
   contextBlock,
   fillTemplate,
+  helperLink,
+  helperPresent,
+  helperToken,
+  helperUrl,
+  holdsMost,
   imageCopyPossible,
   linkFor,
   plainPath,
@@ -170,6 +184,78 @@ for (const [s, want] of unpointed) ok(unpoint(s) === want, `unpoint: ${s}`, JSON
 ok(usable('Give the leftmost bit weight $-2^{n-1}$ (Slide 6).') && usable('Two formats on Slide 19 exist.'), 'usable: references in parentheses or after "on" are dropped first');
 ok(!usable('Figure 8 shows the refined hardware.') && !usable('Slide 12 introduces the multiplier:') && !usable('  ') && !usable('$x$'), 'usable: refused when it still points away, or has no words');
 
+/* --------------------------------- context: captions with no slide number */
+
+// Revise QA1 209(i): a caption that names its slide was refused whole, so a
+// figure note's prompt had no caption. captionText keeps its words instead.
+{
+  const qa = 'Slide 4 on a multiple clock cycle diagram: one arrow from the register write of the first instruction to each later read of the same register.';
+  const want = 'A multiple clock cycle diagram: one arrow from the register write of the first instruction to each later read of the same register.';
+  ok(!usable(qa) && captionText(qa) === want, 'captionText: QA1 209(i), Part 2 Figure 1, "Slide 4 on a ..." keeps its words', JSON.stringify(captionText(qa)));
+  const caps: [string, string][] = [
+    ['Slide 4 redrawn: three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).', 'Three loads on the single-cycle processor (top, 8 ns clock) and on the pipeline (bottom, 2 ns clock).'],
+    ['Slides 15 to 19: which instruction is in each stage in CC3 to CC6, with the forwards into EX drawn as arrows.', 'Which instruction is in each stage in CC3 to CC6, with the forwards into EX drawn as arrows.'],
+    ['Slide 9: the program of slide 4 with forwarding, where the second instruction takes the new value from EX/MEM.', 'The program with forwarding, where the second instruction takes the new value from EX/MEM.'],
+    ["Slide 14's code with its two paths: the branch skips the two dashed instructions when taken.", 'The code with its two paths: the branch skips the two dashed instructions when taken.'],
+    ["21-cycle multicycle execution timeline for Slide 11's five-instruction sequence (lw, lw, beq, add, sw).", '21-cycle multicycle execution timeline for the five-instruction sequence (lw, lw, beq, add, sw).'],
+    ['PC-relative branch target calculation: the offset is multiplied by 4 and added to PC + 4, illustrated with the Slide 22 beq encoding.', 'PC-relative branch target calculation: the offset is multiplied by 4 and added to PC + 4, illustrated with the beq encoding.'],
+    ['Register write-back paths: R-type in Step 4 (left, Slides 21 and 33) under canonical Slide 24 mux polarity.', 'Register write-back paths: R-type in Step 4 under canonical mux polarity.'],
+    ['The 2-bit predictor as the slide 7 figure draws it: four states, with taken and not taken arrows.', 'The 2-bit predictor: four states, with taken and not taken arrows.'],
+    ['CPI Example-2 from Slide 31: instruction counts (top) and total clock cycles (bottom) by instruction class.', 'CPI Example: instruction counts (top) and total clock cycles (bottom) by instruction class.'],
+    ['One reorder buffer entry with its four fields (slide 7), filled for the load just after it issues, and the four columns in which the snapshot slides print an entry.', 'One reorder buffer entry with its four fields, filled for the load just after it issues.'],
+    ["Moore's Law trend redrawn: transistor counts per chip on a logarithmic vertical scale (Figure 2).", "Moore's Law trend redrawn: transistor counts per chip on a logarithmic vertical scale."],
+    ['Figure 8 shows the refined hardware.', ''],
+    ['Slide 12', ''],
+  ];
+  for (const [c, w] of caps) ok(captionText(c) === w, `captionText: ${c.slice(0, 60)}`, JSON.stringify(captionText(c)));
+  ok(caps.every(([c]) => !pointsAway(captionText(c))), 'captionText: what it gives never points at a slide or a numbered figure');
+  const cb = contextBlock({ section: 'Data Hazards in the Pipeline > Finding the Dependences', caption: captionText(qa), around: 'Each row is one instruction' });
+  ok(
+    cb === 'Topic: Data Hazards in the Pipeline > Finding the Dependences\nThe text explains a figure captioned: "' + want + '"\nSurrounding text, for context: "Each row is one instruction"' && !/Figure \d|Slide \d/.test(cb),
+    'context: QA1 209(i), the figure note gets its caption, number-free',
+    JSON.stringify(cb),
+  );
+}
+
+/* ------------------------------- context: an excerpt the selection holds */
+
+// Revise QA1 156: the whole question selected (its "Figure 2" link and all)
+// still got a "Question:" block, because the question unpoint cleaned is no
+// longer a substring of the selection. holdsMost compares words.
+{
+  const title = "Estimating transistor growth under Moore's Law";
+  const raw =
+    "Suppose a microprocessor built in 1995 contains $2.5 \\times 10^6$ transistors.\n\n- (a) Assuming transistor counts double strictly every $2$ years under Moore's Law, how many transistors would a chip built in 2005 contain?\n- (b) Look at the five eras in Figure 2. Why did single-core performance growth drop from $52\\%$ per year to $3.5\\%$ per year after 2015 even though transistor counts kept rising?";
+  const body = unpoint(raw);
+  ok(body.indexOf('Figure 2') === -1 && raw.indexOf(body) === -1, 'holdsMost: the cleaned question is not a substring of the selected one (the QA1 cause)');
+  ok(HOLDS_SHARE === 0.9, 'holdsMost: 90 percent of the words');
+  ok(holdsMost(raw, body), 'holdsMost: QA1 156, the whole question selected with its Figure 2 link holds the question');
+  ok(holdsMost('Question 1: ' + title + '\n\n' + raw, body), 'holdsMost: the same selection started at the title');
+  ok(holdsMost(raw.replace(/ even though transistor counts kept rising\?$/, ''), body), 'holdsMost: nearly all (the last five words left out) still holds it');
+  ok(!holdsMost(raw.split('\n\n')[1], body), 'holdsMost: parts (a) and (b) without the opening sentence do not hold it');
+  ok(!holdsMost(raw.split('\n').pop() || '', body), 'holdsMost: part (b) alone does not hold it');
+  ok(!holdsMost('Number of doubling periods: $10 / 2 = 5\\text{ doublings}$.', body), 'holdsMost: a solution line does not hold it');
+  ok(holdsMost('Given $N_0=2.5\\times10^6$  in   1995.', 'Given $N_0 = 2.5 \\times 10^6$ in 1995.'), 'holdsMost: white space and maths spacing do not count');
+  ok(holdsMost('the cost is 5 doublings', '$5\\text{ doublings}$'), 'holdsMost: \\text{...} reads as its words');
+  ok(!holdsMost('anything', '') && !holdsMost('anything', '$+$ .'), 'holdsMost: an excerpt with no words is never held');
+  ok(holdsMost('A B c d e f g h i j extra words', 'a b c d e f g h i j') && !holdsMost('a b c d e f g h', 'a b c d e f g h i j'), 'holdsMost: at least 9 of 10 words, case ignored');
+  ok(!holdsMost('the the the', 'the cache the miss'), 'holdsMost: a word counts as often as it is in the selection');
+  // the prompt the page then makes: no Question block, the topic only
+  const p = fillTemplate(STANDARD_TEMPLATE, {
+    selection: raw,
+    subject: 'Computer Architecture',
+    lecture: 'Introduction and CPU Performance Measurement',
+    section: "Course Scope, Technology Trends and Moore's Law > Uniprocessor Performance, Feature Size and Transistor Cost",
+    around: '',
+    ...(holdsMost(raw, body) ? {} : { question: title + '\n\n' + body }),
+  });
+  ok(!p.includes('Question:') && p.split(body.slice(0, 40)).length === 2 && p.endsWith('Text:\n"""\n' + raw + '\n"""'), 'context: QA1 156, a whole question selected gets no Question block', p.slice(0, 200));
+  // a key idea or paragraph the selection holds is left out the same way
+  const key = 'The design: Give the leftmost bit weight $-2^{n-1}$ so negative numbers need no extra sign bit.';
+  ok(holdsMost('The design\n\nGive the leftmost bit weight $-2^{n-1}$ so negative numbers need no extra sign bit. Then more text follows.', key), 'holdsMost: a selection running through the key idea holds it');
+  ok(!holdsMost('Then more text follows here.', key), 'holdsMost: a selection after the key idea does not');
+}
+
 /* ----------------------------------------------------- context: cutting */
 
 {
@@ -249,6 +335,43 @@ ok(slideFor([], 'L7-3') === '' && slideFor(null, 'L7-3') === '' && slideFor(unde
   ok(!imageCopyPossible({ ...env, protocol: 'file:' }) && !imageCopyPossible({ ...env, secure: false }), 'image copy: not from a saved file, not without a secure context');
   ok(!imageCopyPossible({ ...env, item: false }) && !imageCopyPossible({ ...env, write: false }) && !imageCopyPossible({ ...env, png: false }), 'image copy: not without ClipboardItem, clipboard.write or image/png');
 }
+
+/* ------------------------------------------------ the Study notes helper */
+
+ok(ATTACHED_LINE === 'The attached image is the lecture slide this text is based on.' && !/[\u2013\u2014]/.test(ATTACHED_LINE), 'the helper line, word for word');
+ok(HELPER_PROTOCOL === 1 && HELPER_SLIDE === 'study-notes-helper/slide' && HELPER_ACK === 'study-notes-helper/ack' && HELPER_HASH === 'sn' && HELPER_TOKEN_LENGTH === 22, 'the helper protocol constants');
+// the message types must not read as storage keys (publish.ts: "study-notes:" keys; site.ts: prefix tails)
+ok(!/study-notes:/.test(HELPER_SLIDE + HELPER_ACK) && !TAIL.test(`'${HELPER_SLIDE}'`) && !TAIL.test(`'${HELPER_ACK}'`), 'the helper message types are not storage keys');
+ok(contextBlock({ section: 'A', image: true, attached: true }) === 'Topic: A\n' + ATTACHED_LINE, 'context: the helper line in place of the paste line');
+ok(contextBlock({ section: 'A', image: false, attached: true }) === 'Topic: A', 'context: no line at all with the image off');
+ok(contextBlock({ section: 'A', image: true, attached: false }) === 'Topic: A\n' + IMAGE_LINE, 'context: the paste line without the helper');
+{
+  const p = fillTemplate(STANDARD_TEMPLATE, { selection: 's', subject: 'X', lecture: '', section: 'A', around: 'a s b', image: true, attached: true });
+  ok(p.endsWith('easier.\nTopic: A\nSurrounding text, for context: "a s b"\n' + ATTACHED_LINE + '\n\nText:\n"""\ns\n"""') && !p.includes(IMAGE_LINE), 'the filled template with the helper: its line last in the context', JSON.stringify(p));
+}
+ok(helperPresent('1') && !helperPresent('2') && !helperPresent('') && !helperPresent(null) && !helperPresent(undefined), 'the helper mark: version 1 only');
+{
+  const z = helperToken(new Uint8Array(16));
+  const f = helperToken(new Uint8Array(16).fill(255));
+  const mixed = helperToken([0, 16, 131, 16, 81, 135, 32, 146, 139, 48, 211, 143, 65, 20, 151, 81]);
+  ok(z === 'A'.repeat(22) && f === '_'.repeat(21) + 'w' && mixed.length === 22 && /^[A-Za-z0-9_-]{22}$/.test(mixed), 'helperToken: 16 bytes give 22 base64url characters', `${z} ${f} ${mixed}`);
+  ok(mixed === Buffer.from([0, 16, 131, 16, 81, 135, 32, 146, 139, 48, 211, 143, 65, 20, 151, 81]).toString('base64url'), 'helperToken: the same as base64url', mixed);
+  ok(helperToken([251, 255]) === '-_8' && helperToken([]) === '', 'helperToken: the URL safe letters, no padding');
+}
+{
+  const url = linkFor('chatgpt', 'Explain #1 & 2?\nThe attached image');
+  const t = 'Ab3_-xYz0123456789AbCd';
+  const u = helperUrl(url, t);
+  ok(u === url + '#sn=' + t && new URL(u).hash === '#sn=' + t, 'helperUrl: the token after the link, in the fragment');
+  ok(new URL(u).searchParams.get('q') === 'Explain #1 & 2?\nThe attached image', 'helperUrl: the fragment leaves the prompt in q whole (a # in the prompt is encoded)');
+  ok(helperUrl('https://claude.ai/new#x', t) === 'https://claude.ai/new#sn=' + t && helperUrl(NEW_CHAT.chatgpt, t) === 'https://chatgpt.com/#sn=' + t, 'helperUrl: the plain new chat page, an old fragment replaced');
+  ok(helperUrl('', 'x'.repeat(HELPER_TOKEN_LENGTH)).length === 26, 'the token adds 26 characters to a link');
+}
+ok(attachWay({ image: true, slide: true, helper: true, clipboard: true }) === 'helper' && attachWay({ image: true, slide: true, helper: true, clipboard: false }) === 'helper', 'attachWay: the helper first, with or without the clipboard (a saved copy too)');
+ok(attachWay({ image: true, slide: true, helper: false, clipboard: true }) === 'clipboard', 'attachWay: else the clipboard');
+ok(attachWay({ image: true, slide: true, helper: false, clipboard: false }) === '', 'attachWay: else nothing');
+ok(attachWay({ image: false, slide: true, helper: true, clipboard: true }) === '' && attachWay({ image: true, slide: false, helper: true, clipboard: true }) === '', 'attachWay: nothing with the setting off or no slide picture');
+ok(helperLink('../', 'https:') === '../#helper' && helperLink('../#settings', 'http:') === '../#helper' && helperLink('../', 'file:') === null && helperLink(undefined, 'https:') === null, "helperLink: the home page's #helper, on the same terms as the prompt link");
 
 /* ---------------------------------------------------------------- around */
 

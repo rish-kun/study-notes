@@ -15,13 +15,14 @@
 //   (served over http or https, config.siteHome set: askCore.ts promptLink).
 //   A saved offline copy, or a page on no site, uses the standard prompt.
 // - The slide image goes to the clipboard only where the browser allows it
-//   (CAN_COPY_IMAGE); elsewhere the Aa row has no such switch and Ask sends
-//   text only, whatever is stored.
+//   (CAN_COPY_IMAGE), or to the Study notes helper extension when it marked
+//   the page (helperHere); elsewhere the Aa row has no such switch and Ask
+//   sends text only, whatever is stored.
 
 import project from '../../project.config.ts';
 import { createStore } from './store';
 import { parseBlob, writeSection } from './courseCore';
-import { SITE_PREFS_KEY, STANDARD_TEMPLATE, askFromSection, askSectionOf, imageCopyPossible, promptLink } from './askCore';
+import { SITE_PREFS_KEY, STANDARD_TEMPLATE, askFromSection, askSectionOf, helperLink, helperPresent, imageCopyPossible, promptLink } from './askCore';
 import type { AiId } from './askCore';
 
 export interface AskPrefs {
@@ -52,6 +53,20 @@ export const CAN_COPY_IMAGE: boolean = (() => {
     png,
   });
 })();
+
+/**
+ * Whether the Study notes helper (skill/helper-extension) is on this page: it
+ * marks <html data-sn-helper="1"> before the page's scripts run. Read at each
+ * use, so a mark that comes late still counts.
+ */
+export function helperHere(): boolean {
+  if (typeof document === 'undefined' || !document.documentElement) return false;
+  return helperPresent(document.documentElement.getAttribute('data-sn-helper'));
+}
+
+/** The home page's install steps for the helper (#helper), or null where "Edit the prompt" has no link either. */
+export const HELPER_LINK: string | null =
+  typeof location !== 'undefined' ? helperLink((project as { siteHome?: unknown }).siteHome, location.protocol) : null;
 
 function readRaw(): unknown {
   try {

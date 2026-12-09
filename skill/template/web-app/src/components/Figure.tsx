@@ -12,7 +12,14 @@
 // In the dark theme the image is the dark palette of lib/figTone.ts (diagram
 // style "Dark") or the dimmed paper ("Paper"); see lib/figPrefs.ts.
 // `:::diagram <id> layout=split|stack` overrides the choice.
+//
+// Revise (`revise`): the same card in the Revise view, always stacked, its
+// note closed behind a "Reading the diagram" toggle (the note's blocks are
+// built only once it is opened), no DOM id (the notes copy keeps the ids),
+// and a graph drawn as the view "revise", mounted only when its chapter
+// group comes near the screen (lib/units.ts whenUnitNear).
 
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { diagramSize, diagramUrl } from '../lib/content';
 import { markTone, useDiagramTone } from '../lib/figPrefs';
@@ -21,6 +28,7 @@ import type { Block } from '../lib/parser';
 import { ui } from '../lib/store';
 import { togglePin, usePinned } from '../lib/pins';
 import { altKey } from '../lib/keys';
+import { whenUnitNear } from '../lib/units';
 import { IconExpand, IconPin } from './Icons';
 import { Blocks, Inl } from './Render';
 import { GraphView } from 'virtual:notes-graphs';
@@ -76,7 +84,51 @@ function PinButton({ figId, label }: { figId: string; label: string }) {
   );
 }
 
-export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
+// Notes opened in Revise this visit (by figure id): they stay open when a
+// filter rebuilds the list or the reader comes back to the view.
+const openNotes = new Set<string>();
+
+/** Revise: the note under the figure, closed until the reader opens it. */
+function ReviseNote({ figId, noun, label, blocks }: { figId: string; noun: string; label: string; blocks: Block[] }) {
+  const [open, setOpen] = useState(() => openNotes.has(figId));
+  const pid = `rv-note-${figId}`;
+  return (
+    <div className={'explain rv-explain' + (open ? ' is-open' : '')} role="note" aria-label={`Reading the ${noun}, ${label}`}>
+      <button
+        type="button"
+        className="rv-explain-toggle"
+        aria-expanded={open}
+        aria-controls={pid}
+        onClick={() => {
+          const next = !open;
+          if (next) openNotes.add(figId);
+          else openNotes.delete(figId);
+          setOpen(next);
+        }}
+      >
+        <span className="sol-caret" aria-hidden="true" />
+        Reading the {noun}
+      </button>
+      <div className="rv-explain-body" id={pid} hidden={!open}>
+        {open && <Blocks blocks={blocks} nested />}
+      </div>
+    </div>
+  );
+}
+
+/** Revise: a graph drawn once its chapter group is near the screen; until then a box of about its height. */
+function ReviseGraph({ b }: { b: FigureBlock }) {
+  const [near, setNear] = useState(false);
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (near || !box.current) return;
+    return whenUnitNear(box.current, () => setNear(true));
+  }, [near]);
+  if (near) return <GraphView fig={b} view="revise" />;
+  return <div ref={box} className="gr-wait" aria-hidden="true" />;
+}
+
+export function Figure({ b, id, revise }: { b: FigureBlock; id?: string; revise?: boolean }) {
   const tone = useDiagramTone();
   const graph = b.kind === 'graph';
   const url = graph ? null : diagramUrl(b.id, tone);
@@ -86,8 +138,8 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
   const noun = graph ? 'graph' : 'diagram';
   const label = b.n ? `Figure ${b.n}` : 'Figure';
   const hasExplain = !!b.explain && b.explain.length > 0;
-  const layout = figureLayout(b, size, hasExplain);
-  const cols = layout === 'stack' ? noteColumns(b.explain) : 1;
+  const layout = revise ? 'stack' : figureLayout(b, size, hasExplain);
+  const cols = layout === 'stack' && !revise ? noteColumns(b.explain) : 1;
   // kept for the older aspect rules in styles.css
   const aspect = size && size.w / size.h > 2.4 ? 'wide' : 'std';
   const open = () => b.n && ui.set({ lightbox: b.n });
@@ -97,7 +149,7 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
   return (
     <div
       id={id}
-      className={'fig-group' + (hasExplain && layout === 'split' ? ' fig-split' : '')}
+      className={'fig-group' + (hasExplain && layout === 'split' ? ' fig-split' : '') + (revise ? ' rv-fig' : '')}
       data-fig={b.id || undefined}
       data-kind={graph ? 'graph' : undefined}
       data-aspect={aspect}
@@ -108,7 +160,11 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
       <figure className="fig" id={id ? `fig-${b.id}` : undefined}>
         <div className={graph ? 'fig-paper fig-graph' : 'fig-paper'}>
           {graph ? (
-            <GraphView fig={b} view={id ? 'inline' : 'doc'} />
+            revise ? (
+              <ReviseGraph b={b} />
+            ) : (
+              <GraphView fig={b} view={id ? 'inline' : 'doc'} />
+            )
           ) : url && size ? (
             <div className="fig-stage">
               <div className="fig-scroll">
@@ -152,7 +208,8 @@ export function Figure({ b, id }: { b: FigureBlock; id?: string }) {
           )}
         </figcaption>
       </figure>
-      {hasExplain && (
+      {hasExplain && revise && <ReviseNote figId={b.id || String(b.n)} noun={noun} label={label} blocks={b.explain!} />}
+      {hasExplain && !revise && (
         <div className="explain" role="note" aria-label={`Reading the ${noun}, ${label}`}>
           <p className="explain-label">Reading the {noun}</p>
           <Blocks blocks={b.explain!} nested />

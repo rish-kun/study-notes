@@ -32,7 +32,7 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
 The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark; each card shows the subject's page icon, the first `<link rel="icon">` of its page, inline at 28 px, or the site's `favicon.png` for a page built before the badges). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
 
-The home page also has a Settings panel for Ask AI ("Ask AI about a selection" below): the assistant, the slide image and the prompt for every subject, saved in the browser under `study-notes:site-prefs`, so `study-notes` is a reserved storage prefix that `site.ts add` refuses. Its script is the page's second script element; the first stays free of any address.
+The home page also has a Settings panel for Ask AI ("Ask AI about a selection" below): the assistant, the slide image and the prompt for every subject, saved in the browser under `study-notes:site-prefs`, so `study-notes` is a reserved storage prefix that `site.ts add` refuses. Its script is the page's second script element; the first stays free of any address. The panel also offers the Study notes helper extension (`docs/study-notes-helper.zip`, written by every render from `skill/helper-extension/` and required current by `site.ts check`).
 
 The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every check of a real publish, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs) and `notes.config.ts`.
 
@@ -308,23 +308,48 @@ slide, lecture, part, figure or question number and no page or id (`{part}`,
 "Attach the slide image" on (Aa, and the home page), the click also copies the
 slide the passage follows to the clipboard as a PNG, for the reader to paste
 into the chat with ⌘V; neither service takes a picture in a link (A.7 rule
-14). Option A (`a`) does the same. A link holds
-6,000 characters; past that the button copies the prompt (and no slide) and
-opens the plain new chat page. Rules: `references/UI_DECISIONS.md` A.7; browser checks 145 to
-172 of `references/UI_ACCEPTANCE.md`; design record in the study-notes repo,
+14). With the Study notes helper extension loaded (below), the helper
+attaches the slide in the chat instead, and the reader only presses Send.
+Option A (`a`) does the same. A link holds
+6,000 characters; past that the button copies the prompt (and no slide, unless
+the helper attaches it) and opens the plain new chat page. Rules:
+`references/UI_DECISIONS.md` A.7; browser checks 145 to 174 of
+`references/UI_ACCEPTANCE.md`; design record in the study-notes repo,
 `subjects/comparc-a/ratings/ask-ai/`.
 
 - **Code:** `src/lib/askCore.ts` (pure: the key, the standard prompt, the
   placeholders, `validateTemplate`, `fillTemplate`, `contextBlock` with
   `clipStart` and `clipEnd`, `buildAsk`, the limits, `plainTitle`, `unpoint`,
   `usable` and `aroundText` for the context in words, `slideFor` and
-  `imageCopyPossible` for the slide image, and `serialise`), `src/lib/askPrefs.ts` (the setting), `src/lib/ask.ts` (the
+  `imageCopyPossible` for the slide image, `attachWay`, `helperToken`,
+  `helperUrl`, `helperLink` and the `HELPER_*` constants for the helper, and
+  `serialise`), `src/lib/askPrefs.ts` (the setting, `helperHere`), `src/lib/ask.ts` (the
   selection tracker, the context and its excerpts, the placement, opening,
-  copying, the slide as a PNG),
+  copying, the slide as a PNG, the hand-off to the helper),
   `components/AskAI.tsx` (the button, mounted once in `App.tsx`, and the Aa
   row above "Keyboard shortcuts"), `styles/ask.css`. Debug: `ask=debug` in the
   query or the hash opens and copies nothing and writes `data-ask-url`,
-  `data-ask-prompt`, `data-ask-mode`, `data-ask-via` and `data-ask-image` on `<html>`.
+  `data-ask-prompt`, `data-ask-mode`, `data-ask-via`, `data-ask-image` and
+  `data-ask-attach` on `<html>`.
+- **The Study notes helper** (`skill/helper-extension/`, A.7 rule 15): a
+  Manifest V3 extension, plain JS, `storage` permission only, loaded unpacked
+  once (`helium://extensions` or `chrome://extensions`, Developer mode, Load
+  unpacked; "Allow access to file URLs" for saved offline copies). On the
+  notes origins (`https://rish-kun.github.io/*`, localhost, 127.0.0.1, files)
+  it marks `<html data-sn-helper="1">`; on Ask the page then makes a token,
+  opens the chat link with `#sn=<token>` after it, and posts the slide's PNG
+  (`{type: "study-notes-helper/slide", v: 1, token, ai, png}`) to its own
+  window; the helper keeps it in its storage for at most three minutes and
+  answers `study-notes-helper/ack`. On chatgpt.com and claude.ai it takes the
+  token out of the address, waits for the message box and the typed prompt,
+  and attaches `lecture-slide.png` through the page's file input, else a
+  paste, else a drop; failing that, the clipboard and a small "Press Cmd+V to
+  attach the slide" note. It never presses Send. The prompt's image line then
+  reads "The attached image is the lecture slide this text is based on." The
+  Aa row says "Slide attached automatically by the Study notes helper", or
+  links to `<siteHome>#helper`. Every selector is in `SELECTORS` of
+  `helper-extension/core.js` (see its README). Another site's notes need
+  their origin added to the manifest's first `matches` list.
 - **Settings for the whole site**, not per subject: the assistant (ChatGPT by
   default), the prompt and the slide image (on by default) live in
   `localStorage['study-notes:site-prefs']`
@@ -347,17 +372,40 @@ opens the plain new chat page. Rules: `references/UI_DECISIONS.md` A.7; browser 
   of the key, the standard prompt, the limits, the two addresses, the image
   line and the fill and context rules (excerpt cutting included);
   `skill/scripts/site.check.ts` runs it in `node:vm` and proves the
-  copies equal to `askCore.ts`. Change both together.
+  copies equal to `askCore.ts`. Change both together. Its block `#helper`
+  offers `study-notes-helper.zip`, which `site.ts` writes beside the home
+  page from `skill/helper-extension/` on every render (stored, sorted, a
+  fixed date, so the same files give the same bytes) and `site.ts check`
+  requires to be current: re-render after editing the extension.
 - **Checks:** `src/lib/askCore.check.ts` (run by `publish.ts`): filling,
   context (question, solution, key idea, paragraph before, caption, table,
   the 1,200 character cap, the image line), validation, link and copy mode at
   6,000 and 6,001 characters, the cut fallback, titles in words, references
   dropped from excerpts, the surrounding text, the removed placeholders, the
   slide choice and the image copy rule, the settings blob, the prompt link
-  rule for http, https and file, and the serialiser on plain object trees.
+  rule for http, https and file, the helper (its line, token, link and
+  `attachWay`), and the serialiser on plain object trees.
+  `skill/scripts/helper.check.ts` checks the extension (its rules in
+  `node:vm`, `notes.js` with stand-ins for the browser, the start of
+  `chat.js`, the manifest, the files, and the protocol against `askCore.ts`).
   `publish.ts --qa-facts` prints the passages the browser checks use, with
   the exact context of four of them (`scripts/ask-facts.ts`, which serialises
   a copy of the page's markup made from the part files).
+
+## Revise
+
+The third view (`src/components/Revise.tsx`) lists, in reading order and by
+chapter, every recap card, formula, exam trap, key idea and figure of the
+part, each with Show in notes; chips filter the five kinds (Recaps, Formulas,
+Exam traps, Key ideas, Diagrams; Key ideas starts off) for the visit, and
+"Hide recap answers" is a course preference. A figure (TikZ diagram or graph)
+is the notes' card (`Figure.tsx` with `revise`): always stacked, Pin and Open
+large in its caption bar, its note closed behind "Reading the diagram" and
+built only when opened, no DOM ids (the notes copy keeps them). Each chapter
+group is a `.cv` unit; a graph is drawn only once its group comes near the
+screen (`whenUnitNear` in `src/lib/units.ts`, a 30em `.gr-wait` box until
+then). Decisions: `references/UI_DECISIONS.md` A.9; browser checks 72 and
+209 of `references/UI_ACCEPTANCE.md`.
 
 ## Graphs
 
@@ -382,7 +430,7 @@ DECISIONS.md, impl/SYNTAX-NOTES.md for where the code differs from the spec).
   visit, links that set sliders, `window.__graphProbe()`),
   `src/lib/graphLookCore.ts` and `src/lib/graphLook.ts` (Graph colours),
   `src/components/Graph.tsx` (`GraphView` for the views `inline`, `doc`,
-  `pin` and `peek`, `GraphThumb` for the hover card, `GraphColoursRow` for
+  `revise`, `pin` and `peek`, `GraphThumb` for the hover card, `GraphColoursRow` for
   the Aa block, `GRAPH_HELP_ROWS` for the Help sheet's "Graphs" table),
   `src/styles/graphs.css` (the seven looks, the two series sets,
   print).
@@ -531,7 +579,8 @@ fixture has a `dark.json` so S10 passes there. The themes and slide colours
 have `src/lib/themes.check.ts` ("Themes and slide colours" above), also run
 by `publish.ts`. Ask AI has `src/lib/askCore.check.ts` ("Ask AI about a
 selection" above), also run by `publish.ts`, and its home page half is in
-`node <skill>/scripts/site.check.ts`. The graphs have six, all run by
+`node <skill>/scripts/site.check.ts`; the Study notes helper extension has
+`node <skill>/scripts/helper.check.ts`. The graphs have six, all run by
 `publish.ts`: `src/lib/graphExpr.check.ts` (grammar, precedence, every
 function, every refusal with its position, the length and depth limits,
 prototype names such as `constructor`), `src/lib/graphSpec.check.ts` (one

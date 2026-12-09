@@ -69,6 +69,49 @@ export function onUnitsNear(fn: (units: Element[]) => void): () => void {
   };
 }
 
+/**
+ * Calls `fn` once, when `el` sits in a unit near the screen of a shown view:
+ * right away (on the next frame) if it already does, else when its unit comes
+ * near or its view is shown. The Revise view mounts its graphs with it, so a
+ * page with many graphs draws only the ones near the reader. Returns the cancel.
+ */
+export function whenUnitNear(el: Element, fn: () => void, margin = 1): () => void {
+  let done = false;
+  let frame = 0;
+  const check = () => {
+    frame = 0;
+    if (done || !el.isConnected || !onScreenUnit(el, margin)) return;
+    done = true;
+    stop();
+    fn();
+  };
+  const later = () => {
+    if (!frame && !done) frame = requestAnimationFrame(check);
+  };
+  const unsubUnits = onUnitsNear((units) => {
+    const u = unitOf(el);
+    if (!u || units.includes(u)) later();
+  });
+  let view = ui.get().view;
+  const unsubView = ui.subscribe(() => {
+    const v = ui.get().view;
+    if (v === view) return;
+    view = v;
+    later();
+  });
+  const stop = () => {
+    unsubUnits();
+    unsubView();
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  later();
+  return () => {
+    done = true;
+    stop();
+  };
+}
+
 /** Starts watching the units under `root` (once per element). Called after the notes are in the DOM. */
 export function observeUnits(root: ParentNode = document): void {
   if (typeof IntersectionObserver === 'undefined') return;

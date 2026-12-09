@@ -396,6 +396,15 @@
 .rv-chip-keyidea {
   --c: var(--accent);
 }
+.rv-chip-figure {
+  --c: var(--text-muted);
+}
+/* a small landscape frame, like a figure card */
+.rv-chip-figure .rv-chip-dot {
+  width: 0.78em;
+  height: 0.52em;
+  border-radius: 1.5px;
+}
 .rv-chip[aria-pressed='false'] .rv-chip-dot {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--c);
@@ -453,6 +462,55 @@
 .rv-context:hover {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+/* Revise figures (Figure.tsx, revise): the note is a closed band under the
+   caption bar, opened by its own row (the solution toggle's pattern, in the
+   note's accent). */
+.fig-group.rv-fig[data-layout] > .rv-explain {
+  padding: 0;
+}
+.fig-group.rv-fig[data-layout] > .rv-explain > * {
+  max-width: none;
+  margin: 0;
+}
+.rv-explain-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5em 1.4em;
+  border-radius: 0 0 var(--radius) var(--radius);
+  color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+  font-weight: 700;
+  text-align: left;
+}
+.rv-explain-toggle:hover {
+  background: var(--accent-soft);
+}
+.rv-explain.is-open > .rv-explain-toggle {
+  border-radius: 0;
+}
+.rv-explain.is-open .sol-caret {
+  transform: translateY(15%) rotate(-135deg);
+}
+.rv-explain-body {
+  padding: 0 1.4em 1.15em;
+}
+.rv-explain-body > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.rv-explain-body > * + * {
+  margin-top: 0.8em;
+}
+/* a graph not drawn yet (off screen): about the height it will have */
+.gr-wait {
+  min-height: 30em;
+  background: var(--g-surface, var(--paper));
 }
 
 /* ----------------------------------------------------------------- print */

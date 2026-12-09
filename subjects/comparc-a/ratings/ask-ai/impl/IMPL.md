@@ -4,7 +4,7 @@ Date: 2026-12-09. Implementer: Claude Opus 5.5 (subagent). Input: `../SPEC.md`, 
 
 ## Summary
 
-**Changed again the same day: section 10, "More context, and the slide image"** (the question, the key idea or the paragraph before, a caption or a table header in `{context}`; the slide picture through the clipboard, because no link can carry it; new builds and hashes there). **Changed earlier the same day: section 8, "Prompt context".** The prompt now carries only what an assistant that never saw the notes can use (the subject, the topic in words, and for a few words the sentence around them); `{part}`, `{slide}` and `{page}` are gone, and the new builds and hashes are listed there. Where sections 1 to 7 describe the old context lines, slide wording or old hashes, section 8 wins.
+**Changed again the same day: section 12, "Helper extension"** (the Study notes helper, `skill/helper-extension/`, attaches the slide in the chat so only Send is left; the zip on the home page; checks 173 and 174; new builds and hashes there). **Earlier the same day: section 10, "More context, and the slide image"** (the question, the key idea or the paragraph before, a caption or a table header in `{context}`; the slide picture through the clipboard, because no link can carry it; new builds and hashes there). **Changed earlier the same day: section 8, "Prompt context".** The prompt now carries only what an assistant that never saw the notes can use (the subject, the topic in words, and for a few words the sentence around them); `{part}`, `{slide}` and `{page}` are gone, and the new builds and hashes are listed there. Where sections 1 to 7 describe the old context lines, slide wording or old hashes, section 8 wins.
 
 - The feature is built in `skill/template/web-app` and copied to `subjects/comparc-a/web-app` and `subjects/comparc-b/web-app`. The two comparc copies are identical (`diff -rq` empty apart from `node_modules`); each is HEAD plus exactly the Ask AI change. The template holds the same Ask AI files, plus another agent's uncommitted graphs work (section 6).
 - The home page has a Settings panel (`skill/scripts/site.ts`, checked by `site.check.ts`); `docs/index.html` is rendered from it and `site.ts check` passes.
@@ -552,3 +552,261 @@ From `../qa/QA3.md`, check 146: Part A at 1440 by 900, Slides closed, the first 
 **`/tmp/askai-site-qa/`** rebuilt as in 10.5: `index.html` (byte equal to `docs/index.html`, `5cdf3d85...`, unchanged), the two icons, `comparc-a/index.html` (`5558fb79...`), `comparc-b/index.html` (`8660e736...`), `nosite-a/index.html` (`773daff2...`). Logs: `/tmp/askai-dry-a5.log`, `/tmp/askai-dry-b5.log`, `/tmp/askai-dry-nosite5.log`.
 
 **Not verified here:** the real page. Recheck 146 (the QA3 reproduction: expect `margin`, about 8px right of the paragraph, on the second line) and 148 on `/tmp/askai-site-qa`.
+
+## 12. Helper extension (fourth change, 2026-12-09)
+
+The user's words: "I still have to paste the thing manually in ChatGPT chat for the slide. Come up with a way in which that can be automated ... I can just click send." A link cannot carry a picture (10.1, verified again by `qa/IMAGE-FEASIBILITY.md`), so the user chose a small helper extension, loaded unpacked in Helium once. It is `skill/helper-extension/`: Manifest V3, plain JS, no build step, no dependencies. With it, Ask opens the chat as before and the helper attaches the slide in the message box; the reader presses Send. Without it nothing changes (the clipboard and Cmd+V, section 10). Rules: `UI_DECISIONS.md` A.7 rule 15; browser checks 173 and 174.
+
+### 12.1 What the user does once
+
+1. Open `helium://extensions` (Chrome: `chrome://extensions`) and turn on **Developer mode** (top right).
+2. Click **Load unpacked** and choose the folder `/Users/rishit/Coding/study-notes/skill/helper-extension` (the one that holds `manifest.json`). Or download `study-notes-helper.zip` from the home page's Settings, unzip it, and choose the `study-notes-helper` folder; keep the folder where it is, the browser loads it from there.
+3. For saved offline copies: **Details** on the helper's card, turn on **Allow access to file URLs**.
+4. Reload the notes tabs that were open. Aa then reads "Slide attached automatically by the Study notes helper" under "Attach the slide image".
+
+After an edit to the extension: the reload arrow on its card, then reload the notes tab.
+
+### 12.2 How it works, and why this way
+
+1. **Presence.** `notes.js` runs at `document_start` on the notes origins (`https://rish-kun.github.io/*`, `http://localhost/*` (any port), `http://127.0.0.1/*`, `file:///*` once file access is allowed) and sets `<html data-sn-helper="1" data-sn-helper-version="1.0.0">`. The app reads the mark at each use (`askPrefs.ts helperHere`), so nothing is announced and nothing is cached. The home page (same origin) gets the mark too, and its Settings shows the helper's state.
+2. **Ask.** `askCore.ts attachWay`: with the slide image on and a slide picture behind the passage, the helper wins when it is there, else the clipboard where the page can write a picture, else nothing. With the helper, `ask.ts handOff` (inside the click or ⌥A) makes a token (`helperToken`: 16 bytes from `crypto.getRandomValues`, base64url, 22 characters), sets the link to `<chat link>#sn=<token>` (`helperUrl`), makes the PNG exactly as before (`slidePng`: the original slide on white), turns it into a data URL and posts `{type: "study-notes-helper/slide", v: 1, token, ai, png}` to its own window with its own origin as the target (`*` only for a file page, whose origin is opaque; the target is this window either way). No clipboard write happens, so no focus race (10.1 risk 1 is gone with the helper).
+3. **Keeping it.** `notes.js` takes the message only when `e.source === window`, the origin is the page's own (`"null"` or `"file://"` for a file page), the type and version match, the token matches `^[A-Za-z0-9_-]{16,64}$`, `ai` is `chatgpt` or `claude`, and `png` is a PNG data URL (prefix, PNG signature, base64 only) of at most 8 MB (`core.js handOff`). It drops expired entries and the oldest beyond three (`staleKeys`), stores `sn:<token>` = `{png, ai, at}` in `chrome.storage.local`, and answers `{type: "study-notes-helper/ack", v: 1, token, ok}`. The page waits 8 seconds for the answer; none, or `ok: false` (storage full, the extension reloaded since the page loaded), gives the top bar message "The Study notes helper did not take the slide image. Reload this page and ask again" when the reader is back; a PNG that fails gives "Could not attach the slide image. The question works without it". Success says nothing.
+4. **In the chat.** `chat.js` runs at `document_start` on `https://chatgpt.com/*` and `https://claude.ai/*` and does nothing without `#sn=<token>`. It takes the token out of the address at once with `history.replaceState` (path and query kept: `core.js cleanAddress`), before the page's own scripts run, so a reload or a copied address attaches nothing again and the page never sees the fragment. It reads `sn:<token>` (waiting up to 30 seconds through `storage.onChanged`, since the notes page makes the PNG after the click), deletes it, and checks it is fresh, for this site and a PNG (`slideFrom`). Meanwhile it waits for the message box (30 seconds), then, when the link carried a prompt (`q` or `prompt` in the query), for that prompt to be typed in (8 seconds), then 0.6 seconds more, so the page's own handlers are wired and its prefill cannot reset the composer after the attachment. Then it tries, in order (`attachPlan`), the page's own file input (`files` set through a `DataTransfer`, one `change` event), a synthetic `paste` carrying the file on the message box, a synthetic `dragenter`, `dragover`, `drop` at the box's middle; each is confirmed within 4 seconds by a sign (`looksAttached`): a new picture at a `blob:` or `data:image/` address anywhere, any new picture inside the composer, a label or short text naming `lecture-slide.png`, or a "Remove" or "Delete" button inside the composer. It never clicks, submits, types or sets a value (`helper.check.ts` greps for it).
+5. **Fallback.** When no way shows a sign (or no message box appeared), the slide goes to the clipboard as a PNG (at once when the chat tab has the focus, else on its next focus) and a note shows at the bottom right, in a closed shadow root with inline styles set through the style object (no page stylesheet or style policy reaches it): "Study notes helper" over "Press Cmd+V to attach the slide" (Ctrl+V off a Mac), or "The slide could not be attached" with a "Copy the slide" button until the clipboard is written, and Close. It goes on a paste, on Close, or after two minutes. It takes no focus.
+
+Choices, with the reasons:
+
+- **`chrome.storage.local` with a three minute expiry, not `storage.session`.** Content scripts cannot read `storage.session` unless a service worker calls `setAccessLevel`, and that must run again after every browser start; local storage needs no background script at all. The slide is on disk for the seconds between the click and the chat tab's load, deleted when taken, swept on the next hand-off when not, and the slides are the course's own (public) lecture slides.
+- **A data URL in the message.** Storage takes JSON values only; a PNG of a 1280 by 720 slide is about 340 KB (`IMAGE-FEASIBILITY.md`), 450 KB as a data URL. The 8 MB cap stays under storage.local's 10 MB.
+- **The fragment does not break `?q=`.** The prompt is `encodeURIComponent`'d (a `#` in it is `%23`), a fragment never reaches the server, and the helper removes it before ChatGPT's or Claude's scripts run. `askCore.check.ts` and `helper.check.ts` parse the real links with `URL`: `q` comes back whole, and `cleanAddress` keeps the query. The token adds 26 characters, so a link with the helper must fit 6,000 characters with them (`HELPER_TAIL` in `currentAsk`), else it goes without the slide, as with the image line before.
+- **Copy mode carries the slide with the helper** (a refinement of the brief). The clipboard holds the prompt, the helper attaches the slide in the plain new chat page (`https://chatgpt.com/#sn=...`), and the reader pastes the prompt and presses Send. When only the image line pushes a link over 6,000, the link without the slide still wins (the prompt typed in matters more). The cut link never carries it.
+- **Saved offline copies get the slide** with file access allowed: the helper needs no clipboard API, so `CAN_COPY_IMAGE` (http or https only) does not gate it, and the Aa switch shows wherever the helper is.
+- **Message types without a colon** (`study-notes-helper/slide`): `publish.ts` refuses any quoted `study-notes:` key besides the site key, and `site.ts` reads `<prefix>:<tail>` strings as storage prefixes; `askCore.check.ts` proves neither rule sees them.
+- **The home page offers a zip, made at render time.** GitHub cannot download one folder of a repository, and Load unpacked needs a folder on disk, so a link to the folder in the repo would mean cloning the whole repo. `site.ts helperZip` builds `docs/study-notes-helper.zip` from `skill/helper-extension/` with no dependency: every file but dot files (a Finder `.DS_Store`), sorted, under one folder `study-notes-helper/`, stored (no compression), dated 1 Jan 2020, mode 644, CRC32 by table. The same files give the same bytes (checked), `writeHome` writes it on every render and add, and `checkSite` allows it in `docs/` and refuses it missing or stale. The skill's own release zip (`git archive HEAD:skill`) carries the folder too.
+- **The install steps sit inside Settings** (a block `#helper` under "Attach the slide image"), so check 171's "Settings is the last section" still holds; `#helper` scrolls there. Without the helper: one sentence, "Download the helper (.zip)" and two numbered steps; with it: "Slide attached automatically by the Study notes helper."
+- **No other site.** The manifest names this user's origin; another site's notes need its origin added to the first `matches` list (the extension README says how). Adding the site's origin at render time was possible but would make the zip differ from the folder, so it was left out.
+
+The prompt line with the helper (`ATTACHED_LINE`, the home page's copy too): "The attached image is the lecture slide this text is based on." in place of "The image I will paste is the lecture slide this text is based on."; nothing else in the prompt changes. The Help sheet's privacy sentence now reads "With Attach the slide image on, Ask also copies the slide to your clipboard, or, with the Study notes helper extension installed, the helper attaches it in the chat; it reaches the assistant only when you paste it or press Send." (A.7 rule 12 word for word).
+
+### 12.3 Files
+
+| File | What |
+|---|---|
+| `skill/helper-extension/manifest.json` | MV3; `permissions: ["storage"]` only; two content scripts at `document_start`, top frame: the notes origins (`core.js`, `notes.js`) and `https://chatgpt.com/*`, `https://claude.ai/*` (`core.js`, `chat.js`); icons. No host permissions, background, web accessible resources, `externally_connectable` or CSP change |
+| `skill/helper-extension/core.js` | The shared rules, no browser calls (`var snHelper`): the protocol constants, `handOff`, `ack`, `tokenFromHash`, `hashWithout`, `cleanAddress`, `fresh`, `staleKeys`, `slideFrom`, `attachPlan`, `inputTakesPng`, `looksAttached`, `noteText`, the waits, and **every selector** (`SELECTORS`, `REMOVE_LABEL`, `SIGNS`) |
+| `skill/helper-extension/notes.js` | The mark, the message, storage, the answer |
+| `skill/helper-extension/chat.js` | The token, waiting, the three ways, the watch, the fallback note |
+| `skill/helper-extension/README.md` | Install steps, what it sees and does, files, the selectors table, how to update them, another site, known limits |
+| `skill/helper-extension/icon-48.png`, `icon-128.png` | `skill/assets/icon-1024.png` scaled with `sips` |
+| `skill/scripts/helper.check.ts` | New, 75 node checks (12.5) |
+| `skill/scripts/site.ts` | `HELPER_DIR`, `HELPER_ZIP`, `storedZip`, `helperZip`; `writeHome` writes the zip; `checkSite` allows it and wants it current; the Settings script: `ATTACHED_LINE`, `contextBlock` with `attached`, `HELPER` from the mark, the sample, the state lines, `#helper` scrolling, `api.attachedLine` and `api.helper`; the markup of the `#helper` block; CSS for the steps; the header note |
+| `skill/scripts/site.check.ts` | 209 checks (was 181): the helper block, the copies equal with the attached line, the panel with and without the mark, `#helper` scrolling, the zip (contents, bytes, CRC, mode, determinism, `.DS_Store` ignored, written by add, check refuses it stale or missing); the save link count now counts only the cards' save links |
+| `docs/index.html`, `docs/study-notes-helper.zip` | `site.ts render` |
+| App, the same in the three copies (`cmp` equal): `src/lib/askCore.ts` | `ATTACHED_LINE`, `attached` in `AskValues` and `contextBlock`, `HELPER_PROTOCOL`, `HELPER_SLIDE`, `HELPER_ACK`, `HELPER_HASH`, `HELPER_TOKEN_LENGTH`, `helperPresent`, `helperToken`, `helperUrl`, `AttachWay`, `attachWay`, `helperLink` |
+| `src/lib/askPrefs.ts` | `helperHere()` (the mark, read at each use), `HELPER_LINK` (`<siteHome>#helper`) |
+| `src/lib/ask.ts` | `AskNow.attach`; `currentAsk` by `attachWay` (the helper in link mode with room for the token, and in copy mode); `handOff` (token, link, PNG, post, answer, messages); `prepare` hands off in link and copy mode; `data-ask-attach` in debug |
+| `src/components/AskAI.tsx` | The link's name, tooltip and `data-attach` with the helper; the Aa switch also where only the helper allows it; the line under it ("Slide attached automatically by the Study notes helper", or the link "Install the Study notes helper to attach the slide automatically" to `#helper`) |
+| `src/components/Help.tsx` | The privacy sentence (above) |
+| `scripts/ask-facts.ts` | The facts line names the helper's line and install link |
+| `src/lib/askCore.check.ts` | 187 checks (was 167): the line, the constants, the types are no storage keys, `contextBlock` and the filled template with the line, the mark, the token (base64url, against `Buffer`), the link and `q`, `attachWay`, `helperLink` |
+| `skill/references/UI_DECISIONS.md` | A.7: the intro, rules 5, 8, 10, 11, 12, 13, the new rule 15, the known limits |
+| `skill/references/UI_ACCEPTANCE.md` | The expectations paragraph (145 to 172 without the helper; 173 and 174 need it loaded, a one-time user step), "Before the checks" item 5, checks 160, 170 (size), 171, and the new 173 and 174 |
+| `skill/template/README.md` | "The site", "Ask AI about a selection" (the helper bullet, code, settings panel, checks), "Regression checks" |
+
+`skill/SKILL.md` untouched. `ask.css` untouched (the new line reuses `.ask-note` and `.ask-edit`).
+
+### 12.4 Selectors (all in `core.js SELECTORS`; none verified in a browser)
+
+| Site | `editor` (message box) | `composer` (holds attachments, `closest`) | `fileInput` |
+|---|---|---|---|
+| ChatGPT | `#prompt-textarea[contenteditable="true"]`, `#prompt-textarea`, `form [contenteditable="true"]` | `form` | `form input[type="file"]`, `input[type="file"]` |
+| Claude | `div.ProseMirror[contenteditable="true"]`, `[contenteditable="true"][role="textbox"]`, `fieldset [contenteditable="true"]` | `fieldset`, `form` | `input[data-testid="file-upload"]`, `fieldset input[type="file"]`, `input[type="file"]` |
+
+A file input is used only when it takes a PNG and is not a camera capture (`inputTakesPng`), the one inside the composer first. The signs read inside what the page adds: `SIGNS` = `img, button, [aria-label], [title], [alt]`; `REMOVE_LABEL` = /\b(remove|delete)\b/i. **Unverified:** every selector above, which of the three ways each site accepts, and whether each site's attachment preview shows one of the signs (ChatGPT's `#prompt-textarea` and Claude's ProseMirror box are known from earlier QA and common knowledge of the pages; `input[data-testid="file-upload"]` on Claude and the preview markup on both are from memory, not from a page in hand). The chat tab's console line `[Study notes helper] slide attached (input|paste|drop)` or `... the slide goes to the clipboard` says what happened.
+
+### 12.5 Checks and builds
+
+| Check | Result |
+|---|---|
+| `skill/scripts/helper.check.ts` (new) | 75 passed, 0 failed |
+| `askCore.check.ts` (template, A, B) | 187 passed, 0 failed |
+| Every node check file of each copy (`src/lib/*.check.ts`, `scripts/*.check.ts`, `scripts/test-*.ts`: 29 files) | 0 failed in each of the three |
+| `skill/scripts/site.check.ts` | 209 passed, 0 failed |
+| `skill/scripts/intake.check.ts` | 81 passed, 0 failed |
+| `node skill/scripts/site.ts render`, then `check` | written; "3 subject(s), every check passed" |
+| `unzip -t` of the zip, and a diff of the unzipped folder against `skill/helper-extension/` | no errors; identical |
+| Dry run A (`subjects/comparc-a`, working tree) | every check passed; `a359657cfc91c031d6ea3c19807d0faa76fe7dc086214f33300ceb2149b0f86b`, 20,971,864 bytes (+2,924 over section 11), 20.00 of 22.0 MB |
+| Dry run B (`subjects/comparc-b`, working tree) | every check passed; `ea059b9bb5bfedabd0b0841ac870b0c5cd05f0d44efa39ce662478fb069981a0`, 17,529,551 bytes (+2,925), 16.72 of 17.0 MB, **296,241 bytes under its cap** |
+| Variant A without `siteHome` (`/private/tmp/askai-a-head`, content and config equal to the working tree but `siteHome`) | every check passed; `a1bd4839c0ee91b7662aa913fc254dfe729625eb1b5ac20ada93e766647d9056`, 20,971,849 bytes |
+| Home page | `docs/index.html` 42,254 bytes, `78e2865f425a3ce365da7a1a49d596e582c47b5f68f1ddc7a7d001e0f5f27c4e` |
+| Helper zip | `docs/study-notes-helper.zip` 59,123 bytes, `c44a91ddbab0bb04c7a5e9a9a7b88fb55386ab92594c2c668b75ce96d66a1b52` (the extension: 58,169 bytes in 7 files) |
+| Em and en dash scan of every file this change wrote | 0 hits |
+
+The first pair of dry runs failed (`/tmp/askai-dry-a6.log`, `-b6`, `-nosite6`): a new check line in `askCore.check.ts` held a literal en and em dash inside a regular expression (the dash scan, `check-content` and the intake fixture all flagged it). Written as `\u2013\u2014` it passes; the build hashes were the same before and after (only the check file changed). Logs of the passing runs: `/tmp/askai-dry-a7.log`, `/tmp/askai-dry-b7.log`, `/tmp/askai-dry-nosite7.log`.
+
+**Size.** The hand-off adds about 2.9 KB to each page. By the running estimate the whole feature is now about 38 KB per page, over check 170's 36 KB budget unless a build without the feature measures less; check 170 now says so and leaves the budget to the orchestrator.
+
+**`/tmp/askai-site-qa/`** rebuilt as in 10.5, plus the zip: `index.html` (byte equal to `docs/index.html`, `78e2865f...`), `favicon.png`, `apple-touch-icon.png`, `study-notes-helper.zip` (`c44a91dd...`), `comparc-a/index.html` (`a359657c...`), `comparc-b/index.html` (`ea059b9b...`), `nosite-a/index.html` (`a1bd4839...`). Serve: `python3 -I -m http.server <port> --bind 127.0.0.1 --directory /tmp/askai-site-qa` and open `http://127.0.0.1:<port>/`; the helper's `http://127.0.0.1/*` match covers any port.
+
+### 12.6 For the browser tester
+
+Checks 173 and 174 of `UI_ACCEPTANCE.md` (and 160 and 171 as reworded), on `/tmp/askai-site-qa`. 145 to 172 run without the helper; 173's first half too. The user loads the helper once (12.1); the tester cannot load an unpacked extension through its own extension, so it asks, then records `data-sn-helper-version`. 174 opens one real ChatGPT chat (and Claude only if the user allows it).
+
+Riskiest points, most likely to fail first:
+
+1. **Whether a synthetic file input `change` makes ChatGPT and Claude upload.** Both are React apps that read `files` in an `onChange` fed by the native `change` event; this is the usual route for extensions, but each site may guard it. The paste and the drop follow.
+2. **Whether a sign catches the preview.** A preview drawn without an `img` (a CSS background) and without a "Remove" label inside the composer is missed: the next way runs and the slide can be attached twice, or the note shows over an attached slide. The console line says which way confirmed.
+3. **Timing.** If ChatGPT re-creates its composer state after our attachment (its `q` handling, a late hydration), the attachment can vanish; the helper waits for the prompt to show and 0.6 seconds more. A signed-out page, or a redirect that drops the fragment before `document_start`, loses the token.
+4. **The fragment and the prefill.** The helper removes `#sn=` before the page's scripts run, so ChatGPT should never see it; a failure would show as a missing prefill (compare with 165).
+5. **The clipboard fallback from a content script.** It needs the chat tab focused; the "Copy the slide" button is the gesture route.
+6. **Claude's selectors** (`div.ProseMirror`, `fieldset`, `input[data-testid="file-upload"]`) are the least certain.
+
+**Not verified here:** anything in a browser, including Chrome's port handling of `http://localhost/*` (Chrome's match patterns ignore the port; the QA folder is served on 127.0.0.1 anyway).
+
+**For the orchestrator:** the skill changed (`skill/helper-extension/`, `site.ts`, the template, the references), so the user's rule to commit, push and re-release the skill applies; nothing was committed here. `docs/index.html` and `docs/study-notes-helper.zip` changed and go up with the next site push. The size budget of check 170 (above). Other sites' origins are not in the manifest (12.2).
+
+### 12.7 QA4 fix (2026-12-09): a success was logged with no slide attached
+
+**The failure** (`qa/QA4-helper.md`): Part A, Slide colours Dark, `circuits` in `#b4`, Ask ChatGPT. ChatGPT opened with the full prompt and no image, and no "Press Cmd+V" note, yet the console said `slide attached (input)`; the same steps again attached the right slide. **Cause:** the old confirmation (`watch` plus `looksAttached`) kept a list of every element the page added during the attempt, anywhere in the document, and never forgot one. A preview that showed for a moment and was then dropped by a composer redraw (or any `blob:` picture added elsewhere) stayed "seen", so the attempt counted as a success and nothing was retried. The readiness test was also loose: any text in the box plus a fixed 0.6 seconds, which can fall before ChatGPT has wired its file input handler or finished redrawing after the `?q=` prefill.
+
+**The fix** (extension only; manifest `1.0.1`):
+
+1. **Readiness** (`core.js readyVerdict`, `readyLoop`): the message box is there, it holds the link's prompt (`promptOf` decodes `q` or `prompt`; `promptIn` finds its first 32 letters and digits in the box's text, so line breaks and rendered marks do not matter; copy mode has no prompt and needs only the box), and nothing changed in the composer for `WAIT.quiet` = 500 ms (a `MutationObserver` on the document counts a change inside the composer, or the composer replaced). At most `WAIT.ready` = 20 seconds; then the attempts start anyway with a box ("trying anyway" in the log), or the clipboard and the note without one.
+2. **Preview detection** (`SELECTORS[site].preview`, `isPreview`, `previewCount`): a snapshot of what the composer shows now, outside the message box, taken every 0.1 seconds. ChatGPT (what QA4's screenshots show: a thumbnail of the slide above the prompt, inside the composer, a remove control): `img[src^="blob:"]`, `img[src^="data:image/"]`, an `img` whose `alt` names `lecture-slide` or reads "uploaded image", a `button` labelled "remove file" or with the file name; the composer list also has `[data-type="unified-composer"]` after `form`. Claude: the same pictures, `[data-testid*="file-thumbnail"]`, a "remove" button (unverified). A picture must have a size. Only matches beyond those there before the first attempt count. `looksAttached` and `SIGNS` are gone.
+3. **Confirmation and retries** (`attemptPlan`, `nextStep`, `track`, `confirmVerdict`, `guardVerdict`, `attachLoop`): an attempt succeeds only when a preview shows within `WAIT.confirm` = 3 s and stays `WAIT.hold` = 0.8 s; then it is watched `WAIT.guard` = 3 s more, and if it goes (gone 0.8 s) the next attempt runs. The attempts: the first way twice (the second after `WAIT.retry` = 1 s), then each other way once after 1 s: input, input, paste, drop on ChatGPT. Before every attempt, and again after its pause, a preview already there ends the run (logged as late, never attached twice). Every attempt failing ends within about 18 seconds of readiness in the clipboard and the "Press Cmd+V to attach the slide" note, as designed.
+4. **The loops are plain functions** over an `io` object (`now`, `sleep`, `editor`, `prompt`, `lastChange`; `plan`, `tryWay`, `shown`, `log`), with no browser calls, so `helper.check.ts` runs them on a made-up clock. `chat.js` passes the page.
+5. **The console**: every step, prefixed `[Study notes helper]`: "waiting for the message box and the prompt from the link", "message box ready after N ms (prompt in, quiet for 500 ms)", "attempts: input, input, paste, drop", "attempt 1 of 4: input", "no slide preview stayed in the composer within 3000 ms of input", "slide preview seen after input; watching for 3000 ms that it stays", "the slide preview went away (the page redrew the composer); next attempt", and at the end "slide attached (input), on attempt 2" or "no attempt showed the slide preview; the slide goes to the clipboard and the note asks for Cmd+V".
+6. **Unchanged:** the token leaves the address at `document_start`, the slide is deleted from storage when taken (a reload attaches nothing again), the fallback note, the permissions, the app.
+
+**Checks** (`skill/scripts/helper.check.ts`, 117, was 75): the pure functions one by one; `readyLoop` on a made-up clock (ready after the prompt and 500 ms of quiet; a redraw just after the prefill delays it; late without the prompt or with a composer that never settles; none without a box; copy mode); `attachLoop` on a made-up clock (first try works; QA4, a preview dropped after 300 ms, then the retry works; input never, paste works; nothing works: four attempts, then the fallback, within 20 s, every step logged; a late preview is not attached again; a preview lost during the guard; a preview there before any attempt; a way with nothing to use skipped at once; a blinking preview never counts as a plain success); and `chat.js` whole on a made-up ChatGPT page and clock: a good page (one `change`, one picture, no note), QA4 (the input ignores the first `change`: no false success, attempt 2 attaches, one picture, no note), a page that drops the preview at once (no success, the note), nothing works (the note, the clipboard written once, the log line), no box (the note). The waits' keys and bounds (quiet 300 to 500 ms, worst case under 20 s) are checked too.
+
+| Check | Result |
+|---|---|
+| `node skill/scripts/helper.check.ts` | 117 passed, 0 failed |
+| `node skill/scripts/site.check.ts` | 209 passed, 0 failed |
+| `node skill/scripts/intake.check.ts` | 81 passed, 0 failed |
+| `node skill/scripts/site.ts render`, then `check` | written; "3 subject(s), every check passed" |
+| Helper zip | `docs/study-notes-helper.zip` 71,120 bytes, `46b18d4ac1f66e72454890d5d0359b5673930d04d90415723a2fc3b942f47dca` (the extension: 70,166 bytes in 7 files); `unzip -t` clean, unzipped folder identical to `skill/helper-extension/` |
+| `docs/index.html` | unchanged, `78e2865f...` |
+| Em and en dash scan of every file this fix wrote | 0 hits |
+
+Also changed, to match: the extension README (what it does in the chat, the selectors table with `preview`, how an attachment is confirmed, the attempts, the console, the known limit), `UI_DECISIONS.md` A.7 rule 15 ("In the chat" and "The selectors"), and `UI_ACCEPTANCE.md` check 174 (the console has a line per step ending with `slide attached (...)`, a success line with no preview is a failure, the note within 20 seconds instead of 15). The app and the page builds are untouched, so no dry run was needed.
+
+**For the user:** click the reload arrow on the Study notes helper's card in `helium://extensions` (the card then shows version 1.0.1; notes pages show `data-sn-helper-version="1.0.1"`), then reload the notes tab. **For the tester:** repeat QA4's failing steps several times (Part A, Dark, `circuits` in `#b4`) and read the console lines; the ChatGPT preview selectors are from QA4's screenshots and the old successful runs, not from the page's markup, so a run that ends in the note while a thumbnail is visible means `SELECTORS.chatgpt.preview` needs updating (and would show a double attachment). **For the orchestrator:** the skill changed (`skill/helper-extension/`, `helper.check.ts`, the two references), so the commit, push and re-release rule applies; nothing was committed here. `docs/study-notes-helper.zip` changed and goes up with the next site push.
+
+### 12.8 QA5 fix (2026-12-09): copy mode showed an old draft, or an empty box
+
+**The failure** (`qa/QA5-helper.md`, runs 11 and 12): in copy mode (the prompt too long for a link: the app copies it and opens the plain `https://chatgpt.com/`), ChatGPT put back the last unsent draft in the message box, so the new Part A slide sat beside a 687 character Part B prompt from another question (`qa/shots/qa5-a-copy-mode.jpg`); from a clean box the slide arrived but the box was empty and the reader still had to paste. The user's goal: "I can just click send."
+
+**The fix** (helper 1.0.2 and the app, the same in the three copies):
+
+1. **The hand-off carries the prompt in copy mode.** `ask.ts prepare` still copies the prompt (the fallback), then `handOff(a, ai, a.prompt, took)` posts `{type: "study-notes-helper/slide", v: 1, token, ai, png, text}`; link mode posts `text: ""`. `text` is optional, so the protocol stays 1 and the page's `data-sn-helper="1"` test is unchanged; a 1.0.1 helper ignores it (the reader pastes, as before). `core.js handOff` takes a string of at most `TEXT_MAX` = 100,000 characters and refuses anything else; `notes.js` stores `{png, ai, at, text}` and answers `{..., ok, text: true}` when it kept a prompt (`ack`). The page reads that answer: on return the top bar says "The Study notes helper puts the prompt in ChatGPT. It is on the clipboard too" (copy failed: without the second sentence); with an older helper still "Prompt copied. Paste it into ChatGPT". The link's name and tooltip in copy mode say the helper puts the prompt and the slide image in the message box.
+2. **In the chat** (`chat.js`, only without `?q=`: `var text = hadPrompt ? '' : H.textFrom(...)`): after the box is ready (there, and the composer quiet for 0.5 s, as before), `putText` replaces whatever the box holds with the prompt: the box focused, all of it selected (`selectNodeContents`, then a `selectionchange` event so ProseMirror reads the new selection; `select()` for a textarea), `document.execCommand('insertText', false, prompt)`. `textLoop` (the same engine as `attachLoop`, now `tryLoop` with its own log words) counts an attempt only when the box shows exactly the prompt (`sameText`: the box's `innerText` and the prompt with all white space and zero width marks removed, since ProseMirror renders paragraphs its own way) within 3 s, keeps it 0.8 s, and still has it 3 s later; a draft the page puts back late fails the watch and the second attempt (1 s later) replaces it again. A box that already shows the prompt is left alone. Then the slide is attached exactly as before (`attachLoop`; the preview count starts after the text). If the box changed while the slide went in, the prompt goes in once more.
+3. **Why insertText and no paste.** `insertText` is the browser's own editing command: ProseMirror (ChatGPT and Claude) sees an ordinary text input, it replaces the selection, and it never turns the text into anything else. A synthetic paste of `text/plain` was left out on purpose: copy mode prompts are long by definition, and a long paste can become a "pasted text" file in the chat (Claude does this above a few thousand characters; ChatGPT may), which the helper could not take back without a click. The selection plus insertText is tried twice.
+4. **When the prompt cannot be put in:** the box is left as it was (an attempt that changed it, for example by rewriting the text, is undone with the same select all and insertText of the old text, `''` meaning delete; the console says `the message box is put back as it was` or `could not be put back`), the slide is still attached, the prompt goes to the clipboard (the notes page copied it too; this makes sure), and the note reads "Press Cmd+V to paste the prompt. The slide is attached". When the slide failed too, the slide does not overwrite the prompt on the clipboard: the note reads "Press Cmd+V to paste the prompt, then click Copy the slide and press Cmd+V again to attach it" with the Copy the slide button; the first paste does not close it, and after the button it reads "Press Cmd+V to attach the slide". No box at all in copy mode: the same two step note. The prompt in and the slide failed: the old note ("Press Cmd+V to attach the slide"). Never Send, never a click, never a key event.
+5. **Link mode is untouched, and why.** The brief asked to handle a draft in link mode only if ChatGPT shows it in place of the `?q=` text. QA5 says it does not: each of the five regression runs and the five link runs of the extra table (runs 6 to 10) came right after an unsent draft from the run before, and every one showed its own prompt exactly (character counts and line breaks checked). ChatGPT showed an old draft only where the address had no `q`: copy mode (runs 11, 12) and the reload of run 9 (ChatGPT clears `q` from the address after taking it, so the reload had none; it showed run 10's draft, the last one written). So with a `?q=` prompt the helper still never touches the text, and its readiness test still waits for that prompt (a draft shown in its place would log `message box without the prompt ... trying anyway`, the signal to revisit this). `helper.check.ts` proves link mode calls no `execCommand`.
+6. **The console**, copy mode: `waiting for the message box`, `message box ready after N ms (quiet for 500 ms)`, `the message box holds 687 characters (an old draft); replacing them with the prompt (M characters)` (or `putting the prompt in the empty message box (M characters)`), `prompt attempt 1 of 2: insert`, `prompt in the message box after insert; watching for 3000 ms that it stays`, `prompt in (insert), on attempt 1`, then the slide's lines as before (`attempts: input, input, paste, drop` ... `slide attached (input), on attempt 1`). Failures: `the message box did not keep the prompt within 3000 ms of insert`, `the message box changed again (the page put back a draft); next attempt`, `the message box changed while the slide was attached; putting the prompt in again`, `the prompt is not in the message box; it goes to the clipboard and the note asks for Cmd+V[, then the slide]`.
+7. **Timing.** Copy mode adds at most about 8.6 s before the slide when both inserts fail (each 3 s plus 0.8 s, 1 s between); a working insert adds about 3.8 s (0.8 s hold and 3 s watch) before the slide attempts start.
+
+**Files.** `skill/helper-extension/`: `core.js` (`TEXT_MAX`, `isText`, `handOff` with `text`, `ack` with `text`, `textFrom`, `textKey`, `sameText`, `textPlan`, `tryLoop` with `SLIDE_WORDS` and `TEXT_WORDS`, `attachLoop` and `textLoop` on it, `promptNoteText`), `notes.js` (stores and acknowledges the text), `chat.js` (`editorText`, `typeIn`, `putText`, the note with options, `writeText`, `whenFocused`, `copyButton`, `promptFallback`, the run), `manifest.json` (1.0.2, the description), `README.md`. The app, `cmp` equal in the three copies: `src/lib/ask.ts` (`handOff` with `text` and `took`, `prepare`, the header), `src/lib/askCore.ts` (comment only), `src/components/AskAI.tsx` (copy mode name and tooltip with the helper). `skill/scripts/helper.check.ts`. `skill/references/UI_DECISIONS.md` A.7 rule 15 (the hand-off, "In the chat", the new "Copy mode" bullet, the prompt note, where the slide goes), `skill/references/UI_ACCEPTANCE.md` checks 173 (copy mode's name and tooltip) and 174 (no `prompt attempt` line in link mode; the new copy mode run with an old draft and from a clean box; the failure path). `askCore.check.ts` needed nothing: `askCore.ts` changed only in a comment, and the hand-off's shape is checked against `ask.ts` by `helper.check.ts`.
+
+**Checks** (`helper.check.ts`, 148, was 117): `handOff` with and without `text`, a long prompt whole, a non-string or over-long text refused; `ack` with `text`; `notes.js` stores the prompt and answers `text: true`, refuses a non-string text; `textFrom`; `sameText` and `textKey` (paragraphs run together or doubled, NBSP, zero width; not the prompt with a draft before or after, not a part, not a changed backtick); `textPlan`; `promptNoteText`; `textLoop` on a made-up clock (QA5's draft replaced once; an empty box; the draft put back during the watch, replaced by attempt 2; an insert the page ignores: two attempts, the box as it was; an insert that appends to the draft never counts; the prompt already there: nothing typed); `chat.js` whole on the made-up ChatGPT page in copy mode (QA5: a 687 character draft, the box ends exactly the prompt, one slide, one `insertText`, no note, no clipboard write; the steps logged in order, the prompt before the slide; the clean retest; a draft that arrives just after readiness; a draft put back 1.5 s after the insert; a draft put back while the slide is attached; the insert ignored: the draft kept, the slide attached, the prompt on the clipboard, "Press Cmd+V to paste the prompt. The slide is attached"; the insert that rewrites the text: undone, the note; neither prompt nor slide: the prompt on the clipboard, not the slide, the two step note; the prompt in but no slide: the old note; no box: the two step note); link mode calls no `execCommand` and writes no text; the source rules (no click, submit, key or input event, no value or innerText set; exactly two `execCommand` calls, `insertText` and `delete`, both in `typeIn`; the prompt typed only without `?q=`); the protocol line of `ask.ts` with `text`, and that only copy mode hands the prompt over.
+
+| Check | Result |
+|---|---|
+| `node skill/scripts/helper.check.ts` | 148 passed, 0 failed |
+| `node skill/scripts/site.check.ts` | 209 passed, 0 failed |
+| `node skill/scripts/intake.check.ts`, `update-check.check.ts` | 81 and 16 passed, 0 failed |
+| `askCore.check.ts` (template) | 187 passed, 0 failed |
+| Every node check file of each copy (29 files) | 0 failed in each of the three |
+| `node skill/scripts/site.ts render`, then `check` | written; "3 subject(s), every check passed"; `docs/index.html` unchanged (`78e2865f...`) |
+| Helper zip | `docs/study-notes-helper.zip` 84,998 bytes, `5b6b32e757fe90d89953d9ca1b68d0b21e42eaa8a56a5357a189348226f11df7` (the extension: 84,044 bytes in 7 files); `unzip -t` clean, unzipped folder identical to `skill/helper-extension/` |
+| Dry run A (`subjects/comparc-a`, working tree) | every check passed; `15eadc8e7f680f8e461d08e70d2ca2bdaf7f0ee9c35a74c6e7c6fac3bd5f5d3a`, 20,974,769 bytes, 20.00 of 22.0 MB |
+| Dry run B (`subjects/comparc-b`, working tree) | every check passed; `ba2e180444b88c5a3048fcfec1fdd780a11ca48b7d3d9216333613375ec4753f`, 17,532,494 bytes, 16.72 of 17.0 MB, 293,298 bytes under its cap |
+| Variant A without `siteHome` (`/private/tmp/askai-a-head`, `NOTES_PROJECT_FILE=.../notes.nosite.config.ts`) | every check passed; `3d6dac3047bfcfb5ad1341d1223ef6b2d639d05da745565623d01fa85aa0207d`, 20,974,754 bytes (15 less than A) |
+| Em and en dash scan of every line this fix wrote | 0 hits |
+
+The page sizes also hold the concurrent agent's working tree changes (Revise and related files), so the growth over 12.5 (A +2,905, B +2,943 bytes) is not this fix alone; the app part of this fix is a few hundred bytes. Note for whoever rebuilds the variant: without `NOTES_PROJECT_FILE` the publish script finds `comparc-a`'s own `notes.config.ts` through the `web-app` link and builds page A again (a first run here did exactly that, `/tmp/askai-dry-nosite8.log` now holds the correct run). Logs: `/tmp/askai-dry-a8.log`, `/tmp/askai-dry-b8.log`, `/tmp/askai-dry-nosite8.log`.
+
+**`/tmp/askai-site-qa/`** rebuilt: `index.html` (`78e2865f...`, byte equal to `docs/index.html`), `favicon.png`, `apple-touch-icon.png`, `study-notes-helper.zip` (`5b6b32e7...`), `comparc-a/index.html` (`15eadc8e...`), `comparc-b/index.html` (`ba2e1804...`), `nosite-a/index.html` (`3d6dac30...`). Serve: `python3 -I -m http.server <port> --bind 127.0.0.1 --directory /tmp/askai-site-qa`.
+
+**Not verified here:** anything in a browser. The riskiest points, for the tester: (1) whether ChatGPT's ProseMirror takes `execCommand('insertText')` with a multi-line prompt of several thousand characters as one replacement (the console's `prompt in (insert)` line and the box's text say so; a `did not keep the prompt` line means it did not); (2) whether ChatGPT's draft restore comes after the 0.5 s quiet window (the watch and the second attempt cover a late one, and the console says `changed again`); (3) whether ChatGPT later puts the old draft back over the new prompt on its own (it saves drafts as the box changes, so the new prompt should become the draft).
+
+**For the user:** reload the Study notes helper in `helium://extensions` (the reload arrow on its card; the card then shows version 1.0.2, and notes pages show `data-sn-helper-version="1.0.2"`), then reload the notes tabs. **For the tester:** check 174's new copy mode run (an old draft first, then 158's long selection; then from a clean box). **For the orchestrator:** the skill changed (`skill/helper-extension/`, `helper.check.ts`, the template's ask files, the two references), so the commit, push and re-release rule applies; nothing was committed here. `docs/study-notes-helper.zip` changed and goes up with the next site push; `docs/index.html` did not change.
+
+## 13. Revise QA fixes (2026-12-10)
+
+From `../../revise-diagrams/qa/QA1.md`: 209(i) failed on Part 2 (a figure note's prompt had no caption, in Revise and in Notes) and 156 failed on Part 1 (the whole question selected still got a "Question:" block).
+
+### 13.1 209(i): the caption of a figure note
+
+**Cause.** Not the DOM. The note is found correctly in both views: Notes draws `.fig-group > .explain`, Revise draws `.fig-group > .explain.rv-explain` (the open note's body inside it), and `start.closest('.explain')` matches both, which is why Part 1's Moore's Law note worked in both. The caption was refused: Part 2 Figure 1's caption is "Slide 4 on a multiple clock cycle diagram: one arrow ...", `unpoint` cannot take a leading "Slide 4" out, so `usable` said no and `excerptsFor` dropped the caption whole. The same happened to 29 of the 207 comparc captions (11 in Part 1, 18 in Part 2): "Slide 4 redrawn: ...", "Slides 15 to 19: ...", "Slide 14's code ...", "the Slide 22 beq encoding", "CPI Example-2 from Slide 31: ...".
+
+**Fix.** `askCore.ts captionText(caption)`: the caption after `unpoint` when it is usable as it is (so every caption that worked before gives the same text); else with the slide references taken out ("Slide N redrawn:" and "Slides N to M:" labels; "Slide N's X" reads "the X"; a leading "Slide N on" or "Slide N"; "as the slide 7 figure draws it"; "Slide N" used as a word before a noun; "Example-2" reads "Example"), the first letter capitalised; else, for "label: words" whose label still points away, the words; else the clauses after a comma or semicolon that still point away go. '' when nothing usable is left. `ask.ts excerptsFor` and `scripts/ask-facts.ts` use it. All 207 captions now give a caption, none of them with a slide or figure number (the 29 were read one by one). The figure's own label ("Figure 1") was never part of it: it is `.fig-n`, outside `.fig-cap`.
+
+**Where Ask applies.** Notes and Revise only. The pin board (`.pin-note` in the side panel) is outside `#main`, and the figure and link peeks are `<dialog>`s; `pick()` refuses both, by design since section 1 (A.7). Nothing changed there.
+
+### 13.2 156: a whole question selected
+
+**Cause.** `excerptsFor` left the question out only when the selection held the cleaned question as an exact substring. The question's part (b) reads "Look at the five eras in Figure 2."; `unpoint` takes " in Figure 2" out of the question, but the selection keeps it, so the cleaned question was never a substring of the selection.
+
+**Fix.** `askCore.ts holdsMost(selection, excerpt)` and `HOLDS_SHARE` = 0.9: the selection holds an excerpt when at least 90 percent of the excerpt's words, counted with repeats, are in the selection. Words are runs of letters or of digits, lower case, with `\text{...}` read as its words, so white space, maths spacing (`\times10` and `\times 10`), `$`, list markers and punctuation do not count. A selection in a question that holds the question gets no "Question:" block; a selection in the worked solution always gets it. The same test now replaces the substring test for the table header and row, and is new for the caption, the key idea (held: it is left out and the paragraph before is tried, as when the selection starts in the key idea) and the paragraph before. Measured on the QA case: the whole question, the same from the title, and the whole question less its last five words are held; parts (a) and (b) without the opening sentence, and (b) alone, are not.
+
+`site.ts` is untouched: its copy of `contextBlock` is unchanged, since both functions act before it, in `ask.ts`.
+
+### 13.3 The two prompts, corrected
+
+Made by the app's own pure functions (`captionText`, `aroundText`, `holdsMost`, `fillTemplate`) with the standard template, the slide image on and no helper.
+
+#### Part 2, Figure 1's note, "Each row is one instruction" (Notes or Revise)
+
+```text
+This text is from my own course notes on Computer Architecture. Explain the concept or the question in simple terms, in depth, without using complicated terms. If you use any terms then explain that. You may assume that I know the basic terms which are required so no need to explain everything from scratch. Use visuals, SVGs, or in-chat visualisations wherever possible to make the explanation easier.
+Topic: Pipelined Hazards: Data Hazards, Forwarding and Stalls > Data Hazards in the Pipeline > Finding the Dependences
+The text explains a figure captioned: "A multiple clock cycle diagram: one arrow from the register write of the first instruction to each later read of the same register."
+Surrounding text, for context: "Each row is one instruction and each column one clock cycle; the thin grey bars between the boxes are the pipeline registers."
+The image I will paste is the lecture slide this text is based on.
+
+Text:
+"""
+Each row is one instruction
+"""
+```
+
+#### Part 1, the whole question of #l1-q-moore-doubling (Notes)
+
+```text
+This text is from my own course notes on Computer Architecture. Explain the concept or the question in simple terms, in depth, without using complicated terms. If you use any terms then explain that. You may assume that I know the basic terms which are required so no need to explain everything from scratch. Use visuals, SVGs, or in-chat visualisations wherever possible to make the explanation easier.
+Topic: Introduction and CPU Performance Measurement > Course Scope, Technology Trends and Moore's Law > Uniprocessor Performance, Feature Size and Transistor Cost
+The image I will paste is the lecture slide this text is based on.
+
+Text:
+"""
+Suppose a microprocessor built in 1995 contains $2.5 \times 10^6$ transistors.
+
+- (a) Assuming transistor counts double strictly every $2$ years under Moore's Law, how many transistors would a chip built in 2005 contain?
+- (b) Look at the five eras in Figure 2. Why did single-core performance growth drop from $52\%$ per year to $3.5\%$ per year after 2015 even though transistor counts kept rising?
+"""
+```
+
+### 13.4 Files
+
+The same in the three copies (`cmp` equal; before copying, `diff` of each comparc copy against the template showed exactly this change): `src/lib/askCore.ts` (`captionText`, `holdsMost`, `HOLDS_SHARE`), `src/lib/ask.ts` (`excerptsFor`), `src/lib/askCore.check.ts`, `scripts/ask-facts.ts` (the figure's caption through `captionText`; Part 2's `<askfigure>` is now #b17, QA's Figure 1, since its caption is no longer refused). `skill/references/UI_ACCEPTANCE.md` checks 156 (the whole question, 90 percent, the lettered parts alone keep the block) and 209(i) (the caption with no slide or figure number, the Part 2 example). `UI_DECISIONS.md` A.7 needs no change (its rules already say a held question gets no block and a note gets its caption).
+
+### 13.5 Checks and builds
+
+| Check | Result |
+|---|---|
+| `askCore.check.ts` (template, A, B) | 219 passed, 0 failed (was 187): `captionText` on the QA caption and twelve real shapes, never pointing away, the figure note's `{context}`; `holdsMost` on the QA question (whole, from the title, nearly whole, parts only, (b) only, a solution line), maths spacing, `\text`, no words, the share, repeats, the filled prompt with no Question block, a key idea held |
+| Every node check file of each copy (29 files) | 0 failed in each of the three |
+| `site.check.ts`, `intake.check.ts`, `helper.check.ts` | 209, 81 and 148 passed, 0 failed |
+| Dry run A (`subjects/comparc-a`, working tree) | every check passed; `10aa197f0e5fa24aed06fd812cbdc4ee0cce63754301b07956528ca983f2ed24`, 20,976,221 bytes, 20.00 of 22.0 MB |
+| Dry run B (`subjects/comparc-b`, working tree) | every check passed; `649b8054415ac9158ce9e306777af4e4402f12cf9ec517f555f633a116364b67`, 17,533,946 bytes, 16.72 of 17.0 MB, 291,846 bytes under its cap |
+| Variant A without `siteHome` (`/private/tmp/askai-a-head`, content equal to the working tree, `NOTES_PROJECT_FILE=.../notes.nosite.config.ts`) | every check passed; `20c75b8d8c66c355862a583eb3f8b029c11cf009b3348b4644cda9bb06b613f4`, 20,976,206 bytes (15 less than A) |
+| Em and en dash scan of every file this fix wrote | 0 hits |
+
+No TypeScript checker is installed in the app (`tsc` absent, nothing installed); the Vite build of each dry run compiled the changed files. Logs: `/tmp/askai-dry-a9.log`, `/tmp/askai-dry-b9.log`, `/tmp/askai-dry-nosite9.log`. The sizes also hold the concurrent agents' working tree changes since 12.8.
+
+**Served folders, rebuilt.** `/tmp/askai-site-qa/`: `index.html`, `favicon.png`, `apple-touch-icon.png`, `study-notes-helper.zip` (byte equal to `docs/`: `78e2865f...`, `5b6b32e7...`), `comparc-a/index.html` (`10aa197f...`), `comparc-b/index.html` (`649b8054...`), `nosite-a/index.html` (`20c75b8d...`). `/tmp/revise-site/`: the same home page, icons and zip (its zip was stale, `46b18d4a...`, now `docs/`'s), `subjects.json` (`864cb354...`, from `docs/`), `comparc-a/index.html` (`10aa197f...`), `comparc-b/index.html` (`649b8054...`). The http servers already running on these folders serve the new files without a restart.
+
+**Not verified here:** anything in a browser. For the tester: QA1's two reproductions (209(i) on Part 2 Figure 1 in Revise and after Show in notes; 156's whole-question selection on Part 1, from the first words and from the title), then a partial question (the block is there) and a solution line (the block is there). **For the orchestrator:** the template's Ask files and `UI_ACCEPTANCE.md` changed, so the commit, push and re-release rule applies; nothing was committed here.

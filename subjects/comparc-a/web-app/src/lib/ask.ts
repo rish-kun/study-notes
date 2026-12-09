@@ -18,9 +18,15 @@
 // - With "Attach the slide image" on (where the browser allows it), the
 //   click also puts the slide the passage follows on the clipboard as a PNG,
 //   for the reader to paste into the chat; the prompt says so in one line.
+//   With the Study notes helper extension on the page (skill/helper-extension)
+//   the click hands the PNG to the helper instead, and the helper attaches it
+//   in the chat tab (askCore.ts attachWay; handOff below). In copy mode the
+//   prompt goes to the helper too, and the helper puts it in the message box
+//   in place of any old draft there (the clipboard copy stays as the fallback).
 // - ask=debug in the query or the hash: Ask opens nothing and copies nothing;
-//   it writes data-ask-url, data-ask-prompt, data-ask-mode, data-ask-via and
-//   data-ask-image (the slide key, or empty) on <html> for the browser checks.
+//   it writes data-ask-url, data-ask-prompt, data-ask-mode, data-ask-via,
+//   data-ask-image (the slide key, or empty) and data-ask-attach (helper,
+//   clipboard or empty) on <html> for the browser checks.
 
 import project from '../../project.config.ts';
 import { CHAPTER_BY_ID, COURSE, DOC, LECTURES, RUN_OF_BLOCK, SLIDES, SLIDE_RUNS, TITLE_BY_ID } from './content';
@@ -28,9 +34,36 @@ import { createStore, settings, toast, ui } from './store';
 import { panel, panelPrefs } from './panel';
 import { slideState } from './slides';
 import { MOD_CMD } from './keys';
-import { AI_NAME, BEFORE_MIN, RAW_MAX, SELECTION_MAX, SPOT_REACH, aroundText, askGone, buildAsk, chooseSpot, plainPath, plainTitle, serialise, slideFor, unpoint, usable, visibleLength } from './askCore';
-import type { Ask, AskValues, SNode } from './askCore';
-import { CAN_COPY_IMAGE, askPrefs, askTemplate } from './askPrefs';
+import {
+  AI_NAME,
+  BEFORE_MIN,
+  HELPER_ACK,
+  HELPER_PROTOCOL,
+  HELPER_SLIDE,
+  HELPER_TOKEN_LENGTH,
+  RAW_MAX,
+  SELECTION_MAX,
+  SPOT_REACH,
+  URL_MAX,
+  aroundText,
+  askGone,
+  attachWay,
+  buildAsk,
+  captionText,
+  chooseSpot,
+  helperToken,
+  helperUrl,
+  holdsMost,
+  plainPath,
+  plainTitle,
+  serialise,
+  slideFor,
+  unpoint,
+  usable,
+  visibleLength,
+} from './askCore';
+import type { AiId, Ask, AskValues, AttachWay, SNode } from './askCore';
+import { CAN_COPY_IMAGE, askPrefs, askTemplate, helperHere } from './askPrefs';
 
 export const ASK_DEBUG =
   typeof window !== 'undefined' && /(?:^|[?#&])ask=debug(?:[&#]|$)/i.test(window.location.search + '&' + window.location.hash);
@@ -60,25 +93,36 @@ function show(next: Picked | null) {
   askUi.set((s) => ({ gen: s.gen + 1, shown: !!next }));
 }
 
-/** An Ask with the slide whose picture goes to the clipboard ('' for none). */
-export type AskNow = Ask & { slide: string };
+/** An Ask with the slide whose picture goes along ('' for none) and how it goes (attachWay). */
+export type AskNow = Ask & { slide: string; attach: AttachWay };
+
+/** What the helper's token adds to a link: "#sn=" and the token. */
+const HELPER_TAIL = helperUrl('', 'x'.repeat(HELPER_TOKEN_LENGTH)).length;
 
 /**
  * The Ask the button stands for now, or null. With the slide image on and a
- * slide behind the passage, the prompt carries IMAGE_LINE and the slide is
- * named; a prompt too long for a link goes without the picture (the copied
- * prompt takes the clipboard), and so does the cut link.
+ * slide behind the passage, the slide is named and the prompt says it comes:
+ * - the Study notes helper on the page: ATTACHED_LINE; a link (with room for
+ *   the token) or, when even the prompt without the line is too long for a
+ *   link, copy mode (the helper attaches the slide in the plain new chat);
+ * - else, where the page can copy a picture: IMAGE_LINE, a link only (the
+ *   copied prompt takes the clipboard in copy mode).
+ * When only the line (or the token) pushes the link past URL_MAX, the link
+ * goes without the slide; the cut link never carries it.
  */
 export function currentAsk(opts: { cut?: boolean } = {}): AskNow | null {
   if (!current) return null;
   const p = askPrefs.get();
   const v: AskValues = { ...current.values, selection: current.text };
-  const slide = CAN_COPY_IMAGE && p.image ? slideFor(current.slides, slideState.get().key) : '';
-  if (slide && SLIDES[slide] && SLIDES[slide].src) {
-    const a = buildAsk(p.ai, askTemplate(), { ...v, image: true }, opts);
-    if (a.mode === 'link' && !a.cut) return { ...a, slide };
+  const key = slideFor(current.slides, slideState.get().key);
+  const way = attachWay({ image: p.image, slide: !!(key && SLIDES[key] && SLIDES[key].src), helper: helperHere(), clipboard: CAN_COPY_IMAGE });
+  const plain = buildAsk(p.ai, askTemplate(), v, opts);
+  if (way) {
+    const a = buildAsk(p.ai, askTemplate(), { ...v, image: true, attached: way === 'helper' }, opts);
+    if (a.mode === 'link' && !a.cut && a.url.length + (way === 'helper' ? HELPER_TAIL : 0) <= URL_MAX) return { ...a, slide: key, attach: way };
+    if (way === 'helper' && a.mode === 'copy' && plain.mode === 'copy') return { ...a, slide: key, attach: way };
   }
-  return { ...buildAsk(p.ai, askTemplate(), v, opts), slide: '' };
+  return { ...plain, slide: '', attach: '' };
 }
 
 /* ------------------------------------------------------ where it is from */
@@ -119,9 +163,11 @@ function bodyOf(el: Element): string {
  * by where the selection starts:
  * - in a question: the whole question (title, then text); in its worked
  *   solution: the same, marked as the solution's question. Never the solution.
- *   A selection that holds the whole question gets nothing more.
- * - in a figure's note ("Reading the diagram"): the figure's caption; in the
- *   caption or the figure itself: nothing more.
+ *   A selection in the question that holds (nearly) all of it gets nothing
+ *   more (askCore.ts holdsMost: 90 percent of its words).
+ * - in a figure's note ("Reading the diagram", in Notes or Revise): the
+ *   figure's caption, number-free (askCore.ts captionText: "Slide 4 redrawn:
+ *   ..." keeps its words); in the caption or the figure itself: nothing more.
  * - in a table (start and end in one table): its header row, and the whole
  *   row when the text is inside one row (unless the text holds it already).
  * - in a Quick revision card (not a table): nothing (the card is a summary;
@@ -132,10 +178,11 @@ function bodyOf(el: Element): string {
  *   such as "Collected encoding:", does not count).
  * An excerpt that still points at a slide, a figure or another numbered part
  * after unpoint is not used (a question always is: it is what is asked about).
+ * An excerpt the selection already holds (nearly) whole is not used either
+ * (a key idea held this way lets the paragraph before be tried).
  */
 function excerptsFor(r: Range, text: string, start: Element, top: Element | null): Partial<AskValues> {
-  const flat = oneLine(text);
-  const holds = (s: string) => !!s && flat.indexOf(oneLine(s)) !== -1;
+  const holds = (s: string) => holdsMost(text, s);
   const qa = start.closest('.qa');
   if (qa) {
     const q = qa.querySelector(':scope > .qa-q');
@@ -149,8 +196,8 @@ function excerptsFor(r: Range, text: string, start: Element, top: Element | null
   const fig = start.closest('.fig-group');
   if (fig) {
     const cap = start.closest('.explain') ? fig.querySelector('figcaption .fig-cap') : null;
-    const c = cap ? textOfNode(cap) : '';
-    return c && usable(c) ? { caption: unpoint(c) } : {};
+    const c = cap ? captionText(textOfNode(cap)) : '';
+    return c && !holds(c) ? { caption: c } : {};
   }
   const table = start.closest('table');
   if (table) {
@@ -173,13 +220,13 @@ function excerptsFor(r: Range, text: string, start: Element, top: Element | null
     const title = titleOf(x);
     const body = oneLine(bodyOf(x));
     const s = title && body ? `${title}: ${body}` : title || body;
-    if (usable(s)) return { summary: unpoint(s) };
+    if (usable(s) && !holds(unpoint(s))) return { summary: unpoint(s) };
   }
   let k = 0;
   for (let x = top.previousElementSibling; x && !isHeading(x) && k < 4; x = x.previousElementSibling, k++) {
     if (x.tagName !== 'P') continue;
     const s = textOfNode(x);
-    if (s.length >= BEFORE_MIN && usable(s)) return { before: unpoint(s) };
+    if (s.length >= BEFORE_MIN && usable(s) && !holds(unpoint(s))) return { before: unpoint(s) };
   }
   return {};
 }
@@ -650,6 +697,7 @@ function debugWrite(a: AskNow, via: 'button' | 'key') {
   d.askMode = a.mode;
   d.askVia = via;
   d.askImage = a.slide;
+  d.askAttach = a.attach;
 }
 
 // The hidden textarea route of copyLink (lib/nav.ts); the reader's selection
@@ -804,20 +852,96 @@ function copySlide(key: string): void {
   );
 }
 
-/** Copy mode: copy the prompt now; the link to open (the cut link when copying is not possible). With a slide: copy its picture. */
+function dataUrlOf(b: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => (typeof r.result === 'string' ? resolve(r.result) : reject(new Error('no data URL')));
+    r.onerror = () => reject(r.error || new Error('no data URL'));
+    r.readAsDataURL(b);
+  });
+}
+
+/** A fresh token for the helper (askCore.ts helperToken), or '' when the page has no random source. */
+function newToken(): string {
+  try {
+    return helperToken(crypto.getRandomValues(new Uint8Array(16)));
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Hands the slide to the Study notes helper (skill/helper-extension) and
+ * returns the Ask with the link that carries the token: the chat tab with
+ * "#sn=<token>" takes the slide from the helper and attaches it. The PNG is
+ * made after the click (no gesture is needed: nothing touches the clipboard)
+ * and posted to this window only, where the helper's script checks it and
+ * answers. When the PNG fails, or the helper does not answer within 8
+ * seconds (it was turned off or reloaded since the page loaded), the top bar
+ * says so once the reader is back. No message when it worked.
+ * In copy mode `text` is the prompt: the helper puts it in the message box
+ * (the plain new chat page has no "?q=", and ChatGPT can show an old unsent
+ * draft there); `took.text` turns true when the helper says it kept it (a
+ * helper before 1.0.2 does not, and the reader pastes the copied prompt).
+ */
+function handOff(a: AskNow, ai: AiId, text = '', took?: { text: boolean }): AskNow {
+  const token = newToken();
+  if (!token) return a;
+  const target = location.protocol === 'file:' ? '*' : location.origin;
+  let settled = false;
+  const settle = (msg: string) => {
+    if (settled) return;
+    settled = true;
+    window.removeEventListener('message', onAck);
+    window.clearTimeout(timer);
+    if (msg) sayOnReturn(() => msg, 6000);
+  };
+  const NO_ANSWER = 'The Study notes helper did not take the slide image. Reload this page and ask again';
+  function onAck(e: MessageEvent) {
+    const d = e.data as { type?: unknown; v?: unknown; token?: unknown; ok?: unknown; text?: unknown } | null;
+    if (e.source !== window || !d || typeof d !== 'object' || d.type !== HELPER_ACK || d.v !== HELPER_PROTOCOL || d.token !== token) return;
+    if (took && d.ok === true && d.text === true) took.text = true;
+    settle(d.ok === true ? '' : NO_ANSWER);
+  }
+  window.addEventListener('message', onAck);
+  const timer = window.setTimeout(() => settle(NO_ANSWER), 8000);
+  slidePng(a.slide)
+    .then(dataUrlOf)
+    .then(
+      (png) => window.postMessage({ type: HELPER_SLIDE, v: HELPER_PROTOCOL, token, ai, png, text }, target),
+      () => settle('Could not attach the slide image. The question works without it'),
+    );
+  return { ...a, url: helperUrl(a.url, token) };
+}
+
+/**
+ * The link to open, after what must happen in the click: copy mode copies the
+ * prompt (the cut link when copying is not possible); a slide goes to the
+ * clipboard or to the Study notes helper (whose token joins the link). In
+ * copy mode the helper gets the prompt too and puts it in the chat's message
+ * box; the copied prompt is the fallback.
+ */
 function prepare(a: AskNow): AskNow {
+  const ai = askPrefs.get().ai;
   if (a.mode !== 'copy') {
-    if (a.slide) copySlide(a.slide);
+    if (a.attach === 'helper') return handOff(a, ai);
+    if (a.attach === 'clipboard') copySlide(a.slide);
     return a;
   }
-  const ai = askPrefs.get().ai;
   let ok = true;
   const possible = copyPrompt(a.prompt, (done) => {
     ok = done;
   });
   if (!possible) return currentAsk({ cut: true }) || a;
-  sayOnReturn(() => (ok ? `Prompt copied. Paste it into ${AI_NAME[ai]}` : 'Could not copy the prompt. Select less text and ask again'));
-  return a;
+  const took = { text: false };
+  sayOnReturn(() =>
+    took.text
+      ? `The Study notes helper puts the prompt in ${AI_NAME[ai]}` + (ok ? '. It is on the clipboard too' : '')
+      : ok
+        ? `Prompt copied. Paste it into ${AI_NAME[ai]}`
+        : 'Could not copy the prompt. Select less text and ask again',
+  );
+  return a.attach === 'helper' ? handOff(a, ai, a.prompt, took) : a;
 }
 
 /** A click on the Ask button (a real link: the browser opens its href in a new tab). */

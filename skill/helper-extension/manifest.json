@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Study notes helper",
+  "version": "1.0.2",
+  "description": "Attaches the lecture slide to the ChatGPT or Claude message box when you press Ask in your study notes (and types in a prompt too long for a link), so you only press Send.",
+  "icons": {
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://rish-kun.github.io/*", "http://localhost/*", "http://127.0.0.1/*", "file:///*"],
+      "js": ["core.js", "notes.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*", "https://claude.ai/*"],
+      "js": ["core.js", "chat.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

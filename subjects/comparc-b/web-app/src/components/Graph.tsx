@@ -7,7 +7,8 @@
 // page without graphs carries none of this code, its look store or its CSS.
 //
 // Views (data-view on the .gr root): inline (the figure in the notes), doc
-// (the figure shown in a link peek), pin (the pin board: readout, plot and
+// (the figure shown in a link peek), revise (the figure in the Revise view,
+// drawn like inline), pin (the pin board: readout, plot and
 // compact slider rows), peek (the large view) and card (the static thumbnail
 // of a hover card). Slider values and hidden series are shared by every view
 // of one graph (lib/graphState.ts); the cursor and an open table are each
@@ -39,7 +40,7 @@ export { graphLink };
 export const GRAPHS_ON = true;
 export const GRAPH_RENDERER = 'notes-graphs-1';
 
-export type GraphViewKind = 'inline' | 'doc' | 'pin' | 'peek';
+export type GraphViewKind = 'inline' | 'doc' | 'pin' | 'peek' | 'revise';
 export interface GraphFig {
   id: string;
   n?: number;

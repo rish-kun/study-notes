@@ -9,7 +9,7 @@ declare module 'virtual:notes-graphs' {
     n?: number;
     graph?: GraphBlock;
   }
-  export function GraphView(props: { fig: GraphFig; view: 'inline' | 'doc' | 'pin' | 'peek'; fitH?: number }): JSX.Element | null;
+  export function GraphView(props: { fig: GraphFig; view: 'inline' | 'doc' | 'pin' | 'peek' | 'revise'; fitH?: number }): JSX.Element | null;
   export function graphWords(g: GraphBlock | undefined): string;
   export function GraphThumb(props: { fig: GraphFig }): JSX.Element | null;
   export function GraphColoursRow(): JSX.Element | null;

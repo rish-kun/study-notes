@@ -57,10 +57,10 @@
 }
 /* in the page the plot is at most 720px wide and centred, in every layout
    (stack, a split whose note has wrapped under it, a graph without a note,
-   a link peek). .gr-body has no padding, so its width is the plot's
-   (.gr-plot, whose clientWidth the SVG is drawn to); graphDraw.check.ts
-   holds this rule to PAGE_MAX_W */
-.fig-graph > .gr:is([data-view='inline'], [data-view='doc']) > .gr-body {
+   a link peek, the Revise view). .gr-body has no padding, so its width is
+   the plot's (.gr-plot, whose clientWidth the SVG is drawn to);
+   graphDraw.check.ts holds this rule to PAGE_MAX_W */
+.fig-graph > .gr:is([data-view='inline'], [data-view='doc'], [data-view='revise']) > .gr-body {
   max-width: 720px;
   margin-inline: auto;
 }

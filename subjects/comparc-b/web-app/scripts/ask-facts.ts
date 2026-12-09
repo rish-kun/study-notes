@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseMarkdown, plainBlocks, plainInline } from '../src/lib/parser.ts';
 import type { Block, Inline } from '../src/lib/parser.ts';
-import { BEFORE_MIN, IMAGE_LINE, SITE_PREFS_KEY, contextBlock, plainPath, plainTitle, pointsAway, promptLink, serialise, topicOf, unpoint, usable } from '../src/lib/askCore.ts';
+import { ATTACHED_LINE, BEFORE_MIN, IMAGE_LINE, SITE_PREFS_KEY, captionText, contextBlock, helperLink, plainPath, plainTitle, pointsAway, promptLink, serialise, topicOf, unpoint, usable } from '../src/lib/askCore.ts';
 import type { AskValues, SNode } from '../src/lib/askCore.ts';
 import { loadSlideIndex, loadSlideNotes, slideTitle } from './slide-audit.ts';
 import type { ProjectConfig } from '../projects/types.ts';
@@ -203,7 +203,7 @@ export function askFacts(project: ProjectConfig, content: string): string[] {
   const out: string[] = [];
   const home = promptLink((project as { siteHome?: unknown }).siteHome, 'https:');
   out.push(
-    `qa    ask AI: site key localStorage ${SITE_PREFS_KEY} (the assistant, the prompt and the slide image for every subject on the site: clear it with the prefix keys, and put the user's value back afterwards); "Edit the prompt" ${home ? `opens ${home} (config siteHome, over http or https only)` : 'none (no config siteHome: the line "This copy uses the standard prompt.")'}`,
+    `qa    ask AI: site key localStorage ${SITE_PREFS_KEY} (the assistant, the prompt and the slide image for every subject on the site: clear it with the prefix keys, and put the user's value back afterwards); "Edit the prompt" ${home ? `opens ${home} (config siteHome, over http or https only)` : 'none (no config siteHome: the line "This copy uses the standard prompt.")'}; the Study notes helper's install steps ${helperLink((project as { siteHome?: unknown }).siteHome, 'https:') || 'none (no config siteHome)'} (Aa, under "Attach the slide image", when the helper is not on the page)`,
   );
   const index = loadSlideIndex(content);
   const notes = loadSlideNotes(content);
@@ -214,7 +214,7 @@ export function askFacts(project: ProjectConfig, content: string): string[] {
   const course = project.course;
   const subject = (project.ui && project.ui.subject) || (course && course.name) || project.docTitle;
   out.push(
-    `qa    ask AI every prompt: subject "${subject}"; no slide, lecture, part, figure or question number and no "Where it is from" (the context is "Topic: <topic>", then what the text needs: a question, a key idea or the paragraph before, a caption or a table header, and for a few words "Surrounding text, for context: "<the sentence>""; with the slide image on, a passage with a mapped slide ends it with the line "${IMAGE_LINE}" and data-ask-image names the slide)`,
+    `qa    ask AI every prompt: subject "${subject}"; no slide, lecture, part, figure or question number and no "Where it is from" (the context is "Topic: <topic>", then what the text needs: a question, a key idea or the paragraph before, a caption or a table header, and for a few words "Surrounding text, for context: "<the sentence>""; with the slide image on, a passage with a mapped slide ends it with the line "${IMAGE_LINE}" and data-ask-image names the slide; with the Study notes helper extension on the page the line reads "${ATTACHED_LINE}" and data-ask-attach is "helper")`,
   );
 
   // the parts, and the figure and question numbers content.ts gives (document order)
@@ -312,7 +312,8 @@ export function askFacts(project: ProjectConfig, content: string): string[] {
       }
       if (!found.askfigure && b.t === 'figure' && b.explain && b.explain[0] && b.explain[0].t === 'p') {
         const cap = flatSer(new El('span', {}, inlineNodes(b.caption, nums)));
-        if (cap && usable(cap)) found.askfigure = at(b.captionText, { caption: unpoint(cap) });
+        const caption = cap ? captionText(cap) : '';
+        if (caption) found.askfigure = at(b.captionText, { caption });
       }
     }
   }
