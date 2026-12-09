@@ -7,7 +7,12 @@
    column of definite height). Its root never sets its own outer height; the
    panes measure themselves and size the pictures in px (fitted, never
    clipped). The strip at the bottom is the panel's foot. No new tokens; the
-   foot tokens --sp-foot and --sp-foot-reserve come from panel.css. */
+   foot tokens --sp-foot and --sp-foot-reserve come from panel.css.
+
+   The section pin (lib/sectionPins.ts) is a pane and a tab like the others,
+   marked data-auto: the "following" dot of the slide's state row (.pin-dot,
+   as .sl-state-dot in slides.css), the tag "For this passage" (.pin-tag),
+   and a fade out (pin-out) when it leaves a panel that stays open. */
 
 /* ------------------------------------------------------------ the board */
 
@@ -55,6 +60,41 @@
     opacity: 0;
     transform: translateY(4px);
   }
+}
+/* the section pane leaving a panel that stays open: opacity only, then removed */
+.pin-pane.is-leaving {
+  animation: pin-out var(--dur-1, 120ms) var(--ease-std, ease) forwards;
+  pointer-events: none;
+}
+@keyframes pin-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* the section pin's marks: the dot (a filled 7px accent dot, as the slide's
+   "Following your reading") and the tag in its head */
+.pin-dot {
+  flex: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pin-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pin-head1 .pin-tag {
+  line-height: 1;
 }
 
 /* head: lecture chip, figure label (plain text) and the caption, two lines */
@@ -409,6 +449,12 @@
   background: var(--surface-2);
   color: var(--text);
 }
+/* the passage's figure: its tab carries the dot before the text */
+.pin-tab[data-dot] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .pin-tab[data-active] {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
   background: var(--accent-soft);
@@ -468,7 +514,8 @@
 /* ------------------------------------------------------ reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .pin-pane.is-new {
+  .pin-pane.is-new,
+  .pin-pane.is-leaving {
     animation: none;
   }
   .pin-btn,
@@ -526,6 +573,18 @@
   font-family: var(--font-ui);
   font-size: var(--t-micro);
   line-height: 1.4;
+}
+/* after Hide on a section pin: the line with its Show button */
+.pin-hint-hidden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pin-hint-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pin-empty[role='status'],
 .pin-hint {

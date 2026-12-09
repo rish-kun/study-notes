@@ -2,8 +2,9 @@
 // divider on its left edge, then the panel itself with, top to bottom, the
 // slide card (or the "separate window" line), the row divider (only while the
 // slide and at least one pin share the panel), the pin board slot and, with
-// no pins, an empty 44px foot. lib/panel.ts decides the sizes; this component
-// only renders what the panel store says and wires the dividers.
+// no pins, an empty 44px foot. A section pin (lib/sectionPins.ts) counts as a
+// pin here: it is a pane of the board. lib/panel.ts decides the sizes; this
+// component only renders what the panel store says and wires the dividers.
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
@@ -27,22 +28,32 @@ import { AwayLine, OutLine, PinFoldLine, PinsFoldedChip, SlideCard } from './Sli
 import { PinShelf } from './PinShelf';
 import { panelHints } from '../lib/panelHint';
 import { unpinAllOrRestore } from '../lib/pins';
+import { showSectionPinAgain } from '../lib/sectionPins';
 
 const COL_TITLE = 'Drag to resize, double click to reset';
 const ROW_TITLE = 'Drag to resize, double click to reset';
 
 /**
  * The panel's foot while nothing is pinned (finesse SP3): one quiet line that
- * says what the space is for, a panel message (lib/panelHint.ts), or for the
+ * says what the space is for, a panel message (lib/panelHint.ts), for the
  * Undo period after the last unpin "Figure 1 unpinned" with Undo, where the
- * pin was.
+ * pin was, or after Hide on a section pin "Figure 23 hidden for this passage"
+ * with Show.
  */
 function PanelFoot() {
   const emptied = useStore(panelHints, (s) => s.emptied);
   const msg = useStore(panelHints, (s) => s.pins);
+  const hidden = useStore(panelHints, (s) => s.hidden);
   return (
     <div className="sp-foot">
-      {emptied ? (
+      {hidden ? (
+        <p className="pin-empty" role="status">
+          <span className="pin-empty-text">{hidden}</span>
+          <button type="button" className="pin-undo" title={`Show it again (${altKey('H')})`} onClick={showSectionPinAgain}>
+            Show
+          </button>
+        </p>
+      ) : emptied ? (
         <p className="pin-empty" role="status">
           <span className="pin-empty-text">{emptied}</span>
           <button

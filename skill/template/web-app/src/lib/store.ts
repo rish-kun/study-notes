@@ -84,12 +84,14 @@ export interface Settings {
   slides: boolean; // the lecture slide follows the reader in the left rail (default off)
   slidesHint: boolean; // the first use toast has been shown
   pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
+  secPins: boolean; // "Diagrams beside the text": the figures the writer pinned beside a passage (lib/sectionPins.ts, default on)
+  secPinsHint: boolean; // the first section pin's one line has been shown
 }
 
 // Course-wide (UX round 5): with `course` configured, these fields come from
 // the course's shared preferences (migrated from this part's key the first
 // time); the folded and opened contents groups stay with the part.
-const SHARED_SETTINGS = ['theme', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint'] as const;
+const SHARED_SETTINGS = ['theme', 'fs', 'revealAll', 'focus', 'slides', 'slidesHint', 'pinsHint', 'secPins', 'secPinsHint'] as const;
 const ownSaved = readJSON(KEY) || {};
 const saved = { ...ownSaved, ...sharedLoad('settings', ownSaved, SHARED_SETTINGS) };
 
@@ -103,6 +105,8 @@ export const settings = createStore<Settings>({
   slides: saved.slides === true,
   slidesHint: saved.slidesHint === true,
   pinsHint: saved.pinsHint === true,
+  secPins: saved.secPins !== false,
+  secPinsHint: saved.secPinsHint === true,
 });
 
 let saveTimer: number | undefined;

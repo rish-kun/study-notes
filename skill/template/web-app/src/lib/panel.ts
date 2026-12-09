@@ -3,7 +3,8 @@
 //
 // The layout itself is one pure function (lib/panelLayout.ts). This module
 // feeds it the window, the text size, Focus, the Slides switch, the separate
-// window and the pin count, keeps the result in the `panel` store (App and
+// window and the pin board (the reader's pins and the section pin of
+// lib/sectionPins.ts), keeps the result in the `panel` store (App and
 // SidePanel read it) and writes four inline variables on .app that
 // styles/panel.css consumes:
 //
@@ -25,6 +26,7 @@ import { STORE_PREFIX, clearToast, createStore, readJSON, settings, toast, ui, w
 import { sharedLoad, sharedSave } from './coursePrefs';
 import { HAS_SLIDES, SLIDE_ORDER, pinsFoldedHere, slideAspect, slideFoldedHere, slideState, studyPins, studySlide } from './slideSync';
 import { pins } from './pins';
+import { sectionPin } from './sectionPins';
 import { captureAnchor, keepPlace, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
 import { motionOK, motionTimeout } from './motion';
@@ -94,7 +96,7 @@ export interface PanelState {
   slide: boolean; // the slide card is in it
   out: boolean; // the slides are in the separate window
   away: boolean; // the slide is folded away in Practice or Revise (UX round 1, lib/slideSync.ts studySlide)
-  pinsIn: boolean; // at least one pin
+  pinsIn: boolean; // the pin board has at least one pane: a reader's pin, or the section pin (shown or fading out)
   row: boolean; // the row divider shows (slide card and pins)
   folded: boolean; // the contents rail is not a permanent rail (is-folded)
   L: PanelLayout | null;
@@ -147,8 +149,9 @@ function compute(): PanelState {
   const out = slideState.get().out;
   const away = slideFoldedHere();
   const slide = HAS_SLIDES && s.slides && !out && !away;
-  // pinned diagrams folded away in Practice or Revise (round 3, item F) leave the panel
-  const pinsIn = pins.get().list.length > 0 && !pinsFoldedHere();
+  // pinned diagrams folded away in Practice or Revise (round 3, item F) leave the panel;
+  // a section pin is only ever shown in Notes
+  const pinsIn = (pins.get().list.length > 0 && !pinsFoldedHere()) || sectionBoard();
   const open = slide || pinsIn;
   const row = slide && pinsIn;
   if (!open || typeof document === 'undefined') {
@@ -164,6 +167,12 @@ function compute(): PanelState {
     else if (!squeezeOff && allNeed && pins.get().view === 'all') R = squeezeForStack(R, allNeed.room, allNeed.want);
   }
   return { open, slide, out: HAS_SLIDES && s.slides && out, away, pinsIn, row, folded: s.focus || L.folded, L, R };
+}
+
+// the section pin is on the board: shown, or its pane fading out
+function sectionBoard(): boolean {
+  const sp = sectionPin.get();
+  return !!(sp.shown || sp.leaving);
 }
 
 function appEl(): HTMLElement | null {
@@ -347,6 +356,18 @@ function install(): () => void {
     }
     relayout(false, true);
   });
+  // a section pin opens the panel when nothing else is in it and closes it
+  // after: keep the reader's place, as for the first pin (SPEC 4.2)
+  let lastSec = sectionBoard();
+  const u9 = sectionPin.subscribe(() => {
+    const has = sectionBoard();
+    if (has !== lastSec) {
+      lastSec = has;
+      const others = (HAS_SLIDES && settings.get().slides && !slideState.get().out && !slideFoldedHere()) || (pins.get().list.length > 0 && !pinsFoldedHere());
+      if (!others && ui.get().view === 'notes') keepPlace();
+    }
+    relayout(false, true);
+  });
   const u4 = panelPrefs.subscribe(() => relayout());
   // the slide folds away in Practice and Revise and comes back in Notes
   let lastUiView = ui.get().view;
@@ -381,6 +402,7 @@ function install(): () => void {
     u6();
     u7();
     u8();
+    u9();
     cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
   };

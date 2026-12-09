@@ -14,6 +14,7 @@ import type { FigDark } from '../lib/figPrefs';
 import { MOD_CMD } from '../lib/shortcuts';
 import { altKey } from '../lib/keys';
 import { HAS_SLIDES, markJump, toggleSlides, useSlidesShown } from '../lib/slideSync';
+import { toggleSecPins, useSecPinsRow } from '../lib/sectionPins';
 import { Inl } from './Render';
 import { TopNotice } from './LinkLayer';
 import { QueueChip } from './Practice';
@@ -64,6 +65,10 @@ function OptionsPanel() {
   const focus = useStore(settings, (s) => s.focus);
   const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const figDark = useStore(figPrefs, (s) => s.dark);
+  // the figures the writer keeps beside passages (lib/sectionPins.ts): only on
+  // a page with {pin:} markers and a window wide enough for the side panel
+  const secPinsRow = useSecPinsRow();
+  const secPins = useStore(settings, (s) => s.secPins);
   const shown = useResolvedTheme(theme);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -183,6 +188,11 @@ function OptionsPanel() {
           <div className="opt-row">
             <Switch checked={revealAll} onChange={toggleSolutions} label="Show all solutions" />
           </div>
+          {secPinsRow && (
+            <div className="opt-row">
+              <Switch checked={secPins} onChange={toggleSecPins} label="Diagrams beside the text" />
+            </div>
+          )}
           {/* TB4: these two repeat top bar controls; shown only where the bar hides them */}
           <div className="opt-row opt-row-dup">
             <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus" />

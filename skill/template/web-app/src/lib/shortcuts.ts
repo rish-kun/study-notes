@@ -4,6 +4,11 @@
 // for readers whose browser extension (Vimium and similar) takes single keys.
 // Modifier forms are matched on event.code, so the character that Option
 // produces on a Mac keyboard does not matter.
+//
+// The section pins (lib/sectionPins.ts) add Option H (h): hide the diagram
+// beside this passage, or show it again; and Option D (d), with no figure on
+// screen and a section pin in the panel, keeps it pinned. A page without
+// {pin:} markers has neither.
 
 import { useEffect } from 'react';
 import { NAV_IDS } from './content';
@@ -22,8 +27,9 @@ import {
   toggleSlides,
   toggleSlidesWindow,
 } from './slideSync';
-import { IS_MAC, MOD_ALT, MOD_CMD, altKey } from './keys';
-import { pinFigureOnLine, unpinAllOrRestore } from './pins';
+import { IS_MAC, MOD_ALT, MOD_CMD, altKey, plainChar } from './keys';
+import { figureOnLine, pinFigureOnLine, unpinAllOrRestore } from './pins';
+import { HAS_PIN_STRETCHES, keepSectionPin, sectionPaneFig, toggleSectionPinHidden } from './sectionPins';
 import { nudgeHeight, nudgeWidth, panelOpen, resetPanel } from './panel';
 import { cancelLanding } from './jump';
 import { togglePanelFocus } from './panelFocus';
@@ -59,7 +65,8 @@ type Action =
   | 'slideLarge'
   | 'slidesWindow'
   | 'pin'
-  | 'pinsClear';
+  | 'pinsClear'
+  | 'secPin';
 
 const SINGLE: Record<string, Action> = {
   j: 'next',
@@ -76,6 +83,7 @@ const SINGLE: Record<string, Action> = {
   '.': 'slideFollow',
   o: 'slideLarge',
   d: 'pin',
+  h: 'secPin',
 };
 
 const WITH_ALT: Record<string, Action> = {
@@ -93,19 +101,26 @@ const WITH_ALT: Record<string, Action> = {
   Period: 'slideFollow',
   KeyO: 'slideLarge',
   KeyD: 'pin',
+  KeyH: 'secPin',
 };
 
-// The character of a plain key press, lower case: event.key when it is one
-// character (every layout gives its own characters there), else the US
-// position of event.code. Some synthesized or remapped events carry a key
-// name such as "Unidentified", "Dead" or "BracketRight" instead of "]";
-// the Option forms never had this problem because they match on event.code.
-const CODE_CHAR: Record<string, string> = { BracketRight: ']', BracketLeft: '[', Period: '.', Slash: '/' };
-function plainChar(e: KeyboardEvent): string {
-  if (e.key && e.key.length === 1) return e.key.toLowerCase();
-  if (CODE_CHAR[e.code]) return CODE_CHAR[e.code];
-  const m = /^Key([A-Z])$/.exec(e.code || '');
-  return m ? m[1].toLowerCase() : '';
+// The key trace (?keys=debug, or keys=debug in the #hash): every key event
+// that reaches the window, newest first, on <html data-key-trace>, and the
+// last shortcut run on <html data-key-action>. Attributes, so a browser check
+// that cannot read the page's scripts can still tell a key the browser never
+// delivered from one the page ignored (section pins QA1: the plain h and l).
+const KEY_DEBUG =
+  typeof window !== 'undefined' && /(?:^|[?#&])keys=debug(?:[&#]|$)/i.test(window.location.search + '&' + window.location.hash);
+const keyTrace: string[] = [];
+function traceKey(e: Event) {
+  const k = e as KeyboardEvent;
+  const t = e.target as Element | null;
+  const mods = `${k.altKey ? 'A' : ''}${k.shiftKey ? 'S' : ''}${k.ctrlKey ? 'C' : ''}${k.metaKey ? 'M' : ''}` || '-';
+  const where = t && t.tagName ? `${t.tagName.toLowerCase()}${t.id ? '#' + t.id : ''}` : '?';
+  const what = e.type === 'beforeinput' ? `data=${JSON.stringify((e as InputEvent).data)}` : `key=${JSON.stringify(k.key)} code=${k.code || '-'} which=${k.keyCode || 0} mods=${mods}`;
+  keyTrace.unshift(`${e.type} ${what} on=${where}${e.isTrusted ? '' : ' synthetic'}`);
+  keyTrace.length = Math.min(keyTrace.length, 8);
+  document.documentElement.dataset.keyTrace = keyTrace.join(' | ');
 }
 
 const SLIDE_ACTIONS = new Set<Action>(['slides', 'slideNext', 'slidePrev', 'slideFollow', 'slideLarge', 'slidesWindow']);
@@ -135,6 +150,7 @@ function slidesShown(viaAlt: boolean): boolean {
 }
 
 function run(a: Action, viaAlt: boolean) {
+  if (KEY_DEBUG) document.documentElement.dataset.keyAction = `${a}${viaAlt ? ' (Option)' : ''}`;
   switch (a) {
     case 'next':
       step(1);
@@ -158,7 +174,12 @@ function run(a: Action, viaAlt: boolean) {
       toggleFocus(viaAlt ? 'alt' : 'key');
       break;
     case 'pin':
-      pinFigureOnLine();
+      // no figure on screen and a section pin in the panel: keep it (SPEC 4.3)
+      if (HAS_PIN_STRETCHES && sectionPaneFig() && !figureOnLine()) keepSectionPin();
+      else pinFigureOnLine();
+      break;
+    case 'secPin':
+      toggleSectionPinHidden();
       break;
     case 'pinsClear':
       unpinAllOrRestore();
@@ -260,6 +281,7 @@ export function useShortcuts(): void {
         const a = WITH_ALT[e.code];
         if (!a) return;
         if (SLIDE_ACTIONS.has(a) && !HAS_SLIDES) return;
+        if (a === 'secPin' && !HAS_PIN_STRETCHES) return; // a page without {pin:} markers keeps the key free
         e.preventDefault();
         run(a, true);
         return;
@@ -277,6 +299,7 @@ export function useShortcuts(): void {
       const a = ch && !e.shiftKey ? SINGLE[ch] : undefined;
       if (a) {
         if (SLIDE_ACTIONS.has(a) && !HAS_SLIDES) return;
+        if (a === 'secPin' && !HAS_PIN_STRETCHES) return;
         run(a, false);
         return;
       }
@@ -332,6 +355,11 @@ export function useShortcuts(): void {
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const traced = KEY_DEBUG ? ['keydown', 'keypress', 'keyup', 'beforeinput'] : [];
+    for (const type of traced) window.addEventListener(type, traceKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      for (const type of traced) window.removeEventListener(type, traceKey, true);
+    };
   }, []);
 }

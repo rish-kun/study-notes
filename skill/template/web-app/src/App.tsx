@@ -21,6 +21,7 @@ import { installAnchorGuard, useTextSizeAnchor } from './lib/anchor';
 import { useScrollSpy } from './lib/scrollspy';
 import { useShortcuts } from './lib/shortcuts';
 import { useSlideSync } from './lib/slideSync';
+import { useSectionPins } from './lib/sectionPins';
 import { panel, usePanelLayout } from './lib/panel';
 import { chapterHeadEm, observeUnits, sectionEm } from './lib/units';
 import { cancelLanding } from './lib/jump';
@@ -137,7 +138,7 @@ export default function App() {
   const theme = useStore(settings, (s) => s.theme);
   const fs = useStore(settings, (s) => s.fs);
   // the side panel on the right (lib/panel.ts): open while the slide card or
-  // at least one pinned diagram is in it; is-folded while the contents are
+  // at least one pinned diagram (a reader's pin or the section pin) is in it; is-folded while the contents are
   // not a permanent rail (Focus, or the automatic fold below three columns)
   const hasSide = useStore(panel, (s) => s.open);
   const panelSlides = useStore(panel, (s) => s.slide);
@@ -215,6 +216,10 @@ export default function App() {
   // the slide that follows the reader (after the scrollspy, so the restored
   // place is already on screen when it first looks)
   useSlideSync();
+
+  // the figure the writer pinned beside a passage (lib/sectionPins.ts; no
+  // tracker on a page without {pin:} markers)
+  useSectionPins();
 
   // the side panel's layout, dividers and saved sizes
   usePanelLayout();

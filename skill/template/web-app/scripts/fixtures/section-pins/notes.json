@@ -1,0 +1,19 @@
+{
+  "skip": {},
+  "titles": {
+    "L1-1": "Fixture L1 slide 1: Opening",
+    "L1-2": "Fixture L1 slide 2: Gallery",
+    "L1-3": "Fixture L1 slide 3: Own figure",
+    "L1-4": "Fixture L1 slide 4: Lone marker",
+    "L1-5": "Fixture L1 slide 5: Far figure",
+    "L1-6": "Fixture L1 slide 6: Neighbours",
+    "L1-7": "Fixture L1 slide 7: Nesting",
+    "L1-8": "Fixture L1 slide 8: Chain",
+    "L1-9": "Fixture L1 slide 9: Short stretch",
+    "L1-10": "Fixture L1 slide 10: Numerical",
+    "L2-1": "Fixture L2 slide 1: Opening",
+    "L2-2": "Fixture L2 slide 2: Cross part",
+    "L2-3": "Fixture L2 slide 3: Figure A of part two",
+    "L2-4": "Fixture L2 slide 4: Figure B and the last stretch"
+  }
+}
