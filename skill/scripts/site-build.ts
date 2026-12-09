@@ -11,10 +11,11 @@
 //   [--repo <dir>] [--out <dir>, default /tmp/site-build]
 //
 // For each subject: link web-app/node_modules to the repo's install when it is
-// missing, run `publish.ts --ci-out` (every gate of a real publish: self-checks,
-// check-content --strict --slides, the dash scan, the accepted packets, no
-// --allow-unjudged; deck PDFs and LaTeX are not needed), then site.ts add with
-// the slug, title and subtitle of the subject's site.json and the printed sha256.
+// missing, run `publish.ts --ci-out` (every check of a real publish: self-checks,
+// check-content --strict --slides, the dash scan, the built file checks, and a
+// WARN when the build differs from the subject's qa.sha256; deck PDFs and LaTeX
+// are not needed), then site.ts add with the slug, title and subtitle of the
+// subject's site.json and the printed sha256.
 // Then site.ts check. Exit 1 when any subject failed. Never runs git.
 import fs from 'node:fs';
 import path from 'node:path';

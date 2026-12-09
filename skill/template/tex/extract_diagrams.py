@@ -9,21 +9,20 @@ Usage: python3 -I tex/extract_diagrams.py [options] [part1 part2 ...]
   --build DIR          pdflatex work folder (default: from diagrams.json, else /tmp/notes-diagrams)
   --out DIR            SVG folder (default: from diagrams.json, else ../web-content/diagrams)
   --tex FILE           read this .tex instead of parts/<part>.tex (exactly one part name);
-                       promote.ts snapshot uses it with --out <packet>/diagrams to render a
-                       candidate with its own drawings, never touching the project's SVGs
+                       with --out <dir> it renders another copy of a part's drawings
+                       without touching the project's SVGs
 
 Per part, safe to run for different parts at the same time:
   1. every diagram of the part compiles in one pdflatex run in the part's own
      work files (<build>/<part>-figs.*); a failure changes nothing;
   2. the SVGs are converted into a staging folder (<build>/<part>-svg) and only
      then moved into <out>;
-  3. under the lock <out>/.index.lock (a directory; promote.ts takes the same
-     lock) the index is read again, the part's entries are replaced, ids that
+  3. under the lock <out>/.index.lock (a directory) the index is read again, the part's entries are replaced, ids that
      the part no longer draws are removed together with their SVGs (only ids
      whose index entry names this part: another part's ids are never touched),
      and the index is written to a temporary file and renamed into place.
 Public ids are never renamed (WRITER_BRIEF_TEMPLATE.md); a renamed unpublished
-pilot id simply disappears from the index and its old SVG is deleted.
+draft id simply disappears from the index and its old SVG is deleted.
 
 diagrams.json (beside this script, written by the project scaffold):
   {"prefixes": ["p1-", "p2-"], "build": "/tmp/chem1notes-diagrams", "out": "../web-content/diagrams"}
@@ -81,7 +80,7 @@ STALE_SECONDS = 300
 
 
 class IndexLock:
-    """<out>/.index.lock as a directory: os.mkdir is atomic, and promote.ts uses the same lock."""
+    """<out>/.index.lock as a directory: os.mkdir is atomic, so two runs never write the index at once."""
 
     def __init__(self, out_dir, timeout=60):
         self.path, self.timeout = os.path.join(out_dir, LOCK_NAME), timeout
@@ -99,7 +98,7 @@ class IndexLock:
                 except FileNotFoundError:
                     pass
                 if time.time() - t0 > self.timeout:
-                    sys.exit(f"{self.path} is held by another run for over {self.timeout} s; if no extraction or promotion is running, delete it")
+                    sys.exit(f"{self.path} is held by another run for over {self.timeout} s; if no extraction is running, delete it")
                 time.sleep(0.1)
 
     def __exit__(self, *exc):

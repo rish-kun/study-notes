@@ -9,6 +9,7 @@ Ground truth, checked line by line for this file:
 | `web-app/src/lib/parser.ts` | Every block and inline rule, slide marker parsing, terms table parsing |
 | `web-app/scripts/check-content.ts` | Errors and warnings for ids, links, references, directives, KaTeX, terms, figures, questions, dashes |
 | `web-app/scripts/slide-audit.ts` | Slide marker grammar and placement (rules S1 to S8), `notes.json` |
+| `web-app/scripts/pin-markers.ts` | Pin marker grammar, placement and stretches (rules FP1 to FP8); the markers and their stretches are parsed in `parser.ts` (`takePin`, `buildPinStretches`) |
 | `web-app/src/lib/content.ts` | Chapters, sections, ids, question keys, the terms block leaving the document |
 | `web-app/src/components/Render.tsx`, `Figure.tsx`, `Revise.tsx` | What each block looks like and which blocks Revise collects |
 | `tex/extract_diagrams.py`, `tex/preamble.tex`, `tex/build-part.sh` | The diagrams-only TikZ part format and its colours |
@@ -25,7 +26,8 @@ Examples use a made up economics lecture `L2` with the id prefix `p2-`. Replace 
 | `tex/parts/partN.tex` | the same writer | Diagrams only: one `diagram` environment per figure (section 16). No prose. |
 | `web-content/diagrams/<id>.svg`, `index.json` | generated | Written by `python3 -I tex/extract_diagrams.py partN`. Never edit by hand. |
 | `web-content/slides/index.json`, `*.webp` | generated | Written by `node web-app/scripts/build-slides.ts`. Decides which slide keys exist. |
-| `web-content/slides/notes.json` | orchestrator | Slides deliberately mapped nowhere (`skip`) and titles for slides with no text (`titles`). Section 8.6. |
+| `web-content/slides/notes.json` | orchestrator | Slides deliberately mapped nowhere (`skip`), titles for slides with no text (`titles`) and the dark slide overrides (`dark`). Section 8.6. |
+| `web-content/slides/dark.json` | generated | What the dark slides leave alone (pictures, dark panels, dark pages), written by `build-slides.ts` (a full build, or `--dark-meta` alone). Never edit by hand; overrides go in `notes.json` `dark`. Rule S10. |
 | `notes.config.ts` | orchestrator | Lectures, parts (`file`, default `lecture`, `idPrefix`), widget packs, and `checks`: `registry`, `verified`, `widgetKeys`, `minFigures`, `exactFigures`, `minQuestions`, `forbiddenDirectives`. |
 
 ## 2. Document structure
@@ -72,6 +74,7 @@ Order inside a file: chapters in reading order; each chapter ends with its Quick
 - Lines are split on newlines; trailing spaces and tabs are removed; a byte order mark is ignored.
 - Blank lines separate blocks. Consecutive non-blank lines form one paragraph and are joined with spaces (there are no hard line breaks).
 - These lines start a new block even without a blank line before them, so they also end a paragraph: a heading, a slide marker line, a code fence, any line starting with `:::`, a line starting with `$$`, a horizontal rule, a list item (`- `, `* `, `+ `, `1. `, `1) `), and a line starting with `|` whose next line is a table separator.
+- A pin marker line (`{pin:...}` alone on its line, section 8.8) starts a new block in the same way.
 - Trap: a wrapped paragraph line that happens to start with `3. ` or `- ` becomes a list. Rewrap the line.
 - Horizontal rules (`***`, `___`) parse but are not used; `---` is a dash error (section 15).
 - There are no images, no raw HTML, no footnotes, no strikethrough, no task lists. Every picture is a TikZ diagram.
@@ -93,6 +96,8 @@ Order inside a file: chapters in reading order; each chapter ends with its Quick
 | `\*`, `\$`, `\[`, `\|`, `\{`, `\=`, `\#`, `\:`, `` \` ``, `\_`, `\\` | the literal character | A backslash before one of `` \ ` * _ $ [ ] | # : = { } `` prints that character. |
 
 A `{slides:...}` marker inside running text is removed from the page and never applies; the checker reports it (S1).
+
+The same holds for a `{pin:...}` marker (section 8.8, FP1). A marker quoted in inline code or escaped (`\{pin:`) is ordinary text: the page shows it and search finds it, so notes never quote one.
 
 ## 5. Explicit ids `{#id}`
 
@@ -136,6 +141,7 @@ body: ordinary Markdown (paragraphs, lists, tables, math, code)
 - Aliases: `key`, `idea` = `keyidea`; `warning`, `trap` = `pitfall`; `q` = `question`; `answer`, `sol` = `solution`; `figure`, `fig` = `diagram`; `explanation` = `explain`. Write the full names.
 - An unknown name renders as a "Note" box and is warned. Names listed in `checks.forbiddenDirectives` are errors (P3).
 - A slide marker on an opener line is removed and is an error (S1).
+- A pin marker on an opener line or inside a body is removed, never applies, and is an error (FP1).
 
 ### 7.2 The directives
 
@@ -211,6 +217,7 @@ The figure note, written by spec section 9.
 - `:::explain` must follow directly (blank lines are fine; no marker between, S5). A figure without one is an error.
 - Option `layout=split` (figure beside its note) or `layout=stack` (figure across the card, note below). Without it the app chooses from the SVG's size. Set it only when browser QA asks. Any other option, or a token without `=`, is an error.
 - Figure notes name hues only (red, blue, green, amber, violet, grey, unshaded) and drawing words (solid, dashed, outlined, hatched). The checker warns on white, black, darker and lighter inside `:::explain`, because the dark theme remaps diagram colours by hue.
+- To keep a figure in the side panel beside a passage that keeps reading it, see section 8.8. The `:::diagram` block is always written, pinned or not.
 
 ### 7.6 `:::steps`
 
@@ -278,7 +285,7 @@ A slide marker says which slides a passage explains, so the side panel shows the
 
 A marker is sticky: it applies to every following block until the next marker, across `###` headings. Two markers with nothing between them: the later one wins. A heading's own marker wins over a lone marker directly above it.
 
-### 8.4 Rules S1 to S9
+### 8.4 Rules S1 to S10
 
 The rules are dormant while no part file contains `{slides:`; they are enforced once any marker exists, and always with `--slides`.
 
@@ -293,6 +300,7 @@ The rules are dormant while no part file contains `{slides:`; they are enforced 
 | S7 | More than 12 blocks in a row with `{slides:none}` | warning |
 | S8 | A slide mapped in more than 3 places (a notes page: 8) | warning |
 | S9 | A page of a configured deck or shown source missing from `index.json`, a count that differs from the config, or a missing or empty WebP | error, whenever `index.json` exists |
+| S10 | `dark.json` missing, of another classifier version, or stale (its `stamp` is not the slide count and `totalBytes` of `index.json`: run `build-slides.ts --dark-meta`); a key of `dark.json` or of `notes.json` `dark` that is not a slide; a plan that is not `"keep"` (or `"fold"`, in `notes.json` only) or an object of `img`, `cut` and `box` lists of four integers touching the slide | error, whenever `index.json` lists slides and `slideDark` is not `false` |
 
 A lecture is checked for coverage (S3) once a part file whose default lecture it is exists; an instructor notes document with `cover: 'all'` once a part of its unit exists.
 
@@ -307,13 +315,15 @@ Owned by the orchestrator (or the coverage reviewer). Writers never edit it; the
 ```json
 {
   "skip": { "L2-1": "title slide, mapped by the chapter heading instead", "L2-31": "blank slide" },
-  "titles": { "L2-12": "Demand curve picture" }
+  "titles": { "L2-12": "Demand curve picture" },
+  "dark": { "L2-7": "keep", "L2-15": "fold", "L2-20": { "img": [[0, 0, 1280, 450]] } }
 }
 ```
 
 - `skip`: a slide deliberately mapped nowhere, with a non-empty reason. Only slides with no teachable content qualify (blank, closing, "Questions?", a list of sources or references, a repeated agenda). A skipped slide that is also mapped is an error.
 - A slide that repeats an earlier content slide (the same picture or text shown twice) is not skipped: it is mapped to the same section as the original (S8 allows a slide in up to 3 places), so the side panel shows it there too.
 - `titles`: a title for a slide whose own text is empty or useless (picture slides, charts whose only text is a source line), used in the side panel and search. No em or en dashes. Start from the "slides with under 40 characters of text" line that `build-slides.ts` prints, then look at the slides: a chart with a long source URL passes that test and still needs a title.
+- `dark` (optional): the author's decision for a slide whose dark version is wrong, read when the page loads (no rebuild of `dark.json` needed). `"keep"`: the whole slide stays the original, dimmed (a slide the dark version makes worse, a photograph the build missed). `"fold"`: nothing on the slide is kept (a "picture" that is really a drawing on white). An object replaces the build's plan for that slide: `img` (pictures kept as they are), `cut` (white parts inside a picture that are darkened after all) and `box` (dark panels kept), each a list of `[x, y, width, height]` in the slide's pixels (`index.json` gives its width and height); a missing list is empty. To add one rectangle, copy the slide's line from `dark.json` and edit it. Decide these from the `build-slides.ts --dark-meta --dark-previews` sheets (SKILL.md step 3). S10 checks every key and rectangle.
 - `node web-app/scripts/slide-audit.ts --suggest` writes a draft mapping (`<ratings>/slides/SUGGEST.md`); the markers in the part files stay the only source of truth. `node web-app/scripts/slide-audit.ts` writes the coverage audit.
 
 ### 8.7 Instructor notes pages and the course plan files
@@ -327,6 +337,38 @@ Projects scaffolded from a course plan (`references/COURSE_INTAKE.md`) cover mor
 - **`web-content/practice.json`** (orchestrator, from the writers' ledgers): `{ "T4": { "label": "Tutorial 4", "unit": "M3", "source": "...", "problems": { "1": "m3-q-ticket-cascade", "5": { "drop": "<reason>" }, "6": "" } } }`. CP3: every problem has a question id that exists, or a drop reason; the question's text names the sheet's label ("From Tutorial 4, Question 3."); an empty entry is "no question yet", an error with `--strict`.
 - **`web-content/conflicts.json`** (orchestrator): `[{ "id": "c1", "section": "m3-case", "a": "M3-12", "b": "N3-3", "follows": "M3-12", "note": "..." }]`. CP4: the section exists and holds a `#slide:` link to each side that is a key (a side cited in words is not a key and needs no link), and `follows` is set.
 - **CP0.** A part that still holds the scaffold's "Unwritten scaffold stub" paragraph is unwritten: an error with `--strict`, whatever its slide coverage.
+
+### 8.8 Pin markers: a figure kept beside a stretch of text
+
+A pin marker asks the page to hold one figure in the side panel while the reader goes through a stretch of text, and to let it go when the stretch ends. When to use one is set by spec section 9; this section says what is legal. A project with no `{pin:` in any part file has none of it: no tracker, no Aa row, no Help row, and the rules FP1 to FP8 are dormant.
+
+```text
+{pin:p2-demand-shift}     keep that figure beside this stretch
+{pin:none}                no figure beside this stretch
+```
+
+- The body is the id of one `:::diagram` of this page (any part file of it; the file's prefix rule P1 does not apply to it), or `none`. No spaces, lower case, one id (a comma list is an error). A figure of another page of a split course cannot be pinned (FP2).
+- **On a `##` or `###` heading**, after the slide marker and before the id: `### Reading the Shift {slides:L2-9} {pin:p2-demand-shift} {#p2-shift-read}`. The stretch is that heading's section: a `##` runs to the next `##` or `#` (through the `###` headings inside it), a `###` to the next heading of any level.
+- **On a line of its own**, at the first column, with a blank line before and after, between two top level blocks. The stretch runs from the next block to the next heading of any level or the next lone pin marker. A lone slide marker and a lone pin marker may both stand above the same block, each on its own line, in either order. A lone pin marker followed at once by another one, or by the end of the file, is dropped (FP3).
+- The innermost marker decides (a lone marker over a `###` over a `##`), and when its stretch ends the one around it applies again. `{pin:none}` is a stretch like any other: a lone `{pin:none}` ends a pin early, and `### Title {pin:none} {#id}` keeps one subsection of a pinned `##` section free.
+- A figure is never pinned at or above its own place: when the figure is drawn inside the stretch, only the blocks after it (and its note) are pinned. So `## Section {pin:id}` on the section that draws the figure means "from the figure to the end of the section". A figure drawn after the whole stretch is an error (FP4).
+- One figure per stretch. Stretches that follow each other with the same figure and nothing unpinned between them (two `##` sections in a row with the same marker) are one chain: the figure stays across the boundary, and the reader's Hide covers the whole chain.
+- Never on a `#` heading, a directive opener, inside a directive body, a list, a table, a paragraph, a code fence or display math, between a figure and its note or a question and its solution, directly above a heading (put it on the heading line), or directly above `:::terms` (FP1).
+- The marker draws nothing, and the page text, search, print and the slides window never contain it. The figure stays in the text at its `:::diagram`, and the page shows the pinned copy only on a window at least 1024px wide, only in Notes, only while the inline copy is mostly off screen, and only if the reader has not switched "Diagrams beside the text" off. Write the passage so it reads the same without it.
+- The slide rules and the explanation checks read the part files with the pin markers taken out (`withoutPinMarkers` in `parser.ts`, line numbers kept), so a pin marker never changes S1, S7, M1, M2 or H1: a heading's first block is still the block after any lone markers.
+
+| Rule | What | Level |
+| :- | :- | :- |
+| FP1 | Marker grammar and placement (above); also a marker inside a code fence | error |
+| FP2 | The id is not a `:::diagram` of this page | error |
+| FP3 | Empty stretch: no block is pinned (a heading or another marker follows at once, the file ends, or the figure is the last block of its own stretch) | error |
+| FP4 | The figure comes after the end of the stretch (a later section, or a later part file in the order of `config.parts`) | error |
+| FP5 | A stretch with fewer than 3 pinned blocks and under 120 words (a question's words include its solution) | warning |
+| FP6 | A stretch whose figure lies outside it does not name the figure with `{{fig:id}}` or `](#fig:id)` in its first three blocks (each stretch of a chain on its own) | warning |
+| FP7 | More than 8 stretches in one part file, or a stretch of more than 30 top level blocks | warning |
+| FP8 | A marker that changes nothing (`{pin:none}` with no pin in force, or the id already in force) | warning |
+
+`check-content.ts` prints these as `web-content/<file>:<line>: <message> (FPn)`, and its summary line adds `N pin marker(s) (S stretches)` once any marker exists. When a file has an FP1 error, its FP2 to FP8 are skipped until FP1 is fixed.
 
 ## 9. Quick Revision sections
 
@@ -471,6 +513,7 @@ int x = count--;   /* "--" is fine inside code */
 | Diagram id | same | yes | project | `:::diagram <id>` and `\begin{diagram}{<id>}` |
 | First chapter id of a part | same | yes | project | the first `#` heading; fixed by the brief and in the registry |
 | Slide key | `L2-7` | no | | markers and `#slide:` links |
+| Pin marker | a diagram id or `none` | no (a reference) | | heading lines and lone lines (8.8) |
 | Widget id and keys | from the preset tables | no | | `:::widget` and `#try:` |
 
 ## 18. What the checker reports
@@ -479,8 +522,9 @@ int x = count--;   /* "--" is fine inside code */
 
 - Figures: at least `checks.minFigures` (or exactly `checks.exactFigures`); questions: at least `checks.minQuestions`. While a part file is missing these are warnings.
 - Verified numbers (`checks.verified`): each listed substring must stay in its file (spaces ignored). Never remove one.
-- A part file listed in the config but missing: an error with `--strict` (P4). A `part*.md` in `web-content/` that the config does not list (an old revision): an error (P5); revisions live in `drafts/` or the archive.
+- A part file listed in the config but missing: an error with `--strict` (P4). A `part*.md` in `web-content/` that the config does not list (an old copy): an error (P5); parts are edited in place, and any copy lives outside `web-content/`.
 - Course plan rules CP0 to CP6 (section 8.7) and S9 (section 8.4).
+- Pin marker rules FP1 to FP8 (section 8.8).
 - Writing warnings (never errors): navigation wording ("the table below", "the figure above", "next section"); colour words in figure notes; a figure note over 110 words; a formula of some substance written four or more times in one `##` section outside questions. See section 19 for the two that conflict with the spec.
 - `node web-app/scripts/explain-checks.ts web-content/partN.md --claims` (from the project folder) runs the explanation checks of `references/MECHANICAL_CHECKS.md` on one file and prints the claim, names and long-sentence work lists of spec section 12. `check-content.ts` runs the same rules on every part (without the work lists). On a brief (`node web-app/scripts/explain-checks.ts WRITING_BRIEF.md`) it runs rule B1, the banned brief phrases.
 

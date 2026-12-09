@@ -195,8 +195,8 @@ clean('named feature, no number: no F4 either', fig('The figure shows the grid w
   clean('a quoted state name', fig(named), 'F4');
   const vague = 'The figure shows how the parts of the system relate to each other in general terms. Look at the picture as a whole and see how everything fits together in the end.';
   clean('no value and no named feature: not an F1 error', fig(vague), 'F1');
-  hits('no value and no named feature: a judge prompt', fig(vague), 'F4');
-  ok('F4 is a judge candidate', RULE_LEVEL.F4 === 'judge');
+  hits('no value and no named feature: a read item', fig(vague), 'F4');
+  ok('F4 is a read item', RULE_LEVEL.F4 === 'read');
   ok('figureTarget: dashed arrow', figureTarget('Follow the dashed arrow back.'));
   ok('figureTarget: arrows labelled', figureTarget('Trace the arrows labelled a.'));
   ok('figureTarget: nothing concrete', !figureTarget('Look at the whole picture and see how it fits.'));
@@ -233,16 +233,16 @@ hits('double hyphen', 'The disk fails -- and the data is lost.\n', 'X1');
 clean('double hyphen in code', 'The consumer runs `counter--` once.\n\n```c\ncounter--;\n```\n', 'X1');
 clean('skipped on request', `The disk fails ${EM} badly.\n`, 'X1', { skip: ['X1'] });
 
-/* ------------------------------------------------------------ R1, R2, V1 (judge and list) */
+/* ------------------------------------------------------------ R1, R2, V1 (read and list) */
 
 const dup = 'Once a process gets the processor it keeps running until its current burst ends completely.';
 const r1 = `## Topic\n\nThe scheduler picks a job by one simple rule for every case. ${dup}\n\n:::keyidea Box\n- ${dup}\n:::\n`;
 hits('near-duplicate sentence', r1, 'R1');
-ok('R1 is a judge candidate', analyseMarkdown(r1).filter((f) => f.rule === 'R1').every((f) => f.level === 'judge'));
+ok('R1 is a read item', analyseMarkdown(r1).filter((f) => f.rule === 'R1').every((f) => f.level === 'read'));
 clean('different sentences', '## Topic\n\nThe scheduler picks a job by one simple rule for every case in the queue.\n\n:::keyidea Box\n- A long job that waits behind short jobs can starve when they keep arriving.\n:::\n', 'R1');
 const r2 = '## Topic\n\nThe average is $(0 + 6 + 3 + 7)/4 = 16/4 = 4$ here.\n\n:::question Q\nFind it.\n:::\n\n:::solution\nAgain $(0 + 6 + 3 + 7)/4 = 16/4 = 4$.\n:::\n';
 hits('same computation twice', r2, 'R2');
-ok('R2 is a judge candidate', analyseMarkdown(r2).filter((f) => f.rule === 'R2').every((f) => f.level === 'judge'));
+ok('R2 is a read item', analyseMarkdown(r2).filter((f) => f.rule === 'R2').every((f) => f.level === 'read'));
 clean('claims off by default', 'Every process always finishes.\n', 'V1');
 hits('claims on request', 'Every process always finishes.\n', 'V1', { claims: true });
 
@@ -357,7 +357,7 @@ clean('recap is exempt', ':::recap Recap\n- The CPU runs ==one== job: $(1 + 2)/3
 clean('quick revision is exempt', '## Quick Revision\n\nThe CPU sums $(1 + 2)/3 = 1$ fast in the notes.\n', 'N2');
 for (const r of ['N1', 'N2', 'N3', 'N4', 'S1', 'Q2', 'H1', 'F1', 'X1', 'B1']) ok(`${r} is an error`, RULE_LEVEL[r] === 'error');
 for (const r of ['N5', 'N6', 'N7', 'S2', 'S3', 'S4', 'Q1', 'Q3', 'H2', 'T1', 'L1', 'L2', 'L3', 'L4', 'P1', 'P3', 'F2', 'F3', 'D1', 'M1', 'M2']) ok(`${r} is a warning`, RULE_LEVEL[r] === 'warn');
-for (const r of ['R1', 'R2']) ok(`${r} is a judge candidate`, RULE_LEVEL[r] === 'judge');
+for (const r of ['R1', 'R2']) ok(`${r} is a read item`, RULE_LEVEL[r] === 'read');
 for (const r of ['V1', 'L5', 'Y1']) ok(`${r} is a work list`, RULE_LEVEL[r] === 'list');
 
 /* ------------------------------------------------------------ regression fixtures */
@@ -369,7 +369,7 @@ ok('model fixture is the v3 text (lone range above the steps card)', model.inclu
 {
   const withLists = analyseMarkdown(model, { claims: true });
   const notList = withLists.filter((f) => f.level !== 'list');
-  ok('model RAID-DP section with --claims: 0 errors, 0 warnings, 0 judge candidates', notList.length === 0, notList.map((f) => `${f.line} ${f.rule} ${f.msg}`).join('\n  '));
+  ok('model RAID-DP section with --claims: 0 errors, 0 warnings, 0 read items', notList.length === 0, notList.map((f) => `${f.line} ${f.rule} ${f.msg}`).join('\n  '));
   const long = withLists.filter((f) => f.rule === 'L5');
   ok('model RAID-DP section: no sentence over 25 words (L5)', long.length === 0, long.map((f) => `${f.line} ${f.msg}`).join('\n  '));
 }

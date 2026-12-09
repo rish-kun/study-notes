@@ -11,6 +11,6 @@ Four screenshots, read in this order, of an explanation the student said they WA
 
 What to take from it (the spec turns each into a rule): problem first, then terms; every slide element named and explained; every numerical step on its own line with its result; follow the slide's own example and notation; plain language with a short everyday rephrasing and friendly turn markers ("Think of it like this:", "Easy, right?" about once per subsection, spec section 7 item 6); point out the surprising detail. The spec's model answer (section 11) is the same topic written to the full standard; this folder is what the student asked for, the spec is how it is written.
 
-Use: judges read this folder first (`JUDGE_BRIEF.md`, item 1 of "Read first") when the student has no model of their own. If the student gives one in step 1 of the procedure, use theirs and keep this as a second reference.
+Use: writers read this folder before they write (the writing brief, section 1: this README, then the four screenshots in order) and match its style; when the student has a model of their own, given in step 1 of the procedure, the brief names theirs first and keeps this one as a second reference.
 
 Developed on: the Operating Systems notes project (`OS/notes-kit/USER_FEEDBACK.md` holds the student's full feedback).

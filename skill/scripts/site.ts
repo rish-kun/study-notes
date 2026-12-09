@@ -19,6 +19,13 @@
 //   node <skill>/scripts/site.ts list
 //   node <skill>/scripts/site.ts render          # rewrite docs/index.html from the manifest
 //   node <skill>/scripts/site.ts remove <slug>
+//   node <skill>/scripts/site.ts skill-url <https url> | none
+//        the home page's "Download the skill" link (kept in the manifest as skillUrl).
+//        Point it at a release asset that always means the newest release, e.g.
+//        https://github.com/<user>/<repo>/releases/latest/download/study-notes-skill.zip
+//        To publish the skill: commit skill/, then
+//          git archive --format=zip --prefix=study-notes-site/ -o /tmp/study-notes-skill.zip HEAD:skill
+//          gh release create skill-YYYY-MM-DD /tmp/study-notes-skill.zip --title "Study notes skill, D Mon YYYY" --notes "..."
 //
 // Every subject shares one origin (https://<user>.github.io), so browser
 // storage is shared too: add refuses a page whose storage prefix another
@@ -53,6 +60,7 @@ export interface Subject {
 export interface Manifest {
   version: 1;
   subjects: Subject[];
+  skillUrl?: string; // the home page's "Download the skill" link (site.ts skill-url)
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -179,6 +187,9 @@ export function renderIndex(m: Manifest): string {
   .how { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
   .how h2 { margin: 0 0 .4rem; font: 600 1rem/1.3 var(--sans); color: var(--ink); }
   .how p { margin: 0 0 .5rem; text-wrap: pretty; }
+  .how code { font: .85em ui-monospace, "SF Mono", Menlo, monospace; }
+  .how a { color: var(--accent); text-decoration: none; }
+  .how a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .8rem; color: var(--muted); }
   @media (max-width: 40rem) { main { padding: 2.5rem 1rem 2rem; } header { margin-bottom: 2rem; } }
 </style>
@@ -196,7 +207,12 @@ ${subjects.length ? `  <ul class="grid">\n${cards}\n  </ul>` : '  <p class="empt
     <p>Each subject is one file with its slides, figures and maths inside. Save it, open it in any browser, and it works without a connection. A long course comes in parts: save every part into the same folder so the link from one part to the next still works.</p>
     <p>Your place, grades and pins are saved in this browser only, separately for each subject.</p>
   </section>
-  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
+${m.skillUrl ? `  <section class="how">
+    <h2>Make notes for your own course</h2>
+    <p>These notes are made by an AI agent skill. Download it, add the folder to your agent's skills (for example <code>~/.claude/skills/</code> for Claude Code), then point the agent at a course folder or syllabus.</p>
+    <p><a class="skill" href="${esc(m.skillUrl)}">Download the skill (.zip)</a></p>
+  </section>
+` : ''}  <footer>${subjects.length} subject${subjects.length === 1 ? '' : 's'}${latest ? `, last updated ${niceDate(latest)}` : ''}.</footer>
 </main>
 </body>
 </html>
@@ -393,7 +409,7 @@ function main() {
       else flags.set(argv[i], argv[++i]);
     } else pos.push(argv[i]);
   }
-  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] [--continues <slug>|none] | check | list | render | remove <slug>   [--repo <dir>]';
+  const usage = 'usage: site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"] [--expect <sha256>] [--storage-prefix <p>] [--date YYYY-MM-DD] [--continues <slug>|none] | check | list | render | remove <slug> | skill-url <https url>|none   [--repo <dir>]';
   const repo = flags.get('--repo') ? path.resolve(flags.get('--repo')!) : defaultRepo();
   if (!repo) {
     console.error('site.ts: no site repo found (the skill is not inside a repo with skill/ and docs/); pass --repo <dir>');
@@ -435,6 +451,18 @@ function main() {
     fs.writeFileSync(path.join(repo, 'docs', '.nojekyll'), '');
     if (!fs.existsSync(manifestFile(repo))) writeManifest(repo, { version: 1, subjects: [] });
     console.log('ok    docs/index.html written');
+  } else if (cmd === 'skill-url') {
+    if (!a || (a !== 'none' && !/^https:\/\/[^\s"<>]+$/.test(a)) || DASHES.test(a)) {
+      console.error('usage: site.ts skill-url <https url> | none');
+      process.exit(2);
+    }
+    const m = readManifest(repo);
+    if (a === 'none') delete m.skillUrl;
+    else m.skillUrl = a;
+    fs.mkdirSync(path.join(repo, 'docs'), { recursive: true });
+    writeManifest(repo, m);
+    fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(m));
+    console.log(a === 'none' ? 'ok    the home page has no skill link' : `ok    the home page links the skill at ${a}`);
   } else if (cmd === 'list') {
     for (const s of readManifest(repo).subjects) console.log(`${s.slug}\t${s.title}\t${s.subtitle}\t${niceSize(s.bytes)}\t${s.updated}\t${s.storagePrefix}${s.continues ? `\tcontinues ${s.continues}` : ''}`);
   } else if (cmd === 'check') {

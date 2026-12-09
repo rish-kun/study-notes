@@ -5,9 +5,6 @@
 //        run every check, build, and copy only when the build's sha256 equals
 //        the QA build's (the file the browser tester passed). Refused without
 //        --expect, and refused on a mismatch BEFORE the published file is touched
-//   node web-app/scripts/publish.ts --expect <QA sha256> --allow-unjudged
-//        the same, but parts with no accepted packet are published (with a WARN
-//        line) instead of refused; only when the user has decided so
 //   node web-app/scripts/publish.ts --dry-run   run every check and build, copy nothing;
 //        a failed step is reported and the remaining steps still run, so one
 //        run lists every problem (exit 1 if any step failed). A new scaffold
@@ -22,9 +19,8 @@
 //   node web-app/scripts/publish.ts --ci-out <dir>
 //        the build of the "Build site" GitHub workflow (only with GITHUB_ACTIONS=true,
 //        or NOTES_CI=1 to test the workflow's steps on a machine): every gate of a
-//        real publish, including the refusal of parts with no accepted packet
-//        (--allow-unjudged is refused here), then the copy to <dir>/<output.html>
-//        instead of paths.output. --expect is not needed: when the project has a
+//        real publish, then the copy to <dir>/<output.html> instead of
+//        paths.output. --expect is not needed: when the project has a
 //        qa.sha256 file (the hash browser QA passed), the build is compared with
 //        it and a mismatch is a WARN line (builds are deterministic, so it means
 //        the sources changed after QA). It prints "published ... sha256 <hex>".
@@ -33,8 +29,12 @@
 //        build nothing; print what the browser checklist (UI_ACCEPTANCE.md)
 //        must use for THIS project: storage prefix and every key, deck sizes
 //        and aspects, the first unit, the figures in reading order with their
-//        aspect, wide-strip and near-square candidates, and whether there are
-//        nine figures for the pin-limit checks
+//        aspect, wide-strip and near-square candidates, whether there are
+//        nine figures for the pin-limit checks, the dark slide facts
+//        (from web-content/slides/dark.json: a slide kept whole, one with a
+//        kept picture and a cut, one with a dark panel), and the section pin
+//        facts (scripts/pin-markers.ts pinFacts: the stretches <ownpin>,
+//        <farpin>, <adjpins> and <chain> of the browser checks 97 to 120)
 //
 // Every run that builds prints the built file and its hash on one line:
 //   build <abs path of the built index.html> sha256 <64 hex> <bytes> bytes
@@ -45,23 +45,21 @@
 // a real publish then prints "published <target> sha256 <hex>" after checking
 // that the copy has the same hash, and --serve-copy prints
 // "serve copy <file> sha256 <hex>". Record the hash with the release: the
-// file the tester opened, the file judged accepted and the published file are
-// the same file exactly when their hashes match.
+// file the tester opened and the published file are the same file exactly
+// when their hashes match.
 //
 // It refuses to copy unless all of these pass in this same invocation:
-//   A. accepted packets (<ratings>/promotions.jsonl, written by promote.ts accept):
-//      every accepted part's Markdown, .tex and drawings still have the hashes of
-//      its latest accepted packet (a change after acceptance is a failure in both
-//      modes); a real release also refuses every configured part with no accepted
-//      packet, including when promotions.jsonl is missing or deleted, unless
-//      --allow-unjudged is given (the user's explicit decision; a dry run only
-//      notes the unaccepted parts)
 //   0. (projects with config.merge) a note whether the merged sources changed
 //      since the last scripts/sync-sources.ts (a note, not a failure)
 //   1. tests and self-checks: scripts/test-slide-markers.ts,
-//      scripts/explain-checks.check.ts, scripts/slide-text.check.ts (and
-//      scripts/promote.check.ts), src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and
-//      src/lib/pinFit.check.ts when present), config.checks.selfChecks and every
+//      scripts/test-pin-markers.ts and scripts/pin-markers.check.ts (when
+//      present), scripts/explain-checks.check.ts, scripts/slide-text.check.ts,
+//      scripts/intake-rules.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
+//      when present, src/lib/pinFit.check.ts, courseCore.check.ts, searchNorm.check.ts,
+//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts and keys.check.ts), the dark slide checks
+//      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
+//      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
+//      src/lib/slidePixels.check.ts when present), config.checks.selfChecks and every
 //      *.check.ts in the widget pack folders
 //   2. node scripts/check-content.ts --strict --slides with 0 errors
 //   3. the dash scan over everything this project writes
@@ -80,7 +78,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
-import { verifyAccepted } from './promote.ts';
+import { pinFacts } from './pin-markers.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_APP = path.resolve(HERE, '..');
@@ -90,7 +88,6 @@ const SERVE_AT = process.argv.indexOf('--serve-copy');
 const SERVE_DIR = SERVE_AT === -1 ? '' : path.resolve(process.argv[SERVE_AT + 1] || '');
 const EXPECT_AT = process.argv.indexOf('--expect');
 const EXPECT = EXPECT_AT === -1 ? '' : (process.argv[EXPECT_AT + 1] || '').toLowerCase();
-const ALLOW_UNJUDGED = process.argv.includes('--allow-unjudged');
 const CI_AT = process.argv.indexOf('--ci-out');
 const CI_OUT = CI_AT === -1 ? '' : path.resolve(process.argv[CI_AT + 1] || '');
 let OUT_DIR = ''; // made at the build step (finding 11 of the 2026-12-06 review: one folder per run)
@@ -125,7 +122,6 @@ if (CI_AT !== -1) {
   if (!arg || arg.startsWith('--')) fail('--ci-out needs a folder');
   if (process.env.GITHUB_ACTIONS !== 'true' && process.env.NOTES_CI !== '1') fail('--ci-out is the GitHub workflow build (GITHUB_ACTIONS=true, or NOTES_CI=1 to test its steps); a local release uses --expect <QA sha256>');
   if (DRY) fail('--ci-out is a release build; it does not combine with --dry-run');
-  if (ALLOW_UNJUDGED) fail('--allow-unjudged is refused with --ci-out: the workflow publishes judged, accepted parts only');
   fs.mkdirSync(CI_OUT, { recursive: true });
 }
 if (path.dirname(target) !== OUTPUT_DIR) fail(`unexpected target ${target}`);
@@ -139,7 +135,7 @@ if (SERVE_AT !== -1) {
 }
 if (EXPECT_AT !== -1 && !/^[0-9a-f]{64}$/.test(EXPECT)) fail('--expect needs the 64 hex sha256 of the QA build ("build ... sha256" line of the QA dry run)');
 const QA_FACTS = process.argv.includes('--qa-facts');
-if (!DRY && !QA_FACTS && !EXPECT && !CI_OUT) fail('a real publish needs --expect <sha256 of the QA build>: the published file must be the file the browser tester passed (SKILL.md step 10)');
+if (!DRY && !QA_FACTS && !EXPECT && !CI_OUT) fail('a real publish needs --expect <sha256 of the QA build>: the published file must be the file the browser tester passed (SKILL.md step 9)');
 const sha256 = (f: string) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 console.log(`note  project ${project.id} (${ENV.file}), target ${target}`);
 
@@ -156,7 +152,14 @@ function svgAspect(f: string): number | null {
 }
 if (process.argv.includes('--qa-facts')) {
   const P = project.storagePrefix;
-  console.log(`qa    storage prefix ${P}: keys ${P}:v1, ${P}:scroll, ${P}:scroll-lec, ${P}:sol, ${P}:pins, ${P}:panel, ${P}:figdark, ${P}:study*, ${P}:slidelink*; channel ${P}-slides. Clear only these.`);
+  console.log(`qa    storage prefix ${P}: keys ${P}:v1, ${P}:scroll, ${P}:scroll-lec, ${P}:sol, ${P}:pins, ${P}:panel, ${P}:figdark, ${P}:slidetone, ${P}:slideorig, ${P}:slidehint, ${P}:study*, ${P}:slidelink*, ${P}:widgets, ${P}:hint-study-slide; channel ${P}-slides. Clear only these.`);
+  // a course split over several pages shares settings and the slides window between its parts (src/lib/courseCore.ts)
+  const C = project.course;
+  if (C && Array.isArray(C.parts) && C.parts.length > 1) {
+    const cid = C.id || String(C.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    const others = C.parts.filter((_, i) => i !== C.index).map((x) => `${x.label} (${x.site}, ${x.file})`).join(', ');
+    console.log(`qa    course "${cid}", this page is ${C.parts[C.index]?.label ?? '?'} of ${C.parts.length}: shared settings (with Slide colours and its one time line) in localStorage ${cid}:course-prefs, the slides window flag in sessionStorage ${cid}:course-deck. Clear both with the prefix keys. Other parts: ${others}; the course checks need them served from the same origin (UI_ACCEPTANCE.md, "Course parts")`);
+  } else console.log('qa    no course (config.course): the course part checks are not applicable');
   const idxFile = path.join(ENV.content, 'slides', 'index.json');
   const decks: Record<string, { width: number; height: number; count: number }> = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).decks ?? {} : {};
   for (const l of project.lectures) {
@@ -194,6 +197,24 @@ if (process.argv.includes('--qa-facts')) {
     const pd = srcIds.map((id) => decks[id]).find(Boolean);
     console.log(`qa    source pages ${srcIds.join(', ')}${pd ? ` at ${pd.width} x ${pd.height}` : ''}; links that open one (checks 58 to 61): ${links.slice(0, 5).join(', ') || 'none yet: report checks 58 to 61 as not applicable'}`);
   } else console.log('qa    no source pages (config.sources): checks 58 to 61 are not applicable');
+  // dark slides (checks 79 to 96): the slides to use for <keepslide>, <imgslide> and <boxslide>
+  const darkFile = path.join(ENV.content, 'slides', 'dark.json');
+  if (project.slideDark === false) console.log('qa    dark slides: off (config slideDark: false); checks 79 to 96 are not applicable');
+  else if (!fs.existsSync(darkFile)) console.log('qa    dark slides: no web-content/slides/dark.json yet (run node web-app/scripts/build-slides.ts --dark-meta); keepslide none, imgslide none, boxslide none');
+  else {
+    const plans: Record<string, 'keep' | { img?: number[][]; cut?: number[][]; box?: number[][] }> = JSON.parse(fs.readFileSync(darkFile, 'utf8')).slides ?? {};
+    const all = Object.entries(plans);
+    const keep = all.find(([, p]) => p === 'keep')?.[0];
+    const rects = (p: (typeof all)[number][1], k: 'img' | 'cut' | 'box') => (p === 'keep' ? [] : p[k] ?? []);
+    const img = all.find(([, p]) => rects(p, 'cut').length)?.[0] ?? all.find(([, p]) => rects(p, 'img').length > 1)?.[0];
+    // the slide with the most dark panels (a table with dark header rows), the first of equals
+    const boxed = all.filter(([, p]) => rects(p, 'box').length).sort((a, b) => rects(b[1], 'box').length - rects(a[1], 'box').length);
+    console.log(`qa    dark slides: keepslide ${keep ?? 'none'} (kept whole), imgslide ${img ?? 'none'} (a kept picture${img && rects(plans[img], 'cut').length ? ' and a cut' : ''}), boxslide ${boxed[0]?.[0] ?? 'none'} (a dark panel); a slide with coloured fills is not recorded by the build: pick one from the --dark-previews sheets, or report check 83's fill half as not applicable`);
+  }
+  // section pins (checks 97 to 120): the stretches of the browser checks, from the part files
+  const pinParts = project.parts.map((p) => `${p.file}.md`).filter((f) => fs.existsSync(path.join(ENV.content, f)));
+  const pins = pinFacts(pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })));
+  console.log(`qa    section pins: ${pins ?? 'none (checks 97 to 120 run on the section pin fixture, or are not applicable)'}`);
   console.log(`qa    output ${target}${fs.existsSync(target) ? ' (a published file exists: compare layout rects with it)' : ' (no published file yet: the "equal to the published file" comparisons are not applicable; record the rects for the next edition)'}`);
   process.exit(0);
 }
@@ -213,25 +234,6 @@ function step(name: string, cmd: string, args: string[]): string {
   return out;
 }
 
-/* ------------------------------------------------------------ A. accepted packets */
-
-if (!QA_FACTS) {
-  // Every configured part needs an accepted packet on a real release, also when
-  // promotions.jsonl is missing or was deleted (verification review N1); only an
-  // explicit --allow-unjudged (the user's decision) ships a part nobody accepted.
-  const acc = verifyAccepted({ content: ENV.content, tex: ENV.tex, ratings: ENV.ratings, parts: project.parts.map((p) => p.file) });
-  for (const p of acc.problems) console.log(`FAIL  ${p}`);
-  if (acc.problems.length) soft(`accepted packets: ${acc.problems.length} live file(s) differ from the accepted packets`);
-  else if (acc.accepted.length) console.log(`ok    accepted packets: ${acc.accepted.length} part(s) match their latest accepted packet`);
-  if (acc.unaccepted.length) {
-    const why = acc.records ? `no accepted packet in ${relRoot(path.join(ENV.ratings, 'promotions.jsonl'))}` : `no ${relRoot(path.join(ENV.ratings, 'promotions.jsonl'))} at all`;
-    const list = `${acc.unaccepted.join(', ')} (${why})`;
-    if (DRY) console.log(`note  accepted packets: not accepted yet: ${list}; a real publish refuses ${acc.unaccepted.length === 1 ? 'it' : 'them'} (promote.ts accept), unless --allow-unjudged`);
-    else if (ALLOW_UNJUDGED) console.log(`WARN  accepted packets: --allow-unjudged: publishing ${list} with no judged, accepted packet`);
-    else soft(`accepted packets: never accepted: ${list}. A release ships judged parts only: judge and accept each part (SKILL.md step 8), or pass --allow-unjudged when the user has decided to publish unjudged parts`);
-  }
-}
-
 /* ------------------------------------------------------------ 0. sources */
 
 if (project.merge) {
@@ -243,13 +245,32 @@ if (project.merge) {
 /* ------------------------------------------------------------ 1. tests */
 
 step('slide marker tests', process.execPath, ['scripts/test-slide-markers.ts']);
+// pin markers (section pins): the parser and stretches, and the rules FP1 to FP8; older copies of the app lack them
+if (fs.existsSync(path.join(WEB_APP, 'scripts/test-pin-markers.ts'))) step('pin marker tests', process.execPath, ['scripts/test-pin-markers.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'scripts/pin-markers.check.ts'))) step('pin marker rule tests', process.execPath, ['scripts/pin-markers.check.ts']);
 step('writing standard checker tests', process.execPath, ['scripts/explain-checks.check.ts']);
 step('slide text cleaning tests', process.execPath, ['scripts/slide-text.check.ts']);
-if (fs.existsSync(path.join(WEB_APP, 'scripts/promote.check.ts'))) step('promote tests', process.execPath, ['scripts/promote.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'scripts/intake-rules.check.ts'))) step('course plan rule tests', process.execPath, ['scripts/intake-rules.check.ts']);
 step('jump settle tests', process.execPath, ['src/lib/jumpSettle.check.ts']);
 step('side panel layout tests', process.execPath, ['src/lib/panel.check.ts']);
 if (fs.existsSync(path.join(WEB_APP, 'src/lib/pinFit.check.ts'))) step('pin fit tests', process.execPath, ['src/lib/pinFit.check.ts']);
+// the app's other pure self-checks (UX rounds 1 to 5); older copies of the app lack them
+for (const [name, file] of [
+  ['course parts tests', 'src/lib/courseCore.check.ts'],
+  ['search normaliser tests', 'src/lib/searchNorm.check.ts'],
+  ['recap answer echo tests', 'src/lib/recapEcho.check.ts'],
+  ['widget memory tests', 'src/lib/widgetMemoryCore.check.ts'],
+  ['section pin rule tests', 'src/lib/sectionPinsCore.check.ts'],
+  ['single key matching tests', 'src/lib/keys.check.ts'],
+]) {
+  if (fs.existsSync(path.join(WEB_APP, file))) step(name, process.execPath, [file]);
+}
+// the dark slide checks (lib/slideDark.ts, scripts/slide-dark.ts and the runtime pipeline)
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDark.check.ts'))) step('dark slide transform tests', process.execPath, ['src/lib/slideDark.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'scripts/slide-dark.check.ts'))) step('dark slide plan tests', process.execPath, ['scripts/slide-dark.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideTone.check.ts'))) step('slide colours setting tests', process.execPath, ['src/lib/slideTone.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slideDarkUrl.check.ts'))) step('dark slide cache tests', process.execPath, ['src/lib/slideDarkUrl.check.ts']);
+if (fs.existsSync(path.join(WEB_APP, 'src/lib/slidePixels.check.ts'))) step('dark slide pixel tests', process.execPath, ['src/lib/slidePixels.check.ts']);
 for (const p of ENV.packs) {
   if (p.dir && !ENV.selfChecks.some((c) => c.startsWith(p.dir + path.sep))) console.log(`note  widget pack ${p.spec} has no *.check.ts self-check`);
 }
@@ -382,7 +403,7 @@ const builtHash = sha256(file);
 console.log(`build ${file} sha256 ${builtHash} ${bytes} bytes`);
 // finding H6 of review 2: the release build must be the QA build, checked before anything is replaced
 if (EXPECT && EXPECT !== builtHash) {
-  const msg = `this build has sha256 ${builtHash}, the QA build had ${EXPECT}: the sources changed after QA (or QA tested another build); nothing was published. Repeat SKILL.md step 9 on this build`;
+  const msg = `this build has sha256 ${builtHash}, the QA build had ${EXPECT}: the sources changed after QA (or QA tested another build); nothing was published. Repeat SKILL.md step 8 on this build`;
   if (DRY) soft(msg);
   else fail(msg);
 } else if (EXPECT) console.log(`ok    build sha256 equals the expected QA build ${EXPECT}`);

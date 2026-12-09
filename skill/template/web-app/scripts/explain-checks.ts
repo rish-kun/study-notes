@@ -1,10 +1,11 @@
 // Writing-standard checks for notes Markdown: the mechanical rules of the
 // explanation standard (skill references/MECHANICAL_CHECKS.md, v3). Plain node
-// (v23.6 or newer strips the types); no imports outside node.
+// (v23.6 or newer strips the types); no imports outside node, except the pin
+// marker filter of src/lib/parser.ts (see below).
 //
 // Two ways to run it:
 //
-//   node scripts/explain-checks.ts draft.md [more.md ...] [--claims] [--list V1,L5,Y1] [--abbrev CPU,OS] [--quiet-judge]
+//   node scripts/explain-checks.ts draft.md [more.md ...] [--claims] [--list V1,L5,Y1] [--abbrev CPU,OS] [--quiet-read]
 //        prints every finding of each file, then a count per rule; exit 1
 //        when a file has an error (use it on a draft before hand-in).
 //        --claims prints all three work lists of the final pass (V1 claims,
@@ -19,7 +20,8 @@
 //          N1 N2 N3 N4 S1 Q2 H1 F1 X1, and B1 for writer briefs. check-content
 //          makes them errors under --strict in 'strict' mode, else warnings.
 //   warn   a rule the spec marks warn (medium risk): printed, never fails.
-//   judge  candidates for the judge: the repeat scan (R1 near-duplicate
+//   read   items the writer resolves by reading and answers in its hand-in
+//          (spec section 12, step 1): the repeat scan (R1 near-duplicate
 //          sentences, R2 the same computation in two blocks) and F4 (a figure
 //          note with no value and no named state, step or feature to find):
 //          printed as a separate list, never a finding, never fails.
@@ -34,13 +36,18 @@
 //
 // The block grammar mirrors src/lib/parser.ts (headings, fences, ":::"
 // directives, lists, tables, display math, paragraphs) but keeps line numbers,
-// so this file stays independent of the app source.
+// so this file stays independent of the app source. The one exception is
+// withoutPinMarkers from src/lib/parser.ts (which has no imports): every file
+// is read through it, so pin markers ({pin:...}, scripts/pin-markers.ts) are
+// blank lines or cut out of headings, the line count kept, and the rules see
+// what they saw before pin markers.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { withoutPinMarkers } from '../src/lib/parser.ts';
 
-export type Level = 'error' | 'warn' | 'judge' | 'list';
+export type Level = 'error' | 'warn' | 'read' | 'list';
 
 export interface Finding {
   rule: string;
@@ -71,9 +78,9 @@ export const RULE_LEVEL: Record<string, Level> = {
   L1: 'warn', L2: 'warn', L3: 'warn', L4: 'warn',
   P1: 'warn', P3: 'warn',
   F1: 'error', F2: 'warn', F3: 'warn', D1: 'warn', M1: 'warn', M2: 'warn',
-  F4: 'judge',
+  F4: 'read',
   X1: 'error',
-  R1: 'judge', R2: 'judge',
+  R1: 'read', R2: 'read',
   V1: 'list', L5: 'list', Y1: 'list',
   B1: 'error',
 };
@@ -606,7 +613,7 @@ const STOP = new Set(
 /* ------------------------------------------------------------ analysis */
 
 export function analyseMarkdown(src: string, opts: ExplainOptions = {}): Finding[] {
-  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const lines = withoutPinMarkers(src.replace(/\r\n?/g, '\n')).split('\n');
   const top = parseBlocks(lines);
   const skip = new Set(opts.skip || []);
   const findings: Finding[] = [];
@@ -1129,7 +1136,7 @@ export function analyseMarkdown(src: string, opts: ExplainOptions = {}): Finding
     else if (/(^|[^<!-])--(?![>-])/.test(prose(t.replace(/\$[^$]*\$/g, ' ')))) add('X1', u.line, u.section, 'a double hyphen in prose');
   }
 
-  /* ---- R1: near-duplicate sentences (for the judge) */
+  /* ---- R1: near-duplicate sentences (read items) */
   {
     const SKIP_DIRS = new Set(['question', 'explain', 'diagram', 'widget']);
     const bySec = new Map<number, { set: Set<string>; leaf: number; line: number; text: string; section: string }[]>();
@@ -1166,7 +1173,7 @@ export function analyseMarkdown(src: string, opts: ExplainOptions = {}): Finding
     }
   }
 
-  /* ---- R2: the same computation in two blocks (for the judge) */
+  /* ---- R2: the same computation in two blocks (read items) */
   {
     const bySec = new Map<string, { tops: Set<number>; lines: number[]; show: string; section: string }>();
     for (const u of textUnits) {
@@ -1540,7 +1547,7 @@ export function summarise(findings: Finding[]): string {
   return [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([r, n]) => `${r}:${n}`).join(' ');
 }
 
-const USAGE = 'usage: node scripts/explain-checks.ts <file.md> [...] [--claims] [--list V1,L5,Y1] [--abbrev CPU,OS] [--quiet-judge] [--brief]\n' +
+const USAGE = 'usage: node scripts/explain-checks.ts <file.md> [...] [--claims] [--list V1,L5,Y1] [--abbrev CPU,OS] [--quiet-read] [--brief]\n' +
   '  a file named *BRIEF*.md (or any file with --brief) is checked as a writer brief (B1); AGENTS.md and CLAUDE.md as agent instructions (B1 on their writer-facing sections)';
 
 const LIST_TITLE: Record<string, [string, string]> = {
@@ -1552,7 +1559,7 @@ const LIST_TITLE: Record<string, [string, string]> = {
 function main(argv: string[]) {
   const files: string[] = [];
   let lists: string[] | undefined;
-  let quietJudge = false;
+  let quietRead = false;
   let forceBrief = false;
   let abbrevs: string[] = [];
   for (let i = 0; i < argv.length; i++) {
@@ -1565,7 +1572,7 @@ function main(argv: string[]) {
         console.log(`unknown list ${bad.join(', ')}; the lists are ${WORK_LISTS.join(', ')}`);
         return 2;
       }
-    } else if (a === '--quiet-judge') quietJudge = true;
+    } else if (a === '--quiet-read') quietRead = true;
     else if (a === '--brief') forceBrief = true;
     else if (a === '--abbrev') abbrevs = (argv[++i] || '').split(',').filter(Boolean);
     else if (a === '-h' || a === '--help') {
@@ -1588,9 +1595,9 @@ function main(argv: string[]) {
     };
     show((x) => x.level === 'error', 'ERROR');
     show((x) => x.level === 'warn', 'warn ');
-    if (!quietJudge && all.some((x) => x.level === 'judge')) {
-      console.log(`-- for the judge (candidates, never failures): ${f}`);
-      show((x) => x.level === 'judge', 'judge');
+    if (!quietRead && all.some((x) => x.level === 'read')) {
+      console.log(`-- to read (resolve each by reading, answer it in your hand-in; never failures): ${f}`);
+      show((x) => x.level === 'read', 'read ');
     }
     for (const r of ['V1', 'Y1', 'L5']) {
       if (!(lists ?? []).includes(r)) continue;
@@ -1603,7 +1610,7 @@ function main(argv: string[]) {
     const listCounts = (lists ?? []).map((r) => `${r} ${all.filter((x) => x.rule === r).length}`).join(', ');
     console.log(
       `explain-checks ${f}: ${ne} errors, ${all.filter((x) => x.level === 'warn').length} warnings, ` +
-        `${all.filter((x) => x.level === 'judge').length} judge candidates [${summarise(all.filter((x) => x.level !== 'list'))}]` +
+        `${all.filter((x) => x.level === 'read').length} read items [${summarise(all.filter((x) => x.level !== 'list'))}]` +
         (listCounts ? `; work lists: ${listCounts}` : ''),
     );
   }

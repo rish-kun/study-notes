@@ -43,8 +43,8 @@
 //    again as soon as every part file exists.
 // P5. A part*.md file in the content folder that config.parts does not
 //    list (an old revision) is an error: the page's Markdown glob would still
-//    bundle it. Revisions live outside web-content/ (finding 3).
-// 6. Style warnings (round 3 plan, K6 and WP-C2 item 6; never errors): an
+//    bundle it. Parts are edited in place; copies live outside web-content/ (finding 3).
+// 6. Style warnings (K6 and WP-C2 item 6 of the template plan; never errors): an
 //    ":::explain" longer than 110 words; navigation chatter such as "the
 //    table below" or "next section"; the colour words white, black, darker,
 //    lighter inside an ":::explain" (diagrams change those in the dark theme).
@@ -71,8 +71,8 @@
 //    'strict' (default): its reliable rules (N1 N2 N3 N4 S1 Q2 H1 F1, and B1
 //    on *BRIEF*.md in the project root) are errors under --strict and
 //    warnings without; its warn rules are warnings, one line per section and
-//    rule; R1 and R2 print as "judge" lines (repeat candidates, never a
-//    failure). 'warn': all warnings. 'off': not run. When it runs, the
+//    rule; R1, R2 and F4 print as "read" lines (items the writer resolves by
+//    reading and answers in its hand-in, never a failure). 'warn': all warnings. 'off': not run. When it runs, the
 //    figure note word cap of check 6 is dropped (the standard sets a floor,
 //    F1, and no maximum) and the formula repeat guard of check 8 counts only
 //    formulas without a digit outside worked blocks (MECHANICAL_CHECKS.md,
@@ -115,6 +115,25 @@
 //    is owed.
 // S9. (in slide-audit.ts) every configured page is in index.json with a
 //    nonempty WebP.
+// S10. Dark slides (ratings/pdf-dark/final/SPEC.md 4.3; the rules live in
+//    scripts/slide-dark.ts, checkDarkMeta), when index.json lists slides and
+//    config.slideDark is not false: web-content/slides/dark.json exists, has
+//    the classifier's version and the stamp (slide count and totalBytes) of
+//    index.json, else "run build-slides.ts --dark-meta"; every key of it and
+//    of notes.json "dark" is a slide of index.json; every plan is "keep"
+//    ("fold" too in notes.json) or an object of img, cut and box lists of
+//    four integers that touch the slide. All errors.
+// FP1 to FP8. Pin markers, {pin:<diagram id>} and {pin:none}
+//    (subjects/comparc-a/ratings/section-pins/SPEC.md section 7; the rules
+//    live in scripts/pin-markers.ts, checkPinMarkers, run on every part file
+//    in the order of config.parts). Dormant while no part file contains
+//    "{pin:". FP1 (grammar and placement), FP2 (the id is not a :::diagram of
+//    this project), FP3 (an empty stretch) and FP4 (the figure comes after the
+//    stretch) are errors; FP5 (a stretch too short to hold a figure beside),
+//    FP6 (a figure from outside the stretch not named in its first three
+//    blocks), FP7 (more than 8 stretches in a file, or one of more than 30
+//    blocks) and FP8 (a marker that changes nothing) are warnings. A file with
+//    an FP1 error skips its other FP rules.
 // Needs web-app/node_modules (KaTeX). explain-checks.ts, build-slides.ts and
 // slide-audit.ts do not; when the link is broken this script says so and how
 // to repair it (template/README.md).
@@ -127,6 +146,8 @@ import { fileURLToPath } from 'node:url';
 import { parseInline, parseMarkdown, parseTermsTable, plainInline, slugify, TERMS_HEADER } from '../src/lib/parser.ts';
 import type { Block, Inline } from '../src/lib/parser.ts';
 import { checkSlides, headingText, partFiles } from './slide-audit.ts';
+import { checkDarkMeta } from './slide-dark.ts';
+import { checkPinMarkers } from './pin-markers.ts';
 import project, { projectEnv } from './active-project.ts';
 import { loadChecks, oneOf } from './project-checks.ts';
 import type { Check } from './project-checks.ts';
@@ -301,8 +322,8 @@ let dashHits = 0;
 // reported and left out (the app leaves them out too).
 const mdFiles = partFiles(CONTENT);
 for (const f of fs.readdirSync(CONTENT)) {
-  // a stray part file (an old revision) still lands in the raw bundle: keep revisions outside web-content/ (promote.ts archives them)
-  if (/^part[^/]*\.md$/.test(f) && !mdFiles.includes(f)) err(`web-content/${f} is not a part of the project config; move it out of web-content/ (drafts/ or <ratings>/archive/), or use promote.ts accept --archive-strays (P5)`);
+  // a stray part file (an old copy) still lands in the raw bundle: edit parts in place and keep no copies in web-content/
+  if (/^part[^/]*\.md$/.test(f) && !mdFiles.includes(f)) err(`web-content/${f} is not a part of the project config; move it out of web-content/ (edit the configured part in place; keep any old copy outside web-content/) (P5)`);
 }
 const missingParts = project.parts.map((p) => `${p.file}.md`).filter((f) => !mdFiles.includes(f));
 for (const f of missingParts) (STRICT ? err : warn)(`web-content/${f} is missing (a part of the project config) (P4)`);
@@ -310,6 +331,32 @@ const mdText: Record<string, string> = {};
 for (const f of mdFiles) mdText[f] = fs.readFileSync(path.join(CONTENT, f), 'utf8').replace(/\r\n?/g, '\n');
 const slides = checkSlides(CONTENT, mdText, { strict: STRICT, force: FORCE_SLIDES });
 let slideLinks = 0;
+
+// S10: dark slide metadata
+let darkSummary = '';
+{
+  const read = (f: string): unknown => {
+    const p = path.join(CONTENT, 'slides', f);
+    if (!fs.existsSync(p)) return undefined;
+    try {
+      return JSON.parse(fs.readFileSync(p, 'utf8'));
+    } catch (e) {
+      return e instanceof Error ? e : new Error(String(e));
+    }
+  };
+  // a broken index.json is reported by the slide rules; S10 needs a readable one
+  const idx = project.slideDark === false ? undefined : read('index.json');
+  const index = idx && typeof idx === 'object' && !(idx instanceof Error) && Array.isArray((idx as { order?: unknown }).order) ? (idx as Parameters<typeof checkDarkMeta>[0]) : null;
+  if (index && index.order.length) {
+    const dark = read('dark.json');
+    const notes = read('notes.json');
+    const notesDark = notes && typeof notes === 'object' && !(notes instanceof Error) ? (notes as Record<string, unknown>).dark : undefined;
+    const found = checkDarkMeta(index, dark, notesDark);
+    for (const m of found) err(`${m} (S10)`);
+    const n = dark && typeof dark === 'object' && !(dark instanceof Error) && (dark as { slides?: object }).slides ? Object.keys((dark as { slides: object }).slides).length : 0;
+    darkSummary = `, dark.json ${found.length ? `${found.length} problem(s)` : `ok (${n} slides keep something)`}`;
+  } else darkSummary = project.slideDark === false ? ', dark slides off' : '';
+}
 
 // Em and en dashes are errors everywhere; "--" and "---" only outside code
 // (a fenced block or an inline code span), so C such as count-- can be quoted.
@@ -1019,6 +1066,12 @@ for (const [f, subs] of Object.entries(VERIFIED)) {
 for (const e of slides.errors) err(e);
 for (const w of slides.warnings) warn(w);
 
+/* ------------------------------------------------------------ FP1 to FP8 */
+
+const pinCheck = checkPinMarkers(mdFiles.map((f) => ({ file: f, text: mdText[f] })));
+for (const p of pinCheck.problems) (p.level === 'error' ? err : warn)(`web-content/${p.file}${p.line ? `:${p.line}` : ''}: ${p.msg} (${p.rule})`);
+const pinSummary = pinCheck.markers ? `, ${pinCheck.markers} pin marker(s) (${pinCheck.stretches} stretches)` : '';
+
 /* ------------------------------------------------------------ CP0 to CP6 */
 
 const STUB = 'Unwritten scaffold stub';
@@ -1252,7 +1305,7 @@ for (const src of (project.sources || []).filter((x) => x.show === 'link')) {
 
 /* ------------------------------------------------------------ 10. writing standard */
 
-const judgeLines: string[] = [];
+const readLines: string[] = [];
 let explainSummary = '';
 if (EXPLAIN !== 'off') {
   let ne = 0;
@@ -1268,7 +1321,7 @@ if (EXPLAIN !== 'off') {
       } else if (x.level === 'warn') {
         const key = `${x.section}\u0000${x.rule}`;
         groups.set(key, [...(groups.get(key) || []), x]);
-      } else if (x.level === 'judge') judgeLines.push(`${where}:${x.line}: [${x.rule}] ${x.msg}`);
+      } else if (x.level === 'read') readLines.push(`${where}:${x.line}: [${x.rule}] ${x.msg}`);
     }
     for (const g of groups.values()) {
       nw += g.length;
@@ -1281,7 +1334,7 @@ if (EXPLAIN !== 'off') {
   for (const name of fs.existsSync(ROOT) ? fs.readdirSync(ROOT) : []) {
     if (/BRIEF[^/]*\.md$/i.test(name)) report(rel(path.join(ROOT, name)), analyseBrief(fs.readFileSync(path.join(ROOT, name), 'utf8')));
   }
-  explainSummary = `, explain [${EXPLAIN}]: ${ne} ${asError ? 'errors' : 'error findings as warnings'}, ${nw} warnings, ${judgeLines.length} judge candidates`;
+  explainSummary = `, explain [${EXPLAIN}]: ${ne} ${asError ? 'errors' : 'error findings as warnings'}, ${nw} warnings, ${readLines.length} read items`;
 }
 
 /* ------------------------------------------------------------ report */
@@ -1289,9 +1342,9 @@ if (EXPLAIN !== 'off') {
 for (const w of warnings) console.log(`warn  ${w}`);
 for (const e of errors) console.log(`ERROR ${e}`);
 for (const i of slides.info) console.log(`info  ${i}`);
-if (judgeLines.length) {
-  console.log('-- for the judge: candidates, never failures (R1 near-duplicate sentences, R2 the same computation in two blocks, F4 a figure note with nothing named to find)');
-  for (const j of judgeLines) console.log(`judge ${j}`);
+if (readLines.length) {
+  console.log('-- to read: the writer resolves each by reading and answers it in the hand-in, never a failure (R1 near-duplicate sentences, R2 the same computation in two blocks, F4 a figure note with nothing named to find)');
+  for (const j of readLines) console.log(`read  ${j}`);
 }
 console.log(
   `check-content [${PID}]${STRICT ? ' --strict' : ''}: ${figureCount} figures, ${questionCount} questions, ` +
@@ -1300,7 +1353,7 @@ console.log(
     `${widgetsPlaced} widgets placed (${placedWidgetIds.size} distinct), ` +
     `registry ${registryPresent}/${registryTotal}, ` +
     `terms ${termsFiles.length}/${mdFiles.length} files (${termsCurated} curated, ${termsHidden} hide), ` +
-    `${slides.summary}, ${slideLinks} slide links${planSummary}${unwritten.length ? `, ${unwritten.length} unwritten part(s)` : ''}${explainSummary}; ` +
+    `${slides.summary}${darkSummary}, ${slideLinks} slide links${pinSummary}${planSummary}${unwritten.length ? `, ${unwritten.length} unwritten part(s)` : ''}${explainSummary}; ` +
     `${errors.length} errors, ${warnings.length} warnings`,
 );
 process.exitCode = errors.length ? 1 : 0;

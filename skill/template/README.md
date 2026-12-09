@@ -21,7 +21,7 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
   | Needs `web-app/node_modules` | Runs without it |
   | :- | :- |
-  | `publish.ts` (every build), `check-content.ts` (KaTeX), `intake-rules.check.ts` (it runs check-content) | `explain-checks.ts`, `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, `promote.ts`, `test-slide-markers.ts`, `tex/extract_diagrams.py`, `tex/build-part.sh`, `scripts/intake.ts`, `scripts/new-project.ts`, `scripts/site.ts` |
+  | `publish.ts` (every build), `check-content.ts` (KaTeX), `intake-rules.check.ts` (it runs check-content) | `explain-checks.ts`, `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, `test-slide-markers.ts`, `tex/extract_diagrams.py`, `tex/build-part.sh`, `scripts/intake.ts`, `scripts/new-project.ts`, `scripts/site.ts` |
 
   With a broken link, `check-content.ts` prints one ERROR line naming the link, its target and the repair below, instead of a bare `ERR_MODULE_NOT_FOUND`; `publish.ts` reports "vite build failed". Writers can keep working with `explain-checks.ts` and the TikZ tools.
 - **What breaks it:** the repo is moved or the install is deleted (a fresh clone has none until `pnpm install`). Every project linked to it then fails at the steps above.
@@ -32,7 +32,7 @@ Nothing in this skill installs packages, and a new install needs the user's expl
 
 The repo serves `docs/` from `main` (Settings, Pages, Deploy from a branch, `main`, `/docs`). `node <repo>/skill/scripts/site.ts add <slug> <published html> --title ... --subtitle ... --expect <published sha256>` is the only way a page reaches it: it copies the page to `docs/<slug>/index.html`, records title, subtitle, sha256, size, date and storage prefix in `docs/subjects.json` (re-adding a slug updates its one entry) and rewrites the home page `docs/index.html` (one card per subject, newest first, no external request, light and dark). It refuses a storage prefix another subject already uses (every subject shares the origin `rish-kun.github.io`), a hash other than `--expect`, a page over GitHub's 100 MB limit (warns over 50 MB) and a page that contains the home folder path. `site.ts check` verifies every entry, the home page, file sizes and that no course file is tracked. `intake.ts plan` and `new-project.ts` refuse a page whose storage prefix another site subject uses, unless the plan page sets `"site": "<that slug>"` (a new edition). Then commit `docs/` with the subject's folder (`notes: <subject> <what changed>`) and push. Tests: `node <repo>/skill/scripts/site.check.ts`.
 
-The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every gate of a real publish including the accepted packets, `--allow-unjudged` refused, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs), `ratings/` and `notes.config.ts`. `promote.ts accept` writes `ratings/promotions.jsonl` with paths relative to the ratings folder, so the records hold in a checkout at another path (older absolute records still verify where they were made).
+The CI path (an alternative; `.github/workflows/build-site.yml`): `node <repo>/skill/scripts/site-build.ts --changed <base> | --subject <folder> | --all | --none` links each subject's `web-app/node_modules` to the repo install, runs `publish.ts --ci-out <dir>` (only with `GITHUB_ACTIONS=true`, or `NOTES_CI=1` to test the steps on a machine: every check of a real publish, no `--expect`; a `qa.sha256` in the project is compared with the build and a mismatch is a WARN), then `site.ts add` with the slug, title and subtitle of the project's `site.json`. Nothing in a build reads the deck PDFs or runs LaTeX (only `build-slides.ts`, `slide-text.ts`, `slide-audit.ts`, the intake and `tex/` need them), so a subject builds from its committed `web-content/` (slides WebP, diagram SVGs) and `notes.config.ts`.
 
 ## Project config
 
@@ -52,12 +52,172 @@ Every relative path in the config resolves against the config file's folder
 (deck PDFs against `paths.decks`). The page receives only a plain data copy of
 the config: no `checks`, `merge`, `paths`, `slideTitleIgnore` or deck file paths.
 
+### A course split over several pages
+
+When the approved plan splits a course into pages (step 1 of SKILL.md, over
+25 MB), give each page's `notes.config.ts` a `course` field, set by hand
+(`new-project.ts` does not write it):
+
+```ts
+course: {
+  id: 'signals',            // the same on every part; default: a slug of name
+  name: 'Signals and Systems',
+  index: 0,                 // which of parts this page is, from 0
+  parts: [
+    { label: 'Part 1', title: 'Lectures 1 to 20', topics: '<one line>', site: '../signals-a/', file: 'Signals_Notes_L1_L20.html' },
+    { label: 'Part 2', title: 'Lectures 21 to 40', topics: '<one line>', site: '../signals-b/', file: 'Signals_Notes_L21_L40.html' },
+  ],
+  refs: [{ part: 0, label: 'Lecture 12: Fourier Series', target: 'l12a-fourier' }], // optional, on later parts
+},
+```
+
+Every part lists the same `parts` in the same order; only `index` (and `refs`)
+differ. `site` is the part's folder on the study-notes site, `file` its
+published file name (used when the page is opened from a file). The page then
+shows "Part N of M" in its header, a part switch in the top bar, Continue at
+the end and Back at the start, and the `refs` links under the header. The
+reader's settings (theme, text size, Focus, Slides, Solutions, panel sizes,
+diagram style, Revise "Hide recap answers", one time hints) are shared under
+localStorage `<id>:course-prefs`, and a slides window follows the reader to
+another part (sessionStorage `<id>:course-deck`); reading position, grades,
+the review queue, pins and widget inputs stay per part under the page's own
+storage prefix. `index.html` reads the course key before the first paint
+(the `%NOTES_COURSE_PREFS%` placeholder, filled by `vite.config.js`).
+`project-env.ts` refuses a `course` with fewer than two parts, an `index`
+outside them, a part without `label`, `title`, `site` or `file`, an invalid
+`id` (lower case letters, digits, `-` and `_`, 2 to 41 characters) and a
+`refs` entry that names this part. `continueTo` (one Continue button to the
+next page) is the older form and is ignored when `course` is set.
+
+### Dark slides (`slideDark`)
+
+On by default; a project sets it only to change that:
+
+```ts
+slideDark: false,                       // no "Slide colours" row, no pipeline, no dark.json
+slideDark: { default: 'original' },     // the reader's starting choice: 'match' (default), 'original' or 'dark'
+slideDark: { decks: { L3: 'keep' } },   // a deck (lecture or source id) that is already dark: every slide kept whole
+```
+
+`project-env.ts` refuses another field, another `default` and a `decks` id
+that is not a lecture or source of the project. See "Dark slides" below.
+
+## Dark slides
+
+The reader's Aa panel has a "Slide colours" row (Match theme, Original, Dark;
+default Match theme) that recolours the lecture slides in the page: paper
+becomes the dark surface, ink becomes light text, hues are kept
+(`src/lib/slideDark.ts`). Nothing is added to the page but the code and one
+small file; the shipped WebP is decoded in the browser (WebCodecs
+`ImageDecoder`, the canvas as a fallback) and shown as a BMP behind a `blob:`
+URL. The decisions are in `references/UI_DECISIONS.md` (A.4), the browser
+checks in `references/UI_ACCEPTANCE.md` ("Slide colours", 79 to 96).
+
+- **`web-content/slides/dark.json` is generated**, never edited: per slide,
+  what the page must not darken (pictures, from the PDF's image boxes decided
+  by their pixels; panels that are already dark; a page that is already dark,
+  kept whole). `build-slides.ts` writes it with every full build, after the
+  WebPs and before `index.json`. `build-slides.ts --dark-meta` writes only it,
+  from the existing `index.json` and WebPs (nothing rendered or encoded): how
+  a project made before dark slides gets the file, and what to run after a
+  config change. A deck whose PDF is missing is planned from pixels alone
+  (`source` records `pixels` and the report says so). Its `stamp` is the slide
+  count and `totalBytes` of `index.json`, so check-content rule S10 refuses a
+  missing or stale file ("run node web-app/scripts/build-slides.ts
+  --dark-meta").
+- **`--dark-previews`** (with a full build or `--dark-meta`) writes contact
+  sheets to `<paths.ratings>/slides/dark/<deck>-<n>.png`: each slide as the
+  original, with the kept rectangles outlined (pictures green, cuts yellow,
+  dark panels blue), beside its dark version, with the `notes.json` overrides
+  applied. Read them, and the report's "seen by pixels, not a picture in the
+  PDF" line, at SKILL.md step 3.
+- **The author's overrides** go in `web-content/slides/notes.json` under
+  `dark` (`references/CONTENT_FORMAT.md` 8.6): `"keep"` (the whole slide stays
+  the original, dimmed), `"fold"` (nothing kept), or an object of `img`, `cut`
+  and `box` rectangles that replaces the build's plan. They apply when the
+  page loads; no rebuild of `dark.json` is needed.
+- **Storage:** `<prefix>:slidetone` (the choice), `<prefix>:slideorig` (slides
+  the reader switched to Original, per part), `<prefix>:slidehint` (the one
+  time message); with a course, the choice and the message flag are shared in
+  the course preferences (section `slides`). `index.html` sets
+  `html[data-slides="dark"]` before the first paint (the `%NOTES_SLIDE_TONE%`
+  placeholder: the project default, or `off`).
+- **Browser debug aids** (in every build): `window.__slideDarkProbe()` runs
+  the pixel canaries and returns which way the pixels come (`decoder`,
+  `canvas`, `canvas-noisy` or `off`); `window.__slideDarkStats()` returns the
+  caches, the job queue and the last timings.
+- Code comments cite the design record of the project the feature was built
+  on (`ratings/pdf-dark/...`: SPEC.md, the impl notes and the QA rounds); in
+  the study-notes repo it is `subjects/comparc-a/ratings/pdf-dark/`.
+
+## Section pins
+
+A writer can keep a figure in the side panel beside a passage that keeps
+reading it: `{pin:<diagram id>}` on a `##` or `###` heading, or alone on a
+line above a block, and `{pin:none}` to end one early
+(`references/CONTENT_FORMAT.md` 8.8; when to pin, `EXPLANATION_SPEC.md`
+section 9; rules FP1 to FP8 in `scripts/pin-markers.ts`, run by
+`check-content.ts`). While the reading line is in the stretch and the inline
+figure is mostly off screen, the figure is a temporary first tab of the pin
+board ("For this passage", with Keep and Hide); the panel opens for it when
+Slides are off and nothing is pinned. Code: `src/lib/sectionPins.ts` (the
+tracker, the store, Keep, Hide, the switch), `src/lib/sectionPinsCore.ts`
+(the pure rules and constants), `src/lib/parser.ts` (`takePin`,
+`buildPinStretches`, `withoutPinMarkers`), `src/components/PinShelf.tsx`. The
+decisions are in `references/UI_DECISIONS.md` (A.5), the browser checks in
+`references/UI_ACCEPTANCE.md` ("Section pins", 97 to 120).
+
+- **Only on a page with markers.** A page with no `{pin:` has no tracker, no
+  Aa row and no Help row; ⌥H and `h` are left to the browser; FP1 to FP8 are
+  dormant; its markup outside scripts and styles is what it was before.
+- **The Aa row** "Diagrams beside the text" (after "Show all solutions",
+  default on) shows only on a page with stretches and a window at least 1024px
+  wide (`clientWidth`). Stored as `secPins` in `<prefix>:v1`, with the once per
+  course first time flag `secPinsHint`; with a course both are shared in the
+  `settings` section of `<id>:course-prefs`. No new storage key; the section
+  pin is never written to `<prefix>:pins`.
+- **Keys:** ⌥H (single key `h`) hides the figure beside this passage for the
+  visit, or shows it again; ⌥D (`d`) keeps it as a reader's pin when no figure
+  is on the reading line; ⌥⇧[ ⌥⇧] step through the tabs, the section tab
+  included. The Help sheet's "Pinned diagrams" table lists ⌥H only on a page
+  with stretches. Single keys are matched by `plainChar` in `src/lib/keys.ts`,
+  which also takes a position name in `key` ("KeyH") and a legacy keyCode.
+- **Browser debug aids** (in every build): `window.__sectionPinsProbe()`
+  returns the tracker's state, the stretches and their measured extents;
+  `?keys=debug` (or `keys=debug` in the hash) lists every key event that
+  reaches the window on `<html data-key-trace>` and the last shortcut run on
+  `<html data-key-action>`, so a check can tell a key the browser never
+  delivered from one the page ignored. Off without the flag.
+- **`publish.ts --qa-facts`** prints `qa    section pins: ...` (the stretches
+  `<ownpin>`, `<farpin>`, `<adjpins>`, `<chain>`), or `none (...)`.
+- **The section pin fixture**, `web-app/scripts/fixtures/section-pins/`: a
+  scratch project with every case of the browser checks (two lectures, nine
+  figures, 14 stretches), since published notes are never edited for a test.
+  Its `README.md` gives the exact commands: two decks from `deck.tex` with
+  `pdflatex`, `new-project.ts` into `/tmp/secpins-fixture` (storage prefix
+  `secpinsfix`), the part and TikZ files copied in, `checks.explain` set to
+  `warn` (the filler is not written to the standard), the diagrams, then
+  `publish.ts --dry-run --serve-copy /tmp/secpins-qa` and `--qa-facts`, served
+  from `/tmp/secpins-qa` on its own port. Nothing is installed. After a
+  template change, rerun it from step 2, or copy the template's `web-app` over
+  the project's (every file but `node_modules`) and repeat its step 4.
+  check-content prints FP5 (`#fx-short`) and FP7 (12 stretches in part 1) on
+  purpose. `bad-markers.md` there holds the checker's cases and is never
+  built.
+- Code comments cite the design record, in the study-notes repo
+  `subjects/comparc-a/ratings/section-pins/` (SPEC.md, the impl notes and the
+  QA rounds).
+
 ## Widget packs
 
 `widgetPacks` lists pack folders (with `index.ts` or `index.tsx` exporting
 `WIDGETS`) or pack module files, absolute or relative to the config. Inside a
 pack, import the app's shared modules as `@notes/...` (`@notes/widgets/ui`,
-`@notes/lib/widgetBus`, `@notes/widgets/packs/types`). A pack written inside
+`@notes/lib/widgetBus`, `@notes/widgets/packs/types`). A widget keeps the
+reader's inputs across visits with `useSavedState(domId, preset, seq, fromPreset)`
+from `@notes/lib/widgetMemory` in place of `useState` (the example pack's
+`WeightedAverage.tsx` shows it); the inputs are saved per placed instance
+under `<prefix>:widgets` while they differ from the authored example. A pack written inside
 another copy of this app keeps its relative imports (`../ui`,
 `../../lib/widgetBus`): the build resolves each to this app's file when the same
 file exists here, so the widget bus and the shared controls are one instance.
@@ -68,30 +228,32 @@ in the config (config wins). Every `*.check.ts` in a pack folder runs in
 ## Commands (from the project folder)
 
 ```sh
-node web-app/scripts/build-slides.ts                 # WebP slides + index.json (pdfinfo, pdftoppm, pdftotext, pdftohtml, cwebp)
+node web-app/scripts/build-slides.ts                 # WebP slides + dark.json + index.json (pdfinfo, pdftoppm, pdftotext, pdftohtml, cwebp, dwebp)
 node web-app/scripts/build-slides.ts --max-effort    # the same at cwebp -z 9 throughout: about 1.5 percent smaller, many times slower
+node web-app/scripts/build-slides.ts --dark-meta     # only web-content/slides/dark.json, from the existing index.json and WebPs (an older project; after a config change)
+node web-app/scripts/build-slides.ts --dark-meta --dark-previews   # also the contact sheets in <ratings>/slides/dark/ (SKILL.md step 3)
 node web-app/scripts/slide-text.ts <deck.pdf> [first [last]]   # cleaned slide text and unmapped glyphs per page (no project needed)
 python3 -I tex/extract_diagrams.py [partN]           # TikZ to web-content/diagrams/*.svg; per part, safe in parallel, prunes dropped ids
 node web-app/scripts/check-content.ts --strict --slides
 node web-app/scripts/explain-checks.ts web-content/partN.md --claims   # writing standard; on a brief or AGENTS.md: rule B1
 node web-app/scripts/test-slide-markers.ts
-node web-app/src/lib/jumpSettle.check.ts
+node web-app/scripts/test-pin-markers.ts             # and web-app/scripts/pin-markers.check.ts (rules FP1 to FP8), src/lib/sectionPinsCore.check.ts, src/lib/keys.check.ts (all run by publish.ts)
+node web-app/src/lib/jumpSettle.check.ts             # and panel, pinFit, courseCore, searchNorm, recapEcho, widgetMemoryCore (.check.ts, all run by publish.ts)
+node web-app/src/lib/slideDark.check.ts              # and slideTone, slideDarkUrl, slidePixels, and web-app/scripts/slide-dark.check.ts (dark slides, all run by publish.ts)
 node web-app/scripts/slide-audit.ts [--suggest]      # coverage audit into <paths.ratings>/slides/, topic matrix into <ratings>/coverage/TOPICS.md
-node web-app/scripts/promote.ts snapshot <part> --md <file> --tex <draft .tex | live | none> --out <ratings>/candidates/<part>-r<N>-<label>   # freeze a candidate (round 1: --md web-content/<part>.md --tex live)
 node <skill>/scripts/new-project.ts --plan <approved course-plan.json> --page <id> --sync <project>   # after the approved plan changed and intake.ts plan ran again: plan copy, plan sha256, ledgers
-node web-app/scripts/promote.ts accept <packet> --expect <manifest sha256>   # put the judged files in place, archive the old ones
 node web-app/scripts/sync-sources.ts [--check]       # only for a config with merge (several projects in one page)
 node web-app/scripts/publish.ts [--dry-run] [--serve-copy /tmp/<dir>]   # every check, a build in a new /tmp/<tmpPrefix>-build-publish-XXXXXX, its sha256, then the copy
-node web-app/scripts/publish.ts --expect <QA sha256> [--allow-unjudged]   # real publish: refuses a part with no accepted packet (also with no promotions.jsonl) unless the user decided --allow-unjudged
-node web-app/scripts/publish.ts --qa-facts           # the storage keys, decks and figures the browser checklist must use
-node web-app/scripts/publish.ts --ci-out <dir>       # the Build site workflow's release build (GITHUB_ACTIONS=true or NOTES_CI=1); judged parts only
+node web-app/scripts/publish.ts --expect <QA sha256>   # real publish: every check, then the copy only when the build's sha256 is the QA build's
+node web-app/scripts/publish.ts --qa-facts           # the storage keys (and course keys), decks, figures and dark slide facts the browser checklist must use
+node web-app/scripts/publish.ts --ci-out <dir>       # the Build site workflow's release build (GITHUB_ACTIONS=true or NOTES_CI=1); WARN when it differs from qa.sha256
 ```
 
 From the skill folder (course intake, `references/COURSE_INTAKE.md`):
 
 ```sh
 node scripts/intake.ts inventory "<course folder>" --out /tmp/<course>-intake [--estimate]
-node scripts/intake.ts plan <course-plan.json>       # check the plan, write COURSE_PLAN.md beside it
+node scripts/intake.ts plan <repo>/subjects/<course>-plan/course-plan.json   # check the plan, write COURSE_PLAN.md beside it (never in OneDrive)
 node scripts/new-project.ts --plan <course-plan.json> --page <page id> --out <repo>/subjects/<slug> --output-dir <output folder> --build-slides
 node scripts/site.ts add <slug> <published html> --title "<subject>" --subtitle "<units>" --expect <published sha256>
 node scripts/site.ts check
@@ -117,15 +279,46 @@ sha256>`, and CP0), however few slides the deck has. `node web-app/scripts/expla
 tests, including the two regression fixtures in `web-app/scripts/fixtures/explain/`;
 `node web-app/scripts/intake-rules.check.ts` runs the course plan rules (S3 on
 notes pages, CP0, CP1, CP3, CP4, CP5, CP6, CP7, P5, S9 including a renamed image)
-on `web-app/scripts/fixtures/intake/`; `node web-app/scripts/promote.check.ts`
-covers snapshots (the explicit `--tex`), acceptance, the release check of
-accepted packets and the judge folder. These run inside `publish.ts`.
+on `web-app/scripts/fixtures/intake/`. The app's own pure self-checks are
+`web-app/src/lib/*.check.ts`: `jumpSettle`, `panel` (side panel layout),
+`pinFit`, `courseCore` (course id, shared settings sections, the slides window
+hop between parts), `searchNorm` (math symbol normaliser, lecture and slide
+aliases), `recapEcho` (answers repeated in a recap row) and `widgetMemoryCore`
+(saved widget inputs); run each with `node <file>`. The dark slides have five:
+`src/lib/slideDark.check.ts` (the transform against golden colours, rim
+tables and hashes in `web-app/scripts/fixtures/slide-dark/golden.json`, its
+contrast tables, the BMP writer), `scripts/slide-dark.check.ts` (the build
+plans on synthetic slides, `pdftohtml -xml` parsing on
+`fixtures/slide-dark/pages.xml`, the dark.json writer and rule S10),
+`src/lib/slideTone.check.ts` (the setting, the Original list, the wire
+messages), `src/lib/slideDarkUrl.check.ts` (the URL cache and the job queue)
+and `src/lib/slidePixels.check.ts` (the WebCodecs and canvas pixel paths, I420
+conversion, the canaries). These all run inside `publish.ts`. The intake
+fixture has a `dark.json` so S10 passes there.
 `node <skill>/scripts/intake.check.ts` (the skill's own scripts, not copied into
 projects) covers the inventory (single files, possible duplicates and twins,
 the font aware preview), the plan check (page collisions, writers, papers, the
 inventory reconciliation, precedence), the plan scaffold (merged ledgers, paper
-questions, cited sources with a duty, AGENTS.md) and that SKILL.md,
-UI_ACCEPTANCE.md and the generated AGENTS.md carry the same browser QA rule.
+questions, cited sources with a duty, AGENTS.md), the refusal of a project or
+intake folder inside OneDrive or `~/Library/CloudStorage/` (the published
+`--output-dir` may be there), and that SKILL.md, UI_ACCEPTANCE.md and the
+generated AGENTS.md carry the same browser QA rule.
+
+The section pins have four: `scripts/test-pin-markers.ts` (the parser on
+`scripts/fixtures/pin-markers.md`: grammar, placement, the three scopes,
+nesting, `none`, the figure in its own stretch, forward pins, chains and
+neighbours, the `before`, `lead` and `after` of each stretch,
+`withoutPinMarkers` keeping line numbers, and the slide map of a file with
+both markers unchanged), `scripts/pin-markers.check.ts` (every annotated line
+of `scripts/fixtures/section-pins/bad-markers.md` raises exactly its rules,
+FP7 on generated files, a clean file, dormancy, and the fixture's own parts
+and `--qa-facts` line), `src/lib/sectionPinsCore.check.ts` (the band, the
+neighbour rule, the extents up to the next element and from a figure directly
+above, the 85 and 60 percent hand over walked frame by frame, and the timing
+of when a change may apply) and `src/lib/keys.check.ts` (single key matching:
+`code`, a position name in `key`, a legacy keyCode). These run inside
+`publish.ts` too. The browser build to check them on is the section pin
+fixture ("Section pins" above).
 
 Developed on: an Operating Systems notes project. Where that project is present,
 its fixture `.../OS/notes-kit/fixtures/os-all.config.ts` builds the OS combined
@@ -137,4 +330,9 @@ this template, and is the full regression test for template changes. From
 NOTES_PROJECT_FILE=".../OS/notes-kit/fixtures/os-all.config.ts" node scripts/publish.ts --dry-run
 ```
 
-It must end with `dry run: every check passed`.
+It must end with `dry run: every check passed`. The fixture's content is read
+only, so its `dark.json` (rule S10) is made once from the OS project with a
+throwaway config that spreads the fixture and sets `readOnlyContent: false`
+with absolute `paths`, then `node scripts/build-slides.ts --dark-meta` from
+here (the OS decks are in `.../OS/lecture`). Rerun it when the OS slides are
+rebuilt.

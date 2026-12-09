@@ -67,6 +67,10 @@
 //   "docTitle", "outputDir", "html", "unit", "nodeModules", "buildSlides", "writers",
 //   "wordingOwner", "lectures": [{ "id", "title", "pdf", "aspect", "prefix", "scope", "label", "split": [30, 61] }] }
 //
+// The out folder must not be inside OneDrive or ~/Library/CloudStorage/ (its real
+// path is checked): projects live under <repo>/subjects/<slug>. --output-dir, the
+// folder of the published HTML, may be there.
+//
 // What it writes (the out folder must not exist, or be empty):
 //   notes.config.ts         the project config (web-app finds it as ../notes.config.ts)
 //   web-app/                copy of the template app (no node_modules)
@@ -96,7 +100,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { assignWriters, BRIEF_HEADERS, BROWSER_QA, estimatePage, MAX_WRITERS, pageSiteSlug, pageStoragePrefix, practiceItems, siteSubjects, validatePlan } from './intake.ts';
+import { assignWriters, BRIEF_HEADERS, BROWSER_QA, cloudFolder, estimatePage, MAX_WRITERS, pageSiteSlug, pageStoragePrefix, practiceItems, siteSubjects, validatePlan } from './intake.ts';
 import type { CoursePlan } from './intake.ts';
 
 
@@ -258,7 +262,7 @@ function fromPlan(spec: Spec, planFile: string, pageId: string | undefined) {
     for (const a of u.also || []) {
       if (a.show === 'panel') return die(`plan: unit ${u.id} also ${a.deck}: show "panel" means the document is the unit's deck; put it in "deck"`);
       // a cited source has no page keys, so the app checks no page of it (cover none); its
-      // coverage duty from the plan stays in the writer rows and the judge packet (finding H3 of review 2)
+      // coverage duty from the plan stays in the writer rows (finding H3 of review 2)
       spec.sources.push({ id: a.deck, unit: u.id, label: a.label, segments: [seg(a.source, a.pages)], cover: a.show === 'cite' ? 'none' : a.cover, show: a.show, duty: a.cover === 'all', pagesRange: a.pages });
     }
   }
@@ -333,6 +337,8 @@ async function syncProject(planFile: string, pageId: string | undefined, dir: st
   if (!fs.existsSync(abs)) die(`no plan at ${abs}`);
   const cfgFile = path.join(root, 'notes.config.ts');
   if (!fs.existsSync(cfgFile)) die(`--sync ${root}: no notes.config.ts there`);
+  const cloudSync = cloudFolder(root);
+  if (cloudSync) die(`--sync ${cloudSync} is inside OneDrive or a cloud storage folder; projects live under the study-notes repo (<repo>/subjects/<slug>)`);
   const plan = JSON.parse(fs.readFileSync(abs, 'utf8')) as CoursePlan;
   const page = plan.pages.find((p) => p.id === pageId) || (plan.pages.length === 1 && !pageId ? plan.pages[0] : undefined);
   if (!page) die(`--page must name one of the plan's pages: ${plan.pages.map((p) => p.id).join(', ')}`);
@@ -467,6 +473,9 @@ const STUB = 'Unwritten scaffold stub';
 }
 const spec = parseArgs(process.argv.slice(2));
 const OUT = path.resolve(spec.out);
+// working files never live in OneDrive or cloud storage; only the published HTML (--output-dir) may
+const cloudOut = cloudFolder(OUT);
+if (cloudOut) die(`--out ${cloudOut} is inside OneDrive or a cloud storage folder; put the project under the study-notes repo (<repo>/subjects/<slug>) or /tmp, and only the published HTML (--output-dir) in OneDrive`);
 if (fs.existsSync(OUT) && fs.readdirSync(OUT).filter((f) => f !== '.DS_Store').length) die(`${OUT} exists and is not empty`);
 if (!fs.existsSync(path.join(TEMPLATE, 'web-app', 'vite.config.js'))) die(`no template at ${TEMPLATE}`);
 if (spec.plan) {
@@ -811,7 +820,7 @@ if (plan) {
   }
   write(path.join(OUT, 'web-content', 'topics.json'), `${JSON.stringify(topics, null, 2)}\n`);
   write(path.join(OUT, 'web-content', 'practice.json'), `${JSON.stringify(practice, null, 2)}\n`);
-  // unit weights, for the brief's question targets and the pilot choice
+  // unit weights, for the brief's question targets
   for (const u of units) if (u.weight) weightRows.push(`| ${u.id} | ${u.weight.hours !== undefined ? `${Math.round(u.weight.hours * 100)}%` : ''} | ${u.weight.marks !== undefined ? `${Math.round(u.weight.marks * 100)}%` : ''} | ${u.weight.slides !== undefined ? `${Math.round(u.weight.slides * 100)}%` : ''} |`);
   write(path.join(OUT, 'web-content', 'conflicts.json'), '[]\n');
   fs.copyFileSync(spec.plan!.file, path.join(OUT, 'course-plan.json')); // byte for byte: CP7 compares its sha256 with config.plan
@@ -825,7 +834,7 @@ const lectureRows = parts
   )
   .join('\n');
 const dutyText = (s: (typeof sources)[number]) =>
-  s.cover === 'all' ? 'every page mapped or skipped (S3)' : s.duty ? `every point of original pages ${s.pagesRange[0]} to ${s.pagesRange[1]} present and explained (cited in words; the judge checks it from src/${s.id}.txt)` : 'no coverage duty';
+  s.cover === 'all' ? 'every page mapped or skipped (S3)' : s.duty ? `every point of original pages ${s.pagesRange[0]} to ${s.pagesRange[1]} present and explained (cited in words; its text is src/${s.id}.txt)` : 'no coverage duty';
 const sourceRows = sources.map((s) => `| ${s.unit} | ${s.label} | \`${s.id}\` | ${s.pages} | ${dutyText(s)} | ${s.show === 'link' ? 'page images, opened from "#slide:" links' : 'named in words only'} |`).join('\n');
 const deckMaps = lectures.filter((l) => l.from).map((l) => `- ${l.id} (\`decks/${l.id}.pdf\`): ${l.from!.map((f) => `slides ${f.at} to ${f.at + f.pages[1] - f.pages[0]} are ${f.file} pages ${f.pages[0]} to ${f.pages[1]}`).join('; ')}`);
 write(
@@ -843,7 +852,7 @@ Made by the study-notes-site skill (\`${path.join(SKILL, 'scripts', 'new-project
 
 ## Parts and the writer queue
 
-${WRITERS} writer(s) at a time. Parts go out in waves in reading order; a writer keeps its thread from one wave to the next, so it knows what its earlier parts taught. The pilot section is per writer, in its first part.
+${WRITERS} writer(s) at a time. Parts go out in waves in reading order; a writer keeps its thread from one wave to the next, so it knows what its earlier parts taught. Each writer writes its whole part into \`web-content/partN.md\`, runs \`explain-checks.ts --claims\` to 0 errors and does the final pass of spec section 12 before it hands in.
 
 | ${unit} | Title | Slides | Render | Part | Id prefix | Chapter id | Writer | Wave |
 |---|---|---|---|---|---|---|---|---|
@@ -855,7 +864,7 @@ ${BROWSER_QA}
 
 ## Who may change student-facing wording
 
-All wording a student reads (notes prose, questions, solutions, figure captions and figure notes, term cards, widget descriptions and labels) belongs to ${wordingOwner}. Engineers and the orchestrator never write or edit it, not even one sentence after a judge's cap: they send the change, with the judge's words, back to the writer of that part, and a fresh judge verifies the repair. Code, TikZ geometry and config are theirs.
+All wording a student reads (notes prose, questions, solutions, figure captions and figure notes, term cards, widget descriptions and labels) belongs to ${wordingOwner}. Engineers and the orchestrator never write or edit it, not even one sentence: a checker failure or a change the student asks for goes back, with the checker's lines or the student's words, to the writer thread of that part, which fixes the file in place in \`web-content/\`. Code, TikZ geometry and config are theirs.
 
 ## Rules
 
@@ -867,8 +876,9 @@ All wording a student reads (notes prose, questions, solutions, figure captions 
 6. Every explicit id, diagram id and question id of a part starts with its prefix; every \`#\`, \`##\`, \`###\` heading has an id; slide keys are \`<${unit} id>-<n>\` (\`${lectures[0].id}-1\`)${sources.length ? `, instructor notes pages \`<source id>-<page>\` (\`${sources[0].id}-1\`)` : ''}.
 7. \`tex/parts/partN.tex\` holds diagrams only (same ids and captions as the md); no LaTeX notes or PDFs.
 8. A part that still holds "${STUB}" is unwritten; publish refuses it (CP0).
-9. Revisions are written to \`drafts/<part>-r<N>.md\`, never into \`web-content/\` (a stray part file is an error, P5); the judged version is put in place with \`promote.ts accept\`.
-10. Course PDFs, slides and other raw course files are never committed (the repo's \`.gitignore\` drops \`*.pdf\`, \`*.pptx\`, \`*.docx\`); deck paths in \`notes.config.ts\` point at the user's local course folder.
+9. Fixes and the student's changes are edits in place to \`web-content/partN.md\` and \`tex/parts/partN.tex\`; keep no other \`part*.md\` in \`web-content/\` (a stray part file is an error, P5).
+10. Every working file (this project, plans, drafts, reports, slide renders, writer folders) lives under the study-notes repo or \`/tmp/${tmpPrefix}-*\`, never in OneDrive or the course folder. The course folder is read only; the only file written to OneDrive is the published HTML in the output folder.
+11. Course PDFs, slides and other raw course files are never committed (the repo's \`.gitignore\` drops \`*.pdf\`, \`*.pptx\`, \`*.docx\`); deck paths in \`notes.config.ts\` point at the user's local course folder.
 
 ## Commands (from the project folder)
 
@@ -880,12 +890,9 @@ node web-app/scripts/explain-checks.ts web-content/partN.md --claims   # writing
 node web-app/scripts/explain-checks.ts WRITING_BRIEF.md                # rule B1 (also on AGENTS.md)
 node web-app/scripts/check-content.ts --strict --slides               # needs web-app/node_modules (KaTeX)
 node web-app/scripts/slide-audit.ts                  # coverage audit into ratings/slides/AUDIT.md${plan ? ' and ratings/coverage/TOPICS.md' : ''}
-node web-app/scripts/promote.ts snapshot <part> --md drafts/<part>-r<N>.md --tex drafts/<part>-r<N>.tex --out ratings/candidates/<part>-r<N>-<label>   # freeze a candidate (--tex live if the drawings did not change)
-node web-app/scripts/promote.ts judge <part> --a <packet> [--b <packet>] --out /tmp/${tmpPrefix}-judge/<part>-r<N>   # the judge's folder, built from course-plan.json
-node web-app/scripts/promote.ts accept <packet> --expect <manifest sha256>   # put the judged files in place
 node web-app/scripts/publish.ts --dry-run [--serve-copy /tmp/${tmpPrefix}-qa]   # every check and a build, prints its sha256; the serve copy is for browser QA
 node web-app/scripts/publish.ts --qa-facts           # storage keys, decks and figures for the browser checklist
-node web-app/scripts/publish.ts --expect <QA sha256>  # writes ${html} only when the build is the QA build and every part is its accepted packet
+node web-app/scripts/publish.ts --expect <QA sha256>  # writes ${html} only when every check passes and the build is the QA build
 \`\`\`
 
 ## Site: after every publish
@@ -899,7 +906,7 @@ cd ${JSON.stringify(REPO)} && git add docs${REPO && !path.relative(REPO, OUT).st
 
 \`site.ts add\` is the only way a page reaches \`docs/\`: it copies the page to \`docs/${siteSlug}/index.html\`, updates its entry in \`docs/subjects.json\` (never a second entry) and rewrites the home page \`docs/index.html\`; commit the home page with the subject page. It refuses a storage prefix another subject uses (every subject shares one origin), a hash other than \`--expect\`, a page over 100 MB, and a page holding a local path. \`node ${JSON.stringify(path.join(SKILL, 'scripts', 'site.ts'))} check\` verifies the whole site.
 
-Alternative (CI path): after browser QA passed locally, write its hash to \`qa.sha256\` in this folder, commit this project's sources (\`web-content/\` with slides and diagrams, \`ratings/\` with \`promotions.jsonl\` and the accepted packets, \`notes.config.ts\`, \`site.json\`, \`qa.sha256\`; never PDFs) and push: the "Build site" workflow runs the same gates (\`publish.ts --ci-out\`), adds the page with the slug, title and subtitle of \`site.json\` and commits \`docs/\`. It needs no deck PDFs and no LaTeX.` : `The skill is not inside the study-notes repo, so there is no site step: the published file in \`${outputDir}\` is the release.`}
+Alternative (CI path): after browser QA passed locally, write its hash to \`qa.sha256\` in this folder, commit this project's sources (\`web-content/\` with slides and diagrams, \`notes.config.ts\`, \`site.json\`, \`qa.sha256\`; never PDFs) and push: the "Build site" workflow runs the same checks (\`publish.ts --ci-out\`), adds the page with the slug, title and subtitle of \`site.json\` and commits \`docs/\`. It needs no deck PDFs and no LaTeX.` : `The skill is not inside the study-notes repo, so there is no site step: the published file in \`${outputDir}\` is the release.`}
 `,
 );
 

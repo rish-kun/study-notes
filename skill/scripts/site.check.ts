@@ -80,6 +80,18 @@ fs.writeFileSync(path.join(repo, 'docs', 'index.html'), 'stale');
 r = checkSite(repo);
 ok('check finds a stale home page', r.errors.some((e) => /docs\/index.html is not/.test(e)));
 fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
+{
+  const url = 'https://github.com/someone/notes/releases/latest/download/study-notes-skill.zip';
+  const m = readManifest(repo);
+  ok('no skill link without skillUrl', !renderIndex(m).includes('Download the skill'));
+  ok('the skill link uses skillUrl', renderIndex({ ...m, skillUrl: url }).includes(`<a class="skill" href="${url}">Download the skill (.zip)</a>`));
+  fs.writeFileSync(path.join(repo, 'docs', 'subjects.json'), JSON.stringify({ ...m, skillUrl: url }, null, 2) + '\n');
+  fs.writeFileSync(path.join(repo, 'docs', 'index.html'), renderIndex(readManifest(repo)));
+  r = checkSite(repo);
+  ok('a home page with the skill link checks clean', r.errors.length === 0, r.errors.join('; '));
+  r = addSubject(repo, 'chem', write('Chem_Notes.html', page('chemnotes', 'const v=2;')), { title: 'Chemistry' });
+  ok('add keeps skillUrl', readManifest(repo).skillUrl === url && fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8').includes(url), r.errors.join('; '));
+}
 const big = path.join(repo, 'subjects', 'big.bin');
 fs.mkdirSync(path.dirname(big), { recursive: true });
 fs.writeFileSync(big, Buffer.alloc(51 * 1024 * 1024));

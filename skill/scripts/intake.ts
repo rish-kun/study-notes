@@ -16,6 +16,10 @@
 //        inventory (--inventory, else the plan's "inventory" field) is
 //        reconciled with the plan: every file it found is a source or ignored.
 //
+// Both refuse to write inside OneDrive or ~/Library/CloudStorage/ (cloudFolder):
+// working files live under the study-notes repo (subjects/<course>-plan/ for the
+// plan) or /tmp; only the published HTML goes to the user's output folder there.
+//
 // The design and the rules behind every heuristic: references/COURSE_INTAKE.md.
 
 import { execFile } from 'node:child_process';
@@ -26,7 +30,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 // the slide text cleaner of build-slides.ts (font aware: Symbol glyphs become >=, sigma, delta)
-import { problemText } from '../template/web-app/scripts/promote.ts';
 import { cleanSlideText, parsePdfXml } from '../template/web-app/scripts/slide-text.ts';
 
 const run = promisify(execFile);
@@ -34,6 +37,56 @@ const die = (msg: string): never => {
   console.error(`intake: ${msg}`);
   process.exit(1);
 };
+
+/**
+ * A path inside OneDrive or another cloud storage folder (~/Library/CloudStorage/,
+ * or any folder whose name contains "OneDrive"), decided by its real path: the
+ * deepest existing ancestor is resolved through symlinks first. Working files
+ * (intake output, plans, projects) never live there; only the published HTML does.
+ */
+export function cloudFolder(p: string): string | null {
+  let abs = path.resolve(p);
+  const rest: string[] = [];
+  while (!fs.existsSync(abs) && path.dirname(abs) !== abs) {
+    rest.unshift(path.basename(abs));
+    abs = path.dirname(abs);
+  }
+  let real = abs;
+  try {
+    real = fs.realpathSync(abs);
+  } catch {
+    real = abs;
+  }
+  const full = path.join(real, ...rest);
+  const cloud = path.join(os.homedir(), 'Library', 'CloudStorage');
+  if (full === cloud || full.startsWith(cloud + path.sep)) return full;
+  if (full.split(path.sep).some((seg) => /onedrive/i.test(seg))) return full;
+  return null;
+}
+
+/** die() when `p` is in a cloud storage folder (see cloudFolder). */
+export function refuseCloud(p: string, what: string): void {
+  const hit = cloudFolder(p);
+  if (hit) die(`${what} ${hit} is inside OneDrive or a cloud storage folder; working files live under the study-notes repo (subjects/<slug>) or /tmp/<project>-*, and only the published HTML goes to OneDrive`);
+}
+
+/** The text of problem `q` ("2", "2b") on a sheet or paper page: from its line to the next problem number. */
+export function problemText(sheet: string, q: string): string | null {
+  const num = /^\d+/.exec(q)?.[0];
+  if (!num) return null;
+  const start = new RegExp(String.raw`^\s*(?:q(?:uestion)?\s*\.?\s*|problem\s*|exercise\s*|\()?${num}(?![0-9])\s*[.):\]]?`, 'i');
+  const any = /^\s*(?:q(?:uestion)?\s*\.?\s*|problem\s*|exercise\s*|\()?(\d{1,2})(?![0-9])\s*[.):\]]/i;
+  const lines = sheet.replace(/\f/g, '\n').split('\n');
+  const i = lines.findIndex((l) => start.test(l) && (/^\s*(q|problem|exercise)/i.test(l) || /^\s*\(?\d{1,2}\s*[.):\]]/.test(l)));
+  if (i === -1) return null;
+  const out = [lines[i]];
+  for (let k = i + 1; k < lines.length && out.length < 60; k++) {
+    const m = any.exec(lines[k]);
+    if (m && m[1] !== num) break;
+    out.push(lines[k]);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 
 /* ------------------------------------------------------------ text helpers */
 
@@ -185,7 +238,7 @@ const SKIP_NAMES: Record<string, string> = {
   dist: 'build output',
   'web-app': 'a study notes app',
   'web-content': 'study notes content',
-  ratings: 'judge reports of an earlier notes project',
+  ratings: 'coverage reports of an earlier notes project',
   __pycache__: 'cache',
 };
 
@@ -637,6 +690,7 @@ async function inventory(inputArgs: string[], outArg: string | undefined, estima
   const rel = path.relative(OUT, ROOT);
   if (!rel.startsWith('..') && !path.isAbsolute(rel) && rel !== '') die('the out folder must not be inside the course folder');
   if (OUT === ROOT || OUT.startsWith(ROOT + path.sep)) die('the out folder must not be inside the course folder');
+  refuseCloud(OUT, 'the out folder');
 
   const { files, skipped } = input.mode === 'folder' ? walk(ROOT) : { files: input.files!, skipped: [] as Skipped[] };
   const recs: FileRec[] = files.map((abs) => {
@@ -1309,8 +1363,8 @@ export async function validatePlan(plan: CoursePlan, opts: { checkFiles: boolean
       claimed.set(key, x.unit);
     }
   });
-  // the page a question is on (verification review N4): the judge's givens are cut from that
-  // page by the question's number, so a page with no line starting with it is worth a look
+  // the page a question is on (verification review N4): the writer finds the question's givens
+  // on that page by its number, so a page with no line starting with it is worth a look
   const paperText = new Map<string, Promise<string[] | null>>();
   for (const c of pageChecks) {
     const abs = path.resolve(plan.course.folder, c.source.file);
@@ -1319,7 +1373,7 @@ export async function validatePlan(plan: CoursePlan, opts: { checkFiles: boolean
     const pages = await paperText.get(abs)!;
     if (!pages || problemText(pages[c.page - 1] ?? '', c.q)) continue;
     const at = pages.findIndex((t) => problemText(t, c.q));
-    warnings.push(`${c.where} question ${c.q}: page ${c.page} of ${c.source.file} has no line that starts with question ${c.q}${at !== -1 ? ` (one starts on page ${at + 1})` : ' (nor does any page)'}; check the page, since the judge's givens are cut from it`);
+    warnings.push(`${c.where} question ${c.q}: page ${c.page} of ${c.source.file} has no line that starts with question ${c.q}${at !== -1 ? ` (one starts on page ${at + 1})` : ' (nor does any page)'}; check the page, since the writer reads the question's givens there`);
   }
   if (plan.precedence !== undefined && !(plan.precedence in PRECEDENCE_TEXT)) {
     errors.push(`precedence "${plan.precedence}" must be one of ${Object.keys(PRECEDENCE_TEXT).join(', ')}`);
@@ -1529,6 +1583,7 @@ async function planCmd(file: string, outArg?: string, inventoryArg?: string) {
     const budgetOnly = errors.every((e) => /over the 25 MB budget|estimateMB .* is over 25/.test(e));
     if (budgetOnly) {
       const draft = path.resolve(outArg ? outArg.replace(/\.md$/i, '.DRAFT.md') : path.join(path.dirname(abs), 'COURSE_PLAN.DRAFT.md'));
+      refuseCloud(draft, 'the plan draft');
       let inv0: Inventory | null = null;
       try {
         if (invArg) inv0 = JSON.parse(fs.readFileSync(path.resolve(path.dirname(abs), invArg), 'utf8')) as Inventory;
@@ -1542,6 +1597,7 @@ async function planCmd(file: string, outArg?: string, inventoryArg?: string) {
     process.exit(1);
   }
   const out = path.resolve(outArg || path.join(path.dirname(abs), 'COURSE_PLAN.md'));
+  refuseCloud(out, 'COURSE_PLAN.md (written beside the plan unless --out names a file)');
   let inv: Inventory | null = null;
   if (invArg) inv = JSON.parse(fs.readFileSync(path.resolve(path.dirname(abs), invArg), 'utf8')) as Inventory;
   writeSafe(out, renderPlan(plan, inv, createHash('sha256').update(fs.readFileSync(abs)).digest('hex')));

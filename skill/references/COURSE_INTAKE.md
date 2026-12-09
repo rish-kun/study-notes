@@ -2,7 +2,9 @@
 
 The orchestrator's reference for step 1 of `SKILL.md`, and for the rules the course plan adds to the later steps. The user's purpose: "I will point it to the lecture or the syllabus of the course, give it all the lecture and the notes files which are given in the lectures, and then ask it to make notes based on that, so that it can be a place where I can study from."
 
-Tools: `scripts/intake.ts` (inventory, plan check and render), `scripts/new-project.ts --plan --page` (scaffold one page from the plan), `promote.ts judge` (a judge's reading folder from the plan), the rules CP0 to CP7, S9 and P5 in `template/web-app/scripts/check-content.ts` and `slide-audit.ts`, the viewer's source pages. The survey of six real course folders behind every threshold here, with the first design, is in the development kit (`notes-kit/specs/COURSE_INTAKE-survey.md`; `notes-kit/specs/COURSE_INTAKE.md` is a byte copy of this file); the inventory's acceptance tests are `notes-kit/fixtures/intake-acceptance.ts`.
+Tools: `scripts/intake.ts` (inventory, plan check and render), `scripts/new-project.ts --plan --page` (scaffold one page from the plan), the rules CP0 to CP7, S9 and P5 in `template/web-app/scripts/check-content.ts` and `slide-audit.ts`, the viewer's source pages. The survey of six real course folders behind every threshold here, with the first design, is in the development kit (`notes-kit/specs/COURSE_INTAKE-survey.md`; `notes-kit/specs/COURSE_INTAKE.md` is an earlier copy of this file); the inventory's acceptance tests are `notes-kit/fixtures/intake-acceptance.ts`.
+
+**Where files go.** Every working file lives under the study-notes repo (`~/Coding/study-notes`), mainly `subjects/<slug>`, or under scratch `/tmp/<project>-*`; never in OneDrive or another cloud storage folder, and never in the course folder. That covers the intake output, `course-plan.json` and `COURSE_PLAN.md` (in `<repo>/subjects/<course>-plan/`), the projects, drafts, reports, slide renders, briefs and the writers' working folders. The course folder (often under OneDrive) is read only. The only file written to OneDrive is the final published HTML, which `publish.ts` writes to the output folder the user picks. `intake.ts` (its `--out`, and `COURSE_PLAN.md` beside the plan) and `new-project.ts` (`--out`, `--sync`) refuse a path whose real path is inside OneDrive or `~/Library/CloudStorage/`; `--output-dir` may be there.
 
 ## 0. The design in one page
 
@@ -42,7 +44,7 @@ The script proposes; the orchestrator decides. Evidence is listed strongest firs
 | **Practice or tutorial sheet** | "Tutorial", "Practice", "Problems", "Assignment" in the title; lines starting "Question 1", "Q1", "1."; portrait and short, or a landscape deck whose outline is problems, answer key, solutions | Question source (section 5). Feeds the units whose topics it exercises. |
 | **Lab sheet** | "Lab Sheet", "Learning Objectives", "TASK 1", "Prerequisites", shell or tool commands, screenshots; Creator Word | Reference by default. A unit of its own only when the user says the lab is examined. |
 | **Past paper** | "Examination", "Quiz", "Mid-Semester", "Maximum Marks", "Duration", marks in brackets, a date; 1 to 10 portrait pages | Weighting and question kinds (section 5); its questions may be used as questions when the user agrees. |
-| **Revision notes** | "Revision", "Summary", "Cheat sheet", "Booklet"; long portrait document; sits beside `BRIEF.md`, `build/`, `AGENTS.md`, or was produced by an earlier run of this or another skill | Nothing by default: not a source of facts, no coverage duty. The user may offer one as a model of style for the judges. |
+| **Revision notes** | "Revision", "Summary", "Cheat sheet", "Booklet"; long portrait document; sits beside `BRIEF.md`, `build/`, `AGENTS.md`, or was produced by an earlier run of this or another skill | Nothing by default: not a source of facts, no coverage duty. The user may offer one as a model of style for the writers. |
 | **Irrelevant** | Anything under `build/`, `node_modules`, `web-app`, `web-content`, or a folder holding `notes.config.ts`; n-up reprints and merged decks; templates; binaries; byte-identical duplicates (the copy in the most structured folder is kept); media | Listed in the inventory with the reason, then ignored. |
 
 Rules for hard cases:
@@ -64,7 +66,7 @@ Asked through the question tool, recommended option first, in two calls. Each qu
 
 1. **Scope.** "Which exam is this page for?" Options from the handout's evaluation scheme (for PPL: Comprehensive, whole course (Recommended); Mid-Semester, modules taught before 8 October; one or a few units). Without a handout: whole course (Recommended); a range of lectures.
 2. **Doubtful files** (multi-select, only the low-confidence ones, at most four per question): "`OS/tuts/Tutorial 1.pdf` to `Tutorial 10.pdf` are slide decks that teach. Use them as: extra units after their lecture (Recommended); question sources only; leave out."
-3. **Earlier notes.** "These look like notes made earlier (list). Ignore them (Recommended); use one as the judges' model of a good explanation; treat as instructor material." The third option makes them instructor notes with full coverage duty, so the recommended answer is to ignore.
+3. **Earlier notes.** "These look like notes made earlier (list). Ignore them (Recommended); use one as the writers' model of a good explanation; treat as instructor material." The third option makes them instructor notes with full coverage duty, so the recommended answer is to ignore.
 4. **Missing material**, only when something is missing: "No handout or syllabus is in the folder. Work from the decks, in file-name order (Recommended); I will add the handout." The same question form covers office files with no PDF twin and lecture numbers with no deck.
 
 **Call 2, with `COURSE_PLAN.md` shown through `send_to_user` or as a file link:**
@@ -74,7 +76,7 @@ Asked through the question tool, recommended option first, in two calls. Each qu
 3. **Which source wins when two disagree** (section 3.4): the slides (Recommended, because the instructor presented them last); the instructor notes; ask me each time.
 4. **Practice and papers:** use tutorial and practice sheet problems and past paper questions as questions (Recommended); sheets only; neither. Plus "is the lab examined?" when lab sheets exist.
 
-The standing choices in `SKILL.md` ("Who does what", writers, output folder, `node_modules`, the judges' model) are asked only of a new user.
+The standing choices in `SKILL.md` ("Who does what", writers, output folder, `node_modules`, the writers' model explanation) are asked only of a new user.
 
 ### 1.4 Using the syllabus
 
@@ -82,7 +84,7 @@ From the handout the orchestrator extracts, into the plan:
 
 - **Topics.** One topic per clause of the plan table's "Lecture details" column ("Loops and jumps", "Case statements"), with its module name, lecture numbers and textbook references. Dashes in the handout text are replaced when it is copied (`intake.ts plan` and the scaffold refuse em and en dashes).
 - **Order and unit names.** Module names and lecture order. They name the units and order them; where the decks are numbered differently from the handout (PPL decks are "module 0" to "module 11", the handout counts lectures L1 to L26), the unit keeps the deck's number and the plan records the handout's lecture numbers beside it. The title slide often gives the link ("Module 03, Lectures L4").
-- **Weight.** Two numbers per unit: the share of lecture hours (from the lecture numbers) and, when past papers exist, the share of marks (section 5.3). Weight sets the question targets, which unit is split between writers, and which section is the pilot. It never removes a slide point: coverage is not weighted.
+- **Weight.** Two numbers per unit: the share of lecture hours (from the lecture numbers) and, when past papers exist, the share of marks (section 5.3). Weight sets the question targets and which unit is split between writers. It never removes a slide point: coverage is not weighted.
 - **Scope.** Topics after the chosen exam's date, or that the user rules out, are marked `out` with the reason and the date of the decision.
 - **Textbook chapters.** "TB1 Ch. 3" becomes a page range of the textbook file, found from the running heads or the contents pages (`pdftotext -f A -l B`, search for "Chapter 3 /"). Only cited chapters are ever read.
 - **Topics with no source.** A syllabus topic that no slide and no notes page mentions (PPL "Visual programming") is listed in the plan under "open". The user chooses: teach it from the cited textbook chapter (the chapter then carries a coverage duty for that topic only), or mark it `out`.
@@ -98,7 +100,7 @@ Five of the six folders have none. Then:
 
 ## 2. The course plan
 
-Two files in the project's parent folder (or `/tmp` until the output folder is chosen), never in the course folder: `course-plan.json`, written by the orchestrator, and `COURSE_PLAN.md`, rendered from it by `node <skill>/scripts/intake.ts plan course-plan.json` so the two never disagree. The user approves the Markdown; the scaffold reads the JSON.
+Two files in `<repo>/subjects/<course>-plan/`, never in the course folder or OneDrive: `course-plan.json`, written by the orchestrator, and `COURSE_PLAN.md`, rendered from it by `node <skill>/scripts/intake.ts plan course-plan.json` so the two never disagree. The user approves the Markdown; the scaffold reads the JSON.
 
 `intake.ts plan` exits 1 and writes nothing on any error: a source file missing or changed since its md5 was taken, a page range outside its file, a unit id, deck id, prefix or part file used twice, a unit with no deck or no part, a part range outside its deck, a topic that is `in` with no unit, an `out` topic with no reason, a sheet problem or paper question claimed by two units, one practice id naming two different sheets, a paper with `useAsQuestions` and no `questions`, a unit on two pages, a page estimated over 25 MB, two pages with the same page id, HTML file (case blind) or effective storage prefix, `writers` outside 1 to 3, a part given to a writer who does not exist, one writer with two parts in one wave, an unknown `precedence`, a file of the named inventory that is neither a source nor in `ignored` (byte copies, proven same-content copies and files the inventory marks irrelevant excepted; they are listed under "Files not used"), an inventory that cannot be read, an em or en dash anywhere. Warnings: a slides or notes source no unit uses, a unit with no topic, an `open` topic, a unit on no page, no `precedence`, no `inventory`. When the only errors are pages over the 25 MB budget, it writes `COURSE_PLAN.DRAFT.md` (the whole plan under a "not approvable" banner) so call 2 can show the user what to split. A worked example of a whole plan: `notes-kit/fixtures/plan-ppl.json` (PPL modules 0 to 5) where the development kit is present; its `inventory` is `plan-ppl.inventory.json` beside it (the output of `intake.ts inventory` on the PPL folder, as its first decision says), and every other file of that inventory is in its `ignored` list with a reason.
 
@@ -151,11 +153,11 @@ Field notes:
 
 - **`units[].id`** is the lecture id of the template (1 to 4 upper case letters and a number 0 to 99, no leading zero): the letter of the unit word (`L`, `M`, `W`), then the deck's first number. A course that counts from 0 (PPL Module 0) uses `M0`; its slide keys are `M0-1` and so on. When two files claim a number ("Lec 12-13" and "Lec 13"), the first keeps the first number of its range (`L12`) and the second takes its own (`L13`). When that still clashes, the orchestrator picks the next free number and the label carries the truth ("Lectures 12 and 13").
 - **`deck`** is an ordered list of segments. One whole file is the common case and is used in place. Several segments are composed into `<project>/decks/<ID>.pdf` (section 2.3).
-- **`also`** are sources with a coverage duty besides the deck. Each gets a deck id of its own: `N<n>` for instructor notes, and any other free letter for a second required document. `cover` is `all` (every page mapped or skipped) or `none`; `show` is `link` (page images in the HTML, opened from a source link, page keys `N3-4`) or `cite` (no images and no keys: named in words). A `cite` source with `cover: "all"` keeps its coverage duty (review 2, H3): the writer rows list its pages as "every point explained", and the judge folder gives the judge its text; the page check S3 cannot see it, because it has no keys. A document that is the unit's only deck goes in `deck`, not in `also`.
+- **`also`** are sources with a coverage duty besides the deck. Each gets a deck id of its own: `N<n>` for instructor notes, and any other free letter for a second required document. `cover` is `all` (every page mapped or skipped) or `none`; `show` is `link` (page images in the HTML, opened from a source link, page keys `N3-4`) or `cite` (no images and no keys: named in words). A `cite` source with `cover: "all"` keeps its coverage duty (review 2, H3): the writer rows list its pages as "every point explained" and name its text file (`src/<id>.txt`); the page check S3 cannot see it, because it has no keys. A document that is the unit's only deck goes in `deck`, not in `also`.
 - **`reference`** sources are extracted to text for the writers and cited in words. No images, no coverage duty.
 - **`practice`** lists the sheets that feed the unit, each with a short id (`T4`, `P20`) and the problem numbers the orchestrator read off the sheet. A sheet may feed two units; each problem is then claimed by one.
 - **`parts`** fixes the part file, slide range, id prefix, writer and wave. There are still at most three writers at a time (`writers` at the top level); a course runs in waves, and a writer thread carries on to the next unit of its wave sequence so it knows what earlier parts taught. Left out, `new-project.ts` hands parts to writers 1 to N in reading order, wave by wave.
-- **`papers`**: every past paper the plan uses. With `useAsQuestions` the user approved using its questions: `questions` lists each one (`q` as printed, `unit` that answers it, `marks`, `page` of the paper, optional `topic`). `COURSE_PLAN.md` shows the selection for approval, the scaffold puts each question in `practice.json` under the paper's id (`id`, default `PP<n>`) and in the writer rows, the judge folder gives its text, and CP7 refuses a release that lost one. A paper without `useAsQuestions` serves weight and question kinds only.
+- **`papers`**: every past paper the plan uses. With `useAsQuestions` the user approved using its questions: `questions` lists each one (`q` as printed, `unit` that answers it, `marks`, `page` of the paper, optional `topic`). `COURSE_PLAN.md` shows the selection for approval, the scaffold puts each question in `practice.json` under the paper's id (`id`, default `PP<n>`) and in the writer rows with its text file, and CP7 refuses a release that lost one. A paper without `useAsQuestions` serves weight and question kinds only.
 - **`precedence`**: the answer to call 2 "When the slides and the instructor notes disagree, which wins?": `slides-unless-notes-fuller` (recommended: the slides win unless the notes are clearly the fuller source for that point), `slides`, `notes` or `ask`. Either way the passage names the other version, and a slip in either is an erratum corrected in place.
 - **`writers`** (1 to 3) and each part's `writer` and `wave`: a writer number above `writers`, or one writer with two parts in one wave, is an error. Writer count and part count are independent.
 - **`inventory`**: the `inventory.json` the plan was made from (absolute, or relative to the plan). Every file in it must be a source or in `ignored`, so no file of the folder drops out unseen.
@@ -190,7 +192,7 @@ Composition uses poppler only (`pdfseparate`, `pdfunite`, both installed with th
 
 ## 3. Coverage model
 
-A page is complete when three lists are empty: syllabus topics in scope with no explaining section, slide points not present and explained, instructor-notes points not present and explained. "Explained" is defined by the explanation standard and judged by the rubric; the mechanical layer below finds where to look.
+A page is complete when three lists are empty: syllabus topics in scope with no explaining section, slide points not present and explained, instructor-notes points not present and explained. "Explained" is defined by the explanation standard and checked in the writer's final pass (spec section 12); the mechanical layer below finds where to look.
 
 ### 3.1 One mechanism for slides and notes pages
 
@@ -219,7 +221,7 @@ Spec section 6 (Recipe S) then reads "source point" where it says "slide point":
 - existing flags `unmapped`, `skipped`, `check`, `misplaced?` and `needs eyes` (a page that is a figure or a scan) keep their meaning at page level;
 - `AUDIT.md` gets one table per source after the slide tables, with the same Verdict column (`covered`, `covered elsewhere: <file:line>`, `gap: <what is missing>`).
 
-The score stays what it is today: a sort order for a reviewer, not a verdict. The judge still reads every source page of the range (the judge brief gains the notes PDF beside the deck).
+The score stays what it is today: a sort order for a reviewer, not a verdict. The writer still reads every source page of the range, the notes pages beside the deck.
 
 ### 3.3 The topic matrix
 
@@ -238,7 +240,7 @@ The score stays what it is today: a sort order for a reviewer, not a verdict. Th
 
 - **CP1 (error with `--strict`):** every topic has at least one section id that exists in a part of one of its units, or an `out` reason; an `open` topic is an error until decided. A topic with neither stops the publish; a scaffold still prints `dry run: no content yet.` because "no section claims it yet" and "waits for a decision" count as not written.
 - **CP7 (error):** the release check computes, from `course-plan.json` itself, every topic of the page's units and every sheet problem and selected paper question assigned to them, and requires each record in `topics.json` and `practice.json` with the plan's units and status. A record lost by the scaffold or an edit stops the release; the CP1 and CP3 totals can never shrink silently. An open or out topic with no unit yet is owed by every page. The scaffold records the approved plan's sha256 and path in `notes.config.ts` (`plan`); a missing project copy, an edited copy, or an approved plan that changed since the scaffold or the last sync is an error (verification review N2).
-- **Changing the plan later** (an open topic decided, a question added or moved): edit the approved `course-plan.json` outside the project, never the project copy; run `intake.ts plan` on it again (it writes the plan's sha256 into `COURSE_PLAN.md`), show `COURSE_PLAN.md` to the user, then run `new-project.ts --plan <approved plan> --page <id> --sync <project>` for each page. The sync refuses a plan edited after its `COURSE_PLAN.md` was rendered, rewrites only the project copy, the plan record and the two ledgers (keeping every topic's sections and every problem's question or drop reason), and lists what changed for the writers.
+- **Changing the plan later** (an open topic decided, a question added or moved): edit the approved `course-plan.json` in `<repo>/subjects/<course>-plan/`, never the project copy; run `intake.ts plan` on it again (it writes the plan's sha256 into `COURSE_PLAN.md`), show `COURSE_PLAN.md` to the user, then run `new-project.ts --plan <approved plan> --page <id> --sync <project>` for each page. The sync refuses a plan edited after its `COURSE_PLAN.md` was rendered, rewrites only the project copy, the plan record and the two ledgers (keeping every topic's sections and every problem's question or drop reason), and lists what changed for the writers.
 - **`ratings/coverage/TOPICS.md`**, written by `slide-audit.ts`: one row per topic with its unit, weight, the three source pages or slides that match its words best, the sections that claim it, the share of its content words found in them, and the number of questions in them. Flags: `unclaimed`; `no source` (no slide or notes page matches: the topic needs the textbook chapter or a user decision); `thin` (claimed, under 40 percent of its words found); `no question` (weight at or above the course median and no question in its sections).
 - The matrix is the first thing the orchestrator reads at step 7 of the procedure, before the slide audit, because an unclaimed topic is a hole no per-slide check can see.
 
@@ -249,8 +251,8 @@ A conflict is two sources of the course giving different facts, definitions, for
 - **In the notes.** State both versions with their sources as links, then say which one the notes follow and why: "The slide gives X ([Slide 12](#slide:M3-12)). The module notes give Y ([Module 3 notes, page 3](#slide:N3-3)). These notes use X, because ...". The default winner is the plan's `precedence`; the writer departs from it only for a slip, and says so.
 - **In the report.** Each writer hands in a conflicts table: the thing, source A with its key and wording, source B with its key and wording, the version followed, the reason, and whether an exam answer would change.
 - **In the project.** The orchestrator enters each row in `web-content/conflicts.json` (`id`, `section`, `a`, `b`, `follows`, `note`). **CP4 (error):** the named section exists and holds a `#slide:` link to both keys (a source shown as `cite` is named in words and its entry says so). The same rows are rendered to `CONFLICTS.md` in the project folder.
-- **To the user.** A conflict that changes an exam answer and that precedence does not settle (two definitions both in use, a formula with two conventions) goes to the user through the question tool before the part is judged. The others are reported in the final summary.
-- **Judging.** One line is added to the judge brief: for every conflict listed, check that both versions are on the page, that the choice has a reason, and that the worked numbers follow the chosen version throughout.
+- **To the user.** A conflict that changes an exam answer and that precedence does not settle (two definitions both in use, a formula with two conventions) goes to the user through the question tool before the part is published. The others are reported in the final summary.
+- **Before hand-in.** For every conflict in its table, the writer checks that both versions are on the page, that the choice has a reason, and that the worked numbers follow the chosen version throughout.
 
 ## 4. How non-slide sources show up in the study page
 
@@ -316,7 +318,7 @@ Rules for the writer (they go into the brief, section 8, and one paragraph of sp
 
 - a worked example in the text never uses a sheet problem's data (the sheet would stop being practice);
 - the writer's own questions take paths that no sheet problem and no worked example took, until every branch of table 1 has fired;
-- two sheet problems with one path both stay, and table 2 marks the second "from the course's sheet". Judges are told that such rows are not a path fault.
+- two sheet problems with one path both stay, and table 2 marks the second "from the course's sheet". Such rows are not a path fault.
 
 So the questions of a unit are: all its sheet problems, plus as many of the writer's own as the branch table still needs. A unit with rich sheets needs few of its own; a unit with none is written as today.
 
@@ -328,7 +330,7 @@ Reference by default: a lab sheet is a procedure at a machine, and its steps are
 
 Used three ways, all recorded in the plan:
 
-1. **Weight.** The orchestrator tags each paper question with a topic id and its marks, and the plan gives every unit its share of marks across the papers. Shares set the question targets of brief section 8 and pick the pilot sections. A topic that the papers never ask still gets full coverage.
+1. **Weight.** The orchestrator tags each paper question with a topic id and its marks, and the plan gives every unit its share of marks across the papers. Shares set the question targets of brief section 8. A topic that the papers never ask still gets full coverage.
 2. **Question kinds.** The forms the papers use ("true or false with justification", "reduce to normal form showing each step", "design question with calculations") go into brief section 8 under "Question kinds that must exist", unit by unit.
 3. **As questions,** when the user agreed in call 2: the plan lists each selected question under `papers[].questions` with its unit, marks and page, and the user approves that list in `COURSE_PLAN.md`. Rules 1 to 7 above, with the exam named. They go last in their chapter. A paper question that spans several units goes in the last of them.
 

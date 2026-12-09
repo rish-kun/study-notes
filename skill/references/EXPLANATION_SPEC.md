@@ -4,7 +4,7 @@ Binding for every writer of notes content. It is subject-agnostic; the Operating
 
 **How to use it.** Write with the recipes in sections 2 to 10. Imitate section 11, the model answer. Finish with section 12: eight steps in a fixed order, starting with the checker.
 
-**What v3 is for.** In two test rounds the writers fixed every finding and then made new ones of the same five kinds: a repeat, a claim that says too much, a long sentence, a letter with two meanings, a question that reruns a worked path. Each kind now has a recipe and a small table that the writer fills in and hands in.
+**What it guards against.** Five kinds of fault keep coming back in notes, even after every other fault is fixed: a repeat, a claim that says too much, a long sentence, a letter with two meanings, a question that reruns a worked path. Each one costs the student: time spent reading a thing twice, a false rule learned, a sentence that has to be read again, a symbol misread, practice that teaches nothing new. Each kind has a recipe and a small table that the writer fills in and hands in.
 
 **Never in a brief:** "concise", "compact", "tight", "terse", "succinct", "minimal prose", "drop the narration", "one line is enough", "get to the point", "no repeated numbers", or a word limit. Writers read these as permission to cut steps. To get shorter text, name the repeats and the sentences that fail the delete test.
 
@@ -197,7 +197,7 @@ A question tests whether the student can now do it alone. Its solution teaches i
 
 ### The path rule and its two tables
 
-A question that reruns a worked path teaches nothing new, and the judge limits two criteria to 7 for it. So plan the paths before writing the questions, in two tables that you hand in (section 12). Section 11 ends with both filled in for the model.
+A question that reruns a worked path teaches nothing new: the student practises a route they have already watched, and the branch the exam may ask about stays unpractised. So plan the paths before writing the questions, in two tables that you hand in (section 12). Section 11 ends with both filled in for the model.
 
 **Table 1: branches.** One row for every branch and exit of each procedure: each place in a steps card where something is chosen ("a new arrival ties the running process: no preemption"), each test in a piece of code, each way the procedure can end.
 
@@ -217,6 +217,7 @@ The rules the tables enforce:
 4. **One branch, one drill.** A branch that the text and one question have fired is not the main point of another question.
 5. **No working is copied.** No table row or run of steps in a solution matches one in the text (the checker's Q3).
 6. **A conceptual question asks for an argument the text has not made**, and its solution uses a case with numbers the notes have not used. An argument from the text with other numbers is the text again.
+7. **A table that follows a worked example's order is a rerun only when the question as a whole takes no new path.** When the question does take a new path, the table may stay, but check it against the places where repeats hide (section 8).
 
 Ways to change the path: a tie; an idle gap; the other side of a swap; a refusal at each gate in turn; a stall after some progress; a different pair of failed disks.
 
@@ -255,7 +256,7 @@ When the parts have different inputs, each part is a full Recipe N of its own.
 
 ## 6. Recipe S: how source points are covered
 
-Every point on every slide appears in the notes and is explained. **Source point** is the general word: a point of a slide, or of a page of a document the course plan gives the part with a coverage duty (instructor notes, keys such as `N3-4`). Everything this section and the rubric say of slide points holds for every source point.
+Every point on every slide appears in the notes and is explained. **Source point** is the general word: a point of a slide, or of a page of a document the course plan gives the part with a coverage duty (instructor notes, keys such as `N3-4`). Everything this standard says of slide points holds for every source point.
 
 1. **List the slide points first:** every bullet, label, number, picture element and footnote. Classify each (section 2).
 2. **Each point lands in a recipe part.** It never stands alone as a bullet copied into the notes.
@@ -286,7 +287,7 @@ A `{slides:...}` marker sits where that slide's content starts. The app's slide 
 
 ### The sentence guide
 
-It holds for every sentence the student reads: question parts, box bullets, Answer lines, table cells and figure notes included. Most long sentences of the second test round sat there.
+It holds for every sentence the student reads: question parts, box bullets, Answer lines, table cells and figure notes included. Long sentences hide there most often.
 
 1. **One idea per sentence.** A reason, a condition or an example may share the sentence with its claim. A second claim starts a new sentence.
 2. **About 25 words is the soft target.** Count when a sentence has two commas, a semicolon, a bracket or an "and" that joins two clauses. Over the target, split it at the join. A step line with its equation chain may run longer.
@@ -297,7 +298,7 @@ It holds for every sentence the student reads: question parts, box bullets, Answ
 7. **Exact where it matters.** Numbers are exact, conditions are stated in full ("strictly less than"), units are written. Bold is for a term at its definition, a step label and a final result.
 8. **Dashes.** No em dash, no en dash, and no double hyphen in prose. Code is exempt (`counter--`). When the slide's own token is a double hyphen, show it once in code so the student can match it.
 
-Two splits, on sentences from the second test round:
+Two splits, on sentences from real drafts:
 
 | Before | After | The move |
 | :- | :- | :- |
@@ -364,7 +365,7 @@ A **repeat** is a second telling in a form already used. The test: could this pa
 
 ### Where repeats hide
 
-The repeats of both test rounds sat in these places. Look in each one (section 12, step 3).
+Repeats hide most often in these places. Look in each one (section 12, step 3).
 
 - **The closing box.** A bullet that is already a sentence in the flow. Keep only general-form statements the flow has not given in that form. A box with no bullet left is not written.
 - **A pitfall box.** A rule stated again, or the idea box turned round. Keep mistakes only.
@@ -384,16 +385,31 @@ The repeats of both test rounds sat in these places. Look in each one (section 1
 
 ### Thin spots: shown or dropped
 
-The delete test has two sides. Space freed by a cut goes to what is still missing. Two kinds of gap came back in both rounds:
+The delete test has two sides. Space freed by a cut goes to what is still missing. Two kinds of gap are the most common:
 
 - **A count, or a "can still", "would", "wrongly", with no working.** Show it with one chain of working, or drop the sentence.
 - **An exit that is named and never followed** ("the request must wait", "the OS tests it again later"). Say with numbers what happens next.
+
+### Quick Revision, chapter openers and term cards
+
+- **A Quick Revision section** (`CONTENT_FORMAT.md` section 9) is recall, not teaching. Every cloze and item is a fact its chapter taught, with nothing new; every answer and number in it is right; every link lands on the section that teaches the point. A wrong fact in a recap teaches the wrong thing just before the exam: recompute its numbers as you recompute the chapter's.
+- **A chapter opener** is read with the first section after it, and **a term card** with the section that defines the term. Their wording follows that section exactly: a definition in a term card that differs from the text, or says more than it, is a wrong fact.
 
 ## 9. Figures and widgets
 
 A figure and the text beside it explain together. Neither points at the other for the missing part.
 
 **Placing a figure.** A figure sits where the thing it draws is built or first read from, and before the first line that reads a value off it. A chart that the working builds comes where it is complete, before anything is measured on it. One sentence directly before the figure says what it is for ("{{fig:id}} shows the same grid with each diagonal in its own colour"). No other text names a figure or a table the reader has not reached yet. When the figure belongs inside a worked example, write that example in the flow.
+
+**Keeping a figure beside the text** (`{pin:id}`, `CONTENT_FORMAT.md` section 8.8). The page can hold a figure in the side panel while the reader goes through the passage that reads it, so the reader does not scroll back to find it. Mark a passage this way when the reader has to look at the figure again and again while reading it:
+
+- a numerical, a trace or a walkthrough worked against one figure, where each step reads a path, a state or a value off it;
+- several paragraphs, or a question with its solution, that keep naming parts of one figure after it has scrolled away;
+- a later section that reads an earlier figure again. Its first paragraph names the figure with `{{fig:id}}` and says what to look at this time.
+
+Do not pin a figure that the text reads once and leaves, a passage that fits on one screen together with its figure, or a figure only because it looks important. The pin replaces nothing: the figure still sits where it is built or first read, with its sentence before it and its note after it, and the passage reads exactly as it would without the pin, because a reader on paper, on a phone or with the feature switched off sees only the inline figure. A passage keeps one figure beside it; when it needs two, pin the one its steps read from and link the other. End the pin where the text stops reading the figure: at the next heading, or with a lone `{pin:none}`.
+
+The test: cover the pinned figure and read the passage. If you never wanted to look across, remove the marker.
 
 **The figure note** (`:::explain`) has three parts and no word limit.
 
@@ -414,7 +430,7 @@ A note may repeat a fact from the text when it ties that fact to a place in the 
 
 ## 10. Claims: backed, or given their condition
 
-In both test rounds a section with every number right was capped at 5 out of 10, for three or four short sentences that said more than the page showed. Numbers get recomputed. Strong sentences get this check.
+A section with every number right still teaches something false when three or four short sentences say more than the page shows: the student learns the overclaim as a rule and uses it where it fails. A claim that holds only under a condition the sentence leaves out is a wrong fact, and so is a slide statement whose hedge the notes dropped. Numbers get recomputed. Strong sentences get this check.
 
 **The strong words.** all, every, each, any, no, none, never, always, only, whenever, forever, cannot, must, guaranteed, and every superlative (smallest, largest, shortest, best, worst, minimum, maximum, optimal). Add every count ("two reasons", "three mistakes"), every state word in an Answer (ready, blocked, safe, full), and every bullet of an idea box or a pitfall box.
 
@@ -433,8 +449,9 @@ In both test rounds a section with every number right was capped at 5 out of 10,
 - **Hold each Answer against the last row of its table**, word by word, and each figure note against its drawing.
 - **Count the counts.** "Two new tie rules" means two rules, both new.
 - **"Cannot" is not "does not".** A drawback is not an impossibility.
+- **Read it two ways.** A sentence with two natural readings, one true and one false, is rewritten so that only the true reading is left.
 
-The check on sentences from both rounds:
+The check on sentences from real drafts:
 
 | Claim as written | What the page or the slide says | Repair |
 | :- | :- | :- |
@@ -796,16 +813,17 @@ Do the steps in order. Each one ends with something you hand in with your reply.
 
 1. **Run the checker** from the project folder (the one holding `web-app/` and `web-content/`):
    `node web-app/scripts/explain-checks.ts <file> --claims`
-   Add `--abbrev CPU,OS` for short forms on the project's known list. Fix every `ERROR`. Fix every `warn`, or write one line that says why it stands. Go through every `judge` line (R1 and R2 are repeat candidates): cut the repeat, or note which view it is. Run it again until it prints 0 errors. *Hand in: the last count line, and your line for each warning or judge item that stands.*
+   Add `--abbrev CPU,OS` for short forms on the project's known list. Fix every `ERROR`. Fix every `warn`, or write one line that says why it stands. Go through every `read` line (R1 and R2 are repeat candidates, F4 a figure note with nothing named to find): resolve each by reading, then cut the repeat or fix the note, or note which view it is. Run it again until it prints 0 errors. *Hand in: the last count line, and your line for each warning or read item that stands.*
 2. **Claims** (section 10). Go down the `claim` list the checker printed. It already lists every sentence, box bullet and Answer line with one of these words: always, never, only, every, any, all, none, both, cannot, must, exactly, at most, at least, the same, still, each, no, whenever, forever, guaranteed, smallest, largest, shortest, longest, minimum, maximum, best, worst, optimal. Do not search for those words again. Search yourself only for what the checker cannot see: a hedge on the slide (may, can, usually, often, some) whose sentence in the notes dropped it; a state change said without a listed word ("the request waits", "it is now safe"); every count; the state words in Answers. *Hand in: the claim table.*
 3. **Repeats** (section 8). Write down the six to ten main ideas of the section. Search for each one's key word or number, and mark every place as home, view, reference or repeat. Then look in every place of the list "Where repeats hide". *Hand in: one line per idea (home; views; repeats cut).*
 4. **Paths** (section 5). Fill in table 1 and table 2. Fix any branch that nothing fires, any two rows with the same path, and any conceptual question whose argument the text already makes. *Hand in: both tables.*
 5. **Names** (section 7). Fill in the names table. Fix any name with two rows, any thing with two names, and any "Defined at" that comes after "First used at". *Hand in: the table.*
 6. **Sentences** (section 7). Read every question part, box bullet, Answer line, table cell and figure note, then the prose. Split each sentence that is over the target or that stacks nouns. *Hand in: the number of sentences you split.*
 7. **Numbers and checks** (section 4). Recompute every number twice, the second time by another route where one exists. Point at the source of every number in a prose sentence. For each check, write the mistake it would catch. *Hand in: the numbers recomputed, any erratum, and one "fails if" line per check.*
-8. **Cold read, then the checker again.** Read the section top to bottom as the student in section 1, with the slides beside you. At each heading ask: does it open with a plain sentence, do C1, C2, C3, C4 and C6 come in that order, and does each block sit where the reader first needs it (section 3)? Fix every place where you stop. Then run step 1 again, because the fixes of steps 2 to 7 can break a rule. *Hand in: the final count line, the slide-to-heading map, and anything in this standard you found unclear.*
+8. **Cold read, then the checker again.** Read the section top to bottom as the student in section 1, with the slides beside you. At each heading ask: does it open with a plain sentence, do C1, C2, C3, C4 and C6 come in that order, and does each block sit where the reader first needs it (section 3)? Fix every place where you stop. Then cover one worked solution and redo it from the notes above it, once with its own inputs and once with inputs that make a different rule fire (a tie, an idle gap, the other pair of failed disks); fix whatever you had to guess. Then run step 1 again, because the fixes of steps 2 to 7 can break a rule. *Hand in: the final count line, the slide-to-heading map, and anything in this standard you found unclear.*
+   For each `{pin:}` marker, do the cover test of section 9 and check that the pin ends where the text stops reading the figure.
 
-**Passing.** Only `RUBRIC.md` defines a pass: 9.0 or more, no criterion below 8, no cap, for every section, in every round. Nothing in this standard lowers that line for a later round, a short section or a deadline. A repair of the sentence or number behind a cap counts only after a fresh judge has scored the section again.
+**Done.** A part is done when every section in it, each Quick Revision included, meets this standard on its own: the checker prints 0 errors, every hand-in of steps 1 to 8 is ready, and the cold read and the redo found no stop. A good average over the part does not make up for one section that falls short. Nothing in this standard is relaxed for a later fix, a short section or a deadline. A fix of one sentence or one number is followed by steps 1 and 8 again on that section.
 
 ## About this document
 

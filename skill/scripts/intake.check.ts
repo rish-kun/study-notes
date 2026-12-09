@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { BRIEF_HEADERS, BROWSER_QA, pageStoragePrefix, practiceItems, previewLines, previewText, renderPlan, resolveInputs, validatePlan } from './intake.ts';
+import { BRIEF_HEADERS, BROWSER_QA, cloudFolder, pageStoragePrefix, practiceItems, previewLines, previewText, problemText, renderPlan, resolveInputs, validatePlan } from './intake.ts';
 import type { CoursePlan } from './intake.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -302,8 +302,20 @@ try {
     fs.mkdirSync(path.dirname(pf), { recursive: true });
     fs.writeFileSync(pf, JSON.stringify(plan, null, 1));
     const out = path.join(root, 'proj');
-    const r = node([path.join(HERE, 'new-project.ts'), '--plan', pf, '--page', 'probe', '--out', out, '--tmp-prefix', 'intake-check-proj']);
-    ok('scaffold: new-project runs on the probe plan', r.status === 0, r.out);
+    // W1: the published HTML may go to a OneDrive folder (--output-dir); the project may not
+    const pubDir = path.join(root, 'OneDrive-Pub');
+    fs.mkdirSync(pubDir, { recursive: true });
+    const r = node([path.join(HERE, 'new-project.ts'), '--plan', pf, '--page', 'probe', '--out', out, '--output-dir', pubDir, '--tmp-prefix', 'intake-check-proj']);
+    ok('scaffold: new-project runs on the probe plan (W1 with --output-dir in a OneDrive folder)', r.status === 0, r.out);
+    const cloudOut = path.join(root, 'OneDrive-Test', 'proj');
+    const rc = node([path.join(HERE, 'new-project.ts'), '--plan', pf, '--page', 'probe', '--out', cloudOut, '--tmp-prefix', 'intake-check-proj']);
+    ok('W1 new-project refuses an --out inside a OneDrive folder and writes nothing', rc.status === 1 && /inside OneDrive or a cloud storage folder/.test(rc.out) && !fs.existsSync(cloudOut), rc.out);
+    fs.mkdirSync(path.join(root, 'OneDrive-Real'), { recursive: true });
+    fs.symlinkSync(path.join(root, 'OneDrive-Real'), path.join(root, 'plain-link'));
+    const rl = node([path.join(HERE, 'new-project.ts'), '--plan', pf, '--page', 'probe', '--out', path.join(root, 'plain-link', 'proj'), '--tmp-prefix', 'intake-check-proj']);
+    ok('W1 new-project checks --out by its real path (a symlink into OneDrive is refused)', rl.status === 1 && /inside OneDrive or a cloud storage folder/.test(rl.out), rl.out);
+    const rp = node([path.join(HERE, 'intake.ts'), 'plan', pf, '--out', path.join(root, 'OneDrive-Plan', 'COURSE_PLAN.md')]);
+    ok('W1 intake.ts plan refuses to write COURSE_PLAN.md inside a OneDrive folder', rp.status === 1 && /inside OneDrive or a cloud storage folder/.test(rp.out) && !fs.existsSync(path.join(root, 'OneDrive-Plan', 'COURSE_PLAN.md')), rp.out);
     const practice = JSON.parse(fs.readFileSync(path.join(out, 'web-content', 'practice.json'), 'utf8'));
     ok('H1 the ledger keeps Tutorial 4 Q1 to Q4 across two units', Object.keys(practice.T4.problems).join() === '1,2,3,4' && practice.T4.unitOf['1'] === 'M3' && practice.T4.unitOf['4'] === 'M4' && practice.T4.units.join() === 'M3,M4', JSON.stringify(practice));
     ok('H4 the ledger holds the paper question with its unit and marks', practice.PP1?.problems['1'] === '' && practice.PP1.unitOf['1'] === 'M4' && practice.PP1.marks['1'] === 6, JSON.stringify(practice));
@@ -333,21 +345,12 @@ try {
     ok('N5 the scaffold rows and the brief template have the same table headers, in order', Object.values(BRIEF_HEADERS).every((h) => tplText.includes(`${h[0]}\n${h[1]}`) && rows.includes(`${h[0]}\n${h[1]}`)), rows);
     ok('N5 a part row has its cells in the template order', /\| `part1` \| 1 \| 1 \| M3 slides 1 to 2 \| the slides only \| `p3-` \| `p3-[a-z0-9-]+` \|/.test(rows), rows);
 
-    // N1: a real publish refuses parts never accepted, also with no promotions.jsonl, unless --allow-unjudged
-    const pub = (extra: string[]) => node([path.join(out, 'web-app', 'scripts', 'publish.ts'), '--expect', 'a'.repeat(64), ...extra], out);
-    const r0 = pub([]);
-    ok('N1 no promotions.jsonl: a real publish refuses every unaccepted part', r0.status === 1 && /REFUSED accepted packets: never accepted: part1, part2 \(no ratings\/promotions\.jsonl at all\)/.test(r0.out), r0.out);
-    const md1 = path.join(out, 'web-content', 'part1.md');
-    const tex1 = path.join(out, 'tex', 'parts', 'part1.tex');
-    fs.mkdirSync(path.join(out, 'ratings'), { recursive: true });
-    fs.writeFileSync(path.join(out, 'ratings', 'promotions.jsonl'), `${JSON.stringify({ part: 'part1', packet: path.join(root, 'no-packet'), label: 'r1', manifest: '', files: { [md1]: shaOf(md1), [tex1]: shaOf(tex1) } })}\n`);
-    const r1 = pub([]);
-    ok('N1 a promotions.jsonl with no entry for part2 refuses part2', r1.status === 1 && /REFUSED accepted packets: never accepted: part2 \(no accepted packet in ratings\/promotions\.jsonl\)/.test(r1.out), r1.out);
-    rmrf(path.join(out, 'ratings', 'promotions.jsonl'));
-    const r2 = pub(['--allow-unjudged']);
-    ok('N1 --allow-unjudged passes the acceptance gate with a WARN line', /WARN  accepted packets: --allow-unjudged: publishing part1, part2/.test(r2.out) && !/never accepted/.test(r2.out), r2.out);
+    // N1: a release has no review gate: a real publish of the scaffold is refused by its content checks only
+    const r0 = node([path.join(out, 'web-app', 'scripts', 'publish.ts'), '--expect', 'a'.repeat(64)], out);
+    ok('N1 a real publish of the unwritten scaffold is refused by check-content, with no accepted-packet gate', r0.status === 1 && /REFUSED check-content --strict --slides failed/.test(r0.out) && !/accepted packet|promotions\.jsonl|unjudged/i.test(r0.out), r0.out.slice(-1500));
     const dry = node([path.join(out, 'web-app', 'scripts', 'publish.ts'), '--dry-run'], out);
-    ok('N1 a dry run only notes the unaccepted parts', /note  accepted packets: not accepted yet: part1, part2/.test(dry.out) && !/FAIL  accepted packets/.test(dry.out), dry.out.slice(0, 1500));
+    ok('N1 a dry run of the scaffold mentions no review packets', !/accepted packet|promotions\.jsonl|unjudged/i.test(dry.out) && /^dry run: /m.test(dry.out), dry.out.slice(-1500));
+    ok('W1 the generated AGENTS.md keeps working files out of OneDrive and names no review rounds', /never in OneDrive or the course folder/.test(agents) && !/judge|pilot|promot|snapshot|rubric|\bround/i.test(agents.split(root).join('<tmp>')), agents);
 
     // N2: an open topic decided later: approved plan edited, plan step again, then --sync
     const tj = path.join(out, 'web-content', 'topics.json');
@@ -380,6 +383,21 @@ try {
     ok('N2 --sync refuses a page whose units changed', /scaffold a new project for a page whose units changed/.test(sync(pf2).out));
   }
 
+  /* ---------------------------------------------------------- W1: working files never in OneDrive; problemText */
+  {
+    ok('W1 cloudFolder: ~/Library/CloudStorage is cloud storage', !!cloudFolder(path.join(os.homedir(), 'Library', 'CloudStorage', 'OneDrive-X', 'a')));
+    ok('W1 cloudFolder: a folder named onedrive (any case) is cloud storage', !!cloudFolder(path.join(root, 'onedrive-lower', 'x', 'y')));
+    ok('W1 cloudFolder: /tmp and the repo are not', cloudFolder(path.join(root, 'plain', 'x')) === null && cloudFolder(SKILL) === null);
+    const course = path.join(root, 'w1-course');
+    makePdf(path.join(course, 'Lecture 1.pdf'), ['Intro page one', 'Intro page two']);
+    const invOut = path.join(root, 'OneDrive-Inv', 'intake');
+    const ri = node([path.join(HERE, 'intake.ts'), 'inventory', course, '--out', invOut]);
+    ok('W1 intake.ts inventory refuses an --out inside a OneDrive folder', ri.status === 1 && /inside OneDrive or a cloud storage folder/.test(ri.out) && !fs.existsSync(invOut), ri.out);
+    ok('problemText: finds Q2 and stops at Q3', problemText('Tutorial 4\nQ1. First.\nQ2. Given x = 3, find y.\n   (a) y when x is 4\nQ3. Third.\n', '2') === 'Q2. Given x = 3, find y.\n   (a) y when x is 4');
+    ok('problemText: "2b" finds problem 2', (problemText('1. a\n2. b and c\n3. d\n', '2b') || '').startsWith('2. b'));
+    ok('problemText: missing number gives null', problemText('1. a\n', '7') === null);
+  }
+
   /* ---------------------------------------------------------- M7, L2: the documents agree with the code */
   {
     const skill = fs.readFileSync(path.join(SKILL, 'SKILL.md'), 'utf8');
@@ -390,6 +408,10 @@ try {
     const gate = /`(dry run: no content yet\.)`/.exec(skill)?.[1] ?? '';
     ok('L2 the empty gate marker in SKILL.md is the one publish.ts prints at the start of a line', !!gate && pub.includes(`\`${gate} Every step passed except`) && /a line that starts `dry run: no content yet\.`/.test(skill));
     ok('L2 SKILL.md names the precedence question and its default value', /slides-unless-notes-fuller/.test(skill));
+    ok('W1 SKILL.md keeps every working file out of OneDrive and the plan in the repo', /never in OneDrive/.test(skill) && /<repo>\/subjects\/<course>-plan\//.test(skill));
+    const refs = ['SKILL.md', 'references/WRITER_BRIEF_TEMPLATE.md', 'references/COURSE_INTAKE.md'].map((f) => [f, fs.readFileSync(path.join(SKILL, f), 'utf8')] as const);
+    ok('W1 SKILL.md, the brief template and COURSE_INTAKE.md all carry the OneDrive rule', refs.every(([, t]) => /OneDrive/.test(t)), refs.filter(([, t]) => !/OneDrive/.test(t)).map(([f]) => f).join(', '));
+    ok('R0 SKILL.md names no review rounds', !/judge|pilot|promot|rubric|snapshot/i.test(skill));
     const tpl = fs.readFileSync(path.join(SKILL, 'references', 'WRITER_BRIEF_TEMPLATE.md'), 'utf8');
     ok('M6 the brief template no longer uses N for both writers and the last part', !/<<N\b/.test(tpl) && /<<WRITERS/.test(tpl) && /<<LAST PART/.test(tpl));
   }
