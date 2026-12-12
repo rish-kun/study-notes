@@ -1,0 +1,59 @@
+% Diagrams-only source for part16 (Lecture 20, Closure Properties of CFLs).
+% Notes text lives only in web-content/part16.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l20-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part16
+% Check the TikZ alone with: tex/build-part.sh part16 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l20-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l20-start-rules}{The new start rules for union, concatenation and star (L20-3 to L20-5): S chooses S1 or S2; S produces S1 followed by S2; S produces S1 followed by S again, or the empty string.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=11mm, every node/.style={inner sep=2pt},
+  b/.style={text=accent, font=\sffamily\small\bfseries}]
+  \node[font=\sffamily\small\bfseries] at (0,1.0) {union};
+  \node[b] (u) at (0,0) {$S$};
+  \node (u1) at (-0.9,-1.1) {$S_1$}; \node (u2) at (0.9,-1.1) {$S_2$};
+  \draw[line width=0.6pt] (u) -- (u1); \draw[line width=0.6pt, dashed] (u) -- (u2);
+  \node[text=muted, align=center] at (0,-2.0) {one child:\\$S_1$ or $S_2$};
+  \node[font=\sffamily\small\bfseries] at (4,1.0) {concatenation};
+  \node[b] (c) at (4,0) {$S$} child {node {$S_1$}} child {node {$S_2$}};
+  \node[text=muted] at (4,-2.0) {$S_1$ then $S_2$};
+  \node[font=\sffamily\small\bfseries] at (8.6,1.0) {star};
+  \node[b] at (8,0) {$S$}
+    child {node {$S_1$}}
+    child {node[b] {$S$}
+      child {node {$S_1$}}
+      child {node[b] {$S$}
+        child {node {$S_1$}}
+        child {node[b] {$S$} child {node {$\varepsilon$}}}}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l20-product}{The product of the PDA N for $0^n1^n$ and the DFA M for an even number of 0s (L20-7, L20-8): the 7 reachable pair states, with the accepting pair (f, e) in green.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={ellipse, draw=ink, line width=0.7pt, minimum width=15mm, minimum height=9mm, inner sep=1pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (s) at (0,0) {$(p_0, e)$};
+  \node[st] (pe) at (3.4,0) {$(p, e)$};
+  \node[st] (po) at (7.6,0) {$(p, o)$};
+  \node[st] (re) at (3.4,-3.0) {$(r, e)$};
+  \node[st] (ro) at (7.6,-3.0) {$(r, o)$};
+  \node[acc] (fe) at (3.4,-5.6) {$(f, e)$};
+  \node[st] (fo) at (7.6,-5.6) {$(f, o)$};
+  \draw[->, line width=0.7pt] (-1.4,0) -- (s);
+  \draw[->, line width=0.7pt] (s) -- node[above] {$\varepsilon, \varepsilon \mid z_0$} (pe);
+  \draw[->, line width=0.7pt] (pe) to[bend left=18] node[above, align=center] {$0, z_0 \mid 0z_0$\\$0, 0 \mid 00$} (po);
+  \draw[->, line width=0.7pt] (po) to[bend left=18] node[below] {$0, 0 \mid 00$} (pe);
+  \draw[->, line width=0.7pt] (pe) -- node[left] {$1, 0 \mid \varepsilon$} (re);
+  \draw[->, line width=0.7pt] (po) -- node[right] {$1, 0 \mid \varepsilon$} (ro);
+  \draw[->, line width=0.7pt] (re.200) .. controls +(200:1.4) and +(160:1.4) .. (re.160) node[pos=0.5, left] {$1, 0 \mid \varepsilon$};
+  \draw[->, line width=0.7pt] (ro.20) .. controls +(20:1.4) and +(-20:1.4) .. (ro.-20) node[pos=0.5, right] {$1, 0 \mid \varepsilon$};
+  \draw[->, okgreen, line width=0.8pt] (re) -- node[left, text=ink] {$\varepsilon, z_0 \mid z_0$} (fe);
+  \draw[->, line width=0.7pt] (ro) -- node[right] {$\varepsilon, z_0 \mid z_0$} (fo);
+\end{tikzpicture}
+\end{diagram}

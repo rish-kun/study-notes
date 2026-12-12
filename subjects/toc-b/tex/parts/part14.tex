@@ -1,0 +1,94 @@
+% Diagrams-only source for part14 (Lecture 18, Equivalence of CFG and PDA: CFG to PDA).
+% Notes text lives only in web-content/part14.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l18-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part14
+% Check the TikZ alone with: tex/build-part.sh part14
+
+\begin{diagram}{l18-intermediate}{The intermediate string $01A1A0$ of L18-6 split into the matched prefix $01$, already compared with the input $011011$, and the part $A1A0$ kept on the stack with $A$ on top.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.6cm, minimum height=0.6cm},
+  red/.style={cell, fill=warnlight, draw=warnred},
+  blu/.style={cell, fill=accentlight, draw=accent}]
+  \node[font=\sffamily\small\bfseries] at (4.2,2.9) {intermediate string};
+  \node[text=warnred] (pre) at (3.6,2.3) {$01$};
+  \node[text=accent] (rest) at (4.8,2.3) {$A1A0$};
+  % stack, drawn as a column, top up
+  \node[font=\sffamily\small\bfseries] at (0.6,-1.75) {stack};
+  \foreach \s [count=\i from 0] in {A,1,A,0} {
+    \node[blu] at (0.6,0.6-\i*0.6) {$\s$};
+  }
+  \node[anchor=west, text=accent] at (1.0,0.6) {top};
+  % input tape
+  \node[font=\sffamily\small\bfseries] at (7.8,-1.05) {input};
+  \foreach \s [count=\i from 0] in {0,1,1,0,1,1} {
+    \ifnum\i<2 \node[red] at (6.3+\i*0.6,-0.4) {$\s$};
+    \else \node[cell] at (6.3+\i*0.6,-0.4) {$\s$};
+    \fi
+  }
+  \node[draw=ink, line width=0.7pt, rounded corners=3pt, fill=fillgray, align=center] (fc) at (3.8,-0.4) {finite\\ control};
+  \draw[->, ink, line width=0.7pt] (fc.west) -- (1.0,0.6);
+  \draw[->, ink, line width=0.7pt] (fc.east) -- (7.5,-0.4);
+  \draw[->, warnred, line width=0.6pt, dashed] (pre.south) .. controls (4.5,1.3) and (6.3,1.0) .. (6.6,0.0) node[pos=0.55, above right] {matched};
+  \draw[->, accent, line width=0.6pt, dashed] (rest.south) .. controls (4.0,1.4) and (1.8,1.6) .. (0.95,0.75);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18-split-form}{The sentential form $00122201PQ0QQ12$ of L18-8 split at the first variable: the terminal prefix (matched input) and the stack symbols, with $P$ on top.}
+\begin{tikzpicture}[font=\sffamily\small,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.55cm, minimum height=0.55cm},
+  blu/.style={cell, fill=accentlight, draw=accent}]
+  \foreach \s [count=\i from 0] in {0,0,1,2,2,2,0,1} { \node[cell, fill=fillgray] at (\i*0.55,0) {$\s$}; }
+  \foreach \s [count=\i from 0] in {P,Q,0,Q,Q,1,2} {
+    \pgfmathtruncatemacro{\x}{0}
+    \node[blu] at (4.4+\i*0.55,0) {$\s$};
+  }
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, ink, line width=0.6pt] (-0.25,-0.4) -- (4.1,-0.4) node[midway, below=7pt] {terminals: matched input};
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, accent, line width=0.6pt] (4.15,-0.4) -- (8.0,-0.4) node[midway, below=7pt, text=accent] {stack symbols};
+  % the stack as a column
+  \node[font=\sffamily\small\bfseries] at (10.0,1.0) {stack};
+  \foreach \s [count=\i from 0] in {P,Q,0,Q,Q,1,2} {
+    \node[blu] at (10.0,0.4-\i*0.55) {$\s$};
+  }
+  \node[anchor=west, text=accent] at (10.35,0.4) {top};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18-wcwr-pda}{The two state PDA of L18-18 for $S \to aSa \mid bSb \mid c$: the start edge from $p$ to $q$, three expand loops on $q$ and three match loops on $q$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=1cm}]
+  \node[st] (p) at (0,0) {$p$};
+  \node[st] (q) at (4.2,0) {$q$};
+  \draw[->, ink, line width=0.7pt] (-1.3,0) -- (p);
+  \draw[->, ink, line width=0.7pt] (p) -- node[above] {$\varepsilon, \varepsilon \mid S$} (q);
+  \draw[->, accent, line width=0.7pt] (q) to[out=60, in=120, looseness=8] node[above, align=center, text=accent] {$\varepsilon, S \mid aSa$\\ $\varepsilon, S \mid bSb$\\ $\varepsilon, S \mid c$} (q);
+  \draw[->, okgreen, line width=0.7pt] (q) to[out=-60, in=-120, looseness=8] node[below, align=center, text=okgreen] {$a, a \mid \varepsilon$\\ $b, b \mid \varepsilon$\\ $c, c \mid \varepsilon$} (q);
+  \node[text=accent, anchor=west] at (5.4,0.9) {expand (b)};
+  \node[text=okgreen, anchor=west] at (5.4,-0.9) {match (c)};
+  \node[anchor=south] at (2.1,0.35) {};
+  \node[text=muted, anchor=north] at (2.1,-0.35) {start (a)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l18-abcba-stack}{The stack of the L18-18 PDA after each of the 9 moves on $abcba$, top drawn up, with the unread input under each column.}
+\begin{tikzpicture}[font=\sffamily\small,
+  vc/.style={draw=accent, fill=accentlight, line width=0.6pt, minimum width=0.55cm, minimum height=0.5cm, inner sep=0pt},
+  tc/.style={draw=ink, fill=fillgray, line width=0.6pt, minimum width=0.55cm, minimum height=0.5cm, inner sep=0pt}]
+  \def\Sname{S}
+  \foreach \k/\stk/\inp in {0/{}/abcba, 1/{S}/abcba, 2/{a,S,a}/abcba, 3/{S,a}/bcba, 4/{b,S,b,a}/bcba, 5/{S,b,a}/cba, 6/{c,b,a}/cba, 7/{b,a}/ba, 8/{a}/a, 9/{}/{$\varepsilon$}} {
+    \pgfmathsetmacro{\x}{\k*1.3}
+    \node[text=muted] at (\x,2.6) {move \k};
+    \draw[muted, line width=0.5pt] (\x-0.4,-0.27) -- (\x+0.4,-0.27);
+    \def\n{0}
+    \foreach \s [count=\i] in \stk { \xdef\n{\i} }
+    \foreach \s [count=\i] in \stk {
+      \pgfmathsetmacro{\y}{(\n-\i)*0.5}
+      \ifx\s\Sname \node[vc] at (\x,\y) {$\s$};
+      \else \node[tc] at (\x,\y) {$\s$};
+      \fi
+    }
+    \node[anchor=north] at (\x,-0.45) {\inp};
+  }
+  \node[anchor=east] at (-0.6,-0.65) {unread:};
+\end{tikzpicture}
+\end{diagram}

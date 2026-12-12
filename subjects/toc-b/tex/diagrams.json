@@ -1,0 +1,30 @@
+{
+  "prefixes": [
+    "l12-",
+    "l14-",
+    "l15-",
+    "l16-",
+    "l17-",
+    "l18-",
+    "l19-",
+    "l20-",
+    "l21-",
+    "l22-",
+    "l23-"
+  ],
+  "partPrefixes": {
+    "part9": "l12-",
+    "part10": "l14-",
+    "part11": "l15-",
+    "part12": "l16-",
+    "part13": "l17-",
+    "part14": "l18-",
+    "part15": "l19-",
+    "part16": "l20-",
+    "part17": "l21-",
+    "part18": "l22-",
+    "part19": "l23-"
+  },
+  "build": "/tmp/tocbnotes-diagrams",
+  "out": "../web-content/diagrams"
+}

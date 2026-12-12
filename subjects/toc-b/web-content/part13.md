@@ -1,0 +1,689 @@
+# Pushdown Automaton {slides:L17-1} {#l17-pushdown-automaton}
+
+Page A proved that $\{0^n1^n \mid n \ge 0\}$ is not regular: a finite automaton has finitely many states, so it cannot count an unbounded number of 0s and then check the 1s against them. [Part 9](#l12-designing-cfgs) gave a grammar that generates this language easily. This chapter builds the matching machine: a finite automaton with one extra piece of memory, a stack.
+
+## The Pushdown Automaton Model {slides:L17-2} {#l17-pda-formal-definition}
+
+A finite automaton remembers only which state it is in. To check $0^n1^n$ it would need a separate state for every possible count of 0s, and there are infinitely many counts. The fix is to give the automaton memory that can grow.
+
+[Slide 2](#slide:L17-2) describes the idea in three steps.
+
+- **Add a memory device.** The slide writes: **We can augment a finite automaton by adding in a memory device for the automaton to store extra information.** The memory is unbounded, so it can hold a count of any size.
+- **Let moves depend on it.** The automaton bases each move on **both the current symbol being read and values stored in memory**, not on the input symbol alone.
+- **Let moves change it.** With each move the automaton can **issue commands to the memory device**, for example add new data or change existing data.
+
+The kind of memory decides what the new machine can do. A pushdown automaton uses a stack as its unbounded memory.
+
+### A Stack Added to an NFA {slides:L17-3} {#l17-stack}
+
+A **stack** is a pile of symbols. To **push** is to put a symbol on top, and to **pop** is to take the top symbol off; you may also look at the top symbol. The symbol put on last is the first one taken off, like a pile of plates. The symbols below the top cannot be read until everything above them is popped.
+
+A **pushdown automaton** (PDA) is a nondeterministic finite automaton (NFA) from page A, with its states, its nondeterministic choices and its ε moves, plus a stack. The slide writes: **PDAs are like NFAs but have an extra component known as stack.** It is nondeterministic like an NFA: from one situation it may have several moves, and it accepts when some sequence of choices accepts.
+
+The slide gives the reason the stack matters: **The unbounded stack provides additional memory beyond the finite amount available in the control.** So **the stack allows PDA to recognize some non-regular languages**. For $0^n1^n$, the PDA pushes one symbol for each 0 and pops one for each 1. The stack height is the count, and it can grow as large as the input needs. "Some" is the slide's word: a stack helps with matching counts in this nested way, but not with every language.
+
+### One Move of a PDA {slides:L17-4} {#l17-one-move}
+
+[Slide 4](#slide:L17-4) lists the parts: **A PDA has an input tape, a finite set of states and an unbounded stack.** At any point of a run, the PDA:
+
+- is in some state $p$;
+- reads some input symbol $a_i$, the $i$-th symbol of the input;
+- can access the topmost element of the stack, and only that one.
+
+{slides:L17-5}
+
+[Slide 5](#slide:L17-5) adds that the stack has an alphabet of its own: **We allow the stack to have a different alphabet (usually denoted as Γ).** $\Gamma$ (capital gamma) is the **stack alphabet**; $\Sigma$ stays the input alphabet. They may differ: a PDA for $0^n1^n$ might read 0s and 1s but push a marker $X$. Given an input $w$, one move of the PDA does three things:
+
+1. **Reads** $a_i$ from $w$, where $a_i \in \Sigma \cup \{\varepsilon\}$. Reading $\varepsilon$ means reading nothing: the move does not use up an input symbol. (The slides write the empty string as ∈; it is $\varepsilon$ throughout these notes.)
+2. **Goes** from state $p$ to state $q$.
+3. **Replaces** the topmost element of the stack, $X$, with $Y$, where $X$ and $Y$ are stack symbols.
+
+{slides:L17-6}
+
+[Slide 6](#slide:L17-6) writes such a move as $(p, a_i, X) \to (q, Y)$: in state $p$, reading $a_i$, with $X$ on top of the stack, go to state $q$ and put $Y$ in place of $X$. The left triple is what the PDA looks at; the right pair is what it does.
+
+### Transitions and Their Labels {slides:L17-7} {#l17-transitions}
+
+A move has to be written down precisely, both as mathematics and on a drawing. [Slide 7](#slide:L17-7) splits it into an input and an output.
+
+- **The input is a triple** (state, input symbol, stack symbol): a state $p$, a symbol $a_i \in \Sigma_\varepsilon$, and a symbol $X \in \Gamma_\varepsilon$. Here $\Sigma_\varepsilon$ means $\Sigma \cup \{\varepsilon\}$ and $\Gamma_\varepsilon$ means $\Gamma \cup \{\varepsilon\}$.
+- **The output is a pair** (state, stack string): a state $q$ and a string $Y \in \Gamma^*$, so $Y$ may be several stack symbols or none.
+
+These notes write one transition as $\delta(p, a, X) = (q, \gamma)$, or, since a PDA may have several moves from one triple, as $(q, \gamma) \in \delta(p, a, X)$. The pushed string $\gamma$ is written with its leftmost symbol on top of the stack. On a diagram, the edge from $p$ to $q$ carries the label "$a, X \mid \gamma$": read $a$, pop $X$, push $\gamma$. {{fig:l17-label}} reads one label.
+
+:::diagram l17-label
+One PDA edge from $p$ to $q$ labelled $a, X \mid \gamma$: read $a$ from the input, pop $X$ from the stack, push the string $\gamma$, leftmost symbol on top.
+:::
+
+:::explain
+The edge goes from state $p$ to state $q$. Read its label in three parts: before the comma is the input symbol read, between the comma and the bar is the stack symbol popped, after the bar is the string pushed. The example below the edge, "$0, z_0 \mid 0z_0$", pops $z_0$ and pushes $0z_0$, so $0$ ends on top of $z_0$. Find the part of that label that leaves the stack one symbol taller.
+:::
+
+{slides:L17-8}
+
+[Slide 8](#slide:L17-8) explains what the empty string means in each place.
+
+- **$X = \varepsilon$: pushing $Y$ onto the stack.** The move pops nothing, so $Y$ is simply placed on top. For example "$\varepsilon, \varepsilon \mid z_0$" pushes $z_0$ without reading or popping anything.
+- **$Y = \varepsilon$: popping $X$ from the stack.** The move pushes nothing back, so $X$ is removed. For example "$1, 0 \mid \varepsilon$" reads a 1 and removes a 0 from the top.
+
+Two more cases follow from these, and the example machine uses both. If $Y = X$, the move pops $X$ and pushes it back: the stack is unchanged ("$c, 0 \mid 0$"). If $Y$ is longer, such as $Y = 0X$, the move pops $X$ and pushes $0X$: one $0$ is added on top of $X$ ("$0, 0 \mid 00$").
+
+### The Picture of a Move {slides:L17-9} {#l17-move-picture}
+
+[Slide 9](#slide:L17-9) draws one move as a before and after picture, redrawn in {{fig:l17-move}}.
+
+:::diagram l17-move
+One move of a PDA (L17-9): before, the finite control is in state $p$, the head reads $a_i$ and $X$ is on top of the stack; after, the control is in $q$, the head is on $a_{i+1}$ and $Y$ has replaced $X$.
+:::
+
+:::explain
+The left half is before the move and the right half after it. Start at the finite control: the state is $p$ on the left and $q$ on the right. Then follow the head: it reads $a_i$ on the left and has moved on to $a_{i+1}$ on the right. Last, look at the blue top cell of the stack: $X$ before, $Y$ after. Find the one part of the machine that the move cannot look at: every stack cell below the top.
+:::
+
+The slide draws a small double arrow marked $t$ beside each stack. It shows that the top, and only the top, moves up and down as symbols are pushed and popped.
+
+{slides:L17-10}
+
+[Slide 10](#slide:L17-10) sums up. Each transition:
+
+- **is based on the current input symbol and the top of the stack**, as in the left half of {{fig:l17-move}};
+- **optionally pops the top of the stack**, which is the case $X \ne \varepsilon$;
+- **optionally pushes new symbols onto the stack**, which is the case $Y \ne \varepsilon$.
+
+The slide adds: **Initially, the stack holds a special symbol $z_0$ that indicates the bottom of the stack.** The **bottom marker** $z_0$ lets a machine notice an empty stack: when $z_0$ is on top, nothing else is left. In the slides' example the stack starts empty and the first move, "$\varepsilon, \varepsilon \mid z_0$", puts $z_0$ there before any input is read. So "initially" means from the first move on, and every machine in this chapter starts that way.
+
+### The Formal Definition {slides:L17-11} {#l17-six-tuple}
+
+The pieces above make a precise definition. The slide writes: **A PDA consist of 6 tuple $(Q, \Sigma, \Gamma, \delta, q_0, F)$**, where:
+
+- $Q$ is the finite set of states;
+- $\Sigma$ is the input alphabet;
+- $\Gamma$ is the stack alphabet;
+- $\delta \subseteq (Q \times (\Sigma \cup \{\varepsilon\}) \times \Gamma_\varepsilon) \times (Q \times \Gamma^*)$ is the **transition relation**;
+- $q_0$ is the start state;
+- $F \subseteq Q$ is the set of accept states.
+
+$\delta$ is a relation, a set of pairs (input triple, output pair), and not a function. One input triple may be paired with several outputs, which is the nondeterminism of an NFA. Each member $((p, a, X), (q, \gamma))$ of $\delta$ is one edge "$a, X \mid \gamma$" from $p$ to $q$. The 6 tuple has no separate entry for $z_0$: here the machine pushes $z_0$ itself with its first move. Part 15 uses a 7 tuple that lists $z_0$ as a seventh entry, with the same meaning.
+
+## Example: A PDA for 0^n c^2 1^n {slides:L17-12} {#l17-example}
+
+Here is the slides' worked design problem, from [Slide 12](#slide:L17-12). It asks for a PDA for
+
+$$
+L = \{0^n c^2 1^n \mid n \ge 1\}
+$$
+
+the strings with $n$ zeros, then exactly two $c$s, then $n$ ones, for some $n \ge 1$. For example $0cc1$ and $000cc111$ are in $L$. $00cc1$ is not, because its counts differ, and $0c1$ is not, because it has one $c$.
+
+The plan in words: push one $0$ onto the stack for every input $0$, and check the two $c$s without touching the count. Then pop one $0$ for every input $1$, and accept when the 0s on the stack and the 1s of the input run out together.
+
+{slides:L17-13..18}
+
+:::steps Building the PDA, slide by slide {#l17-build}
+Each step adds the edges that one slide adds. The names are the slides' own: the start state is $S$, and the states after it are $q_0$, $q_1$, $q_3$ and $q_4$.
+
+1. **Put the bottom marker down** ([Slide 13](#slide:L17-13)). An edge $S \to q_0$ labelled "$\varepsilon, \varepsilon \mid z_0$": read nothing, pop nothing, push $z_0$. The stack, empty at the start, now holds $z_0$.
+2. **Count the first 0** ([Slide 14](#slide:L17-14)). A loop on $q_0$ labelled "$0, z_0 \mid 0z_0$": with $z_0$ on top, read a $0$, pop $z_0$ and push $0z_0$. One $0$ now sits on $z_0$.
+3. **Count every further 0** ([Slide 15](#slide:L17-15)). A second loop on $q_0$, "$0, 0 \mid 00$": with a $0$ on top, read a $0$ and push one more. The two loops differ only in what they find on top.
+4. **Read the first c** ([Slide 16](#slide:L17-16)). An edge $q_0 \to q_1$ labelled "$c, 0 \mid 0$": read a $c$, pop the top $0$ and push it back. The stack is unchanged, but the move needs a $0$ on top, so at least one $0$ must have been read.
+5. **Read the second c** ([Slide 17](#slide:L17-17)). An edge $q_1 \to q_3$ labelled "$c, 0 \mid 0$", again leaving the stack unchanged. $q_1$ has no other move, so the input must have exactly two $c$s here.
+6. **Match the first 1** ([Slide 17](#slide:L17-17)). An edge $q_3 \to q_4$ labelled "$1, 0 \mid \varepsilon$": read a $1$ and pop one $0$.
+7. **Match every further 1** ([Slide 18](#slide:L17-18)). A loop on $q_4$ labelled "$1, 0 \mid \varepsilon$": each further $1$ pops one more $0$.
+8. **Finish** ([Slide 20](#slide:L17-20)). When the 0s are used up, $z_0$ is on top. The empty stack version adds a loop on $q_4$ labelled "$\varepsilon, z_0 \mid \varepsilon$", which pops $z_0$ and leaves the stack empty.
+:::
+
+[Slide 17](#slide:L17-17) draws the state after $q_1$ twice: its left panel calls it $q_2$, and its right panel and every later slide call it $q_3$. It is one state, and these notes use $q_3$; there is no state $q_2$. {{fig:l17-machine}} shows the finished machine of [Slide 20](#slide:L17-20), empty stack version.
+
+:::diagram l17-machine
+The PDA for $0^n c^2 1^n$ accepting by empty stack (L17-20, left), with a numbered badge on each edge for the step that adds it.
+:::
+
+:::explain
+Start at $S$, where the arrow from nowhere enters, and follow the states to the right and down: $S$, $q_0$, $q_1$, $q_3$, $q_4$. Each label reads "input, pop $\mid$ push". The two loops on $q_0$ push, the two $c$ edges leave the stack as it is, and the edges into and around $q_4$ pop. Find the only edge that reads nothing and pops $z_0$: the loop with badge 8 on $q_4$, which empties the stack.
+:::
+
+As a 6 tuple, the machine is
+
+$$
+(\{S, q_0, q_1, q_3, q_4\},\ \{0, c, 1\},\ \{0, z_0\},\ \delta,\ S,\ \emptyset)
+$$
+
+The start state is $S$ here: in the definition $q_0$ names the start state, but this machine calls its second state $q_0$, so its start state is $S$. $F$ is empty because this version accepts by empty stack. $\delta$ has eight members, one per edge:
+
+| Edge | Member of $\delta$ |
+| :- | :- |
+| $S \to q_0$ | $((S, \varepsilon, \varepsilon), (q_0, z_0))$ |
+| loop on $q_0$ | $((q_0, 0, z_0), (q_0, 0z_0))$ |
+| loop on $q_0$ | $((q_0, 0, 0), (q_0, 00))$ |
+| $q_0 \to q_1$ | $((q_0, c, 0), (q_1, 0))$ |
+| $q_1 \to q_3$ | $((q_1, c, 0), (q_3, 0))$ |
+| $q_3 \to q_4$ | $((q_3, 1, 0), (q_4, \varepsilon))$ |
+| loop on $q_4$ | $((q_4, 1, 0), (q_4, \varepsilon))$ |
+| loop on $q_4$ | $((q_4, \varepsilon, z_0), (q_4, \varepsilon))$ |
+
+### Running 000cc111 {slides:L17-13} {pin:l17-machine} {#l17-run}
+
+The slides animate the machine on $000cc111$, one picture per move. To write a run down without pictures we need a snapshot of everything that matters. A **configuration** is a triple $(q, w, \gamma)$: the state $q$, the part $w$ of the input not yet read, and the stack $\gamma$ written top first. One move from configuration $C$ to configuration $C'$ is written $C \vdash C'$. Keep {{fig:l17-machine}} in view: each row of the run uses one of its edges.
+
+**Given.** The machine of {{fig:l17-machine}}; the input $000cc111$; the start configuration $(S, 000cc111, \varepsilon)$: state $S$, nothing read, empty stack.
+
+**Find.** The run of the machine until it stops, and whether it accepts by empty stack.
+
+**Method.** In each configuration, find the edge whose input symbol matches the next unread symbol (or is $\varepsilon$) and whose pop symbol matches the top of the stack; apply it.
+
+Read the first two rows like this. Move 1 uses the edge $S \to q_0$, "$\varepsilon, \varepsilon \mid z_0$": nothing is read, and $z_0$ is pushed on the empty stack. Move 2 uses the loop "$0, z_0 \mid 0z_0$": the first $0$ is read, $z_0$ is popped and $0z_0$ pushed, so the stack is $0z_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(q_0, 000cc111, z_0)$ | $\varepsilon, \varepsilon \mid z_0$: push $z_0$ |
+| 2 | $(q_0, 00cc111, 0z_0)$ | $0, z_0 \mid 0z_0$: first $0$ counted |
+| 3 | $(q_0, 0cc111, 00z_0)$ | $0, 0 \mid 00$: second $0$ counted |
+| 4 | $(q_0, cc111, 000z_0)$ | $0, 0 \mid 00$: third $0$ counted |
+| 5 | $(q_1, c111, 000z_0)$ | $c, 0 \mid 0$: first $c$, stack unchanged |
+| 6 | $(q_3, 111, 000z_0)$ | $c, 0 \mid 0$: second $c$, stack unchanged |
+| 7 | $(q_4, 11, 00z_0)$ | $1, 0 \mid \varepsilon$: first $1$ pops a $0$ |
+| 8 | $(q_4, 1, 0z_0)$ | $1, 0 \mid \varepsilon$: second $1$ pops a $0$ |
+| 9 | $(q_4, \varepsilon, z_0)$ | $1, 0 \mid \varepsilon$: third $1$ pops the last $0$ |
+| 10 | $(q_4, \varepsilon, \varepsilon)$ | $\varepsilon, z_0 \mid \varepsilon$: pop the bottom marker |
+
+So the run is $(S, 000cc111, \varepsilon) \vdash \dots \vdash (q_4, \varepsilon, \varepsilon)$ in 10 moves: the whole input is read and the stack is empty. {{fig:l17-run-stack}} shows the stack after every move, as the slides' animation does.
+
+:::diagram l17-run-stack
+The stack of the PDA after each of the 10 moves on 000cc111 (L17-13 to L17-18), with the input symbol read by each move written below its column.
+:::
+
+:::explain
+Each column is the stack after one move, top at the top, and the symbol under the column is what that move read. Follow the height: it grows by one for each $0$, stays flat across the two $c$s, and shrinks by one for each $1$. The amber column is the last move, which pops $z_0$ and leaves nothing. Find the two columns that are equal to the column before them: they belong to the two $c$ moves.
+:::
+
+**Check.** Count the moves by the structure of the machine instead of by rows: 1 move to push $z_0$, 3 pushes for the three 0s, 2 moves for the two $c$s, 3 pops for the three 1s and 1 move to pop $z_0$. That is $1 + 3 + 2 + 3 + 1 = 10$ moves. The stack height also checks out: after move 6 it holds 3 zeros and $z_0$, and 3 pops leave $z_0$ alone.
+
+**Answer.** The PDA **accepts $000cc111$ by empty stack** after 10 moves.
+
+On [Slide 18](#slide:L17-18) the right panel shows the stack as $z_0$ alone while the head still points at the third $1$. By the slides' own pictures, the head points at the next symbol to read, so before the third $1$ is read the stack is still $0z_0$, as in move 8. The panel shows the stack one move early.
+
+:::widget pda-run preset=l17-0nc21n-stack input=000cc111
+Step through the ten moves and name the edge of the figure before each one fires; then try 0000cc1111 and watch the stack reach four 0s.
+:::
+
+## Acceptance by Empty Stack and by Final State {slides:L17-19} {#l17-acceptance}
+
+An NFA accepts when it ends in an accept state. A PDA has a second thing that can signal "done": its stack. The slides define two ways to accept, and each gives a different machine for the same language.
+
+[Slide 19](#slide:L17-19) defines both.
+
+- **Acceptance by empty stack.** The slide writes: **While reading the entire string, if the stack becomes empty, then the string is accepted, else invalid.** The PDA accepts $w$ when some run reads all of $w$ and ends with an empty stack. The state does not matter.
+- **Acceptance by final state.** The slide writes: **While reading the entire string, if the PDA reaches to one of the accept states, then the string is accepted, else invalid.** The PDA accepts $w$ when some run reads all of $w$ and ends in a state of $F$. The stack does not matter.
+
+In both, the test is made **after the whole input is read**. A stack that empties, or an accept state that is passed, while input is still left does not accept: the machine must still read the rest. "Becomes empty" also means the run empties the stack itself; the empty stack before the first move does not count. That is the convention of these notes and of the `pda-run` widget, and the slides' machines need it, since they start with an empty stack. The slides state the start in two versions: [Slide L17-10](#slide:L17-10) says the stack initially holds $z_0$, while the pictures from [Slide L17-13](#slide:L17-13) on start with an empty stack and push $z_0$ with the first move. These notes follow the pictures.
+
+"Accept" here is said of a PDA and one string. A PDA **recognizes** a language: the set of strings it accepts, in its one acceptance mode. A grammar does neither: it **generates** its language.
+
+### Two Machines for One Language {slides:L17-20} {#l17-two-machines}
+
+[Slide 20](#slide:L17-20) shows the $0^nc^21^n$ PDA both ways. The two machines share every edge up to $q_4$ and differ only in how they finish, as {{fig:l17-endings}} shows.
+
+:::diagram l17-endings
+The two endings of the $0^n c^2 1^n$ PDA (L17-20): by empty stack, a loop on $q_4$ that pops $z_0$; by final state, an edge from $q_4$ to the accept state $A$ that leaves $z_0$ in place.
+:::
+
+:::explain
+Both halves start at $q_4$ with its loop "$1, 0 \mid \varepsilon$". On the left, follow the second loop "$\varepsilon, z_0 \mid \varepsilon$": it pops the bottom marker, and the empty stack accepts. On the right, follow the edge "$\varepsilon, z_0 \mid z_0$" to the double circle $A$: it pops $z_0$ and pushes it back, so the stack keeps $z_0$, and the green accept state accepts. Find the one part of the stack the right half never removes.
+:::
+
+- **Empty stack version.** At $q_4$, the move $\delta(q_4, \varepsilon, z_0) = (q_4, \varepsilon)$ pops $z_0$. On $000cc111$ this is move 10 of the run, and the stack is empty after it.
+- **Final state version.** The machine adds a state $A$ with $F = \{A\}$, and the move $\delta(q_4, \varepsilon, z_0) = (A, z_0)$. On $000cc111$, move 10 becomes $(q_4, \varepsilon, z_0) \vdash (A, \varepsilon, z_0)$: the input is read and the state is $A$, so it accepts, with $z_0$ still on the stack.
+
+Both moves fire only when $z_0$ is on top, that is, when every pushed $0$ has been popped by a $1$. So both versions accept exactly the strings with as many 1s as 0s, as $L$ requires. They are two machines for one language, and they must never be mixed in one answer: the empty stack machine has no accept state, and the final state machine does not empty its stack.
+
+The same two moves give a general way to turn one kind of machine into the other, for machines that push $z_0$ first and pop it only at the very end. This conversion is an addition to the slides.
+
+:::steps Switching between the two acceptance modes {#l17-convert-steps}
+The machine pushes $z_0$ with its first move and touches $z_0$ again only in its finishing moves.
+
+1. **Empty stack to final state.** Add a new state $A$ and make $F = \{A\}$. Replace every finishing move $\delta(q, \varepsilon, z_0) = (q', \varepsilon)$ by $\delta(q, \varepsilon, z_0) = (A, z_0)$.
+2. **Final state to empty stack.** Add a new state $E$ and make $F$ empty. From every accept state $f$, add $\delta(f, \varepsilon, \varepsilon) = (E, \varepsilon)$. At $E$, add one popping loop $\delta(E, \varepsilon, X) = (E, \varepsilon)$ for every stack symbol $X$, $z_0$ included, so $E$ can empty any stack.
+:::
+
+Step 2 empties the stack only after an accept state is reached, so it accepts exactly when the original machine reached $F$ with the input read. The condition matters: if the original machine could pop $z_0$ in the middle of a run, the new machine could empty its stack too early. The textbooks avoid this by first giving the machine a fresh bottom marker below $z_0$.
+
+:::widget pda-run preset=l17-0nc21n-final input=0cc1
+Run the final state version on 0cc1 and watch the last move go to A with z0 still on the stack; then switch the preset to l17-0nc21n-stack and compare the last move.
+:::
+
+:::pitfall Mistakes with acceptance
+- **Accepting when the stack empties early.** It is tempting to stop as soon as the stack is empty. On $0cc111$ the empty stack machine pops $z_0$ after $0cc1$, but $11$ is still unread and no move reads a $1$ with an empty stack, so $0cc111$ is rejected.
+- **Mixing the two modes.** It is tempting to say the final state machine "accepts because the stack is empty". Its stack still holds $z_0$ in state $A$. Name the mode, and check the one condition that mode uses.
+- **Forgetting $z_0$ in a pop.** It is tempting to write the 1 loop as "$1, \varepsilon \mid \varepsilon$". That reads a $1$ without popping anything, so the machine would accept $0cc111$ by reading the extra 1s with an unchanged stack.
+:::
+
+## Questions on Pushdown Automata {slides:L17-12} {#l17-questions}
+
+These questions trace the slides' machine on rejected strings, design PDAs for new languages, and switch between the two acceptance modes.
+
+:::question Three rejected strings {#l17-q-rejects}
+Run the PDA of Slide 20 on each string, in both acceptance modes, and say where each run stops and why the string is rejected.
+
+- **(a)** $00cc1$.
+- **(b)** $0c1$.
+- **(c)** $0cc111$.
+:::
+
+:::solution
+**Given.** The PDA of Slide 20: $S \to q_0$ on "$\varepsilon, \varepsilon \mid z_0$"; loops on $q_0$ "$0, z_0 \mid 0z_0$" and "$0, 0 \mid 00$"; $q_0 \to q_1$ and $q_1 \to q_3$ on "$c, 0 \mid 0$"; $q_3 \to q_4$ and a loop on $q_4$ on "$1, 0 \mid \varepsilon$". Empty stack version: loop on $q_4$ "$\varepsilon, z_0 \mid \varepsilon$". Final state version: $q_4 \to A$ on "$\varepsilon, z_0 \mid z_0$", $F = \{A\}$. A configuration is $(q, w, \gamma)$, stack top first; the machine has at most one move in each configuration.
+
+**Find.** (a), (b), (c): where each run stops, and the reason for rejection.
+
+**Method.** Apply the one move that fits until no move fits; a run accepts only if it has read all the input and then meets its mode's condition.
+
+**(a) $00cc1$.** Read the first two rows like this. Move 1 pushes $z_0$ without reading. Move 2 reads the first $0$ with $z_0$ on top, using "$0, z_0 \mid 0z_0$".
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(q_0, 00cc1, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(q_0, 0cc1, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(q_0, cc1, 00z_0)$ | $0, 0 \mid 00$ |
+| 4 | $(q_1, c1, 00z_0)$ | $c, 0 \mid 0$ |
+| 5 | $(q_3, 1, 00z_0)$ | $c, 0 \mid 0$ |
+| 6 | $(q_4, \varepsilon, 0z_0)$ | $1, 0 \mid \varepsilon$ |
+
+The input is read, but a $0$ is on top. The loop "$1, 0 \mid \varepsilon$" needs a $1$, and the finishing move needs $z_0$ on top, so no move fits. The run stops in $(q_4, \varepsilon, 0z_0)$: the stack is not empty and the state is not $A$. Rejected in both modes.
+
+**(b) $0c1$.**
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(q_0, 0c1, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(q_0, c1, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(q_1, 1, 0z_0)$ | $c, 0 \mid 0$ |
+
+$q_1$ has one move, which reads a $c$. The next symbol is $1$, so no move fits, and the run stops in $(q_1, 1, 0z_0)$ with input unread. Rejected in both modes.
+
+**(c) $0cc111$.**
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(q_0, 0cc111, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(q_0, cc111, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(q_1, c111, 0z_0)$ | $c, 0 \mid 0$ |
+| 4 | $(q_3, 111, 0z_0)$ | $c, 0 \mid 0$ |
+| 5 | $(q_4, 11, z_0)$ | $1, 0 \mid \varepsilon$ |
+| 6 | $(q_4, 11, \varepsilon)$ in the empty stack version, $(A, 11, z_0)$ in the final state version | the finishing move, the only one that fits with $z_0$ on top |
+
+In both versions $11$ is still unread. With an empty stack no move can fire, and $A$ has no moves at all. The run stops before reading the whole input. Rejected in both modes.
+
+**Check.**
+
+- (a): $00cc1$ has two 0s and one 1, so one $0$ must stay on the stack: the run ends with $0z_0$.
+- (b): the language needs exactly two $c$s, and the machine has one edge per $c$; with one $c$ the run cannot reach $q_3$.
+- (c): $0cc111$ has one 0 and three 1s, so the 0s run out after the first $1$; two 1s are left with nothing to pop.
+
+**Answer.** (a) **Rejected**: stuck in $(q_4, \varepsilon, 0z_0)$, a $0$ left on the stack. (b) **Rejected**: stuck in $q_1$ reading a $1$. (c) **Rejected**: the stack empties, or $A$ is reached, with $11$ still unread.
+:::
+
+:::question A PDA for a^n b^2n {#l17-q-anb2n}
+Design a PDA, accepting by empty stack, for $\{a^nb^{2n} \mid n \ge 1\}$. Draw it as a list of edges in the "$a, X \mid \gamma$" form, then trace it on $aabbbb$ and on $aabbb$, and say whether each is accepted.
+:::
+
+:::solution
+**Given.** The language $\{a^nb^{2n} \mid n \ge 1\}$: $n$ $a$s followed by twice as many $b$s. Acceptance by empty stack; the stack starts empty.
+
+**Find.** A PDA, and its runs on $aabbbb$ and $aabbb$.
+
+**Method.** Push two stack symbols $A$ for every $a$, and pop one $A$ for every $b$; pop $z_0$ when the $A$s run out.
+
+1. **The edges.**
+   - $S \to p$: "$\varepsilon, \varepsilon \mid z_0$", push the bottom marker.
+   - loop on $p$: "$a, z_0 \mid AAz_0$" and "$a, A \mid AAA$", two $A$s per $a$.
+   - $p \to r$: "$b, A \mid \varepsilon$", the first $b$ pops one $A$.
+   - loop on $r$: "$b, A \mid \varepsilon$", each further $b$ pops one $A$.
+   - loop on $r$: "$\varepsilon, z_0 \mid \varepsilon$", pop $z_0$ when every $A$ is gone.
+2. **The run on $aabbbb$.** Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads the first $a$ with $z_0$ on top, pops $z_0$ and pushes $AAz_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, aabbbb, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, abbbb, AAz_0)$ | $a, z_0 \mid AAz_0$ |
+| 3 | $(p, bbbb, AAAAz_0)$ | $a, A \mid AAA$: pop one $A$, push three, net two more |
+| 4 | $(r, bbb, AAAz_0)$ | $b, A \mid \varepsilon$ |
+| 5 | $(r, bb, AAz_0)$ | $b, A \mid \varepsilon$ |
+| 6 | $(r, b, Az_0)$ | $b, A \mid \varepsilon$ |
+| 7 | $(r, \varepsilon, z_0)$ | $b, A \mid \varepsilon$ |
+| 8 | $(r, \varepsilon, \varepsilon)$ | $\varepsilon, z_0 \mid \varepsilon$ |
+
+The input is read and the stack is empty: accepted.
+
+3. **The run on $aabbb$.**
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, aabbb, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, abbb, AAz_0)$ | $a, z_0 \mid AAz_0$ |
+| 3 | $(p, bbb, AAAAz_0)$ | $a, A \mid AAA$ |
+| 4 | $(r, bb, AAAz_0)$ | $b, A \mid \varepsilon$ |
+| 5 | $(r, b, AAz_0)$ | $b, A \mid \varepsilon$ |
+| 6 | $(r, \varepsilon, Az_0)$ | $b, A \mid \varepsilon$ |
+
+Now an $A$ is on top and no input is left. "$b, A \mid \varepsilon$" needs a $b$, and "$\varepsilon, z_0 \mid \varepsilon$" needs $z_0$ on top. No move fits: rejected.
+
+**Check.** After the $a$s the stack holds $2 \times 2 = 4$ $A$s. $aabbbb$ has 4 $b$s, so $4 - 4 = 0$ $A$s remain and $z_0$ is exposed; $aabbb$ has 3 $b$s, so $4 - 3 = 1$ $A$ remains, which blocks the finishing move.
+
+**Answer.** The PDA of step 1 **accepts $aabbbb$** in 8 moves by empty stack and **rejects $aabbb$**, stuck in $(r, \varepsilon, Az_0)$.
+:::
+
+:::question A PDA that must guess: ww^R {#l17-q-wwr}
+Design a PDA, accepting by final state, for $\{ww^R \mid w \in \{0, 1\}^*\}$, where $w^R$ is $w$ written backwards. Trace it on $0110$ and explain why it rejects $010$.
+:::
+
+:::solution
+**Given.** The language $\{ww^R \mid w \in \{0,1\}^*\}$: even-length palindromes such as $0110$, and the empty string. Acceptance by final state.
+
+**Find.** A PDA, an accepting run on $0110$, and the reason $010$ is rejected.
+
+**Method.** Push every symbol of the first half; guess the middle with an $\varepsilon$ move; then pop one matching symbol for each symbol of the second half; accept when $z_0$ is on top again. The machine cannot see where the middle is, so it guesses, as an NFA guesses.
+
+1. **The edges.**
+   - $S \to p$: "$\varepsilon, \varepsilon \mid z_0$".
+   - loops on $p$: "$0, X \mid 0X$" and "$1, X \mid 1X$" for each $X \in \{z_0, 0, 1\}$: push what is read, whatever is on top.
+   - $p \to r$: "$\varepsilon, \varepsilon \mid \varepsilon$", the guess "the middle is here".
+   - loops on $r$: "$0, 0 \mid \varepsilon$" and "$1, 1 \mid \varepsilon$": pop a matching symbol.
+   - $r \to A$: "$\varepsilon, z_0 \mid z_0$", with $F = \{A\}$.
+2. **The accepting run on $0110$.** Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads $0$ and pushes it on $z_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, 0110, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, 110, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(p, 10, 10z_0)$ | $1, 0 \mid 10$ |
+| 4 | $(r, 10, 10z_0)$ | guess the middle: $\varepsilon, \varepsilon \mid \varepsilon$ |
+| 5 | $(r, 0, 0z_0)$ | $1, 1 \mid \varepsilon$ |
+| 6 | $(r, \varepsilon, z_0)$ | $0, 0 \mid \varepsilon$ |
+| 7 | $(A, \varepsilon, z_0)$ | $\varepsilon, z_0 \mid z_0$ |
+
+The input is read and the state is $A$: accepted. Other branches guess the middle elsewhere and get stuck, which does not matter, since one accepting run is enough.
+
+3. **Why $010$ is rejected.** A branch that guesses the middle after $k$ symbols pushes $k$ symbols and must then pop exactly $k$ symbols to reach $z_0$ before $A$. So it needs $3 - k = k$ symbols after the guess, that is $2k = 3$. No whole number $k$ satisfies this, so every branch either has input left when it reaches $z_0$ or never reaches $z_0$. No branch accepts.
+
+**Check.** In the run on $0110$ the two popped symbols, $1$ then $0$, are the pushed symbols $0$, $1$ in reverse order: the second half $10$ is the first half $01$ backwards.
+
+**Answer.** The PDA of step 1 **accepts $0110$** by the branch that guesses the middle after two symbols, and **rejects $010$** because a string of odd length cannot be split into $w$ and $w^R$ of equal length.
+:::
+
+:::question A PDA for equal numbers of 0s and 1s {#l17-q-equal}
+The PDA below accepts by empty stack. Its edges: $S \to p$ on "$\varepsilon, \varepsilon \mid z_0$"; loops on $p$: "$0, z_0 \mid 0z_0$", "$0, 0 \mid 00$", "$0, 1 \mid \varepsilon$", "$1, z_0 \mid 1z_0$", "$1, 1 \mid 11$", "$1, 0 \mid \varepsilon$", "$\varepsilon, z_0 \mid \varepsilon$".
+
+- **(a)** Write it as a 6 tuple.
+- **(b)** Trace it on $1001$ and on $100$, and say what the stack holds in words.
+:::
+
+:::solution
+**Given.** The edges listed in the question; states $S$ (start) and $p$; acceptance by empty stack.
+
+**Find.** (a) The 6 tuple. (b) The runs on $1001$ and $100$, and the meaning of the stack.
+
+**Method.** The tuple lists states, input alphabet, stack alphabet, the transition relation, the start state and the accept states; the runs apply the edges whose read and pop symbols fit.
+
+**(a) The 6 tuple.** $(\{S, p\}, \{0, 1\}, \{0, 1, z_0\}, \delta, S, \emptyset)$, with $F$ empty because the machine accepts by empty stack, and $\delta$ the 8 members:
+
+1. $((S, \varepsilon, \varepsilon), (p, z_0))$
+2. $((p, 0, z_0), (p, 0z_0))$ and $((p, 0, 0), (p, 00))$
+3. $((p, 0, 1), (p, \varepsilon))$
+4. $((p, 1, z_0), (p, 1z_0))$ and $((p, 1, 1), (p, 11))$
+5. $((p, 1, 0), (p, \varepsilon))$
+6. $((p, \varepsilon, z_0), (p, \varepsilon))$
+
+**(b) The runs.** The stack holds the surplus: $k$ copies of $0$ when $k$ more 0s than 1s have been read, $k$ copies of $1$ in the opposite case, and only $z_0$ when the counts are equal. A symbol that differs from the top cancels one surplus symbol.
+
+Run on $1001$. Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads $1$ with $z_0$ on top and pushes $1z_0$: one more 1 than 0s.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, 1001, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, 001, 1z_0)$ | $1, z_0 \mid 1z_0$ |
+| 3 | $(p, 01, z_0)$ | $0, 1 \mid \varepsilon$: cancels the 1 |
+| 4 | $(p, 1, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 5 | $(p, \varepsilon, z_0)$ | $1, 0 \mid \varepsilon$: cancels the 0 |
+| 6 | $(p, \varepsilon, \varepsilon)$ | $\varepsilon, z_0 \mid \varepsilon$ |
+
+The input is read and the stack is empty: accepted.
+
+Run on $100$:
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, 100, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, 00, 1z_0)$ | $1, z_0 \mid 1z_0$ |
+| 3 | $(p, 0, z_0)$ | $0, 1 \mid \varepsilon$: cancels the 1 |
+| 4 | $(p, \varepsilon, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+
+Now a $0$ is on top and no input is left. The only move that reads nothing, "$\varepsilon, z_0 \mid \varepsilon$", needs $z_0$ on top, so the run stops with $0z_0$. One other branch exists: in configuration 3 it pops $z_0$ instead, reaching $(p, 0, \varepsilon)$, and then no move can read the last $0$ from an empty stack. No branch accepts: rejected.
+
+**Check.**
+
+- (a): $\delta$ has one member per edge, and the question lists $1 + 6 + 1 = 8$ edges.
+- (b): $1001$ has $2 - 2 = 0$ surplus, matching $z_0$ alone after move 5. $100$ has two 0s and one 1, a surplus of $2 - 1 = 1$, matching the one $0$ above $z_0$ after move 4.
+
+**Answer.** (a) $(\{S, p\}, \{0, 1\}, \{0, 1, z_0\}, \delta, S, \emptyset)$ with the 8 members listed. (b) It **accepts $1001$** in 6 moves and **rejects $100$**, stuck with $0z_0$. The stack holds the surplus of the more frequent symbol, so the language is all strings with equal numbers of 0s and 1s, the empty string included.
+:::
+
+:::question Switching acceptance modes {#l17-q-convert}
+The PDA for $\{a^nb^{2n} \mid n \ge 1\}$ has the edges $S \to p$ on "$\varepsilon, \varepsilon \mid z_0$"; loops on $p$ "$a, z_0 \mid AAz_0$" and "$a, A \mid AAA$"; $p \to r$ and a loop on $r$, both "$b, A \mid \varepsilon$"; and a loop on $r$ "$\varepsilon, z_0 \mid \varepsilon$". It accepts by empty stack.
+
+- **(a)** Convert it into a PDA that accepts the same language by final state, and run the new machine on $ab$.
+- **(b)** Convert your answer to (a) back into an empty stack machine with the general recipe (a new state $E$ that empties the stack), and say which move empties the stack on $abb$.
+:::
+
+:::solution
+**Given.** The empty stack PDA of the question. Its only move that touches $z_0$ after the first is the finishing loop $\delta(r, \varepsilon, z_0) = (r, \varepsilon)$.
+
+**Find.** (a) A final state version and its run on $ab$. (b) An empty stack version built back from (a), and the emptying move on $abb$.
+
+**Method.** Empty stack to final state: replace each finishing pop of $z_0$ by a move to a new accept state that keeps $z_0$. Final state to empty stack: from each accept state, an $\varepsilon$ move to a new state $E$ that pops every stack symbol.
+
+**(a) To final state.**
+
+1. Add the state $F_a$ and set $F = \{F_a\}$.
+2. Replace the loop "$\varepsilon, z_0 \mid \varepsilon$" on $r$ by the edge $r \to F_a$ labelled "$\varepsilon, z_0 \mid z_0$".
+3. Run on $ab$. Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads $a$ and turns $z_0$ into $AAz_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, ab, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, b, AAz_0)$ | $a, z_0 \mid AAz_0$ |
+| 3 | $(r, \varepsilon, Az_0)$ | $b, A \mid \varepsilon$ |
+
+An $A$ is on top with no input left, so the edge to $F_a$, which needs $z_0$ on top, cannot fire. The run stops in $r$, not in $F_a$: rejected, which is right, since $ab$ has one $b$ and needs two.
+
+**(b) Back to empty stack.**
+
+1. Add the state $E$ and make $F$ empty.
+2. From the accept state $F_a$ add the edge $F_a \to E$ labelled "$\varepsilon, \varepsilon \mid \varepsilon$".
+3. At $E$ add the popping loops "$\varepsilon, z_0 \mid \varepsilon$" and "$\varepsilon, A \mid \varepsilon$", one per stack symbol.
+4. On $abb$: after the three moves of (a) with one more $b$, the machine is in $(r, \varepsilon, z_0)$. It moves to $(F_a, \varepsilon, z_0)$, then to $(E, \varepsilon, z_0)$, and the loop "$\varepsilon, z_0 \mid \varepsilon$" at $E$ gives $(E, \varepsilon, \varepsilon)$. That last move empties the stack.
+
+**Check.**
+
+- (a): $ab$ is not in the language, since $1 \ne 2 \times 1$, so the final state machine must not reach $F_a$; it stops in $r$ with $Az_0$.
+- (b): $abb$ is in the language, since $2 = 2 \times 1$; the run reaches $F_a$ with the input read, and then $E$ empties the stack, so both versions accept it.
+
+**Answer.** (a) Replace the loop "$\varepsilon, z_0 \mid \varepsilon$" by $r \to F_a$ on "$\varepsilon, z_0 \mid z_0$" with $F = \{F_a\}$; on $ab$ the machine **stops in $r$ with $Az_0$ and rejects**. (b) Add $F_a \to E$ on "$\varepsilon, \varepsilon \mid \varepsilon$" and popping loops at $E$; on $abb$ the stack is emptied by **the loop "$\varepsilon, z_0 \mid \varepsilon$" at $E$**, after the original machine has reached $F_a$.
+:::
+
+{slides:L17-12}
+
+:::question A PDA for 0^n 1^n {#l17-q-0n1n}
+Design a PDA, accepting by empty stack, for $\{0^n1^n \mid n \ge 1\}$. Trace it on $0011$ and on $0010$, and say whether each is accepted.
+:::
+
+:::solution
+**Given.** The language $\{0^n1^n \mid n \ge 1\}$: some 0s, then the same number of 1s, at least one of each. Acceptance by empty stack; the stack starts empty.
+
+**Find.** A PDA, and its runs on $0011$ and $0010$.
+
+**Method.** Push one $0$ for every input $0$; pop one $0$ for every input $1$; once the first $1$ is read, never accept another $0$; pop $z_0$ when the 0s run out.
+
+1. **The edges.**
+   - $S \to p$: "$\varepsilon, \varepsilon \mid z_0$".
+   - loops on $p$: "$0, z_0 \mid 0z_0$" and "$0, 0 \mid 00$".
+   - $p \to r$: "$1, 0 \mid \varepsilon$", the first $1$.
+   - loop on $r$: "$1, 0 \mid \varepsilon$", each further $1$.
+   - loop on $r$: "$\varepsilon, z_0 \mid \varepsilon$", finish.
+2. **The run on $0011$.** Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads the first $0$ with $z_0$ on top and pushes $0z_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, 0011, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, 011, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(p, 11, 00z_0)$ | $0, 0 \mid 00$ |
+| 4 | $(r, 1, 0z_0)$ | $1, 0 \mid \varepsilon$ |
+| 5 | $(r, \varepsilon, z_0)$ | $1, 0 \mid \varepsilon$ |
+| 6 | $(r, \varepsilon, \varepsilon)$ | $\varepsilon, z_0 \mid \varepsilon$ |
+
+The input is read and the stack is empty: accepted.
+
+3. **The run on $0010$.**
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, 0010, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, 010, 0z_0)$ | $0, z_0 \mid 0z_0$ |
+| 3 | $(p, 10, 00z_0)$ | $0, 0 \mid 00$ |
+| 4 | $(r, 0, 0z_0)$ | $1, 0 \mid \varepsilon$ |
+
+In $r$ every move reads a $1$ or pops $z_0$. The next symbol is $0$ and a $0$ is on top, so no move fits, and the run stops with $0$ unread: rejected. The state $r$ is what remembers that a $1$ has been seen, so a $0$ after a $1$ is refused.
+
+**Check.** $0011$ has $2 - 2 = 0$ zeros left over, matching $z_0$ alone after move 5. $0010$ is not of the form $0^n1^n$ at all, because a $0$ follows a $1$; the machine stops exactly at that $0$.
+
+**Answer.** The PDA of step 1 **accepts $0011$** in 6 moves and **rejects $0010$**, stuck in $r$ at the $0$ that follows a $1$.
+:::
+
+:::question A PDA that compares: a^i b^j with i > j {#l17-q-more-a}
+Design a PDA, accepting by final state, for $\{a^ib^j \mid i > j \ge 0\}$: some $a$s followed by strictly fewer $b$s. Trace it on $aab$ and on $aabb$.
+:::
+
+:::solution
+**Given.** The language $\{a^ib^j \mid i > j \ge 0\}$; for example $a$, $aab$ and $aaab$ are in it, while $ab$, $aabb$ and $b$ are not. Acceptance by final state.
+
+**Find.** A PDA, and its runs on $aab$ and $aabb$.
+
+**Method.** Push one $A$ per $a$ and pop one $A$ per $b$. After the input, at least one $A$ is left exactly when $i > j$, so move to the accept state only when an $A$ is on top.
+
+1. **The edges.**
+   - $S \to p$: "$\varepsilon, \varepsilon \mid z_0$".
+   - loops on $p$: "$a, z_0 \mid Az_0$" and "$a, A \mid AA$".
+   - $p \to r$ and a loop on $r$: "$b, A \mid \varepsilon$".
+   - $p \to F_a$ and $r \to F_a$: "$\varepsilon, A \mid A$", with $F = \{F_a\}$. The move looks at an $A$ and puts it back.
+2. **The run on $aab$.** Read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads $a$ with $z_0$ on top and pushes $Az_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, aab, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, ab, Az_0)$ | $a, z_0 \mid Az_0$ |
+| 3 | $(p, b, AAz_0)$ | $a, A \mid AA$ |
+| 4 | $(r, \varepsilon, Az_0)$ | $b, A \mid \varepsilon$ |
+| 5 | $(F_a, \varepsilon, Az_0)$ | $\varepsilon, A \mid A$: an $A$ is left |
+
+The input is read and the state is $F_a$: accepted.
+
+3. **The run on $aabb$.** Moves 1 to 4 are the same with one more $b$ unread, ending in $(r, b, Az_0)$. Move 5 is "$b, A \mid \varepsilon$", giving $(r, \varepsilon, z_0)$. Now $z_0$ is on top: "$\varepsilon, A \mid A$" needs an $A$, so it cannot fire, and $r$ has no other move. The run stops in $r$. A branch could also take "$\varepsilon, A \mid A$" earlier, from $(r, b, Az_0)$ to $(F_a, b, Az_0)$, but $F_a$ has no moves and the last $b$ is unread. No branch accepts: rejected.
+
+**Check.** For $aab$, $i - j = 2 - 1 = 1 > 0$, one $A$ left, so the move to $F_a$ fires. For $aabb$, $i - j = 2 - 2 = 0$, no $A$ left after all input, so it cannot.
+
+**Answer.** The PDA of step 1 **accepts $aab$** in 5 moves and **rejects $aabb$**: with equal counts the stack shows only $z_0$ at the end, and the accept state can be entered only above an $A$.
+:::
+
+{{fig:l17-mystery}} draws a PDA without saying what it is for; the next question asks for its language.
+
+:::diagram l17-mystery
+A PDA accepting by final state, with states S, p, q, r and the accept state A.
+:::
+
+:::explain
+Start at $S$ and follow the states to the right: $S$, $p$, $q$, $r$, then the double circle $A$. Each edge label reads "input, pop $\mid$ push". Look at what each state does to the stack: one state only pushes, one leaves the stack unchanged, one only pops. Find the edge into $A$ and the stack symbol it needs on top.
+:::
+
+:::question What language does this PDA accept {#l17-q-mystery}
+The PDA of {{fig:l17-mystery}} has the edges $S \to p$ on "$\varepsilon, \varepsilon \mid z_0$"; loops on $p$ "$a, z_0 \mid Xz_0$" and "$a, X \mid XX$"; $p \to q$ on "$\varepsilon, X \mid X$"; a loop on $q$ "$b, X \mid X$"; $q \to r$ on "$c, X \mid \varepsilon$"; a loop on $r$ "$c, X \mid \varepsilon$"; and $r \to A$ on "$\varepsilon, z_0 \mid z_0$", with $F = \{A\}$.
+
+- **(a)** Describe the language it accepts by final state, and explain why.
+- **(b)** Run it on $aabcc$ and on $aabc$.
+:::
+
+:::solution
+**Given.** The edges of the question, acceptance by final state with $F = \{A\}$, and the stack starting empty.
+
+**Find.** (a) The language. (b) The runs on $aabcc$ and $aabc$.
+
+**Method.** Follow what each state reads and does to the stack, then ask which condition the edge into $A$ checks.
+
+**(a) The language.**
+
+1. **State $p$** reads $a$s and pushes one $X$ per $a$. It must read at least one $a$, because the only way out, "$\varepsilon, X \mid X$", needs an $X$ on top.
+2. **State $q$** reads any number of $b$s, none included, and leaves the stack as it is: "$b, X \mid X$" pops $X$ and pushes it back.
+3. **State $r$** is entered by the first $c$ and pops one $X$ per $c$.
+4. **The edge to $A$** needs $z_0$ on top, so every $X$ is gone: the number of $c$s equals the number of $a$s. It must also happen with the input read, so nothing follows the $c$s.
+
+So the language is $\{a^nb^mc^n \mid n \ge 1, m \ge 0\}$: $n$ $a$s, any number of $b$s, then $n$ $c$s.
+
+**(b) The runs.** On $aabcc$, read the first two rows like this. Move 1 pushes $z_0$. Move 2 reads the first $a$ and pushes $Xz_0$.
+
+| Move | Configuration after the move | Why |
+| :- | :- | :- |
+| 1 | $(p, aabcc, z_0)$ | $\varepsilon, \varepsilon \mid z_0$ |
+| 2 | $(p, abcc, Xz_0)$ | $a, z_0 \mid Xz_0$ |
+| 3 | $(p, bcc, XXz_0)$ | $a, X \mid XX$ |
+| 4 | $(q, bcc, XXz_0)$ | $\varepsilon, X \mid X$ |
+| 5 | $(q, cc, XXz_0)$ | $b, X \mid X$ |
+| 6 | $(r, c, Xz_0)$ | $c, X \mid \varepsilon$ |
+| 7 | $(r, \varepsilon, z_0)$ | $c, X \mid \varepsilon$ |
+| 8 | $(A, \varepsilon, z_0)$ | $\varepsilon, z_0 \mid z_0$ |
+
+Accepted. On $aabc$, moves 1 to 6 are the same with input $aabc$, ending in $(r, \varepsilon, Xz_0)$ after the only $c$. An $X$ is on top, so the edge to $A$ cannot fire, and "$c, X \mid \varepsilon$" needs a $c$. The run stops in $r$: rejected.
+
+**Check.** $aabcc$ has 2 $a$s and 2 $c$s, so $2 - 2 = 0$ $X$s are left, exposing $z_0$. $aabc$ has 2 $a$s and 1 $c$, so $2 - 1 = 1$ $X$ is left.
+
+**Answer.** (a) The PDA accepts **$\{a^nb^mc^n \mid n \ge 1, m \ge 0\}$**: the $b$s are free and the $c$s must match the $a$s. (b) It **accepts $aabcc$** in 8 moves and **rejects $aabc$**, stuck in $r$ with one $X$ left.
+:::
+
+## Quick Revision: Pushdown Automata {slides:none} {#l17-rev-pda}
+
+:::recap The model {#l17-rev-model}
+- A PDA is ==an NFA with a stack==; its moves depend on the input symbol and ==the top of the stack==. [Model](#l17-stack)
+- An edge label "$a, X \mid \gamma$" means read $a$, ==pop $X$==, ==push $\gamma$== with its leftmost symbol on top. [Transitions](#l17-transitions)
+- $X = \varepsilon$ means ==push only==; $\gamma = \varepsilon$ means ==pop only==. [Transitions](#l17-transitions)
+- The 6 tuple is $(Q, \Sigma, \Gamma, \delta, q_0, F)$ with $\delta \subseteq$ ==$(Q \times \Sigma_\varepsilon \times \Gamma_\varepsilon) \times (Q \times \Gamma^*)$==, a ==relation==, not a function. [Definition](#l17-six-tuple)
+- The bottom marker ==$z_0$== is pushed by the first move and shows that ==nothing else is on the stack== when it is on top. [Picture of a move](#l17-move-picture)
+:::
+
+:::recap The example and acceptance {#l17-rev-accept}
+| Item | Value | Where |
+| :- | :- | :- |
+| Moves to accept $000cc111$ by empty stack | ==10== | [Run](#l17-run) |
+| Stack after the two $c$s on $000cc111$ | ==$000z_0$== | [Run](#l17-run) |
+| Empty stack acceptance needs | ==all input read and the stack empty== | [Acceptance](#l17-acceptance) |
+| Final state acceptance needs | ==all input read and the state in $F$== | [Acceptance](#l17-acceptance) |
+| Finishing move by empty stack | ==$\delta(q_4, \varepsilon, z_0) = (q_4, \varepsilon)$== | [Two machines](#l17-two-machines) |
+| Finishing move by final state | ==$\delta(q_4, \varepsilon, z_0) = (A, z_0)$== | [Two machines](#l17-two-machines) |
+:::
+
+:::terms
+| Term | Also written as | Defined at | Card text |
+| :- | :- | :- | :- |
+| stack | stacks | #l17-stack | A memory where symbols are added and removed only at the top: the last symbol pushed is the first popped. |
+| push | pushes; pushing | #l17-stack | Put a symbol on top of the stack. |
+| pop | pops; popping | #l17-stack | Take the top symbol off the stack. |
+| stack alphabet | $\Gamma$ | #l17-one-move | The set $\Gamma$ of symbols a PDA may keep on its stack, which may differ from the input alphabet. |
+| transition relation | | #l17-six-tuple | The set $\delta$ of a PDA's moves, each a pair of (state, input symbol or $\varepsilon$, stack symbol or $\varepsilon$) and (state, string pushed). |
+| bottom marker | $z_0$ | #l17-move-picture | The special stack symbol $z_0$ pushed first; when it is on top, nothing else is on the stack. |
+| configuration | configurations | #l17-run | A snapshot $(q, w, \gamma)$ of a PDA: the state, the unread input and the stack written top first. |
+| acceptance by empty stack | empty stack; by empty stack | #l17-acceptance | A PDA accepts a string when some run reads the whole string and ends with an empty stack. |
+| acceptance by final state | final state; by final state; accept state | #l17-acceptance | A PDA accepts a string when some run reads the whole string and ends in an accept state. |
+| Add a memory device | | | hide |
+| Let moves depend on it | | | hide |
+| Let moves change it | | | hide |
+| Reads | | | hide |
+| Goes | | | hide |
+| Replaces | | | hide |
+| Empty stack version | | | hide |
+| Final state version | | | hide |
+:::

@@ -1,0 +1,237 @@
+CS F351 Theory of Computation
+    Equivalence of CFG and PDA
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Equivalence of CFG and PDA
+    • Lemma: If a language is context-free then some pushdown
+      automaton recognizes it
+    • Proof idea:
+      • Let A be a CFL. From the definition we know that A has a CFG G, that
+        generates it.
+      • We will show how to convert G into a PDA P that accepts strings w if G
+        generates w.
+      • P will work by determining a derivation of w.
+
+
+
+
+2
+    Challenges Involved
+
+    How should we figure out which substitution to make at each step of
+    derivation?
+     • At each step of the derivation one of the rules for a particular variable is selected non-
+       deterministically.
+
+    How does PDA start?
+
+     • It begins by writing the start variable on the stack and then continues working this
+       string.
+
+    How does PDA terminate?
+
+    • If while consuming w, PDA arrives at a string of terminals that equals w then accept;
+3     otherwise reject
+    Challenges Involved…
+
+    The initial string (the start variable) is on the stack. How
+    does the PDA store the other intermediate strings?
+
+
+
+    Using the stack doesn't quite work because the PDA needs
+    to find the variables in the intermediate string and make
+    substitutions.
+     • Note: stack does not support this because only the top is accessible
+
+4
+    Solution
+
+
+    Try to reconstruct the leftmost derivation of w.
+
+
+
+    Keep only part of the intermediate string on the stack
+    starting with the first variable in the intermediate string.
+     • Any terminal symbol appearing before the first variable can be
+       matched with the symbols in the input.
+
+5
+    An Intermediate String
+                 *
+    Assume that S 01A1A0
+
+
+
+
+6
+    Example of Left Most Derivation
+    Consider a CFG
+    S→ QS | P
+    P→ aP | ∈
+    Q→ QQb |c
+
+
+
+
+7
+    Partitioning of Sentential Form of CFG
+
+
+
+
+8
+    Condition 1: Expansion of Leftmost Derivation
+
+
+    Leftmost Derivation: S→ -------0000Q0QR-------
+     •If we have a production rule Q →RRS01R
+
+    Leftmost Derivation: S→ -------0000 RRS01R0QR-------
+     •Match Stack Top to some Production Rule
+     •Pop Stack
+     •Push Right Hand Side of a Production Rule onto the Stack
+
+
+9
+     Condition 1: Expansion of Leftmost Derivation…
+
+     If we have a rule P → QRS, then add the following to PDA
+
+                            
+
+
+
+
+10
+     Condition 2: Matching of Terminal Symbols
+
+
+
+
+     • Match terminal symbol on the input tape with the terminal symbol on the top of the stack
+     • Increment the input pointer to the next symbol on the Input tape
+
+
+
+11
+     Condition 2: Matching of Terminal Symbols…
+
+
+
+
+     • Add the following transition to the PDA
+
+
+
+
+12
+     CFG to PDA
+
+     Given a CFG G, we construct a PDA that simulates the
+     leftmost derivations of G.
+
+
+     Any left-sentential form that is not a terminal string can
+     be written as xAα,
+      • where A is the leftmost variable, x is whatever terminals appear to its
+        left, and α is the string of terminals and variables that appear to the
+        right of A
+
+13                              CS F351 Theory of Computation
+     CFG to PDA…
+
+     The idea behind the construction of a PDA from a grammar is to have the PDA
+     simulate the sequence of left-sentential forms that the grammar uses to generate a
+     given terminal string w
+
+
+
+     PDA has
+
+      • 2 states p and q.
+      • I/P Symbols: terminals of G
+      • Stack Symbols: all symbols of G.
+      • Start Symbol: start symbol of G.
+
+
+14
+                                           CS F351 Theory of Computation
+     CFG to PDA…
+
+
+     Given input w, PDA will step through a leftmost derivation of w
+     from the start symbol S.
+
+
+
+     Since PDA can’t know what this derivation is, or even what the
+     end of w is, it uses non-determinism to “guess” the production
+     to use at each step
+
+
+                  CS F351 Theory of Computation
+15
+     CFG to PDA…
+
+
+     At each step, P represents some left sentential form
+     (step of a leftmost derivation).
+
+
+     If the stack of P is α, and P has so far consumed x from
+     its input, then P represents left-sentential form xα.
+     •At empty stack, the input consumed is a string in L(G).
+
+                   CS F351 Theory of Computation
+16
+     CFG to PDA…
+
+
+     Initially, (p, , ) = (q, S)
+
+     For each variable A, δ(q, , A) = {(q, β)|A → β is a production of P}
+
+     For each terminal a, δ(q, a, a) = {(q, )}.
+      • At empty stack, the input consumed is a string in L(G).
+
+
+
+
+                        CS F351 Theory of Computation
+17
+     Example
+     Consider the grammar G = (V, T, P, S) with V = {S}, T = {a, b, c},
+     and P = {S → aSa, S → bSb, S → c}, which generates the language
+     {wcwR|w ∈ {a, b}*}. Design the corresponding pushdown
+     automaton (acceptance by empty stack)
+
+     a) δ(p, , ) = {(q, S)}
+     b) δ(q, , S) = {(q, aSa),(q, bSb),(q, c)}
+     c) δ(q, a, a) = (q, ), δ(q, b, b) = (q, ), δ(q, c, c) = (q, )
+
+
+
+18                               CS F351 Theory of Computation
+     Acceptance of String by Empty Stack
+     δ(p, abcba, )
+     δ(q, abcba, S)
+     δ(q, abcba, aSa)
+                                         a)     δ(p, , ) = {(q, S)}
+     δ(q, bcba, Sa)                      b)     δ(q, , S) = {(q, aSa),(q, bSb),(q, c)}
+     δ(q, bcba, bSba)                    c)     δ(q, a, a) = (q, ), δ(q, b, b) = (q, ), δ(q, c, c) = (q, )
+
+     δ(q, cba, Sba)
+     δ(q, cba, cba)
+     δ(q, ba, ba)
+     δ(q, a, a)
+     δ(q, , )
+
+19
+                        CS F351 Theory of Computation
+

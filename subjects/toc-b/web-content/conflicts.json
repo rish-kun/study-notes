@@ -1,0 +1,18 @@
+[
+  {
+    "id": "c1",
+    "section": "l17-acceptance",
+    "a": "L17-10",
+    "b": "L17-13",
+    "follows": "L17-13",
+    "note": "L17-10 says the stack initially holds z0; the pictures from L17-13 start empty and push z0 on the first move. The notes follow the pictures; the empty stack before the first move does not count for empty stack acceptance."
+  },
+  {
+    "id": "c2",
+    "section": "l23-parsing",
+    "a": "L17-19",
+    "b": "L23-20",
+    "follows": "L23-20",
+    "note": "L17 accepts by final state or by empty stack; L23 (Lewis and Papadimitriou) needs a final state, the whole input read and an empty stack. Each lecture's machines use their own convention."
+  }
+]

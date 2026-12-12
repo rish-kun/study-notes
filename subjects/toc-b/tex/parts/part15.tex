@@ -1,0 +1,76 @@
+% Diagrams-only source for part15 (Lecture L19, Equivalence of CFG and PDA: PDA to CFG).
+% Notes text lives only in web-content/part15.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l19-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part15
+% Check the TikZ alone with: tex/build-part.sh part15
+
+\begin{diagram}{l19-pop-event}{The event $[q A p]$: the PDA starts in state $q$ with $A$ on top of the stack, reads a string $w$, may push and pop other symbols above $A$ meanwhile, and ends in state $p$ with $A$ gone and the stack below it untouched.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  sc/.style={draw=ink, line width=0.6pt, minimum width=0.9cm, minimum height=0.5cm, inner sep=0pt},
+  a/.style={sc, fill=accentlight, draw=accent},
+  o/.style={sc, fill=amberlight, draw=amber},
+  r/.style={sc, fill=fillgray}]
+  % start
+  \node[font=\sffamily\bfseries\small] at (0,2.6) {start: state $q$};
+  \node[a] at (0,1.5) {$A$}; \node[r] at (0,1.0) {}; \node[r] at (0,0.5) {};
+  % middle
+  \node[font=\sffamily\bfseries\small] at (3.6,2.6) {meanwhile};
+  \node[o] at (3.6,2.0) {$C$}; \node[o] at (3.6,1.5) {$D$}; \node[a] at (3.6,1.0) {$A$}; \node[r] at (3.6,0.5) {}; \node[r] at (3.6,0.0) {};
+  \node[amber, align=center] at (3.6,-0.7) {pushed and\\popped again};
+  % end
+  \node[font=\sffamily\bfseries\small] at (7.2,2.6) {end: state $p$};
+  \node[r] at (7.2,1.0) {}; \node[r] at (7.2,0.5) {};
+  \node[muted] at (7.2,1.5) {$A$ gone};
+  \draw[->, line width=0.8pt] (0.8,1.3) -- node[above] {read part of $w$} (2.9,1.3);
+  \draw[->, line width=0.8pt] (4.3,1.3) -- node[above] {read the rest} (6.4,1.3);
+  \node[muted, align=center] at (0,-0.4) {rest of stack};
+  \node[muted, align=center] at (7.2,-0.4) {rest of stack,\\unchanged};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l19-one-state-pda}{The one-state PDA $P_N$ of Slide 7: seven loops on state $q$, three that pop (blue) and four that push (green), labelled read, pop, push.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[circle, draw=ink, fill=fillgray, line width=0.8pt, minimum size=1.0cm] (q) at (0,0) {$q$};
+  \draw[->, line width=0.7pt] (-1.6,0) node[left] {start} -- (q);
+  \draw[->, line width=0.7pt] (q) to[out=30, in=-30, looseness=8] (q);
+  \node[anchor=west, align=left, accent] at (1.9,0.9) {$0, B \mid \varepsilon$\\$1, A \mid \varepsilon$\\$\varepsilon, Z \mid \varepsilon$};
+  \node[anchor=west, align=left, okgreen] at (1.9,-0.9) {$0, Z \mid AZ$\\$1, Z \mid BZ$\\$0, A \mid AA$\\$1, B \mid BB$};
+  \node[anchor=west, align=left] at (4.4,0) {$P_N = (\{q\}, \{0, 1\}, \{Z, A, B\}, \delta_N, q, Z)$\\$Z$: bottom of the stack};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l19-run-0001}{The run of the Slide 9 PDA on 0001: the stack after each of the 7 moves, with the transition used, ending empty.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  xs/.style={draw=accent, fill=accentlight, line width=0.6pt, minimum width=0.8cm, minimum height=0.45cm, inner sep=0pt},
+  zs/.style={draw=muted, fill=fillgray, line width=0.6pt, minimum width=0.8cm, minimum height=0.45cm, inner sep=0pt}]
+  \def\colw{1.45}
+  % columns: start, 1..7 ; heights (number of X)
+  \foreach \c/\n/\hasz/\lab/\tr in {0/0/1/start/{}, 1/1/1/move 1/tr 1, 2/2/1/move 2/tr 2, 3/3/1/move 3/tr 2, 4/2/1/move 4/tr 3, 5/1/1/move 5/tr 5, 6/0/1/move 6/tr 5, 7/0/0/move 7/tr 6} {
+    \ifnum\hasz=1 \node[zs] at (\c*\colw,0) {$z_0$}; \fi
+    \ifnum\n>0 \foreach \k in {1,...,\n} { \node[xs] at (\c*\colw,\k*0.45) {$X$}; } \fi
+    \node at (\c*\colw,-0.55) {\lab};
+    \node[muted] at (\c*\colw,-0.95) {\tr};
+  }
+  \node[muted] at (7*\colw,0.3) {empty};
+  \node[anchor=west] at (-0.5,2.65) {input left:};
+  \foreach \c/\w in {0/0001,1/001,2/01,3/1,4/{$\varepsilon$},5/{$\varepsilon$},6/{$\varepsilon$},7/{$\varepsilon$}} { \node at (\c*\colw,2.25) {\w}; }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l19-push-rules}{The 8 pushing rules of transitions 1 and 2 (Slides 13 to 16), one row per choice of the states $r_1$ and $r_2$; rules that use a variable ending in $q_0$ are crossed out in red, because they turn out useless.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[font=\sffamily\bfseries\small] at (3.3,2.6) {transition 1: $[q_0 z_0 r_2] \to 0\,[q_0 X r_1]\,[r_1 z_0 r_2]$};
+  \node[font=\sffamily\bfseries\small] at (11.3,2.6) {transition 2: $[q_0 X r_2] \to 0\,[q_0 X r_1]\,[r_1 X r_2]$};
+  \foreach \y/\ra/\rb/\ok in {1.8/q_0/q_0/0, 1.1/q_1/q_0/0, 0.4/q_0/q_1/0, -0.3/q_1/q_1/1} {
+    \node[anchor=west] at (-0.4,\y) {$r_1 = \ra$, $r_2 = \rb$};
+    \node[anchor=west] (t1) at (2.2,\y) {$[q_0 z_0 \rb] \to 0\,[q_0 X \textcolor{amber}{\ra}]\,[\textcolor{amber}{\ra} z_0 \rb]$};
+    \node[anchor=west] (t2) at (8.4,\y) {$[q_0 X \rb] \to 0\,[q_0 X \textcolor{amber}{\ra}]\,[\textcolor{amber}{\ra} X \rb]$};
+    \ifnum\ok=0
+      \draw[warnred, line width=0.9pt] (t1.west) -- (t1.east);
+      \draw[warnred, line width=0.9pt] (t2.west) -- (t2.east);
+    \fi
+  }
+  \node[okgreen, anchor=west] at (-0.4,-1.0) {last row: the only rules that survive};
+\end{tikzpicture}
+\end{diagram}

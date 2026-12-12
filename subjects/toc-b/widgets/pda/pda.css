@@ -1,0 +1,219 @@
+/* Styles of the pda pack. Builds on the app's widgets.css (w-root, w-work,
+   w-table, w-player and so on); every class here carries the prefix w-pda-
+   and every colour comes from the shared tokens. The head and the top of the
+   stack are marked by a thick outline and a text label, never by colour
+   alone. */
+
+.w-pda-muted {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.w-pda-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.w-pda-branches-many {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+.w-pda-card {
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm, 6px);
+  background: var(--surface);
+}
+.w-pda-card-ok {
+  border: 2px solid var(--ok);
+}
+.w-pda-card-title {
+  margin: 0 0 0.35rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+.w-pda-tag {
+  margin-left: 0.5rem;
+  padding: 0 0.35rem;
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  border-radius: var(--r-xs);
+}
+
+.w-pda-machine {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.w-pda-tape-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.w-pda-stack-box {
+  flex: 0 0 auto;
+}
+.w-pda-caption {
+  margin-bottom: 0.2rem;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+}
+
+.w-pda-cells {
+  display: flex;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.w-pda-cell {
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--t-ui);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.w-pda-cell + .w-pda-cell {
+  border-left: none;
+}
+.w-pda-read {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}
+.w-pda-end {
+  color: var(--text-muted);
+}
+.w-pda-head {
+  position: relative;
+  z-index: 1;
+  font-weight: 700;
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.w-pda-lines {
+  margin: 0.15rem 0 0;
+  font-size: var(--t-small);
+}
+.w-pda-q {
+  color: var(--accent);
+}
+
+.w-pda-stack {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--text-muted);
+  border-top: none;
+  min-width: 3.2rem;
+}
+.w-pda-slot {
+  position: relative;
+  height: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--t-ui);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+.w-pda-top {
+  font-weight: 700;
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.w-pda-toplabel {
+  position: absolute;
+  right: calc(100% + 0.35rem);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.w-pda-slot-empty {
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+  padding: 0 0.4rem;
+}
+
+.w-pda-moves {
+  margin-top: 0.4rem;
+}
+.w-pda-movelist {
+  margin: 0.15rem 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--t-small);
+}
+.w-pda-by {
+  display: block;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+}
+
+.w-pda-ok {
+  font-weight: 500;
+  color: var(--ok);
+}
+
+.w-pda-subhead {
+  margin: 0 0 0.25rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+}
+.w-pda-history {
+  margin: 0;
+  padding-left: 2.2rem;
+  font-size: var(--t-small);
+  columns: 16rem auto;
+}
+.w-pda-history li {
+  break-inside: avoid;
+}
+.w-pda-history li::marker {
+  color: var(--text-muted);
+  font-size: var(--t-micro);
+}
+
+.w-pda-rules td,
+.w-pda-rules th {
+  white-space: nowrap;
+}
+.w-pda-row-on > * {
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+.w-pda-row-on > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.w-pda [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 30rem) {
+  .w-pda-machine {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+  .w-pda-stack-box {
+    padding-left: 2.6rem;
+  }
+}

@@ -1,0 +1,80 @@
+/* Ask AI about a selection (components/AskAI.tsx, lib/ask.ts): the button
+   at the selection and the Aa row. Tokens only, so it follows every theme. */
+
+/* placed by lib/ask.ts placeAsk in page coordinates (it scrolls with the
+   text); under the top bar and the side panel */
+.ask-float {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-float);
+}
+.ask-btn {
+  display: inline-flex;
+  align-items: center;
+  height: var(--ctl-h-sm);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  animation: ask-in var(--dur-1) var(--ease-std);
+}
+.ask-btn:hover,
+.ask-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ask-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* appears: opacity only, no movement */
+@keyframes ask-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  .ask-btn {
+    height: 36px;
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-btn {
+    animation: none;
+  }
+}
+@media print {
+  .ask-float {
+    display: none !important;
+  }
+}
+
+/* the Aa row's second line: where the prompt is edited (the home page), or
+   that this copy uses the standard prompt */
+.ask-edit {
+  justify-self: start;
+  margin-top: -6px;
+  color: var(--text-muted);
+  font-size: var(--t-small);
+  text-decoration: none;
+}
+.ask-edit:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.ask-note {
+  margin-top: -6px;
+}

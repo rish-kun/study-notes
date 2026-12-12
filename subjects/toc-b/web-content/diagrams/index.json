@@ -1,0 +1,272 @@
+{
+ "l12-derivation-000111": {
+  "part": "part9",
+  "caption": "The derivation of $000111$ from $S \\to 0S1 \\mid \\varepsilon$: three uses of $S \\to 0S1$, each adding a 0 and a 1 around $S$, then $S \\to \\varepsilon$.",
+  "file": "l12-derivation-000111.svg"
+ },
+ "l12-cfg-parts": {
+  "part": "part9",
+  "caption": "The four parts of a CFG labelled on the grammar of Slide 7: the variables $V$, the terminals $\\Sigma$, the rules $P$ and the start variable $S$.",
+  "file": "l12-cfg-parts.svg"
+ },
+ "l12-pairing": {
+  "part": "part9",
+  "caption": "How $aabbb$ fits $L_1$: the outer a is paired with the last b, the inner a with the two b's in the middle, as the rule $S \\to ASB$ nests them.",
+  "file": "l12-pairing.svg"
+ },
+ "l12-hierarchy-sets": {
+  "part": "part9",
+  "caption": "The Chomsky hierarchy as nested sets, Type 3 innermost, with the machine that recognizes each class, from Slides 16 and 17.",
+  "file": "l12-hierarchy-sets.svg"
+ },
+ "l12-rule-forms": {
+  "part": "part9",
+  "caption": "The four rule forms of Slides 18 to 21 in nested boxes, Type 3 innermost, with the Type 3 form corrected: all rules right linear or all left linear.",
+  "file": "l12-rule-forms.svg"
+ },
+ "l14-left-right": {
+  "part": "part10",
+  "caption": "The leftmost and the rightmost derivation of ab in the grammar S to AB, A to a, B to b, step by step, beside the one parse tree they both build.",
+  "file": "l14-left-right.svg"
+ },
+ "l14-tree-000111": {
+  "part": "part10",
+  "caption": "The parse tree of 000111 in G1: S to 0S1, three times down the middle, and then S to epsilon.",
+  "file": "l14-tree-000111.svg"
+ },
+ "l14-trees-011010": {
+  "part": "part10",
+  "caption": "Two different parse trees for 011010 in G2 (L14-6): on the left the right child of the root and its right child both use S to 1S0S; on the right the right child of the root uses S to 1S0S and its middle child uses S to 0S1S.",
+  "file": "l14-trees-011010.svg"
+ },
+ "l14-derivs-0101": {
+  "part": "part10",
+  "caption": "The two leftmost derivations of 0101 in G2 (L14-9) beside their parse trees: derivation 1 hangs 0S1S under the root's last S, derivation 3 hangs 1S0S under the root's first S.",
+  "file": "l14-derivs-0101.svg"
+ },
+ "l14-trees-aaa": {
+  "part": "part10",
+  "caption": "Two parse trees of aaa in S to SS or a (L14-11): on the left the root's first S splits again, on the right the root's second S splits again.",
+  "file": "l14-trees-aaa.svg"
+ },
+ "l14-trees-ab": {
+  "part": "part10",
+  "caption": "Two parse trees of ab in S to aSb or SS or epsilon (L14-11): on the left the root uses S to aSb, on the right the root uses S to SS.",
+  "file": "l14-trees-ab.svg"
+ },
+ "l16-depgraph": {
+  "part": "part12",
+  "caption": "The dependency graph of $S \\to AB$, $A \\to BC \\mid a$, $B \\to CC \\mid b$, $C \\to a$ from Slides 10 and 11, with the rank of each variable beside it.",
+  "file": "l16-depgraph.svg"
+ },
+ "l16-depgraph-reduce": {
+  "part": "part12",
+  "caption": "The dependency graph of the grammar of Slide 12 before reduction, with the cycle among the non-generating $A$, $B$, $C$ in red, and after reduction (Slide 13), with no cycle.",
+  "file": "l16-depgraph-reduce.svg"
+ },
+ "l16-cyk-layout": {
+  "part": "part12",
+  "caption": "The CYK table for a string of length 5 (Slides 17 and 19): row $\\ell$ from the bottom holds the cells $X_{i,j}$ of substrings of length $\\ell = j - i + 1$, and $X_{1,5}$ at the top covers the whole string.",
+  "file": "l16-cyk-layout.svg"
+ },
+ "l16-cyk-pairs": {
+  "part": "part12",
+  "caption": "How the cell $X_{2,5}$ of the baaba table is filled: its three pairs of shorter cells, one per split point, each joined to give candidate strings.",
+  "file": "l16-cyk-pairs.svg"
+ },
+ "l16-cyk-baaba": {
+  "part": "part12",
+  "caption": "The finished CYK table for baaba (Slide 32): the bottom row from the terminal rules, the empty cells $X_{1,3}$ and $X_{1,4}$, and $\\{S, A, C\\}$ at the top.",
+  "file": "l16-cyk-baaba.svg"
+ },
+ "l16-cyk-tree": {
+  "part": "part12",
+  "caption": "A parse tree of baaba read from the CYK table, each node labelled with the cell it comes from.",
+  "file": "l16-cyk-tree.svg"
+ },
+ "l17-label": {
+  "part": "part13",
+  "caption": "One PDA edge from $p$ to $q$ labelled $a, X \\mid \\gamma$: read $a$ from the input, pop $X$ from the stack, push the string $\\gamma$, leftmost symbol on top.",
+  "file": "l17-label.svg"
+ },
+ "l17-move": {
+  "part": "part13",
+  "caption": "One move of a PDA (L17-9): before, the finite control is in state $p$, the head reads $a_i$ and $X$ is on top of the stack; after, the control is in $q$, the head is on $a_{i+1}$ and $Y$ has replaced $X$.",
+  "file": "l17-move.svg"
+ },
+ "l17-machine": {
+  "part": "part13",
+  "caption": "The PDA for $0^n c^2 1^n$ accepting by empty stack (L17-20, left), with a numbered badge on each edge for the step that adds it.",
+  "file": "l17-machine.svg"
+ },
+ "l17-run-stack": {
+  "part": "part13",
+  "caption": "The stack of the PDA after each of the 10 moves on 000cc111 (L17-13 to L17-18), with the input symbol read by each move written below its column.",
+  "file": "l17-run-stack.svg"
+ },
+ "l17-endings": {
+  "part": "part13",
+  "caption": "The two endings of the $0^n c^2 1^n$ PDA (L17-20): by empty stack, a loop on $q_4$ that pops $z_0$; by final state, an edge from $q_4$ to the accept state $A$ that leaves $z_0$ in place.",
+  "file": "l17-endings.svg"
+ },
+ "l15-binary-tree": {
+  "part": "part11",
+  "caption": "The parse tree of $abb$ in the CNF grammar $S \\to AB$, $A \\to AB \\mid a$, $B \\to b$: every variable has two variable children or one terminal child.",
+  "file": "l15-binary-tree.svg"
+ },
+ "l15-pipeline": {
+  "part": "part11",
+  "caption": "The six stages of the CNF conversion, as the method slides number them, with the three-step summary of L15-25 and the five steps of the worked example mapped onto them.",
+  "file": "l15-pipeline.svg"
+ },
+ "l15-useless-order": {
+  "part": "part11",
+  "caption": "Useless symbols in the grammar of L15-17, removed in the right order (non-generating first, top) and in the wrong order (non-reachable first, bottom).",
+  "file": "l15-useless-order.svg"
+ },
+ "l15-shorten-chain": {
+  "part": "part11",
+  "caption": "Shortening $A \\to u_1u_2u_3u_4$ by the chain of L15-22: $A \\to u_1A_1$, $A_1 \\to u_2A_2$, $A_2 \\to u_3u_4$, so each node has two children.",
+  "file": "l15-shorten-chain.svg"
+ },
+ "l15-ex1-stages": {
+  "part": "part11",
+  "caption": "Example 1 of L15-26 after each stage: the grammar after the new start, after $\\varepsilon$ removal, after unit removal, after shortening and after terminal replacement, with the rules each stage added in green.",
+  "file": "l15-ex1-stages.svg"
+ },
+ "l15-ex2-stages": {
+  "part": "part11",
+  "caption": "Example 2 of L15-37 after each stage: new start, $\\varepsilon$ removal (with the new rule $A \\to \\varepsilon$ and its removal), unit removal, shortening and terminal replacement.",
+  "file": "l15-ex2-stages.svg"
+ },
+ "l17-mystery": {
+  "part": "part13",
+  "caption": "A PDA accepting by final state, with states S, p, q, r and the accept state A.",
+  "file": "l17-mystery.svg"
+ },
+ "l19-pop-event": {
+  "part": "part15",
+  "caption": "The event $[q A p]$: the PDA starts in state $q$ with $A$ on top of the stack, reads a string $w$, may push and pop other symbols above $A$ meanwhile, and ends in state $p$ with $A$ gone and the stack below it untouched.",
+  "file": "l19-pop-event.svg"
+ },
+ "l19-one-state-pda": {
+  "part": "part15",
+  "caption": "The one-state PDA $P_N$ of Slide 7: seven loops on state $q$, three that pop (blue) and four that push (green), labelled read, pop, push.",
+  "file": "l19-one-state-pda.svg"
+ },
+ "l19-run-0001": {
+  "part": "part15",
+  "caption": "The run of the Slide 9 PDA on 0001: the stack after each of the 7 moves, with the transition used, ending empty.",
+  "file": "l19-run-0001.svg"
+ },
+ "l19-push-rules": {
+  "part": "part15",
+  "caption": "The 8 pushing rules of transitions 1 and 2 (Slides 13 to 16), one row per choice of the states $r_1$ and $r_2$; rules that use a variable ending in $q_0$ are crossed out in red, because they turn out useless.",
+  "file": "l19-push-rules.svg"
+ },
+ "l18-intermediate": {
+  "part": "part14",
+  "caption": "The intermediate string $01A1A0$ of L18-6 split into the matched prefix $01$, already compared with the input $011011$, and the part $A1A0$ kept on the stack with $A$ on top.",
+  "file": "l18-intermediate.svg"
+ },
+ "l18-split-form": {
+  "part": "part14",
+  "caption": "The sentential form $00122201PQ0QQ12$ of L18-8 split at the first variable: the terminal prefix (matched input) and the stack symbols, with $P$ on top.",
+  "file": "l18-split-form.svg"
+ },
+ "l18-wcwr-pda": {
+  "part": "part14",
+  "caption": "The two state PDA of L18-18 for $S \\to aSa \\mid bSb \\mid c$: the start edge from $p$ to $q$, three expand loops on $q$ and three match loops on $q$.",
+  "file": "l18-wcwr-pda.svg"
+ },
+ "l18-abcba-stack": {
+  "part": "part14",
+  "caption": "The stack of the L18-18 PDA after each of the 9 moves on $abcba$, top drawn up, with the unread input under each column.",
+  "file": "l18-abcba-stack.svg"
+ },
+ "l20-start-rules": {
+  "part": "part16",
+  "caption": "The new start rules for union, concatenation and star (L20-3 to L20-5): S chooses S1 or S2; S produces S1 followed by S2; S produces S1 followed by S again, or the empty string.",
+  "file": "l20-start-rules.svg"
+ },
+ "l20-product": {
+  "part": "part16",
+  "caption": "The product of the PDA N for $0^n1^n$ and the DFA M for an even number of 0s (L20-7, L20-8): the 7 reachable pair states, with the accepting pair (f, e) in green.",
+  "file": "l20-product.svg"
+ },
+ "l22-example-tree": {
+  "part": "part18",
+  "caption": "The parse tree of $000111$ in $S \\to AT \\mid AB$, $T \\to SB$, $A \\to 0$, $B \\to 1$, with the repeated variable $S$ on the right-hand path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.",
+  "file": "l22-example-tree.svg"
+ },
+ "l22-repeated-r": {
+  "part": "part18",
+  "caption": "A parse tree with a long path from the root $S$, on which the variable $R$ appears twice (Slides 7 to 9): the subtree $P_2$ under the upper $R$ contains the subtree $P_1$ under the lower $R$, and $P_2$ has height at most $|V| + 1$.",
+  "file": "l22-repeated-r.svg"
+ },
+ "l22-cut": {
+  "part": "part18",
+  "caption": "The cut $w = uvxyz$ (Slides 10 and 11): $x$ is the yield of $P_1$, $vxy$ the yield of $P_2$, and $u$ and $z$ the leaves left and right of $P_2$.",
+  "file": "l22-cut.svg"
+ },
+ "l22-pump": {
+  "part": "part18",
+  "caption": "Pumping by swapping subtrees (Slides 15 to 17): putting $P_1$ in place of $P_2$ gives $uxz$ ($i = 0$); putting $P_2$ in place of $P_1$ gives $uv^2xy^2z$ ($i = 2$).",
+  "file": "l22-pump.svg"
+ },
+ "l22-anbncn-windows": {
+  "part": "part18",
+  "caption": "The string $a^pb^pc^p$ with windows of length at most $p$ for $vxy$: inside the a's, across a's and b's, inside the b's, across b's and c's, inside the c's; none reaches from the a's to the c's.",
+  "file": "l22-anbncn-windows.svg"
+ },
+ "l22-ww-positions": {
+  "part": "part18",
+  "caption": "The string $0^p1^p0^p1^p$ with the three positions of $vxy$: inside the first half, inside the second half, and across the middle; a window of length at most $p$ across the middle lies inside the second and third blocks.",
+  "file": "l22-ww-positions.svg"
+ },
+ "l21-two-machines": {
+  "part": "part17",
+  "caption": "The two machines of L21-4: the left one has a conflict in $S$ with $z_0$ on top (marked in red), the right one has at most one move in every situation.",
+  "file": "l21-two-machines.svg"
+ },
+ "l21-dpda-0p1p-fig": {
+  "part": "part17",
+  "caption": "The DPDA of L21-12 for $\\{0^p1^p \\mid p \\ge 0\\}$ with the end marker $\\#$, accepting in state $A$.",
+  "file": "l21-dpda-0p1p-fig.svg"
+ },
+ "l21-pal-npda": {
+  "part": "part17",
+  "caption": "The palindrome NPDA of L21-16: $q_1$ pushes the first half, an edge to $q_2$ guesses the middle ($\\varepsilon$ for even length, one skipped letter for odd), $q_2$ pops while matching, and $q_3$ accepts.",
+  "file": "l21-pal-npda.svg"
+ },
+ "l21-dpda-neq-fig": {
+  "part": "part17",
+  "caption": "The DPDA of L21-25 for $\\{0^n1^m \\mid n, m \\ge 1, n \\ne m\\}$ with the end marker $\\#$: the path through $q_3$ to $q_4$ accepts more 0s, the path through $q_5$ to $q_6$ accepts more 1s.",
+  "file": "l21-dpda-neq-fig.svg"
+ },
+ "l21-hierarchy": {
+  "part": "part17",
+  "caption": "The classes of L21-26: regular languages inside DCFLs inside CFLs, each ring with the slide's example.",
+  "file": "l21-hierarchy.svg"
+ },
+ "l23-concat-chain": {
+  "part": "part19",
+  "caption": "The argument of L23-3 as a chain: from $L_{conc}$, intersect with $0a^*b^*c^*$, remove the leading 0, complement and intersect with $a^*b^*c^*$, and reach $a^nb^nc^n$, which is not context-free.",
+  "file": "l23-concat-chain.svg"
+ },
+ "l23-complement": {
+  "part": "part19",
+  "caption": "The complement of the DPDA for $0^n1^m$ with $n \\ne m$ (L23-9 to L23-17), corrected: green moves lead the dead ends into R, red moves empty the stack and read the rest, and only R and R' accept.",
+  "file": "l23-complement.svg"
+ },
+ "l23-m1-stack": {
+  "part": "part19",
+  "caption": "The stack of $M_1$ after each of the 13 steps on $aabb\\$$ (L23-21), with the state below each column.",
+  "file": "l23-m1-stack.svg"
+ },
+ "l23-parse-tree": {
+  "part": "part19",
+  "caption": "The parse tree of $id * (id)$ in the grammar $G'$ (L23-32), with each node labelled by the number of the rule that expands it.",
+  "file": "l23-parse-tree.svg"
+ }
+}

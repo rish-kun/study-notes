@@ -1,0 +1,260 @@
+CS F351 Theory of Computation
+       Pushdown Automaton
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+
+
+
+
+                                                BITS Pilani, Pilani Campus
+Finite Automaton with Infinite Memory
+
+
+ We can augment a finite automaton by adding in a memory device for the
+ automaton to store extra information.
+
+
+ The finite automaton now can base its transition on both the current symbol
+ being read and values stored in memory.
+
+
+ The finite automaton can issue commands to the memory device whenever
+ it makes a transition. e.g. add new data, change existing data, etc.
+
+
+                                                                                      2
+                                                                      BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)
+
+
+
+ PDAs are a new type of computation model.
+
+  •PDAs are like NFAs but have an extra component known as
+   stack.
+
+ The unbounded stack provides additional memory
+ beyond the finite amount available in the control
+  •The stack allows PDA to recognize some non-regular languages
+                                                                           3
+                        CS F351 Theory of Computation      BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)…
+
+
+A PDA has an input tape, a finite set of states and an
+unbounded stack.
+
+
+
+At any given point of time, the PDA
+
+ • is in some state p,
+ • reads some input symbol ai
+ • can access the topmost element of the stack.
+                                                                             4
+                             CS F351 Theory of Computation   BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)
+
+We allow the stack to have a different alphabet (usually denoted
+as )
+
+
+Given an input w, the PDA at any given instance does the
+following
+ •Reads ai from w where ai    
+ •Goes from state p to q
+ •Replaces the topmost element of the stack, X with Y (X and Y are
+  stack alphabets)
+                                                                           5
+                      CS F351 Theory of Computation        BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)…
+
+
+The PDA at any point of time
+ •can move from state p to q,
+ •can change the topmost element.
+
+This will be represented as
+ •(p, ai, X) → (q, Y)
+                                                                   6
+                   CS F351 Theory of Computation   BITS Pilani, Pilani Campus
+Transition function of PDA
+
+
+Input (State, Input alphabet, Stack alphabet)
+ •State p,
+ •ai  ,
+ •X  
+
+Output are the pairs of form (State, Stack Alphabet)
+ •State q,
+ •Y  *
+
+                                                BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)…
+
+
+
+What does it mean for X to be (Epsilon)?
+ •Pushing Y onto the stack.
+
+What does it mean for Y to be (Epsilon)?
+ •Popping out X from the stack.
+
+                                                                  8
+                  CS F351 Theory of Computation
+                                                  BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)…
+
+
+
+
+                                                                9
+                CS F351 Theory of Computation   BITS Pilani, Pilani Campus
+Pushdown Automata (PDA)…
+
+
+
+ Each transition
+
+  • is based on the current input symbol and the top of the stack.
+  • optionally pops the top of the stack, and
+  • optionally pushes new symbols onto the stack
+
+ Initially, the stack holds a special symbol z0 that indicates the
+ bottom of the stack.
+
+                                                                                     10
+                                   CS F351 Theory of Computation
+                                                                     BITS Pilani, Pilani Campus
+Formal Definition of Pushdown Automata
+(PDA)
+
+
+ A PDA consist of 6 tuple (Q, , , , q0, F) where
+  •Q is the finite set of states.
+  • is the input alphabet.
+  • is the stack alphabet.
+  •  is a subset of (Q  ( ∪{}) )  Q  * , the transition relation,
+  •q0: is the start state and
+  •F is the set of accept states.
+
+                                                                                    11
+                          CS F351 Theory of Computation
+                                                                    BITS Pilani, Pilani Campus
+Initial PDA
+
+Design a PDA for the following language
+                   L ={0n c21n| n  1}
+
+
+
+
+                                                                     12
+                     CS F351 Theory of Computation   BITS Pilani, Pilani Campus
+Example…
+
+Design a PDA for the following language L ={0n c21n| n  1}
+
+
+
+
+                                                              
+
+                                                                                   13
+                            CS F351 Theory of Computation          BITS Pilani, Pilani Campus
+Example…
+
+
+
+
+           
+
+
+
+
+                                                
+
+                                                                     14
+                CS F351 Theory of Computation        BITS Pilani, Pilani Campus
+Example…
+
+
+
+
+                                         
+
+                                                                15
+           CS F351 Theory of Computation        BITS Pilani, Pilani Campus
+Example…
+
+
+
+
+           
+                                                
+
+                                                                     16
+                CS F351 Theory of Computation        BITS Pilani, Pilani Campus
+Example…
+
+
+
+
+    
+                                           
+
+
+
+
+                                                
+                                                                    17
+           CS F351 Theory of Computation            BITS Pilani, Pilani Campus
+Example…
+
+
+
+
+                                               
+    
+
+
+
+                                                        
+                                                                          18
+               CS F351 Theory of Computation                BITS Pilani, Pilani Campus
+Acceptance Mechanism
+
+
+ Acceptance by Empty Stack
+  • While reading the entire string, if the stack becomes
+    empty, then the string is accepted, else invalid.
+
+ Acceptance by Final State
+  • While reading the entire string, if the PDA reaches to one
+    of the accept states, then the string is accepted, else
+    invalid.
+                                                                        19
+                      CS F351 Theory of Computation     BITS Pilani, Pilani Campus
+Example…..
+
+Acceptance by Empty Stack   Acceptance by Accept State
+                                                   
+
+
+
+
+                                  
+
+
+
+                                     
+                                               
+
+                                                                      20
+                                                      BITS Pilani, Pilani Campus
+

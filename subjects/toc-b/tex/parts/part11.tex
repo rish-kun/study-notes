@@ -1,0 +1,126 @@
+% Diagrams-only source for part11 (Lecture 15, Chomsky Normal Form of CFG).
+% Notes text lives only in web-content/part11.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l15-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part11
+% Check the TikZ alone with: tex/build-part.sh part11
+
+\begin{diagram}{l15-binary-tree}{The parse tree of $abb$ in the CNF grammar $S \to AB$, $A \to AB \mid a$, $B \to b$: every variable has two variable children or one terminal child.}
+\begin{tikzpicture}[font=\sffamily\small,
+  two/.style={circle, draw=accent, fill=accentlight, line width=0.7pt, minimum size=0.8cm},
+  one/.style={circle, draw=okgreen, fill=oklight, line width=0.7pt, minimum size=0.8cm},
+  leaf/.style={minimum size=0.6cm},
+  level distance=1.2cm]
+  \node[two] (S) at (0,0) {$S$};
+  \node[two] (A1) at (-1.6,-1.2) {$A$};
+  \node[one] (B1) at (1.6,-1.2) {$B$};
+  \node[one] (A2) at (-2.6,-2.4) {$A$};
+  \node[one] (B2) at (-0.6,-2.4) {$B$};
+  \node[leaf] (a) at (-2.6,-3.6) {$a$};
+  \node[leaf] (b1) at (-0.6,-3.6) {$b$};
+  \node[leaf] (b2) at (1.6,-3.6) {$b$};
+  \draw[ink, line width=0.7pt] (S) -- (A1); \draw[ink, line width=0.7pt] (S) -- (B1);
+  \draw[ink, line width=0.7pt] (A1) -- (A2); \draw[ink, line width=0.7pt] (A1) -- (B2);
+  \draw[ink, line width=0.7pt] (A2) -- (a); \draw[ink, line width=0.7pt] (B2) -- (b1); \draw[ink, line width=0.7pt] (B1) -- (b2);
+  \node[anchor=west, align=left] at (3.0,-0.6) {\textcolor{accent}{$A \to BC$ nodes: 2}\\ \textcolor{okgreen}{$A \to a$ nodes: 3}\\ steps: $2 + 3 = 5$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l15-pipeline}{The six stages of the CNF conversion, as the method slides number them, with the three-step summary of L15-25 and the five steps of the worked example mapped onto them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=accentlight, minimum width=2.25cm, minimum height=1.3cm, align=center, text width=2.05cm}]
+  \foreach \i/\t in {1/{1. new start\\ $S_0 \to S$}, 2/{2. remove\\ $\varepsilon$ rules}, 3/{3. remove\\ unit rules}, 4/{4. remove\\ useless}, 5/{5. shorten\\ long rules}, 6/{6. terminals\\ in pairs}} {
+    \node[st] (n\i) at (\i*2.55,0) {\t};
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,5} { \draw[->, ink, line width=0.7pt] (n\i) -- (n\j); }
+  % summary of L15-25
+  \draw[decorate, decoration={brace, amplitude=5pt}, amber, line width=0.7pt] ($(n1.north west)+(0.05,0.15)$) -- ($(n1.north east)+(-0.05,0.15)$) node[midway, above=6pt, text=amber] {L15-25 Step 1};
+  \draw[decorate, decoration={brace, amplitude=5pt}, amber, line width=0.7pt] ($(n2.north west)+(0.05,0.15)$) -- ($(n4.north east)+(-0.05,0.15)$) node[midway, above=6pt, text=amber] {L15-25 Step 2};
+  \draw[decorate, decoration={brace, amplitude=5pt}, amber, line width=0.7pt] ($(n5.north west)+(0.05,0.15)$) -- ($(n6.north east)+(-0.05,0.15)$) node[midway, above=6pt, text=amber] {L15-25 Step 3};
+  % worked example labels
+  \foreach \i/\l in {1/{Step 1}, 2/{Step 2}, 3/{Step 3}, 4/{(skipped)}, 5/{Step 4}, 6/{Step 5}} {
+    \node[text=violet, below=3pt] at (n\i.south) {\l};
+  }
+  \node[text=violet, anchor=east] at (1.25,-1.05) {example:};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l15-useless-order}{Useless symbols in the grammar of L15-17, removed in the right order (non-generating first, top) and in the wrong order (non-reachable first, bottom).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  g/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=fillgray, align=left, minimum width=2.9cm, minimum height=2.0cm},
+  lab/.style={font=\sffamily\small\bfseries, anchor=west}]
+  \node[lab] at (-1.5,1.6) {Right order};
+  \node[g] (a1) at (0,0) {$S \to AB \mid a$\\ $A \to BC \mid b$\\ \textcolor{warnred}{$B \to BD$}\\ $D \to a$};
+  \node[g] (a2) at (5.2,0) {$S \to a$\\ \textcolor{warnred}{$A \to b$}\\ \textcolor{warnred}{$D \to a$}};
+  \node[g, fill=oklight, draw=okgreen] (a3) at (10.4,0) {$S \to a$};
+  \draw[->, ink, line width=0.7pt] (a1) -- node[above, align=center] {remove\\ $B$, $C$} (a2);
+  \draw[->, ink, line width=0.7pt] (a2) -- node[above, align=center] {remove\\ $A$, $D$} (a3);
+  \node[lab] at (-1.5,-1.9) {Wrong order};
+  \node[g] (b1) at (0,-3.5) {$S \to AB \mid a$\\ $A \to BC \mid b$\\ $B \to BD$\\ $D \to a$};
+  \node[g] (b2) at (5.2,-3.5) {$S \to AB \mid a$\\ $A \to BC \mid b$\\ \textcolor{warnred}{$B \to BD$}\\ $D \to a$};
+  \node[g, fill=amberlight, draw=amber] (b3) at (10.4,-3.5) {$S \to a$\\ $A \to b$\\ $D \to a$};
+  \draw[->, ink, line width=0.7pt] (b1) -- node[above, align=center] {unreachable:\\ none} (b2);
+  \draw[->, ink, line width=0.7pt] (b2) -- node[above, align=center] {remove\\ $B$, $C$} (b3);
+  \node[text=amber, anchor=north] at (10.4,-4.6) {$A$, $D$ left behind};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l15-shorten-chain}{Shortening $A \to u_1u_2u_3u_4$ by the chain of L15-22: $A \to u_1A_1$, $A_1 \to u_2A_2$, $A_2 \to u_3u_4$, so each node has two children.}
+\begin{tikzpicture}[font=\sffamily\small,
+  v/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.8cm},
+  nv/.style={circle, draw=accent, line width=0.7pt, fill=accentlight, minimum size=0.8cm},
+  leaf/.style={minimum size=0.6cm}]
+  \node[font=\sffamily\small\bfseries] at (0,1.0) {before: $k = 4$};
+  \node[v] (A) at (0,0) {$A$};
+  \foreach \i/\x in {1/-1.8,2/-0.6,3/0.6,4/1.8} { \node[leaf] (u\i) at (\x,-1.4) {$u_\i$}; \draw[ink, line width=0.7pt] (A) -- (u\i); }
+  \begin{scope}[xshift=6.2cm]
+    \node[font=\sffamily\small\bfseries] at (0.6,1.0) {after: chain};
+    \node[v] (B) at (0,0) {$A$};
+    \node[leaf] (w1) at (-0.9,-1.2) {$u_1$};
+    \node[nv] (A1) at (0.9,-1.2) {$A_1$};
+    \node[leaf] (w2) at (0,-2.4) {$u_2$};
+    \node[nv] (A2) at (1.8,-2.4) {$A_2$};
+    \node[leaf] (w3) at (0.9,-3.6) {$u_3$};
+    \node[leaf] (w4) at (2.7,-3.6) {$u_4$};
+    \draw[ink, line width=0.7pt] (B) -- (w1); \draw[ink, line width=0.7pt] (B) -- (A1);
+    \draw[ink, line width=0.7pt] (A1) -- (w2); \draw[ink, line width=0.7pt] (A1) -- (A2);
+    \draw[ink, line width=0.7pt] (A2) -- (w3); \draw[ink, line width=0.7pt] (A2) -- (w4);
+    \node[text=accent, anchor=west] at (3.0,-1.2) {new: $k - 2 = 2$};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l15-ex1-stages}{Example 1 of L15-26 after each stage: the grammar after the new start, after $\varepsilon$ removal, after unit removal, after shortening and after terminal replacement, with the rules each stage added in green.}
+\begin{tikzpicture}[font=\sffamily\small,
+  col/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=fillgray, align=left, anchor=north west, inner sep=5pt},
+  hd/.style={font=\sffamily\small\bfseries, anchor=south west}]
+  \newcommand{\g}[1]{\textcolor{okgreen}{#1}}
+  \node[hd] at (0,0.1) {1. new start};
+  \node[col] at (0,0) {\g{$S_0 \to S$}\\ $S \to ASB \mid ab$\\ $A \to aASA \mid a \mid \varepsilon$\\ $B \to SbS \mid A \mid bb$};
+  \node[hd] at (4.3,0.1) {2. $\varepsilon$ rules removed};
+  \node[col] at (4.3,0) {$S_0 \to S$\\ $S \to ASB \mid ab \mid \g{SB} \mid \g{AS}$\\ $A \to aASA \mid a \mid \g{aSA} \mid \g{aAS} \mid \g{aS}$\\ $B \to SbS \mid A \mid bb$};
+  \node[hd] at (10.2,0.1) {3. unit rules removed};
+  \node[col] at (10.2,0) {$S_0 \to \g{ASB \mid ab \mid SB \mid AS}$\\ $S \to ASB \mid ab \mid SB \mid AS$\\ $A \to aASA \mid a \mid aSA \mid aAS \mid aS$\\ $B \to SbS \mid bb \mid \g{aASA \mid a \mid aSA}$\\ \hspace{1.2em}$\g{\mid aAS \mid aS}$};
+  \node[hd] at (0,-3.4) {5. shortened};
+  \node[col] at (0,-3.5) {$S_0 \to \g{PB} \mid ab \mid SB \mid AS$\\ $S \to \g{PB} \mid ab \mid SB \mid AS$\\ $A \to \g{aQ} \mid a \mid \g{aR} \mid \g{aP} \mid aS$\\ $B \to \g{TS} \mid bb \mid \g{aQ} \mid a \mid \g{aR} \mid \g{aP} \mid aS$\\ \g{$P \to AS$, $Q \to PA$, $R \to SA$, $T \to Sb$}};
+  \node[hd] at (7.4,-3.4) {6. terminals replaced (CNF)};
+  \node[col] at (7.4,-3.5) {$S_0 \to PB \mid \g{UV} \mid SB \mid AS$\\ $S \to PB \mid \g{UV} \mid SB \mid AS$\\ $A \to \g{UQ} \mid a \mid \g{UR} \mid \g{UP} \mid \g{US}$\\ $B \to TS \mid \g{VV} \mid \g{UQ} \mid a \mid \g{UR} \mid \g{UP} \mid \g{US}$\\ $P \to AS$, $Q \to PA$, $R \to SA$, $T \to S\g{V}$\\ \g{$U \to a$, $V \to b$}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l15-ex2-stages}{Example 2 of L15-37 after each stage: new start, $\varepsilon$ removal (with the new rule $A \to \varepsilon$ and its removal), unit removal, shortening and terminal replacement.}
+\begin{tikzpicture}[font=\sffamily\small,
+  col/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=fillgray, align=left, anchor=north west, inner sep=5pt},
+  hd/.style={font=\sffamily\small\bfseries, anchor=south west}]
+  \newcommand{\g}[1]{\textcolor{okgreen}{#1}}
+  \newcommand{\am}[1]{\textcolor{amber}{#1}}
+  \node[hd] at (0,0.1) {1. new start};
+  \node[col] at (0,0) {\g{$S_0 \to S$}\\ $S \to ASA \mid aB$\\ $A \to B \mid S$\\ $B \to b \mid \varepsilon$};
+  \node[hd] at (3.6,0.1) {2. $\varepsilon$ rules removed};
+  \node[col] at (3.6,0) {$S_0 \to S$\\ $S \to ASA \mid aB \mid \g{a} \mid \g{SA} \mid \g{AS}$\\ $A \to B \mid S$ \quad (\am{$A \to \varepsilon$} added, then removed)\\ $B \to b$};
+  \node[hd] at (0,-2.75) {3. unit rules removed};
+  \node[col] at (0,-2.85) {$S_0 \to \g{ASA \mid aB \mid a \mid SA \mid AS}$\\ $S \to ASA \mid aB \mid a \mid SA \mid AS$\\ $A \to \g{b} \mid \g{ASA \mid aB \mid a \mid SA \mid AS}$\\ $B \to b$};
+  \node[hd] at (6.3,-2.75) {5. and 6. shortened, terminals (CNF)};
+  \node[col] at (6.3,-2.85) {$S_0 \to \g{AC} \mid \g{DB} \mid a \mid SA \mid AS$\\ $S \to \g{AC} \mid \g{DB} \mid a \mid SA \mid AS$\\ $A \to b \mid \g{AC} \mid \g{DB} \mid a \mid SA \mid AS$\\ $B \to b$\\ \g{$C \to SA$, $D \to a$}};
+\end{tikzpicture}
+\end{diagram}

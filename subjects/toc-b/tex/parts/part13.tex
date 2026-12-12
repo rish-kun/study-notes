@@ -1,0 +1,137 @@
+% Diagrams-only source for part13 (Lecture 17, Pushdown Automaton).
+% Notes text lives only in web-content/part13.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l17-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part13
+% Check the TikZ alone with: tex/build-part.sh part13 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l17-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l17-label}{One PDA edge from $p$ to $q$ labelled $a, X \mid \gamma$: read $a$ from the input, pop $X$ from the stack, push the string $\gamma$, leftmost symbol on top.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[st] (p) at (0,0) {$p$};
+  \node[st] (q) at (5,0) {$q$};
+  \draw[->, line width=0.7pt] (p) -- node[above=2pt] (lab) {$a,\ X \mid \gamma$} (q);
+  \node[text=accent, font=\sffamily\footnotesize, align=center] at (1.5,1.5) {read};
+  \node[text=warnred, font=\sffamily\footnotesize, align=center] at (2.55,1.5) {pop};
+  \node[text=okgreen, font=\sffamily\footnotesize, align=center] at (3.6,1.5) {push};
+  \draw[->, accent, line width=0.6pt] (1.5,1.3) -- (2.15,0.55);
+  \draw[->, warnred, line width=0.6pt] (2.55,1.3) -- (2.55,0.55);
+  \draw[->, okgreen, line width=0.6pt] (3.6,1.3) -- (2.95,0.55);
+  \node[text=muted] at (2.5,-1.0) {example: $0,\ z_0 \mid 0z_0$ \quad pops $z_0$, pushes $0$ on top of $z_0$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l17-move}{One move of a PDA (L17-9): before, the finite control is in state $p$, the head reads $a_i$ and $X$ is on top of the stack; after, the control is in $q$, the head is on $a_{i+1}$ and $Y$ has replaced $X$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=9mm, minimum height=7mm, inner sep=0pt, line width=0.6pt},
+  top/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  \foreach \x/\lab in {0/before, 7.2/after} {
+    \node[font=\sffamily\small\bfseries] at (\x+2.2,3.2) {\lab};
+    \node[font=\sffamily\footnotesize] at (\x+1.2,2.6) {input tape};
+    \node[draw=ink, fill=fillgray, rounded corners=4pt, minimum width=24mm, minimum height=14mm] (fc\x) at (\x+1.2,0.2) {};
+    \node[font=\sffamily\footnotesize] at (\x+1.2,-0.8) {finite control};
+    \node[font=\sffamily\footnotesize] at (\x+4.0,-1.5) {stack};
+    \draw[<->, muted, line width=0.6pt] (\x+4.8,-0.9) -- node[right, font=\sffamily\footnotesize] {$t$} (\x+4.8,0.6);
+  }
+  % before
+  \node[cell] at (0.3,2.0) {}; \node[top] (ai) at (1.2,2.0) {$a_i$}; \node[cell] at (2.1,2.0) {$a_{i+1}$};
+  \node at (1.2,0.2) {$p$};
+  \draw[->, line width=0.6pt] (1.2,0.5) -- (ai.south);
+  \node[top] (X) at (4.0,0.6) {$X$}; \node[cell] at (4.0,-0.1) {}; \node[cell] at (4.0,-0.8) {};
+  \draw[->, line width=0.6pt] (2.4,0.2) -- (X.west);
+  \draw[->, line width=1.2pt] (5.6,1.0) -- (6.6,1.0);
+  % after
+  \node[cell] at (7.5,2.0) {}; \node[cell] at (8.4,2.0) {$a_i$}; \node[top] (aj) at (9.3,2.0) {$a_{i+1}$};
+  \node at (8.4,0.2) {$q$};
+  \draw[->, line width=0.6pt] (8.6,0.5) -- (aj.south);
+  \node[top] (Y) at (11.2,0.6) {$Y$}; \node[cell] at (11.2,-0.1) {}; \node[cell] at (11.2,-0.8) {};
+  \draw[->, line width=0.6pt] (9.6,0.2) -- (Y.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l17-machine}{The PDA for $0^n c^2 1^n$ accepting by empty stack (L17-20, left), with a numbered badge on each edge for the step that adds it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  badge/.style={circle, draw=violet, fill=violetlight, text=violet, inner sep=0.5pt, minimum size=4.2mm, font=\sffamily\footnotesize\bfseries}]
+  \node[st] (S) at (0,0) {$S$};
+  \node[st] (q0) at (3.4,0) {$q_0$};
+  \node[st] (q1) at (7.2,0) {$q_1$};
+  \node[st] (q3) at (7.2,-2.8) {$q_3$};
+  \node[st] (q4) at (3.4,-2.8) {$q_4$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (S);
+  \draw[->, line width=0.7pt] (S) -- node[above] {$\varepsilon, \varepsilon \mid z_0$} node[badge, below=2pt] {1} (q0);
+  \draw[->, line width=0.7pt] (q0.120) .. controls +(110:1.5) and +(70:1.5) .. (q0.60);
+  \node[align=left, anchor=west] (l0) at (4.1,1.6) {$0, z_0 \mid 0z_0$\\$0, 0 \mid 00$};
+  \node[badge] at ($(l0.north west)+(-0.25,-0.22)$) {2};
+  \node[badge] at ($(l0.south west)+(-0.25,0.22)$) {3};
+  \draw[->, line width=0.7pt] (q0) -- node[above] {$c, 0 \mid 0$} node[badge, below=2pt] {4} (q1);
+  \draw[->, line width=0.7pt] (q1) -- node[right] {$c, 0 \mid 0$} node[badge, left=2pt] {5} (q3);
+  \draw[->, line width=0.7pt] (q3) -- node[below] {$1, 0 \mid \varepsilon$} node[badge, above=2pt] {6} (q4);
+  \draw[->, line width=0.7pt] (q4.240) .. controls +(250:1.5) and +(290:1.5) .. (q4.300);
+  \node[align=left, anchor=north] (l4) at (3.4,-4.45) {$1, 0 \mid \varepsilon$\\$\varepsilon, z_0 \mid \varepsilon$};
+  \node[badge] at ($(l4.north west)+(-0.25,-0.22)$) {7};
+  \node[badge] at ($(l4.south west)+(-0.25,0.22)$) {8};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l17-run-stack}{The stack of the PDA after each of the 10 moves on 000cc111 (L17-13 to L17-18), with the input symbol read by each move written below its column.}
+\begin{tikzpicture}[font=\sffamily\small,
+  cell/.style={draw=ink, minimum width=8mm, minimum height=6mm, inner sep=0pt, line width=0.6pt},
+  last/.style={draw=amber, dashed, minimum width=8mm, minimum height=6mm, inner sep=0pt, line width=0.8pt}]
+  \foreach \k/\h/\r in {1/0/$\varepsilon$, 2/1/0, 3/2/0, 4/3/0, 5/3/c, 6/3/c, 7/2/1, 8/1/1, 9/0/1} {
+    \node[cell] at (\k*1.05,0) {$z_0$};
+    \ifnum\h>0 \foreach \j in {1,...,\h} { \node[cell] at (\k*1.05,\j*0.6) {0}; } \fi
+    \node at (\k*1.05,-0.7) {\r};
+    \node[text=muted] at (\k*1.05,-1.25) {\k};
+  }
+  \node[last] at (10*1.05,0) {};
+  \node at (10*1.05,-0.7) {$\varepsilon$};
+  \node[text=muted] at (10*1.05,-1.25) {10};
+  \node[text=muted, anchor=east] at (0.5,-0.7) {read};
+  \node[text=muted, anchor=east] at (0.5,-1.25) {move};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l17-endings}{The two endings of the $0^n c^2 1^n$ PDA (L17-20): by empty stack, a loop on $q_4$ that pops $z_0$; by final state, an edge from $q_4$ to the accept state $A$ that leaves $z_0$ in place.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[font=\sffamily\small\bfseries] at (0,2.5) {by empty stack};
+  \node[st] (a4) at (0,0) {$q_4$};
+  \draw[->, line width=0.7pt] (-1.4,0) -- node[above] {$1, 0 \mid \varepsilon$} (a4);
+  \draw[->, line width=0.7pt] (a4.120) .. controls +(110:1.3) and +(70:1.3) .. (a4.60) node[pos=0.5, above] {$1, 0 \mid \varepsilon$};
+  \draw[->, okgreen, line width=0.8pt] (a4.240) .. controls +(250:1.3) and +(290:1.3) .. (a4.300) node[pos=0.5, below, text=ink] {$\varepsilon, z_0 \mid \varepsilon$};
+  \node[font=\sffamily\small\bfseries] at (6.4,2.5) {by final state};
+  \node[st] (b4) at (5.4,0) {$q_4$};
+  \node[st, double, draw=okgreen, fill=oklight] (A) at (8.4,0) {$A$};
+  \draw[->, line width=0.7pt] (4.0,0) -- node[above] {$1, 0 \mid \varepsilon$} (b4);
+  \draw[->, line width=0.7pt] (b4.240) .. controls +(250:1.3) and +(290:1.3) .. (b4.300) node[pos=0.5, below] {$1, 0 \mid \varepsilon$};
+  \draw[->, okgreen, line width=0.8pt] (b4) -- node[above, text=ink] {$\varepsilon, z_0 \mid z_0$} (A);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l17-mystery}{A PDA accepting by final state, with states S, p, q, r and the accept state A.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[st] (S) at (0,0) {$S$};
+  \node[st] (p) at (3,0) {$p$};
+  \node[st] (q) at (6,0) {$q$};
+  \node[st] (r) at (9,0) {$r$};
+  \node[st, double, draw=okgreen, fill=oklight] (A) at (12,0) {$A$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (S);
+  \draw[->, line width=0.7pt] (S) -- node[above] {$\varepsilon, \varepsilon \mid z_0$} (p);
+  \draw[->, line width=0.7pt] (p.120) .. controls +(110:1.4) and +(70:1.4) .. (p.60);
+  \node[align=left] at (3,2.05) {$a, z_0 \mid Xz_0$\\$a, X \mid XX$};
+  \draw[->, line width=0.7pt] (p) -- node[above] {$\varepsilon, X \mid X$} (q);
+  \draw[->, line width=0.7pt] (q.120) .. controls +(110:1.4) and +(70:1.4) .. (q.60) node[pos=0.5, above] {$b, X \mid X$};
+  \draw[->, line width=0.7pt] (q) -- node[above] {$c, X \mid \varepsilon$} (r);
+  \draw[->, line width=0.7pt] (r.120) .. controls +(110:1.4) and +(70:1.4) .. (r.60) node[pos=0.5, above] {$c, X \mid \varepsilon$};
+  \draw[->, okgreen, line width=0.8pt] (r) -- node[above, text=ink] {$\varepsilon, z_0 \mid z_0$} (A);
+\end{tikzpicture}
+\end{diagram}

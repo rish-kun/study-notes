@@ -1,0 +1,40 @@
+{
+ "skip": {
+  "L22-2": "outline (agenda) slide; its items are the headings of this chapter"
+ },
+ "titles": {
+  "L15-8": "CNF step 1: add a new start variable",
+  "L15-10": "CNF step 2: eliminate null productions",
+  "L15-12": "CNF step 3: eliminate unit productions",
+  "L15-15": "CNF step 4: eliminate useless symbols",
+  "L18-8": "Partitioning a sentential form into input and stack",
+  "L23-32": "M4 parse of id*(id)",
+  "L21-7": "DPDA for 0^p 1^p, build step 1 of 6",
+  "L21-8": "DPDA for 0^p 1^p, build step 2 of 6",
+  "L21-9": "DPDA for 0^p 1^p, build step 3 of 6",
+  "L21-10": "DPDA for 0^p 1^p, build step 4 of 6",
+  "L21-11": "DPDA for 0^p 1^p, build step 5 of 6",
+  "L21-12": "DPDA for 0^p 1^p, build step 6 of 6",
+  "L17-12": "PDA for 0^n c^2 1^n, build step 1 of 7",
+  "L17-13": "PDA for 0^n c^2 1^n, build step 2 of 7",
+  "L17-14": "PDA for 0^n c^2 1^n, build step 3 of 7",
+  "L17-15": "PDA for 0^n c^2 1^n, build step 4 of 7",
+  "L17-16": "PDA for 0^n c^2 1^n, build step 5 of 7",
+  "L17-17": "PDA for 0^n c^2 1^n, build step 6 of 7",
+  "L17-18": "PDA for 0^n c^2 1^n, build step 7 of 7",
+  "L17-9": "One PDA move, before and after",
+  "L17-20": "PDA by empty stack and by final state",
+  "L23-5": "DPDA for 0^p 1^p",
+  "L23-6": "DPDA for 0^p 1^p",
+  "L23-21": "M1 trace table",
+  "L23-9": "Complementing the n != m DPDA, step 1 of 9",
+  "L23-10": "Complementing the n != m DPDA, step 2 of 9",
+  "L23-11": "Complementing the n != m DPDA, step 3 of 9",
+  "L23-12": "Complementing the n != m DPDA, step 4 of 9",
+  "L23-13": "Complementing the n != m DPDA, step 5 of 9",
+  "L23-14": "Complementing the n != m DPDA, step 6 of 9",
+  "L23-15": "Complementing the n != m DPDA, step 7 of 9",
+  "L23-16": "Complementing the n != m DPDA, step 8 of 9",
+  "L23-17": "Complementing the n != m DPDA, step 9 of 9"
+ }
+}

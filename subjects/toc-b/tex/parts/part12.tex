@@ -1,0 +1,139 @@
+% Diagrams-only source for part12 (Lecture L16, Decision Problems in CFG).
+% Notes text lives only in web-content/part12.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l16-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part12
+% Check the TikZ alone with: tex/build-part.sh part12
+
+\begin{diagram}{l16-depgraph}{The dependency graph of $S \to AB$, $A \to BC \mid a$, $B \to CC \mid b$, $C \to a$ from Slides 10 and 11, with the rank of each variable beside it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  v/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.8cm, inner sep=0pt},
+  ed/.style={->, ink, line width=0.8pt},
+  rk/.style={accent, font=\sffamily\bfseries\small}]
+  \node[v] (S) at (2,3) {$S$};
+  \node[v] (A) at (0,1.6) {$A$};
+  \node[v] (B) at (4,1.6) {$B$};
+  \node[v] (C) at (2,0) {$C$};
+  \draw[ed] (S) -- (A); \draw[ed] (S) -- (B);
+  \draw[ed] (A) -- (B); \draw[ed] (A) -- (C);
+  \draw[ed] (B) -- (C);
+  \node[rk, anchor=west] at (2.5,3.2) {$R(S) = 3$};
+  \node[rk, anchor=east] at (-0.5,1.6) {$R(A) = 2$};
+  \node[rk, anchor=west] at (4.5,1.6) {$R(B) = 1$};
+  \node[rk, anchor=north] at (2,-0.5) {$R(C) = 0$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-depgraph-reduce}{The dependency graph of the grammar of Slide 12 before reduction, with the cycle among the non-generating $A$, $B$, $C$ in red, and after reduction (Slide 13), with no cycle.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  v/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.8cm, inner sep=0pt},
+  bad/.style={circle, draw=warnred, fill=warnlight, line width=0.7pt, minimum size=0.8cm, inner sep=0pt},
+  ed/.style={->, ink, line width=0.8pt},
+  er/.style={->, warnred, line width=0.8pt}]
+  \node[font=\sffamily\bfseries\small] at (2,4.3) {before reduction (Slide 12)};
+  \node[v] (S) at (2,3.5) {$S$};
+  \node[v] (X) at (0.6,2.2) {$X$};
+  \node[v] (Y) at (3.4,2.2) {$Y$};
+  \node[bad] (A) at (0,0.6) {$A$};
+  \node[bad] (B) at (1.6,-0.6) {$B$};
+  \node[bad] (C) at (-0.4,-1.2) {$C$};
+  \draw[ed] (S) -- (X); \draw[ed] (S) -- (Y); \draw[ed] (X) -- (Y);
+  \draw[->, warnred, line width=0.8pt, dashed] (X) -- (A);
+  \draw[er] (A) to[bend left=20] (B); \draw[er] (B) to[bend left=20] (A);
+  \draw[er] (A) -- (C); \draw[er] (B) -- (C); \draw[er] (C) to[bend left=30] (A);
+  \draw[er] (C) to[bend right=25] (B);
+  \node[warnred, align=left, anchor=west] at (2.4,-1.1) {cycle, but $A$, $B$, $C$\\never finish};
+  \begin{scope}[xshift=7cm]
+  \node[font=\sffamily\bfseries\small] at (1.4,4.3) {after reduction (Slide 13)};
+  \node[v] (S2) at (1.4,3.5) {$S$};
+  \node[v] (X2) at (0,2.2) {$X$};
+  \node[v] (Y2) at (2.8,2.2) {$Y$};
+  \draw[ed] (S2) -- (X2); \draw[ed] (S2) -- (Y2); \draw[ed] (X2) -- (Y2);
+  \node[align=center] at (1.4,1.0) {$S \to XY$, $X \to YY \mid b$, $Y \to a$\\no cycle: finite};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-cyk-layout}{The CYK table for a string of length 5 (Slides 17 and 19): row $\ell$ from the bottom holds the cells $X_{i,j}$ of substrings of length $\ell = j - i + 1$, and $X_{1,5}$ at the top covers the whole string.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cl/.style={draw=ink, line width=0.6pt, minimum width=1.4cm, minimum height=0.75cm, inner sep=0pt}]
+  \foreach \l in {1,...,5} {
+    \pgfmathtruncatemacro{\last}{6-\l}
+    \foreach \i in {1,...,\last} {
+      \pgfmathtruncatemacro{\j}{\i+\l-1}
+      \node[cl] at (\i*1.5, \l*0.85) {$X_{\i,\j}$};
+    }
+    \node[muted, anchor=east] at (0.6, \l*0.85) {length \l};
+  }
+  \node[cl, fill=accentlight, draw=accent] at (1.5, 5*0.85) {$X_{1,5}$};
+  \foreach \i in {1,...,5} { \node at (\i*1.5, 0) {$w_{\i}$}; }
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, amber, line width=0.8pt] (2.8,-0.35) -- (6.2,-0.35) node[midway, below=5pt] {$X_{2,4}$ covers $w_2w_3w_4$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-cyk-pairs}{How the cell $X_{2,5}$ of the baaba table is filled: its three pairs of shorter cells, one per split point, each joined to give candidate strings.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cl/.style={draw=ink, line width=0.6pt, minimum width=1.7cm, minimum height=0.75cm, inner sep=1pt},
+  pa/.style={line width=1.0pt, rounded corners=2pt}]
+  \node[cl, fill=accentlight, draw=accent] (T) at (9.4,1.3) {$X_{2,5}$};
+  \node[cl, draw=amber, fill=amberlight] (a1) at (0,2.6) {$X_{2,2} = \{A,C\}$};
+  \node[cl, draw=amber, fill=amberlight] (a2) at (2.1,2.6) {$X_{3,5} = \{B\}$};
+  \node[cl, draw=okgreen, fill=oklight] (g1) at (0,1.3) {$X_{2,3} = \{B\}$};
+  \node[cl, draw=okgreen, fill=oklight] (g2) at (2.1,1.3) {$X_{4,5} = \{S,A\}$};
+  \node[cl, draw=violet, fill=violetlight] (v1) at (0,0) {$X_{2,4} = \{B\}$};
+  \node[cl, draw=violet, fill=violetlight] (v2) at (2.1,0) {$X_{5,5} = \{A,C\}$};
+  \node[anchor=west] (k2) at (3.3,2.6) {$k = 2$: $AB$, $CB$};
+  \node[anchor=west] (k3) at (3.3,1.3) {$k = 3$: $BS$, $BA$};
+  \node[anchor=west] (k4) at (3.3,0) {$k = 4$: $BA$, $BC$};
+  \draw[->, amber, line width=0.8pt] (k2.east) -- (T.north west);
+  \draw[->, okgreen, line width=0.8pt] (k3.east) -- (T.west);
+  \draw[->, violet, line width=0.8pt] (k4.east) -- (T.south west);
+  \node[anchor=north, align=center] at (9.4,0.7) {rules: $S \to AB$, $C \to AB$,\\$A \to BA$, $S \to BC$\\$X_{2,5} = \{S, A, C\}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-cyk-baaba}{The finished CYK table for baaba (Slide 32): the bottom row from the terminal rules, the empty cells $X_{1,3}$ and $X_{1,4}$, and $\{S, A, C\}$ at the top.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cl/.style={draw=ink, line width=0.6pt, minimum width=1.6cm, minimum height=0.75cm, inner sep=0pt},
+  em/.style={cl, fill=fillgray, draw=muted},
+  top/.style={cl, fill=oklight, draw=okgreen, line width=1.0pt}]
+  % row 1
+  \node[cl] at (1.7,0.85) {$\{B\}$}; \node[cl] at (3.4,0.85) {$\{A,C\}$}; \node[cl] at (5.1,0.85) {$\{A,C\}$}; \node[cl] at (6.8,0.85) {$\{B\}$}; \node[cl] at (8.5,0.85) {$\{A,C\}$};
+  % row 2
+  \node[cl] at (1.7,1.7) {$\{S,A\}$}; \node[cl] at (3.4,1.7) {$\{B\}$}; \node[cl] at (5.1,1.7) {$\{S,C\}$}; \node[cl] at (6.8,1.7) {$\{S,A\}$};
+  % row 3
+  \node[em] at (1.7,2.55) {$\emptyset$}; \node[cl] at (3.4,2.55) {$\{B\}$}; \node[cl] at (5.1,2.55) {$\{B\}$};
+  % row 4
+  \node[em] at (1.7,3.4) {$\emptyset$}; \node[cl] at (3.4,3.4) {$\{S,A,C\}$};
+  % row 5
+  \node[top] at (1.7,4.25) {$\{S,A,C\}$};
+  \foreach \i/\s in {1/b,2/a,3/a,4/b,5/a} { \node[font=\sffamily\bfseries\small] at (\i*1.7,0) {\s}; }
+  \foreach \l in {1,...,5} { \node[muted, anchor=east] at (0.75,\l*0.85) {row \l}; }
+  \node[okgreen, anchor=west] at (2.6,4.25) {$S \in X_{1,5}$: baaba $\in L(G)$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l16-cyk-tree}{A parse tree of baaba read from the CYK table, each node labelled with the cell it comes from.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  sp/.style={circle, draw=accent, fill=accentlight, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  tm/.style={circle, draw=okgreen, fill=oklight, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  lf/.style={font=\sffamily\bfseries\small},
+  cn/.style={muted, font=\sffamily\small},
+  ed/.style={ink, line width=0.7pt}]
+  \node[sp] (S) at (2.0,0) {$S$}; \node[cn, right=2pt of S] {$X_{1,5}$};
+  \node[tm] (B1) at (0,-1.3) {$B$}; \node[cn, left=2pt of B1] {$X_{1,1}$};
+  \node[sp] (C1) at (4.0,-1.3) {$C$}; \node[cn, right=2pt of C1] {$X_{2,5}$};
+  \node[tm] (A1) at (2.6,-2.6) {$A$}; \node[cn, left=2pt of A1] {$X_{2,2}$};
+  \node[sp] (B2) at (5.4,-2.6) {$B$}; \node[cn, right=2pt of B2] {$X_{3,5}$};
+  \node[sp] (C2) at (4.4,-3.9) {$C$}; \node[cn, left=2pt of C2] {$X_{3,4}$};
+  \node[tm] (C3) at (6.6,-3.9) {$C$}; \node[cn, right=2pt of C3] {$X_{5,5}$};
+  \node[tm] (A2) at (3.8,-5.2) {$A$}; \node[cn, left=2pt of A2] {$X_{3,3}$};
+  \node[tm] (B3) at (5.2,-5.2) {$B$}; \node[cn, right=2pt of B3] {$X_{4,4}$};
+  \draw[ed] (S) -- (B1); \draw[ed] (S) -- (C1);
+  \draw[ed] (C1) -- (A1); \draw[ed] (C1) -- (B2);
+  \draw[ed] (B2) -- (C2); \draw[ed] (B2) -- (C3);
+  \draw[ed] (C2) -- (A2); \draw[ed] (C2) -- (B3);
+  \node[lf] (l1) at (0,-6.3) {b}; \node[lf] (l2) at (2.6,-6.3) {a}; \node[lf] (l3) at (3.8,-6.3) {a}; \node[lf] (l4) at (5.2,-6.3) {b}; \node[lf] (l5) at (6.6,-6.3) {a};
+  \draw[ed] (B1) -- (l1); \draw[ed] (A1) -- (l2); \draw[ed] (A2) -- (l3); \draw[ed] (B3) -- (l4); \draw[ed] (C3) -- (l5);
+\end{tikzpicture}
+\end{diagram}

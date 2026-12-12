@@ -1,0 +1,21 @@
+# Topic matrix
+
+Generated 2026-12-12 by `node web-app/scripts/slide-audit.ts` from `web-content/topics.json`. Read this first: an unclaimed topic is a hole no per-slide check can see. Flags: `unclaimed` no section claims it; `no source` no slide or notes page of its unit matches its words (it needs the textbook chapter or a user decision); `thin` claimed, but under 40% of its words occur in the claiming sections; `no question` weight at or above the median and no question in its sections.
+
+| Topic | Text | Unit | Weight | Best source pages | Sections | Words found | Questions | Flag |
+|---|---|---|---|---|---|---|---|---|
+| t14 | Context-free grammars: formal definition, language of a CFG, designing CFGs |  |  | L12-2 56%, L12-16 56%, L18-2 56% | l12-cfg-formal-definition, l12-designing-cfgs, l12-language-of-cfg, l12-yields-derives | 67% | 6 |  |
+| t15 | The Chomsky hierarchy of grammars |  |  | L12-15 100%, L12-16 100%, L12-18 100% | l12-chomsky-hierarchy, l12-classify, l12-rule-forms, l12-type3-erratum | 100% | 2 |  |
+| t16 | Leftmost and rightmost derivations, parse trees and ambiguity in CFGs |  |  | L14-10 71%, L14-3 43%, L14-4 43% | l14-ambiguity, l14-ambiguous-grammars, l14-derivations-0101, l14-leftmost-rightmost, l14-parse-trees, l14-trees-011010 | 100% | 0 |  |
+| t17 | Simplification of CFGs: eliminating null, unit and useless productions |  |  | L15-19 57%, L15-20 43%, L15-10 29% | l15-after-cleaning, l15-removing-null-unit-useless, l15-stage1, l15-stage2, l15-stage3, l15-stage4 | 43% | 0 |  |
+| t18 | Chomsky normal form and the conversion of a CFG to CNF |  |  | L15-3 83%, L15-7 83%, L15-1 67% | l15-binary-trees, l15-cnf-conversion, l15-cnf-definition, l15-cnf-theorem, l15-example1, l15-example2, l15-stage5, l15-stage6, l15-summary, l15-why-cnf | 100% | 0 |  |
+| t19 | Decision properties of CFLs: emptiness, finiteness, membership |  |  | L16-2 50%, L15-6 33%, L20-1 33% | l16-cyk, l16-emptiness, l16-emptiness-finiteness, l16-finiteness, l16-ranks, l16-reduce-first | 50% | 7 |  |
+| t20 | The CYK membership algorithm |  |  | L15-6 100%, L16-16 67%, L16-20 67% | l16-cyk-baaba, l16-cyk-idea, l16-cyk-result, l16-cyk-table | 0% | 0 | thin |
+| t21 | Pushdown automata: formal definition, transitions, designing PDAs, acceptance by final state and by empty stack |  |  | L17-11 58%, L17-19 42%, L21-3 42% | l17-acceptance, l17-example, l17-pda-formal-definition, l17-run, l17-six-tuple, l17-two-machines | 75% | 0 |  |
+| t22 | Converting a CFG to an equivalent PDA |  |  | L15-7 50%, L18-1 50%, L18-2 50% | l18-cfg-to-pda, l18-example, l18-idea, l18-lemma, l18-run, l18-transitions, l18-two-moves | 50% | 0 |  |
+| t23 | Instantaneous descriptions of a PDA and converting a PDA to an equivalent CFG |  |  | L19-2 50%, L12-3 33%, L12-4 33% | l19-configurations, l19-one-state-example, l19-pda-to-cfg, l19-pda-to-cfg-rules, l19-pop-idea, l19-push-rule, l19-two-state-example | 83% | 5 |  |
+| t24 | Closure properties of CFLs: union, concatenation, star, reversal, homomorphism, intersection and difference with a regular language; non-closure under intersection and complement |  |  | L20-2 47%, L20-9 47%, L20-11 47% | l20-closure-cfl, l20-difference-regular, l20-homomorphism-closure, l20-intersection-regular, l20-non-closure, l20-reversal | 93% | 0 |  |
+| t25 | Deterministic PDAs and deterministic context-free languages; the power of non-determinism |  |  | L21-2 63%, L21-15 63%, L21-17 63% | l21-conditions, l21-dcfl, l21-dpda-0p1p, l21-dpda-definition, l21-dpda-neq, l21-end-marker, l21-hierarchy, l21-palindrome-npda, l21-power, l21-two-machines, l21-why-dpda | 100% | 0 |  |
+| t26 | Pumping lemma for CFLs: statement, proof, and proving a language is not context-free |  |  | L22-2 67%, L22-4 67%, L18-2 56% | l22-aibjck, l22-anbncn, l22-cfl-pumping-lemma, l22-non-cfl-proofs, l22-proof, l22-pumping-constant, l22-ww | 78% | 1 |  |
+| t27 | Closure properties of DCFLs |  |  | L20-1 100%, L23-1 100%, L23-2 100% | l23-complement, l23-complement-example, l23-concatenation, l23-dcfl-closure, l23-dead-ends | 67% | 0 |  |
+| t28 | Determinism and parsing: top-down parsing with lookahead, left factoring and left recursion, bottom-up parsing |  |  | L23-19 40%, L16-17 30%, L23-20 30% | l23-left-factoring-recursion, l23-lookahead, l23-lookahead-limits, l23-m1-trace, l23-m4, l23-m4-trace, l23-parsing | 90% | 0 |  |

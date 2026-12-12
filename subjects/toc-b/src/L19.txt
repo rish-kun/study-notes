@@ -1,0 +1,294 @@
+CS F351 Theory of Computation
+    Equivalence of CFG and PDA
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    PDA’s Instantaneous Description (ID)
+
+    A PDA has a configuration at any given instance: (q, w, y)
+     • q - current state
+     • w - remainder of the input (i.e., unconsumed part)
+     • y - current stack contents as a string from top to bottom
+
+    If δ (q, a, X) ={(p, A)} is a transition, then the following are also true:
+     • (q, a, X ) |--- ( p, , A )
+     • (q, aw, XB ) |--- ( p, w, AB )
+       • where |--- sign is called a turnstile notation and represents one move
+       • |---* sign represents a sequence of moves
+
+
+2
+    PDA to Grammar
+
+
+    The construction of an equivalent grammar uses
+    variables each of which represent an event consisting of:
+
+
+
+    The net popping of some symbol X from the stack.
+
+    • A change in state from some p at the beginning to q when X has
+                           start equation script
+                           epsilon
+
+
+
+
+      finally been replaced by 𝜖 on the stack.
+
+3
+    PDA to CFG
+    Let M = (K , Σ, Γ, δ , q0 , ∅ ) be a PDA accepting L by empty stack
+    Construct G = (N, T, P, S) s.t. L(G) = L(M)
+    • N = {S}∪ {[q, A, p] | q, p ∈ K, A ∈ Γ}
+    •T=Σ
+    • Intuition for the nonterminal symbol [qAp]: we can derive w
+                                                  *
+      from a nonterminal [qAp]: in G, i.e., [qAp] w iff in M, there is
+      sequence of moves from state q to p which reads w and results
+      in popping of symbol A.
+
+
+
+4
+    PDA to CFG…
+    Let M = (K , Σ, Γ, δ , q0 , ∅ ) be a PDA accepting L by empty stack
+    Construct G = (N, T, P, S) s.t. L(G) = L(M)
+    • N = {S}∪ {[q, A, p] | q, p ∈ K, A ∈ Γ}
+    •T=Σ
+    • Productions P will be written as follows:
+       • S→[q0, z0, p] for each p in K. (since (q0, w, z0) |---* (p, ∈, ∈))
+       • if δ(q, x, A) contains (p, B1, B2,------, Bm)
+       • P contains [q, A, ] → x [p, B1, ] [ , B2, ] [ , B3, ] ----- [ , Bm, ]
+       • P contains [q, A, qm+1] → x [p, B1, q2] [q2 , B2, q3] [q3 , B3, q4] ----- [qm ,Bm, qm+1]
+       • if δ(q, x, A) contains (p, ∈) then [q, A, p] → x ∈ P
+
+
+5
+    PDA to CFG…
+     • if δ(q, x, A) contains (p, B1, B2,------, Bm)
+     • P contains [q, A, qm+1] → x [p, B1, q2] [q2 , B2, q3] [q3 , B3, q4] ----- [qm ,Bm, qm+1]
+
+     • This rule says that one way to pop A and go from state q to state qm+1 is
+       to read x (which may be ∈), then use some input to pop B1 off the stack
+       which is going from state p to state q2, then read some more input that
+       pops B2 off the stack and goes from state q2 to state q3, and so on.
+     • if δ(q, x, A) contains (p, ∈) then [q, A, p] → x ∈ P
+
+
+
+
+6
+    Example…
+    • Consider the PDA PN = ({q}, {0, 1}, {Z, A, B}, δN, q, Z) in the
+      below figure. Z indicates the bottom of the stack. Determine the
+      corresponding context-free grammar G = (V, {0, 1}, P, S)
+
+
+
+
+7
+    Example…
+    V = {S, [qZq], [qAq], [qBq]}.
+    Construction of P is as follows:
+          1. S → [qZq]
+          2. [qZq] → 0[[qAq][qZq] (since δN (q, 0, Z) contains (q, AZ))
+          3. [qZq] → 1[[qBq][qZq] (since δN (q, 1, Z) contains (q, BZ))
+          4. [qAq] → 0[[qAq][qAq] (since δN (q, 0, A) contains (q, AA))
+          5. [qBq] → 1[[qBq][qBq] (since δN (q, 1, B) contains (q, BB))
+          6. [qAq] → 1 (since δN (q, 1, A) contains (q, ∈))
+          7. [qBq] → 0 (since δN (q, 0, B) contains (q, ∈))
+          8. [qZq] → ∈(since δN (q, , Z) contains (q, ∈))
+
+8
+    Some More Examples
+    Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅) where δ is
+    defined as follows:
+    1. δ(q0, 0, z0) = (q0, Xz0)
+    2. δ(q0, 0, X) = (q0, XX)
+    3. δ(q0, 1, X) = (q1, ∈)
+    4. δ(q1, 1, X) = (q1, ∈)
+    5. δ(q1, ∈, X) = (q1, ∈)
+    6. δ(q1, ∈, z0) = (q1, ∈)
+
+
+9
+     Example…
+     Variables are as follows:
+     1. S
+     2. [q0 z0 q0]               Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+     3. [q0 z0 q1]               1.
+                                 2.
+                                     δ(q0, 0, z0) = (q0, Xz0)
+                                     δ(q0, 0, X) = (q0, XX)
+     4. [q1 z0 q0]               3.  δ(q0, 1, X) = (q1, ∈)
+                                 4.  δ(q1, 1, X) = (q1, ∈)
+     5. [q1 z0 q1]               5.  δ(q1, ∈, X) = (q1, ∈)
+                                 6.  δ(q1, ∈, z0) = (q1, ∈)
+     6. [q0 X q0]
+     7. [q0 X q1]
+     8. [q1 X q0]
+     9. [q1 X q1]
+10
+     Example…
+     Productions are of the following form:
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]                      Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+                                                      1.   δ(q0, 0, z0) = (q0, Xz0)
+                                                      2.   δ(q0, 0, X) = (q0, XX)
+                                                      3.   δ(q0, 1, X) = (q1, ∈)
+                                                      4.   δ(q1, 1, X) = (q1, ∈)
+                                                      5.   δ(q1, ∈, X) = (q1, ∈)
+                                                      6.   δ(q1, ∈, z0) = (q1, ∈)
+
+
+
+
+11
+     Example…
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]
+                         Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+                         1.  δ(q0, 0, z0) = (q0, Xz0)
+     3. [q0 X q1] → 1    2.  δ(q0, 0, X) = (q0, XX)
+                         3.  δ(q0, 1, X) = (q1, ∈)
+     4. [q1 X q1] → 1    4.  δ(q1, 1, X) = (q1, ∈)
+                         5.  δ(q1, ∈, X) = (q1, ∈)
+     5. [q1 X q1] → ∈    6.  δ(q1, ∈, z0) = (q1, ∈)
+     6. [q1 z0 q1] → ∈
+
+
+
+
+12
+     Example…
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]
+     • [q0 X q1] → 1
+     • [q1 X q1] → 1               Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+                                   1.  δ(q0, 0, z0) = (q0, Xz0)
+     • [q1 X q1] → ∈               2.  δ(q0, 0, X) = (q0, XX)
+     • [q1 z0 q1] → ∈              3.  δ(q0, 1, X) = (q1, ∈)
+                                   4.  δ(q1, 1, X) = (q1, ∈)
+                                   5.  δ(q1, ∈, X) = (q1, ∈)
+     For 1st Transition function   6.  δ(q1, ∈, z0) = (q1, ∈)
+     [q0 z0 ] → 0 [q0 X ] [ z0 ]
+     [q0 z0 ] → 0 [q0 X ] [ z0 ]
+     [q0 z0 ] → 0 [q0 X ] [ z0 ]
+     [q0 z0 ] → 0 [q0 X ] [ z0 ]
+
+13
+     Example…
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]                        Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+                                            1.  δ(q0, 0, z0) = (q0, Xz0)
+     • [q0 X q1] → 1                        2.  δ(q0, 0, X) = (q0, XX)
+     • [q1 X q1] → 1                        3.  δ(q0, 1, X) = (q1, ∈)
+     • [q1 X q1] → ∈                        4.  δ(q1, 1, X) = (q1, ∈)
+                                            5.  δ(q1, ∈, X) = (q1, ∈)
+     • [q1 z0 q1] → ∈                       6.  δ(q1, ∈, z0) = (q1, ∈)
+
+
+     For 1st Transition function
+     [q0 z0 q0] → 0 [q0 X q0 ] [q0 z0 q0]                  [q0 z0 ] → 0 [q0 X ] [       z0 ]
+     [q0 z0 q0] → 0 [q0 X q1 ] [q1 z0 q0]                  [q0 z0 ] → 0 [q0 X ] [       z0 ]
+     [q0 z0 q1] → 0 [q0 X q0] [q0 z0 q1]                   [q0 z0 ] → 0 [q0 X ] [       z0 ]
+     [q0 z0 q1] → 0 [q0 X q1 ] [q1 z0 q1]                  [q0 z0 ] → 0 [q0 X ] [       z0 ]
+
+14
+     Example…
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]
+     • [q0 X q1] → 1
+                                              Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+     • [q1 X q1] → 1
+                                              1.   δ(q0, 0, z0) = (q0, Xz0)
+     • [q1 X q1] → ∈                          2.   δ(q0, 0, X) = (q0, XX)
+     • [q1 z0 q1] → ∈                         3.   δ(q0, 1, X) = (q1, ∈)
+     • [q0 z0 q0] → 0 [q0 X q0 ] [q0 z0 q0]   4.   δ(q1, 1, X) = (q1, ∈)
+     • [q0 z0 q0] → 0 [q0 X q1 ] [q1 z0 q0]   5.   δ(q1, ∈, X) = (q1, ∈)
+     • [q0 z0 q1] → 0 [q0 X q0] [q0 z0 q1]    6.   δ(q1, ∈, z0) = (q1, ∈)
+     • [q0 z0 q1] → 0 [q0 X q1 ] [q1 z0 q1]
+
+
+     For 2nd Transition function
+     [q0 X ] → 0 [q0 X ] [ X ]
+     [q0 X ] → 0 [q0 X ] [ X ]
+     [q0 X ] → 0 [q0 X ] [ X ]
+     [q0 X ] → 0 [q0 X ] [ X ]
+
+
+15
+     Example…
+     • S →[q0 z0 q0]
+     • S →[q0 z0 q1]
+     • [q0 X q1] → 1
+     • [q1 X q1] → 1
+     • [q1 X q1] → ∈
+                                              Consider PDA M = ({q0,q1}, {0,1}, {z0, X}, δ, q0, z0, ∅)
+                                              1.  δ(q0, 0, z0) = (q0, Xz0)
+     • [q1 z0 q1] → ∈
+                                              2.  δ(q0, 0, X) = (q0, XX)
+     • [q0 z0 q0] → 0 [q0 X q0 ] [q0 z0 q0]
+                                              3.  δ(q0, 1, X) = (q1, ∈)
+     • [q0 z0 q0] → 0 [q0 X q1 ] [q1 z0 q0]
+                                              4.  δ(q1, 1, X) = (q1, ∈)
+     • [q0 z0 q1] → 0 [q0 X q0] [q0 z0 q1]
+                                              5.  δ(q1, ∈, X) = (q1, ∈)
+     • [q0 z0 q1] → 0 [q0 X q1 ] [q1 z0 q1]
+                                              6.  δ(q1, ∈, z0) = (q1, ∈)
+
+     For 2nd Transition function
+     [q0 X q0] → 0 [q0 X q0 ] [q0 X q0]                        [q0 X ] → 0 [q0 X ] [   X ]
+     [q0 X q0] → 0 [q0 X q1] [q1 X q0]                         [q0 X ] → 0 [q0 X ] [   X ]
+     [q0 X q1] → 0 [q0 X q0] [q0 X q1]                         [q0 X ] → 0 [q0 X ] [   X ]
+     [q0 X q1] → 0 [q0 X q1 ] [q1 X q1]                        [q0 X ] → 0 [q0 X ] [   X ]
+
+
+16
+     Example…
+     S →[q0 z0 q0]
+     S →[q0 z0 q1]
+     [q0 X q1] → 1
+     [q1 X q1] → 1                          Eliminating Useless Symbols
+     [q1 X q1] → ∈                          [q0 z0 q0] , [q0 X q0 ], [q1 z0 q0]
+     [q1 z0 q1] → ∈
+     [q0 z0 q0] → 0 [q0 X q0 ] [q0 z0 q0]
+     [q0 z0 q0] → 0 [q0 X q1 ] [q1 z0 q0]
+     [q0 z0 q1] → 0 [q0 X q0] [q0 z0 q1]
+     [q0 z0 q1] → 0 [q0 X q1 ] [q1 z0 q1]
+     [q0 X q0] → 0 [q0 X q0 ] [q0 X q0]
+     [q0 X q0] → 0 [q0 X q1] [q1 X q0]
+     [q0 X q1] → 0 [q0 X q0] [q0 X q1]
+
+17
+     [q0 X q1] → 0 [q0 X q1 ] [q1 X q1]
+Example…
+Final Grammar                          Modified Grammar
+
+S →[q0 z0 q1]                          S →A
+[q0 X q1] → 1                          B→ 1
+[q1 X q1] → 1                          C→ 1
+[q1 X q1] → ∈                          C→ ∈
+[q1 z0 q1] → ∈                         D→ ∈
+[q0 z0 q1] → 0 [q0 X q1 ] [q1 z0 q1]   A→ 0 B D
+[q0 X q1] → 0 [q0 X q1 ] [q1 X q1]     B→ 0 B C
+
+                                                          18
+     More Examples…
+     Convert the following PDA which accepts by empty stack into a
+     CFG. Also simplify the resultant CFG.
+                             ({q}, {0, 1}, {⊥, A, B}, δ, q, ∅)
+     where δ is given by
+     • δ(q, 0, ⊥) = (q, A⊥), δ(q, 1, ⊥) = (q, B⊥)
+     • δ(q, 0, A) = (q, AA), δ(q, 1, B) = (q, BB)
+     • δ(q, 1, A) = (q, ∈), δ(q, 0, B) = (q, ∈ )
+     • δ(q, , ⊥) = (q, ∈)
+
+
+19
+

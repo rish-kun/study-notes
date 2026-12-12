@@ -1,0 +1,175 @@
+CS F351 Theory of Computation
+Closure Properties of CFLs and DCFLs
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Closure Properties
+
+    Regular Languages are also closed under
+     • Difference
+     • Intersection
+     • Complementation and
+     • many More…..
+
+    What about Context Free Languages?
+
+
+2
+    Closure Properties of CFLs: Union
+
+    Let L1 and L2 be two CFLs accepted by the CFGs G1 = (V1,
+    Σ, P1, S1) and G2 = (V2, Σ, P2, S2) respectively.
+
+
+    Then L1 ∪ L2 will be accepted by the CFG G = (V, Σ,
+    P, S) where
+     • V = V1 ∪ V2 ∪ {S}, and
+     • P = P1 ∪ P2 ∪ {S → S1 | S2}
+     • Hence, L(G) = L1 ∪ L2
+
+3                       CS F351 Theory of Computation
+    Closure Properties of CFLs: Concatenation
+
+    Let L1 and L2 be two CFLs accepted by the CFGs G1 = (V1,
+    Σ, P1, S1) and G2 = (V2, Σ, P2, S2) respectively.
+
+
+    Then L1. L2 will be accepted by the CFG G = (V, Σ,
+    P, S) where
+     V = V1 ∪ V2 ∪ {S}, and
+     P = P1 ∪ P2 ∪ {S → S1 S2}
+     Hence, L(G) = L1.L2
+
+4                       CS F351 Theory of Computation
+    Closure Properties of CFLs: Kleene Star
+
+    Let L1 be a CFL accepted by the CFG G1 = (V1, Σ, P1,
+    S1).
+
+
+    Then L1* will be accepted by the CFG G = (V, Σ, P, S)
+    where
+     • V = V1 ∪ {S}, and
+     • P = P1 ∪ {S → S1S | ∈}
+                             start equation element of
+
+
+
+
+     • Hence, L(G) = L1*
+
+5                       CS F351 Theory of Computation
+    Closure Properties of CFLs: Reversal
+
+    Let L1 be a CFL accepted by the CFG G1 = (V, Σ,
+    P, S).
+     • Then rev(L1)will be accepted by the CFG G = (V, Σ, PR,
+       S) where for every rule A → X1X2 . . . Xk in P, add the rule
+
+    A → Xk . . . X2X1 to PR.
+
+     Hence, L(G) = rev (L(G1))
+
+6                         CS F351 Theory of Computation
+    Closure Properties of CFLs: Intersection with a Regular
+    language
+
+    Let L1 be a CFL and L2 be a regular language, then L1 ∩ L2
+    is a CFL
+
+
+    The idea is to take a PDA N for L1 and a DFA M for L2 and
+    construct a PDA (say N`) for L1∩L2.
+     • N` will be a “product automaton” of M and N, making a moving
+       according to both M and N at each step simultaneously.
+     • In addition, N` will use its own stack to simulate the stack of N.
+
+7                          CS F351 Theory of Computation
+    Closure Properties of CFLs: Intersection with a Regular
+    language…
+
+    Formally, let N = (QN , Σ, Γ, δN , q0N , FN ) and M = (QM, Σ, δM, q0M ,
+    FM).
+     • We construct N` = (Q, Σ, Γ, δ, q0, F) as follows:
+     • Q = QN × QM
+     • q0 = (q0N , q0M)
+     • F = FN × FM
+
+    - ((r, s), Y ) ∈ δ((p, q), a, X) if
+     • (r, Y ) ∈ δN (p, a, X), and
+     • s = δM(q, a) if a ∈ Σ, and s = q if a = ∈.
+                                                start equation element of
+
+
+
+
+8                                        CS F351 Theory of Computation
+    Difference with Regular Language
+
+    Let L1 be a CFL and L2 be a Regular language then the
+    difference of L1 and L2 is defined as
+                  start equation intersection
+
+
+
+
+     • L1-L2 = L1 ∩ L2`
+
+    Since, CFLs are closed under Intersection with regular
+    languages and regular languages are closed under
+    complement operation.
+     • Hence, the difference of CFL and regular is always context-free.
+
+9
+     Non-closure under Intersection
+     Consider the two languages
+     L1 = {anbncm | n, m ≥ 0} L2 = {anbmcm | n, m ≥ 0}
+     Here is a CFG for L1:
+     S → S1C
+     S1 → aS1b | ∈
+     C → cC | ∈
+     Similarly, one can construct a CFG for L2 as well. But now we can write
+     a non context-free language L = {anbncn | n ≥ 0} as, L = L1 ∩ L2.
+     Hence, CFLs are not closed under intersection.
+
+10                             CS F351 Theory of Computation
+     Non-closure under Complement and Difference…
+
+     If CFLs were closed under complement, then by DeMorgan’s
+     law they would be closed under intersection as well. Hence
+     CFLs are not closed under complement.
+
+
+     Similarly, one can prove that CFLs are not closed under
+     difference operation as well.
+
+
+
+11                        CS F351 Theory of Computation
+     Homomorphism
+     • Homomorphism: h(l) : Substitution Function
+     • Map from Σ to  * for two alphabets Σ and 
+     • h: Σ →  * (assigns a string in  to each symbol in Σ)
+     • h(l) = {h(w) | w ∈ L}
+            where h:  to * is called homomorphism
+     Example
+     •  = {0, 1}  = {a, b}
+     • h(0) = aa, h(1) = bb
+     • if L = {00, 101}
+     • then h(l) = {aaaa, bbaabb}
+12
+     Closure Under Homomorphism
+     • G has productions S → 0S1 | 01.
+     • h is defined by h(0) = ab, h(1) = ∈
+     • Does L(G) is closed under homomorphism
+     • h(L(G)) has the grammar with productions S → abS | ab.
+     • Hence, CFLs are closed under homomorphism.
+
+
+
+
+13
+

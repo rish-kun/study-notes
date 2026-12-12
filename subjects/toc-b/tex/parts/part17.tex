@@ -1,0 +1,110 @@
+% Diagrams-only source for part17 (Lecture 21, Determinism in Pushdown Automaton).
+% Notes text lives only in web-content/part17.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l21-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part17
+% Check the TikZ alone with: tex/build-part.sh part17
+
+\begin{diagram}{l21-two-machines}{The two machines of L21-4: the left one has a conflict in $S$ with $z_0$ on top (marked in red), the right one has at most one move in every situation.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight}]
+  \node[font=\sffamily\small\bfseries] at (1.4,2.9) {not deterministic};
+  \node[st] (S) at (0,0) {$S$};
+  \node[acc] (D) at (3.2,0) {$D$};
+  \draw[->, ink, line width=0.7pt] (-1.2,0) -- (S);
+  \draw[->, ink, line width=0.7pt] (S) to[out=60, in=120, looseness=7] node[above, align=center] {\textcolor{warnred}{$0, z_0 \mid 0z_0$}\\ $0, 0 \mid 00$\\ $1, 0 \mid \varepsilon$} (S);
+  \draw[->, warnred, line width=0.9pt] (S) -- node[below, text=warnred] {$\varepsilon, z_0 \mid \varepsilon$} (D);
+  \node[text=warnred, align=center] at (1.6,-1.3) {both fire in $S$ with $z_0$ on top};
+  \begin{scope}[xshift=7.2cm]
+    \node[font=\sffamily\small\bfseries] at (1.6,2.9) {deterministic};
+    \node[acc] (S2) at (0,0) {$S$};
+    \node[st] (D2) at (3.2,0) {$D$};
+    \draw[->, ink, line width=0.7pt] (-1.2,0) -- (S2);
+    \draw[->, ink, line width=0.7pt] (S2) -- node[above] {$0, \varepsilon \mid 0$} (D2);
+    \draw[->, ink, line width=0.7pt] (D2) to[out=60, in=120, looseness=7] node[above, align=center] {$0, 0 \mid 00$\\ $1, 0 \mid \varepsilon$} (D2);
+    \draw[->, ink, line width=0.7pt] (D2.south) -- ++(0,-0.9) -| node[pos=0.25, below] {$\varepsilon, z_0 \mid z_0$} (S2.south);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21-dpda-0p1p-fig}{The DPDA of L21-12 for $\{0^p1^p \mid p \ge 0\}$ with the end marker $\#$, accepting in state $A$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight}]
+  \node[st] (S) at (0,0) {$S$};
+  \node[st] (q0) at (3.0,0) {$q_0$};
+  \node[st] (q1) at (6.2,0) {$q_1$};
+  \node[acc] (A) at (6.2,-2.6) {$A$};
+  \draw[->, ink, line width=0.7pt] (-1.2,0) -- (S);
+  \draw[->, ink, line width=0.7pt] (S) -- node[above] {$\varepsilon, \varepsilon \mid z_0$} (q0);
+  \draw[->, ink, line width=0.7pt] (q0) to[out=60, in=120, looseness=7] node[above, align=center] {$0, z_0 \mid 0z_0$\\ $0, 0 \mid 00$} (q0);
+  \draw[->, ink, line width=0.7pt] (q0) -- node[below] {$1, 0 \mid \varepsilon$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) to[out=60, in=120, looseness=7] node[above] {$1, 0 \mid \varepsilon$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) -- node[right] {$\#, z_0 \mid z_0$} (A);
+  \draw[->, ink, line width=0.7pt] (q0) |- node[pos=0.75, below] {$\#, z_0 \mid z_0$} (A);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21-pal-npda}{The palindrome NPDA of L21-16: $q_1$ pushes the first half, an edge to $q_2$ guesses the middle ($\varepsilon$ for even length, one skipped letter for odd), $q_2$ pops while matching, and $q_3$ accepts.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (3.0,0) {$q_1$};
+  \node[st] (q2) at (6.4,0) {$q_2$};
+  \node[acc] (q3) at (9.4,0) {$q_3$};
+  \draw[->, ink, line width=0.7pt] (-1.2,0) -- (q0);
+  \draw[->, ink, line width=0.7pt] (q0) -- node[above] {$\varepsilon, \varepsilon \mid z_0$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) to[out=60, in=120, looseness=7] node[above, align=center] {$a, z_0 \mid az_0$\\ $a, a \mid aa$\\ $a, b \mid ab$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) to[out=-60, in=-120, looseness=7] node[below, align=center] {$b, z_0 \mid bz_0$\\ $b, a \mid ba$\\ $b, b \mid bb$} (q1);
+  \draw[->, amber, line width=0.8pt] (q1) -- node[above, align=center, text=amber] {$\varepsilon, \varepsilon \mid \varepsilon$} node[below, align=center, text=amber] {$a, \varepsilon \mid \varepsilon$\\ $b, \varepsilon \mid \varepsilon$} (q2);
+  \draw[->, ink, line width=0.7pt] (q2) to[out=60, in=120, looseness=7] node[above, align=center] {$a, a \mid \varepsilon$\\ $b, b \mid \varepsilon$} (q2);
+  \draw[->, ink, line width=0.7pt] (q2) -- node[above] {$\varepsilon, z_0 \mid z_0$} (q3);
+  \node[text=amber, anchor=west] at (4.3,-1.35) {guess the middle};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21-dpda-neq-fig}{The DPDA of L21-25 for $\{0^n1^m \mid n, m \ge 1, n \ne m\}$ with the end marker $\#$: the path through $q_3$ to $q_4$ accepts more 0s, the path through $q_5$ to $q_6$ accepts more 1s.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (2.8,0) {$q_1$};
+  \node[st] (q2) at (5.6,0) {$q_2$};
+  \node[st] (q5) at (8.6,0) {$q_5$};
+  \node[acc] (q6) at (11.4,0) {$q_6$};
+  \node[st] (q3) at (5.6,-2.6) {$q_3$};
+  \node[acc] (q4) at (5.6,-5.0) {$q_4$};
+  \draw[->, ink, line width=0.7pt] (-1.2,0) -- (q0);
+  \draw[->, ink, line width=0.7pt] (q0) -- node[below] {$\varepsilon, \varepsilon \mid z_0$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) to[out=60, in=120, looseness=7] node[above, align=center] {$0, z_0 \mid 0z_0$\\ $0, 0 \mid 00$} (q1);
+  \draw[->, ink, line width=0.7pt] (q1) -- node[below] {$1, 0 \mid \varepsilon$} (q2);
+  \draw[->, ink, line width=0.7pt] (q2) to[out=60, in=120, looseness=7] node[above] {$1, 0 \mid \varepsilon$} (q2);
+  \draw[->, accent, line width=0.8pt] (q2) -- node[above, text=accent] {$1, z_0 \mid z_0$} (q5);
+  \draw[->, accent, line width=0.7pt] (q5) to[out=60, in=120, looseness=7] node[above, text=accent] {$1, z_0 \mid z_0$} (q5);
+  \draw[->, accent, line width=0.8pt] (q5) -- node[below, text=accent] {$\#, z_0 \mid \varepsilon$} (q6);
+  \draw[->, amber, line width=0.8pt] (q2) -- node[right, text=amber] {$\#, 0 \mid \varepsilon$} (q3);
+  \draw[->, amber, line width=0.7pt] (q3) to[out=-30, in=30, looseness=7] node[right, text=amber] {$\varepsilon, 0 \mid \varepsilon$} (q3);
+  \draw[->, amber, line width=0.8pt] (q3) -- node[right, text=amber] {$\varepsilon, z_0 \mid \varepsilon$} (q4);
+  \node[text=amber, anchor=east] at (4.8,-3.8) {more 0s};
+  \node[text=accent] at (10.0,-0.9) {more 1s};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l21-hierarchy}{The classes of L21-26: regular languages inside DCFLs inside CFLs, each ring with the slide's example.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \fill[accentlight] (0,0) circle (2.7cm);
+  \draw[accent, line width=0.9pt] (0,0) circle (2.7cm);
+  \fill[warnlight] (0,0.3) circle (1.95cm);
+  \draw[warnred, line width=0.9pt] (0,0.3) circle (1.95cm);
+  \fill[oklight] (0,0.8) circle (1.0cm);
+  \draw[okgreen, line width=0.9pt] (0,0.8) circle (1.0cm);
+  \node[text=okgreen, font=\sffamily\small\bfseries, align=center] at (0,0.8) {regular};
+  \node[text=warnred, font=\sffamily\small\bfseries] at (0,-0.85) {DCFLs};
+  \node[text=accent, font=\sffamily\small\bfseries] at (0,-2.2) {CFLs};
+  \draw[->, ink, line width=0.6pt] (0.6,0.8) -- (4.2,0.8) node[right] {$\{0^x1^y \mid x, y \ge 0\}$};
+  \draw[->, ink, line width=0.6pt] (0.7,-0.85) -- (4.2,-0.85) node[right] {$\{0^x1^y \mid x = y\}$};
+  \draw[->, ink, line width=0.6pt] (0.7,-2.2) -- (4.2,-2.2) node[right] {$\{w \mid w = w^R\}$};
+\end{tikzpicture}
+\end{diagram}

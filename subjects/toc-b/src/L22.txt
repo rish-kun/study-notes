@@ -1,0 +1,296 @@
+                                        Non-Context-Free Languages
+
+
+
+
+Shashank Gupta
+Associate Professor
+Disruptive Technologies Lab
+Department of Computer Science & Information Systems
+Profile Web Page Link
+    Outline
+    • Recap of Pumping Lemma for Regular Languages
+    • Pumping Lemma for CFLs
+    • Statement and Proof
+    • Examples of Non-CFLs
+
+
+
+
+2                             CS F351 Theory of Computation
+    Recap…
+
+    Recall the pumping lemma for regular languages.
+    • Generally utilized to prove              certain languages are non-
+      regular
+    For CFL’s the situation is slightly the same.
+    • We have to always find two pieces of any sufficiently long
+      string to “pump” in pairs.
+    • That is: if we repeat each of the two pieces the same number
+      of times, we get another string in the language.
+3                            CS F351 Theory of Computation
+    Theorem of Pumping Lemma for CFLs
+
+
+    Let L be a CNF Context-Free Language.
+
+
+    Then, there exists an integer p > 0, s.t. for all w ∈ L of
+    length ≥ p, there exists a partition of w = uvxyz s.t.
+     •|vxy| ≤ p,
+     •|vy| > 0, and
+     • ∀i ≥ 0, uvixyiz ∈ L.
+4                             CS F351 Theory of Computation
+    Proof Idea
+
+
+
+     Let L be a CFL and G = (V, Σ, P, S) be a CNF
+     CFG such that L = L(G).
+     • Let w be a string in L
+
+     Consider a smallest parse tree of w with respect
+     to G (say TG,w).
+5                               CS F351 Theory of Computation
+    Proof Idea…
+
+    Let d be the maximum degree of a node in TG,w
+    If the height of the tree is h, then |w| ≤ dh
+
+
+
+
+    Assume |w| ≥ d |V |+1, then height of TG,w is at least |V | + 1 (no. of nodes is at least |V | + 2) and there
+    exists a path in TG,w from root to a leaf on which it has at least |V | + 1 variables. (since, the last node
+    is a terminal or an epsilon)
+6
+                                          CS F351 Theory of Computation
+    Proof Idea...
+
+    Consider the lowest |V | + 1 variables on that path. By pigeonhole principle (PHP), there
+    exists a variable R which appears twice on that portion of the path in the last |V | + 2
+    nodes
+     • Since the last node is a terminal or epsilon so, we have |V | + 1 variables and we have |V | + 2 nodes, hence as
+       per PHP, there are atleast two nodes labelled with the same variable.
+
+
+
+
+7
+                                             CS F351 Theory of Computation
+    Creation of Subtrees
+
+    We now create a subtree rooted at upper R and lower R
+
+
+
+
+8                          CS F351 Theory of Computation
+    Creation of Subtrees…
+
+    We now create a subtree rooted at upper R and lower R
+
+
+
+
+9
+                      CS F351 Theory of Computation
+     Partitioning of Leaf nodes
+
+     We define a partition of w = uvxyz as illustrated in the figure
+     below.
+
+
+
+
+10                         CS F351 Theory of Computation
+     Proof...
+
+     We define a partition of w = uvxyz as illustrated in the figure
+     below.
+
+
+
+
+     In the above parse tree for w, P1 is the subtree rooted at the bottom R and it generates the string x and P2 is the
+     subtree rooted at the top R and it generates the string vxy.
+
+11
+                                                CS F351 Theory of Computation
+     Few Observations
+
+     Observation 1: Since height of P2 is at most |V | + 1, therefore |vxy| ≤ d |V |+1
+
+
+
+
+12
+                                   CS F351 Theory of Computation
+     Few Observations...
+     Observation 2: |vy| > 0. (Both v and y cannot be null simultaneously.)
+      • S ➔ uvxyz
+      • R → vxy
+      • R → vRy
+      • Suppose |vy| = 0
+      • R → R (which is not possible since the grammar is in CNF form)
+      • Hence, |vy| > 0
+
+
+
+
+13
+                                   CS F351 Theory of Computation
+     Few More Observations...
+
+
+     There are two internal nodes in a parse tree labelled with the same
+     variable say R, and say P1 and P2 are the subtrees rooted at these
+     two nodes respectively.
+
+
+     If we replace P1 with P2 or vice versa then we will still get a parse
+     tree for some string in the language of the grammar (essentially the
+     string formed by concatenating the leaves from left to right).
+
+
+14                             CS F351 Theory of Computation
+     Few Observations……
+
+     By the previous observation, if we replace P2 with P1 we get the parse tree
+     of the string (w = uv0xy0z = uxz) and hence this string is in L.
+
+
+
+
+15
+                                CS F351 Theory of Computation
+     Few Observations…
+
+     Similarly, if we replace the P1 with P2 we get the parse tree of the
+     string w = uv2xy2z and hence, this string is in L.
+
+
+
+
+16                          CS F351 Theory of Computation
+     Few Observations…
+     Once again if we replace the P1 with P2 in the previous parse tree we get the parse
+     tree of the string w = uv3xy3z and hence this string is in L as well.
+
+
+
+
+17
+                                  CS F351 Theory of Computation
+     Revisit Theorem
+
+     Let L be a context-free language.
+      • Then there exists an integer p > 0, such that for all w ∈ L of length at least p, there exists a partition of w
+        = uvxyz such that
+      • |vxy| ≤ p,
+      • |vy| > 0, and
+      • for all i ≥ 0, uvixyiz ∈ L.
+
+
+     The choice of p for a CFL L is solely dependent on the CFG that we choose for L.
+
+      • Recall that p = d|V |+1.
+      • Here, d is the maximum number of symbols in the right hand side of a substitution rule in the CFG and V is
+        of course the variable set of the CFG.
+      • Hence, a different grammar for the same language might give a different p
+
+
+18                                          CS F351 Theory of Computation
+     How to prove that languages are Non-CFL ?
+
+     Assume L is a CFL
+      • There exists a pumping constant p for L.
+      • Pick a w ∈ L with |w| ≥ p
+     Look at all decompositions of w into uvxyz s.t.
+      • |vy| ≥ 1
+      • |vxy| ≤ p
+      • Find at least one value of i s.t. uvixyiz does not belong to L.
+
+19                            CS F351 Theory of Computation
+     Example
+     Show that L1 = anbncn | n ≥ 0 is not a CFL.
+
+
+
+
+20
+     Example
+     Show that L1 = anbncn | n ≥ 0 is not a CFL.
+     Assume L1is a CFL. Hence, there exists a pumping constant p ≥ 0 for L1.
+     Choose w = apbpcp ≥ p
+     Given a partition w = uvxyz s.t. |vxy| ≤ p and |vy| ≥ 1
+     Choose i = 0 and let |vy| = k | k ≥ 1
+     Analyze the string uxz
+
+     Case 1: vxy contains only one symbol (say, vxy only consist of a’s)
+     => uv0xy0z = ap-k bp cp does not belong to L1
+
+     Case 2: vxy has 2 symbols (say, vxy consists of a’s and b’s only)
+     Same as above, uv0xy0z = ak1 bk2 cp where k1 + k2 < 2p Hence, uv0xy0z does not belong to L1.
+     Similarly, take value of i=2, => uv2xy2z has more no. of a’s and b’s than c’s.
+
+21
+     More Examples
+     • Show that E = {ww | w ∈ {0, 1}*} is not a CFL.
+
+
+
+
+22
+     More Examples…
+     Show that E = {ww | w ∈ {0, 1}*} is not a CFL.
+     Given p ≥ 0
+     Choose w = 0p1p0p1p ∈ E.
+     Since |w| > p, there are u, v, w, x, y such that z = uvxyz, |vxy| ≤ p, |vy| > 0 and
+     uvixyiz ∈ E for all i ≥ 0. let |vy| = k | k ≥ 1
+
+     Case 1: vxy consists of only 1 symbol. Assume, vxy is contained in the first block of 0’s.
+     Choose i = 0, uv0xy0z = 0p-k1p0p1p does not belong to E since k ≥ 1
+
+     Case 2: vxy consists of 2 symbols. Let vxy contain 0’s and 1’s from the first two blocks.
+     Choose i = 2, uv2xy2z = 0k11k20p1p does not belong to E since k1 + k2 > 2p
+
+     Case 3: Suppose vxy straddles the middle. Then uv0xy0z must be of the form 0p1i0j1p , where either i
+     or j is not p. Thus, uv0xy0z does not belong to E.
+
+
+
+23                                            CS F351 Theory of Computation
+     More Examples……..
+     Show that L2 = aibjck | i ≤ j ≤ k.
+     Assume L2is a CFL. Hence, there exists a pumping constant p for L2.
+     Choose w = apbpcp
+     Look at all decompositions into uvxyz
+     Case 1: v and y are only in a’s.
+     Take i = 2 => uv2xy2z has more a’s than b’s or c’s.
+     Case 2: v and y are only in b’s.
+     Take i = 2 => uv2xy2z has more b’s than c’s.
+     Case 3: v and y are only in c’s.
+     Take i = 0 => uv0xy0z has more b’s than c’s.
+     Case 4: v and y only have a’s and b’s.
+     Take i = 2 => uv2xy2z has more a’s or b’s than c’s.
+     Case 5: v and y only have b’s and c’s.
+     Take i = 0 => uv0xy0z has fewer b’s or c’s than a’s.
+     Hence, L2 is not a CFL.
+
+
+24
+     Practice Problems
+     Prove that the following languages are not context-free.
+     (a) L1 = {an bm cndm | n, m ≥ 0}
+                     2
+     (b) L2 = {0 1 | n ≥ 0}
+                n  n
+
+     (c) L3 = {0n | n is prime}
+
+
+
+
+25
+

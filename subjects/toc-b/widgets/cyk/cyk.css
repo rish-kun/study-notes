@@ -1,0 +1,130 @@
+/* Styles of the cyk pack. Builds on the app's widgets.css (w-root, w-work,
+   w-player and so on); every class here carries the prefix w-cyk- and every
+   colour comes from the shared tokens. The cell being filled has a thick
+   outline and a text flag; the cells of its pairs a dashed outline. */
+
+.w-cyk-muted {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.w-cyk-subhead {
+  margin: 0 0 0.25rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--text);
+}
+.w-cyk-example {
+  align-self: flex-end;
+}
+
+.w-cyk-grammar {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.w-cyk-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+  columns: 11rem auto;
+}
+
+.w-cyk-table {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.w-cyk-caption {
+  caption-side: bottom;
+  text-align: left;
+  padding-top: 0.3rem;
+}
+.w-cyk-rowhead {
+  padding-right: 0.4rem;
+  font-size: var(--t-micro);
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-align: right;
+}
+.w-cyk-cell {
+  position: relative;
+  min-width: 4.4rem;
+  height: 2.9rem;
+  padding: 0.15rem 0.3rem;
+  vertical-align: top;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+}
+.w-cyk-void {
+  border: none;
+  background: none;
+}
+.w-cyk-filled {
+  background: var(--surface);
+}
+.w-cyk-name {
+  display: block;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+  line-height: 1.1;
+}
+.w-cyk-set {
+  display: block;
+  font-size: var(--t-small);
+  color: var(--text);
+  white-space: nowrap;
+}
+.w-cyk-pair {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
+.w-cyk-now {
+  z-index: 1;
+  background: var(--accent-soft);
+  outline: 3px solid var(--accent);
+  outline-offset: -2px;
+}
+.w-cyk-now .w-cyk-set {
+  font-weight: 700;
+}
+.w-cyk-flag {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.1rem;
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--accent);
+}
+.w-cyk-letters td {
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--t-ui);
+  padding-top: 0.2rem;
+}
+
+.w-cyk-work p {
+  margin: 0;
+}
+.w-cyk-work > * + * {
+  margin-top: 0.35rem;
+}
+.w-cyk-pairs {
+  margin: 0.15rem 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--t-small);
+}
+
+.w-cyk-ok {
+  font-weight: 500;
+  color: var(--ok);
+}
+
+.w-cyk [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}

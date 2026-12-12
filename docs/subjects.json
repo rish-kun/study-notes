@@ -2,6 +2,17 @@
   "version": 1,
   "subjects": [
     {
+      "slug": "toc-b",
+      "title": "Theory of Computation, Part 2",
+      "subtitle": "Lectures 12 to 23: context-free languages and pushdown automata",
+      "path": "toc-b/index.html",
+      "bytes": 16989860,
+      "sha256": "46c3870da6422b206d22a1b85491637fe31caf92990ee812ae61cd4610400214",
+      "updated": "2026-12-12",
+      "storagePrefix": "tocbnotes",
+      "source": "TOC_Notes_B_CFL_PDA.html"
+    },
+    {
       "slug": "toc-c",
       "title": "Theory of Computation, Part 3",
       "subtitle": "Turing machines, decidability, undecidability, reductions, Rice's theorem, P, NP and NP-completeness",

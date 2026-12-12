@@ -1,0 +1,152 @@
+% Diagrams-only source for part19 (Lecture 23, Closure Properties of DCFLs, Determinism and Parsing).
+% Notes text lives only in web-content/part19.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l23-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part19
+% Check the TikZ alone with: tex/build-part.sh part19 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l23-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l23-concat-chain}{The argument of L23-3 as a chain: from $L_{conc}$, intersect with $0a^*b^*c^*$, remove the leading 0, complement and intersect with $a^*b^*c^*$, and reach $a^nb^nc^n$, which is not context-free.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, rounded corners=3pt, line width=0.7pt, minimum height=11mm, align=center, inner sep=4pt}]
+  \node[box, draw=okgreen, fill=oklight] (a) at (0,0) {$L_{conc} = 0^*(0L_1 \cup L_2)$\\supposed DCFL};
+  \node[box] (b) at (4.6,0) {$0L_1 \cup 0L_2$};
+  \node[box] (c) at (8.2,0) {$L_1 \cup L_2$};
+  \node[box, draw=warnred, fill=warnlight] (d) at (12.2,0) {$\{a^nb^nc^n\}$\\not context-free};
+  \draw[->, line width=0.7pt] (a) -- node[above, font=\sffamily\footnotesize] {$\cap\ 0a^*b^*c^*$} (b);
+  \draw[->, line width=0.7pt] (b) -- node[above, font=\sffamily\footnotesize] {drop the 0} (c);
+  \draw[->, line width=0.7pt] (c) -- node[above, font=\sffamily\footnotesize, align=center] {complement,\\$\cap\ a^*b^*c^*$} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l23-complement}{The complement of the DPDA for $0^n1^m$ with $n \ne m$ (L23-9 to L23-17), corrected: green moves lead the dead ends into R, red moves empty the stack and read the rest, and only R and R' accept.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight},
+  lab/.style={font=\sffamily\footnotesize, align=left, inner sep=1pt},
+  g/.style={->, okgreen, dashed, line width=0.8pt},
+  r/.style={->, warnred, dashed, line width=0.8pt}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (2.6,0) {$q_1$};
+  \node[st] (q2) at (5.8,0) {$q_2$};
+  \node[st] (q5) at (9.0,0) {$q_5$};
+  \node[st] (q6) at (11.6,0) {$q_6$};
+  \node[st] (q3) at (5.8,-2.2) {$q_3$};
+  \node[st] (q4) at (5.8,-4.2) {$q_4$};
+  \node[acc] (R) at (5.8,-6.8) {$R$};
+  \node[acc] (Rp) at (10.6,-6.8) {$R'$};
+  \draw[->, line width=0.7pt] (-1.1,0) -- (q0);
+  \draw[->, line width=0.7pt] (q0) -- node[below, lab] {$\varepsilon, \varepsilon \mid z_0$} (q1);
+  \draw[->, line width=0.7pt] (q1.120) .. controls +(110:1.4) and +(70:1.4) .. (q1.60);
+  \node[lab] at (2.6,1.75) {$0, z_0 \mid 0z_0$\\$0, 0 \mid 00$};
+  \draw[->, line width=0.7pt] (q1) -- node[below, lab] {$1, 0 \mid \varepsilon$} (q2);
+  \draw[->, line width=0.7pt] (q2.120) .. controls +(110:1.4) and +(70:1.4) .. (q2.60) node[pos=0.5, above, lab] {$1, 0 \mid \varepsilon$};
+  \draw[->, line width=0.7pt] (q2) -- node[above, lab] {$1, z_0 \mid z_0$} (q5);
+  \draw[->, line width=0.7pt] (q5.120) .. controls +(110:1.4) and +(70:1.4) .. (q5.60) node[pos=0.5, above, lab] {$1, z_0 \mid z_0$};
+  \draw[->, line width=0.7pt] (q5) -- node[above, lab] {$\#, z_0 \mid \varepsilon$} (q6);
+  \draw[->, line width=0.7pt] (q2) -- node[right, lab] {$\#, 0 \mid \varepsilon$} (q3);
+  \draw[->, line width=0.7pt] (q3.20) .. controls +(20:1.3) and +(-20:1.3) .. (q3.-20) node[pos=0.5, right, lab] {$\varepsilon, 0 \mid \varepsilon$};
+  \draw[->, line width=0.7pt] (q3) -- node[right, lab] {$\varepsilon, z_0 \mid \varepsilon$} (q4);
+  \draw[g] (q1) |- (R);
+  \node[lab, text=ink, anchor=east] at (2.45,-3.4) {$1, z_0 \mid z_0$\\$\#, z_0 \mid z_0$\\$\#, 0 \mid \varepsilon$};
+  \draw[g] (q2.240) .. controls (4.2,-3.5) and (4.4,-5.6) .. (R.150);
+  \node[lab, text=ink, anchor=east] at (4.3,-3.4) {$0, z_0 \mid z_0$\\$0, 0 \mid \varepsilon$\\$\#, z_0 \mid z_0$};
+  \draw[g] (q5.270) .. controls (9.0,-3.5) and (8.0,-6.0) .. (R.20);
+  \node[lab, text=ink, anchor=west] at (9.1,-3.4) {$0, z_0 \mid z_0$\\$1, 0 \mid \varepsilon$\\$0, 0 \mid \varepsilon$\\$\#, 0 \mid \varepsilon$};
+  \draw[r] (R.240) .. controls +(250:1.4) and +(290:1.4) .. (R.300) node[pos=0.5, below, lab, text=ink] {$\varepsilon, 0 \mid \varepsilon$};
+  \draw[r] (R) -- node[below, lab, text=ink] {$\varepsilon, z_0 \mid \varepsilon$} (Rp);
+  \draw[r] (Rp.20) .. controls +(20:1.4) and +(-20:1.4) .. (Rp.-20);
+  \node[lab, text=ink, anchor=west] at (11.9,-6.8) {$0, \varepsilon \mid \varepsilon$\\$1, \varepsilon \mid \varepsilon$\\$\#, \varepsilon \mid \varepsilon$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l23-m1-stack}{The stack of $M_1$ after each of the 13 steps on $aabb\$$ (L23-21), with the state below each column.}
+\begin{tikzpicture}[font=\sffamily\small,
+  cell/.style={draw=ink, minimum width=7mm, minimum height=5.5mm, inner sep=0pt, line width=0.6pt},
+  rule/.style={cell, draw=accent, fill=accentlight, line width=0.8pt}]
+  \node[text=muted] at (0.00,0) {$\varepsilon$};
+  \node at (0.00,-0.6) {$p$};
+  \node[text=muted, font=\sffamily\footnotesize] at (0.00,-1.1) {0};
+  \node[cell] at (0.95,0.00) {$S$};
+  \node at (0.95,-0.6) {$q$};
+  \node[text=muted, font=\sffamily\footnotesize] at (0.95,-1.1) {1};
+  \node[cell] at (1.90,0.00) {$S$};
+  \node at (1.90,-0.6) {$q_a$};
+  \node[text=muted, font=\sffamily\footnotesize] at (1.90,-1.1) {2};
+  \node[rule] at (2.85,1.10) {$a$};
+  \node[rule] at (2.85,0.55) {$S$};
+  \node[rule] at (2.85,0.00) {$b$};
+  \node at (2.85,-0.6) {$q_a$};
+  \node[text=muted, font=\sffamily\footnotesize] at (2.85,-1.1) {3};
+  \node[cell] at (3.80,0.55) {$S$};
+  \node[cell] at (3.80,0.00) {$b$};
+  \node at (3.80,-0.6) {$q$};
+  \node[text=muted, font=\sffamily\footnotesize] at (3.80,-1.1) {4};
+  \node[cell] at (4.75,0.55) {$S$};
+  \node[cell] at (4.75,0.00) {$b$};
+  \node at (4.75,-0.6) {$q_a$};
+  \node[text=muted, font=\sffamily\footnotesize] at (4.75,-1.1) {5};
+  \node[rule] at (5.70,1.65) {$a$};
+  \node[rule] at (5.70,1.10) {$S$};
+  \node[rule] at (5.70,0.55) {$b$};
+  \node[rule] at (5.70,0.00) {$b$};
+  \node at (5.70,-0.6) {$q_a$};
+  \node[text=muted, font=\sffamily\footnotesize] at (5.70,-1.1) {6};
+  \node[cell] at (6.65,1.10) {$S$};
+  \node[cell] at (6.65,0.55) {$b$};
+  \node[cell] at (6.65,0.00) {$b$};
+  \node at (6.65,-0.6) {$q$};
+  \node[text=muted, font=\sffamily\footnotesize] at (6.65,-1.1) {7};
+  \node[cell] at (7.60,1.10) {$S$};
+  \node[cell] at (7.60,0.55) {$b$};
+  \node[cell] at (7.60,0.00) {$b$};
+  \node at (7.60,-0.6) {$q_b$};
+  \node[text=muted, font=\sffamily\footnotesize] at (7.60,-1.1) {8};
+  \node[rule] at (8.55,0.55) {$b$};
+  \node[rule] at (8.55,0.00) {$b$};
+  \node at (8.55,-0.6) {$q_b$};
+  \node[text=muted, font=\sffamily\footnotesize] at (8.55,-1.1) {9};
+  \node[cell] at (9.50,0.00) {$b$};
+  \node at (9.50,-0.6) {$q$};
+  \node[text=muted, font=\sffamily\footnotesize] at (9.50,-1.1) {10};
+  \node[cell] at (10.45,0.00) {$b$};
+  \node at (10.45,-0.6) {$q_b$};
+  \node[text=muted, font=\sffamily\footnotesize] at (10.45,-1.1) {11};
+  \node[text=muted] at (11.40,0) {$\varepsilon$};
+  \node at (11.40,-0.6) {$q$};
+  \node[text=muted, font=\sffamily\footnotesize] at (11.40,-1.1) {12};
+  \node[text=muted] at (12.35,0) {$\varepsilon$};
+  \node at (12.35,-0.6) {$q_\$$};
+  \node[text=muted, font=\sffamily\footnotesize] at (12.35,-1.1) {13};
+  \node[text=muted, anchor=east] at (-0.5,-0.6) {state};
+  \node[text=muted, anchor=east, font=\sffamily\footnotesize] at (-0.5,-1.1) {step};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l23-parse-tree}{The parse tree of $id * (id)$ in the grammar $G'$ (L23-32), with each node labelled by the number of the rule that expands it.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=11mm, every node/.style={inner sep=2pt},
+  n/.style={text=ink}, r/.style={text=violet, font=\sffamily\footnotesize},
+  level 1/.style={sibling distance=80mm}, level 2/.style={sibling distance=48mm}, level 3/.style={sibling distance=24mm}, level 4/.style={sibling distance=17mm}, level 5/.style={sibling distance=14mm}, level 6/.style={sibling distance=10mm}]
+  \node {$E^{\,1}$}
+    child {node {$T^{\,4}$}
+      child {node {$F^{\,8}$} child {node {$id$}} child {node {$A^{\,9}$} child {node {$\varepsilon$}}}}
+      child {node {$T'^{\,5}$}
+        child {node {$*$}}
+        child {node {$F^{\,7}$}
+          child {node {$($}}
+          child {node {$E^{\,1}$}
+            child {node {$T^{\,4}$}
+              child {node {$F^{\,8}$} child {node {$id$}} child {node {$A^{\,9}$} child {node {$\varepsilon$}}}}
+              child {node {$T'^{\,6}$} child {node {$\varepsilon$}}}}
+            child {node {$E'^{\,3}$} child {node {$\varepsilon$}}}}
+          child {node {$)$}}}
+        child {node {$T'^{\,6}$} child {node {$\varepsilon$}}}}}
+    child {node {$E'^{\,3}$} child {node {$\varepsilon$}}};
+\end{tikzpicture}
+\end{diagram}

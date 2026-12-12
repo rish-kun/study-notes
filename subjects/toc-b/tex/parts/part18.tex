@@ -1,0 +1,129 @@
+% Diagrams-only source for part18 (Lecture L22, Non-Context-Free Languages).
+% Notes text lives only in web-content/part18.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l22-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part18
+% Check the TikZ alone with: tex/build-part.sh part18
+
+\begin{diagram}{l22-example-tree}{The parse tree of $000111$ in $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$, with the repeated variable $S$ on the right-hand path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  n/.style={circle, draw=ink, fill=fillgray, line width=0.6pt, minimum size=0.65cm, inner sep=0pt},
+  up/.style={n, draw=accent, fill=accentlight, line width=1.0pt},
+  lo/.style={n, draw=okgreen, fill=oklight, line width=1.0pt},
+  lf/.style={font=\sffamily\bfseries\small},
+  ed/.style={ink, line width=0.6pt}]
+  \node[n] (S1) at (0,0) {$S$};
+  \node[n] (A1) at (-1.5,-1.0) {$A$}; \node[n] (T1) at (1.2,-1.0) {$T$};
+  \node[up] (S2) at (0.4,-2.0) {$S$}; \node[n] (B1) at (2.5,-2.0) {$B$};
+  \node[n] (A2) at (-0.7,-3.0) {$A$}; \node[n] (T2) at (1.2,-3.0) {$T$};
+  \node[lo] (S3) at (0.5,-4.0) {$S$}; \node[n] (B2) at (1.7,-4.0) {$B$};
+  \node[n] (A3) at (0.1,-5.0) {$A$}; \node[n] (B3) at (0.9,-5.0) {$B$};
+  \draw[ed] (S1)--(A1); \draw[ed] (S1)--(T1); \draw[ed] (T1)--(S2); \draw[ed] (T1)--(B1);
+  \draw[ed] (S2)--(A2); \draw[ed] (S2)--(T2); \draw[ed] (T2)--(S3); \draw[ed] (T2)--(B2);
+  \draw[ed] (S3)--(A3); \draw[ed] (S3)--(B3);
+  \node[lf] (l1) at (-1.5,-6.0) {0}; \node[lf] (l2) at (-0.7,-6.0) {0}; \node[lf] (l3) at (0.1,-6.0) {0};
+  \node[lf] (l4) at (0.9,-6.0) {1}; \node[lf] (l5) at (1.7,-6.0) {1}; \node[lf] (l6) at (2.5,-6.0) {1};
+  \draw[ed] (A1)--(l1); \draw[ed] (A2)--(l2); \draw[ed] (A3)--(l3); \draw[ed] (B3)--(l4); \draw[ed] (B2)--(l5); \draw[ed] (B1)--(l6);
+  \draw[amber, line width=1.2pt] (-1.8,-6.45) -- (-1.2,-6.45) node[midway, below, amber] {$u$};
+  \draw[violet, line width=1.2pt] (-1.0,-6.45) -- (-0.4,-6.45) node[midway, below, violet] {$v$};
+  \draw[okgreen, line width=1.2pt] (-0.2,-6.45) -- (1.2,-6.45) node[midway, below, okgreen] {$x$};
+  \draw[violet, line width=1.2pt] (1.4,-6.45) -- (2.0,-6.45) node[midway, below, violet] {$y$};
+  \draw[amber, line width=1.2pt] (2.2,-6.45) -- (2.8,-6.45) node[midway, below, amber] {$z$};
+  \node[anchor=west, align=left] at (3.4,-2.6) {upper $R = S$ (blue) yields $0011 = v\,x\,y$\\lower $R = S$ (green) yields $01 = x$\\$u = 0$, $z = 1$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l22-repeated-r}{A parse tree with a long path from the root $S$, on which the variable $R$ appears twice (Slides 7 to 9): the subtree $P_2$ under the upper $R$ contains the subtree $P_1$ under the lower $R$, and $P_2$ has height at most $|V| + 1$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[ink, line width=0.9pt] (0,0) -- (-3.6,-5) -- (3.6,-5) -- cycle;
+  \draw[accent, fill=accentlight, fill opacity=0.6, line width=0.9pt] (0.2,-1.6) -- (-2.0,-5) -- (2.4,-5) -- cycle;
+  \draw[okgreen, fill=oklight, fill opacity=0.9, line width=0.9pt] (0.3,-3.1) -- (-0.9,-5) -- (1.5,-5) -- cycle;
+  \draw[muted, line width=0.8pt, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt}] (0,0) -- (0.2,-1.6) -- (0.3,-3.1) -- (0.35,-5);
+  \node[circle, draw=ink, fill=white, inner sep=1.5pt] at (0.2,-1.6) {};
+  \node[circle, draw=ink, fill=white, inner sep=1.5pt] at (0.3,-3.1) {};
+  \node[anchor=east] at (0.05,-1.6) {$R$};
+  \node[anchor=east] at (0.15,-3.1) {$R$};
+  \node[anchor=south] at (0,0.05) {$S$};
+  \node[accent, font=\sffamily\bfseries\small] at (1.1,-2.6) {$P_2$};
+  \node[okgreen, font=\sffamily\bfseries\small] at (0.6,-4.2) {$P_1$};
+  \draw[<->, line width=0.7pt] (4.2,-1.6) -- node[right, align=left] {height of $P_2$\\at most $\lvert V \rvert + 1$} (4.2,-5);
+  \draw[densely dotted] (0.2,-1.6) -- (4.2,-1.6);
+  \node at (0,-5.4) {$w$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l22-cut}{The cut $w = uvxyz$ (Slides 10 and 11): $x$ is the yield of $P_1$, $vxy$ the yield of $P_2$, and $u$ and $z$ the leaves left and right of $P_2$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[ink, line width=0.9pt] (0,0) -- (-3.6,-5) -- (3.6,-5) -- cycle;
+  \draw[accent, line width=0.9pt] (0.2,-1.6) -- (-2.0,-5) -- (2.4,-5) -- cycle;
+  \draw[okgreen, line width=0.9pt] (0.3,-3.1) -- (-0.9,-5) -- (1.5,-5) -- cycle;
+  \node[circle, draw=ink, fill=white, inner sep=1.5pt, label=left:{$R$}] at (0.2,-1.6) {};
+  \node[circle, draw=ink, fill=white, inner sep=1.5pt, label=left:{$R$}] at (0.3,-3.1) {};
+  \node[anchor=south] at (0,0.05) {$S$};
+  \node[accent] at (1.2,-2.6) {$P_2$};
+  \node[okgreen] at (0.4,-4.4) {$P_1$};
+  \draw[amber, line width=1.6pt] (-3.6,-5.3) -- node[below] {$u$} (-2.05,-5.3);
+  \draw[violet, line width=1.6pt] (-1.95,-5.3) -- node[below] {$v$} (-0.95,-5.3);
+  \draw[okgreen, line width=1.6pt] (-0.85,-5.3) -- node[below] {$x$} (1.45,-5.3);
+  \draw[violet, line width=1.6pt] (1.55,-5.3) -- node[below] {$y$} (2.35,-5.3);
+  \draw[amber, line width=1.6pt] (2.45,-5.3) -- node[below] {$z$} (3.6,-5.3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l22-pump}{Pumping by swapping subtrees (Slides 15 to 17): putting $P_1$ in place of $P_2$ gives $uxz$ ($i = 0$); putting $P_2$ in place of $P_1$ gives $uv^2xy^2z$ ($i = 2$).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  % original
+  \begin{scope}[scale=0.55]
+  \node[font=\sffamily\bfseries\small] at (0,1.0) {original};
+  \draw[ink, line width=0.8pt] (0,0) -- (-3.6,-5) -- (3.6,-5) -- cycle;
+  \draw[accent, line width=0.8pt] (0.2,-1.6) -- (-2.0,-5) -- (2.4,-5) -- cycle;
+  \draw[okgreen, fill=oklight, line width=0.8pt] (0.3,-3.1) -- (-0.9,-5) -- (1.5,-5) -- cycle;
+  \node at (0,-5.8) {$u\,v\,x\,y\,z$};
+  \end{scope}
+  % pump down
+  \begin{scope}[xshift=5cm, scale=0.55]
+  \node[font=\sffamily\bfseries\small] at (0,1.0) {$i = 0$};
+  \draw[ink, line width=0.8pt] (0,0) -- (-3.6,-5) -- (-2.0,-5) -- (0.2,-1.6) -- (2.4,-5) -- (3.6,-5) -- cycle;
+  \draw[okgreen, fill=oklight, line width=0.8pt] (0.2,-1.6) -- (-1.0,-3.5) -- (1.4,-3.5) -- cycle;
+  \node at (0,-5.8) {$u\,x\,z$};
+  \node[okgreen, anchor=west] at (1.6,-3.0) {$P_1$ moved up};
+  \end{scope}
+  % pump up
+  \begin{scope}[xshift=10.4cm, scale=0.55]
+  \node[font=\sffamily\bfseries\small] at (0,1.0) {$i = 2$};
+  \draw[ink, line width=0.8pt] (0,0) -- (-3.6,-5) -- (3.6,-5) -- cycle;
+  \draw[accent, line width=0.8pt] (0.2,-1.6) -- (-2.0,-5) -- (2.4,-5) -- cycle;
+  \draw[accent, fill=accentlight, line width=0.8pt] (0.3,-3.1) -- (-1.9,-6.5) -- (2.5,-6.5) -- cycle;
+  \draw[okgreen, fill=oklight, line width=0.8pt] (0.4,-4.6) -- (-0.8,-6.5) -- (1.6,-6.5) -- cycle;
+  \node at (0,-7.3) {$u\,v\,v\,x\,y\,y\,z$};
+  \node[accent, anchor=west] at (2.4,-5.6) {copy of $P_2$};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l22-anbncn-windows}{The string $a^pb^pc^p$ with windows of length at most $p$ for $vxy$: inside the a's, across a's and b's, inside the b's, across b's and c's, inside the c's; none reaches from the a's to the c's.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[ink, fill=fillgray, line width=0.7pt] (0,0) rectangle (3,0.6); \node at (1.5,0.3) {$a^p$};
+  \draw[ink, fill=fillgray, line width=0.7pt] (3,0) rectangle (6,0.6); \node at (4.5,0.3) {$b^p$};
+  \draw[ink, fill=fillgray, line width=0.7pt] (6,0) rectangle (9,0.6); \node at (7.5,0.3) {$c^p$};
+  \draw[accent, line width=1.4pt] (0.4,0.9) -- (2.4,0.9);
+  \draw[amber, line width=1.4pt] (2.0,1.3) -- (4.6,1.3);
+  \draw[okgreen, line width=1.4pt] (3.5,0.9) -- (5.6,0.9);
+  \draw[violet, line width=1.4pt] (5.2,1.3) -- (7.8,1.3);
+  \draw[accent, line width=1.4pt] (6.6,0.9) -- (8.6,0.9);
+  \draw[<->, muted, line width=0.6pt] (3,-0.3) -- node[below] {$p$ b's: a window of length $\le p$ cannot cross them} (6,-0.3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l22-ww-positions}{The string $0^p1^p0^p1^p$ with the three positions of $vxy$: inside the first half, inside the second half, and across the middle; a window of length at most $p$ across the middle lies inside the second and third blocks.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \foreach \i/\s in {0/0^p,1/1^p,2/0^p,3/1^p} {
+    \draw[ink, fill=fillgray, line width=0.7pt] (\i*2.6,0) rectangle (\i*2.6+2.6,0.6);
+    \node at (\i*2.6+1.3,0.3) {$\s$};
+  }
+  \draw[dashed, line width=0.8pt] (5.2,-0.6) node[below] {middle} -- (5.2,1.9);
+  \draw[accent, line width=1.4pt] (1.4,0.9) -- (3.6,0.9) node[midway, above] {first half};
+  \draw[amber, line width=1.4pt] (7.0,0.9) -- (9.2,0.9) node[midway, above] {second half};
+  \draw[violet, line width=1.4pt] (4.2,1.4) -- (6.4,1.4) node[midway, above] {across the middle};
+\end{tikzpicture}
+\end{diagram}

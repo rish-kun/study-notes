@@ -1,0 +1,140 @@
+CS F351 Theory of Computation
+               Grammars
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Computation of String via Derivation
+
+     Derivation is the process of deriving the strings from
+     the Given Grammar.
+       • By replacing the variables with the terminal symbols.
+       • In each step of substitution, we get the sentential form of the
+         Grammar.
+
+     However, if there are multiple variables on the RHS of
+     production rule then
+       • Which variable must be choose for replacement.
+
+2   9/3/2026
+    Types of Derivation
+
+     Leftmost Derivation
+       •Replace only the leftmost non-terminal by some
+        production rule at each step.
+
+     Rightmost Derivation
+       •Replace only the rightmost non-terminal by some
+        production rule at each step.
+3   9/3/2026
+    Parse Trees
+
+     A parse tree for a string w with respect to a CFG G is a rooted,
+     ordered tree that represents the derivation of w with respect to
+     the grammar.
+
+
+
+     It represents the “syntactic” structure of the string.
+
+       • Note that, in a parse tree concatenating the symbols from left to right gives the
+         original string.
+
+4   9/3/2026
+    Example
+    Consider the following CFG, G1
+    S → 0S1 | 
+
+
+
+
+    Parse Tree for the string 000111
+
+
+                                       
+
+
+5   9/3/2026
+    More Examples
+    Consider the following CFG, G2
+    S → 1S0S | 0S1S | 
+
+
+
+                                           
+                                                                
+                                                          
+               Parse Tree for the string   Different Parse Tree for the same string
+                        011010                             011010
+
+
+6   9/3/2026
+    Properties of Parse Trees
+
+
+     Every internal node of the tree is labelled by a variable.
+
+
+
+     Every leaf node is labelled either by a terminal or by .
+     Moreover, if a leaf is labelled  then, it is the only child of its
+     parent.
+       • If an internal node is labelled A and its children are labelled X1, X2, . . . , Xk in
+         order from left to right, then A → X1X2 . . . Xk is a rule in the CFG.
+
+7   9/3/2026
+    Derivation and Ambiguity
+
+     The derivation of a string w with respect to a CFG is a
+     sequence of substitutions that yields w starting from
+     the start variable.
+       • Derivation of 000111 with respect to G1: S-> 0S1 | 
+       • S ⇒ 0S1 ⇒ 00S11 ⇒ 000S111 ⇒ 000111
+       • Observe that the string 000111 has only one derivation with respect
+         to G1, because the string generated in each intermediate step has
+         exactly one variable on the RHS. Every string in L(G1) has exactly
+         one derivation.
+
+8   9/3/2026
+    Derivation and Ambiguity…
+                                                             G2: S → 1S0S | 0S1S | 
+
+    Consider the string 0101 in the language of the CFG G2. Below we
+    show 3 derivations of the string with respect to G2.
+       • Derivation 1: S ⇒ 0S1S ⇒ 01S ⇒ 010S1S ⇒ 0101S ⇒ 0101
+       • Derivation 2: S ⇒ 0S1S ⇒ 0S10S1S ⇒ 0S101S ⇒ 0S101 ⇒ 0101
+       • Derivation 3: S ⇒ 0S1S ⇒ 01S0S1S ⇒ 010S1S ⇒ 0101S ⇒ 0101
+
+    In the above example above, derivations 1 and 3 are leftmost
+    derivations, whereas 2 is not.
+       • We can say that w is ambiguous with respect to G since w has at least 2 leftmost
+         derivations with respect to G. Otherwise we say that w is unambiguous.
+
+
+9   9/3/2026
+     Derivation and Ambiguity…                         G1: S → 0S1 | 
+                                                       G2: S → 1S0S | 0S1S | 
+
+      A CFG G is said to be ambiguous if it generates some
+      string ambiguously.
+        •The grammar G1 above is unambiguous and G2 is ambiguous.
+
+      A CFL is said to be inherently ambiguous if all CFGs
+      that accept the language are ambiguous
+        •Let G be a grammar and w  L(G). w is unambiguous with
+         respect to G if and only if w has a unique parse tree with respect
+         to G.
+10   9/3/2026
+     Examples
+     Check whether the following grammar G1 and G2 are ambiguous
+     or not
+     G1: S → SS | a
+     G2: S → aSb | SS | 
+
+
+
+
+11   9/3/2026
+

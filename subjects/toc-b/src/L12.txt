@@ -1,0 +1,327 @@
+CS F351 Theory of Computation
+        Context-Free Grammars
+
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Context-Free Grammars (CFGs)
+
+     Goal is to recognize a larger class of languages
+     than regular languages.
+       • Context-free grammars (aka Grammars) are a model to
+         recognize languages.
+
+     Finds applications in programming languages
+     and compiler design.
+
+
+2   9/2/2026
+    Informal Description of CFG
+
+     Terminal Symbols
+       • Similar to the input alphabet symbols.
+
+     Variables (aka as Non-terminals)
+       • A second type of symbol that can be replaced with a string
+         of terminals and/or variables.
+       • Usually represented with uppercase letters.
+       • Generates a set of strings.
+3   9/2/2026
+    Informal Description of CFG…
+
+     Substitution rules (or Productions or simply rules)
+       •Rules that dictate how a variable gets replaced.
+       •The lefthand side has the variable that is to be replaced and the
+        righthand side has replacement “content”
+
+     Start variable
+       •A special variable from which the computation proceeds.
+       •Similar to the start state of Finite Automata.
+
+4   9/2/2026
+    Process of Computation
+
+               • Write down the Start variable as the current string.
+    Step 1
+
+           • Pick a variable in the current string and replace it
+    Step 2   with one of its production rules.
+
+
+               • Continue Step 2 until no more variables are left.
+    Step 3
+
+
+5   9/2/2026
+    Example
+    • Terminals: {0,1}   S → 0S1
+    • Variables: {S}     S → 00S11
+                         S → 000S111
+    • Production Rules   S → 000111
+       • S → 0S1
+       • S→             Hence, this grammar accepts the
+    • Start Symbol S     language of the form L = {0n1n | n  0}
+
+
+
+
+6   9/2/2026
+    Example
+    • Terminals: {0,1}       S → ASB
+    • Variables: {S, A, B}   S → 0SB
+                             S → 0ASBB
+    • Production Rules:      S → 00BB
+       • S → ASB |          S → 0011B
+       • A→ 0                S → 001111
+       • B → 11
+                             Therefore, this grammar accepts the
+    • Start Symbol: S        language of the form 0p12p | p  0
+
+
+
+
+7   9/2/2026
+    Formal Definition of CFG
+
+
+     A CFG is the 4-tuple (V, Σ, P, S), where
+       •V is a non-empty finite set called variables,
+       •Σ is a finite set disjoint from V called terminals,
+       •P ⊆ V × {V ∪ Σ}∗ is a finite set of production
+        rules,
+       •S ∈ V is the Start variable
+8   9/2/2026
+    More Terminologies
+
+    • If A ∈ V , u, v ∈ (V ∪ Σ)∗ and A → w is a rule, we say that
+      uAv yields uwv in one step.
+    • This is often denoted as uAv ⇒ uwv.                 *
+    • For u, v ∈ (V ∪ Σ)∗, we say that u derives v, (written as u v)
+               if u = v or
+               if ∃ a sequence u1, u2, . . . , uk exists for k ≥ 0 and
+               u ⇒ u1 ⇒ u2 ⇒ . . . ⇒ uk ⇒ v.
+
+
+
+
+9   9/2/2026
+     Language of CFG
+
+
+                                                      *
+      The language of G, L(G) = {w ∈ Σ* | S w}
+
+        •S yields w in zero or more number of steps
+
+      A language L ⊆ Σ∗ is called a context-free language
+      (CFL in short) if there is a CFG G, such that L = L(G).
+
+
+10   9/2/2026
+     Designing Problems on CFG
+
+      Construct a CFG that generates the following language
+      L1 = {anbm | n ≥ 0, n ≤ m ≤ 2n}
+                start equation element
+                of
+
+
+
+
+        • L1 = {∈, ab, aabbb, aaabbbb, aaaabbbbbb,---------}
+                                         start equation element of
+
+
+
+
+      S → ASB| ∈
+      A→ a
+      B → bb | b
+
+
+
+11   9/2/2026
+     Designing Problems on CFG…
+
+      Design a CFG that generates the following language
+      L2 = {w ∈ {0,1}* | #0(w) = #1(w)}
+                start equation element of
+
+
+
+
+        • L2 = {∈, 01, 10, 0101, 110001---------}
+
+
+      S → 1S0S | 0S1S | ∈
+
+
+
+
+12   9/2/2026
+     Designing Problems on CFG…
+
+      Design a CFG that generates the following language
+      L3 ={w ∈ {[, ]}* | w is balanced}
+                start equation element of
+
+
+
+
+        • L3 = {∈, [], [[]], [][],---------}
+
+                                            , element of
+
+
+
+
+      S → [S] | SS | ∈
+
+
+
+
+13   9/2/2026
+     Practice Problems
+     Construct CFGs for the following languages:
+     (a) L ={anbm | n ≥ 0, 3n ≤ m ≤ 5m}
+     (b) L ={anbm | n ≥ 0, n < m ≤ 2n}
+     (c) L = {anbmcl | m = n + l, l, m, n ≥ 0}
+
+
+
+
+14   9/2/2026
+     The Chomsky Hierarchy
+
+     In 1950s, Noam Chomsky structured a hierarchy of formal
+     languages based on the properties of Grammars required to
+     generate the language.
+
+
+
+     He classified the grammar into four types (Type 3, Type 2, Type
+     1 and Type 0) depending on the production rules.
+
+
+15                            CS F351 Theory of Computation
+     The Chomsky Hierarchy...
+     Type     Formal         Automata       Grammar
+     Name     Language
+
+     Type 3   Regular        Finite         Regular
+              Language       Automata(FA)   Grammar/Restricted
+                                            Grammar
+
+     Type 2   Context Free   Pushdown     Context-Free
+              Language       Automata(PDA Grammar
+                             )
+
+
+
+     Type 1   Context        Linear       Context-Sensitive
+              Sensitive      Bounded      Grammar
+              Language       Automata(LBA
+                             )
+
+
+
+     Type 0   Recursive      Turing         Unrestricted
+              Enumerable     Machine(TM)    Grammar
+              Language
+
+
+16                                               CS F351 Theory of Computation
+     The Chomsky Hierarchy…
+
+
+
+                                              Typei+1  Typei
+                                              For i=0,1,2
+
+
+
+
+              CS F351 Theory of Computation
+17
+     The Chomsky Hierarchy of Grammars
+
+
+
+
+                    A → xB | Bx | x
+                    A, B V
+                    x *
+
+
+
+
+               CS F351 Theory of Computation
+18
+     The Chomsky Hierarchy of Grammars…
+
+
+
+              A →  where  (V + T ) *
+
+                     A → xB | Bx | x
+                     A, B V
+                     x *
+
+
+
+
+               CS F351 Theory of Computation
+19
+     The Chomsky Hierarchy of Grammars…
+
+
+            A →  where AV , , (V +T) *and  (V +T)+ s.t. LHS  RHS
+
+                 A →  where  (V + T ) *
+                                                                               Note: In Type 1 Grammar,
+                         A → xB | Bx | x                                       Start Variable can derive
+                         A, B V                                               epsilon symbol unlike,
+                                                                               other variables of
+                         x *
+                                                                               Grammar.
+
+
+
+
+                    CS F351 Theory of Computation
+20
+     The Chomsky Hierarchy of Grammars…
+
+             A  → where AV , ,  ,  (V + T ) *
+             A →  where AV , , (V +T) *and  (V +T)+ s.t. LHS  RHS
+
+                 A →  where  (V + T ) *
+
+                         A → xB | Bx | x
+                         A, B V
+                         x *
+
+
+
+
+                   CS F351 Theory of Computation
+21
+     Examples
+     Determine the highest type number satisfied by the following
+     Grammar
+
+
+      S → AB          S → aSAc | abc                         S → aSAc | a
+      A→ a            cA → Bc                                CAa → Bc
+      B→b             B→a                                    B → abc
+      Type 2            Type 1                                Type 0
+     Grammar           Grammar                               Grammar
+
+
+
+
+22                           CS F351 Theory of Computation
+

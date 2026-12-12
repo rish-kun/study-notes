@@ -1,0 +1,144 @@
+% Diagrams-only source for part10 (Lecture 14, Grammars: Derivations, Parse Trees and Ambiguity).
+% Notes text lives only in web-content/part10.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l14-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part10
+% Check the TikZ alone with: tex/build-part.sh part10 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l14-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l14-left-right}{The leftmost and the rightmost derivation of ab in the grammar S to AB, A to a, B to b, step by step, beside the one parse tree they both build.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  hl/.style={text=accent, font=\sffamily\small\bfseries},
+  every node/.style={inner sep=2pt},
+  level distance=10mm, level 1/.style={sibling distance=16mm}]
+  \node[font=\sffamily\small\bfseries] at (0,2.6) {leftmost};
+  \node[anchor=west] at (-1.2,2.0) {1\quad $S$};
+  \node[anchor=west] at (-1.2,1.4) {2\quad $\textcolor{accent}{A}B$};
+  \node[anchor=west] at (-1.2,0.8) {3\quad $a\textcolor{accent}{B}$};
+  \node[anchor=west] at (-1.2,0.2) {4\quad $ab$};
+  \node[font=\sffamily\small\bfseries] at (3.6,2.6) {rightmost};
+  \node[anchor=west] at (2.4,2.0) {1\quad $S$};
+  \node[anchor=west] at (2.4,1.4) {2\quad $A\textcolor{accent}{B}$};
+  \node[anchor=west] at (2.4,0.8) {3\quad $\textcolor{accent}{A}b$};
+  \node[anchor=west] at (2.4,0.2) {4\quad $ab$};
+  \node[font=\sffamily\small\bfseries] at (7.6,2.6) {parse tree};
+  \node (r) at (7.6,2.0) {$S$}
+    child {node {$A$} child {node {$a$}}}
+    child {node {$B$} child {node {$b$}}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-tree-000111}{The parse tree of 000111 in G1: S to 0S1, three times down the middle, and then S to epsilon.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=10mm, level/.style={sibling distance=12mm}, every node/.style={inner sep=2pt}]
+  \node {$S$}
+    child {node {$0$}}
+    child {node {$S$}
+      child {node {$0$}}
+      child {node {$S$}
+        child {node {$0$}}
+        child {node {$S$} child {node {$\varepsilon$}}}
+        child {node {$1$}}}
+      child {node {$1$}}}
+    child {node {$1$}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-trees-011010}{Two different parse trees for 011010 in G2 (L14-6): on the left the right child of the root and its right child both use S to 1S0S; on the right the right child of the root uses S to 1S0S and its middle child uses S to 0S1S.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=10mm, every node/.style={inner sep=2pt},
+  b/.style={text=accent, font=\sffamily\small\bfseries}, a/.style={text=amber, font=\sffamily\small\bfseries},
+  level 1/.style={sibling distance=12mm}, level 2/.style={sibling distance=11mm}, level 3/.style={sibling distance=9mm}]
+  \node at (0,0) {$S$}
+    child {node {$0$}}
+    child {node {$S$} child {node {$\varepsilon$}}}
+    child {node {$1$}}
+    child {node[b] {$S$}
+      child {node {$1$}}
+      child {node {$S$} child {node {$\varepsilon$}}}
+      child {node {$0$}}
+      child {node[a] {$S$}
+        child {node {$1$}}
+        child {node {$S$} child {node {$\varepsilon$}}}
+        child {node {$0$}}
+        child {node {$S$} child {node {$\varepsilon$}}}}};
+  \node at (2.4,-5.0) {left tree};
+  \node at (8.6,0) {$S$}
+    child {node {$0$}}
+    child {node {$S$} child {node {$\varepsilon$}}}
+    child {node {$1$}}
+    child {node[b] {$S$}
+      child {node {$1$}}
+      child[sibling distance=12mm] {node[a] {$S$}
+        child {node {$0$}}
+        child {node {$S$} child {node {$\varepsilon$}}}
+        child {node {$1$}}
+        child {node {$S$} child {node {$\varepsilon$}}}}
+      child {node {$0$}}
+      child {node {$S$} child {node {$\varepsilon$}}}};
+  \node at (10.6,-5.0) {right tree};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-derivs-0101}{The two leftmost derivations of 0101 in G2 (L14-9) beside their parse trees: derivation 1 hangs 0S1S under the root's last S, derivation 3 hangs 1S0S under the root's first S.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=10mm, every node/.style={inner sep=2pt},
+  b/.style={text=accent, font=\sffamily\small\bfseries},
+  level 1/.style={sibling distance=11mm}, level 2/.style={sibling distance=9mm}]
+  \node[align=left, anchor=west] at (-1.8,1.4) {derivation 1: $S \Rightarrow 0S1S \Rightarrow 01S \Rightarrow 010S1S$\\\hspace{6.4em}$\Rightarrow 0101S \Rightarrow 0101$};
+  \node at (0,0) {$S$}
+    child {node {$0$}}
+    child {node {$S$} child {node {$\varepsilon$}}}
+    child {node {$1$}}
+    child {node[b] {$S$}
+      child {node {$0$}}
+      child {node {$S$} child {node {$\varepsilon$}}}
+      child {node {$1$}}
+      child {node {$S$} child {node {$\varepsilon$}}}};
+  \node[align=left, anchor=west] at (6.6,1.4) {derivation 3: $S \Rightarrow 0S1S \Rightarrow 01S0S1S \Rightarrow 010S1S$\\\hspace{6.4em}$\Rightarrow 0101S \Rightarrow 0101$};
+  \node at (8.6,0) {$S$}
+    child {node {$0$}}
+    child[sibling distance=14mm] {node[b] {$S$}
+      child {node {$1$}}
+      child {node {$S$} child {node {$\varepsilon$}}}
+      child {node {$0$}}
+      child {node {$S$} child {node {$\varepsilon$}}}}
+    child {node {$1$}}
+    child {node {$S$} child {node {$\varepsilon$}}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-trees-aaa}{Two parse trees of aaa in S to SS or a (L14-11): on the left the root's first S splits again, on the right the root's second S splits again.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=10mm, every node/.style={inner sep=2pt},
+  b/.style={text=accent, font=\sffamily\small\bfseries},
+  level 1/.style={sibling distance=18mm}, level 2/.style={sibling distance=10mm}]
+  \node at (0,0) {$S$}
+    child {node[b] {$S$} child {node {$S$} child {node {$a$}}} child {node {$S$} child {node {$a$}}}}
+    child {node {$S$} child {node {$a$}}};
+  \node at (0,-3.9) {grouped $(aa)a$};
+  \node at (6,0) {$S$}
+    child {node {$S$} child {node {$a$}}}
+    child {node[b] {$S$} child {node {$S$} child {node {$a$}}} child {node {$S$} child {node {$a$}}}};
+  \node at (6,-3.9) {grouped $a(aa)$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l14-trees-ab}{Two parse trees of ab in S to aSb or SS or epsilon (L14-11): on the left the root uses S to aSb, on the right the root uses S to SS.}
+\begin{tikzpicture}[font=\sffamily\small, level distance=10mm, every node/.style={inner sep=2pt},
+  b/.style={text=accent, font=\sffamily\small\bfseries},
+  level 1/.style={sibling distance=12mm}, level 2/.style={sibling distance=10mm}]
+  \node[b] at (0,0) {$S$}
+    child {node {$a$}}
+    child {node {$S$} child {node {$\varepsilon$}}}
+    child {node {$b$}};
+  \node[b] at (6,0) {$S$}
+    child[sibling distance=22mm] {node {$S$}
+      child {node {$a$}}
+      child {node {$S$} child {node {$\varepsilon$}}}
+      child {node {$b$}}}
+    child[sibling distance=22mm] {node {$S$} child {node {$\varepsilon$}}};
+\end{tikzpicture}
+\end{diagram}

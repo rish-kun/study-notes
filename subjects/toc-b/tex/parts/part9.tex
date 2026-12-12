@@ -1,0 +1,103 @@
+% Diagrams-only source for part9 (Lecture L12, Context-Free Grammars).
+% Notes text lives only in web-content/part9.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l12-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part9
+% Check the TikZ alone with: tex/build-part.sh part9
+
+\begin{diagram}{l12-derivation-000111}{The derivation of $000111$ from $S \to 0S1 \mid \varepsilon$: three uses of $S \to 0S1$, each adding a 0 and a 1 around $S$, then $S \to \varepsilon$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, line width=0.6pt, minimum width=0.55cm, minimum height=0.55cm, inner sep=0pt},
+  v/.style={c, fill=accentlight, draw=accent},
+  n/.style={c, fill=amberlight, draw=amber}]
+  % row 0: S
+  \node[anchor=east] at (-0.3,0) {start};
+  \node[v] at (1.65,0) {$S$};
+  % row 1: 0S1
+  \node[anchor=east] at (-0.3,-0.8) {step 1};
+  \node[n] at (1.1,-0.8) {0}; \node[v] at (1.65,-0.8) {$S$}; \node[n] at (2.2,-0.8) {1};
+  \node[anchor=west] at (4.6,-0.8) {rule $S \to 0S1$};
+  % row 2: 00S11
+  \node[anchor=east] at (-0.3,-1.6) {step 2};
+  \node[c] at (0.55,-1.6) {0}; \node[n] at (1.1,-1.6) {0}; \node[v] at (1.65,-1.6) {$S$}; \node[n] at (2.2,-1.6) {1}; \node[c] at (2.75,-1.6) {1};
+  \node[anchor=west] at (4.6,-1.6) {rule $S \to 0S1$};
+  % row 3: 000S111
+  \node[anchor=east] at (-0.3,-2.4) {step 3};
+  \node[c] at (0.0,-2.4) {0}; \node[c] at (0.55,-2.4) {0}; \node[n] at (1.1,-2.4) {0}; \node[v] at (1.65,-2.4) {$S$}; \node[n] at (2.2,-2.4) {1}; \node[c] at (2.75,-2.4) {1}; \node[c] at (3.3,-2.4) {1};
+  \node[anchor=west] at (4.6,-2.4) {rule $S \to 0S1$};
+  % row 4: 000111
+  \node[anchor=east] at (-0.3,-3.2) {step 4};
+  \node[c] at (0.0,-3.2) {0}; \node[c] at (0.55,-3.2) {0}; \node[c] at (1.1,-3.2) {0}; \node[c] at (1.65,-3.2) {1}; \node[c] at (2.2,-3.2) {1}; \node[c] at (2.75,-3.2) {1};
+  \node[anchor=west] at (4.6,-3.2) {rule $S \to \varepsilon$: no variable left};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-cfg-parts}{The four parts of a CFG labelled on the grammar of Slide 7: the variables $V$, the terminals $\Sigma$, the rules $P$ and the start variable $S$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  v/.style={draw=accent, fill=accentlight, line width=0.6pt, minimum width=0.5cm, minimum height=0.5cm, inner sep=1pt},
+  st/.style={v, draw=okgreen, line width=1.4pt},
+  t/.style={draw=amber, fill=amberlight, line width=0.6pt, minimum width=0.5cm, minimum height=0.5cm, inner sep=1pt}]
+  % rule 1: S -> ASB
+  \node[st] at (0,0) {$S$}; \node at (0.6,0) {$\to$}; \node[v] at (1.2,0) {$A$}; \node[v] at (1.75,0) {$S$}; \node[v] at (2.3,0) {$B$};
+  % rule 2: S -> eps
+  \node[st] at (0,-0.8) {$S$}; \node at (0.6,-0.8) {$\to$}; \node at (1.2,-0.8) {$\varepsilon$};
+  % rule 3: A -> 0
+  \node[v] at (0,-1.6) {$A$}; \node at (0.6,-1.6) {$\to$}; \node[t] at (1.2,-1.6) {0};
+  % rule 4: B -> 11
+  \node[v] at (0,-2.4) {$B$}; \node at (0.6,-2.4) {$\to$}; \node[t] at (1.2,-2.4) {1}; \node[t] at (1.75,-2.4) {1};
+  \draw[ink, line width=0.6pt, decorate, decoration={brace, amplitude=5pt}] (3.0,0.3) -- (3.0,-2.7) node[midway, right=8pt, align=left] {$P$: 4 rules};
+  \node[anchor=west, accent] at (5.2,0) {$V = \{S, A, B\}$ (blue)};
+  \node[anchor=west, amber] at (5.2,-0.8) {$\Sigma = \{0, 1\}$ (amber)};
+  \node[anchor=west, okgreen] at (5.2,-1.6) {start variable $S$ (thick green)};
+  \node[anchor=west, muted] at (5.2,-2.4) {$V$ and $\Sigma$ share no symbol};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-pairing}{How $aabbb$ fits $L_1$: the outer a is paired with the last b, the inner a with the two b's in the middle, as the rule $S \to ASB$ nests them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, line width=0.6pt, minimum width=0.7cm, minimum height=0.7cm, inner sep=0pt}]
+  \foreach \i/\s in {0/a,1/a,2/b,3/b,4/b} { \node[c] (c\i) at (\i*0.9,0) {\s}; }
+  \draw[accent, line width=1.0pt] (c0.north) to[out=70, in=110] node[above] {outer: $B \to b$} (c4.north);
+  \draw[amber, line width=1.0pt] (c1.south) to[out=-70, in=-110] node[below] {inner: $B \to bb$} ($(c2.south)!0.5!(c3.south)$);
+  \node[anchor=west] at (5.0,0) {$n = 2$ a's, $m = 1 + 2 = 3$ b's};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-hierarchy-sets}{The Chomsky hierarchy as nested sets, Type 3 innermost, with the machine that recognizes each class, from Slides 16 and 17.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[muted, fill=fillgray, line width=0.8pt, rounded corners=6pt] (0,0) rectangle (11,7);
+  \draw[violet, fill=violetlight, line width=0.8pt, rounded corners=6pt] (0.6,0.8) rectangle (10.4,6.0);
+  \draw[accent, fill=accentlight, line width=0.8pt, rounded corners=6pt] (1.2,1.6) rectangle (9.8,5.0);
+  \draw[okgreen, fill=oklight, line width=0.8pt, rounded corners=6pt] (1.8,2.4) rectangle (9.2,4.0);
+  \node[font=\sffamily\bfseries\small] at (5.5,6.6) {Type 0: recursively enumerable};
+  \node[font=\sffamily\bfseries\small] at (5.5,5.6) {Type 1: context sensitive};
+  \node[font=\sffamily\bfseries\small] at (5.5,4.6) {Type 2: context free};
+  \node[font=\sffamily\bfseries\small] at (5.5,3.6) {Type 3: regular};
+  \node[warnred] at (5.5,0.35) {Turing machine};
+  \node[warnred] at (5.5,1.15) {linear bounded automaton};
+  \node[warnred] at (5.5,1.95) {pushdown automaton};
+  \node[warnred] at (5.5,2.75) {finite automaton};
+  \node at (5.5,3.15) {e.g. $(01)^*$};
+  \node[anchor=west] at (1.35,4.2) {e.g. $\{0^n1^n\}$};
+  \node[anchor=west] at (0.75,5.2) {e.g. $\{a^nb^nc^n\}$};
+  \node[anchor=east] at (10.8,7.4) {$Type_{i+1} \subseteq Type_i$ for $i = 0, 1, 2$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-rule-forms}{The four rule forms of Slides 18 to 21 in nested boxes, Type 3 innermost, with the Type 3 form corrected: all rules right linear or all left linear.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[muted, fill=fillgray, line width=0.8pt, rounded corners=6pt] (0,0) rectangle (12.7,9.2);
+  \draw[violet, fill=violetlight, line width=0.8pt, rounded corners=6pt] (0.6,0.8) rectangle (12.1,7.8);
+  \draw[accent, fill=accentlight, line width=0.8pt, rounded corners=6pt] (1.2,1.6) rectangle (11.7,5.9);
+  \draw[okgreen, fill=oklight, line width=0.8pt, rounded corners=6pt] (1.8,2.4) rectangle (11.3,4.8);
+  \node[anchor=west] at (0.3,8.6) {\textbf{Type 0}: $\alpha A \beta \to \gamma$, \ $A \in V$, \ $\alpha, \beta, \gamma \in (V + T)^*$};
+  \node[anchor=west, align=left] at (0.9,6.95) {\textbf{Type 1}: $\alpha A \beta \to \alpha \gamma \beta$, \ $\gamma \in (V + T)^+$, \ $|LHS| \le |RHS|$\\$S \to \varepsilon$ only if $S$ is on no right side};
+  \node[anchor=west] at (1.5,5.35) {\textbf{Type 2}: $A \to \alpha$, \ $\alpha \in (V + T)^*$};
+  \node[anchor=west] at (2.1,4.3) {\textbf{Type 3}: all $A \to xB \mid x$ \ or all \ $A \to Bx \mid x$, \ $x \in \Sigma^*$};
+  \node[anchor=west, draw=amber, fill=amberlight, rounded corners=3pt] at (2.1,3.5) {correction: one grammar may not mix $A \to xB$ with $A \to Bx$};
+  \node[warnred] at (6.0,2.75) {finite automaton};
+  \node[warnred] at (6.0,1.95) {pushdown automaton};
+  \node[warnred] at (6.0,1.15) {linear bounded automaton};
+  \node[warnred] at (6.0,0.35) {Turing machine};
+\end{tikzpicture}
+\end{diagram}

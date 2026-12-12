@@ -1,0 +1,341 @@
+CS F351 Theory of Computation
+Determinism in Pushdown Automaton
+
+
+     Instructor: Shashank Gupta
+     Associate Professor and Applied AI faculty, APPCAIR
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Points to be Covered…
+    • Deterministic PDA (DPDA)
+    • Deterministic Context Free Languages (DCFL)
+    • Computing Power of NPDA and DPDA
+
+
+
+
+2
+    Deterministic Pushdown Automata (DPDA)
+
+
+    It is a PDA with the extra property that
+     • For each state in the PDA, and for any combination of a current input symbol and a
+       current stack symbol, there is at most one transition defined.
+     • In other words, there is at most one legal sequence of transitions that can be
+       followed for any input.
+    This does not preclude ∈-transitions, as long as there is never a
+    conflict between following the ∈-transition or some other transition.
+
+
+
+3
+    Are the following automaton Deterministic?
+
+
+
+
+                                                    
+                                                 
+                  
+
+
+                                             
+
+
+
+
+4
+    Deterministic Pushdown Automata…
+
+    A Deterministic Pushdown Automaton (in short
+    DPDA), M = (Q, Σ, Γ, δ, q0, F) is a PDA such that,
+     • for all q ∈ Q, a ∈ Σ ∪ ∈ and X ∈ Γ,
+
+    δ(q, a, X) has atmost one element.
+     • for all q ∈ Q, a ∈ Σ∪∈ and X ∈ Γ,
+     • if δ(q, ∈, X) ≠ ∅ then δ(q, 𝑎, X) = ∅, ∀ a ∈ Σ
+
+5                            CS F351 Theory of Computation
+    Deterministic Pushdown Automata…
+
+    For any state p, a ∈ A, and X ∈ Γ: at most one move of the
+    form (p, a, X) → (q, γ) or (p, ∈, X) → (q, γ) exist.
+
+
+
+    In addition, we need a right-end marker (let’s
+    say “#”) for the input.
+
+
+6
+    Example of DPDA
+
+    DPDA for L = 0p1p | p ≥ 0}
+
+
+             
+
+
+
+
+7
+Example…..
+
+    L = 0p1p | p ≥ 0}
+
+
+
+             
+
+
+
+
+8
+Example…..
+    L = 0p1p | p ≥ 0}
+
+
+
+            
+                        
+
+
+
+
+9
+Example…..
+     L = 0p1p | p ≥ 0}
+
+
+                             
+            
+                         
+
+
+
+
+10
+Example…..
+     L = 0p1p | p ≥ 0}
+
+                             
+            
+                         
+
+
+
+
+11
+Example…..
+     L = 0p1p | p ≥ 0}
+
+
+                             
+          
+                         
+
+
+
+
+12
+     Deterministic Context Free Languages
+
+
+     The class of languages accepted by DPDAs are known as
+     Deterministic Context-Free Languages (or in short, DCFLs).
+      • A language L is said to be deterministic context-free language if ∃ a DPDA
+        M s.t. L = L(M)
+
+     L = {0p1p | p ≥ 0} is a DCFL.
+
+
+
+13
+                                CS F351 Theory of Computation
+     Why DPDAs are Required?
+
+
+     Since, DPDAs are deterministic, they can be
+     simulated efficiently.
+
+
+     If we can find a DPDA for a CFL, then we can
+     recognize the strings in that language efficiently.
+      Can we guarantee that we can always find a DPDA for a CFL?
+
+14
+     Power of Non-Determinism
+
+     When dealing with finite automata, there is no
+     difference in the power of NFAs and DFAs.
+      • However, when dealing with PDAs, there are CFLs that can be
+        recognized by NPDAs that cannot be recognized by DPDAs.
+
+     Simple example: The language of palindromes.
+      • How do we know when we have read half of the string?
+      • Hence, NPDAs are more powerful than DPDAs.
+15
+     Recap…
+     Design the NPDA for the following language
+     L = {x | x ∈ {a,b}* and x = reverse(x)}
+
+
+
+
+                                                                    
+                                                                    
+
+                                                           
+
+                                                           
+                                                           
+
+
+
+16                              CS F351 Theory of Computation
+     Important Points to Remember
+
+
+     Not all context-free languages have a DPDA.
+      • An example is the language PALINDROMES, consisting of all strings that are
+        palindromes.
+
+     Intuitively this is because the automaton inherently requires the
+     use of non-determinism to guess the middle position of a string.
+
+
+
+17                            CS F351 Theory of Computation
+     More Examples
+     Consider the following CFL’s:
+
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+     For the above CFL
+
+     Can we design a deterministic PDA assuming that end of input string is #.
+
+
+
+
+18
+                                              CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+
+
+                       
+
+
+
+
+19
+                                   CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+
+
+                       
+
+
+
+
+20
+                                   CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+
+
+                                                 
+
+
+                                 
+
+
+
+
+21
+                                       CS F351 Theory of Computation
+     Example…
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+
+                                                
+
+
+                                 
+                                               
+
+                                                         
+
+
+
+
+22                                     CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+                                              
+
+
+                                 
+                                              
+
+                                                        
+                                               
+
+
+
+
+23
+                                       CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+
+                                                 
+
+
+                                 
+                                                
+
+                                                          
+                                                 
+
+
+
+
+24                                     CS F351 Theory of Computation
+     Example...
+     L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+
+                                                
+
+
+                                                                    
+                                               
+
+                                                         
+                                                
+
+
+
+
+25                                     CS F351 Theory of Computation
+     Chomsky Hierarchy of Languages Discussed So Far….
+
+
+
+
+26
+

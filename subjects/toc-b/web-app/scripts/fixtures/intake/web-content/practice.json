@@ -1,0 +1,1 @@
+{ "T1": { "label": "Tutorial 1", "unit": "M1", "source": "tutorial-1.pdf", "problems": { "1": "m1-q-styles", "2": { "drop": "needs a compiler run, which no source gives" } } } }

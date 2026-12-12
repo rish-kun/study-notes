@@ -1,0 +1,573 @@
+CS F351 Theory of Computation
+   Chomsky Normal Form of CFG
+
+
+     Instructor: Shashank Gupta
+     Associate Professor and Applied AI faculty, APPCAIR
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Normal Forms of CFG
+
+
+    A CFG is said to be in Normal form when every production
+    rule of grammar has some specific form/restrictions.
+
+
+    But these restrictions should not hamper the language
+    generating power of the CFG.
+
+
+
+2
+    Simplification of CFG
+
+
+    CFG is often required in its normal form.
+
+
+
+    One of the simplest and most useful normal forms
+    is known as the Chomsky Normal Form (CNF).
+
+
+3
+Chomsky Normal Form (CNF)
+
+    A context-free grammar is in CNF if every rule is of the form
+     • A → BC
+     • A→a
+    where a is any terminal and A, B, and C are any arbitrary variables
+     • except that B and C may not be the start variable (i.e., B, C ∈ V - S). In
+       addition, sometimes, we permit the rule S →  , if the language derives epsilon
+       where S is the start variable.
+     • Hence, empty string  may only appear on the RHS of the start symbol S and other
+       RHS of rules are either exactly 2 variables or a single terminal.
+
+4
+Why CNF?
+
+
+    The key advantage is that in Chomsky Normal Form, every
+    derivation of a string of n letters has exactly 2n − 1 steps.
+
+
+    Thus, one can determine if a string is in the language by
+    exhaustive search of all derivations.
+    • The worst case is just to enumerate all possible derivations with 2n - 1 steps,
+      which is somehow larger but at least it is solvable.
+
+
+5
+Other Properties of CNF Grammar
+
+
+    CNF grammar will also generate a Binary Parse
+    Tree.
+
+
+    This form of grammar is generally used by “CYK”
+    algorithm for membership problem of CFG.
+
+
+6
+    Chomsky Normal Form…
+
+
+    Every CFL has a CFG in CNF form.
+
+
+    Theorem: There is an algorithm to construct a
+    grammar G` in CNF that is equivalent to a CFG G.
+    •The algorithm has several stages wherein rules that violate the
+     conditions are replaced with equivalent ones that are satisfactory.
+
+7
+    Step 1: Add a new Start
+    Symbol of Grammar.
+
+
+8
+Conversion: Step 1
+
+
+    First, we add a new start variable S0 and the rule S0
+    → S, where S was the original start variable.
+
+
+    This change guarantees that the start variable
+    doesn’t occur on the right-hand side of any rule.
+
+9
+     Step 2: Eliminate Null
+     Production Rules
+
+
+10
+ Conversion: Step 2
+
+
+     Remove an -rule (A → ) , where A is not the start
+     variable.
+     •Then, for every occurrence of an A on the right-hand side of a
+      rule, add a new rule with that occurrence deleted.
+     •Consider the following Grammar
+     •A →                         B → uAv | uv
+     •B → uAv                      C → u1Au2Au3| u1u2Au3| u1Au2u3 | u1u2u3
+
+     •C → u1Au2Au3                         -Free CFG
+
+11
+     Step 3: Eliminate Unit
+     Production Rules
+
+
+12
+     Conversion: Step 3
+
+
+     Remove a unit rule A → B.
+
+     • Then, whenever a rule B → u appears, we add the new rule
+     • A → u.
+
+     We repeat these steps until we eliminate all the unit
+     rules.
+
+
+13
+     Conversion: Step 3…
+     Suppose a grammar had the following rules:
+     A→ B
+     B→u
+     Then the grammar formed by removing the rule A → B will have
+     the corresponding set of rules
+     B→u
+     A → u (New rule added)
+
+
+
+
+14
+     Step 4: Eliminate Useless
+     Symbols
+
+
+15
+     Useless Symbols
+
+      Eliminate the variables which can’t derive any terminal
+      symbols from the given grammar.
+      • Non-generating Symbols
+
+      Remove the variables which are never present in
+      sentential form of grammar.
+      • Non-reachable Symbols
+      • By eliminating the above two variables, the resultant grammar
+        doesn’t contain useless symbols.
+
+16
+     Example
+     S→ AB | a   S→ a
+     A→ BC | b   A→ b   S→ a
+     B→ BD       D→ a
+     D→ a
+
+
+
+
+17
+     More Examples
+     S → ABC | BaB        S → BaB        S → BaB
+     A → aA | aaa | BaC   A → aA | aaa   B → bBb | a
+     B → bBb | a          B → bBb | a
+     C → CA | AC
+
+
+
+
+18
+     Summary of Conversion Steps Till Now
+
+     Elimination of Null Productions, Unit Rules and Useless
+     Symbols.
+
+
+     Current form of CFG after the above three pre-
+     processing steps.
+      • A→ a
+      • OR
+      • A→ 𝜶 (where 𝜶 is a string of two or more terminals or variables)
+
+19
+ Summary of Conversion Steps Till Now...
+
+     Theorem: if L is a CFL,
+
+
+     then there is a CFG for L - {∈} that has
+     •No ∈-productions.
+     •No Unit productions.
+     •No Useless Symbols.
+     •i.e., every RHS of rule is either a single terminal or has length >= 2.
+
+20
+     Step 5: Shortening of RHS
+     of Production Rules
+
+
+21
+ Conversion: Step 5
+
+     We replace each rule A → u1u2 · · · uk, (where k  3 and each ui is a variable or
+     terminal symbol) with the following rules
+      • A → u1A1,
+      • A1 → u2A2,
+      • A2 → u3A3,
+      •.
+      •.
+      • .,
+      • and Ak−2 → uk−1uk
+
+     The Ai’s are new variables added to the Grammar.
+
+
+
+22
+     Step 6: Replacement of few
+     terminals with variables on
+     RHS.
+
+23
+ Conversion: Step 6
+
+     Replacing few terminal symbols on the RHS.
+
+
+
+     If there is a rule of the form A → uv where at least one of either u or v is a
+     terminal symbol (let’s assume u), then replace the rule A → uv with
+      • A → Uv
+      • U → u (new rule added)
+      • where U is a new variable added to the grammar. Repeat until no such rules
+        remain.
+
+24
+     Summary of Conversion Steps
+
+              • Introduce a new Start Symbol
+     Step 1
+
+
+              • Eliminate ∈ rules, unit and useless symbols.
+     Step 2
+
+            • Take care of rules with more than two terminals or
+     Step 3   variables on the RHS.
+
+
+25
+Example
+
+
+CFG                                   Step 1: Add a new Start Symbol
+S → ASB | ab                          S0 → S (New Rule Added)
+A → aASA | a |                       S → ASB | ab
+B → SbS | A | bb                      A → aASA | a | 
+                                      B → SbS | A | bb
+
+
+
+
+                                                        26
+                   CS F351 Theory of Computation                   BITS Pilani, Pilani Campus
+Example……
+
+
+Step 2: Remove  Productions                Step 2a: Removing A → 
+S0 → S                                      S0 → S
+S → ASB | ab                                S → ASB | ab | SB
+A → aASA | a |                             A → aASA | a | aSA | aAS | aS
+B → SbS | A | bb                            B → SbS | bb | A | 
+
+
+
+
+                                                               27
+                           CS F351 Theory of Computation                    BITS Pilani, Pilani Campus
+Example……
+
+                                              Step 2b: Removing B → 
+
+S0 → S                                        S0 → S
+S → ASB | ab | SB                             S → ASB | ab | SB | AS
+A → aASA | a | aSA | aAS | aS                 A → aASA | a | aSA | aAS | aS
+B → SbS | bb | A |                           B → SbS | bb | A
+
+                                              We did not add S → S since, it is a
+                                              redundant rule
+
+
+
+
+                                                                 28
+                           CS F351 Theory of Computation                      BITS Pilani, Pilani Campus
+Example……
+
+
+Step 3: Remove Unit Rules                       Step 3a: Removing S0 → S
+
+S0 → S                                          S0 → ASB | ab | SB | AS
+S → ASB | ab | SB | AS                          S → ASB | ab | SB | AS
+A → aASA | a | aSA | aAS | aS                   A → aASA | a | aSA | aAS | aS
+B → SbS | bb | A                                B → SbS | bb | A
+
+
+
+
+                                                                   29
+                                CS F351 Theory of Computation                   BITS Pilani, Pilani Campus
+Example…….
+
+
+Remove other Unit Rules…..                      Step 3b: Removing B → A
+
+S0 → ASB | ab | SB | AS                         S0 → ASB | ab | SB | AS
+S → ASB | ab | SB | AS                          S → ASB | ab | SB | AS
+A → aASA | a | aSA | aAS | aS                   A → aASA | a | aSA | aAS | aS
+B → SbS | bb | A                                B → SbS | bb | aASA | a | aSA | aAS | aS
+
+
+
+
+                                                                    30
+                                CS F351 Theory of Computation                   BITS Pilani, Pilani Campus
+Example……
+
+Step 4: Shortening the RHS                     Step 4: Shortening the RHS
+
+S0 → ASB | ab | SB | AS                        S0 → PB | ab | SB | AS
+S → ASB | ab | SB | AS                         S → PB | ab | SB | AS
+A → aASA | a | aSA | aAS | aS                  A → aPA | a | aSA | aP | aS
+B → SbS | bb | aASA | a | aSA | aAS | aS       B → SbS | bb | aPA | a | aSA | aP | aS
+                                               P→ AS (New Rule Added)
+
+
+
+
+                                                                    31
+                               CS F351 Theory of Computation                     BITS Pilani, Pilani Campus
+Example……
+
+Step 4: Shortening the RHS...                    Step 4: Shortening the RHS….
+
+S0 → PB | ab | SB | AS                           S0 → PB | ab | SB | AS
+S → PB | ab | SB | AS                            S → PB | ab | SB | AS
+A → aPA | a | aSA | aP | aS                      A → aQ | a | aSA | aP | aS
+B → SbS | bb | aPA | a | aSA | aP | aS           B → SbS | bb | aQ | a | aSA | aP | aS
+P→ AS                                            P→ AS
+                                                 Q→ PA (New Rule Added)
+
+
+
+
+                                                                      32
+                                 CS F351 Theory of Computation                      BITS Pilani, Pilani Campus
+Example……
+
+Step 4: Shortening the RHS..                     Step 4: Shortening the RHS…..
+
+S0 → PB | ab | SB | AS                           S0 → PB | ab | SB | AS
+S → PB | ab | SB | AS                            S → PB | ab | SB | AS
+A → aQ | a | aSA | aP | aS                       A → aQ | a | aR | aP | aS
+B → SbS | bb | aQ | a | aSA | aP | aS            B → SbS | bb | aQ | a | aR | aP | aS
+P→ AS                                            P→ AS
+Q→ PA                                            Q→ PA
+                                                 R→ SA (New Rule Added)
+
+
+
+                                                                      33
+                                 CS F351 Theory of Computation                      BITS Pilani, Pilani Campus
+Example……
+
+
+Step 4: Shortening the RHS..                    Step 4: Shortening the RHS….
+
+S0 → PB | ab | SB | AS                           S0 → PB | ab | SB | AS
+S → PB | ab | SB | AS                            S → PB | ab | SB | AS
+A → aQ | a | aR | aP | aS                        A → aQ | a | aR | aP | aS
+B → SbS | bb | aQ | a | aR | aP | aS             B → TS | bb | aQ | a | aR | aP | aS
+P→ AS                                            P→ AS
+Q→ PA                                            Q→ PA
+R→ SA                                            R→ SA
+                                                 T → Sb (New Rule Added)
+
+
+                                                                       34
+                                 CS F351 Theory of Computation                         BITS Pilani, Pilani Campus
+Example…….
+
+
+Step 5: Replacing few Terminals on RHS                   Step 5: Replacing few Terminals on RHS
+S0 → PB | ab | SB | AS                                   S0 → PB | UV | SB | AS
+S → PB | ab | SB | AS                                    S → PB | UV | SB | AS
+A → aQ | a | aR | aP | aS                                A → UQ | a | UR | UP | US
+B → TS | bb | aQ | a | aR | aP | aS                      B → TS | VV | UQ | a | UR | UP |
+P→ AS                                                    US
+Q→ PA                                                    P→ AS
+R→ SA                                                    Q→ PA
+T → Sb                                                   R→ SA
+                                                         T → SV
+                                                         U→a (New Rule Added)
+                                                         V→b (New Rule Added)
+
+
+                                                                                  35
+                                         CS F351 Theory of Computation                            BITS Pilani, Pilani Campus
+Final Resultant Grammar in CNF Form
+
+
+Original CFG                             Resultant CFG in CNF Form
+S → ASB | ab                             S0 → PB | UV | SB | AS
+A → aASA | a |                          S → PB | UV | SB | AS
+B → SbS | A | bb                         A → UQ | a | UR | UP | US
+                                         B → TS | VV | UQ | a | UR | UP | US
+                                         P→ AS
+                                         Q→ PA
+                                         R→ SA
+                                         T → SV
+                                         U→a
+                                         V→b
+
+
+                                                              36
+                      CS F351 Theory of Computation                            BITS Pilani, Pilani Campus
+More Examples
+
+
+CFG                             Step 1: Add a new start symbol
+S → ASA | aB                    S0 → S (New Rule Added)
+A→B|S                           S → ASA | aB
+B→b|                           A→B|S
+                                B→b|
+
+
+
+
+                CS F351 Theory of Computation     37
+                                                                 BITS Pilani, Pilani Campus
+Example…….
+
+
+Step 2: Remove  Productions                   Step 2a: Removing B → 
+S0 → S                                         S0 → S
+S → ASA | aB                                   S → ASA | aB | a
+A→B|S                                          A→B|S|
+B→b|                                          B→b
+
+
+
+
+                               CS F351 Theory of Computation    38
+                                                                         BITS Pilani, Pilani Campus
+Example……
+
+                                      Step 2b: Removing A → 
+
+S0 → S                                S0 → S
+S → ASA | aB | a                      S → ASA | aB | a | SA | AS
+A→B|S|                               A→B|S
+B→b                                   B→b
+
+
+
+
+                   CS F351 Theory of Computation          39
+                                                                   BITS Pilani, Pilani Campus
+Example……
+
+
+Step 3: Remove Unit Rules                    Step 3a: Removing S0 → S
+S0 → S                                       S0 → ASA | aB | a | SA | AS
+S → ASA | aB | a | SA | AS                   S → ASA | aB | a | SA | AS
+A→B|S                                        A→B|S
+B→b                                          B→b
+
+
+
+
+                             CS F351 Theory of Computation      40
+                                                                           BITS Pilani, Pilani Campus
+Example……
+
+
+Remove other Unit Rules                       Step 3b: Removing A → B
+S0 → ASA | aB | a | SA | AS                   S0 → ASA | aB | a | SA | AS
+S → ASA | aB | a | SA | AS                    S → ASA | aB | a | SA | AS
+A→B|S                                         A→S|b
+B→b                                           B→b
+
+
+
+
+                              CS F351 Theory of Computation       41
+                                                                            BITS Pilani, Pilani Campus
+Example…….
+
+Remove other Unit Rules                      Step 3c: Removing A → S
+
+S0 → ASA | aB | a | SA | AS                   S0 → ASA | aB | a | SA | AS
+S → ASA | aB | a | SA | AS                    S → ASA | aB | a | SA | AS
+A→S|b                                         A → b | ASA | aB | a | SA | AS
+B→b                                           B→b
+
+
+
+
+                              CS F351 Theory of Computation       42
+                                                                               BITS Pilani, Pilani Campus
+Example…….
+
+Step 4: Shortening the RHS                      Step 4: Shortening the RHS
+
+S0 → ASA | aB | a | SA | AS                      S0 → AC | aB | a | SA | AS
+S → ASA | aB | a | SA | AS                       S → AC | aB | a | SA | AS
+A → b | ASA | aB | a | SA | AS                   A → b | AC | aB | a | SA | AS
+B→b                                              B→b
+                                                 C → SA
+
+
+
+
+                                 CS F351 Theory of Computation       43
+                                                                                 BITS Pilani, Pilani Campus
+ Example…
+
+
+Step 5: Replacing few Terminals on RHS                   Step 5: Replacing few Terminals on RHS
+
+S0 → AC | aB | a | SA | AS                               S0 → AC | DB | a | SA | AS
+S → AC | aB | a | SA | AS                                S → AC | DB | a | SA | AS
+A → b | AC | aB | a | SA | AS                            A → b | AC | DB | a | SA | AS
+B→b                                                      B→b
+C → SA                                                   C → SA
+                                                         D→a
+
+
+
+
+                                         CS F351 Theory of Computation            44
+                                                                                                  BITS Pilani, Pilani Campus
+More Examples
+
+Consider the following CFG and convert it into CNF CFG.
+S → aXbX
+X → aY | bY | 
+Y→X|c
+
+
+
+
+             CS F351 Theory of Computation                                45
+                                                          BITS Pilani, Pilani Campus
+

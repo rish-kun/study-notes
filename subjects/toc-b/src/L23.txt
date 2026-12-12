@@ -1,0 +1,501 @@
+CS F351 Theory of Computation
+    Closure properties of DCFLs
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Closure Properties of DCFL
+
+    DCFLs are not closed under intersection
+    operation and Kleene Star.
+
+
+    DCFLs are not closed under union operation
+    as well.
+
+2
+    DCFLs are not closed under Concatenation
+    L1={aibjck|i≠j} and L2={aibjck|j≠k}; both are DCFL and L3=0L1 ∪ L2 is DCFL, too.
+
+    L0=0* is DCFL (regular)
+
+    But Lconc=L0⋅L3=0*L3 is not DCFL.
+
+    Proof: Suppose that Lconc (which is the concatenation of two DCFLs) is DCFL.
+
+    If we intersect Lconc with the regular language 0a*b*c*, we should get a DCFL language:
+
+    Lconc∩{0a*b*c*} = 0L1 ∪ 0L2. (which is not a DCFL)
+    Hence, DCFLs are not closed under concatenation operation.
+
+
+3                                  CS F351 Theory of Computation
+    Closure Properties of DCFL
+
+
+
+    DCFL are closed under complement operation.
+
+
+    How are we going to prove this?
+
+
+4
+                      CS F351 Theory of Computation
+    Closure Properties of DCFL…….
+    DPDA for {apbp | p ≥ 0}
+
+
+                              
+        
+                        
+
+
+
+
+5
+    Closure Properties of DCFL...
+    DPDA for {apbp | p ≥ 0}
+
+
+                              
+        
+                        
+
+
+
+
+6
+    Deterministic CFL’s are closed under complement
+                        operation.
+
+    Let L be a language such that L# is accepted by the
+    deterministic PDA M.
+
+     • We construct a deterministic PDA M` to accept (the complement of L)#, just
+       as we did in Finite Automata.
+
+    We say that a triple (q, a, A) is a dead end if there is no state
+    p and stack symbol string 𝝰 such that the configuration (q, a,
+    A) yields (p, 𝝰).
+
+
+7
+    More Examples
+    Consider the following CFL
+
+    L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+    For the above CFL
+
+    Design a deterministic PDA assuming that end of input string is #. Complement the DPDA such the language
+    recognized by the resultant DPDA is the complement of language L1
+
+
+
+
+8
+                                            CS F351 Theory of Computation
+    Example…
+
+                                    
+                                                            L1 = 0n1m | n, m ≥ 1, n ≠ m
+
+                                                     
+                                   
+
+                                              
+                                    
+
+
+
+
+9                       CS F351 Theory of Computation
+     Example…
+
+                               
+
+                                                            L1 = 0n1m | n, m ≥ 1, n ≠ m
+                                                 
+                              
+
+                                         
+                               
+                
+
+
+
+
+10                          CS F351 Theory of Computation
+     Example…
+                                                 
+
+
+                                                          
+                                                
+
+                                                        
+                                                 
+                              
+                     
+
+
+
+
+11                       CS F351 Theory of Computation
+     Example…
+
+                                                
+
+
+                                                          
+                                                
+
+                                                        
+                                                           
+                                                            
+                     
+                                                             
+
+
+
+
+12                       CS F351 Theory of Computation
+     Example…
+
+                                             
+
+
+                                                          
+                                             
+
+                                                        
+                                                                 Empty the Stack
+                                                              except z0.
+                                                            
+                     
+                                                             
+                                                
+
+
+
+
+13                       CS F351 Theory of Computation
+     Example…
+                                        
+
+
+                                                      
+                                        
+
+                                                
+                                                       
+                                                        
+                
+                                                         
+                                           
+
+
+
+                                                    
+
+14                      CS F351 Theory of Computation
+     Example…
+                                    
+
+
+                                                     
+                                    
+
+                                             
+                                                         Pop z0.
+                                                       
+                
+                                                        
+                                       
+
+
+
+                                                 
+
+15                      CS F351 Theory of Computation
+     Example…
+                                      
+
+
+                                                      
+                                      
+
+                                              
+                                                                  Consume the rest
+                                                               of input on R` if it
+                                                                is present on your
+                 
+                                                                 input tape.
+                                                             
+                                                           
+                                                             
+
+
+
+                                                    
+16                   CS F351 Theory of Computation
+     Example……
+                                     
+
+
+                                                     
+                                     
+
+                                                               Finally,
+                                                                 Interchange
+                                                              accepting     and
+                                                       
+                                                                non-accepting
+                                                                states
+                                                            
+                                                          
+                                                            
+
+
+
+                                                   
+17                  CS F351 Theory of Computation
+Determinism and Parsing
+    Parser is an Algorithm to determine whether a given string is in the language
+    generated by a given CFG, and, if so, to construct the parse tree of the string.
+
+
+    A PDA is not of IMMEDIATE practical use in parsing because of its non-
+    deterministic nature.
+
+
+    Q. Can we make every PDA deterministic ???
+
+
+
+
+    Acknowledgment: Few slides of this lecture related to determinism in PDA and parsing
+    has been taken from Prof. Vishal Gupta
+Types of PDA’s
+
+• Given a deterministic CFG G, we can make following types of
+  PDA’s for it:
+   • Non-deterministic PDA.
+   • Deterministic PDA which does not act as a parser.
+   • Deterministic PDA which acts as a top down parser.
+   • Deterministic PDA which acts as a bottom up parser.
+Top Down Parsing:
+“Look-ahead” WHY and HOW
+    Let L = {anbn : n ≥ 0}. Let the corresponding Grammar be: G
+     = ({a, b, S} , {a, b} , R , S)
+    Where R contains: S → aSb | e [Note: e is used for empty string]
+                                                 The transformed PDA will be:
+    The corresponding PDA will be:               M1=({p, q, qa, qb, q$} , {a, b} , {a, b, S} , Δ1 , p ,{q$})
+    M = ({p, q} , {a, b} , {a, b, S} , Δ , p ,   Where Δ1 contains:
+       {q})                                      ((p, e, e) , (q, S))
+    Where Δ contains:                            ((q, a, e) , (qa, e))
+                                                 ((qa, e, a), (q, e))
+    ((p, e, e) , (q, S))                         ((qa, e, S), (qa, aSb))
+    ((q, e, S) , (q, aSb))                       ((q, b, e), (qb, e))
+    ((q, e, S) , (q, e))                         ((qb, e, b), (q, e))
+    ((q, a, a) , (q, e))                         ((qb, e, S), (qb, e))
+                                                 ((q, $, e), (q$, e))
+    ((q, b, b) , (q, e))
+The transformed PDA will be: M1=({p, q, qa, qb, q$} , {a, b} , {a, b, S} , Δ1 , p ,{q$}), Where Δ1 contains:
+((p, e, e) , (q, S))          ((q, a, e) , (qa, e))          ((qa, e, a), (q, e))              ((qa, e, S), (qa, aSb))
+((q, b, e), (qb, e))         ((qb, e, b), (q, e))            ((qb, e, S), (qb, e))
+((q, $, e), (q$, e))
+       State           Unread Input           Stack          Transition used       Rule of G
+• Not all CFL’s have deterministic PDA’s that can be derived from the
+  “standard non-deterministic” one via the look ahead idea.
+   • For example: L = {w wR | w ϵ (a U b)*}
+• Even for certain deterministic CFL’s look ahead of just one symbol may
+  not be sufficient.
+   • For example: S -> a S A | e
+                   A -> a b S | c
+• But some languages have certain “always observable” anomalies because
+  of which they cannot become parsers using the idea of look ahead. Let’s
+  see these ……
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+Grammar: G = (V, ∑, R, E)                     PDA M = (Q, ∑, , Δ, s, F)
+                                              Where Δ is
+Where R is
+                                                ((p, e, e), (q, E))
+  E→E+T
+                                                ((q, e, E), (q, E + T))
+  E→T
+                                                ((q, e, E), (q, T))
+  T→T*F
+                                                ((q, e, T), (q, T*F))
+  T→F
+                                                ((q, e, T), (q, F))
+  F → (E)
+                                                ((q, e, F), (q, (E)))
+  F → id
+                                                ((q, e, F), (q, id))
+  F → id (E)
+                                                ((q, e, F), (q, id(E)))
+                                                ((q, a, a), (q, e)) for all a ϵ ∑
+Generate parse tree using 1 look ahead for:
+a) id
+b) id (id)
+Left Factoring
+
+
+
+ Left Factoring: Whenever rules of the form
+      A → αβ1 | αβ2 | …………… | αβn where α ≠ e and n ≥ 2
+ are present, then replace them by the rules:
+     A → αA’
+     A’ → β1 | β2 | …………… | βn
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+Grammar: G = (V, ∑, R, E)     PDA M = (Q, ∑, , Δ, s, F)
+                              Where Δ is
+Where R is
+                                ((p, e, e), (q, E))
+  E→E+T
+                                ((q, e, E), (q, E + T))
+  E→T
+                                ((q, e, E), (q, T))
+  T→T*F
+                                ((q, e, T), (q, T*F))
+  T→F
+                                ((q, e, T), (q, F))
+  F → (E)
+                                ((q, e, F), (q, (E)))
+  F → id
+                                ((q, e, F), (q, id))
+  F → id (E)
+                                ((q, e, F), (q, id(E)))
+                                ((q, a, a), (q, e)) for all a ϵ ∑
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+Grammar: G = (V, ∑, R, E)   PDA M = (Q, ∑, , Δ, s, F)
+                            Where Δ is
+Where R is
+                             ((p, e, e), (q, E))
+  E→E+T
+                             ((q, e, E), (q, E + T))
+  E→T
+                             ((q, e, E), (q, T))
+  T→T*F
+                             ((q, e, T), (q, T*F))
+  T→F
+                             ((q, e, T), (q, F))
+  F → (E)
+                             ((q, e, F), (q, (E)))
+  F → id F -> id A
+                             ((q, e, F), (q, id)) ((q, e, F),(q, idA))
+  F → id (E) A -> e | (E)
+                             ((q, e, F), (q, id(E))) ((q, e, A),(q, e))
+                                                     ((q, e, A)(q,(E)))
+                             ((q, a, a), (q, e)) for all a ϵ ∑
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+ Grammar: G = (V, ∑, R, E)                   PDA M = (Q, ∑, , Δ, s, F)
+                                             Where Δ is
+ Where R is
+                                              ((p, e, e), (q, E))
+   E→E+T
+                                              ((q, e, E), (q, E + T))
+   E→T
+                                              ((q, e, E), (q, T))
+   T→T*F
+                                              ((q, e, T), (q, T*F))
+   T→F
+                                              ((q, e, T), (q, F))
+   F → (E)
+                                              ((q, e, F), (q, (E)))
+   F → id F -> id A
+                                              ((q, e, F), (q, id)) ((q, e, F),(q, idA))
+   F → id (E) A -> e | (E)
+                                              ((q, e, F), (q, id(E))) ((q, e, A),(q, e))
+Now, think what PDA will do if the next                               ((q, e, A)(q,(E)))
+input symbol is “id” and top of stack is E ?
+For example, if strings are:                  ((q, a, a), (q, e)) for all a ϵ ∑
+a) id
+b) id + id        c) id + id + id
+Left Factoring and Left Recursion
+
+
+
+ Left Recursion: Whenever rules of the form
+      A → Aα1 | Aα2 | …… | Aαn| β1 | β2 | …………… | βm
+ where n > 0
+ are present, then replace them by the rules:
+     A → β1 A’ | β2 A’ | ……… | βm A’
+     A’ → α1 A’ | α2 A’ | αn A’ | e
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+Grammar: G = (V, ∑, R, E)   PDA M = (Q, ∑, , Δ, s, F)
+                            Where Δ is
+Where R is
+                             ((p, e, e), (q, E))
+  E→E+T
+                             ((q, e, E), (q, E + T))
+  E→T
+                             ((q, e, E), (q, T))
+  T→T*F
+                             ((q, e, T), (q, T*F))
+  T→F
+                             ((q, e, T), (q, F))
+  F → (E)
+                             ((q, e, F), (q, (E)))
+  F → id F -> id A
+                             ((q, e, F), (q, id)) ((q, e, F),(q, idA))
+  F → id (E) A -> e | (E)
+                             ((q, e, F), (q, id(E))) ((q, e, A),(q, e))
+                                                     ((q, e, A)(q,(E)))
+                             ((q, a, a), (q, e)) for all a ϵ ∑
+Ques. Can Look-ahead
+      always work??
+Consider the following grammar and corres. PDA:
+Grammar: G = (V, ∑, R, E)      PDA M = (Q, ∑, , Δ, s, F)
+                               Where Δ is
+Where R is
+                                ((p, e, e), (q, E))        ???
+  E → E + T E -> TE’
+                                ((q, e, E), (q, E + T)) ???
+              E’ -> +TE’ | e
+                                ((q, e, E), (q, T))         ???
+  E→T
+                                ((q, e, T), (q, T*F))       ???
+  T → T * F T -> FT’
+                                ((q, e, T), (q, F))         ???
+             T’ -> *FT’ | e
+                                ((q, e, F), (q, (E)))
+  T→F
+                                ((q, e, F), (q, id)) ((q, e, F),(q, idA))
+  F → (E)
+                                ((q, e, F), (q, id(E))) ((q, e, A),(q, e))
+  F → id F -> id A
+                                                        ((q, e, A)(q,(E)))
+  F → id (E) A -> e | (E)
+                                ((q, a, a), (q, e)) for all a ϵ ∑
+Deterministic PDA
+    Thus we can construct the following deterministic PDA M4 that accepts the
+    language L(G)$:
+
+
+
+
+    Where delta is given as →→
+
+     E -> TE’
+     E’ -> +TE’ | e
+     T -> FT’
+     T’ -> *FT’ | e
+     F → (E)
+     F -> id A
+     A -> e | (E)
+
