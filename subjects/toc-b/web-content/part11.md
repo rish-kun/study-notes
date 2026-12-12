@@ -710,6 +710,160 @@ CNF allows $S_0 \to \varepsilon$ but forbids $S_0$ on any right side. Using the 
 **Common wrong answer.** "The rule $S_0 \to \varepsilon$ is the problem, so CNF should forbid it." Without it, a grammar in CNF could never generate the empty string; the fix is to keep $S_0$ off the right sides, which stage 1 does.
 :::
 
+## Practice sheet problems {slides:none} {#l15-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Remove empty productions {#l15-q-t6-1a}
+From Tutorial 6, Question 1a. $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. Eliminate $\varepsilon$-productions.
+:::
+
+:::solution
+**Given.** $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$.
+
+**Find.** Eliminate the empty productions.
+
+**Method.** Mark variables that can vanish, then make alternatives for each independent nullable occurrence.
+
+1. $D\to\varepsilon$ makes $D$ nullable. $B\to D$ makes $B$ nullable. Every rule of $A$ contains a terminal. Each $C$ rule requires another $C$. Each start alternative requires a nonnullable variable or a terminal. The nullable set is $\{B,D\}$.
+2. In $S\to ABC$, omitting $B$ adds $AC$. In $S\to BaB$, omitting the left, right, or both copies adds $aB$, $Ba$, and $a$.
+3. In $A\to BaC$, omitting $B$ adds $aC$. In $B\to bBb$, omitting $B$ adds $bb$. Omitting $D$ from $B\to D$ would give an empty production, so exclude that candidate along with $D\to\varepsilon$.
+4. The resulting rules are $S \to ABC \mid AC \mid BaB \mid aB \mid Ba \mid a$, $A \to aA \mid BaC \mid aC \mid aaa$, $B \to bBb \mid bb \mid a \mid D$, $C \to CA \mid AC$. $D$ has no productions.
+
+**Check.** For an independent check, $S\Rightarrow BaB\Rightarrow DaB\Rightarrow aB\Rightarrow aD\Rightarrow a$ in the original, and $S\to a$ accounts for that whole deletion pattern in one step. Expanding that omission back into the original tree shows how to lift new rules, while contracting empty subtrees gives the reverse direction.
+
+**Answer.** Use the resulting grammar. The original start symbol is nonnullable, so no empty production needs to survive.
+:::
+
+:::question Remove unit productions after empty steps {#l15-q-t6-1b}
+From Tutorial 6, Question 1b. $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After eliminating empty productions as in Question 1a, eliminate any unit productions in the resulting grammar.
+:::
+
+:::solution
+**Given.** $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After Question 1a the rules are $S \to ABC \mid AC \mid BaB \mid aB \mid Ba \mid a$, $A \to aA \mid BaC \mid aC \mid aaa$, $B \to bBb \mid bb \mid a \mid D$, $C \to CA \mid AC$. $D$ has no productions.
+
+**Find.** Eliminate any unit productions in the resulting grammar.
+
+**Method.** For each variable copy the non-unit alternatives of variables reachable along unit arrows.
+
+1. $B\to D$ is the only unit arrow. $D$ contributes no non-unit alternatives because its empty rule was removed. No other variable has a distinct unit descendant.
+2. Erase $B\to D$ and leave $D$ without productions.
+
+$S \to ABC \mid AC \mid BaB \mid aB \mid Ba \mid a$, $A \to aA \mid BaC \mid aC \mid aaa$, $B \to bBb \mid bb \mid a$, $C \to CA \mid AC$. $D$ has no productions.
+
+**Check.** Any derivation using $B\to D$ at this stage keeps a $D$ forever. Deleting that rule removes no terminal yield. For example, $S\Rightarrow aB\Rightarrow aa$ uses two surviving rules.
+
+**Answer.** Use the displayed grammar without $B	o D$.
+:::
+
+:::question Remove useless symbols {#l15-q-t6-1c}
+From Tutorial 6, Question 1c. $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After eliminating empty and unit productions as in Questions 1a and 1b, eliminate any useless symbols in the resulting grammar.
+:::
+
+:::solution
+**Given.** $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After Question 1b the rules are $S \to ABC \mid AC \mid BaB \mid aB \mid Ba \mid a$, $A \to aA \mid BaC \mid aC \mid aaa$, $B \to bBb \mid bb \mid a$, $C \to CA \mid AC$. $D$ has no productions.
+
+**Find.** Eliminate any useless symbols in the resulting grammar.
+
+**Method.** Remove variables that cannot reach terminal words. Then test reachability among the surviving rules.
+
+1. $S,A,B$ produce $a,aaa,a$ directly. $C$ cannot disappear because both its rules preserve a $C$. $D$ has no rules.
+2. Discard $C,D$ and rules mentioning them. The remaining start choices are $BaB,aB,Ba,a$. Then $A$ is unreachable, since none of those start choices or the $B$ rules introduce $A$.
+3. Keep the following rules. $S \to BaB \mid aB \mid Ba \mid a$, $B \to bBb \mid bb \mid a$.
+
+**Check.** In an attempted use of $ABC$ or $AC$, the rightmost $C$ survives indefinitely. The surviving branch has a terminating witness $S\Rightarrow BaB\Rightarrow aaB\Rightarrow aaa$. This checks why removing $A$ does not eliminate $aaa$.
+
+**Answer.** Keep just $S,B$ and the displayed productions.
+:::
+
+:::question Put the reduced grammar in CNF {#l15-q-t6-1d}
+From Tutorial 6, Question 1d. $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After the reductions in Questions 1a through 1c, put the resulting grammar in Chomsky normal form.
+:::
+
+:::solution
+**Given.** $S \to ABC \mid BaB$, $A \to aA \mid BaC \mid aaa$, $B \to bBb \mid a \mid D$, $C \to CA \mid AC$, $D \to \varepsilon$. After Question 1c the rules are $S \to BaB \mid aB \mid Ba \mid a$, $B \to bBb \mid bb \mid a$.
+
+**Find.** Put the resulting grammar into Chomsky normal form.
+
+**Method.** Replace terminals in long right sides by helper variables, then split triples into two-variable rules.
+
+1. Let $U\to a$ and $V\to b$. Then $BaB,aB,Ba$ become $BUB,UB,BU$. The $B$ alternatives $bBb,bb$ become $VBV,VV$. Keep the single-terminal alternatives unchanged.
+2. Use $H\to UB$ and $K\to BV$ for the last two variable occurrences of $BUB$ and $VBV$ respectively.
+3. The resulting rules are $S \to BH \mid UB \mid BU \mid a$, $H \to UB$, $B \to VK \mid VV \mid a$, $K \to BV$, $U \to a$, $V \to b$.
+
+1. $S \Rightarrow BH$.
+2. $BH \Rightarrow aH$.
+3. $aH \Rightarrow aUB$.
+4. $aUB \Rightarrow aaB$.
+5. $aaB \Rightarrow aaVK$.
+6. $aaVK \Rightarrow aabK$.
+7. $aabK \Rightarrow aabBV$.
+8. $aabBV \Rightarrow aabVVV$.
+9. $aabVVV \Rightarrow aabbVV$.
+10. $aabbVV \Rightarrow aabbbV$.
+11. $aabbbV \Rightarrow aabbbb$. The attempted word $b$ cannot use the lone terminal alternative $a$, and the remaining start choices require an $a$ through $U$.
+
+**Check.** Contracting the $H,K,U,V$ helpers recovers the old rules. For the trace, $S\Rightarrow BaB\Rightarrow aaB\Rightarrow aabBb\Rightarrow aabbbb$ in the reduced grammar.
+
+**Answer.** The displayed grammar is in CNF with start $S$.
+:::
+
+:::question Balanced parentheses directly in CNF {#l15-q-t6-2}
+From Tutorial 6, Question 2. The language consists of all balanced parenthesis strings. Design a CNF grammar. You need not start with a particular non-CNF grammar.
+:::
+
+:::solution
+**Given.** The language consists of all balanced parenthesis strings.
+
+**Find.** Design a CNF grammar. You need not start with a particular non-CNF grammar.
+
+**Method.** Separate the empty word from nonempty balanced words, then encode wrapping and concatenation.
+
+$B$ generates the nonempty balanced words. It can make one pair with $LR$, wrap a nonempty balanced word with $LX$ and $X\to BR$, or join two nonempty balanced words with $BB$. The start $S$ copies those three choices and can also produce the empty word. The variables $L$ and $R$ supply the literal parentheses.
+
+$S \to LR \mid LX \mid BB \mid \varepsilon$, $B \to LR \mid LX \mid BB$, $X \to BR$, $L \to ($, $R \to )$.
+
+1. $S \Rightarrow LX$.
+2. $LX \Rightarrow (X$.
+3. $(X \Rightarrow (BR$.
+4. $(BR \Rightarrow (LRR$.
+5. $(LRR \Rightarrow ((RR$.
+6. $((RR \Rightarrow (()R$.
+7. $(()R \Rightarrow (())$. Trying $())$ fails: an initial pair could leave a final unmatched close, and no $B$ starts with a close.
+
+**Check.** In a nonempty balanced word, find where the first opening parenthesis is closed. The inside is empty or shorter and balanced, and so is the remaining suffix. This decomposition supplies the wrapping and joining choices by induction. Reading the rules in the other direction preserves balancedness.
+
+**Answer.** Use the displayed CNF grammar. The start symbol is absent from all right sides.
+:::
+
+:::question CNF for two nullable variables {#l15-q-cp-8}
+From Practice Questions on CFG/PDA, Question 8. $A \to BAB \mid ABA \mid B \mid \varepsilon$, $B \to 00 \mid \varepsilon$. Take $A$ as the start. Convert this grammar into an equivalent CFG in CNF.
+:::
+
+:::solution
+**Given.** $A \to BAB \mid ABA \mid B \mid \varepsilon$, $B \to 00 \mid \varepsilon$. Take $A$ as the start.
+
+**Find.** Convert this grammar into an equivalent CFG in CNF.
+
+**Method.** Keep the empty word through a fresh start, exhaust nullable omissions and unit paths, then put each non-unit alternative in CNF.
+
+1. Add $S\to A$. Both original variables are nullable. In $BAB$, deleting one occurrence yields $AB,BB,BA$. In $ABA$ it yields $BA,AA,AB$. Deleting two yields the single variables already represented by $A$ or $B$. The fresh start alone receives an empty alternative.
+2. The non-unit, nonempty alternatives of $A$ are $BAB,ABA,AB,BA,AA,BB$. Its unit rules go to $A$ and $B$, so it also inherits $00$ from $B$. The fresh start inherits all seven alternatives through $A$. The surviving nonempty alternative of $B$ is $00$. All three variables are useful.
+3. Let $U\to0$, $X\to AB$ and $Y\to BA$. Then the final grammar is $S \to BX \mid AY \mid AB \mid BA \mid AA \mid BB \mid UU \mid \varepsilon$, $A \to BX \mid AY \mid AB \mid BA \mid AA \mid BB \mid UU$, $B \to UU$, $U \to 0$, $X \to AB$, $Y \to BA$.
+
+1. $S \Rightarrow BB$.
+2. $BB \Rightarrow UUB$.
+3. $UUB \Rightarrow 0UB$.
+4. $0UB \Rightarrow 00B$.
+5. $00B \Rightarrow 00UU$.
+6. $00UU \Rightarrow 000U$.
+7. $000U \Rightarrow 0000$. The attempt to derive $0$ cannot use a direct terminal rule at $S$. Each added unit of output from $A$ or $B$ has two zeroes.
+
+**Check.** In the old grammar every terminal yield is even-length and $A\to BAB$ can prepend two zeroes while the right $B$ vanishes. The new $S\to\varepsilon$, $S\to UU$ and $S\to BA$ cover the empty case, the single pair and larger even lengths, respectively, with $A$ able to repeat $BA$ before using $UU$.
+
+**Answer.** Use the displayed grammar with new start $S$.
+:::
+
 ## Quick Revision: Chomsky Normal Form {slides:none} {#l15-rev-cnf}
 
 :::recap The form {#l15-rev-form}

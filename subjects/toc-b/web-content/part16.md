@@ -452,6 +452,319 @@ For $L_1 = \{ab\}$, a classmate writes the star grammar as $S \to S_1S_1 \mid \v
 **Common wrong answer.** "Any rule with two copies of $S_1$ is fine, since two copies can be repeated." The copies repeat only if the rule calls $S$ again; $S_1S_1$ has no $S$ on its right side.
 :::
 
+## Practice sheet problems {slides:none} {#l20-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Closure under taking prefixes {#l20-q-t7-2a}
+From Tutorial 7, Question 2a. $L$ is context-free over $\Sigma$ and $\operatorname{init}(L)=\{w\in\Sigma^*\mid wx\in L\text{ for some }x\in\Sigma^*\}$. Show that the class of context-free languages is closed under this operation.
+:::
+
+:::solution
+**Given.** $L$ is context-free over $\Sigma$ and $\operatorname{init}(L)=\{w\in\Sigma^*\mid wx\in L\text{ for some }x\in\Sigma^*\}$.
+
+**Find.** Show that the class of context-free languages is closed under this operation.
+
+**Method.** Give each generating variable a second version whose yield is allowed to stop partway through its original yield.
+
+1. If $L$ is empty, its prefix language is empty. Otherwise remove nongenerating variables and their rules. Each remaining variable admits a complete terminal word, so omitted suffix variables can always be completed.
+2. Keep the original grammar. For each variable $A$ add $P_A$, and make $P_S$ the new start. Add $P_A\to\varepsilon\mid A$. For a terminal $t$ use $P_t\to\varepsilon\mid t$.
+3. For every rule $A\to X_1\cdots X_k$ and every position $i$ from 1 to $k$, add $P_A\to X_1\cdots X_{i-1}P_{X_i}$. This keeps the yield of children strictly before the cut, takes a prefix at the cut, and discards the later children.
+4. To obtain any prefix, follow a parse tree of its completion. If the prefix is empty or complete, use the corresponding direct alternative. Otherwise find the child containing the cut, keep the earlier children and descend. Conversely every prefix rule keeps such an initial segment of a legal expansion. Complete the cut child by induction on the prefix derivation and finish the omitted children using productivity.
+
+For $S\to aSb\mid\varepsilon$, the new rules include $P_S\to aP_S$ and $P_S\to aSP_b$. Thus $P_S\Rightarrow aP_S\Rightarrow aaP_S\Rightarrow aaS\Rightarrow aaaSb\Rightarrow aaab$. Trying $ba$ cannot work. A nonempty prefix must begin with $a$.
+
+**Check.** A direct characterization for this example is $\{a^ib^j\mid 0\le j\le i\}$. The witness $aaab$ extends to $aaabbb$. The rejected word $ba$ cannot be extended to any ordered matched pair of blocks.
+
+**Answer.** **Closed.** The prefix grammar is finite and starts at $P_S$.
+:::
+
+:::question Closure under deleting a fixed last letter {#l20-q-t7-2b}
+From Tutorial 7, Question 2b. $L$ is context-free over $\Sigma$ and $a\in\Sigma$ is fixed. Define $L/a=\{w\in\Sigma^*\mid wa\in L\}$. Prove closure under this operation.
+:::
+
+:::solution
+**Given.** $L$ is context-free over $\Sigma$ and $a\in\Sigma$ is fixed. Define $L/a=\{w\in\Sigma^*\mid wa\in L\}$.
+
+**Find.** Prove closure under this operation.
+
+**Method.** Mark the path to the final leaf labelled by the fixed letter and remove that leaf.
+
+1. Use a grammar in Chomsky normal form (CNF) for $L$ with no nullable variable on a right-hand side. Keep the old rules. For every variable $A$ create $D_A$ to generate the yields of $A$ with a final $a$ removed. Start at $D_S$.
+2. For $A\to a$ add $D_A\to\varepsilon$. A different terminal rule cannot supply the required final letter. An empty rule has no final leaf.
+3. For $A\to BC$ add $D_A\to BD_C$. A terminal yield from $C$ is nonempty, so the last letter of the parent yield lies in that child. Induction along this path in an old parse tree derives the shortened word. Conversely a derivation from $D_A$ restores an $a$ at its final marked leaf and becomes a valid old tree.
+4. For example, quotient $\{b^na^n\mid n\ge1\}$ by $a$. CNF rules $S\to XY\mid XH$, $H\to TY$, $T\to XY\mid XH$, $X\to b$, $Y\to a$ give $D_S\to XD_Y\mid XD_H$, $D_H\to TD_Y$, and $D_Y\to\varepsilon$. Then $D_S\Rightarrow XD_H\Rightarrow bD_H\Rightarrow bTD_Y\Rightarrow bXYD_Y\Rightarrow bbYD_Y\Rightarrow bbaD_Y\Rightarrow bba$. The attempt on $ba$ fails: the first branch from $D_S$ yields just $b$, and the other needs another initial $b$ through $T$.
+
+**Check.** Appending $a$ to $bba$ gives $bbaa$, with matched counts. Appending it to $ba$ gives $baa$, with a surplus $a$.
+
+**Answer.** **Closed.** Use the displayed construction with start $D_S$.
+:::
+
+:::question Grammars for two block-matching languages {#l20-q-t7-3a}
+From Tutorial 7, Question 3a. $L_1=\{a^nb^nc^m\mid m,n\ge0\}$ and $L_2=\{a^nb^mc^n\mid m,n\ge0\}$. Show that both languages are context-free by giving a grammar for each.
+:::
+
+:::solution
+**Given.** $L_1=\{a^nb^nc^m\mid m,n\ge0\}$ and $L_2=\{a^nb^mc^n\mid m,n\ge0\}$.
+
+**Find.** Show that both languages are context-free by giving a grammar for each.
+
+**Method.** Locate the equal-count blocks and put the free block outside or inside their recursion.
+
+$S \to AC$, $A \to aAb \mid \varepsilon$, $C \to cC \mid \varepsilon$. This is the first grammar. Its $A$ wraps $n$ times, and its $C$ supplies $m$ independent $c$ symbols. On $abb$, one $a$ allows one $b$, so the attempted second $b$ fails.
+
+1. $S \Rightarrow AC$.
+2. $AC \Rightarrow aAbC$.
+3. $aAbC \Rightarrow abC$.
+4. $abC \Rightarrow abcC$.
+5. $abcC \Rightarrow abc$.
+
+$T \to aTc \mid B$, $B \to bB \mid \varepsilon$. This is the second grammar. Each wrap supplies one outer pair and the $B$ expansion supplies the entire middle block. Trying $abcc$ requires a second right-hand $c$ without a matching $a$.
+
+1. $T \Rightarrow aTc$.
+2. $aTc \Rightarrow aBc$.
+3. $aBc \Rightarrow abBc$.
+4. $abBc \Rightarrow abbBc$.
+5. $abbBc \Rightarrow abbc$.
+
+**Check.** In the first grammar $abc$ has matched first and second counts. In the second grammar $abbc$ has matched first and last counts. For any permitted pair of counts, using precisely $n$ wraps and $m$ free steps proves coverage in each grammar.
+
+**Answer.** The two displayed CFGs start at $S$ and $T$, respectively.
+:::
+
+:::question Intersection of the two block-matching languages {#l20-q-t7-3b}
+From Tutorial 7, Question 3b. $L_1=\{a^nb^nc^m\mid m,n\ge0\}$ and $L_2=\{a^nb^mc^n\mid m,n\ge0\}$. Is the intersection context-free? Justify your answer.
+:::
+
+:::solution
+**Given.** $L_1=\{a^nb^nc^m\mid m,n\ge0\}$ and $L_2=\{a^nb^mc^n\mid m,n\ge0\}$.
+
+**Find.** Is the intersection context-free? Justify your answer.
+
+**Method.** Combine the equalities imposed by the two membership tests.
+
+1. Write an ordered word as $a^ib^jc^k$. Membership in $L_1$ gives $i=j$. Membership in $L_2$ gives $i=k$. Thus the intersection contains precisely $a^nb^nc^n$ for $n\ge0$. Every such word passes both tests.
+2. The language with three equal blocks is non-context-free. In its pumping argument, choose $a^pb^pc^p$ for a pumping length $p$. A window of length at most $p$ cannot reach both outside blocks. Pumping down decreases the count in at least one touched block, since the pumped pieces are nonempty together, and leaves the untouched block at $p$. The counts then disagree.
+
+**Check.** $aabbcc$ passes both tests. $aabbc$ passes the first but fails the second, and $abbc$ passes the second but fails the first. This catches retaining just one equality.
+
+**Answer.** **No.** The intersection is the non-context-free language of three matched blocks.
+:::
+
+:::question Formal reversal of context-free languages {#l20-q-t7-4}
+From Tutorial 7, Question 4. A CFL $L$ given by a CFG. Give a formal proof that the class of context-free languages is closed under reversal.
+:::
+
+:::solution
+**Given.** A CFL $L$ given by a CFG.
+
+**Find.** Give a formal proof that the class of context-free languages is closed under reversal.
+
+**Method.** Reverse the order of the children at each internal node of a parse tree.
+
+1. Given $G=(V,\Sigma,P,S)$, build $G^R=(V,\Sigma,P^R,S)$ with $A\to X_k\cdots X_1$ for each rule $A\to X_1\cdots X_k$. Keep empty rules.
+2. Mirror a parse tree of $G$ by reversing the child order at every node. Each mirrored internal node now uses its corresponding rule in $P^R$. A terminal leaf yields the same symbol. By induction, if the original children yield $w_1,\ldots,w_k$, the mirrored node yields $w_k^R\cdots w_1^R=(w_1\cdots w_k)^R$.
+3. Mirroring twice restores the original tree. This gives both language inclusions.
+
+Take $S\to aSb\mid c$. The mirror grammar has $S\to bSa\mid c$ and derives $S\Rightarrow bSa\Rightarrow bbSaa\Rightarrow bbcaa$. On $abbc$, the first symbol forces failure: the transformed start can begin with $b$ or produce $c$.
+
+**Check.** By a separate induction on derivations, if $uAv\Rightarrow u\alpha v$ in $G$, then $v^RAu^R\Rightarrow v^R\alpha^Ru^R$ in the new grammar. Applying this to the old derivation of $aacbb$ gives the new derivation of $bbcaa$.
+
+**Answer.** **Closed.** The resulting CFG generates $\{w^R\mid w\in L\}$.
+:::
+
+:::question Closure of CFLs under concatenation {#l20-q-cp-6}
+From Practice Questions on CFG/PDA, Question 6. Two CFLs $L_1,L_2$ over a common alphabet. Prove that the class of context-free languages is closed under concatenation.
+:::
+
+:::solution
+**Given.** Two CFLs $L_1,L_2$ over a common alphabet.
+
+**Find.** Prove that the class of context-free languages is closed under concatenation.
+
+**Method.** Put an independent grammar for each factor under one start rule.
+
+1. Choose CFGs with starts $A,B$ for $L_1,L_2$. Rename variables so the two variable sets are disjoint. Keep both rule sets and add a fresh start $S\to AB$.
+2. A terminal derivation from $S$ decomposes at its root into the yield $u$ of $A$ followed by the yield $v$ of $B$. Renaming ensures each subtree uses its own rules. Thus $uv\in L_1L_2$.
+3. Conversely, if $uv\in L_1L_2$ with $u\in L_1$ and $v\in L_2$, put their parse trees under $S\to AB$. Empty factors are allowed whenever their old start derives the empty word.
+
+For $A\to aAb\mid\varepsilon$ and $B\to cB\mid\varepsilon$, an accepting derivation is $S\Rightarrow AB\Rightarrow aAbB\Rightarrow abB\Rightarrow abcB\Rightarrow abc$. Trying $acb$ fails: the $c$ must come from $B$, and the prefix $a$ cannot be an $A$ yield.
+
+**Check.** The independent description of the example is matched $a,b$ blocks followed by free $c$. Splitting at the first $c$ gives $ab$ and $c$ for the positive case, but $a$ and $cb$ for the negative case.
+
+**Answer.** **Closed.** The new grammar generates exactly $L_1L_2$.
+:::
+
+:::question Decide whether a CFL and a regular language overlap {#l20-q-cp-10}
+From Practice Questions on CFG/PDA, Question 10. $L_1$ is context-free and $L_2$ is regular, given by a CFG and a finite automaton respectively. Show there is an algorithm to decide whether they have a common element.
+:::
+
+:::solution
+**Given.** $L_1$ is context-free and $L_2$ is regular, given by a CFG and a finite automaton respectively.
+
+**Find.** Show there is an algorithm to decide whether they have a common element.
+
+**Method.** Build a recognizer for the intersection, then decide its emptiness.
+
+1. Convert the first grammar to a pushdown automaton by expanding variables on the stack and matching terminals. Use its final-state form for the product. In the second automaton use sets of possible states if it is nondeterministic.
+2. Pair a PDA state with a DFA state. On a PDA input move update both states by the same letter, using the original stack action. On a PDA empty move leave the DFA component unchanged. Accept under the PDA's acceptance condition with the DFA component final and input exhausted. The pair records both original runs on an identical input.
+3. Convert the resulting PDA to a CFG. Mark variables with terminal-only alternatives, including empty ones. Keep marking a variable when all variables on one right side are marked. Stop when no new variable is marked. The start is marked exactly when it has a finite terminal derivation, by induction on the marking order and on parse-tree height.
+
+For $L_1=\{a^nb^n\mid n\ge0\}$ and $L_2=ab^*$, the word $ab$ passes both recognizers and proves the start must be marked. For $L_2=a^+b^0=a^+$, the finite automaton insists on at least one $a$ and no $b$, so there is no shared word and the start remains unmarked.
+
+**Check.** As a second formulation, annotate grammar variables by the entering and leaving DFA states. In $[p,A,q]$, derivations from $A$ are required to move the DFA from $p$ to $q$. Join annotations at the boundary of a binary rule and use the DFA arrow for a terminal rule. A productive annotation for the original start from the DFA start to a final state gives the same decision.
+
+**Answer.** **Decidable.** Return yes exactly when the intersection grammar generates a terminal word.
+:::
+
+:::question A PDA product with a nondeterministic finite automaton {#l20-q-cp-16}
+From Practice Questions on CFG/PDA, Question 16. A pushdown automaton (PDA) $M$ for a CFL and a nondeterministic finite automaton (NFA) $A$ for a regular language. Prove their intersection is context-free by describing a PDA for it.
+:::
+
+:::solution
+**Given.** A pushdown automaton (PDA) $M$ for a CFL and a nondeterministic finite automaton (NFA) $A$ for a regular language.
+
+**Find.** Prove their intersection is context-free by describing a PDA for it.
+
+**Method.** Give the product the PDA stack and a state pair that tracks both input positions together.
+
+1. Use a final-state PDA, converting the given one first if it uses empty-stack acceptance. Start at the pair of the original starts, with the PDA initial stack. The finals are all pairs of a PDA final and an NFA final. Let $X$ be the old top and $\gamma$ its replacement.
+
+| Original moves | Product transition |
+| :- | :- |
+| PDA $(p,a,X)\to(p',\gamma)$ and NFA $q\xrightarrow{a}q'$ with $a\in\Sigma$ | $((p,q),a,X)\to((p',q'),\gamma)$ |
+| PDA $(p,\varepsilon,X)\to(p',\gamma)$ | $((p,q),\varepsilon,X)\to((p',q),\gamma)$ |
+| NFA $q\xrightarrow{\varepsilon}q'$ | $((p,q),\varepsilon,X)\to((p,q'),X)$ |
+
+Use a protected bottom marker so the last row is possible even when the simulated stack is empty. In the PDA component this marker is invisible, and a move requiring an actual old top cannot pop it.
+
+2. Project a product run onto each original machine. It advances both by the same letters and preserves the PDA's stack actions, so product acceptance implies both original runs accept.
+3. Conversely, take accepting runs of both machines on the same word. Before each letter interleave their empty moves in the product, then pair the two letter moves. After the last letter interleave any remaining empty moves. This gives a product accepting run.
+
+For an example, let $M$ start at $p$ with $Z$, move to $r$ on empty input preserving $Z$, and then read $a$ to move to $s$ and replace $Z$ by $XZ$. From $s$ it reads $b$ and pops $X$ to enter its sole final $f$. Let $A$ start at $u$, move on empty input to $v$, then read $a$ to move to $w$ or read $b$ to move to its sole final $z$. From $w$ it reads $b$ to $z$. These are all the moves of the two machines. For $ab$, begin with states $(p,u)$ and $Z$. The first move advances the PDA state alone.
+
+| Pair of states | Unread input | Stack | Why |
+| :- | :- | :- | :- |
+| $(p,u)$ | $ab$ | $Z$ | Initial configuration |
+| $(r,u)$ | $ab$ | $Z$ | The PDA takes its empty move |
+| $(r,v)$ | $ab$ | $Z$ | The NFA takes its empty move |
+| $(s,w)$ | $b$ | $XZ$ | Both read $a$ and the PDA pushes |
+| $(f,z)$ | $\varepsilon$ | $Z$ | Both read $b$ and the PDA pops |
+
+Trying $b$ alone reaches $(r,v)$ with $b$ unread and $Z$ on the stack. The NFA could read $b$, but the PDA's only reading move there requires $a$. No other interleaving of the two setup moves creates a $b$ row, so the product rejects.
+
+**Check.** Determinize the NFA to obtain the alternative PDA and DFA product. On a prefix, the DFA subset records all NFA states reached by that prefix, including its empty closure. A product PDA branch pairs with an accepting NFA branch exactly when that subset hits an NFA final. This checks why choosing one NFA successor in the nondeterministic product suffices.
+
+**Answer.** **Closed.** The three transition schemas give the complete product construction.
+:::
+
+:::question Two operations on a context-free language {#l20-q-cp-19}
+From Practice Questions on CFG/PDA, Question 19. Given a CFL $L$ over $\{a,b\}$, let $L_1=L\setminus\{xyx\mid x,y\in\{a,b\}^*\}$ and $L_2=L\cdot L$. Which of $L_1,L_2$ are context-free? Give reasons.
+:::
+
+:::solution
+**Given.** Given a CFL $L$ over $\{a,b\}$, let $L_1=L\setminus\{xyx\mid x,y\in\{a,b\}^*\}$ and $L_2=L\cdot L$.
+
+**Find.** Which of $L_1,L_2$ are context-free? Give reasons.
+
+**Method.** First simplify the language being removed, then build the concatenation.
+
+1. For any $u\in\{a,b\}^*$, set $x=\varepsilon$ and $y=u$. Then $xyx=u$, so the removed set is the whole alphabet star. Hence $L_1=\varnothing$, generated by a start with no productions.
+2. To generate $L_2$, make two disjoint renamed copies of a CFG for $L$ and introduce $S\to S_1S_2$ for the two copies. Its trees produce concatenations, and any two words in $L$ supply the two subtrees. For $L=\{a\}$, the first grammar generates nothing and the second gives $S\Rightarrow S_1S_2\Rightarrow aS_2\Rightarrow aa$.
+
+**Common wrong answer.** Assuming the repeated word $x$ must be nonempty changes the problem. The sheet allows $x\in\{a,b\}^*$, so $x$ can be empty.
+
+**Check.** Even the empty word is in the removed set using $x=y=\varepsilon$. For the worked language, the only pair of factors is $(a,a)$, which gives $aa$ independently of the grammar.
+
+**Answer.** **Both are context-free.** $L_1$ is empty and $L_2$ is a concatenation.
+:::
+
+:::question Intersect two independently matched pairs {#l20-q-cp-21}
+From Practice Questions on CFG/PDA, Question 21. $L_1=\{a^ib^jc^nd^n\mid i,j,n\ge0\}$ and $L_2=\{a^mb^mc^kd^\ell\mid m,k,\ell\ge0\}$. The repeated exponent within a language binds its paired blocks independently of the other language. Find $L_1\cap L_2$.
+:::
+
+:::solution
+**Given.** $L_1=\{a^ib^jc^nd^n\mid i,j,n\ge0\}$ and $L_2=\{a^mb^mc^kd^\ell\mid m,k,\ell\ge0\}$. The repeated exponent within a language binds its paired blocks independently of the other language.
+
+**Find.** Find $L_1\cap L_2$.
+
+**Method.** Read the condition that each language imposes on an ordered four-block word.
+
+1. $L_1$ checks only the $c,d$ counts. $L_2$ checks only the $a,b$ counts. To pass both, a word needs one matched pair at the left and another at the right.
+2. Conversely, for any $m,n\ge0$, the word $a^mb^mc^nd^n$ meets both rules.
+
+**Check.** The CFG $S\to UV$, $U\to aUb\mid\varepsilon$, $V\to cVd\mid\varepsilon$ gives $abccdd$ with independent recursion counts 1 and 2. On $aabccdd$, the attempt to generate the prefix fails in $U$, which requires a $b$ for each $a$. This matches membership in just $L_1$.
+
+**Answer.** $L_1\cap L_2=\{a^mb^mc^nd^n\mid m,n\ge0\}$.
+:::
+
+:::question A conditional parity restriction {#l20-q-cp-24}
+From Practice Questions on CFG/PDA, Question 24. $L=\{a^ib^jc^k\mid\text{if }i=j\text{ then }k\text{ is even}\}$ with nonnegative exponents. The sheet uses “if” as in a C conditional. Decide whether $L$ is context-free.
+:::
+
+:::solution
+**Given.** $L=\{a^ib^jc^k\mid\text{if }i=j\text{ then }k\text{ is even}\}$ with nonnegative exponents. The sheet uses “if” as in a C conditional.
+
+**Find.** Decide whether $L$ is context-free.
+
+**Method.** Satisfy the conditional either by avoiding its premise or by passing its parity requirement.
+
+$S \to ADC \mid DBC \mid UE$, $A \to aA \mid a$, $B \to bB \mid b$, $D \to aDb \mid \varepsilon$, $U \to aU \mid V$, $V \to bV \mid \varepsilon$, $E \to ccE \mid \varepsilon$, $C \to cC \mid \varepsilon$. The first two choices use $C$ to append an arbitrary $c$ block after the unequal prefix. The $ADC$ branch has surplus $a$ and the $DBC$ branch surplus $b$. In $UE$, the unrestricted ordered $a,b$ prefix is followed by an even $c$ count. These choices cover all admitted words.
+
+1. $S \Rightarrow ADC$.
+2. $ADC \Rightarrow aDC$.
+3. $aDC \Rightarrow aC$.
+4. $aC \Rightarrow acC$.
+5. $acC \Rightarrow ac$. Trying $abc$ makes both inequality branches fail on equal counts. In the third branch $E$ cannot produce one $c$.
+
+**Check.** Test the predicate directly. In $ac$ the counts $(1,0,1)$ make its premise false. In $abc$ the counts $(1,1,1)$ make the premise true and the conclusion false.
+
+**Answer.** **Yes.** The three start alternatives in the completed grammar are $ADC,DBC,UE$.
+:::
+
+:::question Which direction of difference preserves context-freeness? {#l20-q-cp-25}
+From Practice Questions on CFG/PDA, Question 25. $L$ is context-free and $R$ is regular. Statement 1 says $L\setminus R$ is necessarily context-free. Statement 2 says $R\setminus L$ is necessarily context-free. Which statements hold? Explain.
+:::
+
+:::solution
+**Given.** $L$ is context-free and $R$ is regular. Statement 1 says $L\setminus R$ is necessarily context-free. Statement 2 says $R\setminus L$ is necessarily context-free.
+
+**Find.** Which statements hold? Explain.
+
+**Method.** Express a difference as an intersection with a complement and test which complement you need.
+
+1. $L\setminus R=L\cap\overline R$. A complete DFA for $R$ recognizes its complement after swapping final and nonfinal states. Intersect that DFA with a PDA for $L$, using the PDA stack and paired finite control. This proves statement 1.
+2. For statement 2, take $R=a^*b^*c^*$ and $L=\{a^ib^jc^k\mid i\ne j\text{ or }j\ne k\}$. To generate $i\ne j$, put a nonempty surplus of $a$ before a matched $a,b$ block or a nonempty surplus of $b$ after it, then append arbitrary $c$. To generate $j\ne k$, prefix arbitrary $a$ and apply the same construction to $b,c$. The union gives a CFG for $L$.
+3. Then $R\setminus L$ consists of words satisfying both equalities, so it is $\{a^nb^nc^n\mid n\ge0\}$. This is the three-block language ruled out by the CFL pumping lemma.
+
+**Common wrong answer.** Treating $\overline L$ as regular because $R$ is regular mixes up which operand is complemented.
+
+**Check.** $aabbcc$ survives the subtraction from $R$ because both comparisons tie. $aabcc$ is removed because its $a,b$ counts differ. A complement reversal that leaves $L$ on the wrong side gives the opposite outcome on these words.
+
+**Answer.** **Statement 1 is true. Statement 2 is false.**
+:::
+
+:::question Intersect two ordered block descriptions {#l20-q-cp-29}
+From Practice Questions on CFG/PDA, Question 29. $L=L_1\cap L_2$, where $L_1=\{a^mb^mca^nb^n\mid m,n\ge0\}$ and $L_2=\{a^ib^jc^k\mid i,j,k\ge0\}$. Fill in the blank. $L$ is ______.
+:::
+
+:::solution
+**Given.** $L=L_1\cap L_2$, where $L_1=\{a^mb^mca^nb^n\mid m,n\ge0\}$ and $L_2=\{a^ib^jc^k\mid i,j,k\ge0\}$.
+
+**Find.** Fill in the blank. $L$ is ______.
+
+**Method.** Check what may appear after the $c$ in a word from each language.
+
+1. Every $L_1$ word has exactly one $c$. In $L_2$ the $c$ run must end the word. So the $a^nb^n$ suffix in $L_1$ must be empty, forcing $n=0$.
+2. Conversely $a^mb^mc$ belongs to $L_1$ with $n=0$ and to $L_2$ with $(i,j,k)=(m,m,1)$.
+
+**Common wrong answer.** Keeping $a^mb^mca^nb^n$ with arbitrary $n$ counts a suffix that is prohibited by the second language.
+
+**Check.** The form gives $c$ and $aabbc$. The word $abcab$ passes $L_1$ with $m=n=1$ but has an $a$ following $c$, which the ordered blocks of $L_2$ cannot allow.
+
+**Answer.** $\{a^mb^mc\mid m\ge0\}$.
+:::
+
 ## Quick Revision: Closure Properties of CFLs {slides:none} {#l20-rev-closure}
 
 :::recap Constructions {#l20-rev-constructions}

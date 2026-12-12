@@ -1,0 +1,44 @@
+TOC                                 TOC Tutorial 6                    September 2026
+
+                                TOC Tutorial 6
+                            Theory of Computation
+
+
+
+1. Begin with the grammar:
+                                    𝑆 → 𝐴𝐵𝐶 | 𝐵𝑎𝐵,
+                                    𝐴 → 𝑎𝐴 | 𝐵𝑎𝐶 | 𝑎𝑎𝑎,
+                                    𝐵 → 𝑏𝐵𝑏 | 𝑎 | 𝐷,
+                                    𝐶 → 𝐶𝐴 | 𝐴𝐶,
+                                    𝐷 → 𝜀.
+
+      a. Eliminate 𝜀-productions.
+
+      b. Eliminate any unit productions in the resulting grammar.
+
+      c. Eliminate any useless symbols in the resulting grammar.
+
+      d. Put the resulting grammar into Chomsky Normal Form.
+
+
+2. Design a CNF grammar for the set of strings of balanced parentheses. You need
+   not start from any particular non-CNF grammar.
+
+3. Give algorithms to decide the following:
+
+      a. Is 𝐿(𝐺) finite, for a given CFG 𝐺? Hint: Use the pumping lemma.
+
+      b. Does 𝐿(𝐺) contain at least 100 strings, for a given CFG 𝐺?
+
+
+4. Develop linear-time algorithms for the following questions about CFGs:
+
+      a. Which symbols appear in some sentential form?
+
+      b. Which symbols are nullable (derive 𝜀)?
+
+
+
+
+                                         1 of 1
+

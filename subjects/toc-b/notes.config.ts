@@ -249,7 +249,7 @@ const config: ProjectConfig = {
   },
   plan: {
     file: "course-plan.json",
-    sha256: "8011939ebe8e590fcb852f0fb5fbe1fd4b0c1487ad2cff8dd9753e0c198ae15d",
+    sha256: "56b46586275002c10cdaa512f38283189f7d29962ab4e63070723e2648157b05",
     approved: "/Users/rishit/Coding/study-notes/subjects/toc-plan/course-plan.json"
   },
   checks: {

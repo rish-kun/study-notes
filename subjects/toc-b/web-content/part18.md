@@ -452,6 +452,238 @@ Prove that $Q = \{a^{n^2} \mid n \ge 0\}$, the strings of a's whose length is a 
 **Answer.** Every decomposition of $a^{p^2}$ leaves $Q$ at $i = 2$, so $Q$ is **not context free**.
 :::
 
+## Practice sheet problems {slides:none} {#l22-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Prime lengths in a unary language {#l22-q-t10-1a}
+From Tutorial 10, Question 1a. $L=\{0^n\mid n\text{ is prime}\}$. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{0^n\mid n\text{ is prime}\}$.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+1. Choose a prime $N>p$. Primes are unbounded: if all primes were in a finite list, any prime factor of their product plus one would be outside the list.
+2. Take $s=0^N$. In a legal split let $d=|v|+|y|$. The nonempty condition gives $d\ge1$ and the window gives $d\le p$. There is only one letter, so locations do not affect the pumped length.
+3. Use $t=N+1$. Compared with the original, there are $t-1=N$ additional copies of the pumped parts. The new length is $N+Nd=N(1+d)$. Both factors exceed one, so the length is composite.
+
+**Check.** As an independent classification, a unary CFL has an ultimately periodic set of lengths by the unary case of Parikh’s theorem. A periodic tail containing prime $N$ with positive period $d$ would contain the composite length $N+Nd$. Hence the prime lengths have no such tail. This is an added check beyond the pumping proof.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question Three equal blocks with the first letter repeated {#l22-q-t10-1b}
+From Tutorial 10, Question 1b. $L=\{0^n1^n0^n\mid n\ge1\}$. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{0^n1^n0^n\mid n\ge1\}$.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+Choose $N=p+1$ and use $s=0^N1^N0^N$. Pump down with $t=0$.
+
+1. Fewer than $N$ symbols are deleted, so none of the three runs can disappear. They retain their positions as the three maximal runs even though the first and last use the same symbol.
+2. If the window is within a single run then that run loses at least one letter and the other two keep length $N$.
+3. If the window crosses a boundary, it touches at most two adjacent runs, because the entire middle run has length $N>p$. Deletion changes one or both touched runs and leaves the third at $N$.
+4. In each case the resulting run lengths differ.
+
+**Check.** Use the map $a\mapsto0,b\mapsto1,c\mapsto0$. The inverse image intersected with $a^+b^+c^+$ is $\{a^nb^nc^n\mid n\ge1\}$. The three positive runs force that correspondence, and inverse homomorphism and regular intersection preserve context-freeness. The known three-letter counterexample gives the same verdict.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question The second exponent is the square of the first {#l22-q-t10-1c}
+From Tutorial 10, Question 1c. $L=\{0^i1^j\mid j=i^2\}$. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{0^i1^j\mid j=i^2\}$.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+Choose $N=p+1$ and take $s=0^N1^{N^2}$. Pump down. Let $r$ be the number of removed zeros and $s_1$ the number of removed ones. Then $1\le r+s_1\le p$. The runs survive and retain their order.
+
+1. If $r=0$, then $s_1>0$. The zero count stays $N$ but the one count falls below $N^2$.
+2. If $r>0$, the new zero count is at most $N-1$. Its square is at most $(N-1)^2$. The one count is at least $N^2-p$, and $N^2-(N-1)^2=2N-1>p$. Thus even the smallest possible new one count is too large.
+
+**Check.** Pump up as a separate check. A segment containing both letters would duplicate a 1 followed by a 0, so the order fails. Otherwise if any zero is added, the required one count rises by at least $(N+1)^2-N^2=2N+1>p$. If only ones are added, the required count stays fixed.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question Counts between two multiples {#l22-q-t10-1d}
+From Tutorial 10, Question 1d. $L=\{a^n b^m c^i\mid n\le i\le2n\}$ with nonnegative exponents. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{a^n b^m c^i\mid n\le i\le2n\}$ with nonnegative exponents.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Test the premise by looking for a grammar that enforces the two bounds directly.
+
+**Erratum.** The printed demand for a non-context-freeness proof is false. The middle count is unrestricted.
+
+1. Use $S\to aSc\mid aScc\mid B$ and $B\to bB\mid\varepsilon$.
+2. For each $a$, a wrap generates one or two $c$ symbols, and the free middle comes from $B$. Thus $n$ wraps give between $n$ and $2n$ copies of $c$.
+3. Conversely, for a target with $n\le i\le2n$, choose $i-n$ double-$c$ wraps and $2n-i$ single-$c$ wraps. Their sum is $n$, and their total contribution of $c$ symbols is $2(i-n)+(2n-i)=i$. Then use $m$ repetitions from $B$.
+4. An example is $S\Rightarrow aScc\Rightarrow aBcc\Rightarrow abBcc\Rightarrow abcc$. On $abccc$, one available wrap can supply at most two $c$ symbols.
+
+**Check.** For a pumping check, any qualifying word of length at least 5 either has a nonempty $b$ run or has at least one $a$ and $c$. With a $b$ run, pump one $b$. With an empty middle, use the pair from the innermost wrap, consisting of its $a$ and its one or two $c$ symbols, with empty $x$. Its window has length at most 3. Repeating or deleting that wrap preserves the grammar yield.
+
+**Answer.** **The printed language is context-free.**
+:::
+
+:::question A word, its reversal, and the word again {#l22-q-t10-1e}
+From Tutorial 10, Question 1e. $L=\{ww^Rw\mid w\in\{0,1\}^*\}$. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{ww^Rw\mid w\in\{0,1\}^*\}$.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+1. Choose $N=p+1$ and take $w=0^N1^N$. The test word is $0^N1^{2N}0^{2N}1^N$.
+2. If a nonempty $w$ has $r$ maximal runs, then $ww^Rw$ has $3r-2$ runs. Each of its three parts has $r$ runs. At the two joins, the boundary letters match and merge a pair of runs. Thus if the output has four runs and starts with 0, its source $w$ has two runs and is of the form $0^i1^j$ with $i,j>0$.
+3. Pump down. All four runs survive because the deleted total is at most $p<N$. A legal output of this form must have run lengths $(i,2j,2i,j)$. The first and third form one related pair, and the second and fourth form the other.
+4. The window cannot touch both runs in either pair, because there is a full longer-than-$p$ run between them. If deletion touches a run, its unchanged partner fixes its original length by the required ratio. The touched run decreases, violating that ratio. Some run is touched since $|vy|>0$.
+
+**Check.** The input length must split into three equal pieces. In a four-run output rooted at a two-run word, the first piece contains the full first zero run and the last piece the full last one run. The middle piece is forced to be their reverse. This forces the same doubled interior counts, so a one-sided deletion cannot be repaired by moving the proposed cut.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question A finite set and the pumping threshold {#l22-q-t10-2a}
+From Tutorial 10, Question 2a. $L=\{010,11\}$. Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+:::
+
+:::solution
+**Given.** $L=\{010,11\}$.
+
+**Find.** Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+
+**Method.** Compare a permitted pumping length with the longest candidate witness.
+
+1. The word $010$ has length 3 and $11$ has length 2. Choose $p=4$.
+2. There is no word in $L$ with length at least $p$. The lemma only requires a valid split for words meeting that threshold, so this choice satisfies it without a split.
+
+**Common wrong answer.** Choosing the longest word anyway ignores the lower bound on the test word.
+
+**Check.** The finite grammar $S\to010\mid11$ generates precisely the two printed words and independently proves context-freeness.
+
+**Answer.** At pumping length 4, the proof cannot choose its first word.
+:::
+
+:::question Pumping an equal-count binary word {#l22-q-t10-2b}
+From Tutorial 10, Question 2b. $L$ contains all binary words with equally many 0s and 1s. Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+:::
+
+:::solution
+**Given.** $L$ contains all binary words with equally many 0s and 1s.
+
+**Find.** Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+
+**Method.** Provide a split the adversary can use for every possible long witness.
+
+1. Take $p=2$. A word of length at least 2 in $L$ has both symbols. At some adjacent change it has $01$ or $10$. Use that entire pair as $v$, take $x=y=\varepsilon$, and use the surrounding prefix and suffix as $u,z$. The window length is 2 and $|vy|=2>0$.
+2. Every pumping exponent $t\ge0$ deletes or adds equal numbers of each letter. Thus the pumped word still qualifies. For example, choose $v=01$ at the beginning of $0110$. Pumping down gives $10$, and pumping up once gives $010110$.
+
+**Check.** A separate context-free grammar (CFG) is $S\to0S1S\mid1S0S\mid\varepsilon$. The first return to zero of the difference between the two counts identifies a matched outer pair and leaves a balanced-count suffix. This decomposes every equal-count word. The rules preserve equal counts, so the grammar gives precisely $L$.
+
+**Answer.** For every eligible witness, the adversary can choose an adjacent pair whose pumping preserves equal counts.
+:::
+
+:::question Pumping balanced parentheses {#l22-q-t10-2c}
+From Tutorial 10, Question 2c. $L$ contains all balanced parenthesis strings. Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+:::
+
+:::solution
+**Given.** $L$ contains all balanced parenthesis strings.
+
+**Find.** Show where the attempt to use the pumping lemma to prove non-context-freeness breaks down.
+
+**Method.** Find a short piece that has zero net effect on the balance and stays nonnegative while it runs.
+
+1. Take $p=2$. Every eligible word contains `()`: its first closing parenthesis is immediately preceded by an opening one. Put that pair in $v$ and let $x,y$ be empty. The remaining text before and after the pair is $u,z$. The pumped length change is nonzero, and the window has length 2.
+2. Each copy of the pair starts and ends at the same balance, and never dips below it. Pumping down removes a zero-net excursion and pumping up repeats it. The other prefix balances keep their original levels and the final balance stays zero.
+For `(())`, removing the inner pair gives `()`, and repeating it once gives `(()())`.
+
+**Check.** The recursive grammar $S\to(S)S\mid\varepsilon$ gives the same membership rule. The first matching close identifies a balanced interior and a balanced suffix. This is an independent decomposition of every balanced word.
+
+**Answer.** The adversary can always pump an adjacent matching pair.
+:::
+
+:::question Pumping two interleaved count constraints {#l22-q-cp-12}
+From Practice Questions on CFG/PDA, Question 12. $L=\{0^n1^m0^n1^m\mid n,m\ge0\}$. Use the CFL pumping lemma to show the language is not context-free.
+:::
+
+:::solution
+**Given.** $L=\{0^n1^m0^n1^m\mid n,m\ge0\}$.
+
+**Find.** Use the CFL pumping lemma to show the language is not context-free.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+1. Take $N=p+1$ and the word $0^N1^N0^N1^N$. Pump down. At most $p$ letters are lost, so all four runs remain nonempty. Their order remains $0,1,0,1$ and their four run lengths are uniquely defined. Thus even though the language allows $n=0$ or $m=0$, the pumped word cannot use either of those choices.
+2. The window touches at most two adjacent runs, since an entire intervening run has length $N>p$. If it deletes a zero, at least one zero run shrinks and the other stays at $N$. If it deletes a one, at least one one run shrinks and the other stays at $N$. At least one of these cases holds and breaks its equality.
+
+**Check.** Number the four runs separately. No adjacent pair contains indices $(1,3)$ or $(2,4)$. So even a deletion that balances counts locally across the boundary cannot balance either of the required same-letter pairs.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question Comparing positive decimal integers {#l22-q-cp-17}
+From Practice Questions on CFG/PDA, Question 17. $L$ consists of strings $a/b$ where $a,b$ are positive decimal integers and $a<b$. The sheet describes these strings as decimal fractions. Determine whether $L$ is context-free.
+:::
+
+:::solution
+**Given.** $L$ consists of strings $a/b$ where $a,b$ are positive decimal integers and $a<b$. The sheet describes these strings as decimal fractions.
+
+**Find.** Determine whether $L$ is context-free.
+
+**Method.** Use equal-length integers whose order is decided at the final digit, then show a short change can reverse the comparison.
+
+1. Assume a pumping length $p$ and choose $N=p+2$. Take the numerator $2^N1^N$ and denominator $2^N1^{N-1}3$, where exponents repeat digits. Each has $2N$ digits, and the first mismatch is the last digit, $1<3$.
+2. If $v$ or $y$ contains the slash, pump down and lose the required separator.
+3. Otherwise let $d_a,d_b$ count pumped digits in numerator and denominator. They are nonnegative with $0<d_a+d_b\le p$. If $d_a>d_b$, pump up with exponent 2. The numerator becomes longer. If $d_b>d_a$, pump down and the denominator becomes shorter. In each case the numerator is numerically larger, since the digits are positive and the decimal strings have no leading zero.
+4. If $d_a=d_b>0$, the pumped window crosses the slash. Since its length is at most $p<N$, it deletes only trailing 1s in the numerator and leading 2s in the denominator when pumped down. The new lengths still match. At the first digit after the shortened leading 2 run in the denominator, the numerator still has a 2 and the denominator has a 1. Thus the numerator is larger here too.
+
+**Check.** For the equal-deletion case, the two leading runs of 2 now have lengths $N$ and $N-d_b$, respectively. The denominator has at least one 1 after those 2s. The first mismatch occurs at position $N-d_b+1\le N$, independently of what happens to the final digits. The argument uses no leading zero, so permitting leading zeros in other inputs would leave the contradiction intact.
+
+**Answer.** **The language is not context-free.**
+:::
+
+:::question Two copies separated by a marker {#l22-q-cp-22}
+From Practice Questions on CFG/PDA, Question 22. $L=\{W\#W\mid W\in(0+1)^*\}$, with $\#$ a special symbol. Is there a context-free grammar for $L$? Justify your answer.
+:::
+
+:::solution
+**Given.** $L=\{W\#W\mid W\in(0+1)^*\}$, with $\#$ a special symbol.
+
+**Find.** Is there a context-free grammar for $L$? Justify your answer.
+
+**Method.** Assume a pumping length $p$. For the chosen word, test every legal $uvxyz$ split with $|vxy|\le p$ and $|vy|>0$. A single exponent $t$ giving $uv^txy^tz\notin L$ for each split contradicts the lemma.
+
+1. Use $N=p+1$ and take $0^N1^N\#0^N1^N$. If a pumped piece contains $\#$, pumping down deletes the sole separator.
+2. Otherwise pump down and keep the separator. Every binary run survives, since its length is $N>p$. The first and third runs must have equal lengths if the halves are the same, and the second and fourth must also have equal lengths.
+3. A window of length at most $p$ cannot intersect both members of either required pair, because each pair spans at least one intervening full run. Deletion decreases some run, while its partner remains length $N$. This rules out equality of the halves for every legal split.
+
+**Check.** As another argument, deleting $\#$ by a homomorphism maps the entire language to $\{WW\mid W\in\{0,1\}^*\}$. That square language is not context-free, and a homomorphic image of a CFL would be context-free.
+
+**Answer.** **No.** The same-order copies across the marker cannot be generated by a CFG.
+:::
+
 ## Quick Revision: Non-Context-Free Languages {slides:none} {#l22-rev-pumping}
 
 :::recap The lemma {#l22-rev-lemma}

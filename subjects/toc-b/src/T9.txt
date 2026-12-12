@@ -1,0 +1,65 @@
+TOC                                    TOC Tutorial 9                                        October 2026
+
+                                   TOC Tutorial 9
+                             Theory of Computation
+
+
+
+1. For each of the following PDA’s, tell whether or not it is deterministic. Either show
+   that it meets the definition of a DPDA, or find a rule (or rules) that violates it.
+
+      a. The PDA
+                      𝑃1 = ({𝑞 0 , 𝑞 1 , 𝑞 2 }, {0, 1}, {0, 1, 𝑍0 }, 𝛿, 𝑞 0 , 𝑍0 , {𝑞2 }),
+        where 𝛿 is defined by
+
+                     𝛿(𝑞 0 , 0, 𝑍0 ) = {(𝑞 0 , 0𝑍0 )}, 𝛿(𝑞 0 , 1, 𝑍0 ) = {(𝑞 0 , 1𝑍0 )},
+                       𝛿(𝑞 0 , 0, 0) = {(𝑞 0 , 00)},       𝛿(𝑞 0 , 0, 1) = {(𝑞 0 , 01)},
+                       𝛿(𝑞 0 , 1, 0) = {(𝑞 0 , 10)},       𝛿(𝑞 0 , 1, 1) = {(𝑞 0 , 11)},
+                     𝛿(𝑞 0 , 𝜀, 𝑍0 ) = {(𝑞 1 , 𝑍0 )},      𝛿(𝑞 0 , 𝜀, 0) = {(𝑞 1 , 0)},
+                      𝛿(𝑞 0 , 𝜀, 1) = {(𝑞 1 , 1)},         𝛿(𝑞 1 , 0, 0) = {(𝑞 1 , 𝜀)},
+                       𝛿(𝑞 1 , 1, 1) = {(𝑞 1 , 𝜀)},      𝛿(𝑞 1 , 𝜀, 𝑍0 ) = {(𝑞 2 , 𝑍0 )}.
+
+      b. The PDA
+                         𝑃2 = ({𝑞 0 , 𝑞 1 }, {0, 1}, {𝑋 , 𝑌, 𝑍}, 𝛿, 𝑞 0 , 𝑍, {𝑞 1 }),
+        where 𝛿 is defined by
+
+                      𝛿(𝑞 0 , 0, 𝑍) = {(𝑞 1 , 𝑍)},       𝛿(𝑞 0 , 1, 𝑍) = {(𝑞 0 , 𝑋𝑍)},
+                      𝛿(𝑞 0 , 0, 𝑋) = {(𝑞 0 , 𝜀)},       𝛿(𝑞 0 , 1, 𝑋) = {(𝑞 0 , 𝑋𝑋)},
+                      𝛿(𝑞 1 , 0, 𝑍) = {(𝑞 1 , 𝑌𝑍)}, 𝛿(𝑞 1 , 1, 𝑍) = {(𝑞 0 , 𝑍)},
+                      𝛿(𝑞 1 , 0, 𝑌) = {(𝑞 1 , 𝑌𝑌)},      𝛿(𝑞 1 , 1, 𝑌) = {(𝑞 1 , 𝜀)}.
+
+      c. The PDA
+                               𝑃3 = ({𝑝, 𝑞}, {0, 1}, {𝑋 , 𝑍0 }, 𝛿, 𝑞, 𝑍0 ),
+        where 𝛿 is defined by
+
+                       𝛿(𝑞, 1, 𝑍0 ) = {(𝑞, 𝑋𝑍0 )},        𝛿(𝑞, 1, 𝑋) = {(𝑞, 𝑋𝑋)},
+                       𝛿(𝑞, 0, 𝑋) = {(𝑝, 𝑋)},             𝛿(𝑞, 𝜀, 𝑋) = {(𝑞, 𝜀)},
+                       𝛿(𝑝, 1, 𝑋) = {(𝑝, 𝜀)},            𝛿(𝑝, 0, 𝑍0 ) = {(𝑞, 𝑍0 )}.
+
+
+
+
+                                              1 of 2
+TOC                                  TOC Tutorial 9                        October 2026
+
+2. Give deterministic pushdown automata to accept the following languages:
+
+      a. {0𝑛 1𝑚+𝑛 1𝑚 | 𝑚, 𝑛 ≥ 0}.
+
+      b. {𝑤 ∈ {0, 1}∗ | the number of 0’s is less than twice the number of 1’s}.
+
+      c. {0𝑛 1𝑚 0𝑛 | 𝑛 and 𝑚 are arbitrary}.
+
+
+3. For each of the three languages in Question 2, construct a DPDA that accepts the
+   complement of the language. Give a state diagram and label every transition in the
+   form
+                                       𝑎, 𝑋/𝛾,
+  where 𝑎 is the input symbol (or 𝜀), 𝑋 is the old top-of-stack symbol, and 𝛾 is the
+  string that replaces 𝑋 on the stack.
+
+
+
+
+                                          2 of 2
+

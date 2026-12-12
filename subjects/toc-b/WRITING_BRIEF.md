@@ -56,7 +56,7 @@ This project produces `TOC_Notes_B_CFL_PDA.html` in `/Users/rishit/Library/Cloud
 | L23 | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/Lec 23.pdf` | slides | `L23-1` to `L23-32` | `ROOT/src/L23.txt` |
 | all | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/CS_F351_1314_b012de8a-ae02-4abf-bda2-b556412569fd-786c1838-f5dc-4c43-a085-d004fcd12903.pdf` | course handout (scope and order only) | none | read with `pdftotext -layout` |
 
-**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes, practice sheets or past papers in the folder, and no textbook: the slides are the only source. The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); the slides acknowledge Sipser, and L23's parsing slides follow Lewis and Papadimitriou. Where the slides lean on a standard fact they do not state, teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10). Practice problems printed on the slides (L12-14, L15-45, L19-19, L22-25 and others) are course material: each becomes a question with a full solution, named "From Slide L15-45" in its first clause.
+**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes or past papers in the folder, and no textbook: the slides are the only source of teaching. Its tutorial sheets and practice question banks are question sources (section 8). The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); the slides acknowledge Sipser, and L23's parsing slides follow Lewis and Papadimitriou. Where the slides lean on a standard fact they do not state, teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10). Practice problems printed on the slides (L12-14, L15-45, L19-19, L22-25 and others) are course material: each becomes a question with a full solution, named "From Slide L15-45" in its first clause.
 
 **When two sources disagree** (a definition, formula, convention or number), state both with their links, say which one these notes follow and why. The rule is the course plan's `precedence`: `slides` (there is only one kind of source here, so a disagreement is between two slides, or between a slide and a standard fact; say which version you follow and why); a slip in either is an erratum corrected in place, and you say so. A difference that would change an exam answer goes into your report's conflicts table; the orchestrator takes it to the student.
 
@@ -225,7 +225,41 @@ No past papers are in the folder, so the question kinds above follow what the sl
 
 ### Practice sheet problems and past paper questions
 
-None: the course folder has no practice sheets or past papers. Every question is your own, under spec section 5 (the practice problems printed on the slides become questions, section 3).
+Added 2026-12-12: the user put the course's tutorial sheets and practice question banks in `TOC/tut-qns`. Every problem below is assigned to your part by the approved plan (`ROOT/course-plan.json`, unit `practice`) and is listed in `web-content/practice.json`.
+
+| Unit (part) | Sheet | Problems | Text |
+| :- | :- | :- | :- |
+| L12 (part9) | Tutorial 5 (`T5`) | 1a, 1b, 1c, 1d, 1e, 1f, 1g, 1h, 2a, 2b, 2c, 2d, 2e, 2f, 2g, 2h | `ROOT/src/T5.txt`, page images `ROOT/src/sheets/T5-N.png` |
+| L12 (part9) | Practice Questions on CFG/PDA (`CP`) | 1, 2, 4, 5a, 7, 18, 20, 27, 28, 30 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L12 (part9) | Practice Questions on Regular Languages (`RQ`) | A13, A20 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L14 (part10) | Practice Questions on CFG/PDA (`CP`) | 3, 5b, 9, 26 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L15 (part11) | Tutorial 6 (`T6`) | 1a, 1b, 1c, 1d, 2 | `ROOT/src/T6.txt`, page images `ROOT/src/sheets/T6-N.png` |
+| L15 (part11) | Practice Questions on CFG/PDA (`CP`) | 8 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L16 (part12) | Tutorial 6 (`T6`) | 3a, 3b, 4a, 4b | `ROOT/src/T6.txt`, page images `ROOT/src/sheets/T6-N.png` |
+| L16 (part12) | Tutorial 7 (`T7`) | 1a, 1b, 1c | `ROOT/src/T7.txt`, page images `ROOT/src/sheets/T7-N.png` |
+| L17 (part13) | Tutorial 8 (`T8`) | 1a, 1b, 1c, 2a, 2b, 3, 4a, 4b, 4c, 4d | `ROOT/src/T8.txt`, page images `ROOT/src/sheets/T8-N.png` |
+| L17 (part13) | Practice Questions on CFG/PDA (`CP`) | 11, 13a, 13b, 14 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L18 (part14) | Practice Questions on CFG/PDA (`CP`) | 15 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L20 (part16) | Tutorial 7 (`T7`) | 2a, 2b, 3a, 3b, 4 | `ROOT/src/T7.txt`, page images `ROOT/src/sheets/T7-N.png` |
+| L20 (part16) | Practice Questions on CFG/PDA (`CP`) | 6, 10, 16, 19, 21, 24, 25, 29 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L21 (part17) | Tutorial 9 (`T9`) | 1a, 1b, 1c, 2a, 2b, 2c | `ROOT/src/T9.txt`, page images `ROOT/src/sheets/T9-N.png` |
+| L21 (part17) | Practice Questions on CFG/PDA (`CP`) | 23 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L22 (part18) | Tutorial 10 (`T10`) | 1a, 1b, 1c, 1d, 1e, 2a, 2b, 2c | `ROOT/src/T10.txt`, page images `ROOT/src/sheets/T10-N.png` |
+| L22 (part18) | Practice Questions on CFG/PDA (`CP`) | 12, 17, 22 | `ROOT/src/CP.txt`, page images `ROOT/src/sheets/CP-N.png` |
+| L23 (part19) | Tutorial 9 (`T9`) | 3 | `ROOT/src/T9.txt`, page images `ROOT/src/sheets/T9-N.png` |
+| L23 (part19) | Tutorial 10 (`T10`) | 3a, 3b | `ROOT/src/T10.txt`, page images `ROOT/src/sheets/T10-N.png` |
+
+Read each problem from the page image as well as the text file: the text loses subscripts, superscripts and every drawn automaton. Ids like `2c` are Question 2, part (c); a bare number is the whole question.
+- **Practice Questions on Regular Languages (`RQ`).** Its problem ids name the four numbered lists of the file: `A1` to `A20` are the first list "1)" to "20)" (pages 1 and 2); `B1` to `B20` are "Q1)" to "Q20)" (pages 2 to 6; `B1a` and `B1b` are Q1 (a) and (b), `B3a` and `B3b` are Q3 a) and b), `B8a` and `B8b` are Q8 a) and b)); `C1` to `C35` are "Questions from Regular Languages" 1. to 35. (pages 6 to 9); `D1` to `D20` are the last list 1) to 20) (pages 9 to 13). Name them in the question the same way: "From Practice Questions on Regular Languages, first list, Question 5." (A), "second list" (B), "third list" (C), "fourth list" (D). Q4 of the first list (A4): a near copy of this bank notes that the language is regular; use that as the **Check.**
+- **Practice Questions on CFG/PDA (`CP`).** Q9 and Q29 print part of their statement as an image: read it from the page image. Q2 and Q13 draw their automaton: read it from the page image and redraw it in TikZ.
+
+1. **Every problem of your sheets becomes a question**, or gets a drop reason in your report. The only reasons: it needs a tool or a machine, it is outside the scope the user set, or it is word for word another problem already taken (then say which question answers it). "Too easy" and "same path as another" are not reasons.
+2. **The problem is kept**: its data, its parts and what it asks for are unchanged. Wording may be tidied; a problem that leans on a figure gets the figure redrawn in TikZ. A long problem with independent parts may become two questions.
+3. **Attribution**: the question body starts with one clause naming the source, exactly as the sheet's label: "From Tutorial 4, Question 2c." The checker (CP3) looks for the label.
+4. **The solution is written from zero**, at the depth of the worked examples in the notes. No sheet prints an answer; where a slide or a sheet note states one, it is only the known value of a **Check.** A sheet error is an erratum beside the solution and in your report.
+5. **Multiple choice and fill in the blank** problems keep their options or blank; the solution gives the answer, the reasoning, and under **Common wrong answer.** the most tempting wrong answer and why it fails.
+6. **Placement**: after every method the problem uses has been taught, in the chapter of the topic it exercises (your unit's part file), after the questions already there, in sheet order. A problem that needs a method taught later on this page goes at the end of the part that teaches it; say so in your report.
+7. **Ids**: question ids keep your part's prefix, for example `l4-q-t2-1a` for Tutorial 2, Question 1a.
 
 If a step would be clearer with a picture you cannot draw well in TikZ, describe it in your report for the diagram maker.
 
@@ -272,7 +306,7 @@ Reply with these, in this order, when the whole part is written and checked:
 4. **Widgets placed**: id, presets and the section it sits in.
 5. **Source to section map**: every slide of your range with the section id that explains it, or "skip" with the reason.
 6. **Topic to section map**: every topic of your part (`ROOT/web-content/topics.json`, unit column) with the section ids that teach it, or "not taught" with the reason.
-7. **Sheet problem ledger**: "none" (this course has no sheets).
+7. **Sheet problem ledger**: every problem of your sheets (section 8) with its question id, or "drop" with the reason.
 8. **Conflicts**: the thing, source A with its key and wording, source B with its key and wording, the version followed, the reason, and whether an exam answer would change.
 9. **Unsure points**: every source point or fact you were not sure about, with the slide.
 10. **Errata**: each source error: where, what it shows, the correction and why (the ones of section 7 included, with where you placed them).

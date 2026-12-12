@@ -687,6 +687,279 @@ Accepted. On $+id\$$: $(q, +id\$, E)$, then $(q_+, id\$, E)$, rule 1 gives $TE'$
 **Answer.** $M_4$ **accepts $id + id\$$** with rules 1, 4, 8, 9, 6, 2, 4, 8, 9, 6, 3, and **rejects $+id\$$**, stuck with $F$ on top in $q_+$.
 :::
 
+## Practice sheet problems {slides:none} {#l23-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+{{fig:l23-t9-3a-dpda}} shows the DPDA for the complement of the matched-count parity language.
+
+:::diagram l23-t9-3a-dpda
+The DPDA for the complement of the matched-count parity language.
+:::
+
+:::explain
+The entering arrow marks start state $q$. Repeated circles bearing one name denote the same state, so an arrow between equal names is a loop. The double circle is final state $f$. Read each edge as input, old top and replacement. Find a missing-phase binary move now pointing to $d$. That state consumes the remaining binary symbols and reaches $f$ on $\#$.
+:::
+
+{{fig:l23-t9-3b-dpda}} shows the DPDA for the complement of the strict weighted count comparison.
+
+:::diagram l23-t9-3b-dpda
+The DPDA for the complement of the strict weighted count comparison.
+:::
+
+:::explain
+The entering arrow marks start state $q$. Repeated circles bearing one name denote the same state, so an arrow between equal names is a loop. The double circle is final state $f$. Read each edge as input, old top and replacement. Find the edge on $\#$ from $q$ with top $X$. In this machine that positive balance takes the run to $j$, which rejects.
+:::
+
+{{fig:l23-t9-3c-dpda}} shows the DPDA for the complement of the outside-zero matching language.
+
+:::diagram l23-t9-3c-dpda
+The DPDA for the complement of the outside-zero matching language.
+:::
+
+:::explain
+The entering arrow marks start state $e$. Repeated circles bearing one name denote the same state, so an arrow between equal names is a loop. The double circle is final state $f$. Read each edge as input, old top and replacement. Find a missing-phase binary move now pointing to $d$. That state consumes the remaining binary symbols and reaches $f$ on $\#$.
+:::
+
+:::question Complement the three Tutorial 9 DPDAs {#l23-q-t9-3}
+From Tutorial 9, Question 3. The languages from Question 2 are (a) $\{0^n1^{m+n}1^m\mid m,n\ge0\}$. (b) $\{w\in\{0,1\}^*\mid \#_0(w)<2\#_1(w)\}$. (c) $\{0^n1^m0^n\mid n,m\text{ are arbitrary}\}$, using nonnegative exponents. For each language give a DPDA accepting its complement. Give a state diagram with each edge labelled $a,X/\gamma$, where $a$ is the input or $\varepsilon$, $X$ the old top, and $\gamma$ its replacement.
+:::
+
+:::solution
+**Given.** The languages from Question 2 are (a) $\{0^n1^{m+n}1^m\mid m,n\ge0\}$. (b) $\{w\in\{0,1\}^*\mid \#_0(w)<2\#_1(w)\}$. (c) $\{0^n1^m0^n\mid n,m\text{ are arbitrary}\}$, using nonnegative exponents.
+
+**Find.** For each language give a DPDA accepting its complement. Give a state diagram with each edge labelled $a,X/\gamma$, where $a$ is the input or $\varepsilon$, $X$ the old top, and $\gamma$ its replacement.
+
+**Method.** Make each machine finish its bookkeeping and give exactly one decision on the end marker. Then reverse the two outcomes.
+
+Use the binary input format $w\#$. A reading failure in a block phase now goes to $d$, which keeps the stack unchanged and reads to the marker. Such a failure means the original machine rejects. At the marker move to $j$ for an original success and to $f$ for an original failure. $f$ is the sole final state. Neither verdict state has outgoing moves. Pending bookkeeping state $u$ in part (b) has its forced empty move before any further input, so it cannot be mistaken for a finished decision. The diagrams give the complete reachable transitions.
+
+**(a) Match then check parity.** {{fig:l23-t9-3a-dpda}} The two runs of 1 are adjacent, so their combined length is $n+2m$. In $q$ stack markers count the leading zeros. In $r$ each matching 1 pops a marker. A first surplus 1 puts the run in $o$ for odd surplus. Further ones toggle $o$ and $e$. In $q$ or $r$ an exposed $Z$ permits an end with zero surplus. In $e$ the positive surplus is even.
+
+Start in $q$ with $011\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $q$, $11\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $011\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $11\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $1\#$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $o$ | $\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+| $f$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $0111\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $q$, $111\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $0111\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $111\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $11\#$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $o$ | $1\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+| $e$ | $\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+| $j$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**(b) Compare zero count with twice the one count.** {{fig:l23-t9-3b-dpda}} Positive balance means $2\#_1(w)-\#_0(w)>0$. Above $Z$, copies of $X$ store positive units and copies of $Y$ store negative units. A 0 subtracts one unit. A 1 adds a unit on its reading move and a second unit on the forced empty-input move from $u$. Addition cancels $Y$ or pushes $X$ and subtraction cancels $X$ or pushes $Y$. The end marker checks for top $X$ once the update has finished.
+
+Start in $q$ with $00\#$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $q$, $0\#$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $00\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $0\#$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $q$ | $\#$ | $YYZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $YYZ$ | $\#, Y / Y$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $0101\#$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $q$, $101\#$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $0101\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $101\#$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $u$ | $01\#$ | $Z$ | $1, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $01\#$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q$ | $1\#$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $u$ | $\#$ | $XZ$ | $1, Z / XZ$ | Read next symbol, with stack change |
+| $q$ | $\#$ | $XXZ$ | $\varepsilon, X / XX$ | Empty move, with stack change |
+| $j$ | $\varepsilon$ | $XXZ$ | $\#, X / X$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**(c) Match the outside zeros, including an empty middle.** {{fig:l23-t9-3c-dpda}} In $e,o$ the machine has seen only zeros. It pushes one marker per zero and tracks their parity. If the input ends during that phase, there has been no middle block, so an even count is necessary and sufficient. If a 1 arrives, $r$ skips the middle ones. The first trailing zero starts the pop phase $t$. With a nonempty middle, exposing $Z$ at the end in $r$ or $t$ means the exterior zero counts match. In particular $r$ with $Z$ accepts a word consisting just of ones.
+
+Start in $e$ with $000\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $o$, $00\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $e$ | $000\#$ | $Z$ | Start | Initial configuration |
+| $o$ | $00\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $e$ | $0\#$ | $XXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $o$ | $\#$ | $XXXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $XXXZ$ | $\#, X / X$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $e$ with $00100\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $o$, $0100\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $e$ | $00100\#$ | $Z$ | Start | Initial configuration |
+| $o$ | $0100\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $e$ | $100\#$ | $XXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $r$ | $00\#$ | $XXZ$ | $1, X / X$ | Read next symbol, stack held |
+| $t$ | $0\#$ | $XZ$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $t$ | $\#$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $j$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** Compare the decisions with the original predicates.
+
+- (a) The surplus of ones in $011$ is 1, so it enters $f$. For $0111$ it is 2, which goes to $j$.
+- (b) The balance in $00$ is negative and the balance in $0101$ is positive. The complement includes the former and excludes the latter. It also includes the zero case.
+- (c) With no 1 in $000$, the odd count fails the original. The run on $00100$ has matching outside counts, so the complement excludes it.
+
+**Answer.** Use the three state diagrams. In each machine $f$ is the only accepting state.
+:::
+
+:::question One lookahead for words with a center marker {#l23-q-t10-3a}
+From Tutorial 10, Question 3a. $S \to aSa \mid bSb \mid c$. Make a deterministic PDA that acts as a top-down parser with one lookahead symbol.
+:::
+
+:::solution
+**Given.** $S \to aSa \mid bSb \mid c$.
+
+**Find.** Make a deterministic PDA that acts as a top-down parser with one lookahead symbol.
+
+**Method.** Read one token into the state, then expand or match the top of the stack using that cached token.
+
+Start in $q$ with $SZ$ on the stack, top on the left. A state $q_t$ caches the already read token $t$. For each token $t$ and each stack top $X$, the reading row is $(q,t,X)\to(q_t,X)$. The following rows show all the cached-state and end-marker moves. Omitted moves reject. The marker $\#$ is appended once after the input. Accept in $f$ after it has been consumed.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_{a}$ | $\varepsilon$ | $S$ | $q_{a}$ | $aSa$ |
+| $q_{b}$ | $\varepsilon$ | $S$ | $q_{b}$ | $bSb$ |
+| $q_{c}$ | $\varepsilon$ | $S$ | $q_{c}$ | $c$ |
+| $q_{a}$ | $\varepsilon$ | $a$ | $q$ | $\varepsilon$ |
+| $q_{b}$ | $\varepsilon$ | $b$ | $q$ | $\varepsilon$ |
+| $q_{c}$ | $\varepsilon$ | $c$ | $q$ | $\varepsilon$ |
+| $q$ | $\#$ | $Z$ | $f$ | $Z$ |
+
+The first letter of each right side selects a unique rule when the top is $S$. The terminal $c$ ends the wrapping phase, leaving required matching letters on the stack. A cached-state move never reads another token. If the top matches the cached terminal, it pops the top and restores $q$. Otherwise the top must have a matching production in the table. Grammar variables and terminals are disjoint, so the two possibilities cannot compete.
+
+Start in $q$ with $aca\#$ unread and $SZ$ on the stack. After the first move $a, S / S$, the state is $q_{a}$, $ca\#$ remains, and the stack is $SZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $aca\#$ | $SZ$ | Start | Initial configuration |
+| $q_{a}$ | $ca\#$ | $SZ$ | $a, S / S$ | Read next symbol, stack held |
+| $q_{a}$ | $ca\#$ | $aSaZ$ | $\varepsilon, S / aSa$ | Empty move, with stack change |
+| $q$ | $ca\#$ | $SaZ$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $q_{c}$ | $a\#$ | $SaZ$ | $c, S / S$ | Read next symbol, stack held |
+| $q_{c}$ | $a\#$ | $caZ$ | $\varepsilon, S / c$ | Empty move, with stack change |
+| $q$ | $a\#$ | $aZ$ | $\varepsilon, c / \varepsilon$ | Empty move, with stack change |
+| $q_{a}$ | $\#$ | $aZ$ | $a, a / a$ | Read next symbol, stack held |
+| $q$ | $\#$ | $Z$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $acb\#$ unread and $SZ$ on the stack. After the first move $a, S / S$, the state is $q_{a}$, $cb\#$ remains, and the stack is $SZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $acb\#$ | $SZ$ | Start | Initial configuration |
+| $q_{a}$ | $cb\#$ | $SZ$ | $a, S / S$ | Read next symbol, stack held |
+| $q_{a}$ | $cb\#$ | $aSaZ$ | $\varepsilon, S / aSa$ | Empty move, with stack change |
+| $q$ | $cb\#$ | $SaZ$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $q_{c}$ | $b\#$ | $SaZ$ | $c, S / S$ | Read next symbol, stack held |
+| $q_{c}$ | $b\#$ | $caZ$ | $\varepsilon, S / c$ | Empty move, with stack change |
+| $q$ | $b\#$ | $aZ$ | $\varepsilon, c / \varepsilon$ | Empty move, with stack change |
+| $q_{b}$ | $\#$ | $aZ$ | $b, a / a$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** The leftmost derivation $S\Rightarrow aSa\Rightarrow aca$ confirms the accepted trace. The word $acb$ has different letters on the two sides of $c$. Wrapping always adds an identical pair, so the trace must fail.
+
+**Answer.** Use the displayed transitions as a deterministic one-lookahead parser.
+:::
+
+:::question One lookahead for a parenthesized grammar {#l23-q-t10-3b}
+From Tutorial 10, Question 3b. $S \to F \mid (S+F)$, $F \to a$. Make a deterministic PDA that acts as a top-down parser with one lookahead symbol.
+:::
+
+:::solution
+**Given.** $S \to F \mid (S+F)$, $F \to a$.
+
+**Find.** Make a deterministic PDA that acts as a top-down parser with one lookahead symbol.
+
+**Method.** Read one token into the state, then expand or match the top of the stack using that cached token.
+
+Start in $q$ with $SZ$ on the stack, top on the left. A state $q_t$ caches the already read token $t$. For each token $t$ and each stack top $X$, the reading row is $(q,t,X)\to(q_t,X)$. The following rows show all the cached-state and end-marker moves. Omitted moves reject. The marker $\#$ is appended once after the input. Accept in $f$ after it has been consumed.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_{a}$ | $\varepsilon$ | $S$ | $q_{a}$ | $F$ |
+| $q_{(}$ | $\varepsilon$ | $S$ | $q_{(}$ | $(S+F)$ |
+| $q_{a}$ | $\varepsilon$ | $F$ | $q_{a}$ | $a$ |
+| $q_{a}$ | $\varepsilon$ | $a$ | $q$ | $\varepsilon$ |
+| $q_{(}$ | $\varepsilon$ | $($ | $q$ | $\varepsilon$ |
+| $q_{+}$ | $\varepsilon$ | $+$ | $q$ | $\varepsilon$ |
+| $q_{)}$ | $\varepsilon$ | $)$ | $q$ | $\varepsilon$ |
+| $q$ | $\#$ | $Z$ | $f$ | $Z$ |
+
+If the top is $S$, lookahead $a$ chooses $F$, and lookahead opening parenthesis chooses $(S+F)$. If the top is $F$, only $a$ chooses a rule. A cached-state move never reads another token. If the top matches the cached terminal, it pops the top and restores $q$. Otherwise the top must have a matching production in the table. Grammar variables and terminals are disjoint, so the two possibilities cannot compete.
+
+Start in $q$ with $(a+a)\#$ unread and $SZ$ on the stack. After the first move $(, S / S$, the state is $q_{(}$, $a+a)\#$ remains, and the stack is $SZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $(a+a)\#$ | $SZ$ | Start | Initial configuration |
+| $q_{(}$ | $a+a)\#$ | $SZ$ | $(, S / S$ | Read next symbol, stack held |
+| $q_{(}$ | $a+a)\#$ | $(S+F)Z$ | $\varepsilon, S / (S+F)$ | Empty move, with stack change |
+| $q$ | $a+a)\#$ | $S+F)Z$ | $\varepsilon, ( / \varepsilon$ | Empty move, with stack change |
+| $q_{a}$ | $+a)\#$ | $S+F)Z$ | $a, S / S$ | Read next symbol, stack held |
+| $q_{a}$ | $+a)\#$ | $F+F)Z$ | $\varepsilon, S / F$ | Empty move, with stack change |
+| $q_{a}$ | $+a)\#$ | $a+F)Z$ | $\varepsilon, F / a$ | Empty move, with stack change |
+| $q$ | $+a)\#$ | $+F)Z$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $q_{+}$ | $a)\#$ | $+F)Z$ | $+, + / +$ | Read next symbol, stack held |
+| $q$ | $a)\#$ | $F)Z$ | $\varepsilon, + / \varepsilon$ | Empty move, with stack change |
+| $q_{a}$ | $)\#$ | $F)Z$ | $a, F / F$ | Read next symbol, stack held |
+| $q_{a}$ | $)\#$ | $a)Z$ | $\varepsilon, F / a$ | Empty move, with stack change |
+| $q$ | $)\#$ | $)Z$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $q_{)}$ | $\#$ | $)Z$ | $), ) / )$ | Read next symbol, stack held |
+| $q$ | $\#$ | $Z$ | $\varepsilon, ) / \varepsilon$ | Empty move, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $(a+)\#$ unread and $SZ$ on the stack. After the first move $(, S / S$, the state is $q_{(}$, $a+)\#$ remains, and the stack is $SZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $(a+)\#$ | $SZ$ | Start | Initial configuration |
+| $q_{(}$ | $a+)\#$ | $SZ$ | $(, S / S$ | Read next symbol, stack held |
+| $q_{(}$ | $a+)\#$ | $(S+F)Z$ | $\varepsilon, S / (S+F)$ | Empty move, with stack change |
+| $q$ | $a+)\#$ | $S+F)Z$ | $\varepsilon, ( / \varepsilon$ | Empty move, with stack change |
+| $q_{a}$ | $+)\#$ | $S+F)Z$ | $a, S / S$ | Read next symbol, stack held |
+| $q_{a}$ | $+)\#$ | $F+F)Z$ | $\varepsilon, S / F$ | Empty move, with stack change |
+| $q_{a}$ | $+)\#$ | $a+F)Z$ | $\varepsilon, F / a$ | Empty move, with stack change |
+| $q$ | $+)\#$ | $+F)Z$ | $\varepsilon, a / \varepsilon$ | Empty move, with stack change |
+| $q_{+}$ | $)\#$ | $+F)Z$ | $+, + / +$ | Read next symbol, stack held |
+| $q$ | $)\#$ | $F)Z$ | $\varepsilon, + / \varepsilon$ | Empty move, with stack change |
+| $q_{)}$ | $\#$ | $F)Z$ | $), F / F$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** The derivation $S\Rightarrow(S+F)\Rightarrow(F+F)\Rightarrow(a+F)\Rightarrow(a+a)$ confirms the positive trace. The rejected form leaves an empty right operand, while the rightmost $F$ always yields $a$.
+
+**Answer.** Use the displayed transitions as a deterministic one-lookahead parser.
+:::
+
 ## Quick Revision: DCFLs and Parsing {slides:none} {#l23-rev-dcfl}
 
 :::recap Closure of DCFLs {#l23-rev-closure}

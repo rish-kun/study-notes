@@ -1,0 +1,47 @@
+TOC                                 TOC Tutorial 7                      September 2026
+
+                                 TOC Tutorial 7
+                             Theory of Computation
+
+
+
+1. Using the grammar
+                                    𝑆 → 𝐴𝑆 | 𝑆𝐵 | 0 | 1,
+                                    𝐴 → 𝐴𝐴 | 0,
+                                    𝐵 → 𝐵𝐵 | 1,
+  use the CYK algorithm to determine whether each of the following strings is in
+  𝐿(𝐺):
+
+      a. 011000
+
+      b. 100100
+
+      c. 000000
+
+
+2. Show that the class of context-free languages is closed under the following opera-
+   tions, where 𝑎 ∈ Σ is a fixed symbol:
+
+      a. init(𝐿) = {𝑤 ∈ Σ∗ | 𝑤𝑥 ∈ 𝐿 for some 𝑥 ∈ Σ∗ }.
+
+      b. 𝐿/𝑎 = {𝑤 ∈ Σ∗ | 𝑤𝑎 ∈ 𝐿}.
+
+
+3. Consider the two languages
+
+                                 𝐿1 = {𝑎 𝑛 𝑏 𝑛 𝑐 𝑚 | 𝑚, 𝑛 ≥ 0},
+                                 𝐿2 = {𝑎 𝑛 𝑏 𝑚 𝑐 𝑛 | 𝑚, 𝑛 ≥ 0}.
+
+      a. Show that each of these languages is context-free by giving a grammar for
+         each.
+
+      b. Is 𝐿1 ∩ 𝐿2 context-free? Justify your answer.
+
+
+4. Give a formal proof that the class of context-free languages is closed under reversal.
+
+
+
+
+                                          1 of 1
+

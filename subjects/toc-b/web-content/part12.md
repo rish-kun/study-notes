@@ -534,6 +534,229 @@ A classmate proposes an algorithm for "$L(G_1) = L(G_2)$?". Test every string of
 **Common wrong answer.** "Equality is decidable because membership is decidable: just compare memberships." Membership answers one string at a time, and there are infinitely many strings. Slide 34 lists equality as unsolvable.
 :::
 
+## Practice sheet problems {slides:none} {#l16-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Deciding whether a CFG generates finitely many words {#l16-q-t6-3a}
+From Tutorial 6, Question 3a. A context-free grammar $G$. The sheet suggests the pumping lemma. Give an algorithm that decides whether $L(G)$ is finite.
+:::
+
+:::solution
+**Given.** A context-free grammar $G$. The sheet suggests the pumping lemma.
+
+**Find.** Give an algorithm that decides whether $L(G)$ is finite.
+
+**Method.** Look for a reachable cycle that can repeat while adding terminals.
+
+1. Convert to CNF and discard nongenerating and unreachable variables. Set aside the optional start rule for $\varepsilon$. A grammar with no nonempty output passes the finiteness test immediately.
+2. Draw an edge $A\to B$ when a binary rule for $A$ mentions $B$. A cycle reachable from the start gives a path from a variable back to itself. Every edge on it comes from a binary rule, so the other child can be finished to a nonempty terminal word. The cycle can be repeated, and then the repeated variable can be finished. This gives words of unbounded length.
+3. If there is no cycle, along any path through a parse tree no variable repeats. There are at most $r$ variable nodes along a path, where $r$ is the number of remaining variables. A binary tree of that depth gives at most $2^r$ terminal leaves. There are finitely many words of bounded length over the finite terminal alphabet.
+4. Return infinite on a cycle, finite otherwise. For $S\to SA\mid a$, $A\to a$, the loop yields $S\Rightarrow SA\Rightarrow SAA\Rightarrow aAA\Rightarrow aaA\Rightarrow aaa$, with lengths growing on further repetitions. In $S\to AA$, $A\to a$, only $aa$ is possible.
+
+**Check.** For the pumping route, set $P=2^{r+1}$. Compute possible yield lengths from each variable with lengths capped at $P$. Seed lengths 0 and 1 from empty and terminal rules, and for a binary rule add each sum of child lengths capped at $P$. Iterate until no set grows. Induction on parse trees shows the start reaches the cap precisely when a word has length at least $P$. Such a tree has too many leaves to avoid a repeated variable on a path. Repeat the path segment between the two copies. Its sibling subtrees yield nonempty words, so repeating it grows the length without bound. If the cap is absent, length is bounded.
+
+**Answer.** After CNF conversion and removal of useless variables, detect cycles in the dependency graph for nonempty derivations.
+:::
+
+:::question Deciding whether a CFG generates at least 100 words {#l16-q-t6-3b}
+From Tutorial 6, Question 3b. A CFG $G$ and the threshold 100 distinct terminal words. Give an algorithm deciding whether $L(G)$ contains at least 100 strings.
+:::
+
+:::solution
+**Given.** A CFG $G$ and the threshold 100 distinct terminal words.
+
+**Find.** Give an algorithm deciding whether $L(G)$ contains at least 100 strings.
+
+**Method.** Use the finiteness test. If needed, compute a length limit and enumerate distinct words.
+
+1. Convert to CNF, remove useless variables, and set aside the optional empty word. If there is no nonempty yield, the language has zero or one word. Return no.
+2. Test the reduced dependency graph for cycles. If there is a cycle, the language is infinite and has at least 100 words. Return yes.
+3. In the acyclic case compute $M(A)$, the maximum nonempty yield length of $A$, starting at variables that have no variable children. For $A\to a$ the candidate length is 1. For $A\to BC$ it is $M(B)+M(C)$. Take the maximum candidate for each left side. Every candidate can be obtained using actual child derivations, so the maximum at the start is attained.
+4. Enumerate terminal words through this maximum length, using each distinct word once. Test the empty word by the preserved start rule and nonempty words by CYK. Stop at the hundredth match and return yes. If the enumeration ends earlier, return no.
+
+For $S\to 0\mid1$, the maximum is 1. The words $0$ and $1$ are the two matches, below 100. For $S\to SA\mid0$ and $A\to0$, the dependency cycle adds one 0 per iteration. The positive lengths from 1 through 100 already give 100 distinct words.
+
+**Check.** As an independent check, each variable in a reduced acyclic grammar can store its distinct yields bottom-up. At a binary rule concatenate the two child sets, and union all outputs for that left side. You may stop storing at 100 distinct results. If a child reaches 100 in a usable rule, concatenation with any fixed yield from its sibling already gives 100 distinct parent yields. This detects the threshold without counting derivations that have the same terminal yield.
+
+**Answer.** **Decidable.** The graph detects the infinite case and the bounded enumeration decides the finite case.
+:::
+
+:::question Linear-time reachability of grammar symbols {#l16-q-t6-4a}
+From Tutorial 6, Question 4a. A CFG with a distinguished start variable and explicit right sides. Develop a linear-time algorithm to find which symbols appear in some sentential form.
+:::
+
+:::solution
+**Given.** A CFG with a distinguished start variable and explicit right sides.
+
+**Find.** Develop a linear-time algorithm to find which symbols appear in some sentential form.
+
+**Method.** Scan rules reachable from the start, even when the resulting forms cannot finish.
+
+1. Store the rules grouped by left-hand side. Mark the start $S$ and put it in a queue.
+2. Remove a queued variable $A$. Scan every right side of $A$. Mark each symbol you see. Queue any variable that is being marked for the first time. Terminals are marked without being queued.
+3. Stop when the queue is empty. Every newly marked symbol can be introduced by rewriting a reachable occurrence of the processed variable. Conversely, induction on the number of derivation steps shows that every introduced symbol is eventually scanned and marked.
+4. Each variable is queued once, and its right sides are scanned once. With symbols indexed by integers, this takes time proportional to the grammar's explicit size.
+
+With $S\to Ab$, $A\to A$, $B\to c$, process $S$ to mark $A,b$, then process $A$ without finding anything new. $B,c$ remain unmarked.
+
+**Check.** The concrete sentential forms $S$ and $Ab$ already exhibit all marks in the example. Further rewrites can only apply $A\to A$. So no terminal derivation exists, yet both marked symbols genuinely occur.
+
+**Answer.** Return the marked variables and terminals after the queue empties.
+:::
+
+:::question Linear-time nullability {#l16-q-t6-4b}
+From Tutorial 6, Question 4b. A CFG with a distinguished start variable and explicit right sides. Develop a linear-time algorithm to find all nullable symbols.
+:::
+
+:::solution
+**Given.** A CFG with a distinguished start variable and explicit right sides.
+
+**Find.** Develop a linear-time algorithm to find all nullable symbols.
+
+**Method.** Count the remaining obligations of each terminal-free rule and discharge them when a variable is proved nullable.
+
+1. Ignore rules containing terminals. For each other rule, store its right-side length as a counter and register the rule once per right-side variable occurrence on that variable's list. A counter at zero marks its left variable nullable. Queue each such mark once.
+2. Take a marked variable from the queue. For each registered occurrence of it, decrement that rule's counter. When a counter first reaches zero, mark and enqueue its left variable if new.
+3. Each mark comes from a rule whose children already have empty derivations. Conversely, a derivation of the empty word has no terminal leaves other than empty-rule yields. Induction from those leaves marks every variable in that tree.
+4. The initial scan and later updates together process each symbol occurrence at most twice. Queue operations are proportional to the number of variables.
+
+With $S\to AA$, $A\to\varepsilon$, $B\to Sb$, $C\to C$, queue $A$. Its two occurrences in the start rule reduce that counter from 2 to 1 to 0. Queue $S$. The rule for $B$ contains a terminal, and $C$ never receives a mark.
+
+**Check.** Expand $S\Rightarrow AA\Rightarrow A\Rightarrow\varepsilon$ to check the two decrements. The $b$ persists in a derivation from $B$, and a $C$ persists in a derivation from $C$.
+
+**Answer.** **Linear time.** The final marks give the nullable variables. No terminal is nullable.
+:::
+
+:::question CYK on 011000 {#l16-q-t7-1a}
+From Tutorial 7, Question 1a. $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $011000$. Use CYK to decide whether the word is generated.
+:::
+
+:::solution
+**Given.** $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $011000$.
+
+**Find.** Use CYK to decide whether the word is generated.
+
+**Method.** Build $X_{i,j}$ from substring endpoints $i,j$, starting with individual letters. For a split after position $k$, look for eligible pairs in $X_{i,k}\times X_{k+1,j}$.
+
+1. Use the single-letter alternatives to fill the cells where $i=j$.
+2. Each split entry lists the right sides that occur in that product and in the grammar. The rightmost column collects their left sides. The candidate rules for pairs are $AS\mapsto S$, $SB\mapsto S$, $AA\mapsto A$, and $BB\mapsto B$.
+
+| Cell | Substring | Terminal rule or matching pairs by split | Variables |
+| :- | :- | :- | :- |
+| $X_{1,1}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{2,2}$ | $1$ | Use $1$ rules | $\{B,S\}$ |
+| $X_{3,3}$ | $1$ | Use $1$ rules | $\{B,S\}$ |
+| $X_{4,4}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{5,5}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{6,6}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{1,2}$ | $01$ | $1$ gives $\{AS,SB\}$ | $\{S\}$ |
+| $X_{2,3}$ | $11$ | $2$ gives $\{BB,SB\}$ | $\{B,S\}$ |
+| $X_{3,4}$ | $10$ | $3$ gives $\varnothing$ | $\varnothing$ |
+| $X_{4,5}$ | $00$ | $4$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{5,6}$ | $00$ | $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,3}$ | $011$ | $1$ gives $\{AS,SB\}$, $2$ gives $\{SB\}$ | $\{S\}$ |
+| $X_{2,4}$ | $110$ | $2$ gives $\varnothing$, $3$ gives $\varnothing$ | $\varnothing$ |
+| $X_{3,5}$ | $100$ | $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{4,6}$ | $000$ | $4$ gives $\{AA,AS\}$, $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,4}$ | $0110$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,5}$ | $1100$ | $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{3,6}$ | $1000$ | $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+| $X_{1,5}$ | $01100$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,6}$ | $11000$ | $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+| $X_{1,6}$ | $011000$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+
+**Check.** $A$ generates nonempty all-zero runs and $B$ nonempty all-one runs. Starting from $0$ or $1$, $S$ can prepend zeros or append ones. So independently $L(S)=0^*1^*\setminus\{\varepsilon\}$. The word $011000$ contains a 1 followed by a 0, so it fails that description.
+
+**Answer.** **No.** $S$ is absent from $X_{1,6}$, so $011000\notin L(G)$.
+:::
+
+:::question CYK on 100100 {#l16-q-t7-1b}
+From Tutorial 7, Question 1b. $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $100100$. Use CYK to decide whether the word is generated.
+:::
+
+:::solution
+**Given.** $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $100100$.
+
+**Find.** Use CYK to decide whether the word is generated.
+
+**Method.** Build $X_{i,j}$ from substring endpoints $i,j$, starting with individual letters. For a split after position $k$, look for eligible pairs in $X_{i,k}\times X_{k+1,j}$.
+
+1. Use the single-letter alternatives to fill the cells where $i=j$.
+2. Each split entry lists the right sides that occur in that product and in the grammar. The rightmost column collects their left sides. The candidate rules for pairs are $AS\mapsto S$, $SB\mapsto S$, $AA\mapsto A$, and $BB\mapsto B$.
+
+| Cell | Substring | Terminal rule or matching pairs by split | Variables |
+| :- | :- | :- | :- |
+| $X_{1,1}$ | $1$ | Use $1$ rules | $\{B,S\}$ |
+| $X_{2,2}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{3,3}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{4,4}$ | $1$ | Use $1$ rules | $\{B,S\}$ |
+| $X_{5,5}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{6,6}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{1,2}$ | $10$ | $1$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,3}$ | $00$ | $2$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{3,4}$ | $01$ | $3$ gives $\{AS,SB\}$ | $\{S\}$ |
+| $X_{4,5}$ | $10$ | $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{5,6}$ | $00$ | $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,3}$ | $100$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,4}$ | $001$ | $2$ gives $\{AS\}$, $3$ gives $\{AS,SB\}$ | $\{S\}$ |
+| $X_{3,5}$ | $010$ | $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{4,6}$ | $100$ | $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+| $X_{1,4}$ | $1001$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,5}$ | $0010$ | $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{3,6}$ | $0100$ | $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+| $X_{1,5}$ | $10010$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$ | $\varnothing$ |
+| $X_{2,6}$ | $00100$ | $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+| $X_{1,6}$ | $100100$ | $1$ gives $\varnothing$, $2$ gives $\varnothing$, $3$ gives $\varnothing$, $4$ gives $\varnothing$, $5$ gives $\varnothing$ | $\varnothing$ |
+
+**Check.** $A$ generates nonempty all-zero runs and $B$ nonempty all-one runs. Starting from $0$ or $1$, $S$ can prepend zeros or append ones. So independently $L(S)=0^*1^*\setminus\{\varepsilon\}$. The word $100100$ contains a 1 followed by a 0, so it fails that description.
+
+**Answer.** **No.** $S$ is absent from $X_{1,6}$, so $100100\notin L(G)$.
+:::
+
+:::question CYK on 000000 {#l16-q-t7-1c}
+From Tutorial 7, Question 1c. $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $000000$. Use CYK to decide whether the word is generated.
+:::
+
+:::solution
+**Given.** $S \to AS \mid SB \mid 0 \mid 1$, $A \to AA \mid 0$, $B \to BB \mid 1$. The target word is $000000$.
+
+**Find.** Use CYK to decide whether the word is generated.
+
+**Method.** Build $X_{i,j}$ from substring endpoints $i,j$, starting with individual letters. For a split after position $k$, look for eligible pairs in $X_{i,k}\times X_{k+1,j}$.
+
+1. Use the single-letter alternatives to fill the cells where $i=j$.
+2. Each split entry lists the right sides that occur in that product and in the grammar. The rightmost column collects their left sides. The candidate rules for pairs are $AS\mapsto S$, $SB\mapsto S$, $AA\mapsto A$, and $BB\mapsto B$.
+
+| Cell | Substring | Terminal rule or matching pairs by split | Variables |
+| :- | :- | :- | :- |
+| $X_{1,1}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{2,2}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{3,3}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{4,4}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{5,5}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{6,6}$ | $0$ | Use $0$ rules | $\{A,S\}$ |
+| $X_{1,2}$ | $00$ | $1$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{2,3}$ | $00$ | $2$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{3,4}$ | $00$ | $3$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{4,5}$ | $00$ | $4$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{5,6}$ | $00$ | $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,3}$ | $000$ | $1$ gives $\{AA,AS\}$, $2$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{2,4}$ | $000$ | $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{3,5}$ | $000$ | $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{4,6}$ | $000$ | $4$ gives $\{AA,AS\}$, $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,4}$ | $0000$ | $1$ gives $\{AA,AS\}$, $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{2,5}$ | $0000$ | $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{3,6}$ | $0000$ | $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$, $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,5}$ | $00000$ | $1$ gives $\{AA,AS\}$, $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{2,6}$ | $00000$ | $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$, $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+| $X_{1,6}$ | $000000$ | $1$ gives $\{AA,AS\}$, $2$ gives $\{AA,AS\}$, $3$ gives $\{AA,AS\}$, $4$ gives $\{AA,AS\}$, $5$ gives $\{AA,AS\}$ | $\{A,S\}$ |
+
+**Check.** $A$ generates nonempty all-zero runs and $B$ nonempty all-one runs. Starting from $0$ or $1$, $S$ can prepend zeros or append ones. So independently $L(S)=0^*1^*\setminus\{\varepsilon\}$. Six zeros are in that expression.
+
+**Answer.** **Yes.** $S$ occurs in $X_{1,6}$, so $000000\in L(G)$.
+:::
+
 ## Quick Revision: Decision Problems in CFG {slides:none} {#l16-rev-decision}
 
 :::recap Emptiness and finiteness {#l16-rev-empty-finite}

@@ -510,6 +510,145 @@ So it is **not a parse tree**: the derivation stopped at $0S1$, before the strin
 **Answer.** (a) **is** a parse tree of $01$. (b) **is not**: no rule $S \to 0S1\varepsilon$, an $\varepsilon$ with siblings, and a variable leaf. (c) **is not**: a variable leaf.
 :::
 
+## Practice sheet problems {slides:none} {#l14-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question A grammar for either of two equalities {#l14-q-cp-3}
+From Practice Questions on CFG/PDA, Question 3. $A=\{a^ib^jc^k\mid i,j,k\ge0,\ i=j\text{ or }j=k\}$. Give a CFG for $A$. Is your grammar ambiguous? Explain.
+:::
+
+:::solution
+**Given.** $A=\{a^ib^jc^k\mid i,j,k\ge0,\ i=j\text{ or }j=k\}$.
+
+**Find.** Give a CFG for $A$. Is your grammar ambiguous? Explain.
+
+**Method.** Give a separate start choice to each equality. Look for a word that can use either choice.
+
+$S \to PC \mid DQ$, $P \to aPb \mid \varepsilon$, $Q \to bQc \mid \varepsilon$, $C \to cC \mid \varepsilon$, $D \to aD \mid \varepsilon$. $PC$ pairs $a,b$ before appending free $c$ symbols. $DQ$ first supplies free $a$ symbols and then pairs $b,c$. For either equality, use its common count as the number of wraps. The word $abc$ satisfies both equalities. Here are its two leftmost derivations, with each step expanding the first variable.
+
+1. $S \Rightarrow PC$.
+2. $PC \Rightarrow aPbC$.
+3. $aPbC \Rightarrow abC$.
+4. $abC \Rightarrow abcC$.
+5. $abcC \Rightarrow abc$.
+
+1. $S \Rightarrow DQ$.
+2. $DQ \Rightarrow aDQ$.
+3. $aDQ \Rightarrow aQ$.
+4. $aQ \Rightarrow abQc$.
+5. $abQc \Rightarrow abc$. An attempted derivation of $abbc$ fails before the end. The $PC$ branch can match one $b$ to the one $a$, and the $DQ$ branch can match one $b$ to the one $c$. Both leave the second $b$ unexplained.
+
+**Common wrong answer.** Two start alternatives alone do not prove ambiguity. A witness word has to arise from both choices, as $abc$ does here.
+
+**Check.** The two parse trees for $abc$ differ at the root, where one has children $P,C$ and the other $D,Q$. This independently distinguishes their structures.
+
+**Answer.** The displayed CFG generates $A$ and is ambiguous.
+:::
+
+:::question Derive and parse a regular expression {#l14-q-cp-5b}
+From Practice Questions on CFG/PDA, Question 5b. The terminal set is $\{0,1,(,),\cup,*,\varnothing,e\}$. These are the symbols of regular expressions over $\{0,1\}$. The target is $(0\cup(10)^*1)^*$. Using the grammar from Question 5a ({{q:l12-q-cp-5a}}), give a derivation and the corresponding parse tree.
+:::
+
+:::solution
+**Given.** The terminal set is $\{0,1,(,),\cup,*,\varnothing,e\}$. These are the symbols of regular expressions over $\{0,1\}$. The target is $(0\cup(10)^*1)^*$.
+
+**Find.** Using the grammar from Question 5a ({{q:l12-q-cp-5a}}), give a derivation and the corresponding parse tree.
+
+**Method.** Apply the syntax productions from the outside in and expand the leftmost variable each time.
+
+$E \to E\\cup C \mid C$, $C \to CF \mid F$, $F \to F^* \mid P$, $P \to (E) \mid 0 \mid 1 \mid \\varnothing \mid e$.
+
+The outer star belongs to $F$. Its argument is a parenthesized $E$. Inside those parentheses the union joins $0$ and a concatenation of two factors, $(10)^*$ and $1$.
+
+1. $E \Rightarrow C$.
+2. $C \Rightarrow F$.
+3. $F \Rightarrow F^*$.
+4. $F^* \Rightarrow P^*$.
+5. $P^* \Rightarrow (E)^*$.
+6. $(E)^* \Rightarrow (E\cup C)^*$.
+7. $(E\cup C)^* \Rightarrow (C\cup C)^*$.
+8. $(C\cup C)^* \Rightarrow (F\cup C)^*$.
+9. $(F\cup C)^* \Rightarrow (P\cup C)^*$.
+10. $(P\cup C)^* \Rightarrow (0\cup C)^*$.
+11. $(0\cup C)^* \Rightarrow (0\cup CF)^*$.
+12. $(0\cup CF)^* \Rightarrow (0\cup FF)^*$.
+13. $(0\cup FF)^* \Rightarrow (0\cup F^*F)^*$.
+14. $(0\cup F^*F)^* \Rightarrow (0\cup P^*F)^*$.
+15. $(0\cup P^*F)^* \Rightarrow (0\cup(E)^*F)^*$.
+16. $(0\cup(E)^*F)^* \Rightarrow (0\cup(C)^*F)^*$.
+17. $(0\cup(C)^*F)^* \Rightarrow (0\cup(CF)^*F)^*$.
+18. $(0\cup(CF)^*F)^* \Rightarrow (0\cup(FF)^*F)^*$.
+19. $(0\cup(FF)^*F)^* \Rightarrow (0\cup(PF)^*F)^*$.
+20. $(0\cup(PF)^*F)^* \Rightarrow (0\cup(1F)^*F)^*$.
+21. $(0\cup(1F)^*F)^* \Rightarrow (0\cup(1P)^*F)^*$.
+22. $(0\cup(1P)^*F)^* \Rightarrow (0\cup(10)^*F)^*$.
+23. $(0\cup(10)^*F)^* \Rightarrow (0\cup(10)^*P)^*$.
+24. $(0\cup(10)^*P)^* \Rightarrow (0\cup(10)^*1)^*$.
+
+In this tree notation a parent is followed by its ordered children in brackets. The quoted parentheses, star and union signs are terminal leaves.
+
+```text
+E[C[F[
+  F[P["(", E[
+    E[C[F[P[0]]]],
+    "∪",
+    C[C[F[F[P["(", E[C[C[F[P[1]]], F[P[0]]]], ")"]], "*"]], F[P[1]]]
+  ], ")"]],
+  "*"
+]]]
+```
+
+Deleting the final right parenthesis before the outer star makes the derivation get stuck. The outer atom still needs its closing parenthesis, and no rule for a parenthesized atom drops it.
+
+**Check.** Read the leaves from left to right. They are opening parenthesis, 0, union, opening parenthesis, 1, 0, closing parenthesis, star, 1, closing parenthesis, star.
+
+**Answer.** The leftmost derivation and its ordered tree both yield the target expression.
+:::
+
+:::question Bounds on the height of a derivation tree {#l14-q-cp-9}
+From Practice Questions on CFG/PDA, Question 9. In a CFG $G=(V,T,S,P)$ each production is $A\to v$ with $|v|=k$ for a fixed $k>1$. Take $w\in L(G)$ and let $h$ be the height in edges of a derivation tree of $w$. Show $\log_k |w|\le h\le (|w|-1)/(k-1)$.
+:::
+
+:::solution
+**Given.** In a CFG $G=(V,T,S,P)$ each production is $A\to v$ with $|v|=k$ for a fixed $k>1$. Take $w\in L(G)$ and let $h$ be the height in edges of a derivation tree of $w$.
+
+**Find.** Show $\log_k |w|\le h\le (|w|-1)/(k-1)$.
+
+**Method.** Bound the leaves from above by depth, then count how many leaves are required by the internal nodes.
+
+1. A subtree of height zero has one leaf. A subtree of height at most $d>0$ has at most $k$ children, each with at most $k^{d-1}$ leaves by induction. So it has at most $k^d$ leaves. With $d=h$, the leaves are the $|w|$ terminal occurrences and $\log_k|w|\le h$.
+2. Let $I$ be the count of internal nodes. Every internal node contributes $k$ outgoing edges, giving $kI$ edges. Every node except the root has one incoming edge, giving $I+|w|-1$ edges.
+3. Thus $(k-1)I=|w|-1$. A root-to-leaf path of length $h$ visits $h$ internal nodes. Hence $h\le I=(|w|-1)/(k-1)$.
+
+**Check.** A complete tree of depth $h$ has $k^h$ leaves. A tree made by continuing just one child at each level gains $k-1$ leaves per expansion from an initial single leaf, giving $1+h(k-1)$. These attain the two bounds and check their direction.
+
+**Answer.** $\log_k |w|\le h\le (|w|-1)/(k-1)$ for any such derivation tree.
+:::
+
+:::question Are the two programming grammars context-free? {#l14-q-cp-26}
+From Practice Questions on CFG/PDA, Question 26. Both grammars have $\mathrm{stmnt}\to\mathrm{WHILE}(\mathrm{expr})\,\mathrm{stmnt}\mid\mathrm{OTHER}$ and $\mathrm{expr}\to\mathrm{ID}$. Grammar $G_2$ additionally has $\mathrm{expr}\to\mathrm{expr}+\mathrm{expr}\mid\mathrm{expr}*\mathrm{expr}$. Capitalized names denote terminal tokens. Which of the two grammars are context-free? Give a reason.
+:::
+
+:::solution
+**Given.** Both grammars have $\mathrm{stmnt}\to\mathrm{WHILE}(\mathrm{expr})\,\mathrm{stmnt}\mid\mathrm{OTHER}$ and $\mathrm{expr}\to\mathrm{ID}$. Grammar $G_2$ additionally has $\mathrm{expr}\to\mathrm{expr}+\mathrm{expr}\mid\mathrm{expr}*\mathrm{expr}$. Capitalized names denote terminal tokens.
+
+**Find.** Which of the two grammars are context-free? Give a reason.
+
+**Method.** Inspect the left side of every rule and identify punctuation used in the language.
+
+1. Each statement rule rewrites the single variable $\mathrm{stmnt}$. Each expression rule rewrites the single variable $\mathrm{expr}$, including the two recursive expression rules of $G_2$.
+2. Literal parentheses and the operators on the right are terminal punctuation. The uppercase words are the named terminals. A single variable on the left allows rewriting regardless of its neighbors.
+
+3. For instance, in $G_2$, apply the statement rule to get $\mathrm{WHILE}(\mathrm{expr})\mathrm{stmnt}$, expand the expression with $+$, replace its two expression variables with $\mathrm{ID}$ one at a time, then replace $\mathrm{stmnt}$ with $\mathrm{OTHER}$. In $G_1$, the attempt to get the same word fails at the first expression expansion because the only choice is $\mathrm{ID}$.
+
+**Common wrong answer.** Rejecting $G_2$ because its expressions can be ambiguous confuses a property of parse trees with the required form of a production.
+
+**Check.** As a separate test, $G_2$ can assign two structures to the expression with three operands joined by plus. Either plus can be the root. That does not affect the form of any left-hand side.
+
+**Answer.** **Both $G_1$ and $G_2$ are CFGs.**
+:::
+
 ## Quick Revision: Derivations, Parse Trees and Ambiguity {slides:none} {#l14-rev-ambiguity}
 
 :::recap Derivations and trees {#l14-rev-trees}

@@ -150,3 +150,149 @@
     child {node {$E'^{\,3}$} child {node {$\varepsilon$}}};
 \end{tikzpicture}
 \end{diagram}
+
+% Practice sheet figures
+
+\begin{diagram}{l23-t9-3a-dpda}{The DPDA for the complement of the matched-count parity language.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (u0) at (0.0,0.0) {$q$};
+  \draw[->] (-0.85,0.0) -- (u0);
+  \node[st] (v0) at (5.9,0.0) {$q$};
+  \draw[->] (u0) -- node[above=2pt,align=center] {$0,Z/XZ\quad 0,X/XX$} (v0);
+  \node[st] (u1) at (0.0,-1.68) {$q$};
+  \node[st] (v1) at (5.9,-1.68) {$r$};
+  \draw[->] (u1) -- node[above=2pt,align=center] {$1,X/\varepsilon$} (v1);
+  \node[st] (u2) at (0.0,-3.36) {$q$};
+  \node[st] (v2) at (5.9,-3.36) {$o$};
+  \draw[->] (u2) -- node[above=2pt,align=center] {$1,Z/Z$} (v2);
+  \node[st] (u3) at (0.0,-5.04) {$q$};
+  \node[st] (v3) at (5.9,-5.04) {$j$};
+  \draw[->] (u3) -- node[above=2pt,align=center] {$\#,Z/Z$} (v3);
+  \node[st] (u4) at (0.0,-6.72) {$q$};
+  \node[fin] (v4) at (5.9,-6.72) {$f$};
+  \draw[->] (u4) -- node[above=2pt,align=center] {$\#,X/X$} (v4);
+  \node[st] (u5) at (0.0,-8.4) {$r$};
+  \node[st] (v5) at (5.9,-8.4) {$r$};
+  \draw[->] (u5) -- node[above=2pt,align=center] {$1,X/\varepsilon$} (v5);
+  \node[st] (u6) at (0.0,-10.08) {$r$};
+  \node[st] (v6) at (5.9,-10.08) {$o$};
+  \draw[->] (u6) -- node[above=2pt,align=center] {$1,Z/Z$} (v6);
+  \node[st] (u7) at (0.0,-11.76) {$o$};
+  \node[st] (v7) at (5.9,-11.76) {$e$};
+  \draw[->] (u7) -- node[above=2pt,align=center] {$1,Z/Z$} (v7);
+  \node[st] (u8) at (0.0,-13.44) {$e$};
+  \node[st] (v8) at (5.9,-13.44) {$o$};
+  \draw[->] (u8) -- node[above=2pt,align=center] {$1,Z/Z$} (v8);
+  \node[st] (u9) at (7.35,0.0) {$r$};
+  \node[st] (v9) at (13.25,0.0) {$d$};
+  \draw[->] (u9) -- node[above=2pt,align=center] {$0,X/X\quad 0,Z/Z$} (v9);
+  \node[st] (u10) at (7.35,-1.68) {$r$};
+  \node[fin] (v10) at (13.25,-1.68) {$f$};
+  \draw[->] (u10) -- node[above=2pt,align=center] {$\#,X/X$} (v10);
+  \node[st] (u11) at (7.35,-3.36) {$r$};
+  \node[st] (v11) at (13.25,-3.36) {$j$};
+  \draw[->] (u11) -- node[above=2pt,align=center] {$\#,Z/Z$} (v11);
+  \node[st] (u12) at (7.35,-5.04) {$o$};
+  \node[st] (v12) at (13.25,-5.04) {$d$};
+  \draw[->] (u12) -- node[above=2pt,align=center] {$0,Z/Z$} (v12);
+  \node[st] (u13) at (7.35,-6.72) {$o$};
+  \node[fin] (v13) at (13.25,-6.72) {$f$};
+  \draw[->] (u13) -- node[above=2pt,align=center] {$\#,Z/Z$} (v13);
+  \node[st] (u14) at (7.35,-8.4) {$e$};
+  \node[st] (v14) at (13.25,-8.4) {$d$};
+  \draw[->] (u14) -- node[above=2pt,align=center] {$0,Z/Z$} (v14);
+  \node[st] (u15) at (7.35,-10.08) {$e$};
+  \node[st] (v15) at (13.25,-10.08) {$j$};
+  \draw[->] (u15) -- node[above=2pt,align=center] {$\#,Z/Z$} (v15);
+  \node[st] (u16) at (7.35,-11.76) {$d$};
+  \node[st] (v16) at (13.25,-11.76) {$d$};
+  \draw[->] (u16) -- node[above=2pt,align=center] {$0,X/X\quad 1,X/X\quad 0,Z/Z$\\$1,Z/Z$} (v16);
+  \node[st] (u17) at (7.35,-13.44) {$d$};
+  \node[fin] (v17) at (13.25,-13.44) {$f$};
+  \draw[->] (u17) -- node[above=2pt,align=center] {$\#,X/X\quad \#,Z/Z$} (v17);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l23-t9-3b-dpda}{The DPDA for the complement of the strict weighted count comparison.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (u0) at (0.0,0.0) {$q$};
+  \draw[->] (-0.85,0.0) -- (u0);
+  \node[st] (v0) at (5.9,0.0) {$u$};
+  \draw[->] (u0) -- node[above=2pt,align=center] {$1,Z/XZ\quad 1,X/XX\quad 1,Y/\varepsilon$} (v0);
+  \node[st] (u1) at (0.0,-1.68) {$q$};
+  \node[st] (v1) at (5.9,-1.68) {$q$};
+  \draw[->] (u1) -- node[above=2pt,align=center] {$0,Z/YZ\quad 0,X/\varepsilon\quad 0,Y/YY$} (v1);
+  \node[st] (u2) at (0.0,-3.36) {$q$};
+  \node[fin] (v2) at (5.9,-3.36) {$f$};
+  \draw[->] (u2) -- node[above=2pt,align=center] {$\#,Z/Z\quad \#,Y/Y$} (v2);
+  \node[st] (u3) at (7.35,0.0) {$q$};
+  \node[st] (v3) at (13.25,0.0) {$j$};
+  \draw[->] (u3) -- node[above=2pt,align=center] {$\#,X/X$} (v3);
+  \node[st] (u4) at (7.35,-1.68) {$u$};
+  \node[st] (v4) at (13.25,-1.68) {$q$};
+  \draw[->] (u4) -- node[above=2pt,align=center] {$\varepsilon,Z/XZ\quad \varepsilon,X/XX\quad \varepsilon,Y/\varepsilon$} (v4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l23-t9-3c-dpda}{The DPDA for the complement of the outside-zero matching language.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (u0) at (0.0,0.0) {$e$};
+  \draw[->] (-0.85,0.0) -- (u0);
+  \node[st] (v0) at (5.9,0.0) {$o$};
+  \draw[->] (u0) -- node[above=2pt,align=center] {$0,Z/XZ\quad 0,X/XX$} (v0);
+  \node[st] (u1) at (0.0,-1.68) {$e$};
+  \node[st] (v1) at (5.9,-1.68) {$r$};
+  \draw[->] (u1) -- node[above=2pt,align=center] {$1,Z/Z\quad 1,X/X$} (v1);
+  \node[st] (u2) at (0.0,-3.36) {$e$};
+  \node[st] (v2) at (5.9,-3.36) {$j$};
+  \draw[->] (u2) -- node[above=2pt,align=center] {$\#,Z/Z\quad \#,X/X$} (v2);
+  \node[st] (u3) at (0.0,-5.04) {$o$};
+  \node[st] (v3) at (5.9,-5.04) {$e$};
+  \draw[->] (u3) -- node[above=2pt,align=center] {$0,X/XX$} (v3);
+  \node[st] (u4) at (0.0,-6.72) {$o$};
+  \node[st] (v4) at (5.9,-6.72) {$r$};
+  \draw[->] (u4) -- node[above=2pt,align=center] {$1,X/X$} (v4);
+  \node[st] (u5) at (0.0,-8.4) {$r$};
+  \node[st] (v5) at (5.9,-8.4) {$r$};
+  \draw[->] (u5) -- node[above=2pt,align=center] {$1,Z/Z\quad 1,X/X$} (v5);
+  \node[st] (u6) at (0.0,-10.08) {$r$};
+  \node[st] (v6) at (5.9,-10.08) {$t$};
+  \draw[->] (u6) -- node[above=2pt,align=center] {$0,X/\varepsilon$} (v6);
+  \node[st] (u7) at (0.0,-11.76) {$t$};
+  \node[st] (v7) at (5.9,-11.76) {$t$};
+  \draw[->] (u7) -- node[above=2pt,align=center] {$0,X/\varepsilon$} (v7);
+  \node[st] (u8) at (0.0,-13.44) {$o$};
+  \node[fin] (v8) at (5.9,-13.44) {$f$};
+  \draw[->] (u8) -- node[above=2pt,align=center] {$\#,X/X$} (v8);
+  \node[st] (u9) at (7.35,0.0) {$r$};
+  \node[st] (v9) at (13.25,0.0) {$d$};
+  \draw[->] (u9) -- node[above=2pt,align=center] {$0,Z/Z$} (v9);
+  \node[st] (u10) at (7.35,-1.68) {$r$};
+  \node[st] (v10) at (13.25,-1.68) {$j$};
+  \draw[->] (u10) -- node[above=2pt,align=center] {$\#,Z/Z$} (v10);
+  \node[st] (u11) at (7.35,-3.36) {$r$};
+  \node[fin] (v11) at (13.25,-3.36) {$f$};
+  \draw[->] (u11) -- node[above=2pt,align=center] {$\#,X/X$} (v11);
+  \node[st] (u12) at (7.35,-5.04) {$t$};
+  \node[st] (v12) at (13.25,-5.04) {$d$};
+  \draw[->] (u12) -- node[above=2pt,align=center] {$1,X/X\quad 0,Z/Z\quad 1,Z/Z$} (v12);
+  \node[st] (u13) at (7.35,-6.72) {$t$};
+  \node[fin] (v13) at (13.25,-6.72) {$f$};
+  \draw[->] (u13) -- node[above=2pt,align=center] {$\#,X/X$} (v13);
+  \node[st] (u14) at (7.35,-8.4) {$t$};
+  \node[st] (v14) at (13.25,-8.4) {$j$};
+  \draw[->] (u14) -- node[above=2pt,align=center] {$\#,Z/Z$} (v14);
+  \node[st] (u15) at (7.35,-10.08) {$d$};
+  \node[st] (v15) at (13.25,-10.08) {$d$};
+  \draw[->] (u15) -- node[above=2pt,align=center] {$0,X/X\quad 1,X/X\quad 0,Z/Z$\\$1,Z/Z$} (v15);
+  \node[st] (u16) at (7.35,-11.76) {$d$};
+  \node[fin] (v16) at (13.25,-11.76) {$f$};
+  \draw[->] (u16) -- node[above=2pt,align=center] {$\#,X/X\quad \#,Z/Z$} (v16);
+\end{tikzpicture}
+\end{diagram}

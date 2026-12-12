@@ -510,6 +510,350 @@ Suppose the DPDA of L21-12 had no end marker, and the edge from $q_0$ to $A$ wer
 **Common wrong answer.** "The marker is only there to make traces easier to read." It is what lets the machine say "the input has ended" without an ε move that would compete with reading more input.
 :::
 
+## Practice sheet problems {slides:none} {#l21-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Does the first PDA have conflicting moves? {#l21-q-t9-1a}
+From Tutorial 9, Question 1a. Determine whether the given PDA is deterministic. Verify the definition or identify a violating rule.
+
+$P_1=(\{q_0,q_1,q_2\},\{0,1\},\{0,1,Z_0\},\delta,q_0,Z_0,\{q_2\})$ with the moves shown in the table.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0$ | $Z_0$ | $q_0$ | $0Z_0$ |
+| $q_0$ | $1$ | $Z_0$ | $q_0$ | $1Z_0$ |
+| $q_0$ | $0$ | $0$ | $q_0$ | $00$ |
+| $q_0$ | $1$ | $0$ | $q_0$ | $10$ |
+| $q_0$ | $0$ | $1$ | $q_0$ | $01$ |
+| $q_0$ | $1$ | $1$ | $q_0$ | $11$ |
+| $q_0$ | $\varepsilon$ | $Z_0$ | $q_1$ | $Z_0$ |
+| $q_0$ | $\varepsilon$ | $0$ | $q_1$ | $0$ |
+| $q_0$ | $\varepsilon$ | $1$ | $q_1$ | $1$ |
+| $q_1$ | $0$ | $0$ | $q_1$ | $\varepsilon$ |
+| $q_1$ | $1$ | $1$ | $q_1$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z_0$ | $q_2$ | $Z_0$ |
+:::
+
+:::solution
+**Given.** $P_1=(\{q_0,q_1,q_2\},\{0,1\},\{0,1,Z_0\},\delta,q_0,Z_0,\{q_2\})$ with the moves shown in the table.
+
+**Find.** Determine whether the PDA is deterministic. Verify the definition or identify a violating rule.
+
+**Method.** First look for two destinations on the same state, input and top. Then check for a choice between an empty-input move and a reading move for the same state and top.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0$ | $Z_0$ | $q_0$ | $0Z_0$ |
+| $q_0$ | $1$ | $Z_0$ | $q_0$ | $1Z_0$ |
+| $q_0$ | $0$ | $0$ | $q_0$ | $00$ |
+| $q_0$ | $1$ | $0$ | $q_0$ | $10$ |
+| $q_0$ | $0$ | $1$ | $q_0$ | $01$ |
+| $q_0$ | $1$ | $1$ | $q_0$ | $11$ |
+| $q_0$ | $\varepsilon$ | $Z_0$ | $q_1$ | $Z_0$ |
+| $q_0$ | $\varepsilon$ | $0$ | $q_1$ | $0$ |
+| $q_0$ | $\varepsilon$ | $1$ | $q_1$ | $1$ |
+| $q_1$ | $0$ | $0$ | $q_1$ | $\varepsilon$ |
+| $q_1$ | $1$ | $1$ | $q_1$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z_0$ | $q_2$ | $Z_0$ |
+
+1. Each same-input entry has one result.
+2. From $q_0$ with top $Z_0$ and next symbol 0, one move reads 0 and pushes $0Z_0$. The other move reads nothing, moves to $q_1$ and leaves $Z_0$. There are conflicts for the other two stack tops at $q_0$ as well, since each has a pop-free empty move and both reading moves.
+
+**Check.** On input $00$, the initial configuration offers both choices. One gives $(q_0,0,0Z_0)$ and the other gives $(q_1,00,Z_0)$.
+
+**Answer.** **Nondeterministic.** At the initial stack top a reading move competes with an empty-input move.
+:::
+
+:::question Check the two-state PDA for determinism {#l21-q-t9-1b}
+From Tutorial 9, Question 1b. Determine whether the given PDA is deterministic. Verify the definition or identify a violating rule.
+
+$P_2=(\{q_0,q_1\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_1\})$ with the moves shown in the table.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0$ | $Z$ | $q_1$ | $Z$ |
+| $q_0$ | $1$ | $Z$ | $q_0$ | $XZ$ |
+| $q_0$ | $0$ | $X$ | $q_0$ | $\varepsilon$ |
+| $q_0$ | $1$ | $X$ | $q_0$ | $XX$ |
+| $q_1$ | $0$ | $Z$ | $q_1$ | $YZ$ |
+| $q_1$ | $1$ | $Z$ | $q_0$ | $Z$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_1$ | $\varepsilon$ |
+:::
+
+:::solution
+**Given.** $P_2=(\{q_0,q_1\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_1\})$ with the moves shown in the table.
+
+**Find.** Determine whether the PDA is deterministic. Verify the definition or identify a violating rule.
+
+**Method.** First look for two destinations on the same state, input and top. Then check for a choice between an empty-input move and a reading move for the same state and top.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0$ | $Z$ | $q_1$ | $Z$ |
+| $q_0$ | $1$ | $Z$ | $q_0$ | $XZ$ |
+| $q_0$ | $0$ | $X$ | $q_0$ | $\varepsilon$ |
+| $q_0$ | $1$ | $X$ | $q_0$ | $XX$ |
+| $q_1$ | $0$ | $Z$ | $q_1$ | $YZ$ |
+| $q_1$ | $1$ | $Z$ | $q_0$ | $Z$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_1$ | $\varepsilon$ |
+
+1. The defined state-top pairs are $(q_0,Z)$, $(q_0,X)$, $(q_1,Z)$ and $(q_1,Y)$. Each has one move on 0 and one on 1. The other state-top pairs have no moves.
+2. No row has empty input, so the empty-versus-read conflict is impossible.
+
+**Check.** At $(q_0,01,Z)$, only the move on 0 applies, giving $(q_1,1,Z)$. Taking the next letter then gives $(q_0,\varepsilon,Z)$. The two different arrows from a state-top pair require different next symbols.
+
+**Answer.** **Deterministic.** Both conditions hold for all state-top pairs.
+:::
+
+:::question Check a PDA with empty-input moves {#l21-q-t9-1c}
+From Tutorial 9, Question 1c. Determine whether the given PDA is deterministic. Verify the definition or identify a violating rule.
+
+$P_3=(\{p,q\},\{0,1\},\{X,Z_0\},\delta,q,Z_0)$ with the moves shown in the table. The sheet omits a final-state set, which the determinism test does not need.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $1$ | $Z_0$ | $q$ | $XZ_0$ |
+| $q$ | $1$ | $X$ | $q$ | $XX$ |
+| $q$ | $0$ | $X$ | $p$ | $X$ |
+| $q$ | $\varepsilon$ | $X$ | $q$ | $\varepsilon$ |
+| $p$ | $1$ | $X$ | $p$ | $\varepsilon$ |
+| $p$ | $0$ | $Z_0$ | $q$ | $Z_0$ |
+:::
+
+:::solution
+**Given.** $P_3=(\{p,q\},\{0,1\},\{X,Z_0\},\delta,q,Z_0)$ with the moves shown in the table. The sheet omits a final-state set, which the determinism test does not need.
+
+**Find.** Determine whether the PDA is deterministic. Verify the definition or identify a violating rule.
+
+**Method.** First look for two destinations on the same state, input and top. Then check for a choice between an empty-input move and a reading move for the same state and top.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $1$ | $Z_0$ | $q$ | $XZ_0$ |
+| $q$ | $1$ | $X$ | $q$ | $XX$ |
+| $q$ | $0$ | $X$ | $p$ | $X$ |
+| $q$ | $\varepsilon$ | $X$ | $q$ | $\varepsilon$ |
+| $p$ | $1$ | $X$ | $p$ | $\varepsilon$ |
+| $p$ | $0$ | $Z_0$ | $q$ | $Z_0$ |
+
+1. Each same-input entry has a single outcome.
+2. In state $q$ with top $X$, however, the machine may pop on empty input. With that same state and top it may instead read 0 or 1. Either reading rule exhibits the conflict.
+
+**Check.** Reading the first 1 of $10$ reaches $(q,0,XZ_0)$. It can go to $(p,\varepsilon,XZ_0)$ by reading 0, or to $(q,0,Z_0)$ by the empty-input pop.
+
+**Answer.** **Nondeterministic.** The empty move at $(q,X)$ competes with a reading move.
+:::
+
+:::question Match then check parity {#l21-q-t9-2a}
+From Tutorial 9, Question 2a. $\{0^n1^{m+n}1^m\mid m,n\ge0\}$. Give a deterministic pushdown automaton for the language.
+:::
+
+:::solution
+**Given.** $\{0^n1^{m+n}1^m\mid m,n\ge0\}$.
+
+**Find.** Give a deterministic pushdown automaton for the language.
+
+**Method.** Use a marker after the binary word to finish in a separate decision state.
+
+The two runs of 1 are adjacent, so their combined length is $n+2m$. In $q$ stack markers count the leading zeros. In $r$ each matching 1 pops a marker. A first surplus 1 puts the run in $o$ for odd surplus. Further ones toggle $o$ and $e$. In $q$ or $r$ an exposed $Z$ permits an end with zero surplus. In $e$ the positive surplus is even. There are no zero moves after any 1. The displayed machine reads the binary word followed by $\#$. Its input rows are single-valued. The only empty moves, when present, are bookkeeping states with no reading rows.
+
+Start in $q$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $0$ | $Z$ | $q$ | $XZ$ |
+| $q$ | $0$ | $X$ | $q$ | $XX$ |
+| $q$ | $1$ | $X$ | $r$ | $\varepsilon$ |
+| $r$ | $1$ | $X$ | $r$ | $\varepsilon$ |
+| $q$ | $1$ | $Z$ | $o$ | $Z$ |
+| $r$ | $1$ | $Z$ | $o$ | $Z$ |
+| $o$ | $1$ | $Z$ | $e$ | $Z$ |
+| $e$ | $1$ | $Z$ | $o$ | $Z$ |
+| $q$ | $\#$ | $Z$ | $f$ | $Z$ |
+| $r$ | $\#$ | $Z$ | $f$ | $Z$ |
+| $e$ | $\#$ | $Z$ | $f$ | $Z$ |
+
+Start in $q$ with $0111\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $q$, $111\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $0111\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $111\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $11\#$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $o$ | $1\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+| $e$ | $\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+| $f$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $011\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $q$, $11\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $011\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $11\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $1\#$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $o$ | $\#$ | $Z$ | $1, Z / Z$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** $0111$ has $n=1$ and surplus $3-1=2$. In $011$ the surplus is $2-1=1$.
+
+**Answer.** The displayed DPDA accepts the requested words under the end-marker convention.
+:::
+
+:::question Compare zero count with twice the one count {#l21-q-t9-2b}
+From Tutorial 9, Question 2b. $\{w\in\{0,1\}^*\mid \#_0(w)<2\#_1(w)\}$. Give a deterministic pushdown automaton for the language.
+:::
+
+:::solution
+**Given.** $\{w\in\{0,1\}^*\mid \#_0(w)<2\#_1(w)\}$.
+
+**Find.** Give a deterministic pushdown automaton for the language.
+
+**Method.** Use a marker after the binary word to finish in a separate decision state.
+
+Positive balance means $2\#_1(w)-\#_0(w)>0$. Above $Z$, copies of $X$ store positive units and copies of $Y$ store negative units. A 0 subtracts one unit. A 1 adds a unit on its reading move and a second unit on the forced empty-input move from $u$. Addition cancels $Y$ or pushes $X$ and subtraction cancels $X$ or pushes $Y$. The end marker checks for top $X$ once the update has finished. The displayed machine reads the binary word followed by $\#$. Its input rows are single-valued. The only empty moves, when present, are bookkeeping states with no reading rows.
+
+Start in $q$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $1$ | $Z$ | $u$ | $XZ$ |
+| $q$ | $0$ | $Z$ | $q$ | $YZ$ |
+| $u$ | $\varepsilon$ | $Z$ | $q$ | $XZ$ |
+| $q$ | $1$ | $X$ | $u$ | $XX$ |
+| $q$ | $0$ | $X$ | $q$ | $\varepsilon$ |
+| $u$ | $\varepsilon$ | $X$ | $q$ | $XX$ |
+| $q$ | $1$ | $Y$ | $u$ | $\varepsilon$ |
+| $q$ | $0$ | $Y$ | $q$ | $YY$ |
+| $u$ | $\varepsilon$ | $Y$ | $q$ | $\varepsilon$ |
+| $q$ | $\#$ | $X$ | $f$ | $X$ |
+
+Start in $q$ with $0101\#$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $q$, $101\#$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $0101\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $101\#$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $u$ | $01\#$ | $Z$ | $1, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $01\#$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q$ | $1\#$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $u$ | $\#$ | $XZ$ | $1, Z / XZ$ | Read next symbol, with stack change |
+| $q$ | $\#$ | $XXZ$ | $\varepsilon, X / XX$ | Empty move, with stack change |
+| $f$ | $\varepsilon$ | $XXZ$ | $\#, X / X$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $q$ with $00\#$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $q$, $0\#$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $00\#$ | $Z$ | Start | Initial configuration |
+| $q$ | $0\#$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $q$ | $\#$ | $YYZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance.
+
+**Check.** $0101$ has balance $4-2=2$. $00$ has balance $0-2=-2$. A tie exposes $Z$ and also rejects.
+
+**Answer.** The displayed DPDA accepts the requested words under the end-marker convention.
+:::
+
+:::question Match the outside zeros, including an empty middle {#l21-q-t9-2c}
+From Tutorial 9, Question 2c. $\{0^n1^m0^n\mid n,m\text{ are arbitrary}\}$, using nonnegative exponents. Give a deterministic pushdown automaton for the language.
+:::
+
+:::solution
+**Given.** $\{0^n1^m0^n\mid n,m\text{ are arbitrary}\}$, using nonnegative exponents.
+
+**Find.** Give a deterministic pushdown automaton for the language.
+
+**Method.** Use a marker after the binary word to finish in a separate decision state.
+
+In $e,o$ the machine has seen only zeros. It pushes one marker per zero and tracks their parity. If the input ends during that phase, there has been no middle block, so an even count is necessary and sufficient. If a 1 arrives, $r$ skips the middle ones. The first trailing zero starts the pop phase $t$. With a nonempty middle, exposing $Z$ at the end in $r$ or $t$ means the exterior zero counts match. In particular $r$ with $Z$ accepts a word consisting just of ones. The displayed machine reads the binary word followed by $\#$. Its input rows are single-valued. The only empty moves, when present, are bookkeeping states with no reading rows.
+
+Start in $e$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $e$ | $0$ | $Z$ | $o$ | $XZ$ |
+| $e$ | $0$ | $X$ | $o$ | $XX$ |
+| $o$ | $0$ | $X$ | $e$ | $XX$ |
+| $e$ | $1$ | $Z$ | $r$ | $Z$ |
+| $e$ | $1$ | $X$ | $r$ | $X$ |
+| $o$ | $1$ | $X$ | $r$ | $X$ |
+| $r$ | $1$ | $Z$ | $r$ | $Z$ |
+| $r$ | $1$ | $X$ | $r$ | $X$ |
+| $r$ | $0$ | $X$ | $t$ | $\varepsilon$ |
+| $t$ | $0$ | $X$ | $t$ | $\varepsilon$ |
+| $e$ | $\#$ | $Z$ | $f$ | $Z$ |
+| $e$ | $\#$ | $X$ | $f$ | $X$ |
+| $r$ | $\#$ | $Z$ | $f$ | $Z$ |
+| $t$ | $\#$ | $Z$ | $f$ | $Z$ |
+
+Start in $e$ with $00100\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $o$, $0100\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $e$ | $00100\#$ | $Z$ | Start | Initial configuration |
+| $o$ | $0100\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $e$ | $100\#$ | $XXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $r$ | $00\#$ | $XXZ$ | $1, X / X$ | Read next symbol, stack held |
+| $t$ | $0\#$ | $XZ$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $t$ | $\#$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\#, Z / Z$ | Read next symbol, stack held |
+
+The run accepts.
+
+Start in $e$ with $000\#$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $o$, $00\#$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $e$ | $000\#$ | $Z$ | Start | Initial configuration |
+| $o$ | $00\#$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $e$ | $0\#$ | $XXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $o$ | $\#$ | $XXXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance.
+
+**Check.** $00100$ has two zeros on each side of its 1. The all-zero word $000$ has odd length, so it cannot be written as $0^{2n}$.
+
+**Answer.** The displayed DPDA accepts the requested words under the end-marker convention.
+:::
+
+:::question Determinism for two palindrome-related languages {#l21-q-cp-23}
+From Practice Questions on CFG/PDA, Question 23. $L_1=\{ww^R\mid w\in\{a,b\}^*\}$ and $L_2=\{ww^Rx\mid w,x\in\{0,1\}^*\}$. Here $w^R$ is the reverse of $w$. Which of the languages are deterministic context-free? Give reasons.
+:::
+
+:::solution
+**Given.** $L_1=\{ww^R\mid w\in\{a,b\}^*\}$ and $L_2=\{ww^Rx\mid w,x\in\{0,1\}^*\}$. Here $w^R$ is the reverse of $w$.
+
+**Find.** Which of the languages are deterministic context-free? Give reasons.
+
+**Method.** Use the empty choice in the second language. For the first, test a prefix and the full word with the same hypothetical deterministic machine.
+
+1. Choose $w=\varepsilon$ in $L_2$. Every binary word $x$ is then in $L_2$, and the definition contains only binary words. A DFA with one initial final state and a loop on each binary symbol suffices.
+
+| State | 0 | 1 |
+| :- | :- | :- |
+| $q$ | $q$ | $q$ |
+
+2. Suppose a final-state DPDA $D$ accepts $L_1$. Its two determinism conditions imply that a run on a prefix agrees with the run on any extension until that prefix is consumed and any following forced empty moves taken. In particular, if a prefix accepts, the longer run can visit that final configuration before consuming its next input letter.
+3. Build an NPDA that simulates $D$ on letters $a,b$ and treats one fresh separator $\#$ separately. It may consume $\#$ exactly while the simulated state is final, linking to a second copy of the same control and keeping the stack. Otherwise each copy has the old moves. Accept in the second copy under the old final-state condition. Therefore it accepts exactly $u\# v$ for which both $u$ and $uv$ are even palindromes. One direction follows by projecting both accepting prefixes. The other follows by taking the marker transition at the shared accepting configuration from step 2.
+4. Restrict by the regular form $a^+bb a^+\# bb a^+$. In a word $a^i bb a^j\# bb a^k$ from this form, the prefix condition forces $i=j$. The full palindrome condition forces $i=k$. With those equalities, the full length is even exactly when the common count is even. Thus the restricted language consists of three equal positive even runs separated by the displayed markers.
+5. That restricted language is not context-free. For any candidate pumping length $p$ choose an even $N>p$ and take $a^Nbb a^N\#bb a^N$. If either pumped segment contains a marker letter $b$ or $\#$, pumping down changes the fixed marker count. Otherwise the segments consist of $a$ letters. The window of length at most $p$ cannot span all three runs. Pumping down decreases a touched run and leaves at least one at $N$. This violates equality. The contradiction rules out $D$.
+
+**Common wrong answer.** Treating $w$ as a required nonempty palindrome prefix overlooks the star in the sheet. For $L_1$, showing a nondeterministic pushdown automaton uses a choice falls short of ruling out all DPDAs.
+
+**Check.** For the prefix/full test, $aabbaa\#bbaa$ passes both conditions. Changing only the last run to $a$ keeps the prefix even and palindromic while making the whole word nonpalindromic. For $L_2$, the DFA stays at its final state on $01$. A nonbinary symbol such as $a$ is outside its input alphabet.
+
+**Answer.** **Only $L_2$ is deterministic context-free.**
+:::
+
 ## Quick Revision: Determinism in PDAs {slides:none} {#l21-rev-dpda}
 
 :::recap The definition {#l21-rev-def}

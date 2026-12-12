@@ -647,6 +647,812 @@ Accepted. On $aabc$, moves 1 to 6 are the same with input $aabc$, ending in $(r,
 **Answer.** (a) The PDA accepts **$\{a^nb^mc^n \mid n \ge 1, m \ge 0\}$**: the $b$s are free and the $c$s must match the $a$s. (b) It **accepts $aabcc$** in 8 moves and **rejects $aabc$**, stuck in $r$ with one $X$ left.
 :::
 
+## Practice sheet problems {slides:none} {#l17-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Match the outside zero blocks {#l17-q-t8-1a}
+From Tutorial 8, Question 1a. $\{0^n1^m0^n\mid m,n\ge1\}$. Design a PDA. You may accept by final state or empty stack.
+:::
+
+:::solution
+**Given.** $\{0^n1^m0^n\mid m,n\ge1\}$.
+
+**Find.** Design a PDA. You may accept by final state or empty stack.
+
+**Method.** Push for the first zeros, skip the middle ones, and pop for the last zeros.
+
+The move out of $s$ requires the first zero. The first 1 shifts to $r$, so the middle block is also nonempty. The first trailing 0 enters $t$. At that point no more 1 is possible. With the input exhausted you reach $f$ just when the last zero has removed the final $X$. Any target word follows these phases because its two positive zero counts match.
+
+Start in $s$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $s$ | $0$ | $Z$ | $p$ | $XZ$ |
+| $p$ | $0$ | $X$ | $p$ | $XX$ |
+| $p$ | $1$ | $X$ | $r$ | $X$ |
+| $r$ | $1$ | $X$ | $r$ | $X$ |
+| $r$ | $0$ | $X$ | $t$ | $\varepsilon$ |
+| $t$ | $0$ | $X$ | $t$ | $\varepsilon$ |
+| $t$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+
+Start in $s$ with $010$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $p$, $10$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $010$ | $Z$ | Start | Initial configuration |
+| $p$ | $10$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $0$ | $XZ$ | $1, X / X$ | Read next symbol, stack held |
+| $t$ | $\varepsilon$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $s$ with $0010$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $p$, $010$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $0010$ | $Z$ | Start | Initial configuration |
+| $p$ | $010$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $p$ | $10$ | $XXZ$ | $0, X / XX$ | Read next symbol, with stack change |
+| $r$ | $0$ | $XXZ$ | $1, X / X$ | Read next symbol, stack held |
+| $t$ | $\varepsilon$ | $XZ$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance.
+
+**Check.** Counting the exterior runs gives $(1,1)$ for $010$ and $(2,1)$ for $0010$. The latter leaves one $X$ after the match.
+
+**Answer.** Use the displayed PDA with final state $f$.
+:::
+
+:::question Match two nested pairs of blocks {#l17-q-t8-1b}
+From Tutorial 8, Question 1b. $\{0^n1^m0^m1^n\mid m,n\ge1\}$. Design a PDA. You may accept by final state or empty stack.
+:::
+
+:::solution
+**Given.** $\{0^n1^m0^m1^n\mid m,n\ge1\}$.
+
+**Find.** Design a PDA. You may accept by final state or empty stack.
+
+**Method.** Place middle-block markers above the exterior markers so the middle counts are checked first.
+
+$p$ records the first zero run in $X$ symbols. Starting the second block puts a $Y$ above them. The third block pops $Y$ symbols and has to finish exactly when $X$ becomes exposed. Then the fourth block pops $X$ symbols. The state changes require one symbol from each run. Full input and final state force both matches, and the stated positive counts permit each phase.
+
+Start in $s$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $s$ | $0$ | $Z$ | $p$ | $XZ$ |
+| $p$ | $0$ | $X$ | $p$ | $XX$ |
+| $p$ | $1$ | $X$ | $r$ | $YX$ |
+| $r$ | $1$ | $Y$ | $r$ | $YY$ |
+| $r$ | $0$ | $Y$ | $t$ | $\varepsilon$ |
+| $t$ | $0$ | $Y$ | $t$ | $\varepsilon$ |
+| $t$ | $1$ | $X$ | $u$ | $\varepsilon$ |
+| $u$ | $1$ | $X$ | $u$ | $\varepsilon$ |
+| $u$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+
+Start in $s$ with $0101$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $p$, $101$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $0101$ | $Z$ | Start | Initial configuration |
+| $p$ | $101$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $01$ | $YXZ$ | $1, X / YX$ | Read next symbol, with stack change |
+| $t$ | $1$ | $XZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $u$ | $\varepsilon$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $s$ with $01101$ unread and $Z$ on the stack. After the first move $0, Z / XZ$, the state is $p$, $1101$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $01101$ | $Z$ | Start | Initial configuration |
+| $p$ | $1101$ | $XZ$ | $0, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $101$ | $YXZ$ | $1, X / YX$ | Read next symbol, with stack change |
+| $r$ | $01$ | $YYXZ$ | $1, Y / YY$ | Read next symbol, with stack change |
+| $t$ | $1$ | $YXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance.
+
+**Check.** $0101$ has one symbol in each run. The rejected word $01101$ has two middle ones and one middle zero. At the next 1 it still exposes a $Y$.
+
+**Answer.** Use the displayed PDA with final state $f$.
+:::
+
+:::question Track twice the zero count {#l17-q-t8-1c}
+From Tutorial 8, Question 1c. All binary words with twice as many 1s as 0s. Design a PDA. You may accept by final state or empty stack.
+:::
+
+:::solution
+**Given.** All binary words with twice as many 1s as 0s.
+
+**Find.** Design a PDA. You may accept by final state or empty stack.
+
+**Method.** Treat the symbol on the smaller side of the required ratio as worth two units.
+
+Use the leftmost stack symbol as top. Represent balance $2\#_0-\#_1$ by copies of $X$ if positive or $Y$ if negative, above the bottom symbol $Z$. Adding one balance unit pops $Y$ if present and pushes $X$ otherwise. Subtracting one unit pops $X$ if present and pushes $Y$ otherwise. State $u$ applies the second positive unit without reading input. State $r$ reads the resulting top without consuming input and transfers to $q_+$, $q_-$ or $q_0$ according to the sign. Therefore after each complete input move and its bookkeeping, the stack represents the signed count. This invariant follows by induction on the number of processed symbols.
+
+Start in $q_0$ with $Z$ on the stack. The final states are $q_0$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0$ | $Z$ | $u$ | $XZ$ |
+| $q_0$ | $1$ | $Z$ | $r$ | $YZ$ |
+| $u$ | $\varepsilon$ | $Z$ | $r$ | $XZ$ |
+| $r$ | $\varepsilon$ | $Z$ | $q_0$ | $Z$ |
+| $q_+$ | $0$ | $X$ | $u$ | $XX$ |
+| $q_+$ | $1$ | $X$ | $r$ | $\varepsilon$ |
+| $u$ | $\varepsilon$ | $X$ | $r$ | $XX$ |
+| $r$ | $\varepsilon$ | $X$ | $q_+$ | $X$ |
+| $q_-$ | $0$ | $Y$ | $u$ | $\varepsilon$ |
+| $q_-$ | $1$ | $Y$ | $r$ | $YY$ |
+| $u$ | $\varepsilon$ | $Y$ | $r$ | $\varepsilon$ |
+| $r$ | $\varepsilon$ | $Y$ | $q_-$ | $Y$ |
+
+Start in $q_0$ with $101$ unread and $Z$ on the stack. After the first move $1, Z / YZ$, the state is $r$, $01$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $101$ | $Z$ | Start | Initial configuration |
+| $r$ | $01$ | $YZ$ | $1, Z / YZ$ | Read next symbol, with stack change |
+| $q_-$ | $01$ | $YZ$ | $\varepsilon, Y / Y$ | Empty move, stack held |
+| $u$ | $1$ | $Z$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $r$ | $1$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_+$ | $1$ | $XZ$ | $\varepsilon, X / X$ | Empty move, stack held |
+| $r$ | $\varepsilon$ | $Z$ | $1, X / \varepsilon$ | Read next symbol, with stack change |
+| $q_0$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $q_0$ with $10$ unread and $Z$ on the stack. After the first move $1, Z / YZ$, the state is $r$, $0$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $10$ | $Z$ | Start | Initial configuration |
+| $r$ | $0$ | $YZ$ | $1, Z / YZ$ | Read next symbol, with stack change |
+| $q_-$ | $0$ | $YZ$ | $\varepsilon, Y / Y$ | Empty move, stack held |
+| $u$ | $\varepsilon$ | $Z$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $r$ | $\varepsilon$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_+$ | $\varepsilon$ | $XZ$ | $\varepsilon, X / X$ | Empty move, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** In $101$ there are two occurrences of $1$ and one of $0$. In $10$ each occurs once, giving balance $2-1=1$.
+
+**Answer.** The displayed PDA accepts in state $q_0$, which represents a zero balance after input.
+:::
+
+:::question Choose which two blocks to match {#l17-q-t8-2a}
+From Tutorial 8, Question 2a. $\{a^ib^jc^k\mid i=j\text{ or }j=k\}$ with nonnegative exponents. Design a PDA for the language.
+:::
+
+:::solution
+**Given.** $\{a^ib^jc^k\mid i=j\text{ or }j=k\}$ with nonnegative exponents.
+
+**Find.** Design a PDA for the language.
+
+**Method.** Use an empty-input choice to select which equality to test.
+
+On the $p$ branch, push for $a$ and pop for $b$, then allow any number of $c$ once $Z$ is exposed. On the $r$ branch, skip $a$, push for $b$, then pop for $c$. A branch may close at $Z$ when its matched counts have both finished, including zero matches. Reading a letter out of order or making an unmatched pop has no valid move. Each target word can choose the branch for an equality it satisfies.
+
+Start in $s$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $s$ | $\varepsilon$ | $Z$ | $p$ | $Z$ |
+| $s$ | $\varepsilon$ | $Z$ | $r$ | $Z$ |
+| $p$ | $a$ | $Z$ | $p$ | $XZ$ |
+| $r$ | $a$ | $Z$ | $r$ | $Z$ |
+| $r$ | $b$ | $Z$ | $u$ | $XZ$ |
+| $p$ | $a$ | $X$ | $p$ | $XX$ |
+| $u$ | $b$ | $X$ | $u$ | $XX$ |
+| $p$ | $b$ | $X$ | $q$ | $\varepsilon$ |
+| $q$ | $b$ | $X$ | $q$ | $\varepsilon$ |
+| $p$ | $c$ | $Z$ | $t$ | $Z$ |
+| $q$ | $c$ | $Z$ | $t$ | $Z$ |
+| $t$ | $c$ | $Z$ | $t$ | $Z$ |
+| $u$ | $c$ | $X$ | $v$ | $\varepsilon$ |
+| $v$ | $c$ | $X$ | $v$ | $\varepsilon$ |
+| $p$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+| $q$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+| $r$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+| $t$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+| $v$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+
+Start in $s$ with $abbcc$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / Z$, the state is $r$, $abbcc$ remains, and the stack is $Z$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $abbcc$ | $Z$ | Start | Initial configuration |
+| $r$ | $abbcc$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+| $r$ | $bbcc$ | $Z$ | $a, Z / Z$ | Read next symbol, stack held |
+| $u$ | $bcc$ | $XZ$ | $b, Z / XZ$ | Read next symbol, with stack change |
+| $u$ | $cc$ | $XXZ$ | $b, X / XX$ | Read next symbol, with stack change |
+| $v$ | $c$ | $XZ$ | $c, X / \varepsilon$ | Read next symbol, with stack change |
+| $v$ | $\varepsilon$ | $Z$ | $c, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $s$ with $abbc$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / Z$, the state is $r$, $abbc$ remains, and the stack is $Z$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $abbc$ | $Z$ | Start | Initial configuration |
+| $r$ | $abbc$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+| $r$ | $bbc$ | $Z$ | $a, Z / Z$ | Read next symbol, stack held |
+| $u$ | $bc$ | $XZ$ | $b, Z / XZ$ | Read next symbol, with stack change |
+| $u$ | $c$ | $XXZ$ | $b, X / XX$ | Read next symbol, with stack change |
+| $v$ | $\varepsilon$ | $XZ$ | $c, X / \varepsilon$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance. On $abbc$, the $p$ branch goes to $p$ on $a$, then $q$ on the first $b$ with stack $Z$. It cannot consume the second $b$. On the $r$ branch, two pushes for $bb$ leave $XXZ$, and the $c$ leaves $XZ$, blocking acceptance.
+
+**Check.** $abbcc$ has counts $(1,2,2)$, so exactly the second equality holds. $abbc$ has $(1,2,1)$, which fails both.
+
+**Answer.** The displayed nondeterministic PDA accepts by final state.
+:::
+
+:::question Track twice the one count {#l17-q-t8-2b}
+From Tutorial 8, Question 2b. All binary words with twice as many 0s as 1s. Design a PDA for the language.
+:::
+
+:::solution
+**Given.** All binary words with twice as many 0s as 1s.
+
+**Find.** Design a PDA for the language.
+
+**Method.** Treat the symbol on the smaller side of the required ratio as worth two units.
+
+Use the leftmost stack symbol as top. Represent balance $2\#_1-\#_0$ by copies of $X$ if positive or $Y$ if negative, above the bottom symbol $Z$. Adding one balance unit pops $Y$ if present and pushes $X$ otherwise. Subtracting one unit pops $X$ if present and pushes $Y$ otherwise. State $u$ applies the second positive unit without reading input. State $r$ reads the resulting top without consuming input and transfers to $q_+$, $q_-$ or $q_0$ according to the sign. Therefore after each complete input move and its bookkeeping, the stack represents the signed count. This invariant follows by induction on the number of processed symbols.
+
+Start in $q_0$ with $Z$ on the stack. The final states are $q_0$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $1$ | $Z$ | $u$ | $XZ$ |
+| $q_0$ | $0$ | $Z$ | $r$ | $YZ$ |
+| $u$ | $\varepsilon$ | $Z$ | $r$ | $XZ$ |
+| $r$ | $\varepsilon$ | $Z$ | $q_0$ | $Z$ |
+| $q_+$ | $1$ | $X$ | $u$ | $XX$ |
+| $q_+$ | $0$ | $X$ | $r$ | $\varepsilon$ |
+| $u$ | $\varepsilon$ | $X$ | $r$ | $XX$ |
+| $r$ | $\varepsilon$ | $X$ | $q_+$ | $X$ |
+| $q_-$ | $1$ | $Y$ | $u$ | $\varepsilon$ |
+| $q_-$ | $0$ | $Y$ | $r$ | $YY$ |
+| $u$ | $\varepsilon$ | $Y$ | $r$ | $\varepsilon$ |
+| $r$ | $\varepsilon$ | $Y$ | $q_-$ | $Y$ |
+
+Start in $q_0$ with $010$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $r$, $10$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $010$ | $Z$ | Start | Initial configuration |
+| $r$ | $10$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $q_-$ | $10$ | $YZ$ | $\varepsilon, Y / Y$ | Empty move, stack held |
+| $u$ | $0$ | $Z$ | $1, Y / \varepsilon$ | Read next symbol, with stack change |
+| $r$ | $0$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_+$ | $0$ | $XZ$ | $\varepsilon, X / X$ | Empty move, stack held |
+| $r$ | $\varepsilon$ | $Z$ | $0, X / \varepsilon$ | Read next symbol, with stack change |
+| $q_0$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $q_0$ with $01$ unread and $Z$ on the stack. After the first move $0, Z / YZ$, the state is $r$, $1$ remains, and the stack is $YZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $01$ | $Z$ | Start | Initial configuration |
+| $r$ | $1$ | $YZ$ | $0, Z / YZ$ | Read next symbol, with stack change |
+| $q_-$ | $1$ | $YZ$ | $\varepsilon, Y / Y$ | Empty move, stack held |
+| $u$ | $\varepsilon$ | $Z$ | $1, Y / \varepsilon$ | Read next symbol, with stack change |
+| $r$ | $\varepsilon$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_+$ | $\varepsilon$ | $XZ$ | $\varepsilon, X / X$ | Empty move, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** In $010$ there are two occurrences of $0$ and one of $1$. In $01$ each occurs once, giving balance $2-1=1$.
+
+**Answer.** The displayed PDA accepts in state $q_0$, which represents a zero balance after input.
+:::
+
+:::question Add the empty word to an empty-stack PDA {#l17-q-t8-3}
+From Tutorial 8, Question 3. $P$ accepts $L=N(P)$ by empty stack, and $\varepsilon\notin L$. Describe how to modify $P$ to accept $L\cup\{\varepsilon\}$ by empty stack.
+:::
+
+:::solution
+**Given.** $P$ accepts $L=N(P)$ by empty stack, and $\varepsilon\notin L$.
+
+**Find.** Describe how to modify $P$ to accept $L\cup\{\varepsilon\}$ by empty stack.
+
+**Method.** Use a separate initial choice to empty a fresh stack or install the old starting stack.
+
+Write $Z_0$ for the initial stack symbol of $P$, $q_0$ for its start, and $Z$ for a new symbol absent from $P$. Use new start $s$ and initial stack $Z$. Keep every transition of $P$. The complete set of new transitions is below. The old states have no transitions into the new start or finish.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $s$ | $\varepsilon$ | $Z$ | $t$ | $\varepsilon$ |
+| $s$ | $\varepsilon$ | $Z$ | $q_0$ | $Z_0$ |
+
+1. On $\varepsilon$, $(s,\varepsilon,Z)\vdash(t,\varepsilon,\varepsilon)$ accepts.
+2. On an arbitrary nonempty $w$, the first choice yields $(t,w,\varepsilon)$. It stops with unread input. The other choice yields $(q_0,w,Z_0)$, so the rest is exactly a run of $P$.
+3. For example, take $P$ with the lone transition $q_0\xrightarrow{a,Z_0/\varepsilon}q_0$. The simulation choice on $a$ leads from $(s,a,Z)$ to $(q_0,a,Z_0)$ to $(q_0,\varepsilon,\varepsilon)$. On $aa$, it instead stops at $(q_0,a,\varepsilon)$, and the first choice also leaves unread input.
+
+**Check.** Classify every accepting run by its first transition. An accepting run through $t$ has empty input. A run through $q_0$ is exactly an old accepting computation with an initial setup step.
+
+**Answer.** Use the displayed two new moves. Empty-stack acceptance gives $L\cup\{\varepsilon\}$.
+:::
+
+:::question Trace the given PDA on 0110 {#l17-q-t8-4a}
+From Tutorial 8, Question 4a. Give an execution trace showing that $0110$ is in $L(P)$ for the following PDA.
+
+$P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+:::
+
+:::solution
+**Given.** $P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+
+**Find.** Give an execution trace showing that $0110$ is accepted by final state.
+
+**Method.** Start with $Z$ and replace the leftmost stack symbol according to the applicable row.
+
+Start in $q_0$ with $0110$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / XZ$, the state is $q_1$, $0110$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $0110$ | $Z$ | Start | Initial configuration |
+| $q_1$ | $0110$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_1$ | $110$ | $YXZ$ | $0, X / YX$ | Read next symbol, with stack change |
+| $q_2$ | $10$ | $YXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $0$ | $YXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $\varepsilon$ | $XZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $Z$ | $\varepsilon, X / \varepsilon$ | Empty move, with stack change |
+| $q_3$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+**Check.** Count the $Y$ markers independently. The leading zeros create one marker and the last zero removes it. The input ones leave that count unchanged. Cleanup removes $X$ and exposes $Z$, enabling the final move.
+
+**Answer.** **Accepted.** The final configuration is $(q_3,\varepsilon,Z)$.
+:::
+
+:::question Trace the given PDA on 00100 {#l17-q-t8-4b}
+From Tutorial 8, Question 4b. Give an execution trace showing that $00100$ is in $L(P)$ for the following PDA.
+
+$P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+:::
+
+:::solution
+**Given.** $P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+
+**Find.** Give an execution trace showing that $00100$ is accepted by final state.
+
+**Method.** Start with $Z$ and replace the leftmost stack symbol according to the applicable row.
+
+Start in $q_0$ with $00100$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / XZ$, the state is $q_1$, $00100$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $00100$ | $Z$ | Start | Initial configuration |
+| $q_1$ | $00100$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_1$ | $0100$ | $YXZ$ | $0, X / YX$ | Read next symbol, with stack change |
+| $q_1$ | $100$ | $YYXZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $q_2$ | $00$ | $YYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $0$ | $YXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $XZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $Z$ | $\varepsilon, X / \varepsilon$ | Empty move, with stack change |
+| $q_3$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+**Check.** Count the $Y$ markers independently. The leading zeros create two markers and the last two zeros remove them. The input ones leave that count unchanged. Cleanup removes $X$ and exposes $Z$, enabling the final move.
+
+**Answer.** **Accepted.** The final configuration is $(q_3,\varepsilon,Z)$.
+:::
+
+:::question Stack contents at the final input read {#l17-q-t8-4c}
+From Tutorial 8, Question 4c. Give the stack contents after the following PDA has read $0^31^50^3$ from its input.
+
+$P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+:::
+
+:::solution
+**Given.** $P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ | The input is $0^31^50^3$.
+
+**Find.** Give the stack contents after the PDA has read this input.
+
+**Method.** Hold the stack top on the left. Stop separately at the last input-consuming step and after empty-input cleanup.
+
+Start in $q_0$ with $00011111000$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / XZ$, the state is $q_1$, $00011111000$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $00011111000$ | $Z$ | Start | Initial configuration |
+| $q_1$ | $00011111000$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_1$ | $0011111000$ | $YXZ$ | $0, X / YX$ | Read next symbol, with stack change |
+| $q_1$ | $011111000$ | $YYXZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $q_1$ | $11111000$ | $YYYXZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $q_2$ | $1111000$ | $YYYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $111000$ | $YYYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $11000$ | $YYYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $1000$ | $YYYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $000$ | $YYYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $00$ | $YYXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $0$ | $YXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $XZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $Z$ | $\varepsilon, X / \varepsilon$ | Empty move, with stack change |
+| $q_3$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts. The last zero has just removed the last $Y$, leaving $XZ$. The next step pops $X$ without reading input and the final step leaves $Z$ untouched.
+
+**Check.** The three leading zeros create three $Y$ symbols. Five ones preserve them. Exactly three zero pops remove them, so the untouched suffix $XZ$ is exposed at the last read.
+
+**Answer.** Immediately after the last input symbol the stack is $XZ$. After the empty-input cleanup it is $Z$.
+:::
+
+:::question Describe the language of the given PDA {#l17-q-t8-4d}
+From Tutorial 8, Question 4d. Informally describe $L(P)$ for the following PDA.
+
+$P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+:::
+
+:::solution
+**Given.** $P=(\{q_0,q_1,q_2,q_3\},\{0,1\},\{X,Y,Z\},\delta,q_0,Z,\{q_3\})$ with the following transition rules. The table lists precisely the moves of $\delta$.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $\varepsilon$ | $Z$ | $q_1$ | $XZ$ |
+| $q_1$ | $0$ | $X$ | $q_1$ | $YX$ |
+| $q_1$ | $0$ | $Y$ | $q_1$ | $YY$ |
+| $q_1$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $1$ | $Y$ | $q_2$ | $Y$ |
+| $q_2$ | $0$ | $Y$ | $q_2$ | $\varepsilon$ |
+| $q_2$ | $\varepsilon$ | $X$ | $q_2$ | $\varepsilon$ |
+| $q_1$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+| $q_2$ | $\varepsilon$ | $Z$ | $q_3$ | $Z$ |
+
+**Find.** Informally describe $L(P)$.
+
+**Method.** Trace when the $Y$ markers can grow, stay fixed, and shrink.
+
+1. The initial move pushes $X$ above $Z$. In $q_1$, each leading 0 adds one $Y$. At least one 0 is needed before the first 1, which requires $Y$ and moves to $q_2$. The $q_1$ move on top $Z$ is unreachable because $X$ stays on the stack throughout that phase.
+2. In $q_2$ with top $Y$, a 1 leaves the stack unchanged and a 0 pops one $Y$. Thus ones can appear between the later zeros. The zero that removes the last $Y$ must be the last input letter, since the only moves afterwards are the two empty-input cleanup moves.
+3. Conversely, if the entry to $q_2$ follows $n>0$ zeros and the first 1, each of the next $n$ zeros has a marker to remove. Any intervening ones arrive before the last pop, so they are allowed. The machine can then move to $q_3$.
+
+Start in $q_0$ with $001010$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / XZ$, the state is $q_1$, $001010$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $001010$ | $Z$ | Start | Initial configuration |
+| $q_1$ | $001010$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_1$ | $01010$ | $YXZ$ | $0, X / YX$ | Read next symbol, with stack change |
+| $q_1$ | $1010$ | $YYXZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $q_2$ | $010$ | $YYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $10$ | $YXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $0$ | $YXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $\varepsilon$ | $XZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $Z$ | $\varepsilon, X / \varepsilon$ | Empty move, with stack change |
+| $q_3$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $q_0$ with $00101$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / XZ$, the state is $q_1$, $00101$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $00101$ | $Z$ | Start | Initial configuration |
+| $q_1$ | $00101$ | $XZ$ | $\varepsilon, Z / XZ$ | Empty move, with stack change |
+| $q_1$ | $0101$ | $YXZ$ | $0, X / YX$ | Read next symbol, with stack change |
+| $q_1$ | $101$ | $YYXZ$ | $0, Y / YY$ | Read next symbol, with stack change |
+| $q_2$ | $01$ | $YYXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+| $q_2$ | $1$ | $YXZ$ | $0, Y / \varepsilon$ | Read next symbol, with stack change |
+| $q_2$ | $\varepsilon$ | $YXZ$ | $1, Y / Y$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance.
+
+**Check.** The accepted example has leading count 2 and two later zeros, the last at the end. The rejected example has one later zero, so one marker survives.
+
+**Answer.** The language is $\{0^n1u0\mid n\ge1,\ u\in\{0,1\}^*,\ \#_0(u)=n-1\}$.
+:::
+
+:::question A stack for brace prefixes {#l17-q-cp-11}
+From Practice Questions on CFG/PDA, Question 11. The alphabet is $\{\texttt{\{},\texttt{\}}\}$. No prefix may have more closing than opening braces. The example `{{}{}}` is legal and `{}}{` is illegal. Describe a PDA for these strings.
+:::
+
+:::solution
+**Given.** The alphabet is $\{\texttt{\{},\texttt{\}}\}$. No prefix may have more closing than opening braces. The example `{{}{}}` is legal and `{}}{` is illegal.
+
+**Find.** Describe a PDA for these strings.
+
+**Method.** Remember the excess of opening braces on the stack.
+
+1. The prefix condition as printed permits unmatched opening braces at the end. The term “balanced” can also require the final counts to match. For the printed condition, start in the sole final state $q$ with bottom symbol $Z$. The left end of the stack is its top. 2. Push $X$ on an opening brace and pop $X$ on a closing brace. Closing on $Z$ blocks. For the usual balanced-brace variant, add the empty-input row from $q$ popping $Z$ and use empty-stack acceptance.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $\{$ | $Z$ | $q$ | $XZ$ |
+| $q$ | $\{$ | $X$ | $q$ | $XX$ |
+| $q$ | $\}$ | $X$ | $q$ | $\varepsilon$ |
+
+Start in $q$ with $\{\{\}\{\}\}$ unread and $Z$ on the stack. After the first move $\{, Z / XZ$, the state is $q$, $\{\}\{\}\}$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $\{\{\}\{\}\}$ | $Z$ | Start | Initial configuration |
+| $q$ | $\{\}\{\}\}$ | $XZ$ | $\{, Z / XZ$ | Read next symbol, with stack change |
+| $q$ | $\}\{\}\}$ | $XXZ$ | $\{, X / XX$ | Read next symbol, with stack change |
+| $q$ | $\{\}\}$ | $XZ$ | $\}, X / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $\}\}$ | $XXZ$ | $\{, X / XX$ | Read next symbol, with stack change |
+| $q$ | $\}$ | $XZ$ | $\}, X / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $\varepsilon$ | $Z$ | $\}, X / \varepsilon$ | Read next symbol, with stack change |
+
+The run accepts.
+
+Start in $q$ with $\{\}\}\{$ unread and $Z$ on the stack. After the first move $\{, Z / XZ$, the state is $q$, $\}\}\{$ remains, and the stack is $XZ$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $\{\}\}\{$ | $Z$ | Start | Initial configuration |
+| $q$ | $\}\}\{$ | $XZ$ | $\{, Z / XZ$ | Read next symbol, with stack change |
+| $q$ | $\}\{$ | $Z$ | $\}, X / \varepsilon$ | Read next symbol, with stack change |
+
+This branch stops without satisfying acceptance.
+
+For the balanced variant the same accepting trace takes one additional move, $(q,\varepsilon,Z)\vdash(q,\varepsilon,\varepsilon)$. The rejecting trace stops on $Z$ with a close still unread. Its only extra choice would pop $Z$, after which the unread input still forces rejection.
+
+**Check.** Running the prefix sums for the legal word gives $1,2,1,2,1,0$. The illegal word reaches $-1$ on the third symbol. On the single opening brace, the prefix PDA accepts on $XZ$, while the balanced PDA cannot empty it.
+
+**Answer.** Use the displayed final-state PDA for the literal prefix condition. Use the extra pop and empty-stack mode for the usual balanced version.
+:::
+
+{{fig:l17-cp-13-pda}} shows the given PDA from Practice Questions on CFG/PDA, Question 13.
+
+:::diagram l17-cp-13-pda
+The given PDA from Practice Questions on CFG/PDA, Question 13.
+:::
+
+:::explain
+Start at $q_0$ with an empty stack. The arrow label lists input, old top and replacement, with $\varepsilon$ in either of the first two positions meaning no read or no pop. The stack marker is $\$$ and the double circle is $q_7$. Find the two-step $ba$ cycle from $q_3$ through $q_4$. The $b$ checks that $y$ is on top and the $a$ pops it.
+:::
+
+:::question Trace the PDA from the practice bank {#l17-q-cp-13a}
+From Practice Questions on CFG/PDA, Question 13a. {{fig:l17-cp-13-pda}} gives the PDA. The target input is $aaadbabacc$. Show that the machine accepts this word.
+:::
+
+:::solution
+**Given.** {{fig:l17-cp-13-pda}} gives the PDA. The target input is $aaadbabacc$.
+
+**Find.** Show that the machine accepts this word.
+
+**Method.** Choose how to split the leading run of a symbols between the two push loops, then follow the matching cycles.
+
+The suffix after $d$ is $(ba)^2cc$. This needs two $y$ symbols and one $x$. Use the first $a$ to push $x$ in $q_1$, move to $q_2$ without reading input, and use the next two $a$ symbols to push $y$.
+
+Start in $q_0$ with $aaadbabacc$ unread and $\varepsilon$ on the stack. After the first move $\varepsilon, \varepsilon / \$$, the state is $q_1$, $aaadbabacc$ remains, and the stack is $\$$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $aaadbabacc$ | $\varepsilon$ | Start | Initial configuration |
+| $q_1$ | $aaadbabacc$ | $\$$ | $\varepsilon, \varepsilon / \$$ | Empty move, with stack change |
+| $q_1$ | $aadbabacc$ | $x\$$ | $a, \varepsilon / x$ | Read next symbol, with stack change |
+| $q_2$ | $aadbabacc$ | $x\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_2$ | $adbabacc$ | $yx\$$ | $a, \varepsilon / y$ | Read next symbol, with stack change |
+| $q_2$ | $dbabacc$ | $yyx\$$ | $a, \varepsilon / y$ | Read next symbol, with stack change |
+| $q_3$ | $babacc$ | $yyx\$$ | $d, \varepsilon / \varepsilon$ | Read next symbol, stack held |
+| $q_4$ | $abacc$ | $yyx\$$ | $b, y / y$ | Read next symbol, stack held |
+| $q_3$ | $bacc$ | $yx\$$ | $a, y / \varepsilon$ | Read next symbol, with stack change |
+| $q_4$ | $acc$ | $yx\$$ | $b, y / y$ | Read next symbol, stack held |
+| $q_3$ | $cc$ | $x\$$ | $a, y / \varepsilon$ | Read next symbol, with stack change |
+| $q_5$ | $cc$ | $x\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_6$ | $c$ | $x\$$ | $c, x / x$ | Read next symbol, stack held |
+| $q_5$ | $\varepsilon$ | $\$$ | $c, x / \varepsilon$ | Read next symbol, with stack change |
+| $q_7$ | $\varepsilon$ | $\varepsilon$ | $\varepsilon, \$ / \varepsilon$ | Empty move, with stack change |
+
+The run accepts.
+
+**Check.** Count the markers by blocks independently. Two $ba$ pairs remove the two $y$ markers first, and one $cc$ pair removes the $x$. This leaves the bottom marker available for the move into $q_7$.
+
+**Answer.** The run consumes all input and reaches $(q_7,\varepsilon,\varepsilon)$.
+:::
+
+:::question Find the language accepted by the practice-bank PDA {#l17-q-cp-13b}
+From Practice Questions on CFG/PDA, Question 13b. {{fig:l17-cp-13-pda}} gives the PDA. Which language does this PDA accept?
+:::
+
+:::solution
+**Given.** {{fig:l17-cp-13-pda}} gives the PDA.
+
+**Find.** Which language does this PDA accept?
+
+**Method.** Follow the cycles from the beginning to the accepting state and record which markers they add and remove.
+
+1. Leaving $q_2$ at the first $d$ fixes the stack shape $y^j x^i\$$. The leading run of $a$ symbols has length $i+j$. The machine chose which of them to count in $q_1$ and which to count in $q_2$.
+2. From $q_3$ the only input loop reads $ba$ and removes one $y$. The machine must take that loop $j$ times. If it leaves any $y$, neither the $x$ check nor the bottom-marker check in $q_5$ can succeed.
+3. At $q_5$ the $cc$ loop removes one $x$. Exactly $i$ repetitions expose the bottom marker for the final move. There are no further input moves from $q_7$.
+4. Conversely, for any $i,j\ge0$, the indicated pushes followed by these cycles give a full accepting run.
+
+Start in $q_0$ with $adba$ unread and $\varepsilon$ on the stack. After the first move $\varepsilon, \varepsilon / \$$, the state is $q_1$, $adba$ remains, and the stack is $\$$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $adba$ | $\varepsilon$ | Start | Initial configuration |
+| $q_1$ | $adba$ | $\$$ | $\varepsilon, \varepsilon / \$$ | Empty move, with stack change |
+| $q_2$ | $adba$ | $\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_2$ | $dba$ | $y\$$ | $a, \varepsilon / y$ | Read next symbol, with stack change |
+| $q_3$ | $ba$ | $y\$$ | $d, \varepsilon / \varepsilon$ | Read next symbol, stack held |
+| $q_4$ | $a$ | $y\$$ | $b, y / y$ | Read next symbol, stack held |
+| $q_3$ | $\varepsilon$ | $\$$ | $a, y / \varepsilon$ | Read next symbol, with stack change |
+| $q_5$ | $\varepsilon$ | $\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_7$ | $\varepsilon$ | $\varepsilon$ | $\varepsilon, \$ / \varepsilon$ | Empty move, with stack change |
+
+The run accepts.
+
+Start in $q_0$ with $adc$ unread and $\varepsilon$ on the stack. After the first move $\varepsilon, \varepsilon / \$$, the state is $q_1$, $adc$ remains, and the stack is $\$$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q_0$ | $adc$ | $\varepsilon$ | Start | Initial configuration |
+| $q_1$ | $adc$ | $\$$ | $\varepsilon, \varepsilon / \$$ | Empty move, with stack change |
+| $q_1$ | $dc$ | $x\$$ | $a, \varepsilon / x$ | Read next symbol, with stack change |
+| $q_2$ | $dc$ | $x\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_3$ | $c$ | $x\$$ | $d, \varepsilon / \varepsilon$ | Read next symbol, stack held |
+| $q_5$ | $c$ | $x\$$ | $\varepsilon, \varepsilon / \varepsilon$ | Empty move, stack held |
+| $q_6$ | $\varepsilon$ | $x\$$ | $c, x / x$ | Read next symbol, stack held |
+
+This branch stops without satisfying acceptance. To see why every branch fails on $adc$, placing the leading mark in $q_1$ demands a second $c$, while placing it in $q_2$ demands $ba$ before any $c$.
+
+**Check.** An independent context-free grammar (CFG) for the phase constraints is $S\to aScc\mid T$, $T\to aTba\mid d$. Unwrapping first $S$ and then $T$ produces the same cycle order. It gives $adba$ and requires an extra $c$ to turn $adc$ into $adcc$.
+
+**Answer.** $L=\{a^{i+j}d(ba)^j c^{2i}\mid i,j\ge0\}$.
+:::
+
+:::question A free prefix followed by counted a symbols {#l17-q-cp-14}
+From Practice Questions on CFG/PDA, Question 14. $L=\{a^*wc^k\mid w\in\{a,b\}^*,\ k\text{ is the number of }a\text{ symbols in }w\}$. Construct a PDA that recognizes $L$.
+:::
+
+:::solution
+**Given.** $L=\{a^*wc^k\mid w\in\{a,b\}^*,\ k\text{ is the number of }a\text{ symbols in }w\}$.
+
+**Find.** Construct a PDA that recognizes $L$.
+
+**Method.** Guess where the initial uncounted $a$ prefix ends. Push only for $a$ symbols after that choice.
+
+$s$ skips the initial $a$ symbols, $q$ scans $w$, and $r$ pops for the suffix $c^k$. Reading a $c$ from $q$ starts the last block and pops one marker. You may finish from $q$ when $k=0$ or $r$ when all markers are consumed. Every accepted branch chooses a decomposition of the required form. Conversely, a decomposition gives the point to switch from $s$ to $q$ and the correct number of pops.
+
+Start in $s$ with $Z$ on the stack. The final states are $f$. Accept by final state with input exhausted. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $s$ | $a$ | $Z$ | $s$ | $Z$ |
+| $s$ | $\varepsilon$ | $Z$ | $q$ | $Z$ |
+| $q$ | $a$ | $Z$ | $q$ | $XZ$ |
+| $q$ | $b$ | $Z$ | $q$ | $Z$ |
+| $q$ | $a$ | $X$ | $q$ | $XX$ |
+| $q$ | $b$ | $X$ | $q$ | $X$ |
+| $q$ | $c$ | $X$ | $r$ | $\varepsilon$ |
+| $r$ | $c$ | $X$ | $r$ | $\varepsilon$ |
+| $q$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+| $r$ | $\varepsilon$ | $Z$ | $f$ | $Z$ |
+
+Start in $s$ with $aabac$ unread and $Z$ on the stack. After the first move $a, Z / Z$, the state is $s$, $abac$ remains, and the stack is $Z$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $aabac$ | $Z$ | Start | Initial configuration |
+| $s$ | $abac$ | $Z$ | $a, Z / Z$ | Read next symbol, stack held |
+| $s$ | $bac$ | $Z$ | $a, Z / Z$ | Read next symbol, stack held |
+| $q$ | $bac$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+| $q$ | $ac$ | $Z$ | $b, Z / Z$ | Read next symbol, stack held |
+| $q$ | $c$ | $XZ$ | $a, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $\varepsilon$ | $Z$ | $c, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $\varepsilon$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+The run accepts.
+
+Start in $s$ with $bacc$ unread and $Z$ on the stack. After the first move $\varepsilon, Z / Z$, the state is $q$, $bacc$ remains, and the stack is $Z$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $s$ | $bacc$ | $Z$ | Start | Initial configuration |
+| $q$ | $bacc$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+| $q$ | $acc$ | $Z$ | $b, Z / Z$ | Read next symbol, stack held |
+| $q$ | $cc$ | $XZ$ | $a, Z / XZ$ | Read next symbol, with stack change |
+| $r$ | $c$ | $Z$ | $c, X / \varepsilon$ | Read next symbol, with stack change |
+| $f$ | $c$ | $Z$ | $\varepsilon, Z / Z$ | Empty move, stack held |
+
+This branch stops without satisfying acceptance. On $bacc$, a successful branch must leave $s$ before the initial $b$. Then $w=ba$ provides only one $X$, and the second $c$ cannot be read.
+
+**Check.** For $aabac$ the split $aa\cdot ba\cdot c$ has one counted $a$. For $bacc$, the free prefix has length zero and the middle has one $a$ but the suffix has two $c$ symbols.
+
+**Answer.** Use the displayed PDA with final state $f$.
+:::
+
 ## Quick Revision: Pushdown Automata {slides:none} {#l17-rev-pda}
 
 :::recap The model {#l17-rev-model}

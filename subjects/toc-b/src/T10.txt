@@ -1,0 +1,45 @@
+TOC                                      TOC Tutorial 10              October 2026
+
+                                       TOC Tutorial 10
+                                 Theory of Computation
+
+
+
+1. Use the CFL pumping lemma to show that each of the following languages is not
+   context-free:
+
+      a. {0𝑛 | 𝑛 is a prime}.
+
+      b. {0𝑛 1𝑛 0𝑛 | 𝑛 ≥ 1}.
+
+      c. {0𝑖 1 𝑗 | 𝑗 = 𝑖 2 }.
+
+      d. {𝑎 𝑛 𝑏 𝑚 𝑐 𝑖 | 𝑛 ≤ 𝑖 ≤ 2𝑛}.
+
+      e. {𝑤𝑤 𝑅 𝑤 | 𝑤 is a string of 0’s and 1’s}.
+
+
+2. When we try to apply the pumping lemma to a CFL, the “adversary wins,” and we
+   cannot complete the proof. Show what goes wrong when we choose 𝐿 to be one of
+   the following languages:
+
+      a. {010, 11}.
+
+      b. The set of all strings with equal number of 0’s and 1’s.
+
+      c. The set of all strings of balanced parentheses.
+
+3. Consider the following two grammars. Make a deterministic PDA for these which
+   acts as a top-down parser using one look-ahead symbol.
+
+      a.
+                                             𝑆 → 𝑎𝑆𝑎 | 𝑏𝑆𝑏 | 𝑐.
+
+      b.
+                                        𝑆 → 𝐹 | (𝑆 + 𝐹),     𝐹 → 𝑎.
+
+
+
+
+                                              1 of 1
+

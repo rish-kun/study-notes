@@ -135,3 +135,34 @@
   \draw[->, okgreen, line width=0.8pt] (r) -- node[above, text=ink] {$\varepsilon, z_0 \mid z_0$} (A);
 \end{tikzpicture}
 \end{diagram}
+
+% Practice sheet figures
+
+\begin{diagram}{l17-cp-13-pda}{The given PDA from Practice Questions on CFG/PDA, Question 13.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \foreach \i in {0,1,2,3,5,7} {
+    \pgfmathsetmacro{\xp}{(\i<4 ? \i : (\i+3)/2)*2.55}
+    \ifnum\i=7
+      \node[fin] (q\i) at (\xp,0) {$q_\i$};
+    \else
+      \node[st] (q\i) at (\xp,0) {$q_\i$};
+    \fi
+  }
+  \node[st] (q4) at (7.65,2.2) {$q_4$};
+  \node[st] (q6) at (10.2,2.2) {$q_6$};
+  \draw[->] (-0.9,0) -- (q0);
+  \path[->] (q0) edge node[above] {$\varepsilon,\varepsilon\to\$$} (q1)
+    (q1) edge[loop above] node {$a,\varepsilon\to x$} (q1)
+    edge node[above] {$\varepsilon,\varepsilon\to\varepsilon$} (q2)
+    (q2) edge[loop above] node {$a,\varepsilon\to y$} (q2)
+    edge node[above] {$d,\varepsilon\to\varepsilon$} (q3)
+    (q3) edge[bend right=20] node[below right] {$b,y\to y$} (q4)
+    edge node[below] {$\varepsilon,\varepsilon\to\varepsilon$} (q5)
+    (q4) edge[bend right=20] node[left] {$a,y\to\varepsilon$} (q3)
+    (q5) edge[bend right=20] node[right] {$c,x\to x$} (q6)
+    edge node[above] {$\varepsilon,\$\to\varepsilon$} (q7)
+    (q6) edge[bend right=20] node[left] {$c,x\to\varepsilon$} (q5);
+\end{tikzpicture}
+\end{diagram}

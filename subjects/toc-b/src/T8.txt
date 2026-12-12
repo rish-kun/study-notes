@@ -1,0 +1,55 @@
+TOC                                          TOC Tutorial 8                                      October 2026
+
+                                           TOC Tutorial 8
+                                   Theory of Computation
+
+
+
+1. Design a PDA to accept each of the following languages. You may accept either by
+   final state or by empty stack, whichever is more convenient:
+
+      a. {0𝑛 1𝑚 0𝑛 | 𝑚, 𝑛 ≥ 1}.
+
+      b. {0𝑛 1𝑚 0𝑚 1𝑛 | 𝑚, 𝑛 ≥ 1}.
+
+      c. The set of all strings of 0’s and 1’s such that the number of 1’s is twice the
+         number of 0’s.
+
+
+2. Design a PDA to accept each of the following languages:
+
+      a. {𝑎 𝑖 𝑏 𝑗 𝑐 𝑘 | 𝑖 = 𝑗 or 𝑗 = 𝑘}.
+
+      b. The set of all strings with twice as many 0’s as 1’s.
+
+
+3. Let 𝑃 be a PDA with empty-stack language 𝐿 = 𝑁(𝑃), and suppose that 𝜀 is not in
+   𝐿. Describe how you would modify 𝑃 so that it accepts
+
+                                                      𝐿 ∪ {𝜀}
+
+  by empty stack.
+
+4. PDA
+                        𝑃 = ({𝑞 0 , 𝑞 1 , 𝑞 2 , 𝑞 3 }, {0, 1}, {𝑋 , 𝑌, 𝑍}, 𝛿, 𝑞 0 , 𝑍, {𝑞 3 })
+  has the following rules defining 𝛿:
+
+                       𝛿(𝑞 0 , 𝜀, 𝑍) = {(𝑞 1 , 𝑋𝑍)},             𝛿(𝑞 2 , 0, 𝑌) = {(𝑞2 , 𝜀)},
+                      𝛿(𝑞 1 , 0, 𝑋) = {(𝑞 1 , 𝑌𝑋)},             𝛿(𝑞 2 , 𝜀, 𝑋) = {(𝑞 2 , 𝜀)},
+                       𝛿(𝑞 1 , 0, 𝑌) = {(𝑞 1 , 𝑌𝑌)},            𝛿(𝑞 1 , 𝜀, 𝑍) = {(𝑞 3 , 𝑍)},
+                       𝛿(𝑞 1 , 1, 𝑌) = {(𝑞 2 , 𝑌)},             𝛿(𝑞 2 , 𝜀, 𝑍) = {(𝑞 3 , 𝑍)},
+                       𝛿(𝑞 2 , 1, 𝑌) = {(𝑞 2 , 𝑌)}.
+
+      a. Give an execution trace (sequence of ID’s) showing that string 0110 is in 𝐿(𝑃).
+
+      b. Give an execution trace showing that 00100 is in 𝐿(𝑃).
+
+      c. Give the contents of the stack after 𝑃 has read 03 15 03 from its input.
+
+      d. Informally describe 𝐿(𝑃).
+
+
+
+
+                                                    1 of 1
+

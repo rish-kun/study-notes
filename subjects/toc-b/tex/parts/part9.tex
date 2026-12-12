@@ -101,3 +101,58 @@
   \node[warnred] at (6.0,0.35) {Turing machine};
 \end{tikzpicture}
 \end{diagram}
+
+% Practice sheet figures
+
+\begin{diagram}{l12-cp-2-dfa}{The three-state DFA from Practice Questions on CFG/PDA, Question 2.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (a) at (0,0) {$q_0$};
+  \node[st] (b) at (2.8,0) {$q_1$};
+  \node[fin] (c) at (5.6,0) {$q_2$};
+  \draw[->] (-1.2,0) -- (a);
+  \path[->] (a) edge[loop above] node {1} (a)
+    edge node[above] {0} (b)
+    (b) edge[bend left=24] node[below] {1} (a)
+    edge node[above] {0} (c)
+    (c) edge[loop above] node {0} (c)
+    edge[bend left=29] node[below] {1} (a);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-rq-a13-dfa}{The DFA from Practice Questions on Regular Languages, first list, Question 13.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (2.6,0) {$q_1$};
+  \node[fin] (q2) at (5.2,0) {$q_2$};
+  \node[st] (q5) at (0,2.4) {$q_5$};
+  \node[fin] (q4) at (2.6,2.4) {$q_4$};
+  \node[fin] (q3) at (5.2,2.4) {$q_3$};
+  \draw[->] (-1.2,0) -- (q0);
+  \path[->] (q0) edge node[above] {a} (q1) edge node[left] {b} (q5)
+    (q1) edge[loop below] node {a} (q1) edge node[above] {b} (q2)
+    (q2) edge node[right] {a} (q3) edge node[above left] {b} (q4)
+    (q3) edge[loop above] node {a} (q3) edge node[above] {b} (q4)
+    (q4) edge[loop above] node {b} (q4) edge node[above] {a} (q5)
+    (q5) edge[loop above] node {a, b} (q5);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l12-rq-a20-nfa}{The NFA from Practice Questions on Regular Languages, first list, Question 20.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  st/.style={circle, draw=ink, minimum size=9mm, inner sep=0pt},
+  fin/.style={st,double,double distance=1pt}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (2.8,0) {$q_1$};
+  \node[st] (q2) at (5.6,0) {$q_2$};
+  \node[fin] (q3) at (4.2,-1.8) {$q_3$};
+  \draw[->] (-1.2,0) -- node[above] {$M$} (q0);
+  \path[->] (q0) edge node[above] {a} (q1)
+    (q1) edge[loop above] node {b} (q1) edge node[above] {a} (q2)
+    (q2) edge node[right] {b} (q3)
+    (q3) edge node[below left] {$\lambda$} (q1);
+\end{tikzpicture}
+\end{diagram}

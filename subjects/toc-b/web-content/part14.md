@@ -423,6 +423,73 @@ A classmate wants the PDA to follow a rightmost derivation instead. Using the se
 **Common wrong answer.** "Any derivation works, because all derivations of a string give the same string." The final string is the same. But the PDA has to rebuild the derivation step by step, and only the leftmost order keeps the next step on top of the stack.
 :::
 
+## Practice sheet problems {slides:none} {#l18-practice-sheets}
+
+These problems apply the chapter’s methods to the tutorial sheets and practice banks.
+
+:::question Build a PDA from the given CFG {#l18-q-cp-15}
+From Practice Questions on CFG/PDA, Question 15. $R \to XRX \mid S$, $S \to aTb \mid bTa$, $T \to XTX \mid X \mid \varepsilon$, $X \to a \mid b$. The start variable is $R$. Convert the CFG to an equivalent PDA.
+:::
+
+:::solution
+**Given.** $R \to XRX \mid S$, $S \to aTb \mid bTa$, $T \to XTX \mid X \mid \varepsilon$, $X \to a \mid b$. The start variable is $R$.
+
+**Find.** Convert the CFG to an equivalent PDA.
+
+**Method.** Keep the pending part of a leftmost derivation on the stack. Expand variables without reading input, then match terminals.
+
+In a configuration $(q,w,\gamma)$, the consumed prefix followed by $\gamma$ is a sentential form. An empty move using a production changes its leftmost variable, and matching the top terminal only transfers that symbol from the stack to the consumed prefix. Starting with $R$ establishes the invariant. Conversely, use any leftmost derivation and match the terminals as soon as they reach the top. Its final yield empties the stack precisely after the full input.
+
+Start in $q$ with $R$ on the stack. Accept on empty stack after consuming the input. The stack top is on the left. A row reads the indicated input and replaces the indicated top. An empty read consumes no input. Unlisted moves are unavailable.
+
+| State | Read | Top | Next | Replacement |
+| :- | :- | :- | :- | :- |
+| $q$ | $\varepsilon$ | $R$ | $q$ | $XRX$ |
+| $q$ | $\varepsilon$ | $R$ | $q$ | $S$ |
+| $q$ | $\varepsilon$ | $S$ | $q$ | $aTb$ |
+| $q$ | $\varepsilon$ | $S$ | $q$ | $bTa$ |
+| $q$ | $\varepsilon$ | $T$ | $q$ | $XTX$ |
+| $q$ | $\varepsilon$ | $T$ | $q$ | $X$ |
+| $q$ | $\varepsilon$ | $T$ | $q$ | $\varepsilon$ |
+| $q$ | $\varepsilon$ | $X$ | $q$ | $a$ |
+| $q$ | $\varepsilon$ | $X$ | $q$ | $b$ |
+| $q$ | $a$ | $a$ | $q$ | $\varepsilon$ |
+| $q$ | $b$ | $b$ | $q$ | $\varepsilon$ |
+
+Start in $q$ with $ab$ unread and $R$ on the stack. After the first move $\varepsilon, R / S$, the state is $q$, $ab$ remains, and the stack is $S$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $ab$ | $R$ | Start | Initial configuration |
+| $q$ | $ab$ | $S$ | $\varepsilon, R / S$ | Empty move, with stack change |
+| $q$ | $ab$ | $aTb$ | $\varepsilon, S / aTb$ | Empty move, with stack change |
+| $q$ | $b$ | $Tb$ | $a, a / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $b$ | $b$ | $\varepsilon, T / \varepsilon$ | Empty move, with stack change |
+| $q$ | $\varepsilon$ | $\varepsilon$ | $b, b / \varepsilon$ | Read next symbol, with stack change |
+
+The run accepts.
+
+Start in $q$ with $aa$ unread and $R$ on the stack. After the first move $\varepsilon, R / XRX$, the state is $q$, $aa$ remains, and the stack is $XRX$.
+
+| State | Unread input | Stack | Move just taken | Why |
+| :- | :- | :- | :- | :- |
+| $q$ | $aa$ | $R$ | Start | Initial configuration |
+| $q$ | $aa$ | $XRX$ | $\varepsilon, R / XRX$ | Empty move, with stack change |
+| $q$ | $aa$ | $aRX$ | $\varepsilon, X / a$ | Empty move, with stack change |
+| $q$ | $a$ | $RX$ | $a, a / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $a$ | $XRXX$ | $\varepsilon, R / XRX$ | Empty move, with stack change |
+| $q$ | $a$ | $aRXX$ | $\varepsilon, X / a$ | Empty move, with stack change |
+| $q$ | $\varepsilon$ | $RXX$ | $a, a / \varepsilon$ | Read next symbol, with stack change |
+| $q$ | $\varepsilon$ | $XRXXX$ | $\varepsilon, R / XRX$ | Empty move, with stack change |
+| $q$ | $\varepsilon$ | $aRXXX$ | $\varepsilon, X / a$ | Empty move, with stack change |
+
+This branch stops without satisfying acceptance. No other branch accepts $aa$. An $R\to XRX$ wrap adds two letters outside an $S$ yield of at least two letters. A derivation of length two must therefore use $R\to S$ and $T\to\varepsilon$, giving opposite terminals.
+
+**Check.** The independent leftmost derivation $R\Rightarrow S\Rightarrow aTb\Rightarrow ab$ confirms the accepting trace. The rule count argument for length two allows just $ab$ and $ba$.
+
+**Answer.** Use the one-state PDA with initial stack $R$ and empty-stack acceptance.
+:::
+
 ## Quick Revision: CFG to PDA {slides:none} {#l18-rev-cfg-pda}
 
 :::recap The construction {#l18-rev-construction}

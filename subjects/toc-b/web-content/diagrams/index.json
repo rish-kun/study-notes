@@ -268,5 +268,40 @@
   "part": "part19",
   "caption": "The parse tree of $id * (id)$ in the grammar $G'$ (L23-32), with each node labelled by the number of the rule that expands it.",
   "file": "l23-parse-tree.svg"
+ },
+ "l12-cp-2-dfa": {
+  "part": "part9",
+  "caption": "The three-state DFA from Practice Questions on CFG/PDA, Question 2.",
+  "file": "l12-cp-2-dfa.svg"
+ },
+ "l12-rq-a13-dfa": {
+  "part": "part9",
+  "caption": "The DFA from Practice Questions on Regular Languages, first list, Question 13.",
+  "file": "l12-rq-a13-dfa.svg"
+ },
+ "l12-rq-a20-nfa": {
+  "part": "part9",
+  "caption": "The NFA from Practice Questions on Regular Languages, first list, Question 20.",
+  "file": "l12-rq-a20-nfa.svg"
+ },
+ "l17-cp-13-pda": {
+  "part": "part13",
+  "caption": "The given PDA from Practice Questions on CFG/PDA, Question 13.",
+  "file": "l17-cp-13-pda.svg"
+ },
+ "l23-t9-3a-dpda": {
+  "part": "part19",
+  "caption": "The DPDA for the complement of the matched-count parity language.",
+  "file": "l23-t9-3a-dpda.svg"
+ },
+ "l23-t9-3b-dpda": {
+  "part": "part19",
+  "caption": "The DPDA for the complement of the strict weighted count comparison.",
+  "file": "l23-t9-3b-dpda.svg"
+ },
+ "l23-t9-3c-dpda": {
+  "part": "part19",
+  "caption": "The DPDA for the complement of the outside-zero matching language.",
+  "file": "l23-t9-3c-dpda.svg"
  }
 }
