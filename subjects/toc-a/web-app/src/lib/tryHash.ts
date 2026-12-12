@@ -58,3 +58,18 @@ export function tryFromHash(hash: string): TryHash | null {
   if (!WIDGET_ID.test(widget)) return null;
   return { widget, preset: parseParams(query) };
 }
+
+/**
+ * The placement a "#try:" address lands on when its preset names one: the
+ * first placement of the widget, in reading order, whose own :::widget keys
+ * have that same `preset` (TOC QA: "#try:fa-run?preset=l1-mod3&input=1001"
+ * landed on the first fa-run placement, so the mod 3 machine sat under the
+ * "divisible by 4" card's heading and instructions). Undefined when the
+ * address names no preset or no placement has it; the caller then takes the
+ * click path's choice (content.ts trySlotCandidates).
+ */
+export function samePresetSlot<T extends { widget: string; params: Record<string, string> }>(slots: readonly T[], widget: string, preset: WidgetPreset): T | undefined {
+  const want = (preset.preset || '').trim();
+  if (!want) return undefined;
+  return slots.find((s) => s.widget === widget && (s.params.preset || '').trim() === want);
+}

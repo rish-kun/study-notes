@@ -124,3 +124,4 @@ Alternative (CI path): after browser QA passed locally, write its hash to `qa.sh
 - 2026-12-12: release candidate sha256 13969c5283018f90036125a8db1adc0eefd821b09fcb4d123c824de4247d1967 served at 127.0.0.1:8714 from /tmp/toc-qa3; QA (Sol) queued after page B.
 - 2026-12-12: published: TOC/notes/TOC_Notes_A_Regular_Languages.html sha256 13969c5283018f90036125a8db1adc0eefd821b09fcb4d123c824de4247d1967 (QA 8 of 8 priority checks and 12 checklist items passed, 0 failed); site.ts add toc-a.
 - 2026-12-12: web-app now carries the #try: on-load fix (candidate built and QA'd, not published: it adds only that path, which has the first-instance mismatch; the published edition stays). Republish after the instance-choice fix.
+- 2026-12-12: web-app synced with the template's #try: instance-choice fix (next edition).
