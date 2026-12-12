@@ -59,7 +59,7 @@
 //      present), scripts/explain-checks.check.ts, scripts/slide-text.check.ts,
 //      scripts/intake-rules.check.ts, scripts/subject-icon.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
 //      when present, src/lib/pinFit.check.ts, courseCore.check.ts, searchNorm.check.ts,
-//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts, keys.check.ts and askCore.check.ts), the dark slide checks
+//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts, keys.check.ts, askCore.check.ts and parserText.check.ts), the dark slide checks
 //      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
 //      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
 //      src/lib/slidePixels.check.ts when present), the theme tests
@@ -291,6 +291,7 @@ for (const [name, file] of [
   ['section pin rule tests', 'src/lib/sectionPinsCore.check.ts'],
   ['single key matching tests', 'src/lib/keys.check.ts'],
   ['ask AI tests', 'src/lib/askCore.check.ts'],
+  ['math text tests', 'src/lib/parserText.check.ts'],
 ]) {
   if (fs.existsSync(path.join(WEB_APP, file))) step(name, process.execPath, [file]);
 }

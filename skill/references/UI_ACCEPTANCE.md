@@ -29,15 +29,15 @@ Open the served candidate in an own tab, start every group from cleared storage 
 
 1. Slides off, no pins, Focus off, then on: no `.side` in the DOM; `.app` has none of `has-side`, `is-folded` (Focus off); the rects of `.sidebar`, a `.fig-group` card and the first prose paragraph equal those of the currently published file at the same window size.
 2. Width 1440, Focus on, press Slides: `.app.has-side.has-slides.is-folded.is-focus`. `.side` rect: left `W - 439`, width 439, top 52. A card is 945 wide with its left edge at 28. No part of `.side` intersects any card. `document.documentElement.scrollWidth <= W`.
-3. Same at 1280, 1680, 1920: panel 390, 592, 720; cards 834, 980, 980; card left edge 28, 40, 96; distance from the panel's right edge to the window's right edge 0, 40, 96. At 1680 and 1920 the left margin of the cards equals the right margin of the panel.
+3. Same at 1280, 1680, 1920: panel 390, 644, 880; cards 834, 980, 980; card left edge 28 at each width; the panel flush right (0px to the window's right edge) at each width. The notes keep their widths and the panel takes what full width cards leave, up to its 880px cap (`P_CAP`): at 1920 it stops at the cap and the reading area is 984 wide (UI_DECISIONS.md A.1, fixed note widths, 2026-12-07; check 77).
 4. In each of 2 and 3 the slide stage is `panel - 32` wide (border box) and its image box has the deck's aspect within 1 percent.
 5. Width 1440, Focus off, press Slides: the contents rail is not visible, the menu button is visible, `.app.is-folded` without `is-focus`, the Focus button shows `aria-pressed="false"`, the layout rects equal step 2. The one time toast about folded contents shows the first time only. The menu button opens the contents as a drawer over the notes.
 6. Press Slides again: the rail is back at 308, no panel, rects as in step 1.
 7. Width 1680, Focus off, Slides on: three columns: `.sidebar` 308 wide and full height (its list is `window height - 52 - head` tall, not 128), `.side` 512 wide and flush right, cards 804. At 1920: panel 576, cards 980.
-8. Width 1920, Focus off, Slides on, then press Focus: the rail leaves, the panel becomes 720 wide with 96px on its right; press Focus again: back to 576 and flush.
+8. Width 1920, Focus off, Slides on, then press Focus: the rail leaves, the panel becomes 880 wide (its cap) and stays flush right; press Focus again: back to 576 and flush.
 9. Text size small at 1470, Focus off: three columns (threshold 1444), panel 386, cards 720. Text size large at 1512, Focus off: two columns (threshold 1602); at 1680: three columns, panel 438, cards 878. Expected rects from `panelLayout(W, 16 or 19.5, false, null)`.
 10. With the panel open, scroll the notes until Back to top shows: its rect lies inside the panel's bottom 44px, to the right of every tab; jump through a contents link and let the Back chip retire: the round Back button sits beside it, same row. With the panel closed both are where they are today.
-11. Practice and Revise views: the panel stays, same rects.
+11. Practice and Revise views, Slides on in Notes, no pins: entering either view folds the slide away for the visit (the Slides control reads not pressed and the panel closes; with pins it stays for them), and the first time in the course a toast says "The slide follows your reading in Notes. ⌥L shows it here". Pressing Slides there shows it with "Following your reading in Notes" (check 74), in the same rects as in Notes, and it stays shown in the other study view for that visit. Back in Notes the panel is exactly as it was; the next visit from Notes starts folded again (UI_DECISIONS.md A.1, the slide in Practice and Revise).
 12. Anchor: at 1440 in Focus, note the block at the reading line (35 percent of the window height), press Slides: the same block is within 2px of the same y. Same when pressing Slides off, and when the first pin opens the panel.
 13. Slides to the separate window (⌥⇧L) with no pins: the panel closes, the "Slides are in a separate window" row is at the top of the contents rail (Focus off, three columns width). With one pin: the panel stays and the row is at its top. Bring back: the slide returns in the panel.
 
@@ -45,11 +45,11 @@ Open the served candidate in an own tab, start every group from cleared storage 
 
 14. `.sp-div-col` exists with `role="separator"`, `aria-orientation="vertical"`, a 12px wide rect centred on the panel's left edge, and a visible grip at mid height. Hover: cursor `col-resize`, 2px line.
 15. Drag it 100px left at 1440 in Focus: panel 539, cards 845, the block on the reading line within 2px of its y. `localStorage['<prefix>:panel']` holds `"w":539`.
-16. Drag far left: the panel stops at 771 (1440) and the prose column is still 612 wide. Drag far right: stops at 320.
+16. Drag far left: the panel stops at 771 (1440) and the prose column is still 612 wide. Drag far right: stops at 404, what full width cards leave at 1440 (check 77).
 17. Drag to within 8px of 439 and release: panel 439, stored `"w":null`.
 18. Press Escape during a drag: the width from before the drag returns and storage is unchanged.
 19. Double click the divider: automatic width, `"w":null`.
-20. Tab to the divider: 2px accent line; ← makes the panel 16px wider, → 16px narrower, Shift with an arrow 64px, Home 771, End 320, Enter automatic. `aria-valuenow` follows.
+20. Tab to the divider: 2px accent line; ← makes the panel 16px wider, → 16px narrower, Shift with an arrow 64px, Home 771, End 404 (at 1440 in Focus, as check 16), Enter automatic. `aria-valuenow` follows.
 21. ⌥⇧← and ⌥⇧→ with focus in the notes: 32px steps. ⌥⇧0: automatic, toast "Panel sizes reset".
 22. With the pointer over the slide, hold ⌥ and scroll sideways: the width follows; without ⌥ the same gesture changes nothing in the layout. ⌥ plus wheel directly over the divider changes the width.
 23. In three columns at 1680, drag far left: the panel stops at 528 and the contents rail stays. Press Focus: the saved width applies up to the two column maximum.

@@ -556,7 +556,8 @@ real `publish.ts` on the same scaffold must refuse (it needs `--expect <QA
 sha256>`, and CP0), however few slides the deck has. `node web-app/scripts/explain-checks.check.ts` runs the writing checker's
 tests, including the two regression fixtures in `web-app/scripts/fixtures/explain/`;
 `node web-app/scripts/intake-rules.check.ts` runs the course plan rules (S3 on
-notes pages, CP0, CP1, CP3, CP4, CP5, CP6, CP7, P5, S9 including a renamed image)
+notes pages, CP0, CP1, CP3, CP4, CP5, CP6, CP7, P5, S9 including a renamed image,
+and the raw TeX rule MX1)
 on `web-app/scripts/fixtures/intake/`. `node web-app/scripts/subject-icon.check.ts`
 runs the page icon's PNG codec (every filter type, the base icon byte for
 byte), the badge (pixels inside its box only, two colours, no blending at
@@ -565,7 +566,8 @@ byte), the badge (pixels inside its box only, two colours, no blending at
 `pinFit`, `courseCore` (course id, shared settings sections, the slides window
 hop between parts), `searchNorm` (math symbol normaliser, lecture and slide
 aliases), `recapEcho` (answers repeated in a recap row) and `widgetMemoryCore`
-(saved widget inputs); run each with `node <file>`. The dark slides have five:
+(saved widget inputs) and `parserText` (rule MX1's raw TeX spans, `mathSlips`,
+and the plain text of math, `texToPlain`); run each with `node <file>`. The dark slides have five:
 `src/lib/slideDark.check.ts` (the transform against golden colours, rim
 tables and hashes in `web-app/scripts/fixtures/slide-dark/golden.json`, its
 contrast tables, the BMP writer), `scripts/slide-dark.check.ts` (the build

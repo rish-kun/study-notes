@@ -1,6 +1,7 @@
 // Tests of the course plan rules of check-content.ts and slide-audit.ts
 // (references/COURSE_INTAKE.md): S3 on an instructor notes page, CP0, CP1,
-// CP3, CP4, CP5, CP6, CP7 and S9, one passing and one failing case each.
+// CP3, CP4, CP5, CP6, CP7 and S9, one passing and one failing case each,
+// and MX1 (raw TeX from a space just inside an inline "$") end to end.
 // Plain node; needs web-app/node_modules (check-content loads KaTeX).
 //
 //   node web-app/scripts/intake-rules.check.ts
@@ -131,6 +132,13 @@ expect('CP3 every problem placed or dropped', project(), 'CP3', 'clean');
 expect('CP3 a problem with no question', project((d) => edit(d, 'web-content/practice.json', (s) => s.replace('"1": "m1-q-styles"', '"1": ""'))), 'CP3', 'error', /sheet T1 \(Tutorial 1\): 1 problem\(s\) have no question yet: 1/);
 expect('CP3 a question that does not name its sheet', project((d) => edit(d, 'web-content/part1.md', (s) => s.replace('From Tutorial 1, Question 1. ', ''))), 'CP3', 'error', /does not name "Tutorial 1"/);
 expect('CP3 a drop with no reason', project((d) => edit(d, 'web-content/practice.json', (s) => s.replace('"needs a compiler run, which no source gives"', '""'))), 'CP3', 'error', /drop needs a reason/);
+
+// MX1: an inline formula with a space just inside a "$" shows as raw TeX (TOC C QA, F2)
+const mx1 = (text: string) => project((d) => edit(d, 'web-content/part1.md', (s) => s.replace('A paradigm is a style of programming', () => `A paradigm is a style of programming ${text}`)));
+expect('MX1 good math, code, display math, an escaped dollar and money pass', mx1('with $L(M)$, `$L(M) = $`, $$a $$, \\$ 5 and $5 or $10'), 'MX1', 'clean');
+expect('MX1 a space before the closing $', mx1('where $L(M) = $ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$L\(M\) = \$" has a space just before its closing \$/);
+expect('MX1 a space after the opening $', mx1('where $ x$ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$ x\$" has a space just after its opening \$/);
+expect('MX1 a span broken before its closing $ on the next line', mx1('where $a +\nb\n$ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$a \+ b \$"/);
 
 // CP4: conflicts
 expect('CP4 both versions linked', project(), 'CP4', 'clean');

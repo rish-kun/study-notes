@@ -49,7 +49,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  /* the explanation's 40 percent and the short labels below 380px */
+  /* the explanation's 40 percent */
   container: pinpane / size;
 }
 .pin-pane.is-new {
@@ -135,6 +135,7 @@
 /* tools: labelled text buttons, then Fill height and Unpin on the right */
 .pin-tools {
   flex: none;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -143,7 +144,8 @@
   padding: 0 10px 0 12px;
 }
 .pin-btn {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 30px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -176,16 +178,27 @@
   background: var(--accent-soft);
   color: var(--accent);
 }
+/* long labels, short ones or none: data-labels is chosen from the row's
+   width and its number of icons (lib/pinFit.ts, toolLabels), so the icons
+   at the end always fit (TOC C QA, F3: Keep and Hide past the window's edge
+   at 1280). The label may also shrink, so a font a few px wider than
+   measured truncates a label and never pushes an icon out of the pane. */
+.pin-l,
+.pin-s {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .pin-s {
   display: none;
 }
-@container pinpane (max-width: 379px) {
-  .pin-l {
-    display: none;
-  }
-  .pin-s {
-    display: inline;
-  }
+.pin-tools[data-labels='short'] .pin-l,
+.pin-tools[data-labels='none'] .pin-l,
+.pin-tools[data-labels='none'] .pin-s {
+  display: none;
+}
+.pin-tools[data-labels='short'] .pin-s {
+  display: inline;
 }
 
 .pin-tools-end {

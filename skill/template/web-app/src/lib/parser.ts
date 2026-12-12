@@ -635,7 +635,70 @@ function matchLink(s: string, i: number): { text: string; href: string; end: num
   return { text: s.slice(i + 1, j), href: m[1], end: j + 1 + m[0].length };
 }
 
+// Inline formulas the page shows as raw TeX only because of a space just
+// inside a delimiter: findMathEnd refuses an opening "$" followed by a space
+// and a closing "$" preceded by one ("$ x$", "$L(M) = $", "$ x $"). Scans
+// like parseInline (backslash escapes, code spans, "$$...$$" and good
+// "$...$" are skipped) and returns each such span, from its "$" to the next
+// unescaped "$". A span that starts and ends at a digit ("$5 and $10") is
+// money, not math, and is not returned. Used by check-content.ts (MX1).
+export function mathSlips(s: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length && /[\\`*_$[\]|#:={}]/.test(s[i + 1])) {
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const r = findCodeEnd(s, i);
+      if (r) {
+        i = r[0] + r[1];
+        continue;
+      }
+    }
+    if (ch === '$') {
+      if (s[i + 1] === '$') {
+        const e = s.indexOf('$$', i + 2);
+        if (e !== -1) {
+          i = e + 2;
+          continue;
+        }
+      }
+      const e = findMathEnd(s, i);
+      if (e !== -1) {
+        i = e + 1;
+        continue;
+      }
+      let k = -1;
+      for (let j = i + 1; j < s.length; j++) {
+        if (s[j] === '\\') j++;
+        else if (s[j] === '$') {
+          k = j;
+          break;
+        }
+      }
+      if (k !== -1 && s[k + 1] !== '$' && s.slice(i + 1, k).trim() !== '' && (s[i + 1] === ' ' || s[k - 1] === ' ')) {
+        if (!(/\d/.test(s[i + 1]) && /\d/.test(s[k + 1] || ''))) out.push(s.slice(i, k + 1));
+        i = k + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  return out;
+}
+
+// check-content.ts listens here to see every inline source the parser reads
+// (for mathSlips); null in the app.
+let inlineTap: ((src: string) => void) | null = null;
+export function tapInline(fn: ((src: string) => void) | null): void {
+  inlineTap = fn;
+}
+
 export function parseInline(src: string): Inline[] {
+  if (inlineTap) inlineTap(src);
   const s = src;
   const out: Inline[] = [];
   let buf = '';
@@ -759,29 +822,51 @@ function fracToPlain(tex: string): string {
 // Plain text for math, used for alt text, labels and lengths. Search has its
 // own cleaner (searchIndex.ts).
 export function texToPlain(tex: string): string {
+  // "\{" and "\}" are set braces the reader must see: they are held out of
+  // the brace stripping below as \u0001 and \u0002 and put back at the end
+  // (QA: "\{a^nb^n \mid n \ge 1\}" came out as "\a^nb^n mid n >= 1\").
   return fracToPlain(
     tex
-      .replace(/\\(?:begin|end)\s*\{[^}]*\}(?:\s*\{[^}]*\})?/g, ' ')
       .replace(/\\\\(?:\[[^\]]*\])?/g, ' ')
+      .replace(/\\\{/g, '\u0001')
+      .replace(/\\\}/g, '\u0002')
+      .replace(/\\(?:begin|end)\s*\{[^}]*\}(?:\s*\{[^}]*\})?/g, ' ')
       .replace(/&/g, ' ')
       .replace(/\\[bB]igg?[lr]?\b|\\left\b|\\right\b/g, '')
       .replace(/\\q?quad\b/g, ' '),
   )
     .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname|boldsymbol)\s*\{([^}]*)\}/g, '$1')
-    .replace(/\\implies\b/g, ' => ')
+    .replace(/\\(?:iff|Leftrightarrow)\b/g, ' <=> ')
+    .replace(/\\(?:implies|Rightarrow)\b/g, ' => ')
     .replace(/\\subseteq\b/g, ' subset of ')
+    .replace(/\\notin\b/g, ' not in ')
+    .replace(/\\(?:emptyset|varnothing)\b/g, ' empty set ')
+    .replace(/\\cup\b/g, ' union ')
+    .replace(/\\cap\b/g, ' intersect ')
+    .replace(/\\setminus\b/g, ' minus ')
     .replace(/\\Delta\b/g, ' delta ')
     .replace(/\\sum\b/g, ' sum ')
     .replace(/\\times/g, ' x ')
     .replace(/\\(?:le|leq)\b/g, ' <= ')
     .replace(/\\(?:ge|geq)\b/g, ' >= ')
+    .replace(/\\(?:ne|neq)\b/g, ' != ')
+    .replace(/\\lt\b/g, ' < ')
+    .replace(/\\gt\b/g, ' > ')
+    .replace(/\\mid\b/g, ' | ')
+    .replace(/\\langle\b\s*/g, '<')
+    .replace(/\s*\\rangle\b/g, '>')
+    .replace(/\\(?:ldots|cdots|dots)\b/g, '...')
+    .replace(/\\cdot\b/g, ' · ')
     .replace(/\\oplus/g, ' xor ')
     .replace(/\\(?:to|rightarrow)\b/g, ' to ')
     .replace(/\\approx/g, ' ~ ')
+    .replace(/\\([_%#$|])/g, '$1')
     .replace(/\\[,;:! ]/g, ' ')
     .replace(/\\([a-zA-Z]+)/g, ' $1 ')
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
+    .replace(/\u0001/g, '{')
+    .replace(/\u0002/g, '}')
     .trim();
 }
 

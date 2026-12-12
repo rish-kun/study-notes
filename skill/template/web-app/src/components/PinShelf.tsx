@@ -57,8 +57,8 @@ import {
   unpinAllOrRestore,
 } from '../lib/pins';
 import type { Pin, PinView } from '../lib/pins';
-import { allocStack, fitOne } from '../lib/pinFit';
-import type { Box } from '../lib/pinFit';
+import { allocStack, fitOne, toolLabels } from '../lib/pinFit';
+import type { Box, ToolText } from '../lib/pinFit';
 import { ui, useStore } from '../lib/store';
 import { panelHints } from '../lib/panelHint';
 import { altKey } from '../lib/keys';
@@ -232,6 +232,11 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin, auto, leaving }: PanePr
   const fit = size && st.bw > 0 ? fitOne(st.bw, st.bh, size.w, size.h) : null;
   const canFill = !isGraph && !!fit?.fill; // a graph always fits: no Fill height
   const filled = canFill && pin.fill;
+  // the tool row's labels: long, short or none, so its icons (Fill height,
+  // then Unpin, or Keep and Hide) always stay inside the pane (lib/pinFit.ts)
+  const [toolsRef, tools] = useSize<HTMLDivElement>();
+  const texts: ToolText[] = hasExplain ? ['note', 'large', 'source'] : ['large', 'source'];
+  const toolMode = toolLabels(tools.w, texts, (canFill ? 1 : 0) + (auto ? 2 : 1));
   let box: Box = fit ? { w: fit.w, h: fit.h } : { w: 0, h: 0 };
   if (filled && size) {
     const h = Math.max(0, Math.min(st.h - 12, 2 * size.h));
@@ -271,7 +276,7 @@ function OnePane({ pin, fig, fresh, onFreshEnd, onUnpin, auto, leaving }: PanePr
           </span>
         </span>
       </div>
-      <div className="pin-tools">
+      <div className="pin-tools" ref={toolsRef} data-labels={toolMode}>
         {hasExplain && (
           <button
             type="button"

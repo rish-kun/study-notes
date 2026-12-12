@@ -23,6 +23,8 @@ Additional rules from the build and its browser acceptance:
 - Motion names in `?motion=debug`: `side-panel-slide`, `side-reset`, `pin-in`.
 - Trace-table legend text comes from `config.ui.traceFault` and `config.ui.traceHit` (neutral defaults).
 - Every test build served on a shared origin gets its own storage prefix, or test tabs overwrite each other's pins and sizes.
+- **Fixed note widths (user decision, 2026-12-07; replaces the numbers of A.1 item 4 and A.2).** The notes keep the widths they have without the panel (cards 56em, prose 35em, starting 28px from the left edge), and the panel sits flush right and takes whatever full width cards leave, up to 880px (`P_CAP` in `lib/panelLayout.ts`). That width is both the automatic width (when larger than item 4's) and the narrowest a drag can make it. At medium text in two columns: 390 at 1280, 439 at 1440 (drag range 404 to 771), 644 at 1680, 880 at 1920; three columns are unchanged (512 at 1680, 576 at 1920). Browser checks 3, 8, 16, 20 and 77 of UI_ACCEPTANCE.md.
+- **The slide in Practice and Revise** (UX round 1, finding 7; `lib/slideSync.ts`, `studySlide`). The slide follows the reading only in Notes, so on entering Practice or Revise it is folded away for the visit: the Slides control reads not pressed and the panel stays only for pinned diagrams, else it closes. The first time in the course a toast says how to bring it back; pressing Slides (⌥L) shows it there, reading "Following your reading in Notes", and it stays shown in the other study view until the reader returns to Notes. The Slides setting itself is never changed, so Notes comes back exactly as left. Browser checks 11 and 74.
 
 ### A.2 Earlier rules this design replaced
 
