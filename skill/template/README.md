@@ -567,7 +567,8 @@ byte), the badge (pixels inside its box only, two colours, no blending at
 hop between parts), `searchNorm` (math symbol normaliser, lecture and slide
 aliases), `recapEcho` (answers repeated in a recap row) and `widgetMemoryCore`
 (saved widget inputs) and `parserText` (rule MX1's raw TeX spans, `mathSlips`,
-and the plain text of math, `texToPlain`); run each with `node <file>`. The dark slides have five:
+and the plain text of math, `texToPlain`) and `tryHash` (a `#try:` link opened
+from the address bar); run each with `node <file>`. The dark slides have five:
 `src/lib/slideDark.check.ts` (the transform against golden colours, rim
 tables and hashes in `web-app/scripts/fixtures/slide-dark/golden.json`, its
 contrast tables, the BMP writer), `scripts/slide-dark.check.ts` (the build
