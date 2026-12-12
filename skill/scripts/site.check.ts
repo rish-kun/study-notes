@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { ASK_ADDRESS, ATTACHED_LINE, CONTEXT_MAX, IMAGE_LINE, SITE_PREFS_KEY, STANDARD_TEMPLATE, TEMPLATE_MAX, askFromSection, contextBlock, fillTemplate, linkFor, validateTemplate } from '../template/web-app/src/lib/askCore.ts';
-import { HELPER_DIR, HELPER_ZIP, addSubject, checkSite, helperZip, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, storedZip, subjectIcons } from './site.ts';
+import { HELPER_DIR, HELPER_ZIP, addSubject, checkSite, helperZip, pageCourse, pageIcon, readManifest, removeSubject, renderIndex, setupPrompt, storagePrefixes, storedZip, subjectIcons } from './site.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let pass = 0;
@@ -175,6 +175,41 @@ ok('CLI check exits 0', p.status === 0 && /every check passed/.test(p.stdout), p
   ok('the first page cannot be removed while another continues it', r.errors.some((e) => /continues "arch-a"/.test(e)));
   r = addSubject(repo, 'arch-b', write('Arch_L2.html', page('archbnotes')), { title: 'Architecture', continues: 'none', date: '2026-12-07' });
   ok('continues none clears it', r.errors.length === 0 && readManifest(repo).subjects.find((x) => x.slug === 'arch-b')?.continues === undefined && fs.readFileSync(path.join(repo, 'docs', 'index.html'), 'utf8').includes('href="arch-b/"'));
+}
+
+// a course in parts that carries its course config links itself: one card, no flag to remember
+{
+  const repo4 = path.join(root, 'repo-course');
+  fs.mkdirSync(path.join(repo4, 'skill'), { recursive: true });
+  fs.mkdirSync(path.join(repo4, 'docs'));
+  const parts = '[{label:`Part 1`,site:`../th-a/`,file:`A.html`},{label:`Part 2`,site:`../th-b/`,file:`B.html`},{label:`Part 3`,site:`../th-c/`,file:`C.html`}]';
+  const cpage = (prefix: string, index: number) => page(prefix, `const cfg={docTitle:\`Theory\`,course:{id:\`th\`,name:\`Theory of Computation\`,index:${index},parts:${parts}}};`);
+  const pc = pageCourse(cpage('x', 2));
+  ok('pageCourse reads id, name, index and the part folders', pc?.id === 'th' && pc.name === 'Theory of Computation' && pc.index === 2 && pc.sites.join() === 'th-a,th-b,th-c', JSON.stringify(pc));
+  ok('pageCourse: a page with no course config has none', pageCourse(page('x')) === null);
+  r = addSubject(repo4, 'th-a', write('A.html', cpage('thanotes', 0)), { title: 'Theory of Computation, Part 1', date: '2026-12-12' });
+  ok('the first page of a course must carry the course name as its title', r.errors.some((e) => /--title "Theory of Computation"/.test(e)), r.errors.join('; '));
+  r = addSubject(repo4, 'th-a', write('A.html', cpage('thanotes', 0)), { title: 'Theory of Computation', subtitle: 'Automata to NP', date: '2026-12-12' });
+  ok('add the first page of a course', r.errors.length === 0, r.errors.join('; '));
+  r = addSubject(repo4, 'th-c', write('C.html', cpage('thcnotes', 2)), { title: 'Theory of Computation, Part 3', date: '2026-12-12' });
+  ok('a later page added before the page it follows is refused', r.errors.some((e) => /no subject "th-b"/.test(e)), r.errors.join('; '));
+  r = addSubject(repo4, 'th-b', write('B.html', cpage('thbnotes', 1)), { title: 'Theory of Computation, Part 2', date: '2026-12-12' });
+  ok('the second page links itself without --continues', r.errors.length === 0 && readManifest(repo4).subjects.find((x) => x.slug === 'th-b')?.continues === 'th-a', r.errors.join('; '));
+  r = addSubject(repo4, 'th-c', write('C.html', cpage('thcnotes', 2)), { title: 'Theory of Computation, Part 3', date: '2026-12-12' });
+  ok('the third page links itself to the second', r.errors.length === 0 && readManifest(repo4).subjects.find((x) => x.slug === 'th-c')?.continues === 'th-b', r.errors.join('; '));
+  const home = fs.readFileSync(path.join(repo4, 'docs', 'index.html'), 'utf8');
+  ok('the course is one card with three parts', (home.match(/<li class="card">/g) || []).length === 1 && home.includes('3 parts') && home.includes('download="C.html">Part 3'));
+  r = addSubject(repo4, 'th-c', write('C.html', cpage('thcnotes', 2)), { title: 'Theory of Computation', continues: 'th-a', date: '2026-12-12' });
+  ok('a --continues that contradicts the page is refused', r.errors.some((e) => /follows "th-b"/.test(e)), r.errors.join('; '));
+  r = addSubject(repo4, 'th-x', write('X.html', cpage('thxnotes', 1)), { title: 'Theory', date: '2026-12-12' });
+  ok('a page added under another folder than its course config says is refused', r.errors.some((e) => /own site folder is "th-b"/.test(e)), r.errors.join('; '));
+  ok('check passes on the linked course', checkSite(repo4).errors.length === 0, checkSite(repo4).errors.join('; '));
+  const man = readManifest(repo4);
+  man.subjects = man.subjects.map((x) => (x.slug === 'th-c' ? { ...x, continues: undefined } : x.slug === 'th-a' ? { ...x, title: 'Theory of Computation, Part 1' } : x));
+  fs.writeFileSync(path.join(repo4, 'docs', 'subjects.json'), JSON.stringify(man, null, 2) + '\n');
+  const errs = checkSite(repo4).errors.join('; ');
+  ok('check catches a part shown as a card of its own', /"th-c" is part 3 of the course "Theory of Computation" but is not linked to "th-b"/.test(errs), errs);
+  ok('check catches a first page not titled with the course name', /"th-a" is the first page of the course/.test(errs), errs);
 }
 
 // each card shows its subject's page icon (the first icon link of the page, a data:image/png URI), or favicon.png

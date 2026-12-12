@@ -11,10 +11,13 @@
 //   node <skill>/scripts/site.ts add <slug> <released.html> --title "<title>" [--subtitle "<subtitle>"]
 //        [--expect <sha256 printed by publish.ts>] [--storage-prefix <prefix>] [--date YYYY-MM-DD]
 //        [--continues <slug> | --continues none]
-//        --continues: this page is the next page of subject <slug> (a course split over
-//        several pages). It gets no card of its own on the home page: the first page's
-//        card opens the course and offers every page for saving. Kept on a later add
-//        unless --continues is given again ("none" clears it).
+//        A course split over several pages (notes.config.ts `course`) is one card on the
+//        home page: each later page links itself to the page before it, read from the
+//        course config the page carries, and gets no card of its own; the first page's
+//        card opens the course and offers every page for saving. Its --title must be the
+//        course name and its --subtitle covers the whole course. Add the pages in order.
+//        --continues is only for a page built without a course config: this page is the
+//        next page of subject <slug>. Kept on a later add unless given again ("none" clears it).
 //   node <skill>/scripts/site.ts check
 //   node <skill>/scripts/site.ts list
 //   node <skill>/scripts/site.ts render          # rewrite docs/index.html from the manifest
@@ -242,6 +245,20 @@ export const sha256 = (buf: Buffer) => createHash('sha256').update(buf).digest('
 const KEY_TAIL = String.raw`(?::(?:v1|scroll|sol|pins|panel|figdark|study|slidelink|scroll-lec)\b|-slides\b)`;
 export function storagePrefixes(html: string): string[] {
   return [...new Set([...html.matchAll(new RegExp(String.raw`["'\x60]([a-z][a-z0-9_-]*?)${KEY_TAIL}`, 'g'))].map((m) => m[1]))];
+}
+
+/**
+ * The course a page belongs to, read from the config the build embeds (`course: { id, name, index, parts }`
+ * in notes.config.ts): its id, name, place (0 = first page) and the site folders of its parts in reading
+ * order (`site: "../<slug>/"`). null for a page that is a whole course.
+ */
+export function pageCourse(html: string): { id: string; name: string; index: number; sites: string[] } | null {
+  const q = `["'\\x60]`;
+  const m = new RegExp(String.raw`course:\{id:${q}([^"'\x60]+)${q},name:${q}([^"'\x60]*)${q},index:(\d+)`).exec(html);
+  if (!m) return null;
+  const sites: string[] = [];
+  for (const s of html.slice(m.index, m.index + 50000).matchAll(new RegExp(String.raw`site:${q}\.\./([a-z0-9][a-z0-9-]*)/${q}`, 'g'))) if (!sites.includes(s[1])) sites.push(s[1]);
+  return { id: m[1], name: m[2], index: Number(m[3]), sites };
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -910,7 +927,20 @@ export function addSubject(repo: string, slug: string, file: string, o: AddOptio
     if (owner) r.errors.push(`storage prefix "${prefix}" is already used by subject "${owner.slug}" (${owner.title}); every subject shares one origin, so two would overwrite each other's saved progress. Give this page another storagePrefix, or add it as "${owner.slug}" if it is a new edition of that subject`);
   }
   const old = m.subjects.find((s) => s.slug === slug);
-  const continues = o.continues === undefined ? old?.continues : o.continues === 'none' || o.continues === '' ? undefined : o.continues;
+  // A page of a course in parts links itself to the page before it (from the course config the page
+  // carries), so the course is one card on the home page with no flag to remember.
+  const course = pageCourse(html);
+  const prev = course && course.index > 0 ? course.sites[course.index - 1] : undefined;
+  if (course && course.index > 0 && !prev) r.errors.push(`${path.basename(abs)} is part ${course.index + 1} of the course "${course.name}", but its course config names no site folder for part ${course.index} (course.parts[${course.index - 1}].site, "../<slug>/")`);
+  if (course && course.sites[course.index] && course.sites[course.index] !== slug) r.errors.push(`${path.basename(abs)} says its own site folder is "${course.sites[course.index]}" (course.parts[${course.index}].site), not "${slug}"; add it as "${course.sites[course.index]}" or fix notes.config.ts, or the part switch links break`);
+  if (course && course.index === 0 && o.title.trim() !== course.name) r.errors.push(`${path.basename(abs)} is the first page of the course "${course.name}", so its card stands for the whole course: give it --title "${course.name}" and a --subtitle for the whole course (not "${o.title.trim()}")`);
+  let continuesOpt = o.continues;
+  if (prev) {
+    if (continuesOpt !== undefined && continuesOpt !== prev) r.errors.push(`--continues ${continuesOpt}: the page is part ${course!.index + 1} of "${course!.name}" and follows "${prev}"; leave --continues out (it is set from the page)`);
+    continuesOpt = prev;
+  } else if (course && course.index === 0 && continuesOpt !== undefined && continuesOpt !== 'none' && continuesOpt !== '') r.errors.push(`--continues ${continuesOpt}: the page is the first part of "${course.name}" and continues nothing`);
+  else if (course && course.index === 0) continuesOpt = 'none';
+  const continues = continuesOpt === undefined ? old?.continues : continuesOpt === 'none' || continuesOpt === '' ? undefined : continuesOpt;
   if (continues !== undefined) {
     if (continues === slug) r.errors.push(`--continues ${continues}: a page cannot continue itself`);
     else if (!m.subjects.some((s) => s.slug === continues)) r.errors.push(`--continues ${continues}: no subject "${continues}" in docs/subjects.json (add the first page first)`);
@@ -993,7 +1023,11 @@ export function checkSite(repo: string): Result {
     const h = sha256(buf);
     if (h !== s.sha256) r.errors.push(`subject "${s.slug}": docs/${s.path} has sha256 ${h}, the manifest says ${s.sha256}`);
     if (buf.length !== s.bytes) r.errors.push(`subject "${s.slug}": docs/${s.path} has ${buf.length} bytes, the manifest says ${s.bytes}`);
-    const found = storagePrefixes(buf.toString('utf8'));
+    const html = buf.toString('utf8');
+    const course = pageCourse(html);
+    if (course && course.index > 0 && s.continues !== course.sites[course.index - 1]) r.errors.push(`subject "${s.slug}" is part ${course.index + 1} of the course "${course.name}" but is not linked to "${course.sites[course.index - 1]}", so the home page shows it as a card of its own: add it again with site.ts add (it links itself)`);
+    if (course && course.index === 0 && s.title !== course.name) r.errors.push(`subject "${s.slug}" is the first page of the course "${course.name}" but its card says "${s.title}": add it again with --title "${course.name}" and a subtitle for the whole course`);
+    const found = storagePrefixes(html);
     if (!found.includes(s.storagePrefix)) r.errors.push(`subject "${s.slug}": the page does not use its recorded storage prefix ${s.storagePrefix} (found: ${found.join(', ') || 'none'})`);
     const other = prefixes.get(s.storagePrefix);
     if (other) r.errors.push(`subjects "${other}" and "${s.slug}" share the storage prefix ${s.storagePrefix}`);
