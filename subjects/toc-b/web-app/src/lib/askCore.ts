@@ -852,7 +852,10 @@ export function serialise(root: SNode): string {
   const texOf = (el: SNode): string => {
     const a = annotation(el);
     if (a !== null) return a.trim();
-    const label = has(el, 'math-block') ? attr(el, 'aria-label') : null;
+    // a display formula KaTeX could not draw: its TeX in data-tex (the
+    // aria-label is plain words since TOC C QA round 2; older pages kept the
+    // TeX there)
+    const label = has(el, 'math-block') ? attr(el, 'data-tex') ?? attr(el, 'aria-label') : null;
     return (label || el.textContent || '').trim();
   };
 
