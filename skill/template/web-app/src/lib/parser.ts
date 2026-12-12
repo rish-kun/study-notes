@@ -819,8 +819,14 @@ function fracToPlain(tex: string): string {
   return s;
 }
 
-// Plain text for math, used for alt text, labels and lengths. Search has its
-// own cleaner (searchIndex.ts).
+// Plain text for math, used for alt text, aria labels (a display formula's
+// role="math" name, Render.tsx), headings, the crumb and lengths. Search has
+// its own cleaner (searchIndex.ts). Symbols become words or ASCII ("<=",
+// "union", "for all"); Greek letters stay as their names ("delta", "Gamma";
+// \varepsilon reads "epsilon"), never Unicode letters: a heading's text is
+// also its automatic id (slugify keeps only a to z and digits), so a name
+// keeps every existing id and saved question key, where a Unicode letter
+// would drop out of the id, and screen readers read the name the same way.
 export function texToPlain(tex: string): string {
   // "\{" and "\}" are set braces the reader must see: they are held out of
   // the brace stripping below as \u0001 and \u0002 and put back at the end
@@ -836,9 +842,27 @@ export function texToPlain(tex: string): string {
       .replace(/\\q?quad\b/g, ' '),
   )
     .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname|boldsymbol)\s*\{([^}]*)\}/g, '$1')
+    // "\overline{A_{TM}}" reads "A_TM bar" ("bar", not "complement of": the
+    // same mark is a negated signal or a mean in other subjects)
+    .replace(/\\(?:overline|bar)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_m, x: string) => (/\s/.test(x.trim()) ? ` (${x.trim()}) bar ` : ` ${x.trim()} bar `))
+    .replace(/\\(?:overline|bar)\s+([A-Za-z])/g, ' $1 bar ')
+    // subscripted relations: "\le_m", "\le_{p}", "\leq_{\mathrm{P}}" read "<=_m", "<=_p", "<=_P"
+    .replace(/\\(?:le|leq)\s*_\s*(\{[^{}]*\}|[A-Za-z0-9])/g, (_m, x: string) => ` <=_${x.replace(/[{}\s]/g, '')} `)
+    .replace(/\\(?:ge|geq)\s*_\s*(\{[^{}]*\}|[A-Za-z0-9])/g, (_m, x: string) => ` >=_${x.replace(/[{}\s]/g, '')} `)
+    .replace(/\\var(epsilon|phi|theta|rho|sigma|pi)\b/g, ' $1 ')
+    .replace(/\\sqcup\b/g, ' blank ')
+    .replace(/\\forall\b/g, ' for all ')
+    .replace(/\\exists\b/g, ' there exists ')
+    .replace(/\\(?:lnot|neg)\b/g, ' not ')
+    .replace(/\\(?:land|wedge)\b/g, ' and ')
+    .replace(/\\(?:lor|vee)\b/g, ' or ')
+    .replace(/\\in\b/g, ' in ')
+    .replace(/\\(?:subset|subseteq)\b/g, ' subset of ')
+    .replace(/\\(?:supset|supseteq)\b/g, ' superset of ')
+    .replace(/\\infty\b/g, ' infinity ')
+    .replace(/\\mapsto\b/g, ' maps to ')
     .replace(/\\(?:iff|Leftrightarrow)\b/g, ' <=> ')
     .replace(/\\(?:implies|Rightarrow)\b/g, ' => ')
-    .replace(/\\subseteq\b/g, ' subset of ')
     .replace(/\\notin\b/g, ' not in ')
     .replace(/\\(?:emptyset|varnothing)\b/g, ' empty set ')
     .replace(/\\cup\b/g, ' union ')
@@ -865,6 +889,10 @@ export function texToPlain(tex: string): string {
     .replace(/\\([a-zA-Z]+)/g, ' $1 ')
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
+    .replace(/ ([,;:)\]])/g, '$1')
+    .replace(/([([]) /g, '$1')
+    .replace(/\u0001 /g, '\u0001')
+    .replace(/ \u0002/g, '\u0002')
     .replace(/\u0001/g, '{')
     .replace(/\u0002/g, '}')
     .trim();
