@@ -1,0 +1,268 @@
+% Diagrams-only source for part20 (Lecture 1, Turing Machine: A Mathematical Model).
+% Notes text lives only in web-content/part20.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "tm1-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part20
+% Check the TikZ alone with: tex/build-part.sh part20
+
+\begin{diagram}{tm1-fa-pda-tm}{A finite automaton, a pushdown automaton and a Turing machine compared: finite control, where the input is, the memory and the way the head may move.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.55cm, minimum height=0.55cm, inner sep=0pt},
+  ctrl/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=4pt, minimum width=2.4cm, minimum height=1.0cm, align=center}]
+  % FA
+  \node[font=\sffamily\bfseries\small] at (1.4,3.3) {Finite automaton};
+  \node[ctrl] (fc1) at (1.4,2.2) {finite control};
+  \foreach \i/\s in {0/a,1/a,2/b,3/b} { \node[cell] at (0.4+\i*0.55,0.4) {\s}; }
+  \draw[->, accent, line width=0.8pt] (fc1.south) -- (0.95,0.7);
+  \draw[->, ink, line width=0.7pt] (0.4,-0.25) -- (2.1,-0.25) node[right] {};
+  \node[align=center] at (1.4,-0.75) {reads once,\\left to right};
+  \node[muted, align=center] at (1.4,-1.6) {memory: none\\besides the state};
+  % PDA
+  \begin{scope}[xshift=5.2cm]
+  \node[font=\sffamily\bfseries\small] at (1.4,3.3) {Pushdown automaton};
+  \node[ctrl] (fc2) at (1.0,2.2) {finite control};
+  \foreach \i/\s in {0/a,1/a,2/b,3/b} { \node[cell] at (0.0+\i*0.55,0.4) {\s}; }
+  \draw[->, accent, line width=0.8pt] (fc2.south) -- (0.55,0.7);
+  \draw[->, ink, line width=0.7pt] (0.0,-0.25) -- (1.7,-0.25);
+  \node[align=center] at (0.85,-0.75) {reads once,\\left to right};
+  % stack
+  \foreach \j/\s in {0/Z,1/A,2/A} { \node[cell, fill=amberlight, draw=amber] at (3.3,0.2+\j*0.55) {\s}; }
+  \draw[amber, line width=0.7pt] (3.025,1.575) -- (3.025,2.3);
+  \draw[amber, line width=0.7pt] (3.575,1.575) -- (3.575,2.3);
+  \node[amber, font=\sffamily\small] at (3.3,2.55) {top};
+  \draw[<->, amber, line width=0.7pt] (fc2.east) -- (3.0,1.85);
+  \node[muted, align=center] at (2.2,-1.6) {memory: a stack,\\read at the top only};
+  \end{scope}
+  % TM
+  \begin{scope}[xshift=10.6cm]
+  \node[font=\sffamily\bfseries\small] at (1.9,3.3) {Turing machine};
+  \node[ctrl] (fc3) at (1.6,2.2) {finite control};
+  \foreach \i/\s in {0/a,1/a,2/b,3/b} { \node[cell] at (0.0+\i*0.55,0.4) {\s}; }
+  \foreach \i in {4,5} { \node[cell, fill=fillgray] at (0.0+\i*0.55,0.4) {$\sqcup$}; }
+  \node at (3.75,0.4) {\dots};
+  \draw[->, accent, line width=0.8pt] (fc3.south) -- (1.1,0.7);
+  \draw[<->, ink, line width=0.7pt] (0.0,-0.25) -- (2.75,-0.25);
+  \node[align=center] at (1.4,-0.75) {head moves both ways,\\reads and writes};
+  \node[muted, align=center] at (1.6,-1.6) {memory: the tape itself,\\no end on the right};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-one-move}{One transition $\delta(p, X) = (q, Y, L)$: the machine in state $p$ with the head on $X$, and after the move in state $q$ with $Y$ written and the head one cell to the left.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.62cm, minimum height=0.62cm, inner sep=0pt},
+  st/.style={draw=accent, fill=accentlight, line width=0.8pt, ellipse, minimum width=2.0cm, minimum height=1.1cm}]
+  % before
+  \node[font=\sffamily\bfseries\small] at (1.9,3.2) {Before the move};
+  \node[st] (s1) at (1.2,2.2) {state $p$};
+  \foreach \i in {0,1} { \node[cell, fill=fillgray] at (\i*0.62,0) {}; }
+  \node[cell] at (2*0.62,0) {U};
+  \node[cell] at (3*0.62,0) {X};
+  \node[cell] at (4*0.62,0) {V};
+  \node at (3.6,0) {\dots};
+  \draw[->, accent, line width=0.8pt] (s1.south) .. controls (1.4,1.2) and (1.86,1.0) .. (1.86,0.33);
+  \node[accent] at (2.6,0.9) {head};
+  % arrow
+  \draw[->, line width=1.2pt, muted] (4.3,1.3) -- (5.6,1.3) node[midway, above, ink] {$\delta(p, X) = (q, Y, L)$};
+  % after
+  \begin{scope}[xshift=6.4cm]
+  \node[font=\sffamily\bfseries\small] at (1.9,3.2) {After the move};
+  \node[st] (s2) at (1.2,2.2) {state $q$};
+  \foreach \i in {0,1} { \node[cell, fill=fillgray] at (\i*0.62,0) {}; }
+  \node[cell] at (2*0.62,0) {U};
+  \node[cell, fill=fault, draw=warnred] at (3*0.62,0) {Y};
+  \node[cell] at (4*0.62,0) {V};
+  \node at (3.6,0) {\dots};
+  \draw[->, accent, line width=0.8pt] (s2.south) .. controls (1.2,1.2) and (1.24,1.0) .. (1.24,0.33);
+  \node[accent] at (0.4,0.9) {head};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-start-tape}{The tape at the start for input $ab$ (cells numbered from 0, blanks after the input), and the left end rule: a move to the left from cell 0 leaves the head on cell 0.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.62cm, minimum height=0.62cm, inner sep=0pt},
+  st/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=3pt, inner sep=4pt}]
+  % panel (a)
+  \node[font=\sffamily\bfseries\small, anchor=west] at (-0.3,2.3) {(a) Start, input $ab$};
+  \node[st] (s) at (0,1.4) {$q_0$};
+  \node[cell] at (0,0) {$a$};
+  \node[cell] at (0.62,0) {$b$};
+  \foreach \i in {2,3,4,5} { \node[cell, fill=fillgray] at (\i*0.62,0) {$\sqcup$}; }
+  \node at (4.2,0) {\dots};
+  \foreach \i in {0,...,5} { \node[muted] at (\i*0.62,-0.6) {\i}; }
+  \node[muted, anchor=west] at (4.0,-0.6) {cell};
+  \draw[->, accent, line width=0.8pt] (s.south) -- (0,0.33);
+  % panel (b)
+  \begin{scope}[xshift=7.6cm]
+  \node[font=\sffamily\bfseries\small, anchor=west] at (-0.3,2.3) {(b) After $\delta(p, a) = (q, X, L)$ on cell 0};
+  \node[st] (s2) at (0,1.4) {$q$};
+  \node[cell, fill=accentlight, draw=accent] at (0,0) {$X$};
+  \node[cell] at (0.62,0) {$b$};
+  \foreach \i in {2,3,4} { \node[cell, fill=fillgray] at (\i*0.62,0) {$\sqcup$}; }
+  \node at (3.6,0) {\dots};
+  \foreach \i in {0,...,4} { \node[muted] at (\i*0.62,-0.6) {\i}; }
+  \draw[->, accent, line width=0.8pt] (s2.south) -- (0,0.33);
+  \draw[->, warnred, line width=0.7pt, dashed] (-0.35,0.0) -- (-1.1,0.0);
+  \node[warnred, align=center, anchor=east] at (-0.5,-0.8) {no cell here:\\head stays};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-anbn-plan}{The pairing plan on $aabb$: the tape at the start, after round 1, after round 2, and the final check that only Y's follow the X's.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.62cm, minimum height=0.62cm, inner sep=0pt},
+  mk/.style={cell, fill=accentlight, draw=accent},
+  bl/.style={cell, fill=fillgray}]
+  \foreach \i in {0,...,4} { \node[muted] at (3.0+\i*0.62,0.6) {\i}; }
+  \node[muted, anchor=east] at (2.4,0.6) {cell};
+  % row 1
+  \node[anchor=east] at (2.4,0) {start};
+  \node[cell] at (3.0,0) {a}; \node[cell] at (3.62,0) {a}; \node[cell] at (4.24,0) {b}; \node[cell] at (4.86,0) {b}; \node[bl] at (5.48,0) {$\sqcup$};
+  % row 2
+  \node[anchor=east] at (2.4,-0.9) {after round 1};
+  \node[mk] at (3.0,-0.9) {X}; \node[cell] at (3.62,-0.9) {a}; \node[mk] at (4.24,-0.9) {Y}; \node[cell] at (4.86,-0.9) {b}; \node[bl] at (5.48,-0.9) {$\sqcup$};
+  \node[anchor=west, muted] at (6.0,-0.9) {cell 0 and cell 2 marked};
+  % row 3
+  \node[anchor=east] at (2.4,-1.8) {after round 2};
+  \node[cell] at (3.0,-1.8) {X}; \node[mk] at (3.62,-1.8) {X}; \node[cell] at (4.24,-1.8) {Y}; \node[mk] at (4.86,-1.8) {Y}; \node[bl] at (5.48,-1.8) {$\sqcup$};
+  \node[anchor=west, muted] at (6.0,-1.8) {cell 1 and cell 3 marked};
+  % row 4
+  \node[anchor=east] at (2.4,-2.7) {check};
+  \node[cell] at (3.0,-2.7) {X}; \node[cell] at (3.62,-2.7) {X}; \node[cell, fill=oklight, draw=okgreen] at (4.24,-2.7) {Y}; \node[cell, fill=oklight, draw=okgreen] at (4.86,-2.7) {Y}; \node[cell, fill=oklight, draw=okgreen] at (5.48,-2.7) {$\sqcup$};
+  \node[anchor=west, okgreen] at (6.0,-2.7) {no a left; only Y's, then a blank: accept};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-anbn-stages}{The $a^nb^n$ machine as the slides build it: (a) one round, Slides 8 to 12; (b) the loops that later rounds need, Slides 13 and 14; (c) the final check, Slides 15 to 17. New arrows of each stage are blue.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  old/.style={->, ink, line width=0.7pt},
+  new/.style={->, accent, line width=1.0pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  % panel (a)
+  \node[font=\sffamily\bfseries\small, anchor=west] at (-0.8,2.75) {(a) One round, Slides 8 to 12};
+  \node[st] (A) at (0,0) {A}; \node[st] (B) at (2.6,0) {B}; \node[st] (C) at (5.2,0) {C};
+  \draw[old] (-0.9,0) -- (A);
+  \draw[new] (A) -- node[lb, above, accent] {a, X, R} (B);
+  \draw[new] (B) -- node[lb, above, accent] {b, Y, L} (C);
+  \draw[new] (B) to[out=60, in=120, looseness=6] node[lb, above, accent] {a, a, R} (B);
+  \draw[new] (C) to[out=60, in=120, looseness=6] node[lb, above, accent] {a, a, L} (C);
+  \draw[new] (C.south) -- ++(0,-0.6) -| node[lb, pos=0.25, below, accent] {X, X, R} (A.south);
+  % panel (b)
+  \begin{scope}[xshift=7.8cm]
+  \node[font=\sffamily\bfseries\small, anchor=west] at (-0.8,2.75) {(b) Later rounds, Slides 13 and 14};
+  \node[st] (A) at (0,0) {A}; \node[st] (B) at (2.6,0) {B}; \node[st] (C) at (5.2,0) {C};
+  \draw[old] (-0.9,0) -- (A);
+  \draw[old] (A) -- node[lb, above] {a, X, R} (B);
+  \draw[old] (B) -- node[lb, above] {b, Y, L} (C);
+  \draw[old] (B) to[out=60, in=120, looseness=6] (B);
+  \node[lb, align=center] at (2.6,1.4) {a, a, R\\\textcolor{accent}{Y, Y, R}};
+  \draw[old] (C) to[out=60, in=120, looseness=6] (C);
+  \node[lb, align=center] at (5.2,1.4) {a, a, L\\\textcolor{accent}{Y, Y, L}};
+  \draw[old] (C.south) -- ++(0,-0.6) -| node[lb, pos=0.25, below] {X, X, R} (A.south);
+  \end{scope}
+  % panel (c)
+  \begin{scope}[xshift=3.9cm, yshift=-6.6cm]
+  \node[font=\sffamily\bfseries\small, anchor=west] at (-2.4,4.6) {(c) The final check, Slides 15 to 17};
+  \node[st] (A) at (0,0) {A}; \node[st] (B) at (2.6,0) {B}; \node[st] (C) at (5.2,0) {C};
+  \node[st] (D) at (0,1.9) {D}; \node[acc] (E) at (0,3.8) {E};
+  \draw[old] (-0.9,0) -- (A);
+  \draw[old] (A) -- node[lb, above] {a, X, R} (B);
+  \draw[old] (B) -- node[lb, above] {b, Y, L} (C);
+  \draw[old] (B) to[out=60, in=120, looseness=6] (B);
+  \node[lb, align=center] at (2.6,1.4) {a, a, R\\Y, Y, R};
+  \draw[old] (C) to[out=60, in=120, looseness=6] (C);
+  \node[lb, align=center] at (5.2,1.4) {a, a, L\\Y, Y, L};
+  \draw[old] (C.south) -- ++(0,-0.6) -| node[lb, pos=0.25, below] {X, X, R} (A.south);
+  \draw[new] (A) -- node[lb, right, accent] {Y, Y, R} (D);
+  \draw[new] (D) to[out=150, in=210, looseness=6] node[lb, left=3pt, accent] {Y, Y, R} (D);
+  \draw[new] (D) -- node[lb, right, accent] {$\sqcup$, $\sqcup$, R} (E);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-anbn-machine}{The finished machine for $\{a^nb^n \mid n \ge 1\}$ from Slide 18: the transition diagram with states A to E, and the transition table beside it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  ed/.style={->, ink, line width=0.7pt},
+  ea/.style={->, accent, line width=1.0pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st, draw=accent, fill=accentlight] (A) at (0,0) {A}; \node[st] (B) at (2.5,0) {B}; \node[st] (C) at (5.0,0) {C};
+  \node[st] (D) at (0,1.9) {D}; \node[acc] (E) at (0,3.8) {E};
+  \draw[ed] (-0.9,0) -- (A);
+  \draw[ea] (A) -- node[lb, above, accent] {a, X, R} (B);
+  \draw[ed] (B) -- node[lb, above] {b, Y, L} (C);
+  \draw[ed] (B) to[out=60, in=120, looseness=6] (B);
+  \node[lb, align=center] at (2.5,1.4) {a, a, R\\Y, Y, R};
+  \draw[ed] (C) to[out=60, in=120, looseness=6] (C);
+  \node[lb, align=center] at (5.0,1.4) {a, a, L\\Y, Y, L};
+  \draw[ed] (C.south) -- ++(0,-0.6) -| node[lb, pos=0.25, below] {X, X, R} (A.south);
+  \draw[ea] (A) -- node[lb, right, accent] {Y, Y, R} (D);
+  \draw[ed] (D) to[out=150, in=210, looseness=6] node[lb, left=3pt] {Y, Y, R} (D);
+  \draw[ed] (D) -- node[lb, right] {$\sqcup$, $\sqcup$, R} (E);
+  % table
+  \node[anchor=west, inner sep=0pt] at (5.75,1.6) {%
+    \renewcommand{\arraystretch}{1.25}%
+    \begin{tabular}{|l|l|l|l|l|l|}
+    \hline
+    \textbf{State} & \textbf{a} & \textbf{b} & \textbf{X} & \textbf{Y} & $\sqcup$ \\
+    \hline
+    \rowcolor{accentlight} $\to$ A & B, X, R & Halt & Halt & D, Y, R & Halt \\
+    \hline
+    B & B, a, R & C, Y, L & Halt & B, Y, R & Halt \\
+    \hline
+    C & C, a, L & Halt & A, X, R & C, Y, L & Halt \\
+    \hline
+    D & Halt & Halt & Halt & D, Y, R & E, $\sqcup$, R \\
+    \hline
+    E & Halt & Halt & Halt & Halt & Halt \\
+    \hline
+    \end{tabular}};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-outcomes}{The three ways a run of a TM can end (accept, reject, loop), what a halting TM allows, and the two classes of languages defined from them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, inner sep=5pt, align=center}]
+  \node (w) at (0,0) {input $w$};
+  \node[box, fill=accentlight, draw=accent, minimum width=1.4cm, minimum height=1.0cm] (M) at (2.2,0) {$M$};
+  \draw[->, line width=0.7pt] (w) -- (M);
+  \node[box, fill=oklight, draw=okgreen] (acc) at (5.6,1.3) {accept: enters $q_A$};
+  \node[box, fill=warnlight, draw=warnred] (rej) at (5.6,0) {reject: enters $q_R$};
+  \node[box, fill=fillgray, draw=muted, dashed] (lp) at (5.6,-1.3) {loop: never halts};
+  \draw[->, okgreen, line width=0.9pt] (M.east) -- (acc.west);
+  \draw[->, warnred, line width=0.9pt] (M.east) -- (rej.west);
+  \draw[->, muted, line width=0.9pt, dashed] (M.east) -- (lp.west);
+  \node[box, align=left] at (3.6,-2.7) {$L(M)$ = the strings on the green arrow only;\\rejected and looping strings are outside it};
+  % right side
+  \node[font=\sffamily\bfseries\small, anchor=west] at (8.3,2.1) {Which runs can happen};
+  \node[box, anchor=west, align=left, text width=6.6cm] at (8.3,0.95) {\textbf{Any TM}: accept, reject or loop.\\ $L$ is \textbf{Turing recognizable} if $L = L(M)$ for some TM $M$.};
+  \node[box, anchor=west, align=left, text width=6.6cm] (h) at (8.3,-0.95) {\textbf{Halting TM}: accept or reject only.\\ $L$ is \textbf{decidable} if $L = L(M)$ for some halting TM $M$.};
+  \node[muted, anchor=west] (l2) at (8.5,-2.1) {loop};
+  \draw[muted, line width=0.7pt, dashed, ->] (9.2,-2.1) -- (10.4,-2.1);
+  \draw[warnred, line width=1.0pt] (8.45,-2.35) -- (10.5,-1.85);
+  \node[warnred, anchor=west] at (10.7,-2.1) {cannot happen};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm1-m2}{Machine $M_2$ over $\{0, 1\}$: start state $q_0$, a second state $q_1$, the accept state $q_A$ and the reject state $q_R$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  ed/.style={->, ink, line width=0.7pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (4.2,0) {$q_1$};
+  \node[acc] (qa) at (0,-2.6) {$q_A$};
+  \node[st] (qr) at (4.2,-2.6) {$q_R$};
+  \draw[ed] (-1.0,0) -- (q0);
+  \draw[ed] (q0) to[out=60, in=120, looseness=6] node[lb, above] {0, 0, R} (q0);
+  \draw[ed] (q0) to[bend left=25] node[lb, above] {1, 1, L} (q1);
+  \draw[ed] (q1) to[bend left=25] node[lb, below] {0, 0, R} (q0);
+  \draw[ed] (q0) -- node[lb, left] {$\sqcup$, $\sqcup$, R} (qa);
+  \draw[ed] (q1) -- node[lb, right, align=left] {1, 1, R\\$\sqcup$, $\sqcup$, R} (qr);
+\end{tikzpicture}
+\end{diagram}

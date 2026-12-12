@@ -1,0 +1,34 @@
+{
+ "skip": {
+  "DC1-2": "outline (agenda) slide; its three items are the headings of this chapter"
+ },
+ "titles": {
+  "TM2-11": "Equal 0s and 1s machine, continued",
+  "TM3-20": "Example NTM",
+  "TM3-21": "Configuration graphs of a DTM and an NTM",
+  "UD2-9": "The general pattern of a reduction",
+  "CX2-15": "Relationship between complexity classes",
+  "TM1-8": "The a^n b^n machine built step by step (1 of 10)",
+  "TM1-9": "The a^n b^n machine built step by step (2 of 10)",
+  "TM1-10": "The a^n b^n machine built step by step (3 of 10)",
+  "TM1-11": "The a^n b^n machine built step by step (4 of 10)",
+  "TM1-12": "The a^n b^n machine built step by step (5 of 10)",
+  "TM1-13": "The a^n b^n machine built step by step (6 of 10)",
+  "TM1-14": "The a^n b^n machine built step by step (7 of 10)",
+  "TM1-15": "The a^n b^n machine built step by step (8 of 10)",
+  "TM1-16": "The a^n b^n machine built step by step (9 of 10)",
+  "TM1-17": "The a^n b^n machine built step by step (10 of 10)",
+  "TM3-7": "Two tape palindrome machine, build step 1 of 8",
+  "TM3-8": "Two tape palindrome machine, build step 2 of 8",
+  "TM3-9": "Two tape palindrome machine, build step 3 of 8",
+  "TM3-10": "Two tape palindrome machine, build step 4 of 8",
+  "TM3-11": "Two tape palindrome machine, build step 5 of 8",
+  "TM3-12": "Two tape palindrome machine, build step 6 of 8",
+  "TM3-13": "Two tape palindrome machine, build step 7 of 8",
+  "TM3-14": "Two tape palindrome machine, build step 8 of 8",
+  "TM3-17": "DTM against NTM transitions",
+  "TM3-22": "Configuration graph of an NTM fragment",
+  "TM3-31": "Composite numbers NTM, guessing phase",
+  "TM3-32": "Composite numbers NTM, checking phase"
+ }
+}

@@ -1,0 +1,373 @@
+/* slide-window.css: owned by WP-S4. The separate slides window (?deck=1):
+   the slide as large as the window allows at its deck's own aspect (4:3
+   or A4 landscape), centred on the page background, and one quiet bar under it (scrubber, number, state, tools).
+   Everything is scoped to .sw and the debug overlay .sw-debug; the shared
+   pieces (scrubber, image layers, pips, Follow reading) keep their sl-
+   styles from slides.css. No new tokens. */
+
+.sw {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+.sw-area {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-height: 0;
+}
+
+/* the slide box is sized and placed in whole pixels by SlideWindow.tsx */
+.sw-slide {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--surface-2); /* SP5: a quiet frame until the slide paints */
+  box-shadow: 0 0 0 1px var(--border);
+}
+/* SP5: before the window is measured, the same frame at the deck's shape,
+   centred with 24px around it */
+.sw-frame-box {
+  position: absolute;
+  inset: 24px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.sw-slide.sw-frame {
+  position: static;
+  width: min(100cqw, calc(100cqh * var(--sw-ar, 1.3333)));
+  aspect-ratio: var(--sw-ar, 1.3333);
+}
+.sw-slide .sl-imgbox {
+  transition: opacity var(--dur-2) var(--ease-std);
+}
+.sw-slide.is-dim .sl-imgbox {
+  opacity: 0.45;
+}
+/* the image is drawn at the box size (the box has the slide's aspect, in
+   whole pixels): one smooth scale of the 1200 x 900 or 1280 x 905 source */
+.sw-slide .sl-img {
+  image-rendering: auto;
+}
+.sw[data-idle] .sw-area {
+  cursor: none;
+}
+
+.sw-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- the banner
+   Says plainly when this window is not linked to the notes. */
+
+.sw-banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(640px, calc(100% - 32px));
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  animation: sw-banner-in var(--dur-2) var(--ease-out) backwards;
+}
+.sw-banner-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sw-banner-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.sw-banner-dot,
+.sw-link-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.sw-banner[data-status='connecting'] .sw-banner-dot,
+.sw-link[data-status='connecting'] .sw-link-dot {
+  background: var(--text-muted);
+}
+.sw-banner[data-status='released'] .sw-banner-dot,
+.sw-link[data-status='released'] .sw-link-dot {
+  background: var(--text-muted);
+}
+.sw-link[data-status='linked'] .sw-link-dot {
+  background: var(--ok);
+}
+
+@keyframes sw-banner-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------- the full screen hint
+   Shown when the browser refuses full screen: one calm line with the
+   browser's own way, near the bar, gone after a few seconds or on OK. */
+
+.sw-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  animation: sw-banner-in var(--dur-2) var(--ease-out) backwards;
+}
+
+/* ------------------------------------------------------- the key list */
+
+.sw-keys {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: calc(100% - 32px);
+  padding: 10px 14px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 0.84rem;
+  animation: sw-banner-in var(--dur-2) var(--ease-out) backwards;
+}
+.sw-keys table {
+  border-collapse: collapse;
+}
+.sw-keys td {
+  padding: 4px 0;
+  vertical-align: baseline;
+}
+.sw-keys .sw-keys-k {
+  padding-right: 16px;
+  white-space: nowrap;
+}
+.sw-keys-or {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.sw-keys-note {
+  max-width: 34em;
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* ------------------------------------------------------------- the bar */
+
+.sw-bar {
+  flex: none;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 2px 0 12px;
+}
+.sw-bar .sl-scrub {
+  height: 16px;
+}
+.sw-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.sw-num {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sw-num .sl-lec {
+  font-size: 0.78rem;
+}
+.sw-mid {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sw-state,
+.sw-sec {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sw-state {
+  color: var(--text);
+}
+.sw-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-right: -6px;
+}
+.sw-tools .sl-tool:focus-visible,
+.sw-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  margin-right: 6px;
+  padding: 0 9px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.sw-link[data-status='linked'] {
+  cursor: default;
+}
+.sw-link:not([data-status='linked']):hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+/* "Original" on a dark slide (components/SlideTone.tsx), as tall as the link status beside it */
+.sw-tools .sl-orig {
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+}
+
+/* small windows: the status keeps its dot, the words go */
+@media (max-width: 620px) {
+  .sw-link-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sw-sec {
+    display: none;
+  }
+}
+
+.sw-empty {
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------- debug overlay */
+
+.sw-debug {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  max-width: min(440px, calc(100vw - 20px));
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font: 11px/1.45 var(--font-mono);
+  pointer-events: none;
+}
+.sw-debug-head {
+  margin-bottom: 2px;
+}
+.sw-debug table {
+  margin: 6px 0;
+  border-collapse: collapse;
+}
+.sw-debug :is(th, td) {
+  padding: 1px 8px 1px 0;
+  text-align: left;
+  font-weight: 400;
+}
+.sw-debug th {
+  color: var(--text-muted);
+}
+.sw-debug tr[data-ok] td:first-child {
+  color: var(--ok);
+  font-weight: 700;
+}
+.sw-debug-log {
+  color: var(--text-muted);
+  white-space: pre;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-slide .sl-imgbox {
+    transition: none;
+  }
+  .sw-banner,
+  .sw-hint,
+  .sw-keys {
+    animation: none;
+  }
+}
+
+@media print {
+  .sw-bar,
+  .sw-banner,
+  .sw-hint,
+  .sw-keys,
+  .sw-debug {
+    display: none;
+  }
+}

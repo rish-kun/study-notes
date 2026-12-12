@@ -1,0 +1,257 @@
+{
+  "t29": {
+    "text": "Turing machines: the model, transition function, formal definition, designing TMs, representation",
+    "units": [
+      "TM1"
+    ],
+    "module": "Turing machines",
+    "sections": [
+      "tm1-anbn-build",
+      "tm1-anbn-machine",
+      "tm1-anbn-table",
+      "tm1-delta-tape",
+      "tm1-formal-definition",
+      "tm1-model",
+      "tm1-seven-tuple"
+    ]
+  },
+  "t30": {
+    "text": "Configurations of a TM, standard configurations, recursive (decidable) and recursively enumerable (Turing recognizable) languages",
+    "units": [
+      "TM2"
+    ],
+    "module": "Turing machines",
+    "sections": [
+      "tm2-accept-reject-sequences",
+      "tm2-config-example",
+      "tm2-configurations",
+      "tm2-recap-languages",
+      "tm2-standard-configs",
+      "tm2-uqv-picture"
+    ]
+  },
+  "t31": {
+    "text": "Multitape Turing machines and their equivalence with single tape TMs; two stack and queue machines",
+    "units": [
+      "TM3"
+    ],
+    "module": "Turing machines",
+    "sections": [
+      "tm3-multitape",
+      "tm3-palindrome",
+      "tm3-queue",
+      "tm3-single-tape-sim",
+      "tm3-two-stack"
+    ]
+  },
+  "t32": {
+    "text": "Non-deterministic Turing machines, configuration graphs, equivalence of deterministic and non-deterministic TMs",
+    "units": [
+      "TM3"
+    ],
+    "module": "Turing machines",
+    "sections": [
+      "tm3-bfs",
+      "tm3-composite",
+      "tm3-config-graphs",
+      "tm3-ntm",
+      "tm3-ntm-accept",
+      "tm3-ntm-equivalence",
+      "tm3-ntm-outcomes"
+    ]
+  },
+  "t33": {
+    "text": "Machine encodings and the universal Turing machine",
+    "units": [
+      "DC1"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "dc1-encodings",
+      "dc1-machine-h",
+      "dc1-universal-tm"
+    ]
+  },
+  "t34": {
+    "text": "Decidable problems about regular and context-free languages: A_DFA, A_NFA, A_REX, E_DFA, EQ_DFA, A_CFG, E_CFG, EQ_CFG",
+    "units": [
+      "DC1"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "dc1-acfg",
+      "dc1-adfa",
+      "dc1-anfa",
+      "dc1-arex",
+      "dc1-decidable-languages",
+      "dc1-ecfg",
+      "dc1-edfa",
+      "dc1-eqcfg",
+      "dc1-eqdfa"
+    ]
+  },
+  "t35": {
+    "text": "Closure properties of decidable and Turing recognizable languages",
+    "units": [
+      "DC2"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "dc2-complement-decidable",
+      "dc2-complement-recognizable",
+      "dc2-complement-theorem",
+      "dc2-concatenation",
+      "dc2-intersection",
+      "dc2-parallel",
+      "dc2-union-decidable",
+      "dc2-union-recognizable"
+    ]
+  },
+  "t36": {
+    "text": "Unrestricted (type 0) grammars",
+    "units": [
+      "DC2"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "dc2-anbncn-grammar",
+      "dc2-grammar-tm-equivalence",
+      "dc2-second-grammar",
+      "dc2-unrestricted-grammars"
+    ]
+  },
+  "t37": {
+    "text": "Church-Turing thesis",
+    "units": [
+      "UD1"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "ud1-church-turing"
+    ]
+  },
+  "t38": {
+    "text": "Diagonalization, a non Turing recognizable language, undecidability of A_TM and the halting problem",
+    "units": [
+      "UD1"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "ud1-atm-complement",
+      "ud1-atm-undecidable",
+      "ud1-diagonalization",
+      "ud1-halting-problem",
+      "ud1-halting-proof",
+      "ud1-ld-proof"
+    ]
+  },
+  "t39": {
+    "text": "TMs with output, computable functions, mapping reductions and proving problems undecidable by reduction",
+    "units": [
+      "UD2"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "ud2-contm",
+      "ud2-eqtm",
+      "ud2-etm",
+      "ud2-mapping-reduction",
+      "ud2-reduction-corollary",
+      "ud2-regtm",
+      "ud2-tm-output"
+    ]
+  },
+  "t40": {
+    "text": "Properties of languages and Rice's theorem with its proof and applications",
+    "units": [
+      "UD3"
+    ],
+    "module": "Computability and decidability",
+    "sections": [
+      "ud3-applications",
+      "ud3-case-1",
+      "ud3-case-2",
+      "ud3-properties",
+      "ud3-rices-theorem"
+    ]
+  },
+  "t41": {
+    "text": "Running time of a TM, time and space complexity classes for deterministic and non-deterministic TMs",
+    "units": [
+      "CX1"
+    ],
+    "module": "Complexity of classes",
+    "sections": [
+      "cx1-classes",
+      "cx1-definitions",
+      "cx1-nondeterministic",
+      "cx1-possible-efficient",
+      "cx1-running-time",
+      "cx1-steps"
+    ]
+  },
+  "t42": {
+    "text": "The classes P, NP (verifier definition) and Co-NP; certificates for graph isomorphism and clique",
+    "units": [
+      "CX1"
+    ],
+    "module": "Complexity of classes",
+    "sections": [
+      "cx1-clique-certificate",
+      "cx1-co-np",
+      "cx1-graph-isomorphism",
+      "cx1-p-and-np",
+      "cx1-verifiers"
+    ]
+  },
+  "t43": {
+    "text": "Polynomial time reductions, NP-complete and NP-hard problems",
+    "units": [
+      "CX2"
+    ],
+    "module": "Complexity of classes",
+    "sections": [
+      "cx2-classes",
+      "cx2-np-complete",
+      "cx2-np-hard",
+      "cx2-theorem-1",
+      "cx2-theorem-2"
+    ]
+  },
+  "t44": {
+    "text": "Satisfiability, the Cook-Levin theorem, SAT and 3SAT, further NP-complete problems",
+    "units": [
+      "CX2"
+    ],
+    "module": "Complexity of classes",
+    "sections": [
+      "cx2-3cnf",
+      "cx2-formulas",
+      "cx2-ind-set",
+      "cx2-sat",
+      "cx2-sat-clique-proof",
+      "cx2-sat-np",
+      "cx2-sat-to-clique"
+    ]
+  },
+  "t46": {
+    "text": "Random access Turing machines (handout L24 to L26; Lewis and Papadimitriou 4.3)",
+    "units": [
+      "TM3"
+    ],
+    "module": "Turing Machine",
+    "sections": [
+      "tm3-ram"
+    ]
+  },
+  "t47": {
+    "text": "Primitive recursive and mu-recursive functions (handout L29, L30; Lewis and Papadimitriou 4.7)",
+    "units": [
+      "DC2"
+    ],
+    "module": "Turing Machine",
+    "sections": [
+      "dc2-recursive-functions"
+    ]
+  }
+}

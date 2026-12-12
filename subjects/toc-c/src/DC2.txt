@@ -1,0 +1,182 @@
+Closure Properties of Decidable and
+  Turing Recognizable Languages
+    Union for Decidable Languages
+
+    Decidable languages are closed under union
+     • Suppose L1 and L2 are two decidable languages accepted by halting TMs M1
+       and M2 respectively.
+     • The machine M for L1 ∪ L2 will be designed as follows:
+
+    Given an input x, simulate M1 on x.
+    If M1 accepts then accept, else simulate M2 on x. If M2 accepts
+    then accept else reject.
+     • Hence, L(M) = L1 ∪ L2
+                       start equation union
+
+
+
+
+                                              CS F351 Theory of Computation
+2
+    Union for Turing Recognizable Languages
+
+    Now suppose L1 and L2 are two Turing recognizable languages
+    accepted by TMs M1 and M2 respectively.
+     • Since L1 and L2 are Turing recognizable languages, therefore for strings that
+       do not belong to these languages, the corresponding machines may not even
+       halt.
+
+    The previous design of machine will not work because we can
+    have a scenario where M2 accepts x but M1 loops forever.
+
+
+                                  CS F351 Theory of Computation
+3
+    Union for Turing Recognizable Languages...
+
+    Design of Machine M: Simultaneously simulate M1 and M2 on
+    input x.
+     • In other words, we design a machine M that executes one step of M1, followed by
+       one step of M2, then again one step of M1 and so on.
+
+    If either M1 or M2 accept x then M must accept.
+    If both reject, then M should reject.
+     • Similarly, if one machine rejects and another machine goes into an infinite loop,
+       then machine M must go into an infinite loop.
+     • Hence, L(M) = L1 ∪ L2
+                        start equation union
+
+
+
+
+                                               CS F351 Theory of Computation
+4
+Concatenation for Turing Recognizable Languages
+
+    Suppose L1 and L2 are two Turing recognizable languages accepted by
+    TMs M1 and M2 respectively.
+    The design of TM M for input x is as follows
+     • Non-deterministically partition x = x1 x2
+
+    Simulate M1 on x1. If M1 rejects, then reject
+    if M1 accepts then simulate M2 on x2.
+    if M2 accepts then accept else reject.
+     • Hence L(M) = L1. L2
+5
+                                      CS F351 Theory of Computation
+    Intersection for Turing Recognizable Languages
+
+    Suppose L1 and L2 are two turing recognizable languages via TMs
+    M1 and M2 respectively.
+    The design of TM M on input x is as follows:
+     • Simulate M1 on x. If M1 rejects, then reject.
+
+    If M1 accepts, then simulate M2 on x, if M2 accepts then accept, else
+    reject.
+
+     • Hence, L(M) = L1 ∩ L2
+                       start equation intersection
+
+
+
+
+                                                     CS F351 Theory of Computation
+6
+    Complement under Decidable Languages
+
+    Assume L is decidable via a halting TM M
+    The design of M` is as follows:
+     • For input x, simulate M on x.
+
+
+    If M accepts then reject else accept.
+
+     • Hence L(M`) = L`
+                               CS F351 Theory of Computation
+7
+    Complement under Turing Recognizable Languages
+
+
+    Turing recognizable languages are not closed
+    under complement operation.
+
+
+    Theorem: A language L is decidable if both L and
+    L` are Turing recognizable.
+
+                          CS F351 Theory of Computation
+8
+    Proof Idea
+
+    If L is decidable then it is Turing recognizable. Moreover, since decidable
+    languages are closed under complement, L` is also Turing recognizable.
+     • Suppose L is Turing recognizable via a TM M and L is Turing recognizable via a TM M`
+
+    Given an input x, simulate x on both the machines M and M`
+    simultaneously
+     • If M accepts then accept and if M` accepts then reject.
+     • Observe that since the string x either belongs to L` or L therefore one of the two machines
+       must accept x.
+
+
+                                       CS F351 Theory of Computation
+9
+     Unrestricted Grammars (Type 0 Grammars)
+
+     G = (Σ,V,S,P), where
+
+      • Σ is the set of terminal symbols,
+      • V is the set of non-terminal/variable symbols (V ∩ Σ = ∅),
+                                                              start equation empty set
+
+
+
+
+      • S ∈ V is the start symbol, and
+      • P is a finite set of rules or productions.
+
+     Each production is of the form α → β for any α, β ∈ (V ∪ Σ)*
+     with α containing at least one non-terminal symbol.
+      • Such a production can also be written as γAδ → β for any β, γ, δ ∈ (V ∪Σ)* ,
+        and for any A ∈ V.
+
+10
+     Example
+     Design an unrestricted grammar for the following language
+     L = {anbncn | n > 0}.
+
+     S`→FS
+     S→ABCS | ABC
+     CA→AC, BA→AB, CB→BC
+     A→a
+     aA→aa, aB→ab, bB→bb, bC→bc, cC→cc
+     FA→a
+
+11
+     More Examples……
+     Design an unrestricted grammar for the following language
+     L = {anwnan | w= {a,b}+ n > 0}.
+
+     S`→ FS
+     S→ABCS|ABC
+     CA→AC
+     BA→AB
+     CB→BC
+     FA→ a, aA→ aa
+     aB→aa, aB→ab
+     bB→ba, bB→bb
+     bC→ba, aC→aa
+
+12
+     Summary
+
+     Given an unrestricted grammar G, there exists a
+     Turing machine M such that L (M) = L (G).
+
+
+     Given a Turing machine M, there exists an
+     unrestricted grammar G such that L (G) = L (M).
+
+
+13
+

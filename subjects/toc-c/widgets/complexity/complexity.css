@@ -1,0 +1,126 @@
+/* Styles of the complexity pack. Builds on the app's widgets.css (w-root,
+   w-chart-box, w-work, w-legend, w-key and so on); every class here carries
+   the prefix w-sc- and every colour comes from the shared tokens, so the
+   graph reads in the light and the dark theme. Marks never rely on colour
+   alone: picked vertices are filled and bold, a false clause is dashed, a
+   true literal is underlined in the formula. */
+
+.w-sc-formula {
+  margin: 0;
+  font-size: var(--t-ui);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.w-sc-clause {
+  white-space: nowrap;
+}
+.w-sc-clause-false {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: var(--r-xs);
+  outline: 1px dashed var(--warn);
+  outline-offset: 1px;
+}
+.w-sc-lit-true {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ok);
+}
+
+.w-sc-assign {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.w-sc-box {
+  display: flex;
+  justify-content: center;
+}
+.w-sc-svg {
+  display: block;
+}
+
+.w-sc-group {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.w-sc-group-false {
+  fill: var(--warn-soft);
+  stroke: var(--warn);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.w-sc-clabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  fill: var(--text-muted);
+}
+
+.w-sc-edge {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+.w-sc-edge-on {
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 1;
+  stroke-linecap: round;
+}
+
+.w-sc-v {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+}
+.w-sc-v-true {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+  stroke-width: 2;
+}
+.w-sc-v-false {
+  stroke: var(--warn);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.5;
+}
+.w-sc-v-picked {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.w-sc-vlabel {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  fill: var(--text);
+  pointer-events: none;
+}
+.w-sc-vlabel-on {
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+
+.w-sc-key-true {
+  background: var(--ok-soft);
+  box-shadow: inset 0 0 0 2px var(--ok);
+  border-radius: 50%;
+}
+.w-sc-key-picked {
+  background: var(--accent);
+  border-radius: 50%;
+}
+.w-sc-key-false {
+  background: var(--warn-soft);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+.w-sc .w-work p {
+  margin: 0;
+}
+.w-sc .w-work p + p {
+  margin-top: 0.35rem;
+}

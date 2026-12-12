@@ -1,0 +1,1995 @@
+{
+ "version": 1,
+ "course": {
+  "code": "CS F351",
+  "title": "Theory of Computation",
+  "folder": "/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC",
+  "unitWord": "Lecture"
+ },
+ "exam": {
+  "target": "Comprehensive",
+  "scope": "whole course, all 29 decks",
+  "components": [
+   {
+    "name": "Quizzes 1 to 3",
+    "percent": 30
+   },
+   {
+    "name": "Mid Sem Exam",
+    "percent": 30
+   },
+   {
+    "name": "Comprehensive Exam",
+    "percent": 40
+   }
+  ]
+ },
+ "sources": [
+  {
+   "id": "s00",
+   "file": "CS_F351_1314_b012de8a-ae02-4abf-bda2-b556412569fd-786c1838-f5dc-4c43-a085-d004fcd12903.pdf",
+   "md5": "fa933fa6635bf08275e77c7f607ff650",
+   "role": "syllabus",
+   "pages": 4
+  },
+  {
+   "id": "s01",
+   "file": "Lec 1-3.pdf",
+   "md5": "59a75b19f31255a6ce954a17a4c4e942",
+   "role": "slides",
+   "pages": 21,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s02",
+   "file": "Lec 4.pdf",
+   "md5": "7d2fed245a5d24b07ad51dda0baea079",
+   "role": "slides",
+   "pages": 11,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s03",
+   "file": "Lec 5.pdf",
+   "md5": "644d55ee11c37996443cd1b566e30b18",
+   "role": "slides",
+   "pages": 6,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s04",
+   "file": "Lec 6.pdf",
+   "md5": "1b8372bc023044828706794251ae7e9a",
+   "role": "slides",
+   "pages": 9,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s05",
+   "file": "Lec 7-8.pdf",
+   "md5": "1a3a3d7ced5ddf55e34744149e115d6e",
+   "role": "slides",
+   "pages": 34,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s06",
+   "file": "Lec 9.pdf",
+   "md5": "b7bce4614cb0f1cadff562b4311921a9",
+   "role": "slides",
+   "pages": 21,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s07",
+   "file": "Lec 10.pdf",
+   "md5": "ba40170e2f9ed040ffbeeaaebb4d7d81",
+   "role": "slides",
+   "pages": 23,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s08",
+   "file": "Lec 11.pdf",
+   "md5": "1fe2989eaefc937d87e378b6fe43bd49",
+   "role": "slides",
+   "pages": 13,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s09",
+   "file": "Lec 12-13.pdf",
+   "md5": "53a90841312cd2f77c8f669042aae439",
+   "role": "slides",
+   "pages": 22,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s10",
+   "file": "Lec 14.pdf",
+   "md5": "a8ad8720efcedb122685c899e5234d3f",
+   "role": "slides",
+   "pages": 11,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s11",
+   "file": "Lec 15.pdf",
+   "md5": "94eef5c62ce707adbd4ed4ff73df38cc",
+   "role": "slides",
+   "pages": 45,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s12",
+   "file": "Lec 16.pdf",
+   "md5": "50f95a5ba4d462b26b61ee290439b30e",
+   "role": "slides",
+   "pages": 34,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s13",
+   "file": "Lec 17.pdf",
+   "md5": "e25306b3e5e4feba38b269607ebe1bcc",
+   "role": "slides",
+   "pages": 20,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s14",
+   "file": "Lec 18.pdf",
+   "md5": "e3d5a78e74f66c7ac1f245414d12e2d9",
+   "role": "slides",
+   "pages": 19,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s15",
+   "file": "Lec 19.pdf",
+   "md5": "0175d839fb42b07adc95a0b6a2f1f9c1",
+   "role": "slides",
+   "pages": 19,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s16",
+   "file": "Lec 20.pdf",
+   "md5": "96b9ad8cec95a0771c1b35f5ba53c6d6",
+   "role": "slides",
+   "pages": 13,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s17",
+   "file": "Lec 21.pdf",
+   "md5": "164caac40d3c8456b02f639d85736ca1",
+   "role": "slides",
+   "pages": 26,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s18",
+   "file": "Lec 22.pdf",
+   "md5": "e0588b163d118678ded0129f9e2f2dbb",
+   "role": "slides",
+   "pages": 25,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s19",
+   "file": "Lec 23.pdf",
+   "md5": "745dd77f50be5d35299261bf431fcc93",
+   "role": "slides",
+   "pages": 32,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s20",
+   "file": "Turing Machine.pdf",
+   "md5": "ea417df634fe1c4b9ab77fdfee73380c",
+   "role": "slides",
+   "pages": 19,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s21",
+   "file": "Turing Machine 2.pdf",
+   "md5": "b22fd6856f8f355774deb685c0eb615e",
+   "role": "slides",
+   "pages": 11,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s22",
+   "file": "Variants of Turing Machine.pdf",
+   "md5": "ad65b5573a2b22aea85fd721318ff2d2",
+   "role": "slides",
+   "pages": 32,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s23",
+   "file": "Decidability Turing Machine.pdf",
+   "md5": "28b1741db667517ce718dc9ca91d1951",
+   "role": "slides",
+   "pages": 14,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s24",
+   "file": "Closure Properties and Unrestricted Grammar.pdf",
+   "md5": "2ffe004cdf8726c14fda78f7f20fbf26",
+   "role": "slides",
+   "pages": 13,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s25",
+   "file": "Undecidability.pdf",
+   "md5": "1b06668b4d37b752bbe48c00af827de4",
+   "role": "slides",
+   "pages": 15,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s26",
+   "file": "Reductions.pdf",
+   "md5": "b9723b154593444f6b5e8bdfe7feeecb",
+   "role": "slides",
+   "pages": 21,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s27",
+   "file": "Rices Theorem.pdf",
+   "md5": "94b508907b5d9c20a65e0eeee9c95164",
+   "role": "slides",
+   "pages": 9,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s28",
+   "file": "Computational Complexity Theoryewrfrr.pdf",
+   "md5": "046485d6a30d25cfa7b3941e5a41efe7",
+   "role": "slides",
+   "pages": 18,
+   "size": [
+    960,
+    540
+   ]
+  },
+  {
+   "id": "s29",
+   "file": "Np Completeness 1.pdf",
+   "md5": "ac2d29f085dcadaba31f0a15d1a6cd63",
+   "role": "slides",
+   "pages": 15,
+   "size": [
+    960,
+    540
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "t01",
+   "text": "Computation, computational models and automata; basic terminology: symbol, alphabet, string, length, language, Sigma star",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lectures 1 to 3",
+   "units": [
+    "L1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t02",
+   "text": "Deterministic finite automata: formal definition, computation, acceptance, language of a DFA, designing DFAs",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lectures 1 to 3",
+   "units": [
+    "L1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t03",
+   "text": "Complement of a language and the complement DFA",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lectures 1 to 3",
+   "units": [
+    "L1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t04",
+   "text": "Non-deterministic finite automata: formal definition, computation and acceptance, designing NFAs",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 4",
+   "units": [
+    "L4"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t05",
+   "text": "Equivalence of NFA and DFA: subset construction",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 5",
+   "units": [
+    "L5"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t06",
+   "text": "NFA with epsilon (null) moves and conversion of an epsilon NFA to a DFA",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 5",
+   "units": [
+    "L5"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t07",
+   "text": "Regular operations and regular expressions: formal definition, notation, designing regular expressions",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 6",
+   "units": [
+    "L6"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t08",
+   "text": "Algebraic identities of regular expressions",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 6",
+   "units": [
+    "L6"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t09",
+   "text": "Converting a regular expression to an NFA",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lectures 7 and 8",
+   "units": [
+    "L7"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t10",
+   "text": "Converting a DFA to a regular expression through a generalized NFA (state elimination)",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lectures 7 and 8",
+   "units": [
+    "L7"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t11",
+   "text": "Closure properties of regular languages: union, concatenation, star, complement, intersection, difference, reversal, homomorphism",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 9",
+   "units": [
+    "L9"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t12",
+   "text": "DFA minimization: state equivalence, distinguishable states, k equivalence and the equivalence class algorithm",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 10",
+   "units": [
+    "L10"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t13",
+   "text": "Non-regular languages: pumping lemma for regular languages, its proof and its contrapositive use",
+   "module": "Finite automata and regular languages",
+   "lectures": "Lecture 11",
+   "units": [
+    "L11"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t14",
+   "text": "Context-free grammars: formal definition, language of a CFG, designing CFGs",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lectures 12 and 13",
+   "units": [
+    "L12"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t15",
+   "text": "The Chomsky hierarchy of grammars",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lectures 12 and 13",
+   "units": [
+    "L12"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t16",
+   "text": "Leftmost and rightmost derivations, parse trees and ambiguity in CFGs",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 14",
+   "units": [
+    "L14"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t17",
+   "text": "Simplification of CFGs: eliminating null, unit and useless productions",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 15",
+   "units": [
+    "L15"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t18",
+   "text": "Chomsky normal form and the conversion of a CFG to CNF",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 15",
+   "units": [
+    "L15"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t19",
+   "text": "Decision properties of CFLs: emptiness, finiteness, membership",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 16",
+   "units": [
+    "L16"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t20",
+   "text": "The CYK membership algorithm",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 16",
+   "units": [
+    "L16"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t21",
+   "text": "Pushdown automata: formal definition, transitions, designing PDAs, acceptance by final state and by empty stack",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 17",
+   "units": [
+    "L17"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t22",
+   "text": "Converting a CFG to an equivalent PDA",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 18",
+   "units": [
+    "L18"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t23",
+   "text": "Instantaneous descriptions of a PDA and converting a PDA to an equivalent CFG",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 19",
+   "units": [
+    "L19"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t24",
+   "text": "Closure properties of CFLs: union, concatenation, star, reversal, homomorphism, intersection and difference with a regular language; non-closure under intersection and complement",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 20",
+   "units": [
+    "L20"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t25",
+   "text": "Deterministic PDAs and deterministic context-free languages; the power of non-determinism",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 21",
+   "units": [
+    "L21"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t26",
+   "text": "Pumping lemma for CFLs: statement, proof, and proving a language is not context-free",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 22",
+   "units": [
+    "L22"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t27",
+   "text": "Closure properties of DCFLs",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 23",
+   "units": [
+    "L23"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t28",
+   "text": "Determinism and parsing: top-down parsing with lookahead, left factoring and left recursion, bottom-up parsing",
+   "module": "Context free languages and push down automata",
+   "lectures": "Lecture 23",
+   "units": [
+    "L23"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t29",
+   "text": "Turing machines: the model, transition function, formal definition, designing TMs, representation",
+   "module": "Turing machines",
+   "lectures": "Turing Machine",
+   "units": [
+    "TM1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t30",
+   "text": "Configurations of a TM, standard configurations, recursive (decidable) and recursively enumerable (Turing recognizable) languages",
+   "module": "Turing machines",
+   "lectures": "Turing Machine 2",
+   "units": [
+    "TM2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t31",
+   "text": "Multitape Turing machines and their equivalence with single tape TMs; two stack and queue machines",
+   "module": "Turing machines",
+   "lectures": "Variants of Turing Machine",
+   "units": [
+    "TM3"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t32",
+   "text": "Non-deterministic Turing machines, configuration graphs, equivalence of deterministic and non-deterministic TMs",
+   "module": "Turing machines",
+   "lectures": "Variants of Turing Machine",
+   "units": [
+    "TM3"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t33",
+   "text": "Machine encodings and the universal Turing machine",
+   "module": "Computability and decidability",
+   "lectures": "Decidability Turing Machine",
+   "units": [
+    "DC1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t34",
+   "text": "Decidable problems about regular and context-free languages: A_DFA, A_NFA, A_REX, E_DFA, EQ_DFA, A_CFG, E_CFG, EQ_CFG",
+   "module": "Computability and decidability",
+   "lectures": "Decidability Turing Machine",
+   "units": [
+    "DC1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t35",
+   "text": "Closure properties of decidable and Turing recognizable languages",
+   "module": "Computability and decidability",
+   "lectures": "Closure Properties and Unrestricted Grammar",
+   "units": [
+    "DC2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t36",
+   "text": "Unrestricted (type 0) grammars",
+   "module": "Computability and decidability",
+   "lectures": "Closure Properties and Unrestricted Grammar",
+   "units": [
+    "DC2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t37",
+   "text": "Church-Turing thesis",
+   "module": "Computability and decidability",
+   "lectures": "Undecidability",
+   "units": [
+    "UD1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t38",
+   "text": "Diagonalization, a non Turing recognizable language, undecidability of A_TM and the halting problem",
+   "module": "Computability and decidability",
+   "lectures": "Undecidability",
+   "units": [
+    "UD1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t39",
+   "text": "TMs with output, computable functions, mapping reductions and proving problems undecidable by reduction",
+   "module": "Computability and decidability",
+   "lectures": "Reductions",
+   "units": [
+    "UD2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t40",
+   "text": "Properties of languages and Rice's theorem with its proof and applications",
+   "module": "Computability and decidability",
+   "lectures": "Rices Theorem",
+   "units": [
+    "UD3"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t41",
+   "text": "Running time of a TM, time and space complexity classes for deterministic and non-deterministic TMs",
+   "module": "Complexity of classes",
+   "lectures": "Computational Complexity Theory",
+   "units": [
+    "CX1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t42",
+   "text": "The classes P, NP (verifier definition) and Co-NP; certificates for graph isomorphism and clique",
+   "module": "Complexity of classes",
+   "lectures": "Computational Complexity Theory",
+   "units": [
+    "CX1"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t43",
+   "text": "Polynomial time reductions, NP-complete and NP-hard problems",
+   "module": "Complexity of classes",
+   "lectures": "Np Completeness 1",
+   "units": [
+    "CX2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t44",
+   "text": "Satisfiability, the Cook-Levin theorem, SAT and 3SAT, further NP-complete problems",
+   "module": "Complexity of classes",
+   "lectures": "Np Completeness 1",
+   "units": [
+    "CX2"
+   ],
+   "status": "in",
+   "refs": []
+  },
+  {
+   "id": "t45",
+   "text": "Infinite sets, proof techniques and closures (handout L2, L3; Lewis and Papadimitriou 1.4 to 1.6)",
+   "module": "Background and Introduction",
+   "units": [
+    "L1"
+   ],
+   "status": "in",
+   "addition": true,
+   "note": "No deck covers it; user decision 2026-12-12: a short section marked as not from the slides, from the standard textbook treatment"
+  },
+  {
+   "id": "t46",
+   "text": "Random access Turing machines (handout L24 to L26; Lewis and Papadimitriou 4.3)",
+   "module": "Turing Machine",
+   "units": [
+    "TM3"
+   ],
+   "status": "in",
+   "addition": true,
+   "note": "No deck covers it; user decision 2026-12-12: a short section marked as not from the slides, from the standard textbook treatment"
+  },
+  {
+   "id": "t47",
+   "text": "Primitive recursive and mu-recursive functions (handout L29, L30; Lewis and Papadimitriou 4.7)",
+   "module": "Turing Machine",
+   "units": [
+    "DC2"
+   ],
+   "status": "in",
+   "addition": true,
+   "note": "No deck covers it; user decision 2026-12-12: a short section marked as not from the slides, from the standard textbook treatment"
+  }
+ ],
+ "units": [
+  {
+   "id": "L1",
+   "n": 1,
+   "label": "Lectures 1 to 3",
+   "title": "Computation and Finite Automata",
+   "handoutLectures": "Handout L1 to L5",
+   "deck": [
+    {
+     "source": "s01",
+     "pages": [
+      1,
+      21
+     ]
+    }
+   ],
+   "topics": [
+    "t01",
+    "t02",
+    "t03",
+    "t45"
+   ],
+   "parts": [
+    {
+     "file": "part1",
+     "slides": [
+      1,
+      21
+     ],
+     "prefix": "l1-",
+     "writer": 1,
+     "wave": 8
+    }
+   ],
+   "weight": {
+    "slides": 0.037
+   }
+  },
+  {
+   "id": "L4",
+   "n": 4,
+   "label": "Lecture 4",
+   "title": "Non-Determinism in Finite Automata",
+   "handoutLectures": "Handout L6",
+   "deck": [
+    {
+     "source": "s02",
+     "pages": [
+      1,
+      11
+     ]
+    }
+   ],
+   "topics": [
+    "t04"
+   ],
+   "parts": [
+    {
+     "file": "part2",
+     "slides": [
+      1,
+      11
+     ],
+     "prefix": "l4-",
+     "writer": 2,
+     "wave": 8
+    }
+   ],
+   "weight": {
+    "slides": 0.019
+   }
+  },
+  {
+   "id": "L5",
+   "n": 5,
+   "label": "Lecture 5",
+   "title": "Equivalence of NFA and DFA",
+   "handoutLectures": "Handout L7, L8",
+   "deck": [
+    {
+     "source": "s03",
+     "pages": [
+      1,
+      6
+     ]
+    }
+   ],
+   "topics": [
+    "t05",
+    "t06"
+   ],
+   "parts": [
+    {
+     "file": "part3",
+     "slides": [
+      1,
+      6
+     ],
+     "prefix": "l5-",
+     "writer": 3,
+     "wave": 8
+    }
+   ],
+   "weight": {
+    "slides": 0.011
+   }
+  },
+  {
+   "id": "L6",
+   "n": 6,
+   "label": "Lecture 6",
+   "title": "Regular Expressions",
+   "handoutLectures": "Handout L7, L8",
+   "deck": [
+    {
+     "source": "s04",
+     "pages": [
+      1,
+      9
+     ]
+    }
+   ],
+   "topics": [
+    "t07",
+    "t08"
+   ],
+   "parts": [
+    {
+     "file": "part4",
+     "slides": [
+      1,
+      9
+     ],
+     "prefix": "l6-",
+     "writer": 1,
+     "wave": 9
+    }
+   ],
+   "weight": {
+    "slides": 0.016
+   }
+  },
+  {
+   "id": "L7",
+   "n": 7,
+   "label": "Lectures 7 and 8",
+   "title": "Regular Expressions and their Equivalence with FA",
+   "handoutLectures": "Handout L7, L8",
+   "deck": [
+    {
+     "source": "s05",
+     "pages": [
+      1,
+      34
+     ]
+    }
+   ],
+   "topics": [
+    "t09",
+    "t10"
+   ],
+   "parts": [
+    {
+     "file": "part5",
+     "slides": [
+      1,
+      34
+     ],
+     "prefix": "l7-",
+     "writer": 2,
+     "wave": 9
+    }
+   ],
+   "weight": {
+    "slides": 0.06
+   }
+  },
+  {
+   "id": "L9",
+   "n": 9,
+   "label": "Lecture 9",
+   "title": "Closure under Regular Operations",
+   "handoutLectures": "Handout L7 to L9",
+   "deck": [
+    {
+     "source": "s06",
+     "pages": [
+      1,
+      21
+     ]
+    }
+   ],
+   "topics": [
+    "t11"
+   ],
+   "parts": [
+    {
+     "file": "part6",
+     "slides": [
+      1,
+      21
+     ],
+     "prefix": "l9-",
+     "writer": 3,
+     "wave": 9
+    }
+   ],
+   "weight": {
+    "slides": 0.037
+   }
+  },
+  {
+   "id": "L10",
+   "n": 10,
+   "label": "Lecture 10",
+   "title": "Minimization of DFA",
+   "handoutLectures": "Handout L10",
+   "deck": [
+    {
+     "source": "s07",
+     "pages": [
+      1,
+      23
+     ]
+    }
+   ],
+   "topics": [
+    "t12"
+   ],
+   "parts": [
+    {
+     "file": "part7",
+     "slides": [
+      1,
+      23
+     ],
+     "prefix": "l10-",
+     "writer": 1,
+     "wave": 10
+    }
+   ],
+   "weight": {
+    "slides": 0.04
+   }
+  },
+  {
+   "id": "L11",
+   "n": 11,
+   "label": "Lecture 11",
+   "title": "Non-Regular Languages",
+   "handoutLectures": "Handout L9",
+   "deck": [
+    {
+     "source": "s08",
+     "pages": [
+      1,
+      13
+     ]
+    }
+   ],
+   "topics": [
+    "t13"
+   ],
+   "parts": [
+    {
+     "file": "part8",
+     "slides": [
+      1,
+      13
+     ],
+     "prefix": "l11-",
+     "writer": 2,
+     "wave": 10
+    }
+   ],
+   "weight": {
+    "slides": 0.023
+   }
+  },
+  {
+   "id": "L12",
+   "n": 12,
+   "label": "Lectures 12 and 13",
+   "title": "Context-Free Grammars",
+   "handoutLectures": "Handout L11",
+   "deck": [
+    {
+     "source": "s09",
+     "pages": [
+      1,
+      22
+     ]
+    }
+   ],
+   "topics": [
+    "t14",
+    "t15"
+   ],
+   "parts": [
+    {
+     "file": "part9",
+     "slides": [
+      1,
+      22
+     ],
+     "prefix": "l12-",
+     "writer": 2,
+     "wave": 4
+    }
+   ],
+   "weight": {
+    "slides": 0.039
+   }
+  },
+  {
+   "id": "L14",
+   "n": 14,
+   "label": "Lecture 14",
+   "title": "Grammars: Derivations, Parse Trees and Ambiguity",
+   "handoutLectures": "Handout L12, L13",
+   "deck": [
+    {
+     "source": "s10",
+     "pages": [
+      1,
+      11
+     ]
+    }
+   ],
+   "topics": [
+    "t16"
+   ],
+   "parts": [
+    {
+     "file": "part10",
+     "slides": [
+      1,
+      11
+     ],
+     "prefix": "l14-",
+     "writer": 3,
+     "wave": 4
+    }
+   ],
+   "weight": {
+    "slides": 0.019
+   }
+  },
+  {
+   "id": "L15",
+   "n": 15,
+   "label": "Lecture 15",
+   "title": "Chomsky Normal Form of CFG",
+   "handoutLectures": "Handout L12, L13",
+   "deck": [
+    {
+     "source": "s11",
+     "pages": [
+      1,
+      45
+     ]
+    }
+   ],
+   "topics": [
+    "t17",
+    "t18"
+   ],
+   "parts": [
+    {
+     "file": "part11",
+     "slides": [
+      1,
+      45
+     ],
+     "prefix": "l15-",
+     "writer": 1,
+     "wave": 5
+    }
+   ],
+   "weight": {
+    "slides": 0.079
+   }
+  },
+  {
+   "id": "L16",
+   "n": 16,
+   "label": "Lecture 16",
+   "title": "Decision Problems in CFG",
+   "handoutLectures": "Handout L16, L17",
+   "deck": [
+    {
+     "source": "s12",
+     "pages": [
+      1,
+      34
+     ]
+    }
+   ],
+   "topics": [
+    "t19",
+    "t20"
+   ],
+   "parts": [
+    {
+     "file": "part12",
+     "slides": [
+      1,
+      34
+     ],
+     "prefix": "l16-",
+     "writer": 2,
+     "wave": 5
+    }
+   ],
+   "weight": {
+    "slides": 0.06
+   }
+  },
+  {
+   "id": "L17",
+   "n": 17,
+   "label": "Lecture 17",
+   "title": "Pushdown Automaton",
+   "handoutLectures": "Handout L14",
+   "deck": [
+    {
+     "source": "s13",
+     "pages": [
+      1,
+      20
+     ]
+    }
+   ],
+   "topics": [
+    "t21"
+   ],
+   "parts": [
+    {
+     "file": "part13",
+     "slides": [
+      1,
+      20
+     ],
+     "prefix": "l17-",
+     "writer": 3,
+     "wave": 5
+    }
+   ],
+   "weight": {
+    "slides": 0.035
+   }
+  },
+  {
+   "id": "L18",
+   "n": 18,
+   "label": "Lecture 18",
+   "title": "Equivalence of CFG and PDA: CFG to PDA",
+   "handoutLectures": "Handout L15",
+   "deck": [
+    {
+     "source": "s14",
+     "pages": [
+      1,
+      19
+     ]
+    }
+   ],
+   "topics": [
+    "t22"
+   ],
+   "parts": [
+    {
+     "file": "part14",
+     "slides": [
+      1,
+      19
+     ],
+     "prefix": "l18-",
+     "writer": 1,
+     "wave": 6
+    }
+   ],
+   "weight": {
+    "slides": 0.033
+   }
+  },
+  {
+   "id": "L19",
+   "n": 19,
+   "label": "Lecture 19",
+   "title": "Equivalence of CFG and PDA: PDA to CFG",
+   "handoutLectures": "Handout L15",
+   "deck": [
+    {
+     "source": "s15",
+     "pages": [
+      1,
+      19
+     ]
+    }
+   ],
+   "topics": [
+    "t23"
+   ],
+   "parts": [
+    {
+     "file": "part15",
+     "slides": [
+      1,
+      19
+     ],
+     "prefix": "l19-",
+     "writer": 2,
+     "wave": 6
+    }
+   ],
+   "weight": {
+    "slides": 0.033
+   }
+  },
+  {
+   "id": "L20",
+   "n": 20,
+   "label": "Lecture 20",
+   "title": "Closure Properties of CFLs",
+   "handoutLectures": "Handout L16, L17",
+   "deck": [
+    {
+     "source": "s16",
+     "pages": [
+      1,
+      13
+     ]
+    }
+   ],
+   "topics": [
+    "t24"
+   ],
+   "parts": [
+    {
+     "file": "part16",
+     "slides": [
+      1,
+      13
+     ],
+     "prefix": "l20-",
+     "writer": 3,
+     "wave": 6
+    }
+   ],
+   "weight": {
+    "slides": 0.023
+   }
+  },
+  {
+   "id": "L21",
+   "n": 21,
+   "label": "Lecture 21",
+   "title": "Determinism in Pushdown Automaton",
+   "handoutLectures": "Handout L18",
+   "deck": [
+    {
+     "source": "s17",
+     "pages": [
+      1,
+      26
+     ]
+    }
+   ],
+   "topics": [
+    "t25"
+   ],
+   "parts": [
+    {
+     "file": "part17",
+     "slides": [
+      1,
+      26
+     ],
+     "prefix": "l21-",
+     "writer": 1,
+     "wave": 7
+    }
+   ],
+   "weight": {
+    "slides": 0.046
+   }
+  },
+  {
+   "id": "L22",
+   "n": 22,
+   "label": "Lecture 22",
+   "title": "Non-Context-Free Languages",
+   "handoutLectures": "Handout L16, L17",
+   "deck": [
+    {
+     "source": "s18",
+     "pages": [
+      1,
+      25
+     ]
+    }
+   ],
+   "topics": [
+    "t26"
+   ],
+   "parts": [
+    {
+     "file": "part18",
+     "slides": [
+      1,
+      25
+     ],
+     "prefix": "l22-",
+     "writer": 2,
+     "wave": 7
+    }
+   ],
+   "weight": {
+    "slides": 0.044
+   }
+  },
+  {
+   "id": "L23",
+   "n": 23,
+   "label": "Lecture 23",
+   "title": "Closure Properties of DCFLs, Determinism and Parsing",
+   "handoutLectures": "Handout L18 to L20",
+   "deck": [
+    {
+     "source": "s19",
+     "pages": [
+      1,
+      32
+     ]
+    }
+   ],
+   "topics": [
+    "t27",
+    "t28"
+   ],
+   "parts": [
+    {
+     "file": "part19",
+     "slides": [
+      1,
+      32
+     ],
+     "prefix": "l23-",
+     "writer": 3,
+     "wave": 7
+    }
+   ],
+   "weight": {
+    "slides": 0.056
+   }
+  },
+  {
+   "id": "TM1",
+   "n": 1,
+   "label": "Turing Machine",
+   "title": "Turing Machine: A Mathematical Model",
+   "handoutLectures": "Handout L21, L22",
+   "deck": [
+    {
+     "source": "s20",
+     "pages": [
+      1,
+      19
+     ]
+    }
+   ],
+   "topics": [
+    "t29"
+   ],
+   "parts": [
+    {
+     "file": "part20",
+     "slides": [
+      1,
+      19
+     ],
+     "prefix": "tm1-",
+     "writer": 1,
+     "wave": 1
+    }
+   ],
+   "weight": {
+    "slides": 0.033
+   }
+  },
+  {
+   "id": "TM2",
+   "n": 2,
+   "label": "Turing Machine 2",
+   "title": "Turing Machine: Configurations and Languages",
+   "handoutLectures": "Handout L22, L23",
+   "deck": [
+    {
+     "source": "s21",
+     "pages": [
+      1,
+      11
+     ]
+    }
+   ],
+   "topics": [
+    "t30"
+   ],
+   "parts": [
+    {
+     "file": "part21",
+     "slides": [
+      1,
+      11
+     ],
+     "prefix": "tm2-",
+     "writer": 2,
+     "wave": 1
+    }
+   ],
+   "weight": {
+    "slides": 0.019
+   }
+  },
+  {
+   "id": "TM3",
+   "n": 3,
+   "label": "Variants of Turing Machine",
+   "title": "Multi-tape, Stack, Queue and Non-Deterministic TMs",
+   "handoutLectures": "Handout L24 to L27",
+   "deck": [
+    {
+     "source": "s22",
+     "pages": [
+      1,
+      32
+     ]
+    }
+   ],
+   "topics": [
+    "t31",
+    "t32",
+    "t46"
+   ],
+   "parts": [
+    {
+     "file": "part22",
+     "slides": [
+      1,
+      32
+     ],
+     "prefix": "tm3-",
+     "writer": 3,
+     "wave": 1
+    }
+   ],
+   "weight": {
+    "slides": 0.056
+   }
+  },
+  {
+   "id": "DC1",
+   "n": 1,
+   "label": "Decidability Turing Machine",
+   "title": "Decidability Properties of Regular and Context-Free Languages",
+   "handoutLectures": "Handout L31, L35",
+   "deck": [
+    {
+     "source": "s23",
+     "pages": [
+      1,
+      14
+     ]
+    }
+   ],
+   "topics": [
+    "t33",
+    "t34"
+   ],
+   "parts": [
+    {
+     "file": "part23",
+     "slides": [
+      1,
+      14
+     ],
+     "prefix": "dc1-",
+     "writer": 1,
+     "wave": 2
+    }
+   ],
+   "weight": {
+    "slides": 0.025
+   }
+  },
+  {
+   "id": "DC2",
+   "n": 2,
+   "label": "Closure Properties and Unrestricted Grammar",
+   "title": "Closure of Decidable and Recognizable Languages; Unrestricted Grammars",
+   "handoutLectures": "Handout L28, L35",
+   "deck": [
+    {
+     "source": "s24",
+     "pages": [
+      1,
+      13
+     ]
+    }
+   ],
+   "topics": [
+    "t35",
+    "t36",
+    "t47"
+   ],
+   "parts": [
+    {
+     "file": "part24",
+     "slides": [
+      1,
+      13
+     ],
+     "prefix": "dc2-",
+     "writer": 2,
+     "wave": 2
+    }
+   ],
+   "weight": {
+    "slides": 0.023
+   }
+  },
+  {
+   "id": "UD1",
+   "n": 1,
+   "label": "Undecidability",
+   "title": "Undecidability and the Halting Problem",
+   "handoutLectures": "Handout L31, L32",
+   "deck": [
+    {
+     "source": "s25",
+     "pages": [
+      1,
+      15
+     ]
+    }
+   ],
+   "topics": [
+    "t37",
+    "t38"
+   ],
+   "parts": [
+    {
+     "file": "part25",
+     "slides": [
+      1,
+      15
+     ],
+     "prefix": "ud1-",
+     "writer": 3,
+     "wave": 2
+    }
+   ],
+   "weight": {
+    "slides": 0.026
+   }
+  },
+  {
+   "id": "UD2",
+   "n": 2,
+   "label": "Reductions",
+   "title": "Reductions",
+   "handoutLectures": "Handout L33, L34",
+   "deck": [
+    {
+     "source": "s26",
+     "pages": [
+      1,
+      21
+     ]
+    }
+   ],
+   "topics": [
+    "t39"
+   ],
+   "parts": [
+    {
+     "file": "part26",
+     "slides": [
+      1,
+      21
+     ],
+     "prefix": "ud2-",
+     "writer": 1,
+     "wave": 3
+    }
+   ],
+   "weight": {
+    "slides": 0.037
+   }
+  },
+  {
+   "id": "UD3",
+   "n": 3,
+   "label": "Rices Theorem",
+   "title": "Property of Languages and Rice's Theorem",
+   "handoutLectures": "Handout L33 to L35",
+   "deck": [
+    {
+     "source": "s27",
+     "pages": [
+      1,
+      9
+     ]
+    }
+   ],
+   "topics": [
+    "t40"
+   ],
+   "parts": [
+    {
+     "file": "part27",
+     "slides": [
+      1,
+      9
+     ],
+     "prefix": "ud3-",
+     "writer": 2,
+     "wave": 3
+    }
+   ],
+   "weight": {
+    "slides": 0.016
+   }
+  },
+  {
+   "id": "CX1",
+   "n": 1,
+   "label": "Computational Complexity Theory",
+   "title": "Time and Space Complexity, P, NP and Co-NP",
+   "handoutLectures": "Handout L36 to L39",
+   "deck": [
+    {
+     "source": "s28",
+     "pages": [
+      1,
+      18
+     ]
+    }
+   ],
+   "topics": [
+    "t41",
+    "t42"
+   ],
+   "parts": [
+    {
+     "file": "part28",
+     "slides": [
+      1,
+      18
+     ],
+     "prefix": "cx1-",
+     "writer": 3,
+     "wave": 3
+    }
+   ],
+   "weight": {
+    "slides": 0.032
+   }
+  },
+  {
+   "id": "CX2",
+   "n": 2,
+   "label": "Np Completeness 1",
+   "title": "NP-Completeness",
+   "handoutLectures": "Handout L38 to L41",
+   "deck": [
+    {
+     "source": "s29",
+     "pages": [
+      1,
+      15
+     ]
+    }
+   ],
+   "topics": [
+    "t43",
+    "t44"
+   ],
+   "parts": [
+    {
+     "file": "part29",
+     "slides": [
+      1,
+      15
+     ],
+     "prefix": "cx2-",
+     "writer": 1,
+     "wave": 4
+    }
+   ],
+   "weight": {
+    "slides": 0.026
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "toc-a",
+   "title": "Theory of Computation Notes: Regular Languages",
+   "html": "TOC_Notes_A_Regular_Languages.html",
+   "units": [
+    "L1",
+    "L4",
+    "L5",
+    "L6",
+    "L7",
+    "L9",
+    "L10",
+    "L11"
+   ]
+  },
+  {
+   "id": "toc-b",
+   "title": "Theory of Computation Notes: Context-Free Languages and PDAs",
+   "html": "TOC_Notes_B_CFL_PDA.html",
+   "units": [
+    "L12",
+    "L14",
+    "L15",
+    "L16",
+    "L17",
+    "L18",
+    "L19",
+    "L20",
+    "L21",
+    "L22",
+    "L23"
+   ]
+  },
+  {
+   "id": "toc-c",
+   "title": "Theory of Computation Notes: Turing Machines, Computability and Complexity",
+   "html": "TOC_Notes_C_TM_Computability_Complexity.html",
+   "units": [
+    "TM1",
+    "TM2",
+    "TM3",
+    "DC1",
+    "DC2",
+    "UD1",
+    "UD2",
+    "UD3",
+    "CX1",
+    "CX2"
+   ]
+  }
+ ],
+ "papers": [],
+ "ignored": [],
+ "inventory": "/tmp/toc-intake/inventory.json",
+ "precedence": "slides",
+ "writers": 3,
+ "decisions": [
+  {
+   "date": "2026-12-12",
+   "q": "Which exam?",
+   "a": "Whole course (Comprehensive, 15 Dec 2026)"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Order of the unnumbered decks",
+   "a": "From the handout's lecture schedule: Turing Machine, Turing Machine 2, Variants of Turing Machine, Decidability Turing Machine, Closure Properties and Unrestricted Grammar, Undecidability, Reductions, Rices Theorem, Computational Complexity Theory, Np Completeness 1"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Missing material",
+   "a": "User added the course handout; no sheets or past papers; work from the decks and the handout"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Output folder",
+   "a": "TOC/notes (published HTML only)"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Slides versus instructor notes",
+   "a": "No instructor notes in the folder; precedence set to slides"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Writers",
+   "a": "Opus subagents write (user allowed Opus and Sol subagents); Sol does browser QA"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Approve the plan?",
+   "a": "Approved"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Pages",
+   "a": "Three pages by handout module: toc-a regular languages, toc-b CFLs and PDAs, toc-c TMs, computability and complexity"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Writing order",
+   "a": "Page C first, then B, then A (exam on 15 Dec)"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Topics with no deck (t45, t46, t47)",
+   "a": "Short sections marked as not from the slides, written from the standard textbook treatment"
+  },
+  {
+   "date": "2026-12-12",
+   "q": "Practice questions",
+   "a": "Normal set; no sheets or past papers exist"
+  }
+ ],
+ "open": []
+}

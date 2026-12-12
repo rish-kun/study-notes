@@ -1,0 +1,28 @@
+{
+  "prefixes": [
+    "tm1-",
+    "tm2-",
+    "tm3-",
+    "dc1-",
+    "dc2-",
+    "ud1-",
+    "ud2-",
+    "ud3-",
+    "cx1-",
+    "cx2-"
+  ],
+  "partPrefixes": {
+    "part20": "tm1-",
+    "part21": "tm2-",
+    "part22": "tm3-",
+    "part23": "dc1-",
+    "part24": "dc2-",
+    "part25": "ud1-",
+    "part26": "ud2-",
+    "part27": "ud3-",
+    "part28": "cx1-",
+    "part29": "cx2-"
+  },
+  "build": "/tmp/toccnotes-diagrams",
+  "out": "../web-content/diagrams"
+}

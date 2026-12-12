@@ -1,0 +1,567 @@
+{
+ "source": "L4-scheduling.pdf",
+ "page": 26,
+ "raw": "      Determining Length of Next CPU Burst\n• Can be done by using the length of previous CPU bursts, using\n  exponential averaging.\n\n                1. tn = actual lenght of nthCPU burst\n                2.  n+1 = predicted value for the next CPU burst\n                3.  , 0    1\n                4. Define :         n+1 =  tn + (1 −  ) n .\n•  =0\n    \u2013 n+1 = n, Recent history does not count.\n•  =1\n    \u2013 n+1 = tn Only the actual last CPU burst counts.\n• If we expand the formula, we get:\n        n+1 =  tn+(1 - )  tn -1 + …\n                +(1 -  )j  tn -j + …\n                +(1 -  )n+1 0\n• Since both  and (1 - ) are less than or equal to 1, each successive\n  term has less weight than its predecessor.\n\f",
+ "runs": [
+  {
+   "font": "ArialMT",
+   "text": "Determining Length of Next CPU Burst"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Can be done by using the length of previous CPU bursts, using "
+  },
+  {
+   "font": "ArialMT",
+   "text": "exponential averaging."
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " =0"
+  },
+  {
+   "font": "ArialMT",
+   "text": "\u2013"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": "n+1"
+  },
+  {
+   "font": "ArialMT",
+   "text": " = "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": "n, "
+  },
+  {
+   "font": "ArialMT",
+   "text": "Recent history does not count."
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " =1"
+  },
+  {
+   "font": "ArialMT",
+   "text": "\u2013"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": "n+1"
+  },
+  {
+   "font": "ArialMT",
+   "text": " = "
+  },
+  {
+   "font": "Arial",
+   "text": "t"
+  },
+  {
+   "font": "ArialMT",
+   "text": "n "
+  },
+  {
+   "font": "ArialMT",
+   "text": "Only the actual last CPU burst counts."
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "If we expand the formula, we get:"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": "n+1"
+  },
+  {
+   "font": "ArialMT",
+   "text": " = "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " t"
+  },
+  {
+   "font": "ArialMT",
+   "text": "n"
+  },
+  {
+   "font": "ArialMT",
+   "text": "+("
+  },
+  {
+   "font": "Arial",
+   "text": "1 - "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Arial",
+   "text": ") "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " t"
+  },
+  {
+   "font": "ArialMT",
+   "text": "n"
+  },
+  {
+   "font": "ArialMT",
+   "text": " -"
+  },
+  {
+   "font": "Arial",
+   "text": "1 "
+  },
+  {
+   "font": "ArialMT",
+   "text": "+ …"
+  },
+  {
+   "font": "ArialMT",
+   "text": "            "
+  },
+  {
+   "font": "Arial",
+   "text": "+(1"
+  },
+  {
+   "font": "ArialMT",
+   "text": " - "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "Arial",
+   "text": ")"
+  },
+  {
+   "font": "ArialMT",
+   "text": "j "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " t"
+  },
+  {
+   "font": "ArialMT",
+   "text": "n"
+  },
+  {
+   "font": "ArialMT",
+   "text": " -"
+  },
+  {
+   "font": "Arial",
+   "text": "j "
+  },
+  {
+   "font": "ArialMT",
+   "text": "+ …"
+  },
+  {
+   "font": "ArialMT",
+   "text": "            "
+  },
+  {
+   "font": "Arial",
+   "text": "+(1"
+  },
+  {
+   "font": "ArialMT",
+   "text": " - "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "Arial",
+   "text": ")"
+  },
+  {
+   "font": "ArialMT",
+   "text": "n+1 "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": "0"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Since both "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": " and (1 - "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "ArialMT",
+   "text": ") are less than or equal to 1, each successive "
+  },
+  {
+   "font": "ArialMT",
+   "text": "term has less weight than its predecessor."
+  },
+  {
+   "font": "ArialMT",
+   "text": ":"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Define"
+  },
+  {
+   "font": "ArialMT",
+   "text": "  "
+  },
+  {
+   "font": "ArialMT",
+   "text": "4."
+  },
+  {
+   "font": "ArialMT",
+   "text": "1"
+  },
+  {
+   "font": "ArialMT",
+   "text": "0"
+  },
+  {
+   "font": "ArialMT",
+   "text": " ,"
+  },
+  {
+   "font": "ArialMT",
+   "text": "  "
+  },
+  {
+   "font": "ArialMT",
+   "text": "3."
+  },
+  {
+   "font": "ArialMT",
+   "text": "burst"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "CPU"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "next"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "the"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "for"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "value"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "predicted"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "  "
+  },
+  {
+   "font": "ArialMT",
+   "text": "2."
+  },
+  {
+   "font": "ArialMT",
+   "text": "burst"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "CPU"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "of"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "lenght"
+  },
+  {
+   "font": "ArialMT",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "actual"
+  },
+  {
+   "font": "ArialMT",
+   "text": "  "
+  },
+  {
+   "font": "ArialMT",
+   "text": "1."
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "+"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "1"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "th"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "t"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "("
+  },
+  {
+   "font": "SymbolMT",
+   "text": ")"
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "."
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "1"
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": " "
+  },
+  {
+   "font": "TimesNewRomanPSMT",
+   "text": "1"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "n"
+  },
+  {
+   "font": "TimesNewRomanPS",
+   "text": "t"
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "SymbolMT",
+   "text": "−"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "+"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "+"
+  }
+ ]
+}

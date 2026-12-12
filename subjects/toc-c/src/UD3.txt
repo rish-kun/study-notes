@@ -1,0 +1,109 @@
+CS F351 Theory of Computation
+Property of Languages and Rice’s Theorem
+
+
+       Instructor: Shashank Gupta
+       Associate Professor
+       email: shashank.gupta@pilani.bits-pilani.ac.in
+       Profile Web Page Link
+Property of Languages
+    A property of a language is a function,
+    P : {set of all languages} → {0, 1}.
+     • For a language L, if P(L) = 1 then we say that L satisfies P and if P(L) = 0 then we say that L does
+       not satisfy P.
+     • Examples of properties of languages:
+       • the language contains the string 01001
+       • the language is empty
+       • the language has 340 strings
+
+    A property P is said to be a non-trivial property of languages of Turing machines if
+    there exists two TMs M1 and M2 such that
+     • P(L(M1)) = 0 and P(L(M2)) = 1.
+                                           CS F351 Theory of Computation
+2
+    Rice’s Theorem
+
+    Statement: Let P be a non-trivial property of languages of
+    TMs.
+
+
+    Then the language
+    LP = {<M> | L(M) satisfies P} is undecidable
+     • In other words, any non-trivial property of recursive enumerable
+       language is undecidable.
+                             CS F351 Theory of Computation
+3
+    Proof
+
+
+    Case 1: P(∅) = 0
+
+     • Since P is a non-trivial property, there exists a TM N such that P(L(N)) = 1.
+     • We will show that ATM ≤m LP
+
+    We will construct a computable function f that takes as input <M,
+    w> and produces an output <M`> such that M accepts w ⇐⇒ L(M`)
+    satisfies P.
+
+                                       CS F351 Theory of Computation
+4
+Reduction Function F
+
+    Input: <M, w>
+    • Construct a TM M` that on input x does the following (note that M` has a
+      description of N hardcoded into its description together with M and w):
+    • Simulate M on w.
+    • If M accepts w, then simulate N on x. If N accepts then accept and if N
+      rejects, then reject.
+    • If M rejects w, then reject.
+    Output: <M`>
+
+                               CS F351 Theory of Computation
+5
+    Proof of Correctness
+
+    Now, M accepts w ⇒ L(M`) = L(N) ⇒ L(M`)
+    satisfies P
+
+
+    M does not accept w ⇒ L(M`) = ∅ ⇒ L(M`) does
+    not satisfy P
+     • Therefore, ATM ≤m LP
+
+6                             CS F351 Theory of Computation
+    Proof of Case 2
+
+    Case 2: P(∅) = 1
+    We can reduce this to Case 1.
+     • Consider the complement property P`, which is also a non-trivial property
+       of languages of TMs.
+
+
+    Since P(∅) = 1 therefore, P`(∅) = 0.
+
+     • Hence, by Case 1 we have ATM ≤m LP`
+
+7                                CS F351 Theory of Computation
+    Proof of Case 2…
+    • ATM ≤m LP` ⇒ A`TM ≤m L`P`
+
+    • Observe that L`P` = < 𝑀 > 𝑃 𝐿 𝑀                    = 0}
+                      = {<M> | P(L(M) = 1}}
+
+    • Therefore, A`TM ≤m LP
+    • LP is undecidable.
+
+
+
+                              CS F351 Theory of Computation
+8
+    Applications of Rice’s Theorem
+    • EPSTM = {<M>: M is a TM and EPSilon ∈ L(M)}
+    • ThreeTM = {<M>: M is a TM and | L(M)| ≤ 3}
+    • FINTM = {<M>: M is a TM and L(M) is finite}
+
+
+
+
+9
+

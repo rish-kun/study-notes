@@ -1,0 +1,201 @@
+% Diagrams-only source for part23 (Lecture DC1, Decidability Properties of Regular and Context-Free Languages).
+% Notes text lives only in web-content/part23.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "dc1-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part23
+% Check the TikZ alone with: tex/build-part.sh part23
+
+\begin{diagram}{dc1-encoding}{The DFA $D_1$ (strings ending in 1) and its encoding $\langle D_1 \rangle$, with each field of the string tied to the part of the machine it describes.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.8cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  ed/.style={->, ink, line width=0.7pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[acc] (q1) at (2.6,0) {$q_1$};
+  \draw[ed] (-0.9,0) -- (q0);
+  \draw[ed] (q0) to[out=60, in=120, looseness=6] node[lb, above] {0} (q0);
+  \draw[ed] (q1) to[out=60, in=120, looseness=6] node[lb, above] {1} (q1);
+  \draw[ed] (q0) to[bend left=25] node[lb, above] {1} (q1);
+  \draw[ed] (q1) to[bend left=25] node[lb, below] {0} (q0);
+  \node[font=\sffamily\bfseries\small] at (1.3,-1.6) {$D_1$};
+  % encoding string, one node per field
+  \begin{scope}[xshift=4.4cm, yshift=0.2cm, fld/.style={font=\ttfamily\small, inner sep=1pt, anchor=west}]
+  \node[anchor=west, font=\sffamily\bfseries\small] at (0,0.75) {$\langle D_1 \rangle$, fields separated by \#};
+  \node[fld] (f1) at (0,0) {q0,q1};
+  \node[fld, right=1pt of f1] (h1) {\#};
+  \node[fld, right=1pt of h1] (f2) {0,1};
+  \node[fld, right=1pt of f2] (h2) {\#};
+  \node[fld, right=1pt of h2] (f3) {q0,0,q0;q0,1,q1;q1,0,q0;q1,1,q1};
+  \node[fld, right=1pt of f3] (h3) {\#};
+  \node[fld, right=1pt of h3] (f4) {q0};
+  \node[fld, right=1pt of f4] (h4) {\#};
+  \node[fld, right=1pt of h4] (f5) {q1};
+  \draw[accent, line width=1.0pt] (f1.south west) -- (f1.south east);
+  \node[accent, anchor=north] at (f1.south) {states};
+  \draw[muted, line width=1.0pt] (f2.south west) -- (f2.south east);
+  \draw[muted, line width=0.5pt] (f2.south) -- ++(0,-0.65) node[anchor=north] {alphabet};
+  \draw[amber, line width=1.0pt] (f3.south west) -- (f3.south east);
+  \node[amber, anchor=north] at (f3.south) {transitions (4, one per arrow)};
+  \draw[okgreen, line width=1.0pt] (f4.south west) -- (f4.south east);
+  \draw[okgreen, line width=0.5pt] (f4.south) -- ++(0,-0.65) node[anchor=north] {start};
+  \draw[violet, line width=1.0pt] (f5.south west) -- (f5.south east);
+  \node[violet, anchor=north] at (f5.south) {accept};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-utm}{The universal TM $U$ on input $\langle M, w \rangle$: it keeps a copy of $M$'s tape, state and head, and ends by accepting, rejecting or looping exactly as $M$ does on $w$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, inner sep=5pt, align=center}]
+  \node[box, fill=fillgray] (in) at (0,0) {input\\$\langle M \rangle$ \#\# $w$};
+  \node[draw=accent, fill=accentlight, line width=0.9pt, rounded corners=5pt, minimum width=5.8cm, minimum height=3.4cm] (U) at (4.6,0) {};
+  \node[font=\sffamily\bfseries\small, accent] at (4.6,1.4) {universal TM $U$};
+  \node[box, fill=white] (tp) at (4.6,0.55) {copy of $M$'s tape};
+  \node[box, fill=white] (stt) at (3.6,-0.45) {$M$'s state};
+  \node[box, fill=white] (hd) at (5.7,-0.45) {$M$'s head cell};
+  \node[font=\sffamily\small, align=center] at (4.6,-1.25) {each cycle: find the rule in $\langle M \rangle$, apply it};
+  \draw[->, line width=0.8pt] (in) -- (U.west);
+  \draw[->, accent, line width=0.7pt, dashed] ($(U.north west)+(0.4,0)$) to[bend right=35] node[above, font=\sffamily\small] {look up each rule} (in.north);
+  \node[box, fill=oklight, draw=okgreen] (a) at (9.7,1.2) {accept: $M$ accepts $w$};
+  \node[box, fill=warnlight, draw=warnred] (r) at (9.7,0) {reject: $M$ rejects $w$};
+  \node[box, fill=fillgray, draw=muted, dashed] (l) at (9.7,-1.2) {loop: $M$ loops on $w$};
+  \draw[->, okgreen, line width=0.9pt] (U.east) -- (a.west);
+  \draw[->, warnred, line width=0.9pt] (U.east) -- (r.west);
+  \draw[->, muted, line width=0.9pt, dashed] (U.east) -- (l.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-edfa-bfs}{The DFA $D_2$ with its BFS levels from the start state $s_0$: $s_1$ at level 1, $s_2$ at level 2, and the accept state $s_3$ never reached.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=accent, fill=accentlight, line width=0.7pt, minimum size=0.85cm, inner sep=0pt},
+  un/.style={circle, draw=ink, line width=0.7pt, minimum size=0.85cm, inner sep=0pt, double, double distance=1.2pt},
+  badge/.style={circle, draw=accent, fill=white, line width=0.6pt, inner sep=1pt, font=\sffamily\small, text=accent},
+  ed/.style={->, ink, line width=0.7pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (s0) at (0,0) {$s_0$};
+  \node[st] (s1) at (3,0) {$s_1$};
+  \node[st] (s2) at (6,0) {$s_2$};
+  \node[un] (s3) at (1.5,-2.4) {$s_3$};
+  \node[badge] at (-0.45,-0.6) {0};
+  \node[badge] at (3.45,-0.6) {1};
+  \node[badge] at (6.45,-0.6) {2};
+  \draw[ed] (-1.0,0) -- (s0);
+  \draw[ed] (s0) to[out=120, in=60, looseness=6] node[lb, above] {b} (s0);
+  \draw[ed] (s0) to[bend left=20] node[lb, above] {a} (s1);
+  \draw[ed] (s1) to[bend left=20] node[lb, below] {a} (s0);
+  \draw[ed] (s1) -- node[lb, above] {b} (s2);
+  \draw[ed] (s2) to[out=60, in=120, looseness=6] node[lb, above] {a, b} (s2);
+  \draw[ed] (s3) -- node[lb, left] {a, b} (s0);
+  \node[muted, anchor=west] at (2.3,-2.4) {no arrow enters $s_3$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-symdiff}{The symmetric difference of $L(A)$ and $L(B)$: the strings in exactly one of the two languages, shaded, with the overlap and the outside left unshaded.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[ink, line width=0.6pt] (-3.4,-2.0) rectangle (3.4,2.0);
+  \node[anchor=north west] at (-3.35,1.95) {all strings};
+  \begin{scope}
+    \clip (-0.8,0) circle (1.5);
+    \fill[amberlight] (-0.8,0) circle (1.5);
+  \end{scope}
+  \begin{scope}
+    \clip (0.8,0) circle (1.5);
+    \fill[violetlight] (0.8,0) circle (1.5);
+  \end{scope}
+  \begin{scope}
+    \clip (-0.8,0) circle (1.5);
+    \fill[white] (0.8,0) circle (1.5);
+  \end{scope}
+  \draw[amber, line width=0.9pt] (-0.8,0) circle (1.5);
+  \draw[violet, line width=0.9pt] (0.8,0) circle (1.5);
+  \node[amber, font=\sffamily\bfseries\small] at (-2.55,1.35) {$L(A)$};
+  \node[violet, font=\sffamily\bfseries\small] at (2.55,1.35) {$L(B)$};
+  \node[align=center] at (-1.45,0) {$L(A) \cap$\\$\overline{L(B)}$};
+  \node[align=center] at (1.45,0) {$\overline{L(A)} \cap$\\$L(B)$};
+  \node[align=center, muted] at (0,0) {both};
+  \node[anchor=west, align=left] at (3.7,0.4) {$L(C)$ = the two shaded crescents};
+  \node[anchor=west, align=left, muted] at (3.7,-0.3) {overlap and outside: $A$ and $B$ agree};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-cnf-tree}{The derivation of $aabb$ in the CNF grammar $G_3$ as a tree: 3 nodes that split in two (blue) and 4 nodes that turn into a terminal (green), $3 + 4 = 7$ steps.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  sp/.style={circle, draw=accent, fill=accentlight, line width=0.7pt, minimum size=0.7cm, inner sep=0pt},
+  tm/.style={circle, draw=okgreen, fill=oklight, line width=0.7pt, minimum size=0.7cm, inner sep=0pt},
+  lf/.style={inner sep=2pt, font=\sffamily\bfseries\small},
+  ed/.style={ink, line width=0.7pt}]
+  \node[sp] (S) at (0,0) {$S$};
+  \node[tm] (A1) at (-2.2,-1.3) {$A$};
+  \node[sp] (C) at (1.6,-1.3) {$C$};
+  \node[sp] (S2) at (0.4,-2.6) {$S$};
+  \node[tm] (B2) at (2.8,-2.6) {$B$};
+  \node[tm] (A2) at (-0.4,-3.9) {$A$};
+  \node[tm] (B1) at (1.2,-3.9) {$B$};
+  \node[lf] (a1) at (-2.2,-5.1) {a};
+  \node[lf] (a2) at (-0.4,-5.1) {a};
+  \node[lf] (b1) at (1.2,-5.1) {b};
+  \node[lf] (b2) at (2.8,-5.1) {b};
+  \draw[ed] (S) -- (A1); \draw[ed] (S) -- (C);
+  \draw[ed] (C) -- (S2); \draw[ed] (C) -- (B2);
+  \draw[ed] (S2) -- (A2); \draw[ed] (S2) -- (B1);
+  \draw[ed] (A1) -- (a1); \draw[ed] (A2) -- (a2); \draw[ed] (B1) -- (b1); \draw[ed] (B2) -- (b2);
+  \node[anchor=west, accent] at (4.0,-1.0) {blue: rule $A \to BC$, 3 steps $= n - 1$};
+  \node[anchor=west, okgreen] at (4.0,-1.6) {green: rule $A \to a$, 4 steps $= n$};
+  \node[anchor=west] at (4.0,-2.2) {$n = 4$: $(n - 1) + n = 2n - 1 = 7$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-ecfg-marking}{The marking algorithm on the grammar $G_E$: terminals marked first, $A$ marked in pass 1, nothing new in pass 2, and the start variable $S$ left unmarked.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[anchor=north west, inner sep=0pt] at (0,0) {%
+    \renewcommand{\arraystretch}{1.3}%
+    \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Rule} & \textbf{Terminals} & \textbf{Pass 1} & \textbf{Pass 2} \\
+    \hline
+    $S \to AB$ & & & \\
+    \hline
+    $S \to C$ & & & \\
+    \hline
+    $A \to aA$ & & & \textcolor{muted}{$\checkmark$} \\
+    \hline
+    $A \to a$ & & \cellcolor{oklight}\textcolor{okgreen}{$\checkmark$ mark $A$} & \textcolor{muted}{$\checkmark$} \\
+    \hline
+    $B \to bB$ & & & \\
+    \hline
+    $B \to AC$ & & & \\
+    \hline
+    $C \to cC$ & & & \\
+    \hline
+    $C \to Cb$ & & & \\
+    \hline
+    \textbf{Marked} & $a, b, c$ & $+\,A$ & nothing new \\
+    \hline
+    \end{tabular}};
+  \node[anchor=west, align=left] at (8.6,-1.6) {start variable $S$:\\\textcolor{warnred}{not marked}};
+  \node[anchor=west, align=left] at (8.6,-2.8) {so $L(G_E) = \emptyset$:\\the decider accepts};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc1-deciders-map}{The eight languages of DC1: the seven decidable ones with the decider each calls, and $EQ_{CFG}$, which is not decidable.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ok/.style={draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=3pt, minimum width=2.2cm, minimum height=0.8cm, align=center},
+  no/.style={draw=warnred, fill=warnlight, line width=0.8pt, rounded corners=3pt, minimum width=2.2cm, minimum height=0.8cm, align=center},
+  ar/.style={->, ink, line width=0.8pt}]
+  \node[font=\sffamily\bfseries\small] at (2.6,2.2) {Regular languages};
+  \node[ok] (adfa) at (2.6,0) {$A_{DFA}$\\simulate};
+  \node[ok] (anfa) at (0,1.3) {$A_{NFA}$\\subset construction};
+  \node[ok] (arex) at (5.2,1.3) {$A_{REX}$\\regex to DFA};
+  \node[ok] (edfa) at (2.6,-2.2) {$E_{DFA}$\\BFS};
+  \node[ok] (eqdfa) at (0,-3.5) {$EQ_{DFA}$\\symmetric difference};
+  \draw[ar] (anfa) -- (adfa);
+  \draw[ar] (arex) -- (adfa);
+  \draw[ar] (eqdfa) -- (edfa);
+  \node[font=\sffamily\bfseries\small] at (10.2,2.2) {Context-free languages};
+  \node[ok] (acfg) at (10.2,0.9) {$A_{CFG}$\\CNF, $2n - 1$ steps};
+  \node[ok] (ecfg) at (10.2,-1.0) {$E_{CFG}$\\marking};
+  \node[no] (eqcfg) at (10.2,-2.9) {$EQ_{CFG}$\\not decidable};
+  \draw[ink, line width=0.5pt, dashed] (7.4,2.5) -- (7.4,-4.2);
+\end{tikzpicture}
+\end{diagram}

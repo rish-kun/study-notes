@@ -1,0 +1,146 @@
+% Diagrams-only source for part24 (DC2, Closure of Decidable and Recognizable Languages; Unrestricted Grammars).
+% Notes text lives only in web-content/part24.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "dc2-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part24
+% Check the TikZ alone with: tex/build-part.sh part24
+
+\begin{diagram}{dc2-union-machines}{Two ways to combine $M_1$ and $M_2$ for a union: one after the other, which needs halting machines (left), and in parallel, one step each in turn, which works for recognizers (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=fillgray, minimum width=1.5cm, minimum height=0.8cm},
+  ans/.style={rounded corners=2pt, inner sep=3pt},
+  stp/.style={circle, draw=accent, fill=accentlight, line width=0.6pt, minimum size=0.6cm, inner sep=0pt}]
+  % left panel: one after the other
+  \node[font=\sffamily\small\bfseries] at (1.9,3.0) {One after the other (DC2-2)};
+  \node (x) at (-0.4,1.6) {$x$};
+  \node[box] (m1) at (1.2,1.6) {$M_1$};
+  \node[box] (m2) at (4.1,1.6) {$M_2$};
+  \node[ans, fill=oklight, draw=okgreen] (acc) at (2.65,0.0) {accept};
+  \node[ans, fill=warnlight, draw=warnred] (rej) at (5.7,0.0) {reject};
+  \draw[->, ink, line width=0.7pt] (x) -- (m1);
+  \draw[->, ink, line width=0.7pt] (m1) -- node[below] {rejects} (m2);
+  \draw[->, okgreen, line width=0.7pt] (m1) -- node[left] {accepts} (acc);
+  \draw[->, okgreen, line width=0.7pt] (m2) -- node[right] {accepts} (acc);
+  \draw[->, warnred, line width=0.7pt] (m2) -| node[pos=0.7, right] {rejects} (rej);
+  \draw[->, warnred, line width=0.8pt, dashed] (m1.north) .. controls (0.6,2.6) and (1.8,2.6) .. (m1.north east);
+  \node[text=warnred, align=center] at (1.2,-1.0) {if $M_1$ loops,\\ $M_2$ is never asked};
+  % right panel: in parallel
+  \begin{scope}[xshift=7.6cm]
+    \node[font=\sffamily\small\bfseries] at (2.6,3.0) {In parallel (DC2-4)};
+    \node[anchor=east] at (-0.1,1.9) {$M_1$};
+    \node[anchor=east] at (-0.1,0.4) {$M_2$};
+    \draw[muted, line width=0.6pt] (0,1.9) -- (5.6,1.9);
+    \draw[muted, line width=0.6pt] (0,0.4) -- (5.6,0.4);
+    \foreach \k in {1,...,4} {
+      \pgfmathtruncatemacro{\a}{2*\k-1}
+      \pgfmathtruncatemacro{\b}{2*\k}
+      \node[stp] (o\k) at (\k*1.25-0.6,1.9) {\a};
+      \node[stp] (e\k) at (\k*1.25,0.4) {\b};
+      \draw[->, accent, line width=0.6pt] (o\k) -- (e\k);
+    }
+    \foreach \k [evaluate=\k as \n using int(\k+1)] in {1,2,3} {
+      \draw[->, accent, line width=0.6pt] (e\k) -- (o\n);
+    }
+    \node[text=muted] at (5.6,1.15) {$\cdots$};
+    \node[align=center] at (2.6,-0.8) {odd steps: $M_1$; even steps: $M_2$};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc2-concat-split}{The nondeterministic machine for $L_1 \cdot L_2$ on $x = 0111$, with $L_1 = \{0^n1^n \mid n \ge 1\}$ and $L_2 = \{1\}^+$: one branch per cut, five in all, and the one branch that accepts.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  br/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=fillgray, minimum width=2.2cm, minimum height=0.75cm, align=center},
+  ok/.style={rounded corners=2pt, inner sep=3pt, fill=oklight, draw=okgreen},
+  no/.style={rounded corners=2pt, inner sep=3pt, fill=warnlight, draw=warnred}]
+  \node[draw=ink, line width=0.7pt, rounded corners=3pt, fill=accentlight] (root) at (6,2.2) {$x = 0111$: guess a cut};
+  \foreach \i/\xa/\xb/\res/\why in {1/{$\varepsilon$}/0111/no/{$M_1$ rejects},
+                                     2/0/111/no/{$M_1$ rejects},
+                                     3/01/11/ok/{both accept},
+                                     4/011/1/no/{$M_1$ rejects},
+                                     5/0111/{$\varepsilon$}/no/{$M_1$ rejects}} {
+    \node[br] (b\i) at (\i*2.5-1.5,0.4) {\xa\ $\mid$ \xb};
+    \draw[->, ink, line width=0.6pt] (root) -- (b\i);
+    \node[\res] (r\i) at (\i*2.5-1.5,-0.9) {\why};
+    \draw[->, muted, line width=0.6pt] (b\i) -- (r\i);
+  }
+  \node[text=okgreen] at (6,-1.7) {branch 3 accepts, so $M$ accepts};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc2-complement-parallel}{The decider $D$ of DC2-9: the recognizers $M$ for $L$ and $M'$ for $\overline{L}$ run in parallel on $x$; an accept by $M$ means accept, an accept by $M'$ means reject.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=fillgray, minimum width=2.6cm, minimum height=0.8cm, align=center}]
+  \node[draw=accent, dashed, rounded corners=6pt, minimum width=7.4cm, minimum height=4.4cm] (D) at (3.6,0) {};
+  \node[anchor=north west, text=accent] at (D.north west) {decider $D$};
+  \node (x) at (-1.4,0) {$x$};
+  \node[box] (m) at (2.6,1.1) {$M$ (recognizes $L$)\\ may loop if $x \notin L$};
+  \node[box] (mp) at (2.6,-1.1) {$M'$ (recognizes $\overline{L}$)\\ may loop if $x \in L$};
+  \draw[->, ink, line width=0.7pt] (x) -- (0.2,0) |- (m.west);
+  \draw[->, ink, line width=0.7pt] (0.2,0) |- (mp.west);
+  \node[text=muted, anchor=west] at (0.5,0) {one step each, in turn};
+  \node[rounded corners=2pt, inner sep=3pt, fill=oklight, draw=okgreen] (acc) at (8.6,1.1) {accept};
+  \node[rounded corners=2pt, inner sep=3pt, fill=warnlight, draw=warnred] (rej) at (8.6,-1.1) {reject};
+  \draw[->, okgreen, line width=0.8pt] (m.east) -- node[above] {$M$ accepts} (acc);
+  \draw[->, warnred, line width=0.8pt] (mp.east) -- node[below] {$M'$ accepts} (rej);
+  \draw[->, muted, line width=0.6pt, dashed] (m.north) .. controls (2.0,2.2) and (3.2,2.2) .. (m.north east);
+  \draw[->, muted, line width=0.6pt, dashed] (mp.south) .. controls (2.0,-2.2) and (3.2,-2.2) .. (mp.south east);
+  \node[draw=muted, rounded corners=2pt, text=muted, align=center] at (6.0,0) {both accept:\\ impossible};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc2-class-picture}{The decidable languages are exactly the overlap of the Turing recognizable and the co-Turing-recognizable languages; $A_{TM}$ lies in one class only and $\overline{A_{TM}}$ in the other only.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{scope}
+    \fill[accentlight] (0,0) ellipse (3.4cm and 1.9cm);
+    \fill[amberlight] (3.4,0) ellipse (3.4cm and 1.9cm);
+    \begin{scope}
+      \clip (0,0) ellipse (3.4cm and 1.9cm);
+      \fill[oklight] (3.4,0) ellipse (3.4cm and 1.9cm);
+    \end{scope}
+    \draw[accent, line width=0.8pt] (0,0) ellipse (3.4cm and 1.9cm);
+    \draw[amber, line width=0.8pt] (3.4,0) ellipse (3.4cm and 1.9cm);
+  \end{scope}
+  \node[text=accent, align=center] at (-1.6,2.35) {Turing recognizable};
+  \node[text=amber, align=center] at (5.0,2.35) {co-Turing-recognizable};
+  \node[text=okgreen, align=center, font=\sffamily\small\bfseries] at (1.7,0.35) {decidable};
+  \node[align=center] at (1.7,-0.45) {$\{a^nb^nc^n\}$,\\ $A_{DFA}$};
+  \node at (-1.6,-0.2) {$A_{TM}$};
+  \node at (5.0,-0.2) {$\overline{A_{TM}}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{dc2-aabbcc-derivation}{The derivation of $aabbcc$ in the grammar of DC2-11: build, sort and convert, with the symbols each rule rewrites marked on every line.}
+\begin{tikzpicture}[font=\sffamily\small,
+  sym/.style={minimum width=0.5cm, minimum height=0.55cm, inner sep=0pt}]
+  \def\swapname{swap}\def\convname{conv}
+  \foreach \ln/\form/\hs/\hl/\rule/\kind in {
+      0/{S'}/0/0/{start symbol}/none,
+      1/{F,S}/0/2/{$S' \to FS$}/build,
+      2/{F,A,B,C,S}/1/4/{$S \to ABCS$}/build,
+      3/{F,A,B,C,A,B,C}/4/3/{$S \to ABC$}/build,
+      4/{F,A,B,A,C,B,C}/3/2/{$CA \to AC$}/swap,
+      5/{F,A,A,B,C,B,C}/2/2/{$BA \to AB$}/swap,
+      6/{F,A,A,B,B,C,C}/4/2/{$CB \to BC$}/swap,
+      7/{a,A,B,B,C,C}/0/1/{$FA \to a$}/conv,
+      8/{a,a,B,B,C,C}/0/2/{$aA \to aa$}/conv,
+      9/{a,a,b,B,C,C}/1/2/{$aB \to ab$}/conv,
+      10/{a,a,b,b,C,C}/2/2/{$bB \to bb$}/conv,
+      11/{a,a,b,b,c,C}/3/2/{$bC \to bc$}/conv,
+      12/{a,a,b,b,c,c}/4/2/{$cC \to cc$}/conv} {
+    \pgfmathsetmacro{\y}{-\ln*0.62}
+    \node[anchor=east, text=muted] at (-0.2,\y) {\ln};
+    \ifnum\hl>0
+      \pgfmathsetmacro{\xl}{\hs*0.5}
+      \pgfmathsetmacro{\xr}{(\hs+\hl)*0.5}
+      \def\kc{accent}
+      \ifx\kind\swapname \def\kc{amber}\fi
+      \ifx\kind\convname \def\kc{okgreen}\fi
+      \draw[\kc, fill=\kc!15, line width=0.7pt, rounded corners=2pt] (\xl,\y-0.26) rectangle (\xr,\y+0.26);
+    \fi
+    \foreach \c [count=\j from 0] in \form {
+      \node[sym] at (\j*0.5+0.25,\y) {$\c$};
+    }
+    \node[anchor=west] at (4.2,\y) {\rule};
+  }
+\end{tikzpicture}
+\end{diagram}

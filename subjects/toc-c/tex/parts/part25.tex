@@ -1,0 +1,116 @@
+% Diagrams-only source for part25 (Lecture 1, Undecidability and the Halting Problem).
+% Notes text lives only in web-content/part25.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "ud1-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part25
+% Check the TikZ alone with: tex/build-part.sh part25 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{ud1-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{ud1-numbering}{From a Turing machine to its number: the written description, the bit string after replacing each symbol by its code, the 1 appended on the left, and the number read in binary.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, rounded corners=3pt, line width=0.7pt, minimum height=12mm, minimum width=26mm, align=center, inner sep=3pt}]
+  \node[box] (d) at (0,0) {description\\[2pt]\texttt{q ,}};
+  \node[box] (b) at (3.6,0) {bit string\\[2pt]\texttt{00 10}};
+  \node[box] (o) at (7.2,0) {append a 1\\[2pt]\texttt{\textcolor{amber}{\textbf{1}}0010}};
+  \node[box, draw=accent, fill=accentlight] (n) at (10.8,0) {number\\[2pt]$16 + 2 = 18$};
+  \draw[->, line width=0.7pt] (d) -- (b);
+  \draw[->, line width=0.7pt] (b) -- (o);
+  \draw[->, line width=0.7pt] (o) -- (n);
+  \node[text=muted, align=center, below=3mm of d] {codes: \texttt{q}=00, \texttt{1}=01,\\ \texttt{,}=10, \texttt{\#}=11};
+  \node[text=muted, below=3mm of o] {places 16, 8, 4, 2, 1};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud1-diagonal}{The table O of UD1-6: rows are the machines, columns the strings, the diagonal entries marked, and below them the flipped diagonal, which is the row of $L_d$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, minimum width=11mm, minimum height=8mm, inner sep=0pt, line width=0.6pt},
+  d/.style={c, fill=amberlight, draw=amber, line width=0.8pt},
+  l/.style={c, fill=accentlight, draw=accent, line width=0.8pt}]
+  \foreach \t [count=\j] in {$s_1$,$s_2$,$s_3$,$\cdots$} { \node[c, draw=none] at (\j*1.1,0) {\t}; }
+  \foreach \m/\r [count=\i] in {$M_1$/{1,0,0}, $M_2$/{1,1,0}, $M_3$/{0,1,0}} {
+    \node[c, draw=none] at (0,-\i*0.8) {\m};
+    \foreach \v [count=\j] in \r { \ifnum\i=\j \node[d] at (\j*1.1,-\i*0.8) {\v}; \else \node[c] at (\j*1.1,-\i*0.8) {\v}; \fi }
+    \node[c, draw=none] at (4.4,-\i*0.8) {$\cdots$};
+  }
+  \node[c, draw=none] at (0,-3.2) {$\vdots$};
+  \node[c, draw=none] at (0,-4.2) {$L_d$};
+  \foreach \v [count=\j] in {0,0,1} { \node[l] (ld\j) at (\j*1.1,-4.2) {\v}; }
+  \node[text=muted, anchor=west] at (5.0,-4.2) {each entry: the diagonal entry above, flipped};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud1-h-box}{The supposed decider $H$ for $A_{TM}$ (UD1-9): input the pair of M and w, an accept exit when M accepts w and a reject exit when M does not accept w.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=ink, fill=fillgray, line width=0.7pt, minimum width=26mm, minimum height=20mm] (h) at (0,0) {$H$};
+  \draw[->, line width=0.7pt] (-3.2,0) -- node[above] {$\langle M, w \rangle$} (h.west);
+  \draw[->, okgreen, line width=0.8pt] ($(h.east)+(0,0.5)$) -- node[above, text=ink, pos=0.5] {accept: $M$ accepts $w$} +(5.6,0);
+  \draw[->, warnred, line width=0.8pt] ($(h.east)+(0,-0.5)$) -- node[below, text=ink, pos=0.5] {reject: $M$ does not accept $w$} +(5.6,0);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud1-n-machine}{The machine N of UD1-10 and UD1-11: it turns its input M into the pair of M and its own description, runs H on it, and swaps H's two answers.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=ink, line width=0.7pt, minimum width=96mm, minimum height=38mm] (n) at (2.2,0) {};
+  \node[anchor=north west] at (n.north west) {$N$};
+  \node[draw=ink, fill=fillgray, line width=0.7pt, minimum width=24mm, minimum height=18mm] (h) at (1.2,0) {$H$};
+  \draw[->, line width=0.7pt] (-4.2,0) -- node[above] {$\langle M \rangle$} (n.west);
+  \draw[->, line width=0.7pt] (n.west) -- node[above] {$\langle M, \langle M \rangle \rangle$} (h.west);
+  \coordinate (ya) at ($(h.east)+(0,0.5)$);
+  \coordinate (nb) at ($(h.east)+(0,-0.5)$);
+  \draw[line width=0.7pt] (ya) -- +(2.4,0) -- (5.6,-0.5);
+  \draw[line width=0.7pt] (nb) -- +(2.4,0) -- (5.6,0.5);
+  \node[font=\sffamily\footnotesize, anchor=south west] at ($(ya)+(0.15,0.02)$) {$M$ accepts $\langle M \rangle$};
+  \node[font=\sffamily\footnotesize, anchor=north west] at ($(nb)+(0.15,-0.02)$) {$M$ does not accept};
+  \draw[->, okgreen, line width=0.8pt] (5.6,0.5) -- (7.4,0.5) node[right, text=ink] {accept};
+  \draw[->, warnred, line width=0.8pt] (5.6,-0.5) -- (7.4,-0.5) node[right, text=ink] {reject};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud1-classes}{The classes of languages (UD1-13): Turing recognizable and co-Turing recognizable overlap in the decidable languages, which contain the context-free, deterministic context-free and regular languages; $A_{TM}$ and its complement sit outside the overlap.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \begin{scope}[blend group=multiply]
+  \fill[accentlight] (-1.6,0) ellipse (4.0cm and 3.0cm);
+  \fill[amberlight] (1.6,0) ellipse (4.0cm and 3.0cm);
+  \end{scope}
+  \draw[accent, line width=0.8pt] (-1.6,0) ellipse (4.0cm and 3.0cm);
+  \draw[amber, line width=0.8pt] (1.6,0) ellipse (4.0cm and 3.0cm);
+  \begin{scope}
+    \clip (-1.6,0) ellipse (4.0cm and 3.0cm);
+    \fill[oklight] (1.6,0) ellipse (4.0cm and 3.0cm);
+  \end{scope}
+  \draw[accent, line width=0.8pt] (-1.6,0) ellipse (4.0cm and 3.0cm);
+  \draw[amber, line width=0.8pt] (1.6,0) ellipse (4.0cm and 3.0cm);
+  \draw[ink, line width=0.6pt] (0,-0.7) ellipse (1.5cm and 1.65cm);
+  \draw[ink, line width=0.6pt] (0,-1.1) ellipse (1.1cm and 1.15cm);
+  \draw[ink, line width=0.6pt] (0,-1.45) ellipse (0.75cm and 0.7cm);
+  \node[text=okgreen, font=\sffamily\small\bfseries] at (0,1.5) {Decidable};
+  \node at (0,0.55) {CFL};
+  \node at (0,-0.3) {DCFL};
+  \node at (0,-1.45) {Regular};
+  \node[text=accent, font=\sffamily\small\bfseries] at (-3.2,3.35) {Turing recognizable};
+  \node[text=amber, font=\sffamily\small\bfseries] at (3.2,3.35) {co-Turing recognizable};
+  \node at (-3.6,0.2) {$A_{TM}$};
+  \node at (3.6,0.2) {$\overline{A_{TM}}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud1-h-prime}{The machine H' of UD1-15: it asks the halting decider H first, rejects if M does not halt on w, and otherwise simulates M on w and copies its answer.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=ink, line width=0.7pt, minimum width=112mm, minimum height=42mm] (hp) at (3.0,-0.4) {};
+  \node[anchor=north west] at (hp.north west) {$H'$};
+  \node[draw=ink, fill=fillgray, line width=0.7pt, minimum width=22mm, minimum height=16mm, align=center] (h) at (0.4,0) {$H$\\[-1pt]{\footnotesize halts?}};
+  \node[draw=ink, fill=fillgray, line width=0.7pt, minimum width=28mm, minimum height=16mm, align=center] (m) at (4.6,0.6) {simulate\\$M$ on $w$};
+  \draw[->, line width=0.7pt] (-4.6,0) -- node[above, pos=0.2] {$\langle M, w \rangle$} (h.west);
+  \draw[->, line width=0.7pt] ($(h.east)+(0,0.5)$) -- node[above, font=\sffamily\footnotesize] {halts} ($(m.west)+(0,-0.1)$);
+  \draw[->, warnred, line width=0.8pt] ($(h.east)+(0,-0.5)$) |- (8.9,-1.9) node[right, text=ink] {reject};
+  \node[font=\sffamily\footnotesize, anchor=north west] at ($(h.east)+(0.1,-0.6)$) {does not halt};
+  \draw[->, okgreen, line width=0.8pt] ($(m.east)+(0,0.4)$) -- node[above, text=ink, font=\sffamily\footnotesize] {$M$ accepts} (8.9,1.0) node[right, text=ink] {accept};
+  \draw[->, warnred, line width=0.8pt] ($(m.east)+(0,-0.4)$) -- node[below, text=ink, font=\sffamily\footnotesize] {$M$ rejects} (8.9,0.2) node[right, text=ink] {reject};
+\end{tikzpicture}
+\end{diagram}

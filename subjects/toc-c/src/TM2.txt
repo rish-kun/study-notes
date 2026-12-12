@@ -1,0 +1,125 @@
+ CS F351 Theory of Computation
+Turing Machine: A Mathematical Model
+
+
+       Instructor: Shashank Gupta
+       Dept. of CSIS
+       email: shashank.gupta@pilani.bits-pilani.ac.in
+       Profile Web Page Link
+    Recap…
+
+    A Turing machine consists of three parts
+    • A finite-state control that issues the commands
+    • an infinite tape for input
+    • a tape head that can read and write a single tape cell.
+    At each step, the Turing machine
+    • writes a symbol to the tape cell under the tape head,
+    • changes state, and
+    • moves the tape head to the left or to the right.
+2
+    Recap…
+
+    The tape alphabet can contain any number of symbols, but always contains
+    at least one blank symbol, denoted by ‘B’
+     • At startup, the Turing machine begins with an infnite tape of blank symbols with the input
+       written at some location.
+     • The tape head is positioned at the start of the input.
+     • In addition, Blank symbols can also be found at the end of an input.
+
+    Each transition is of the following form
+
+     • X, Y, D
+     • Implies “upon reading X replace it with symbol Y and move the tape head in direction
+       D (which is either Left ‘L’ or Right ‘R’)”.
+
+
+3
+    Language of Turing Machine
+
+    Observe that there can be strings on which M neither accepts nor rejects
+    (basically goes into an infinite loop).
+     • M is said to be a halting TM, if ∀w ∈ Σ* ,
+     • M either accepts w or rejects w. - L(M) = {w | M accepts w}.
+
+    A language L is said to be Turing-recognizable if there exists a TM M such
+    that L = L(M).
+     • A language L is said to be Turing-decidable (or simply decidable) if there exists a halting TM M
+       such that L = L(M).
+     • Remark: Turing-recognizable languages are also called recursively
+       enumerable languages and Turing-decidable languages are also called
+       recursive languages.
+
+
+                                        CS F351 Theory of Computation
+4
+    Configuration of Turing Machine
+
+     Let M = (Q, Σ, Γ, δ, q0, qA, qR) be a TM.
+     A configuration of the TM M is a snapshot of the TM at a given instant. It consists
+     of
+      i) the current state,
+      ii) the current tape contents, and
+      iii) the current position of the tape head.
+
+
+     We denote a configuration as uqv, where u, v ∈ Γ* and q ∈ Q, if
+
+      i) q is the current state,
+      ii) uv is the current tape contents, and
+      iii) the tape head points to the first symbol in v.
+                                               CS F351 Theory of Computation
+5
+    Configuration of Turing Machine……
+
+
+
+
+                      CS F351 Theory of Computation
+6
+Configuration of Turing Machine…
+   Turing Machine                                   Configuration
+
+
+
+
+                    CS F351 Theory of Computation                   7
+    Some Standard Configurations
+
+
+    A configuration C1 yields a configuration C2 in one step (denoted as C1
+    ⇒ C2), if M can go from C1 to C2 in one transition step.
+
+
+    Start configuration: q0w, where w is the input to the Turing machine.
+    That is the head is pointing to the leftmost tape symbol.
+     Accept configuration: Any configuration of the form uqAv, where u, v ∈ Γ*
+     Reject configuration: Any configuration of the form uqRv, where u, v ∈ Γ* .
+
+
+                                    CS F351 Theory of Computation
+8
+    Some Standard Configurations...
+
+    M accepts a string w, if ∃ a sequence of configurations C0, C1, . . . ,
+    Ck, such that,
+     i) C0 is the start configuration,
+     ii) for 1 ≤ i ≤ k, Ci−1 ⇒ Ci , and
+     iii) Ck is an accept configuration.
+
+    M rejects a string w, if ∃ a sequence of configurations C0, C1, . . . , Ck,
+    such that,
+     i) C0 is the start configuration,
+     ii) for 1 ≤ i ≤ k, Ci−1 ⇒ Ci , and
+     iii) Ck is a reject configuration.
+                                      CS F351 Theory of Computation
+9
+     More Designing Examples
+     Consider this language over Σ = {0, 1}and L = { w ∈ Σ* | w has the
+     same number of 0s and 1s }
+
+
+
+
+10
+Example…..
+

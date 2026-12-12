@@ -1,0 +1,352 @@
+{
+ "tm2-uqv-tape": {
+  "part": "part21",
+  "caption": "The configuration $cc\\boxed{Q}abbc$ on the tape: the control holds state Q, the head is on the $a$, $u = cc$ lies left of the head and $v = abbc$ starts at it.",
+  "file": "tm2-uqv-tape.svg"
+ },
+ "tm2-slide-step": {
+  "part": "part21",
+  "caption": "The machine piece of TM2-7 (states Q, S and P) and the two steps $cc\\boxed{Q}abbc \\Rightarrow ccX\\boxed{S}bbc \\Rightarrow ccXY\\boxed{P}bc$, each configuration drawn as a tape with the head's cell in blue.",
+  "file": "tm2-slide-step.svg"
+ },
+ "tm2-yield-moves": {
+  "part": "part21",
+  "caption": "One step on the tape: a right move with $\\delta(p, X) = (q, Y, R)$ (left panel) and a left move with $\\delta(p, X) = (q, Y, L)$ (right panel), each shown before and after.",
+  "file": "tm2-yield-moves.svg"
+ },
+ "tm2-ab-chain": {
+  "part": "part21",
+  "caption": "The computation of the $a^nb^n$ machine on $ab$: $C_0 \\Rightarrow C_1 \\Rightarrow \\dots \\Rightarrow C_5$, one tape per configuration, ending in the accept state E.",
+  "file": "tm2-ab-chain.svg"
+ },
+ "tm2-eq01-machine": {
+  "part": "part21",
+  "caption": "The machine of TM2-11 for equal numbers of 0s and 1s: start state A, accept state E, with the blank written $\\sqcup$ where the slide writes B.",
+  "file": "tm2-eq01-machine.svg"
+ },
+ "tm1-fa-pda-tm": {
+  "part": "part20",
+  "caption": "A finite automaton, a pushdown automaton and a Turing machine compared: finite control, where the input is, the memory and the way the head may move.",
+  "file": "tm1-fa-pda-tm.svg"
+ },
+ "tm1-one-move": {
+  "part": "part20",
+  "caption": "One transition $\\delta(p, X) = (q, Y, L)$: the machine in state $p$ with the head on $X$, and after the move in state $q$ with $Y$ written and the head one cell to the left.",
+  "file": "tm1-one-move.svg"
+ },
+ "tm1-start-tape": {
+  "part": "part20",
+  "caption": "The tape at the start for input $ab$ (cells numbered from 0, blanks after the input), and the left end rule: a move to the left from cell 0 leaves the head on cell 0.",
+  "file": "tm1-start-tape.svg"
+ },
+ "tm1-anbn-plan": {
+  "part": "part20",
+  "caption": "The pairing plan on $aabb$: the tape at the start, after round 1, after round 2, and the final check that only Y's follow the X's.",
+  "file": "tm1-anbn-plan.svg"
+ },
+ "tm1-anbn-stages": {
+  "part": "part20",
+  "caption": "The $a^nb^n$ machine as the slides build it: (a) one round, Slides 8 to 12; (b) the loops that later rounds need, Slides 13 and 14; (c) the final check, Slides 15 to 17. New arrows of each stage are blue.",
+  "file": "tm1-anbn-stages.svg"
+ },
+ "tm1-anbn-machine": {
+  "part": "part20",
+  "caption": "The finished machine for $\\{a^nb^n \\mid n \\ge 1\\}$ from Slide 18: the transition diagram with states A to E, and the transition table beside it.",
+  "file": "tm1-anbn-machine.svg"
+ },
+ "tm1-outcomes": {
+  "part": "part20",
+  "caption": "The three ways a run of a TM can end (accept, reject, loop), what a halting TM allows, and the two classes of languages defined from them.",
+  "file": "tm1-outcomes.svg"
+ },
+ "tm1-m2": {
+  "part": "part20",
+  "caption": "Machine $M_2$ over $\\{0, 1\\}$: start state $q_0$, a second state $q_1$, the accept state $q_A$ and the reject state $q_R$.",
+  "file": "tm1-m2.svg"
+ },
+ "tm3-ktape": {
+  "part": "part22",
+  "caption": "A three tape Turing machine: one finite control, three tapes and one head on each tape.",
+  "file": "tm3-ktape.svg"
+ },
+ "tm3-single-tape": {
+  "part": "part22",
+  "caption": "Two tapes on one tape: the sections of tape 1 and tape 2 side by side between \\# marks, with a dot over each cell that holds a head.",
+  "file": "tm3-single-tape.svg"
+ },
+ "tm3-pal-machine": {
+  "part": "part22",
+  "caption": "The two tape palindrome machine of TM3-14, with a numbered badge on each edge for the step that adds it.",
+  "file": "tm3-pal-machine.svg"
+ },
+ "tm3-pal-phases": {
+  "part": "part22",
+  "caption": "The two tapes of the palindrome machine on input 0110 at the end of each phase: after the copy (step 5), after the rewind (step 10) and at acceptance (step 15).",
+  "file": "tm3-pal-phases.svg"
+ },
+ "tm3-single-step": {
+  "part": "part22",
+  "caption": "Step 4 of the palindrome run on the single tape: the tape before the step, after the section of tape 1 grows, and after the section of tape 2 grows.",
+  "file": "tm3-single-step.svg"
+ },
+ "tm3-two-stack": {
+  "part": "part22",
+  "caption": "A tape cut at the head into two stacks: the left stack holds the cells left of the head, the right stack holds the head cell and the cells to its right, with the head cell on top.",
+  "file": "tm3-two-stack.svg"
+ },
+ "tm3-queue": {
+  "part": "part22",
+  "caption": "A queue kept in two stacks, In and Out, after enqueueing a, b, c, after the first dequeue and after the second dequeue.",
+  "file": "tm3-queue.svg"
+ },
+ "tm3-ram": {
+  "part": "part22",
+  "caption": "A random access Turing machine: registers, the program with its program counter, and the memory cells, at the moment \"read 1\" uses R1 as an address.",
+  "file": "tm3-ram.svg"
+ },
+ "tm3-ntm-choice": {
+  "part": "part22",
+  "caption": "One state of a deterministic TM with a single rule on b, beside one state of a nondeterministic TM with three rules on b (TM3-17).",
+  "file": "tm3-ntm-choice.svg"
+ },
+ "tm3-ntm-example": {
+  "part": "part22",
+  "caption": "The NTM of TM3-20: from A, reading a, the machine may go to B or to C.",
+  "file": "tm3-ntm-example.svg"
+ },
+ "tm3-config-graphs": {
+  "part": "part22",
+  "caption": "Configuration graphs of a DTM (a single path from C start to C accept) and of an NTM (branching paths, one reaching C accept and two reaching C reject), as on TM3-21.",
+  "file": "tm3-config-graphs.svg"
+ },
+ "tm3-config-graph-22": {
+  "part": "part22",
+  "caption": "Part of an NTM (left) and the first levels of its configuration graph from ccQabbc (right), as on TM3-22.",
+  "file": "tm3-config-graph-22.svg"
+ },
+ "tm3-bfs": {
+  "part": "part22",
+  "caption": "The BFS simulation on the NTM of TM3-20 with input aa: the computation tree with configurations numbered in queue order (left) and the queue after each iteration (right).",
+  "file": "tm3-bfs.svg"
+ },
+ "tm3-composite-guess": {
+  "part": "part22",
+  "caption": "The guessing phase of the composite numbers NTM (TM3-31): it writes =, then the right factor, then x, then the left factor, all to the left of the input.",
+  "file": "tm3-composite-guess.svg"
+ },
+ "tm3-composite-check": {
+  "part": "part22",
+  "caption": "The checking phase of the composite numbers NTM (TM3-32), with the slide's correction made: the loop on F reads Z, Z, L in place of B, B, L.",
+  "file": "tm3-composite-check.svg"
+ },
+ "dc2-union-machines": {
+  "part": "part24",
+  "caption": "Two ways to combine $M_1$ and $M_2$ for a union: one after the other, which needs halting machines (left), and in parallel, one step each in turn, which works for recognizers (right).",
+  "file": "dc2-union-machines.svg"
+ },
+ "dc2-concat-split": {
+  "part": "part24",
+  "caption": "The nondeterministic machine for $L_1 \\cdot L_2$ on $x = 0111$, with $L_1 = \\{0^n1^n \\mid n \\ge 1\\}$ and $L_2 = \\{1\\}^+$: one branch per cut, five in all, and the one branch that accepts.",
+  "file": "dc2-concat-split.svg"
+ },
+ "dc2-complement-parallel": {
+  "part": "part24",
+  "caption": "The decider $D$ of DC2-9: the recognizers $M$ for $L$ and $M'$ for $\\overline{L}$ run in parallel on $x$; an accept by $M$ means accept, an accept by $M'$ means reject.",
+  "file": "dc2-complement-parallel.svg"
+ },
+ "dc2-class-picture": {
+  "part": "part24",
+  "caption": "The decidable languages are exactly the overlap of the Turing recognizable and the co-Turing-recognizable languages; $A_{TM}$ lies in one class only and $\\overline{A_{TM}}$ in the other only.",
+  "file": "dc2-class-picture.svg"
+ },
+ "dc2-aabbcc-derivation": {
+  "part": "part24",
+  "caption": "The derivation of $aabbcc$ in the grammar of DC2-11: build, sort and convert, with the symbols each rule rewrites marked on every line.",
+  "file": "dc2-aabbcc-derivation.svg"
+ },
+ "dc1-encoding": {
+  "part": "part23",
+  "caption": "The DFA $D_1$ (strings ending in 1) and its encoding $\\langle D_1 \\rangle$, with each field of the string tied to the part of the machine it describes.",
+  "file": "dc1-encoding.svg"
+ },
+ "dc1-utm": {
+  "part": "part23",
+  "caption": "The universal TM $U$ on input $\\langle M, w \\rangle$: it keeps a copy of $M$'s tape, state and head, and ends by accepting, rejecting or looping exactly as $M$ does on $w$.",
+  "file": "dc1-utm.svg"
+ },
+ "dc1-edfa-bfs": {
+  "part": "part23",
+  "caption": "The DFA $D_2$ with its BFS levels from the start state $s_0$: $s_1$ at level 1, $s_2$ at level 2, and the accept state $s_3$ never reached.",
+  "file": "dc1-edfa-bfs.svg"
+ },
+ "dc1-symdiff": {
+  "part": "part23",
+  "caption": "The symmetric difference of $L(A)$ and $L(B)$: the strings in exactly one of the two languages, shaded, with the overlap and the outside left unshaded.",
+  "file": "dc1-symdiff.svg"
+ },
+ "dc1-cnf-tree": {
+  "part": "part23",
+  "caption": "The derivation of $aabb$ in the CNF grammar $G_3$ as a tree: 3 nodes that split in two (blue) and 4 nodes that turn into a terminal (green), $3 + 4 = 7$ steps.",
+  "file": "dc1-cnf-tree.svg"
+ },
+ "dc1-ecfg-marking": {
+  "part": "part23",
+  "caption": "The marking algorithm on the grammar $G_E$: terminals marked first, $A$ marked in pass 1, nothing new in pass 2, and the start variable $S$ left unmarked.",
+  "file": "dc1-ecfg-marking.svg"
+ },
+ "dc1-deciders-map": {
+  "part": "part23",
+  "caption": "The eight languages of DC1: the seven decidable ones with the decider each calls, and $EQ_{CFG}$, which is not decidable.",
+  "file": "dc1-deciders-map.svg"
+ },
+ "ud3-property-function": {
+  "part": "part27",
+  "caption": "A property $P$ maps each language to 0 or 1: here \"contains 01001\", with three languages of Turing machines on the left and their values on the right.",
+  "file": "ud3-property-function.svg"
+ },
+ "ud3-mprime-case1": {
+  "part": "part27",
+  "caption": "The machine $M'$ that $f$ builds in Case 1 of Rice's proof: on input $x$ it first simulates $M$ on the hardcoded $w$, and only if $M$ accepts does it run $N$ on $x$.",
+  "file": "ud3-mprime-case1.svg"
+ },
+ "ud3-case2-chain": {
+  "part": "part27",
+  "caption": "Case 2 of Rice's proof: Case 1 applied to the complement property $\\overline{P}$ gives $A_{TM} \\le_m L_{\\overline{P}}$; complementing both sides with the same $f$ gives $\\overline{A_{TM}} \\le_m L_P$.",
+  "file": "ud3-case2-chain.svg"
+ },
+ "ud3-rice-flow": {
+  "part": "part27",
+  "caption": "Deciding whether Rice's theorem applies to a language of machine codes, and what it gives: language property, non-trivial, then the value on the empty language.",
+  "file": "ud3-rice-flow.svg"
+ },
+ "ud2-tm-output": {
+  "part": "part26",
+  "caption": "A TM with output: a read-only input tape, a read-write work tape and a write-only output tape whose head moves only to the right, shown with input $bba$ and output $a$.",
+  "file": "ud2-tm-output.svg"
+ },
+ "ud2-mapping": {
+  "part": "part26",
+  "caption": "A mapping reduction $f$ from Slide 7: the strings of $L_1$ go into $L_2$, the strings of $\\overline{L_1}$ go into $\\overline{L_2}$, and each lands in a smaller oval because not every string has a pre-image.",
+  "file": "ud2-mapping.svg"
+ },
+ "ud2-pattern": {
+  "part": "part26",
+  "caption": "The general pattern of Slide 9: machine $H$ computes $f(w)$ from its input $w$ and passes it to the subroutine machine $R$, whose yes or no becomes $H$'s answer.",
+  "file": "ud2-pattern.svg"
+ },
+ "ud2-etm-machine": {
+  "part": "part26",
+  "caption": "The machine $M'$ built by $f$ for $E_{TM}$: it ignores its input $x$ until it has simulated $M$ on the hardcoded $w$, and accepts only $x = w$, and only if $M$ accepted $w$.",
+  "file": "ud2-etm-machine.svg"
+ },
+ "ud2-copy-reductions": {
+  "part": "part26",
+  "caption": "The two reductions that copy their input machines: $f$ for $E_{TM} \\le_m EQ_{TM}$ adds a machine with empty language, and $f$ for $EQ_{TM} \\le_m CON_{TM}$ adds a machine with language $\\{\\varepsilon\\}$.",
+  "file": "ud2-copy-reductions.svg"
+ },
+ "ud2-reg-machine": {
+  "part": "part26",
+  "caption": "The machine $M'$ built by $f$ for $REG_{TM}$: after simulating $M$ on the hardcoded $w$, it accepts exactly the inputs of the form $0^n1^n$, and only if $M$ accepted $w$.",
+  "file": "ud2-reg-machine.svg"
+ },
+ "ud2-chain": {
+  "part": "part26",
+  "caption": "The reductions of this deck as a chain: from $\\overline{A_{TM}}$ to $E_{TM}$, then to $EQ_{TM}$ and $CON_{TM}$, and from $\\overline{A_{TM}}$ to $REG_{TM}$; each arrow passes on \"not Turing recognizable\".",
+  "file": "ud2-chain.svg"
+ },
+ "ud1-numbering": {
+  "part": "part25",
+  "caption": "From a Turing machine to its number: the written description, the bit string after replacing each symbol by its code, the 1 appended on the left, and the number read in binary.",
+  "file": "ud1-numbering.svg"
+ },
+ "ud1-diagonal": {
+  "part": "part25",
+  "caption": "The table O of UD1-6: rows are the machines, columns the strings, the diagonal entries marked, and below them the flipped diagonal, which is the row of $L_d$.",
+  "file": "ud1-diagonal.svg"
+ },
+ "ud1-h-box": {
+  "part": "part25",
+  "caption": "The supposed decider $H$ for $A_{TM}$ (UD1-9): input the pair of M and w, an accept exit when M accepts w and a reject exit when M does not accept w.",
+  "file": "ud1-h-box.svg"
+ },
+ "ud1-n-machine": {
+  "part": "part25",
+  "caption": "The machine N of UD1-10 and UD1-11: it turns its input M into the pair of M and its own description, runs H on it, and swaps H's two answers.",
+  "file": "ud1-n-machine.svg"
+ },
+ "ud1-classes": {
+  "part": "part25",
+  "caption": "The classes of languages (UD1-13): Turing recognizable and co-Turing recognizable overlap in the decidable languages, which contain the context-free, deterministic context-free and regular languages; $A_{TM}$ and its complement sit outside the overlap.",
+  "file": "ud1-classes.svg"
+ },
+ "ud1-h-prime": {
+  "part": "part25",
+  "caption": "The machine H' of UD1-15: it asks the halting decider H first, rejects if M does not halt on w, and otherwise simulates M on w and copies its answer.",
+  "file": "ud1-h-prime.svg"
+ },
+ "cx1-alt-machine": {
+  "part": "part28",
+  "caption": "A machine with time complexity $n + 1$ (an addition; CX1-5 draws none): it accepts the strings $0101\\dots$ that alternate and start with 0, and rejects at the first symbol out of place.",
+  "file": "cx1-alt-machine.svg"
+ },
+ "cx1-four-classes": {
+  "part": "part28",
+  "caption": "The four complexity classes of CX1-7 and CX1-9: deterministic or nondeterministic machine, bounded in time or in work-tape space.",
+  "file": "cx1-four-classes.svg"
+ },
+ "cx1-verifier": {
+  "part": "part28",
+  "caption": "A verifier $V$ takes the input $x$ and a certificate $y$ of length at most $c\\,n^k$, runs in polynomial time, and outputs 1 or 0.",
+  "file": "cx1-verifier.svg"
+ },
+ "cx1-iso-example": {
+  "part": "part28",
+  "caption": "Two drawings of a path on four vertices, $G_1$ on vertices 1 to 4 and $G_2$ on vertices a to d, with the certificate $f$: 1 to b, 2 to d, 3 to a, 4 to c.",
+  "file": "cx1-iso-example.svg"
+ },
+ "cx1-clique-example": {
+  "part": "part28",
+  "caption": "A graph on vertices 1 to 5 with the certificate $U = \\{2, 3, 4\\}$ for $k = 3$ marked in green, and its three pairs.",
+  "file": "cx1-clique-example.svg"
+ },
+ "cx1-p-np-conp": {
+  "part": "part28",
+  "caption": "The relationship of CX1-18: NP and co-NP overlap, and P lies inside their overlap. Whether the ovals are really different is open.",
+  "file": "cx1-p-np-conp.svg"
+ },
+ "cx2-decider": {
+  "part": "part29",
+  "caption": "The decider $N$ of Theorem 1: it translates $x$ by the reduction $f$ in time $p(n)$, then runs the polynomial time decider $M$ for $L$ on $f(x)$ and copies its answer.",
+  "file": "cx2-decider.svg"
+ },
+ "cx2-reduction-chain": {
+  "part": "part29",
+  "caption": "Theorem 2 by the lemma: any $L'$ in NP reduces to $L_1$ by $f$, $L_1$ reduces to $L_2$ by $g$, so $L'$ reduces to $L_2$ by $h = g \\circ f$.",
+  "file": "cx2-reduction-chain.svg"
+ },
+ "cx2-formula-eval": {
+  "part": "part29",
+  "caption": "The formula $(x_1 \\lor \\overline{x_2}) \\land (\\overline{x_3} \\lor \\overline{x_1}) \\land (\\overline{x_2} \\lor x_4)$ of CX2-9 as a tree of gates, evaluated under $x_1 = 0$, $x_2 = 1$, $x_3 = 1$, $x_4 = 1$.",
+  "file": "cx2-formula-eval.svg"
+ },
+ "cx2-clause-graph": {
+  "part": "part29",
+  "caption": "The clause graph of the CX2-13 formula: three groups of three vertices, 22 edges, and in green the clique $v_{12}$, $v_{21}$, $v_{32}$ given by the assignment with every variable 0.",
+  "file": "cx2-clause-graph.svg"
+ },
+ "cx2-complement-graph": {
+  "part": "part29",
+  "caption": "Clique to independent set: the graph $G$ with the clique $\\{1, 2, 3\\}$ in green, and its complement $G'$, where the same three vertices form an independent set.",
+  "file": "cx2-complement-graph.svg"
+ },
+ "cx2-class-picture": {
+  "part": "part29",
+  "caption": "The relationship of CX2-15: P inside NP, NP-hard overlapping NP, and NP-complete as the overlap of NP and NP-hard, drawn as if P and NP were different.",
+  "file": "cx2-class-picture.svg"
+ },
+ "cx2-reduction-map": {
+  "part": "part29",
+  "caption": "The chain of NP-completeness proofs: every NP problem reduces to SAT (Cook Levin), then $SAT \\le_p 3SAT \\le_p Clique \\le_p Ind\\ Set$, each step by a slide of CX2.",
+  "file": "cx2-reduction-map.svg"
+ }
+}

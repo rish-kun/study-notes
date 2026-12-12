@@ -1,0 +1,217 @@
+CS F351 Theory of Computation
+Computational Complexity Theory
+
+
+     Instructor: Shashank Gupta
+     Associate Professor
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Points to be Covered…
+    • Limits of Decidability
+    • Time and Space Complexity of TMs
+    • Deterministic and Non-Deterministic Complexity Classes
+    • P and NP Classes
+
+
+
+
+2
+    The Limits of Decidability
+
+
+
+    In computability theory, we ask the question
+     • Is it possible to solve problem L?
+
+    In complexity theory, we ask the question
+     • Is it possible to solve problem L efficiently?
+
+
+3
+    The Limits of Decidability…
+
+    A step of a Turing machine is one event where the
+    TM takes a transition.
+     • Running a TM on different inputs might take a different number
+       of steps.
+
+    The number of steps a TM takes on some input is
+    sensitive to the length of the input.
+     • How can we come up with a consistent measure of a machine's
+       runtime?
+4
+    Running Time of TM
+
+    The time complexity of a TM M is a function (typically denoted f (n))
+    that measures the worst-case number of steps M takes on any input of
+    length n.
+     • n denotes the length of the input.
+     • If M loops on some input of length k, then f (k) = ∞.
+
+
+    TM has time complexity f (n) = n + 1.
+     • Any input of length n of the form 01010... halts after n + 1 steps.
+     • Some inputs may take less/more time to halt, but time complexity considers the worst-
+       case complexity.
+
+5
+    Definitions
+    • Let M be a deterministic TM
+       • The running time of M is said to be t: ℕ → ℕ if ∀x ∈ Σ*, M halts in at most
+         O(t (|x|)) steps.
+       • The space required by M is said to be s: ℕ → ℕ if ∀x ∈ Σ*, M uses at most
+         O(s (|x|)) cells in its work tape.
+
+    • Remarks
+       • We assume the 3-tape model of a TM and count the space used in the work
+         tape only.
+       • We always count the amount of resource used a function of the input length.
+       • Since, we use the O-notation, we ignore multiplicative constants and lower
+         order terms.
+
+6
+    Time and Space Complexity Classes
+    Let t: ℕ → ℕ
+    TIME(t(n)) = { L | ∃ a deterministic TM M having running time t(n)
+                   s.t. L = L(M)}
+    Let s: ℕ → ℕ
+    SPACE(s(n)) = { L | ∃ a deterministic TM requiring s(n) space s.t. L =
+                     L(M)}
+
+
+
+
+7
+    Time and Space of Non-deterministic TMs
+    Let N be a non-deterministic TM
+
+    • The running time of N is said to be t: ℕ → ℕ if ∀x ∈ Σ*, every
+      computation path in N halts in at most O(t (|x|)) steps.
+
+    • The space required by N is said to be s: ℕ → ℕ if ∀x ∈ Σ*, every
+      computation path of N uses at most O(s (|x|)) cells on its work tape
+
+
+
+
+8
+    Time and Space Complexity Classes
+    Let t: ℕ → ℕ
+    NTIME(t(n)) = { L | ∃ a NDTM N having running time t(n) s.t. L =
+    L(N)}
+
+    Let s: ℕ → ℕ
+
+    NSPACE(s(n)) = { L | ∃ a NDTM N using s(n) space s.t. L = L(N)}
+
+
+
+
+9
+     The Classes P and NP
+     • 𝑃 = ‫≥𝑘ڂ‬0 𝑇𝐼𝑀𝐸 𝑛𝑘
+     • 𝑁𝑃 = ‫≥𝑘ڂ‬0 𝑁𝑇𝐼𝑀𝐸 𝑛𝑘
+
+     • P is widely recognized as the class of problems having an efficient
+       solution. For e.g. Matrix multiplication, Sorting an array, Computing
+       the MST, Shortest Path
+     • NP is said to be the class of problems whose solutions can be verified
+       efficiently (for e.g. suduco problem)
+
+
+
+10
+     Alternate Definition of NP
+     L ∈ Σ* is said to be in NP if ∃ constants c > 0 and k ≥ 0 and a
+     deterministic poly time TM V (also known as Verifier) s.t. ∀x ∈ Σ*,
+
+                      x ∈ L ⟺ ∃y ∈ Σ*, |y| ≤ c nk, V(x,y) = 1
+
+     V: Verifier, a deterministic poly time machine that takes two strings : an
+         input string x and string y.
+     y: Certificate/proof, a string whose length is polynomial in the length of
+        x (| x | = n)
+
+11
+     Graph Isomorphism Problem
+     • Let G1 = (V1, E1) and G2 = (V2, E2) be any two graphs.
+     • We say that G1 ≅ G2 if ∃ exist a bijective function f: V1 → V2 s.t.
+     • ∀ u, v ∈ V1, (u, v) ∈ E1 ⟺ (f(u), f(v)) ∈ E2
+
+
+
+
+12
+     Graph Isomorphism Problem…
+     GI = {<G1, G2> | G1 and are G2 two graphs and G1 ≅ G2}
+     NP Algorithm for GI
+     Input: <G1, G2>
+     Certificate: f: V1→V2
+
+
+
+
+13
+     Graph Isomorphism Problem…
+     Verifier’s Algorithm
+     Input: <G1, G2, f>
+     1. Checks if f is a bijective function. If not reject.
+     2. for every pair u, v ∈ V1 check that (u, v) ∈ E1 ⟺ (f(u), f(v)) ∈ E2
+     3. if the check fails for any pair, then reject else accept.
+
+
+
+
+14
+     Graph Isomorphism Problem
+     GI = {<G1, G2> | G1 and are G2 two graphs and G1 ≅ G2}
+     NP Algorithm for GI
+     Input: <G1, G2>
+     Certificate: f: V1→V2
+     Verifier’s Algorithm
+     Input: <G1, G2, f>
+     1. Checks if f is a bijective function. If not reject.
+     2. for every pair u, v ∈ V1 check that (u, v) ∈ E1 ⟺ (f(u), f(v)) ∈ E2
+     3. if the check fails for any pair, then reject else accept.
+
+15
+     Clique Problem: NP Class Certificate
+     Clique = {<G, k> | G has a complete graph of size ≥ k}
+     NP Algorithm for Clique
+     Input: <G, k>
+     Certificate: U = {v1, v2, -----, vk} is a set of vertices
+
+     Verifier’s Algorithm
+     I/P: <G, k, U>
+     1. For every pair of vertices vi, vj ∈ U s.t. i ≠ j, check if (vi, vj) ∈ E.
+     2. If this check fails for any pair, then reject else accept.
+
+16
+     Co-NP
+
+     Class of all problems X such that X`∈ NP.
+
+
+     L is a language in co-NP implies that there is a polynomial
+     time certifier/verifier C such that
+     • for s ∉ L there is a proof t of size polynomial in |s| such that C (s, t)
+            start equation not element of
+
+
+
+
+       correctly says NO.
+     • for s ∈ L there is no proof t for which C(s,t) will say NO
+     • co-NP has checkable proofs for strings NOT in the language.
+17
+     Relationship between P, NP and Co-NP
+     • Co-NP = {L | L` ∈ NP}
+
+       • Is NP = P ? (Open Problem)
+       • Is NP = Co-NP ? (Open Problem)
+
+
+
+
+18
+

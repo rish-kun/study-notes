@@ -1,0 +1,273 @@
+CS F351 Theory of Computation
+              Reductions
+
+
+     Instructor: Shashank Gupta
+     Associate Professor
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Undecidable Problems
+
+
+    Membership Problem
+     • ATM = {<M, w> | M is a TM that accepts w}
+
+    Halting Problem
+     • HTM = {<M, w> | M is a TM that halts on w}
+
+2
+Reductions
+
+    Converting one problem to another.
+
+
+    Examples
+    • Going around in a city reduces to ability to read a map
+    • Getting good grades reduces to solving problems
+    • Finding max/min reduces to sorting
+    • Multiplication reduces to addition (doing it several times)
+3                            CS F351 Theory of Computation
+    Turing Machine with Output
+
+    Henceforth, we will also discuss the TMs that compute a
+    general function as opposed to outputting just accept or reject.
+
+
+    We will assume that a TM has three tapes, namely
+     • a read-only input tape,
+     • a read-write work tape and
+     • a write-only output tape.
+                                    CS F351 Theory of Computation
+4
+Turing Machine with Output…
+
+    Since the output tape is write-only, the tape head of the output tape is
+    restricted to move only from left to right.
+     • There is a special halting state in the TM.
+     • On any input, as soon as the TM enters the halting state, the computation of the TM
+       stops and whatever string is written on the output tape, is the output of the TM on that
+       particular input.
+
+    For a TM M and on an input x, we will denote M(x) to be the output
+    of M on x.
+     • A TM with output is a TM that has input, work and output tapes s.t. ∀x ∈ Σ*, the TM
+                                                                                       start equation for all   start equation element of
+
+
+
+
+       computes a string y ∈ Σ* before entering the halting sate.
+                           start equation element of
+
+
+
+
+                                                       CS F351 Theory of Computation
+5
+Computable Functions and Reductions…
+
+    Definition: A function f : Σ* → Σ* is said to be computable if ∃ a TM M
+                                                                                                                                       start equation there exists
+
+
+
+
+    with output tape, s.t. ∀x ∈ Σ*, M halts with f(x) written on its output tape.
+                         start equation for all   start equation element of
+
+
+
+
+    Definition: We say that a language L1 reduces to a language L2 if ∃ a
+                                                                                                                                                                     start equation there exists
+
+
+
+
+    computable function f, s.t. ∀x ∈ Σ* , x ∈ L1 ⇐⇒ f(x) ∈ L2.
+                                                                              start equation for all
+
+
+
+
+     • This is denoted as L1 ≤m L2
+     • Note that f is a function, hence every string gets mapped to some
+       string. But every string in L2 or L2` need not to have a pre-image.
+     • The m in the notation of reduction stands for “many-to-one”.
+
+6                                                                                                      CS F351 Theory of Computation
+    Computable Functions……
+
+
+
+
+                     CS F351 Theory of Computation
+7
+    Proposition
+
+    If L1 ≤m L2 and L2 is decidable then L1 is decidable.
+     • Proof: Let f be the computable function such that for all x ∈ Σ* , x ∈ L1 ⇐⇒
+       f(x) ∈ L2.
+
+    Let M be a decider for L2. We can then construct a decider for L1
+    as follows:
+     • Given x ∈ Σ*, first compute f(x).
+     • Simulate M on f(x).
+     • If M accepts then accept else reject.
+
+8                                     CS F351 Theory of Computation
+    The General Pattern
+
+
+
+
+9
+     Corollary
+
+
+     Let L1 and L2 be two languages such that L1 ≤m L2.
+      • If L1 is undecidable then L2 is undecidable.
+      • If L1 is not Turing recognizable then L2 is not Turing recognizable.
+
+     If L1 ≤m L2 then intuitively it means that L1 is not harder
+     than L2.
+      • In other words, a solution to L2 would give a solution to L1
+
+10                              CS F351 Theory of Computation
+     Applications of Reduction
+
+     Consider the language
+     ETM = {<M> | M is a TM and L(M) = ∅}.
+      • Claim: ATM` ≤m ETM
+
+     We will construct a computable function f that takes as input
+     <M,w> and produces an output <M`> such that M does not
+     accept w ⇐⇒ L(M`) = ∅.
+
+                             CS F351 Theory of Computation
+11
+ Reduction Function f
+
+     Input: <M, w>
+      • Construct a TM M` that on input x does the following (note that M` has description of M
+        and w hardcoded into its description):
+      • Simulate M on w. If M accepts w, then accept if x = w
+      • Else reject
+     Output: <M`>
+      • Proof of Correctness: Now, M does not accept w ⇒ M` does not accept any input ⇒
+        L(M`) = ∅
+      • M accepts w ⇒ M` accepts only the string w ⇒ L(M`) = {w}
+      • Therefore, M does not accept w ⇐⇒ L(M`) = ∅ and hence, ATM` ≤m ETM
+      • This proves that ETM is not Turing recognizable.
+                                       CS F351 Theory of Computation
+12
+     More Examples
+
+     Consider the language
+     EQTM = {<M1, M2> | M1, M2 are TMs and L(M1) = L(M2)}.
+      • Claim: ETM ≤m EQTM.
+
+     We will construct a computable function f that takes as input
+     <M> and produces an output <M1, M2> such that L(M) = ∅
+     ⇐⇒ L(M1) = L(M2).
+
+                              CS F351 Theory of Computation
+13
+ Reduction Function f
+
+
+     Input: <M>
+     • Set M1 := M
+     • Construct a TM M2 that rejects all inputs (i.e. L(M2) =
+       ∅).
+     Output: <M1, M2>
+
+                           CS F351 Theory of Computation
+14
+     Proof of Correctness
+
+
+     Now, L(M) = ∅ ⇐⇒ L(M1) = ∅ ⇐⇒ L(M1) = L(M2)
+
+
+     Therefore, L(M) = ∅ ⇐⇒ L(M1) = L(M2) and hence
+     ETM ≤m EQTM.
+      • Similarly, other direction can also be proved
+      • This proves that EQTM is not Turing recognizable.
+                               CS F351 Theory of Computation
+15
+     Example
+
+
+     Consider the language CONTM = {<M1, M2, M3> | M1, M2,
+     M3 are TMs and L(M1) = L(M2) · L(M3)}.
+     • Claim: EQTM ≤m CONTM.
+
+     We will construct a computable function f that takes as input
+     <N1, N2> and produces an output <M1, M2, M3> such that
+     • L(N1) = L(N2) ⇐⇒ L(M1) = L(M2) · L(M3).
+
+                               CS F351 Theory of Computation
+16
+     Reduction Function f
+
+     Input: <N1, N2>
+      • Set M1 := N1 and M2 := N2.
+      • Construct a TM M3 that accepts the only string epsilon
+        and rejects every other string.
+     Output: <M1, M2, M3>
+
+                            CS F351 Theory of Computation
+17
+     Proof of Correctness
+
+     Now, L(N1) = L(N2) ⇐⇒ L(N1) = L(N2) ·
+     {epsilon} ⇐⇒ L(M1) = L(M2) · L(M3)
+
+
+     Therefore, L(N1) = L(N2) ⇐⇒ L(M1) = L(M2) ·
+     L(M3) and hence EQTM ≤m CONTM.
+      • This proves that CONTM is not Turing recognizable.
+                             CS F351 Theory of Computation
+18
+     Next Example
+
+     Consider the language REGTM = {<M> | M is a TM and L(M) is
+     regular}.
+
+      • Claim: ATM`≤m REGTM.
+
+     We will construct a computable function f that takes as input
+     <M, w> and produces an output <M`> such that M does not
+     accept w ⇐⇒ L(M`) is regular.
+
+                               CS F351 Theory of Computation
+19
+ Reduction Function f
+
+     Input: <M, w>
+     • Construct a TM M` that on input x does the following (note that M` has
+       description of M and w hardcoded into its description)
+     • Simulate M on w.
+     • If M accepts w then check if x is of the form 0n1n or not. If so then accept
+       else reject.
+     • If M rejects w then reject.
+     Output: <M`>
+
+                                  CS F351 Theory of Computation
+20
+     Proof of Correctness
+
+     Now, M does not accept w =⇒ M` does not accept any input ⇒
+     L(M`) = ∅ ⇒ L(M`) is regular M accepts w ⇒ L(M`) = {0n 1n | n ≥
+     0} =⇒ L(M`) is not regular
+     • Therefore, M does not accept w ⇐⇒ L(M`) is regular. Hence ATM` ≤m REGTM. This
+       proves that REGTM is not Turing recognizable.
+
+     Similar approach can be used to show that checking whether the
+     language of a TM is a CFL or not is undecidable
+
+
+                                  CS F351 Theory of Computation
+21
+

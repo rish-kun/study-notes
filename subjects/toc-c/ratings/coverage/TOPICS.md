@@ -1,0 +1,24 @@
+# Topic matrix
+
+Generated 2026-12-12 by `node web-app/scripts/slide-audit.ts` from `web-content/topics.json`. Read this first: an unclaimed topic is a hole no per-slide check can see. Flags: `unclaimed` no section claims it; `no source` no slide or notes page of its unit matches its words (it needs the textbook chapter or a user decision); `thin` claimed, but under 40% of its words occur in the claiming sections; `no question` weight at or above the median and no question in its sections.
+
+| Topic | Text | Unit | Weight | Best source pages | Sections | Words found | Questions | Flag |
+|---|---|---|---|---|---|---|---|---|
+| t29 | Turing machines: the model, transition function, formal definition, designing TMs, representation |  |  | TM1-6 60%, UD1-4 50%, TM1-5 40% | tm1-anbn-build, tm1-anbn-machine, tm1-anbn-table, tm1-delta-tape, tm1-formal-definition, tm1-model, tm1-seven-tuple | 60% | 4 |  |
+| t30 | Configurations of a TM, standard configurations, recursive (decidable) and recursively enumerable (Turing recognizable) languages |  |  | TM1-19 80%, TM2-4 80%, DC2-9 50% | tm2-accept-reject-sequences, tm2-config-example, tm2-configurations, tm2-recap-languages, tm2-standard-configs, tm2-uqv-picture | 30% | 1 | thin |
+| t31 | Multitape Turing machines and their equivalence with single tape TMs; two stack and queue machines |  |  | TM3-15 56%, TM2-2 44%, TM3-2 44% | tm3-multitape, tm3-palindrome, tm3-queue, tm3-single-tape-sim, tm3-two-stack | 67% | 4 |  |
+| t32 | Non-deterministic Turing machines, configuration graphs, equivalence of deterministic and non-deterministic TMs |  |  | TM3-28 75%, TM3-18 63%, TM3-1 50% | tm3-bfs, tm3-composite, tm3-config-graphs, tm3-ntm, tm3-ntm-accept, tm3-ntm-equivalence, tm3-ntm-outcomes | 88% | 5 |  |
+| t33 | Machine encodings and the universal Turing machine |  |  | DC1-4 75%, DC1-5 75%, DC1-6 75% | dc1-encodings, dc1-machine-h, dc1-universal-tm | 100% | 0 |  |
+| t34 | Decidable problems about regular and context-free languages: A_DFA, A_NFA, A_REX, E_DFA, EQ_DFA, A_CFG, E_CFG, EQ_CFG |  |  | DC1-1 33%, DC1-8 25%, DC1-9 25% | dc1-acfg, dc1-adfa, dc1-anfa, dc1-arex, dc1-decidable-languages, dc1-ecfg, dc1-edfa, dc1-eqcfg, dc1-eqdfa | 100% | 8 |  |
+| t35 | Closure properties of decidable and Turing recognizable languages |  |  | DC2-1 100%, TM1-19 67%, TM2-4 67% | dc2-complement-decidable, dc2-complement-recognizable, dc2-complement-theorem, dc2-concatenation, dc2-intersection, dc2-parallel, dc2-union-decidable, dc2-union-recognizable | 83% | 0 |  |
+| t36 | Unrestricted (type 0) grammars |  |  | DC2-10 100%, DC2-11 67%, DC2-12 67% | dc2-anbncn-grammar, dc2-grammar-tm-equivalence, dc2-second-grammar, dc2-unrestricted-grammars | 100% | 0 |  |
+| t37 | Church-Turing thesis |  |  | UD1-2 100%, TM1-1 33%, TM1-3 33% | ud1-church-turing | 100% | 0 |  |
+| t38 | Diagonalization, a non Turing recognizable language, undecidability of A_TM and the halting problem |  |  | TM1-19 56%, TM2-4 56%, DC2-5 56% | ud1-atm-complement, ud1-atm-undecidable, ud1-diagonalization, ud1-halting-problem, ud1-halting-proof, ud1-ld-proof | 78% | 0 |  |
+| t39 | TMs with output, computable functions, mapping reductions and proving problems undecidable by reduction |  |  | UD2-6 44%, UD2-11 44%, UD2-13 44% | ud2-contm, ud2-eqtm, ud2-etm, ud2-mapping-reduction, ud2-reduction-corollary, ud2-regtm, ud2-tm-output | 100% | 7 |  |
+| t40 | Properties of languages and Rice's theorem with its proof and applications |  |  | UD3-1 50%, UD3-3 50%, UD3-9 50% | ud3-applications, ud3-case-1, ud3-case-2, ud3-properties, ud3-rices-theorem | 83% | 0 |  |
+| t41 | Running time of a TM, time and space complexity classes for deterministic and non-deterministic TMs |  |  | CX1-2 78%, CX1-7 78%, CX1-8 78% | cx1-classes, cx1-definitions, cx1-nondeterministic, cx1-possible-efficient, cx1-running-time, cx1-steps | 78% | 0 |  |
+| t42 | The classes P, NP (verifier definition) and Co-NP; certificates for graph isomorphism and clique |  |  | CX1-15 56%, CX1-16 56%, CX1-11 44% | cx1-clique-certificate, cx1-co-np, cx1-graph-isomorphism, cx1-p-and-np, cx1-verifiers | 100% | 0 |  |
+| t43 | Polynomial time reductions, NP-complete and NP-hard problems |  |  | CX2-4 71%, CX2-5 71%, CX2-8 71% | cx2-classes, cx2-np-complete, cx2-np-hard, cx2-theorem-1, cx2-theorem-2 | 100% | 0 |  |
+| t44 | Satisfiability, the Cook-Levin theorem, SAT and 3SAT, further NP-complete problems |  |  | CX2-8 80%, CX2-11 80%, CX2-5 40% | cx2-3cnf, cx2-formulas, cx2-ind-set, cx2-sat, cx2-sat-clique-proof, cx2-sat-np, cx2-sat-to-clique | 90% | 0 |  |
+| t46 | Random access Turing machines (handout L24 to L26; Lewis and Papadimitriou 4.3) |  |  | TM1-1 22%, TM1-3 22%, TM1-4 22% | tm3-ram | 78% | 1 | no source |
+| t47 | Primitive recursive and mu-recursive functions (handout L29, L30; Lewis and Papadimitriou 4.7) |  |  | TM1-5 11%, TM1-6 11%, TM1-19 11% | dc2-recursive-functions | 78% | 0 | no source |

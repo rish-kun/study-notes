@@ -1,0 +1,147 @@
+% Diagrams-only source for part29 (CX2, NP-Completeness).
+% Notes text lives only in web-content/part29.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "cx2-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part29
+% Check the TikZ alone with: tex/build-part.sh part29
+
+\begin{diagram}{cx2-decider}{The decider $N$ of Theorem 1: it translates $x$ by the reduction $f$ in time $p(n)$, then runs the polynomial time decider $M$ for $L$ on $f(x)$ and copies its answer.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=accentlight, minimum width=2.8cm, minimum height=0.9cm, align=center}]
+  \draw[accent, dashed, line width=0.7pt, rounded corners=6pt] (0.2,-1.5) rectangle (9.2,1.3);
+  \node[anchor=north west, text=accent] at (0.3,1.25) {decider $N$ for $L'$};
+  \node (x) at (-1.0,0) {$x$, $|x| = n$};
+  \node[box] (f) at (2.2,0) {compute $f(x)$};
+  \node[box] (m) at (7.2,0) {run $M$ on $f(x)$};
+  \node[rounded corners=2pt, inner sep=3pt, fill=oklight, draw=okgreen] (a) at (10.6,0.5) {accept $x$};
+  \node[rounded corners=2pt, inner sep=3pt, fill=warnlight, draw=warnred] (r) at (10.6,-0.5) {reject $x$};
+  \draw[->, ink, line width=0.7pt] (x) -- (f);
+  \draw[->, ink, line width=0.7pt] (f) -- node[above] {$|f(x)| \le p(n)$} (m);
+  \draw[->, okgreen, line width=0.7pt] (m.east) -- (a.west);
+  \draw[->, warnred, line width=0.7pt] (m.east) -- (r.west);
+  \node[text=muted] at (2.2,-1.05) {time $p(n)$};
+  \node[text=muted] at (7.2,-1.05) {time $q(p(n))$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-reduction-chain}{Theorem 2 by the lemma: any $L'$ in NP reduces to $L_1$ by $f$, $L_1$ reduces to $L_2$ by $g$, so $L'$ reduces to $L_2$ by $h = g \circ f$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, minimum width=2.6cm, minimum height=1cm, align=center}]
+  \node[box, fill=fillgray] (a) at (0,0) {$L'$\\ any language in NP};
+  \node[box, fill=amberlight, draw=amber] (b) at (5.2,0) {$L_1$\\ NP-hard};
+  \node[box, fill=accentlight, draw=accent] (c) at (10.4,0) {$L_2$\\ new language};
+  \draw[->, ink, line width=0.7pt] (a) -- node[above] {$f$} node[below, text=muted] {$L_1$ NP-hard} (b);
+  \draw[->, ink, line width=0.7pt] (b) -- node[above] {$g$} node[below, text=muted] {assumed} (c);
+  \draw[->, accent, line width=0.8pt] (a.south) .. controls (2.4,-2.0) and (8.0,-2.0) .. node[below] {$h(x) = g(f(x))$} (c.south);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-formula-eval}{The formula $(x_1 \lor \overline{x_2}) \land (\overline{x_3} \lor \overline{x_1}) \land (\overline{x_2} \lor x_4)$ of CX2-9 as a tree of gates, evaluated under $x_1 = 0$, $x_2 = 1$, $x_3 = 1$, $x_4 = 1$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  g1/.style={draw=okgreen, fill=oklight, line width=0.7pt, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm},
+  g0/.style={draw=warnred, fill=warnlight, line width=0.7pt, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm},
+  var/.style={draw=ink, line width=0.6pt, minimum width=1.2cm, minimum height=0.6cm}]
+  \node[g0] (and) at (4.5,3.6) {AND = 0};
+  \node[g0] (or1) at (1.0,2.2) {OR = 0};
+  \node[g1] (or2) at (4.5,2.2) {OR = 1};
+  \node[g1] (or3) at (8.0,2.2) {OR = 1};
+  \node[var] (a1) at (0.0,0) {$x_1 = 0$};
+  \node[g0] (n2a) at (1.7,0.9) {NOT = 0};
+  \node[var] (a2) at (1.7,-0.4) {$x_2 = 1$};
+  \node[g0] (n3) at (3.5,0.9) {NOT = 0};
+  \node[var] (a3) at (3.5,-0.4) {$x_3 = 1$};
+  \node[g1] (n1) at (5.5,0.9) {NOT = 1};
+  \node[var] (b1) at (5.5,-0.4) {$x_1 = 0$};
+  \node[g0] (n2b) at (7.3,0.9) {NOT = 0};
+  \node[var] (b2) at (7.3,-0.4) {$x_2 = 1$};
+  \node[var] (a4) at (9.0,0) {$x_4 = 1$};
+  \draw[ink, line width=0.6pt] (and) -- (or1); \draw[ink, line width=0.6pt] (and) -- (or2); \draw[ink, line width=0.6pt] (and) -- (or3);
+  \draw[ink, line width=0.6pt] (or1) -- (a1); \draw[ink, line width=0.6pt] (or1) -- (n2a); \draw[ink, line width=0.6pt] (n2a) -- (a2);
+  \draw[ink, line width=0.6pt] (or2) -- (n3); \draw[ink, line width=0.6pt] (n3) -- (a3);
+  \draw[ink, line width=0.6pt] (or2) -- (n1); \draw[ink, line width=0.6pt] (n1) -- (b1);
+  \draw[ink, line width=0.6pt] (or3) -- (n2b); \draw[ink, line width=0.6pt] (n2b) -- (b2);
+  \draw[ink, line width=0.6pt] (or3) -- (a4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-clause-graph}{The clause graph of the CX2-13 formula: three groups of three vertices, 22 edges, and in green the clique $v_{12}$, $v_{21}$, $v_{32}$ given by the assignment with every variable 0.}
+\begin{tikzpicture}[font=\sffamily\small,
+  v/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm, inner sep=0pt},
+  u/.style={circle, draw=okgreen, line width=1pt, fill=oklight, minimum size=0.95cm, inner sep=0pt}]
+  % clause 1 on top, clause 2 bottom left, clause 3 bottom right
+  \node[v] (v11) at (-2.0,4.2) {$x_1$};
+  \node[u] (v12) at (0,4.6) {$\overline{x_2}$};
+  \node[v] (v13) at (2.0,4.2) {$x_3$};
+  \node[u] (v21) at (-4.6,0.4) {$\overline{x_1}$};
+  \node[v] (v22) at (-4.2,-1.6) {$x_3$};
+  \node[v] (v23) at (-2.6,-2.9) {$\overline{x_4}$};
+  \node[v] (v31) at (4.6,0.4) {$x_2$};
+  \node[u] (v32) at (4.2,-1.6) {$\overline{x_3}$};
+  \node[v] (v33) at (2.6,-2.9) {$x_4$};
+  \foreach \a/\b in {v11/v22,v11/v23,v11/v31,v11/v32,v11/v33,v12/v22,v12/v23,v12/v33,v13/v21,v13/v22,v13/v23,v13/v31,v13/v33,v21/v31,v21/v33,v22/v31,v22/v33,v23/v31,v23/v32} {
+    \draw[muted!70, line width=0.5pt] (\a) -- (\b);
+  }
+  \draw[okgreen, line width=1.4pt] (v12) -- (v21);
+  \draw[okgreen, line width=1.4pt] (v12) -- (v32);
+  \draw[okgreen, line width=1.4pt] (v21) -- (v32);
+  \node[font=\sffamily\small\bfseries] at (0,5.5) {clause 1: $v_{11}$, $v_{12}$, $v_{13}$};
+  \node[font=\sffamily\small\bfseries, anchor=east] at (-4.9,-1.0) {clause 2};
+  \node[font=\sffamily\small\bfseries, anchor=west] at (4.9,-1.0) {clause 3};
+  \node[text=muted, anchor=north] at (-3.7,-3.5) {$v_{21}$, $v_{22}$, $v_{23}$};
+  \node[text=muted, anchor=north] at (3.7,-3.5) {$v_{31}$, $v_{32}$, $v_{33}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-complement-graph}{Clique to independent set: the graph $G$ with the clique $\{1, 2, 3\}$ in green, and its complement $G'$, where the same three vertices form an independent set.}
+\begin{tikzpicture}[font=\sffamily\small,
+  v/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.75cm},
+  u/.style={circle, draw=okgreen, line width=1pt, fill=oklight, minimum size=0.75cm}]
+  \node[font=\sffamily\small\bfseries] at (1.0,2.6) {$G$};
+  \node[u] (1) at (0,1.6) {1};
+  \node[u] (2) at (2.0,1.6) {2};
+  \node[u] (3) at (1.0,0) {3};
+  \node[v] (4) at (1.0,-1.6) {4};
+  \draw[okgreen, line width=1.2pt] (1) -- (2); \draw[okgreen, line width=1.2pt] (1) -- (3); \draw[okgreen, line width=1.2pt] (2) -- (3);
+  \draw[ink, line width=0.7pt] (3) -- (4);
+  \begin{scope}[xshift=6cm]
+    \node[font=\sffamily\small\bfseries] at (1.0,2.6) {$G'$ (complement)};
+    \node[u] (1b) at (0,1.6) {1};
+    \node[u] (2b) at (2.0,1.6) {2};
+    \node[u] (3b) at (1.0,0) {3};
+    \node[v] (4b) at (1.0,-1.6) {4};
+    \draw[ink, line width=0.7pt] (1b) to[bend right=40] (4b);
+    \draw[ink, line width=0.7pt] (2b) to[bend left=40] (4b);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-class-picture}{The relationship of CX2-15: P inside NP, NP-hard overlapping NP, and NP-complete as the overlap of NP and NP-hard, drawn as if P and NP were different.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \begin{scope}
+    \clip (0,0) circle (2.6cm);
+    \fill[violetlight] (3.4,0) circle (2.6cm);
+  \end{scope}
+  \draw[accent, line width=0.9pt] (0,0) circle (2.6cm);
+  \draw[warnred, line width=0.9pt] (3.4,0) circle (2.6cm);
+  \draw[okgreen, line width=0.9pt, fill=oklight] (-1.1,-0.6) circle (0.85cm);
+  \node[text=accent, font=\sffamily\small\bfseries] at (-0.4,1.9) {NP};
+  \node[text=okgreen, font=\sffamily\small\bfseries] at (-1.1,-0.6) {P};
+  \node[text=violet, font=\sffamily\small\bfseries, align=center] at (1.7,0) {NP-\\complete};
+  \node[text=warnred, font=\sffamily\small\bfseries] at (4.3,0) {NP-hard};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx2-reduction-map}{The chain of NP-completeness proofs: every NP problem reduces to SAT (Cook Levin), then $SAT \le_p 3SAT \le_p Clique \le_p Ind\ Set$, each step by a slide of CX2.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=violetlight, minimum width=1.5cm, minimum height=0.9cm, align=center}]
+  \node[box, fill=fillgray] (np) at (0,0) {all of NP};
+  \node[box] (sat) at (3.8,0) {SAT};
+  \node[box] (s3) at (7.6,0) {3SAT};
+  \node[box] (cl) at (11.4,0) {Clique};
+  \node[box] (is) at (15.2,0) {Ind Set};
+  \draw[->, ink, line width=0.7pt] (np) -- node[above] {Cook Levin} node[below, text=muted] {CX2-8} (sat);
+  \draw[->, ink, line width=0.7pt] (sat) -- node[above] {split clauses} node[below, text=muted] {CX2-11} (s3);
+  \draw[->, ink, line width=0.7pt] (s3) -- node[above] {clause graph} node[below, text=muted] {CX2-12} (cl);
+  \draw[->, ink, line width=0.7pt] (cl) -- node[above] {complement} node[below, text=muted] {CX2-14} (is);
+\end{tikzpicture}
+\end{diagram}

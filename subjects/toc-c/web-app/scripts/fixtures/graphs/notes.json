@@ -1,0 +1,19 @@
+{
+  "skip": {},
+  "titles": {
+    "L1-1": "Fixture L1 slide 1: Opening",
+    "L1-2": "Fixture L1 slide 2: A curve and a family",
+    "L1-3": "Fixture L1 slide 3: A diagram between graphs",
+    "L1-4": "Fixture L1 slide 4: Chart of five cache sizes",
+    "L1-5": "Fixture L1 slide 5: Hues and log scales",
+    "L1-6": "Fixture L1 slide 6: Chart of two predictors",
+    "L1-7": "Fixture L1 slide 7: Stacked bars and plain pages",
+    "L1-8": "Fixture L1 slide 8: An area",
+    "L1-9": "Fixture L1 slide 9: A staircase",
+    "L1-10": "Fixture L1 slide 10: Sliders, pins and a question",
+    "L2-1": "Fixture L2 slide 1: Opening",
+    "L2-2": "Fixture L2 slide 2: Twelve small charts",
+    "L2-3": "Fixture L2 slide 3: Cross part pin",
+    "L2-4": "Fixture L2 slide 4: The last graph"
+  }
+}

@@ -1,0 +1,87 @@
+% Diagrams-only source for part27 (UD3, Property of Languages and Rice's Theorem).
+% Notes text lives only in web-content/part27.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "ud3-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part27
+% Check the TikZ alone with: tex/build-part.sh part27
+
+\begin{diagram}{ud3-property-function}{A property $P$ maps each language to 0 or 1: here "contains 01001", with three languages of Turing machines on the left and their values on the right.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  lang/.style={draw=ink, line width=0.6pt, rounded corners=3pt, fill=fillgray, minimum width=3.2cm, minimum height=0.75cm},
+  val/.style={circle, draw=ink, line width=0.7pt, minimum size=0.9cm}]
+  \node[font=\sffamily\small\bfseries] at (0,2.2) {languages of TMs};
+  \node[font=\sffamily\small\bfseries] at (5.4,2.2) {value of $P$};
+  \node[lang] (l1) at (0,1.2) {$\emptyset$};
+  \node[lang] (l2) at (0,0) {$\{01001\}$};
+  \node[lang] (l3) at (0,-1.2) {$\{0, 1\}^*$};
+  \node[val, fill=warnlight, draw=warnred] (v0) at (5.4,1.0) {0};
+  \node[val, fill=oklight, draw=okgreen] (v1) at (5.4,-0.6) {1};
+  \draw[->, warnred, line width=0.7pt] (l1.east) -- (v0);
+  \draw[->, okgreen, line width=0.7pt] (l2.east) -- (v1);
+  \draw[->, okgreen, line width=0.7pt] (l3.east) -- (v1);
+  \node[align=left, anchor=west] at (6.2,0.2) {$P$ = "contains $01001$"};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud3-mprime-case1}{The machine $M'$ that $f$ builds in Case 1 of Rice's proof: on input $x$ it first simulates $M$ on the hardcoded $w$, and only if $M$ accepts does it run $N$ on $x$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=fillgray, minimum width=2.8cm, minimum height=0.85cm, align=center},
+  ans/.style={rounded corners=2pt, inner sep=3pt}]
+  \draw[accent, dashed, line width=0.7pt, rounded corners=6pt] (0,-2.9) rectangle (12.2,2.2);
+  \node[anchor=north west, text=accent] at (0.1,2.15) {machine $M'$};
+  \node[anchor=south east, text=muted] at (12.1,-2.85) {hardcoded inside $M'$: $\langle M \rangle$, $w$, $\langle N \rangle$};
+  \node (x) at (-1.4,0.4) {input $x$};
+  \node[box] (sim) at (2.2,0.4) {simulate $M$ on $w$};
+  \node[box] (n) at (7.2,0.4) {simulate $N$ on $x$};
+  \node[ans, fill=oklight, draw=okgreen] (acc) at (11.1,1.3) {accept};
+  \node[ans, fill=warnlight, draw=warnred] (rej) at (11.1,-0.5) {reject};
+  \node[ans, fill=warnlight, draw=warnred] (rej2) at (2.2,-1.6) {reject};
+  \draw[->, ink, line width=0.7pt] (x) -- (sim);
+  \draw[->, okgreen, line width=0.7pt] (sim) -- node[above] {$M$ accepts $w$} (n);
+  \draw[->, okgreen, line width=0.7pt] (n.east) -- node[above, sloped] {$N$ accepts} (acc.west);
+  \draw[->, warnred, line width=0.7pt] (n.east) -- node[below, sloped] {$N$ rejects} (rej.west);
+  \draw[->, warnred, line width=0.7pt] (sim) -- node[right] {$M$ rejects $w$} (rej2);
+  \draw[->, muted, line width=0.6pt, dashed] (sim.north) .. controls (1.8,1.6) and (3.4,1.6) .. (sim.north east);
+  \node[text=muted] at (3.6,1.55) {$M$ loops};
+  \node[align=left, anchor=west] at (5.4,-1.6) {$M$ accepts $w$: $L(M') = L(N)$\\ otherwise: $L(M') = \emptyset$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud3-case2-chain}{Case 2 of Rice's proof: Case 1 applied to the complement property $\overline{P}$ gives $A_{TM} \le_m L_{\overline{P}}$; complementing both sides with the same $f$ gives $\overline{A_{TM}} \le_m L_P$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={draw=ink, line width=0.7pt, rounded corners=3pt, fill=fillgray, minimum width=2.7cm, minimum height=1.1cm, align=center}]
+  \node[st] (a) at (0,0) {$P(\emptyset) = 1$\\ (Case 2)};
+  \node[st] (b) at (3.4,0) {$\overline{P}(\emptyset) = 0$\\ $\overline{P}$ non-trivial};
+  \node[st, fill=accentlight, draw=accent] (c) at (6.8,0) {Case 1 for $\overline{P}$:\\ $A_{TM} \le_m L_{\overline{P}}$};
+  \node[st, fill=accentlight, draw=accent] (d) at (6.8,-2.2) {same $f$:\\ $\overline{A_{TM}} \le_m \overline{L_{\overline{P}}}$};
+  \node[st, fill=warnlight, draw=warnred] (e) at (3.4,-2.2) {$\overline{L_{\overline{P}}} = L_P$, so\\ $\overline{A_{TM}} \le_m L_P$};
+  \node[st, fill=warnlight, draw=warnred] (g) at (0,-2.2) {$L_P$ undecidable,\\ not Turing recognizable};
+  \draw[->, ink, line width=0.7pt] (a) -- (b);
+  \draw[->, ink, line width=0.7pt] (b) -- (c);
+  \draw[->, ink, line width=0.7pt] (c) -- node[right] {complement both sides} (d);
+  \draw[->, ink, line width=0.7pt] (d) -- (e);
+  \draw[->, ink, line width=0.7pt] (e) -- (g);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud3-rice-flow}{Deciding whether Rice's theorem applies to a language of machine codes, and what it gives: language property, non-trivial, then the value on the empty language.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  q/.style={diamond, aspect=2.6, draw=ink, line width=0.7pt, fill=accentlight, inner sep=1pt, align=center},
+  res/.style={draw=ink, line width=0.7pt, rounded corners=3pt, minimum width=3.4cm, minimum height=0.9cm, align=center}]
+  \node[res, fill=fillgray] (s) at (0,0) {a language $\{\langle M \rangle \mid \dots\}$};
+  \node[q] (q1) at (0,-1.7) {only about $L(M)$?};
+  \node[q] (q2) at (0,-3.7) {non-trivial?};
+  \node[q] (q3) at (0,-5.7) {$P(\emptyset)$?};
+  \node[res, fill=fillgray, draw=muted] (n1) at (5.2,-1.7) {Rice says nothing:\\ needs another argument};
+  \node[res, fill=oklight, draw=okgreen] (n2) at (5.2,-3.7) {decidable\\ (always yes or always no)};
+  \node[res, fill=warnlight, draw=warnred] (c1) at (-2.8,-7.8) {Case 1: $A_{TM} \le_m L_P$\\ undecidable};
+  \node[res, fill=warnlight, draw=warnred] (c2) at (2.8,-7.8) {Case 2: $\overline{A_{TM}} \le_m L_P$\\ not Turing recognizable};
+  \draw[->, ink, line width=0.7pt] (s) -- (q1);
+  \draw[->, ink, line width=0.7pt] (q1) -- node[right] {yes} (q2);
+  \draw[->, ink, line width=0.7pt] (q2) -- node[right] {yes} (q3);
+  \draw[->, ink, line width=0.7pt] (q1) -- node[above] {no} (n1);
+  \draw[->, ink, line width=0.7pt] (q2) -- node[above] {no} (n2);
+  \draw[->, ink, line width=0.7pt] (q3) -| node[pos=0.25, above] {0} (c1);
+  \draw[->, ink, line width=0.7pt] (q3) -| node[pos=0.25, above] {1} (c2);
+\end{tikzpicture}
+\end{diagram}

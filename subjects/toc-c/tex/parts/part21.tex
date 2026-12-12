@@ -1,0 +1,156 @@
+% Diagrams-only source for part21 (Lecture 2, Turing Machine: Configurations and Languages).
+% Notes text lives only in web-content/part21.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "tm2-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part21
+% Check the TikZ alone with: tex/build-part.sh part21
+
+\begin{diagram}{tm2-uqv-tape}{The configuration $cc\boxed{Q}abbc$ on the tape: the control holds state Q, the head is on the $a$, $u = cc$ lies left of the head and $v = abbc$ starts at it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.9cm, minimum height=0.8cm, anchor=west}]
+  \foreach \s [count=\i from 0] in {$\sqcup$, c, c, a, b, b, c, $\sqcup$} {
+    \ifnum\i=0 \node[cell, fill=fillgray] (t\i) at (\i*0.9,0) {\s};
+    \else\ifnum\i=7 \node[cell, fill=fillgray] (t\i) at (\i*0.9,0) {\s};
+    \else\ifnum\i=3 \node[cell, fill=accentlight, draw=accent, line width=0.8pt] (t\i) at (\i*0.9,0) {\s};
+    \else \node[cell] (t\i) at (\i*0.9,0) {\s};
+    \fi\fi\fi
+  }
+  \node[font=\sffamily\small, text=muted] at (-0.6,0) {$\cdots$};
+  \node[font=\sffamily\small, text=muted] at (7.7,0) {$\cdots$};
+  \node[draw=ink, rounded corners=6pt, fill=fillgray, minimum width=2.6cm, minimum height=1cm, align=center] (ctl) at (1.4,2.4) {control\\ state Q};
+  \draw[->, ink, line width=0.7pt] (ctl.east) -| (t3.north);
+  \node[above right, text=accent] at ($(t3.north)+(0.05,0.15)$) {head};
+  \draw[decorate, decoration={brace, mirror, amplitude=6pt}, ink, line width=0.6pt]
+    ($(t1.south west)+(0.05,-0.1)$) -- ($(t2.south east)+(-0.05,-0.1)$) node[midway, below=8pt] {$u = cc$};
+  \draw[decorate, decoration={brace, mirror, amplitude=6pt}, ink, line width=0.6pt]
+    ($(t3.south west)+(0.05,-0.1)$) -- ($(t6.south east)+(-0.05,-0.1)$) node[midway, below=8pt] {$v = abbc$};
+  \node at (3.6,-1.75) {configuration: $cc\,\boxed{Q}\,abbc$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm2-slide-step}{The machine piece of TM2-7 (states Q, S and P) and the two steps $cc\boxed{Q}abbc \Rightarrow ccX\boxed{S}bbc \Rightarrow ccXY\boxed{P}bc$, each configuration drawn as a tape with the head's cell in blue.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.62cm, minimum height=0.62cm, anchor=west},
+  hd/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  % machine piece
+  \node[st] (Q) at (0,0) {Q};
+  \node[st] (S) at (3.2,0) {S};
+  \node[st] (P) at (3.2,-2.6) {P};
+  \draw[->, ink, line width=0.7pt] (Q) -- node[above] {a, X, R} (S);
+  \draw[->, ink, line width=0.7pt] (S) -- node[right] {b, Y, R} (P);
+  \draw[->, ink, line width=0.7pt] (Q) -- node[below left] {b, z, L} (P);
+  \draw[->, muted, line width=0.6pt] (-1.1,0.7) -- (Q);
+  \draw[->, muted, line width=0.6pt] (-1.1,-0.5) -- (Q);
+  \draw[->, muted, line width=0.6pt] (S) -- (4.3,0.7);
+  \draw[->, muted, line width=0.6pt] (S) -- (4.4,0);
+  \draw[->, muted, line width=0.6pt] (P) -- (4.3,-2.6);
+  \draw[->, muted, line width=0.6pt] (2.3,-3.5) -- (P);
+  % three configurations
+  \foreach \row/\y/\h/\stname/\syms in {0/0.6/2/Q/{c,c,a,b,b,c}, 1/-1.3/3/S/{c,c,X,b,b,c}, 2/-3.2/4/P/{c,c,X,Y,b,c}} {
+    \node[anchor=east] at (6.0,\y) {$C_{\row}$};
+    \foreach \s [count=\i from 0] in \syms {
+      \ifnum\i=\h \node[hd] at (6.2+\i*0.62,\y) {\s};
+      \else \node[cell] at (6.2+\i*0.62,\y) {\s};
+      \fi
+    }
+    \node[text=accent] at (6.2+\h*0.62+0.31,\y+0.6) {\stname};
+  }
+  \draw[->, ink, line width=0.7pt] (10.3,0.3) -- node[right] {a, X, R} (10.3,-1.0);
+  \draw[->, ink, line width=0.7pt] (10.3,-1.6) -- node[right] {b, Y, R} (10.3,-2.9);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm2-yield-moves}{One step on the tape: a right move with $\delta(p, X) = (q, Y, R)$ (left panel) and a left move with $\delta(p, X) = (q, Y, L)$ (right panel), each shown before and after.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.75cm, minimum height=0.7cm, anchor=west},
+  wide/.style={cell, minimum width=1.4cm, fill=fillgray},
+  hd/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  % helper: draw a tape row at (x,y): u t sym v, head index h (1=t, 2=sym, 3=v)
+  \foreach \px/\title/\after/\ah in {0/{Right move: $\delta(p, X) = (q, Y, R)$}/3/R, 7.5/{Left move: $\delta(p, X) = (q, Y, L)$}/1/L} {
+    \node[anchor=west, font=\sffamily\small\bfseries] at (\px,1.6) {\title};
+    % before
+    \node[anchor=east] at (\px+0.6,0) {before};
+    \node[wide] (b0) at (\px+0.8,0) {$u$};
+    \node[cell] (b1) at (\px+2.2,0) {$t$};
+    \node[hd] (b2) at (\px+2.95,0) {$X$};
+    \node[wide] (b3) at (\px+3.7,0) {$v$};
+    \node[text=accent] at (\px+3.325,0.7) {$p$};
+    % after
+    \node[anchor=east] at (\px+0.6,-1.9) {after};
+    \node[wide] (a0) at (\px+0.8,-1.9) {$u$};
+    \ifnum\after=1
+      \node[hd] (a1) at (\px+2.2,-1.9) {$t$};
+      \node[text=accent] at (\px+2.575,-1.2) {$q$};
+    \else
+      \node[cell] (a1) at (\px+2.2,-1.9) {$t$};
+    \fi
+    \node[cell, fill=amberlight, draw=amber, line width=0.8pt] (a2) at (\px+2.95,-1.9) {$Y$};
+    \ifnum\after=3
+      \node[wide, fill=accentlight, draw=accent, line width=0.8pt] (a3) at (\px+3.7,-1.9) {$v$};
+      \node[text=accent] at (\px+4.05,-1.2) {$q$};
+    \else
+      \node[wide] (a3) at (\px+3.7,-1.9) {$v$};
+    \fi
+    \draw[->, muted, line width=0.6pt] (\px+3.325,-0.45) -- (\px+3.325,-1.45);
+  }
+  \node[anchor=west] at (0,-2.9) {$u\,t\,\boxed{p}\,X\,v \Rightarrow u\,t\,Y\,\boxed{q}\,v$};
+  \node[anchor=west] at (7.5,-2.9) {$u\,t\,\boxed{p}\,X\,v \Rightarrow u\,\boxed{q}\,t\,Y\,v$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm2-ab-chain}{The computation of the $a^nb^n$ machine on $ab$: $C_0 \Rightarrow C_1 \Rightarrow \dots \Rightarrow C_5$, one tape per configuration, ending in the accept state E.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.7cm, minimum height=0.62cm, anchor=west},
+  hd/.style={cell, fill=accentlight, draw=accent, line width=0.8pt},
+  ac/.style={cell, fill=oklight, draw=okgreen, line width=0.8pt}]
+  \foreach \row/\h/\stname/\syms/\edge in {
+      0/0/A/{a,b,$\sqcup$,$\sqcup$}/{A reads a: B, X, R},
+      1/1/B/{X,b,$\sqcup$,$\sqcup$}/{B reads b: C, Y, L},
+      2/0/C/{X,Y,$\sqcup$,$\sqcup$}/{C reads X: A, X, R},
+      3/1/A/{X,Y,$\sqcup$,$\sqcup$}/{A reads Y: D, Y, R},
+      4/2/D/{X,Y,$\sqcup$,$\sqcup$}/{D reads $\sqcup$: E, $\sqcup$, R},
+      5/3/E/{X,Y,$\sqcup$,$\sqcup$}/{}} {
+    \pgfmathsetmacro{\y}{-\row*1.45}
+    \node[anchor=east] at (-0.2,\y) {$C_{\row}$};
+    \foreach \s [count=\i from 0] in \syms {
+      \ifnum\i=\h
+        \ifnum\row=5 \node[ac] at (\i*0.7,\y) {\s};
+        \else \node[hd] at (\i*0.7,\y) {\s};
+        \fi
+      \else \node[cell] at (\i*0.7,\y) {\s};
+      \fi
+    }
+    \ifnum\row=5
+      \node[text=okgreen, anchor=west] at (\h*0.7+0.75,\y) {E (accept)};
+    \else
+      \node[text=accent] at (\h*0.7+0.35,\y+0.55) {\stname};
+      \draw[->, muted, line width=0.6pt] (3.6,\y-0.3) -- (3.6,\y-1.15);
+      \node[anchor=west] at (3.75,\y-0.72) {\edge};
+    \fi
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm2-eq01-machine}{The machine of TM2-11 for equal numbers of 0s and 1s: start state A, accept state E, with the blank written $\sqcup$ where the slide writes B.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.95cm},
+  every edge/.style={draw=ink, line width=0.7pt, ->}]
+  \node[st] (A) at (0,0) {A};
+  \node[st] (B) at (3.6,2.2) {B};
+  \node[st] (C) at (7.2,0) {C};
+  \node[st] (D) at (3.6,-2.2) {D};
+  \node[st, double, double distance=1.5pt, draw=okgreen, fill=oklight] (E) at (0,-2.6) {E};
+  \draw[->, ink, line width=0.7pt] (-1.3,0) -- (A);
+  \path (A) edge[loop above, min distance=9mm, in=60, out=120] node[above] {X, X, R} (A);
+  \path (A) edge node[sloped, above] {0, X, R} (B);
+  \path (B) edge[loop above, min distance=9mm, in=60, out=120] node[above, align=center] {X, X, R\\ 0, 0, R} (B);
+  \path (B) edge node[sloped, above] {1, X, L} (C);
+  \path (C) edge[loop right, min distance=9mm, in=-30, out=30] node[right, align=left] {1, 1, L\\ X, X, L\\ 0, 0, L} (C);
+  \path (C) edge node[above] {$\sqcup$, $\sqcup$, R} (A);
+  \path (A) edge node[sloped, below] {1, X, R} (D);
+  \path (D) edge[loop below, min distance=9mm, in=-120, out=-60] node[below, align=center] {1, 1, R\\ X, X, R} (D);
+  \path (D) edge node[sloped, below] {0, X, L} (C);
+  \path (A) edge node[left] {$\sqcup$, $\sqcup$, R} (E);
+\end{tikzpicture}
+\end{diagram}

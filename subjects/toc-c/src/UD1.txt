@@ -1,0 +1,186 @@
+CS F351 Theory of Computation
+           Undecidability
+
+
+     Instructor: Shashank Gupta
+     Associate Professor
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Undecidability
+
+
+    Church-Turing Thesis: Anything that can be computed can be
+    computed using a Turing machine.
+
+
+    The Church-Turing thesis essentially says that our notion of
+    algorithms as being a step-by-step procedure of solving a
+    problem, is the same as that of Turing machine algorithms.
+
+                          CS F351 Theory of Computation
+2
+    Representing Turing Machine
+
+    Every TM has a finite description (states, transition function, etc.).
+     • A TM can be represented using a finite string consisting of symbols from some finite
+       alphabet.
+     • It can be converted into a binary string.
+    Description of a TM can be thought of as a finite string over {0, 1}.
+     • If the description contains k different symbols, then for each symbol associate a string
+       over {0, 1}
+     • Replace every symbol by its corresponding bit string.
+     • We get a string over {0, 1} for every TM.
+     • We denote this description of a TM M as <M> which implies the encodings of M.
+                                      CS F351 Theory of Computation
+3
+    Representing Turing Machine...
+
+    Using the bit string representation described earlier, we can associate
+    a natural number to every bit string in the following natural way.
+     • Append a 1 to the left of the string (to distinguish between preceding 0’s) and convert
+       it to decimal.
+
+    If a natural number does not correspond to any TM then associate it
+    with some fixed TM (say a TM that accepts all strings).
+     • By the above scheme, every natural number corresponds to some TM and for every
+       TM there is at least one natural number representing it.
+     • For i ≥ 1, let Mi denote the i-th TM. This gives us a surjective function from natural
+       numbers to the set of all TMs.
+                                      CS F351 Theory of Computation
+4
+    Non-Turing Recognizable Language
+
+    There exists a language that is not Turing
+    recognizable.
+     • Proof
+
+    Let s1, s2, . . . be the lexicographic ordering of all
+    binary strings.
+     • Define Ld = {si | Mi does not accept si }.
+
+5                             CS F351 Theory of Computation
+    Concept of Diagonalization
+    • Ld = {si | Mi does not accept si }
+    • Consider the following Matrix Oij
+                             S1     S2   S3   ….   ….   ….
+                      M1     1      0    0
+                      M2     1      1    0
+                      M3     0      1    0
+                      ….
+                      ….
+                      ….
+
+      Oij = 1 if Mi accepts Sj
+      Oij = 0 otherwise.
+      Add strings sj s.t. Ojj = 0
+6
+    Non-Turing Recognizable Language…
+
+
+    Suppose Ld is Turing recognizable.
+     • Then, there is a TM Mi such that Ld = L(Mi ) (that is, Mi is the i-th TM
+       in the sequence defined earlier).
+
+    Now, Mi accepts si ⇒ si does not belong to Ld ⇒ si does
+    not belong to L(Mi ) ⇒ Mi does not accept si.
+     • Therefore, we have a contradiction and hence, Ld is not Turing
+       recognizable.
+                                CS F351 Theory of Computation
+7
+Undecidable Languages
+
+    Consider the language
+    • ATM = {<M, w> | M accepts w}.
+
+    It is easy to show that ATM is Turing recognizable.
+    • Given an input <M,w>
+    • Simulate M on w.
+    • if M accepts w, then accept and
+    • if M rejects w, then reject.
+                             CS F351 Theory of Computation
+8
+    Theorem: ATM is undecidable.
+
+
+    Suppose ATM is decidable.
+
+
+    Then there exists a halting TM H that on input <M, w>,
+    accepts if M accepts w and rejects if M does not accept w.
+
+
+                          CS F351 Theory of Computation
+9
+     Design of N...
+
+     Using H, construct another machine N as follows:
+     Input: <M>
+      • Simulate H on <M,<M>>. (A description of H is included into the machine N.)
+      • If H rejects then accept else reject.
+
+     Note that the machine H is a halting TM, hence N is also a halting
+     TM. Now consider what happens when the machine N is provided
+     with the input <N>.
+
+                                     CS F351 Theory of Computation
+10
+     N accepts <N> ⇐⇒ H rejects <N,<N>> ⇐⇒ N does not accept <N> This is a
+     contradiction.
+     Hence ATM is undecidable.
+11
+     Important Points to Remember…
+
+
+     We have
+      • ATM is undecidable
+      • ATM is Turing recognizable
+      • Hence, ATM ` is not Turing recognizable
+
+     Proposition: If a language L is undecidable and Turing
+     recognizable then L` is not Turing recognizable.
+
+                                  CS F351 Theory of Computation
+12
+     Relationship Summary of Various Classes
+     • co-Turing recognizable = {L | L` is Turing recognizable}.
+
+
+
+                                     A TM          ATM
+
+
+
+
+13   CS F351 Theory of Computation
+     Halting Problem
+
+
+     The halting problem is defined as
+
+      • HTM = {<M, w> | M halts on w}
+
+     Let us show the undecidability of the halting problem by
+     proving that if the halting problem is decidable then ATM is also
+     decidable
+
+                                 CS F351 Theory of Computation
+14
+ Halting Problem...
+
+     Suppose HTM is decidable via a halting TM H.
+     Using H, we will construct a halting TM H` for ATM as follows:
+      • TM H`: Input: <M, w> where M is a TM and w is a string
+      • Simulate H on <M, w>.
+        • If H rejects <M, w> then reject.
+        • If H accepts then simulate M on w.
+          • - If M accepts w then accept and if M rejects w then reject.
+
+     Observe that when we simulate M on w in the above algorithm it will always halt.
+
+      • This is because if M does not halt on w then H rejects in Step 2 itself and we do not proceed to Step 3.
+      • H is a halting TM for ATM (which is a contradiction)
+      • Hence, HTM is undecidable.
+
+
+15                                               CS F351 Theory of Computation
+

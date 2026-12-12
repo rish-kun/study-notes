@@ -1,0 +1,26 @@
+[
+  {
+    "id": "c1",
+    "section": "tm2-recap-notation",
+    "a": "TM1-5",
+    "b": "TM2-3",
+    "follows": "TM2-3",
+    "note": "TM1-5 gives the tape a left end (a left move at the first cell stays put); TM2-3 puts blanks on both sides of the input. Part 21 follows TM2-3 because the TM2-11 machine finds the start of the input by walking left to a blank; on the TM1-5 tape it loops on every string with both a 0 and a 1. Exam answer can change: say which tape model a machine assumes."
+  },
+  {
+    "id": "c2",
+    "section": "tm3-pal-trace",
+    "a": "TM1-5",
+    "b": "TM2-3",
+    "follows": "TM2-3",
+    "note": "Same tape model conflict as c1, for the TM3-14 two tape palindrome machine and the composite numbers NTM: both need blanks left of the input; with the TM1-5 left end the palindrome machine loops (for example on 0)."
+  },
+  {
+    "id": "c3",
+    "section": "dc2-complement-theorem",
+    "a": "DC2-8",
+    "b": "DC2-9",
+    "follows": "DC2-9",
+    "note": "DC2-8 states the complement theorem with 'if'; DC2-9 proves both directions. The notes state 'if and only if'."
+  }
+]

@@ -1,0 +1,113 @@
+% ============================================================
+%  Shared preamble for the diagrams of a study notes project.
+%  Colours match the web app's diagram palette (dark mode remaps them by hue).
+%  Do not add packages here without checking they are installed (kpsewhich).
+%  Set the running head of a standalone part PDF with
+%  \renewcommand{\notesrunninghead}{...} after \input{preamble}.
+% ============================================================
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+% sans: Latin Modern Sans (via lmodern)
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs,array,tabularx,colortbl}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.multipart,decorations.pathreplacing,fit,backgrounds,matrix,patterns,shadows}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+
+% ---------- colours ----------
+\definecolor{accent}{HTML}{1F5F8B}
+\definecolor{accentlight}{HTML}{E8F1F7}
+\definecolor{ink}{HTML}{1F2328}
+\definecolor{muted}{HTML}{5B6670}
+\definecolor{okgreen}{HTML}{2E7D4F}
+\definecolor{oklight}{HTML}{EAF5EE}
+\definecolor{warnred}{HTML}{B23B3B}
+\definecolor{warnlight}{HTML}{FBEDED}
+\definecolor{amber}{HTML}{B7791F}
+\definecolor{amberlight}{HTML}{FDF5E6}
+\definecolor{violet}{HTML}{5E4FA2}
+\definecolor{violetlight}{HTML}{F1EFF8}
+\definecolor{gridgray}{HTML}{D0D7DE}
+\definecolor{diaggray}{HTML}{D9D4CC}
+\definecolor{fillgray}{HTML}{F3F5F7}
+\definecolor{hit}{HTML}{CFE8D6}
+\definecolor{fault}{HTML}{F6D3D3}
+\color{ink}
+
+% ---------- headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{\thesection}{0.7em}{}[{\color{accent}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{muted}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus 1ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .8ex}{0.8ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\providecommand{\notesrunninghead}{Study notes}
+\fancyhead[L]{\sffamily\small\color{muted}\notesrunninghead}
+\fancyhead[R]{\sffamily\small\color{muted}\leftmark}
+\fancyfoot[C]{\sffamily\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font={small,sf},labelfont={bf,color=accent}}
+\lstset{basicstyle=\ttfamily\small,frame=single,rulecolor=\color{gridgray},backgroundcolor=\color{fillgray},columns=fullflexible,keepspaces=true,showstringspaces=false,keywordstyle=\color{accent}\bfseries,language=C}
+
+% ---------- inline helpers ----------
+\newcommand{\term}[1]{\textbf{\color{accent}#1}}     % a key term when first defined
+\newcommand{\code}[1]{\texttt{#1}}
+
+% ---------- boxes ----------
+\tcbset{notebox/.style={enhanced,breakable,boxrule=0pt,leftrule=3pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries\small,
+  coltitle=ink,attach title to upper={\par\smallskip}}}
+
+% Key idea / summary of a concept
+\newtcolorbox{keyidea}[1][Key idea]{notebox,colback=accentlight,colframe=accent,title={#1}}
+% Formula box
+\newtcolorbox{formula}[1][Formula]{notebox,colback=violetlight,colframe=violet,title={#1}}
+% Exam trap / common mistake
+\newtcolorbox{pitfall}[1][Exam trap]{notebox,colback=warnlight,colframe=warnred,title={#1}}
+% Short worked example inside the text
+\newtcolorbox{example}[1][Example]{notebox,colback=amberlight,colframe=amber,title={#1}}
+
+% Example question with numbered label; follow it with a solution environment.
+\newcounter{qcount}
+\newtcolorbox{question}[1][]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.6pt,arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries\small,colbacktitle=accent,coltitle=white,
+  title={\stepcounter{qcount}Question \theqcount\ifx\relax#1\relax\else: #1\fi}}
+\newtcolorbox{solution}{notebox,colback=oklight,colframe=okgreen,title={Solution}}
+
+% Diagram: \begin{diagram}{unique-id}{Caption text} <tikzpicture> \end{diagram}
+% The tikzpicture must be the ONLY content of the environment.
+% It must be followed immediately by an explain environment.
+\newcounter{diagcount}
+\NewDocumentEnvironment{diagram}{m m}
+  {\par\medskip\refstepcounter{diagcount}\label{fig:#1}\begin{center}}
+  {\par\smallskip{\sffamily\small\textcolor{accent}{\textbf{Figure \thediagcount.}} #2}\end{center}\par}
+\newtcolorbox{explain}[1][Reading the diagram]{notebox,colback=fillgray,colframe=muted,title={#1}}
+
+% Table cell helpers (optional): a red tint and a green tint cell
+\newcommand{\F}{\cellcolor{fault}}   % red tint cell (a miss, a failure)
+\newcommand{\Hc}{\cellcolor{hit}}    % green tint cell (a hit, a success)
+
+% Lecture divider page: \lecturebanner{3}{Title}{one-line scope}
+\newcommand{\lecturebanner}[3]{\clearpage\thispagestyle{empty}\vspace*{6cm}
+  {\sffamily\color{muted}\Large Lecture #1\par}\vspace{4pt}
+  {\sffamily\bfseries\color{accent}\fontsize{26}{32}\selectfont #2\par}\vspace{8pt}
+  {\color{accent}\rule{0.3\textwidth}{1pt}\par}\vspace{8pt}
+  {\large\color{muted}#3\par}\clearpage}

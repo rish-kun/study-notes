@@ -1,0 +1,327 @@
+CS F351 Theory of Computation
+  Non-Deterministic Turing Machine
+
+
+      Instructor: Shashank Gupta
+      Dept. of CSIS
+      email: shashank.gupta@pilani.bits-pilani.ac.in
+      Profile Web Page Link
+    Today’s Agenda…
+    • Multi-Tape TM
+    • Two Stack Machine
+    • Queue Machine
+    • Non-deterministic TM
+
+
+
+
+2
+Multi-tape Turing Machine
+
+    The TM is allowed to have k tapes.
+    • It has a separate head in each of the k tapes.
+    • In each transition step, each tape replaces the bit under its
+      respective head and moves left/right/static.
+    We can simulate all the k tapes using a single tape.
+    • The contents of the different tapes are written side by side,
+      separated by some marker symbol.
+                           CS F351 Theory of Computation
+3
+Multi-tape Turing Machine…
+
+
+    What if the contents of a tape increases?
+    • For each additional symbol added to a tape we shift the contents on the right
+      side, to the right by one cell.
+    How do we keep track of the head positions for each
+    individual tape?
+    • For each tape symbol, say a, in the original TM we add another symbol a`.
+      This new symbol is used to keep track of the head position in each tape’s
+      portion.
+                                 CS F351 Theory of Computation
+4
+    Transition function of Multi-tape Turing Machine
+
+    δ : Q × (Γ1 , Γ2 , ………, ΓK) → (Q × (Γ1 , Γ2 , ………, ΓK) × (L,
+    R, S), (L, R, S), (L, R, S) ----- K times is the transition
+    function,
+
+
+    In general Q × ΓK → (Q × ΓK × (L, R, S)K is the transition
+    function
+
+
+5
+    Example
+    Design a Multi-tape Turing machine for checking whether a binary
+    string is a palindrome or not.
+
+
+
+
+6
+    Multi-Tape Turing Machine
+
+
+
+
+                       CS F351 Theory of Computation
+7
+    Multi-Tape Turing Machine…
+
+
+
+
+                      CS F351 Theory of Computation
+8
+    Multi-Tape Turing Machine…
+
+
+
+
+                      CS F351 Theory of Computation
+9
+     Multi-Tape Turing Machine…
+
+
+
+
+                       CS F351 Theory of Computation
+10
+     Multi-Tape Turing Machine…
+
+
+
+
+                       CS F351 Theory of Computation
+11
+     Multi-Tape Turing Machine…
+
+
+
+
+                       CS F351 Theory of Computation
+12
+     Multi-Tape Turing Machine…
+
+
+
+
+                       CS F351 Theory of Computation
+13
+     Multi-Tape Turing Machine…
+
+
+
+
+14
+                       CS F351 Theory of Computation
+ Two Stack Machine
+
+
+     Two stacks: The two stacks store the contents of the tape
+     on the left side and right side of the tape head respectively.
+
+
+     2 stack machine is the subset of single tape machine and
+     vice versa.
+     • 2 stack machine is equivalent to the single tape turing machine.
+
+                                 CS F351 Theory of Computation
+15
+     Queue Machine
+
+
+     Can be simulated using two stacks.
+
+
+     Queue machine is equivalent to the turing
+     machine.
+
+                       CS F351 Theory of Computation
+16
+     Non-Deterministic Turing Machine
+        Deterministic TM                Non-Deterministic TM
+
+
+
+
+17
+     Non-Deterministic Turing Machine (NTM)…
+
+     Given a TM M and an input w to M, from any configuration
+     C, M can only move to a unique configuration C`.
+
+
+     However, we can also define a nondeterministic variant in
+     which the machine can move to multiple configurations.
+
+
+                          CS F351 Theory of Computation
+18
+ Transition Function of NTM
+
+     NTM is defined in the same way as a deterministic TM,
+     except for the transition function.
+
+
+     The transition function of a NTM is defined as
+     • δ : Q × Γ → 2Q×Γ×{L,R}
+     • In other words, from a single (state, symbol) pair the machine can have
+       multiple transitions.
+                                CS F351 Theory of Computation
+19
+     Example of NTM
+
+
+
+
+20
+     Configuration Graphs of DTM and NTM
+
+
+
+
+         DTM                      NTM
+
+
+
+21
+     Configuration Graph of NTM
+       Non-Deterministic TM       Configuration Graph
+
+
+
+
+22
+     Configuration of NTM
+
+     Given a nondeterministic TM M and an input w to M, from any
+     configuration C, M can move to multiple configurations in one
+     step.
+
+
+     Acceptance criterion: The machine accepts if some sequence of
+     transitions leads to an accept state.
+
+
+                            CS F351 Theory of Computation
+23
+     Configuration Path
+
+     Given a Turing machine M and an input x to M, the configuration
+     graph of M on x, denoted as GM,x is defined as follows: -
+      • the vertices of GM,x are the configurations of the machine M on input x, and
+      • there is an edge from a configuration C1 to a configuration C2 if there is a one step
+        transition of M from C1 to C2, on the input x.
+      • Hence, it is a graphical representation of the computation of M on x.
+
+     A computation path is a path in GM,x starting from the start
+     configuration.
+      • M accepts x if and only if there is a path from the start configuration to an accept
+        configuration in GM,x
+                                      CS F351 Theory of Computation
+24
+     Properties of Configuration Path
+
+     If M is deterministic then the outdegree of GM,x is at most one. On the
+     other hand, if M is nondeterministic then the outdegree can be arbitrary.
+      • A vertex in GM,x has outdegree zero if and only if it corresponds to an accept or reject
+        configuration.
+
+     Technically, GM,x can be infinite, however if the size of the tape is
+     bounded, then GM,x is finite.
+      • Although by definition GM,x contains all possible configurations, but we will usually
+        be interested in only those configurations in GM,x that are reachable from the start
+        configuration.
+
+                                       CS F351 Theory of Computation
+25
+     Acceptance and Rejection Mechanism
+           Accept
+     • If any branch of the computation accepts, then the NTM will accept.
+
+
+            Reject
+     • If all branches of the computation halt and reject (i.e., no branches accept but all
+       computations halt), then the NTM will reject
+
+            Loop
+     • Computation continues. Some branches in the computation history are infinite.
+
+
+
+26
+     Equivalence of Deterministic and Nondeterministic TMs
+
+
+     Every NTM has an equivalent DTM.
+
+
+     Approach
+      • Simulate N.
+      • Simulate all branches of computation.
+      • Search for any way N can Accept.
+27
+ Equivalence of Deterministic and Nondeterministic TMs
+
+     The class of languages accepted by deterministic TMs is the same as the class of
+     languages accepted by nondeterministic TMs.
+      • One direction is trivial since deterministic TMs are also nondeterministic TMs.
+      • To see the other direction, consider a NDTM N.
+      • We will give the rough sketch of the design of a deterministic TM M, such that L(M) = L(N).
+
+     Let x be an input. The machine M essentially does a breadth first search on the
+     configuration graph GN,x by traversing it in a level wise manner.
+      • M maintains a queue data structure which initially has a start configuration.
+      • In every iteration, M dequeues a configuration and enqueues all its children into the queue.
+      • If an accept configuration is encountered at any stage then them M halts and accepts.
+      • If the queue becomes empty (that is all configurations reachable from the start configuration are
+        traversed) then M halts and rejects.
+                                            CS F351 Theory of Computation
+28
+     More Examples of NTM
+     Consider the following language
+     L = {1n | n is a composite}
+
+     Design the NTM for L
+
+
+
+
+29
+     Approach
+                                Consider the following language
+                                L = {1n | n is a composite}
+
+
+
+     Non-deterministically guess two factors.
+
+
+     Deterministically run the multiplication.
+
+
+30
+     Example…
+                Consider the following language
+                L = {1n | n is a composite}
+
+
+
+
+31
+     Example……
+
+
+                           Consider the following language
+                           L = {1n | n is a composite}
+
+
+
+
+                 Correction Note: In state F, replace
+                 B, B, L, with, Z, Z, L
+
+32
+

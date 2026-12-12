@@ -1,0 +1,425 @@
+% Diagrams-only source for part22 (Lecture TM3, Multi-tape, Stack, Queue and Non-Deterministic TMs).
+% Notes text lives only in web-content/part22.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "tm3-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part22
+% Check the TikZ alone with: tex/build-part.sh part22
+% Hues: blue = head cell or item in focus, green = accept, red = reject,
+% amber = a choice, or a cell or rule that has just changed, grey = taken out.
+
+\begin{diagram}{tm3-ktape}{A three tape Turing machine: one finite control, three tapes and one head on each tape.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=7mm, minimum height=7mm, inner sep=0pt, line width=0.6pt},
+  head/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  \node[draw=ink, rounded corners=3pt, minimum width=22mm, minimum height=30mm, line width=0.7pt, fill=fillgray, align=center] (ctl) at (-2.6,0.4) {finite\\control\\state $q$};
+  \foreach \y/\t in {1.6/1, 0.4/2, -0.8/3} {
+    \foreach \i in {0,...,6} { \node[cell] (t\t c\i) at (\i*0.7+0.6,\y) {$\sqcup$}; }
+    \node[right=1mm of t\t c6] {$\cdots$ \quad tape \t};
+    \draw[->, accent, line width=0.8pt] (ctl.east |- 0,\y) -- (t\t c0.west);
+  }
+  \foreach \s [count=\i from 0] in {0,1,1,0} { \node[cell, fill=white] at (\i*0.7+0.6,1.6) {\s}; }
+  \node[head] at (0.6,1.6) {0};
+  \node[head] at (0.6,0.4) {$\sqcup$};
+  \node[head] at (0.6,-0.8) {$\sqcup$};
+  \node[text=accent, font=\sffamily\footnotesize] at (-0.65,2.0) {heads};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-single-tape}{Two tapes on one tape: the sections of tape 1 and tape 2 side by side between \# marks, with a dot over each cell that holds a head.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=7mm, minimum height=7mm, inner sep=0pt, line width=0.6pt},
+  head/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  \node[head] (a0) at (0,2.6) {0};
+  \node[cell] at (0.7,2.6) {1}; \node[cell] at (1.4,2.6) {1}; \node[cell] at (2.1,2.6) {0}; \node[cell] at (2.8,2.6) {$\sqcup$};
+  \node[left=3mm of a0] {tape 1};
+  \node[head] (b0) at (0,1.6) {$\sqcup$};
+  \node[cell] at (0.7,1.6) {$\sqcup$}; \node[cell] at (1.4,1.6) {$\sqcup$};
+  \node[left=3mm of b0] {tape 2};
+  \foreach \s [count=\i from 0] in {\#,$\dot{0}$,1,1,0,\#,$\dot{\sqcup}$,\#} {
+    \node[cell] (s\i) at (\i*0.7-0.7,-0.2) {\s}; }
+  \node[head] at (s1) {$\dot{0}$};
+  \node[head] at (s6) {$\dot{\sqcup}$};
+  \node[left=3mm of s0] {one tape};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, line width=0.6pt] (s1.south west) -- (s4.south east) node[midway, below=5pt] {tape 1};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, line width=0.6pt] (s6.south west) -- (s6.south east) node[midway, below=5pt] {tape 2};
+  \draw[->, muted, line width=0.6pt, dashed] (a0.south) to[out=-90,in=90] (s1.north);
+  \draw[->, muted, line width=0.6pt, dashed] (b0.south east) to[out=-60,in=90] (s6.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-pal-machine}{The two tape palindrome machine of TM3-14, with a numbered badge on each edge for the step that adds it.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, node distance=4cm,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=10mm, inner sep=0pt},
+  lab/.style={align=left, font=\sffamily\small, inner sep=1pt},
+  badge/.style={circle, draw=violet, fill=violetlight, text=violet, inner sep=0.5pt, minimum size=4.2mm, font=\sffamily\footnotesize\bfseries}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (4.4,0) {$q_1$};
+  \node[st] (q2) at (8.8,0) {$q_2$};
+  \node[st, double, draw=okgreen, fill=oklight] (qa) at (13.2,0) {$q_A$};
+  \node[st, draw=warnred, fill=warnlight] (qr) at (8.8,-3.6) {$q_R$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (q0);
+  % q0 loops
+  \draw[->, line width=0.7pt] (q0.120) .. controls +(110:1.6) and +(70:1.6) .. (q0.60);
+  \node[lab, above=1.15cm of q0] (l0) {T1: 0, 0, R\\T2: $\sqcup$, 0, R\\[3pt]T1: 1, 1, R\\T2: $\sqcup$, 1, R};
+  \node[badge] at ($(l0.north west)+(-0.3,-0.45)$) {1};
+  \node[badge] at ($(l0.south west)+(-0.3,0.45)$) {2};
+  % q0 -> q1
+  \draw[->, line width=0.7pt] (q0) -- node[lab, below=2pt] {T1: $\sqcup$, $\sqcup$, L\\T2: $\sqcup$, $\sqcup$, S} node[badge, above=2pt] {3} (q1);
+  % q1 loop
+  \draw[->, line width=0.7pt] (q1.120) .. controls +(110:1.6) and +(70:1.6) .. (q1.60);
+  \node[lab, above=1.15cm of q1] (l1) {T1: 0, 0, L\\T2: $\sqcup$, $\sqcup$, S\\[3pt]T1: 1, 1, L\\T2: $\sqcup$, $\sqcup$, S};
+  \node[badge] at ($(l1.west)+(-0.3,0)$) {4};
+  % q1 -> q2
+  \draw[->, line width=0.7pt] (q1) -- node[lab, below=2pt] {T1: $\sqcup$, $\sqcup$, R\\T2: $\sqcup$, $\sqcup$, L} node[badge, above=2pt] {5} (q2);
+  % q2 loop
+  \draw[->, line width=0.7pt] (q2.120) .. controls +(110:1.6) and +(70:1.6) .. (q2.60);
+  \node[lab, above=1.15cm of q2] (l2) {T1: 0, 0, R\\T2: 0, $\sqcup$, L\\[3pt]T1: 1, 1, R\\T2: 1, $\sqcup$, L};
+  \node[badge] at ($(l2.west)+(-0.3,0)$) {6};
+  % q2 -> qA
+  \draw[->, okgreen, line width=0.8pt] (q2) -- node[lab, below=2pt, text=ink] {T1: $\sqcup$, $\sqcup$, R\\T2: $\sqcup$, $\sqcup$, R} node[badge, above=2pt] {7} (qa);
+  % q2 -> qR
+  \draw[->, warnred, line width=0.8pt] (q2) -- node[lab, right=3pt, text=ink] {T1: 0, 0, S\\T2: 1, 1, S\\[3pt]T1: 1, 1, S\\T2: 0, 0, S} node[badge, left=3pt] {8} (qr);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-pal-phases}{The two tapes of the palindrome machine on input 0110 at the end of each phase: after the copy (step 5), after the rewind (step 10) and at acceptance (step 15).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=6mm, minimum height=6mm, inner sep=0pt, line width=0.6pt},
+  head/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  % \row{x}{y}{head index}{symbols}
+  \newcommand{\tmrow}[4]{
+    \foreach \s [count=\i from 0] in {#4} {
+      \ifnum\i=#3 \node[head] at (#1+\i*0.6,#2) {\s}; \else \node[cell] at (#1+\i*0.6,#2) {\s}; \fi } }
+  % panel 1: after step 5
+  \node at (1.8,1.3) {after step 5, state $q_1$};
+  \node[left] at (-0.4,0.5) {T1}; \node[left] at (-0.4,-0.3) {T2};
+  \tmrow{0}{0.5}{4}{$\sqcup$,0,1,1,0,$\sqcup$,$\sqcup$}
+  \tmrow{0}{-0.3}{5}{$\sqcup$,0,1,1,0,$\sqcup$,$\sqcup$}
+  % panel 2: after step 10
+  \node at (7.0,1.3) {after step 10, state $q_2$};
+  \tmrow{5.2}{0.5}{1}{$\sqcup$,0,1,1,0,$\sqcup$,$\sqcup$}
+  \tmrow{5.2}{-0.3}{4}{$\sqcup$,0,1,1,0,$\sqcup$,$\sqcup$}
+  % panel 3: after step 15
+  \node at (12.2,1.3) {after step 15, state $q_A$};
+  \tmrow{10.4}{0.5}{6}{$\sqcup$,0,1,1,0,$\sqcup$,$\sqcup$}
+  \tmrow{10.4}{-0.3}{1}{$\sqcup$,$\sqcup$,$\sqcup$,$\sqcup$,$\sqcup$,$\sqcup$,$\sqcup$}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-single-step}{Step 4 of the palindrome run on the single tape: the tape before the step, after the section of tape 1 grows, and after the section of tape 2 grows.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=7mm, minimum height=7mm, inner sep=0pt, line width=0.6pt},
+  head/.style={cell, fill=accentlight, draw=accent, line width=0.8pt},
+  new/.style={cell, fill=amberlight, draw=amber, line width=0.8pt}]
+  \newcommand{\strow}[3]{
+    \foreach \s [count=\i from 0] in {#3} { \node[cell] (#1\i) at (\i*0.7,#2) {\s}; } }
+  \strow{r}{0}{\#,0,1,1,$\dot{0}$,\#,0,1,1,$\dot{\sqcup}$,\#}
+  \node[head] at (r4) {$\dot{0}$}; \node[head] at (r9) {$\dot{\sqcup}$};
+  \node[left=3mm of r0, align=right] {before step 4};
+  \strow{s}{-1.5}{\#,0,1,1,0,$\dot{\sqcup}$,\#,0,1,1,$\dot{\sqcup}$,\#}
+  \node[new] at (s5) {$\dot{\sqcup}$}; \node[head] at (s10) {$\dot{\sqcup}$};
+  \node[left=3mm of s0, align=right] {tape 1 grown};
+  \strow{t}{-3.0}{\#,0,1,1,0,$\dot{\sqcup}$,\#,0,1,1,0,$\dot{\sqcup}$,\#}
+  \node[head] at (t5) {$\dot{\sqcup}$}; \node[new] at (t11) {$\dot{\sqcup}$};
+  \node[left=3mm of t0, align=right] {tape 2 grown};
+  \draw[->, amber, line width=0.8pt] (r5.south) to[out=-70,in=110] (s6.north);
+  \draw[->, amber, line width=0.8pt] (s11.south) to[out=-70,in=110] (t12.north);
+  \node[right=2mm of r10, text=muted] {11 cells};
+  \node[right=2mm of s11, text=muted] {12 cells};
+  \node[right=2mm of t12, text=muted] {13 cells};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-two-stack}{A tape cut at the head into two stacks: the left stack holds the cells left of the head, the right stack holds the head cell and the cells to its right, with the head cell on top.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=7mm, minimum height=7mm, inner sep=0pt, line width=0.6pt},
+  head/.style={cell, fill=accentlight, draw=accent, line width=0.8pt}]
+  \node[cell] at (0,3) {$\sqcup$};
+  \node[cell] (ta) at (0.7,3) {$a$};
+  \node[head] (tb) at (1.4,3) {$b$};
+  \node[cell] (tc) at (2.1,3) {$c$};
+  \node[cell] at (2.8,3) {$\sqcup$};
+  \draw[->, accent, line width=0.8pt] (1.4,4.0) -- (tb.north) node[pos=0, above] {head};
+  % left stack
+  \draw[line width=0.7pt] (-1.2,1.6) -- (-1.2,-0.6) -- (0.0,-0.6) -- (0.0,1.6);
+  \node[cell, minimum width=10mm] (la) at (-0.6,-0.2) {$a$};
+  \node at (-0.6,-1.05) {left stack};
+  \node[text=muted, left] at (-1.2,-0.2) {top};
+  % right stack
+  \draw[line width=0.7pt] (2.4,1.6) -- (2.4,-0.6) -- (3.6,-0.6) -- (3.6,1.6);
+  \node[cell, minimum width=10mm] (rc) at (3.0,-0.2) {$c$};
+  \node[head, minimum width=10mm] (rb) at (3.0,0.5) {$b$};
+  \node at (3.0,-1.05) {right stack};
+  \node[text=muted, right] at (3.6,0.5) {top};
+  \draw[->, muted, dashed, line width=0.6pt] (ta.south) to[out=-110,in=60] (la.north);
+  \draw[->, muted, dashed, line width=0.6pt] (tb.south) to[out=-70,in=120] (rb.north);
+  \draw[->, muted, dashed, line width=0.6pt] (tc.south) to[out=-60,in=40] (rc.east);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-queue}{A queue kept in two stacks, In and Out, after enqueueing a, b, c, after the first dequeue and after the second dequeue.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, minimum width=8mm, minimum height=6mm, inner sep=0pt, line width=0.6pt},
+  gone/.style={cell, fill=fillgray, draw=muted, text=muted, dashed}]
+  \newcommand{\stk}[3]{
+    \draw[line width=0.7pt] (#1-0.55,2.2) -- (#1-0.55,0) -- (#1+0.55,0) -- (#1+0.55,2.2);
+    \node at (#1,-0.35) {#2}; }
+  % panel 1
+  \node at (1.0,2.9) {1: after enqueue $a$, $b$, $c$};
+  \stk{0}{In}{} \stk{2}{Out}{}
+  \node[cell] at (0,0.35) {$a$}; \node[cell] at (0,0.95) {$b$}; \node[cell] at (0,1.55) {$c$};
+  % panel 2
+  \node at (6.0,2.9) {2: after the first dequeue};
+  \stk{5}{In}{} \stk{7}{Out}{}
+  \node[cell] at (7,0.35) {$c$}; \node[cell] at (7,0.95) {$b$}; \node[gone] at (7,1.55) {$a$};
+  \node[text=muted, right] at (7.6,1.55) {out};
+  % panel 3
+  \node at (11.0,2.9) {3: after the second dequeue};
+  \stk{10}{In}{} \stk{12}{Out}{}
+  \node[cell] at (12,0.35) {$c$}; \node[gone] at (12,0.95) {$b$};
+  \node[text=muted, right] at (12.6,0.95) {out};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-ram}{A random access Turing machine: registers, the program with its program counter, and the memory cells, at the moment "read 1" uses R1 as an address.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  reg/.style={draw=ink, minimum width=12mm, minimum height=6.5mm, inner sep=1pt, line width=0.6pt},
+  mem/.style={draw=ink, minimum width=10mm, minimum height=6.5mm, inner sep=1pt, line width=0.6pt}]
+  % program
+  \node[font=\sffamily\small\bfseries] at (0.9,4.6) {program};
+  \foreach \t [count=\i] in {load =1, store 1, read 1, store 2, load =2, store 1, read 1, add 2, halt} {
+    \node[anchor=west] (p\i) at (0.2,4.6-\i*0.48) {\i\quad \t}; }
+  \node[draw=accent, fill=accentlight, rounded corners=2pt, inner sep=1pt, fit=(p7)] {};
+  \node[anchor=west] at (0.2,4.6-7*0.48) {7\quad read 1};
+  \node[left, text=accent] (pc) at (0,4.6-7*0.48) {PC};
+  % registers
+  \node[font=\sffamily\small\bfseries] at (5.2,4.6) {registers};
+  \node[reg, fill=oklight, draw=okgreen] (r0) at (5.6,3.6) {3};
+  \node[left=2mm of r0] {$R_0$};
+  \node[reg, fill=accentlight, draw=accent] (r1) at (5.6,2.7) {2};
+  \node[left=2mm of r1] {$R_1$};
+  \node[reg] (r2) at (5.6,1.8) {5};
+  \node[left=2mm of r2] {$R_2$};
+  % memory
+  \node[font=\sffamily\small\bfseries] at (9.6,4.6) {memory};
+  \node[mem] (m1) at (9.6,3.6) {5}; \node[right=2mm of m1] {$T[1]$};
+  \node[mem, fill=accentlight, draw=accent] (m2) at (9.6,2.7) {3}; \node[right=2mm of m2] {$T[2]$};
+  \node[mem] (m3) at (9.6,1.8) {0}; \node[right=2mm of m3] {$T[3]$};
+  \node at (9.6,1.15) {$\vdots$};
+  \draw[->, accent, line width=0.8pt] (r1.east) -- node[below, font=\sffamily\footnotesize] {address 2} (m2.west);
+  \draw[->, okgreen, line width=0.8pt] (m2.north west) -- node[above, sloped, font=\sffamily\footnotesize, pos=0.45] {value 3} (r0.east);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-ntm-choice}{One state of a deterministic TM with a single rule on b, beside one state of a nondeterministic TM with three rules on b (TM3-17).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[font=\sffamily\small\bfseries] at (1.5,2.2) {deterministic TM};
+  \node[st] (a) at (0,0) {A};
+  \node[st] (b) at (3,0) {B};
+  \draw[->, line width=0.7pt] (a) -- node[above] {$b, c, R$} (b);
+  \node[font=\sffamily\small\bfseries] at (8.6,2.2) {nondeterministic TM};
+  \node[st] (a2) at (6.5,0) {A};
+  \coordinate (j) at (8.0,0);
+  \node[st] (d2) at (10.5,1.4) {D};
+  \node[st] (b2) at (10.5,0) {B};
+  \node[st] (c2) at (10.5,-1.4) {C};
+  \draw[line width=0.7pt] (a2) -- node[above] {$b$} (j);
+  \draw[->, line width=0.7pt] (j) -- node[above left] {$c, R$} (d2);
+  \draw[->, line width=0.7pt] (j) -- node[above, pos=0.6] {$d, L$} (b2);
+  \draw[->, line width=0.7pt] (j) -- node[below left] {$e, R$} (c2);
+  \fill[ink] (j) circle (1.2pt);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-ntm-example}{The NTM of TM3-20: from A, reading a, the machine may go to B or to C.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[st] (A) at (0,0) {A};
+  \node[st] (B) at (3.2,2.4) {B};
+  \node[st] (D) at (6.6,2.4) {D};
+  \node[st, draw=warnred, fill=warnlight] (R) at (3.2,4.8) {$q_R$};
+  \node[st] (C) at (0,-2.6) {C};
+  \node[st, double, draw=okgreen, fill=oklight] (Ac) at (3.2,-2.6) {$q_A$};
+  \draw[->, line width=0.7pt] (-1.3,0) -- (A);
+  \draw[->, line width=0.7pt] (A) |- node[above, pos=0.75] {$a, a, R$} (B);
+  \draw[->, line width=0.7pt] (A) -- node[left] {$a, a, R$} (C);
+  \draw[->, line width=0.7pt] (A) -- node[above right, pos=0.4] {$\sqcup, \sqcup, R$} (Ac);
+  \draw[->, line width=0.7pt] (B.20) -- node[above] {$a, a, R$} (D.160);
+  \draw[->, line width=0.7pt] (D.200) -- node[below] {$a, a, R$} (B.340);
+  \draw[->, warnred, line width=0.8pt] (B) -- node[left, text=ink] {$\sqcup, \sqcup, R$} (R);
+  \draw[->, okgreen, line width=0.8pt] (D) -- node[right, text=ink, pos=0.4] {$\sqcup, \sqcup, R$} (Ac);
+  \draw[->, line width=0.7pt] (C) -- node[below] {$\sqcup, \sqcup, R$} (Ac);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-config-graphs}{Configuration graphs of a DTM (a single path from C start to C accept) and of an NTM (branching paths, one reaching C accept and two reaching C reject), as on TM3-21.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cf/.style={ellipse, draw=ink, line width=0.6pt, minimum width=17mm, minimum height=8mm, inner sep=1pt},
+  acc/.style={cf, draw=okgreen, fill=oklight},
+  rej/.style={cf, draw=warnred, fill=warnlight}]
+  \node[font=\sffamily\small\bfseries] at (0,4.4) {DTM};
+  \node[cf] (d0) at (0,3.4) {$C_{start}$};
+  \node[cf] (d1) at (0,2.1) {};
+  \node[cf] (d2) at (0,0.8) {};
+  \node[acc] (d3) at (0,-0.5) {$C_{accept}$};
+  \draw[->, line width=0.7pt] (d0) -- (d1);
+  \draw[->, line width=0.7pt] (d1) -- (d2);
+  \draw[->, line width=0.7pt] (d2) -- (d3);
+  \node[font=\sffamily\small\bfseries] at (7,4.4) {NTM};
+  \node[cf] (n0) at (7,3.4) {$C_{start}$};
+  \node[cf] (n1) at (5.6,2.1) {};
+  \node[cf] (n2) at (8.4,2.1) {};
+  \node[acc] (n3) at (4.4,0.8) {$C_{accept}$};
+  \node[cf] (n4) at (7,0.8) {};
+  \node[cf] (n5) at (9.6,0.8) {};
+  \node[rej] (n6) at (8.3,-0.5) {$C_{reject}$};
+  \draw[->, line width=0.7pt] (n0) -- (n1);
+  \draw[->, line width=0.7pt] (n0) -- (n2);
+  \draw[->, line width=0.7pt] (n1) -- (n3);
+  \draw[->, line width=0.7pt] (n1) -- (n4);
+  \draw[->, line width=0.7pt] (n2) -- (n4);
+  \draw[->, line width=0.7pt] (n2) -- (n5);
+  \draw[->, line width=0.7pt] (n4) -- (n6);
+  \draw[->, line width=0.7pt] (n5) -- (n6);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-config-graph-22}{Part of an NTM (left) and the first levels of its configuration graph from ccQabbc (right), as on TM3-22.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=8mm, inner sep=0pt},
+  cf/.style={ellipse, draw=ink, line width=0.6pt, minimum height=8mm, inner sep=2pt}]
+  \node[st] (Q) at (0,0) {Q};
+  \node[st] (P) at (2.2,1.2) {P};
+  \node[st] (R) at (4.3,0.4) {R};
+  \node[st] (S) at (2.2,-1.4) {S};
+  \node[st] (T) at (1.0,-3.2) {T};
+  \node[st] (U) at (3.4,-3.2) {U};
+  \draw[->, line width=0.7pt] (-1.1,0.7) -- (Q);
+  \draw[->, line width=0.7pt] (Q) -- node[above left] {$a, X, R$} (P);
+  \draw[->, line width=0.7pt] (Q) -- node[below left] {$a, Y, L$} (S);
+  \draw[->, line width=0.7pt] (P) -- node[above right] {$b, Y, R$} (R);
+  \draw[->, line width=0.7pt] (S) -- node[left] {$c, Z, L$} (T);
+  \draw[->, line width=0.7pt] (S) -- node[right] {$c, w, R$} (U);
+  \draw[->, muted, line width=0.6pt] (Q) -- +(-1.0,-0.6);
+  \draw[->, muted, line width=0.6pt] (P) -- +(0.9,0.6);
+  \draw[->, muted, line width=0.6pt] (R) -- +(0,-1.0);
+  \draw[->, muted, line width=0.6pt] (2.2,-0.4) -- (S);
+  \draw[->, muted, line width=0.6pt] (U) -- +(1.0,0.5);
+  \draw[->, muted, line width=0.6pt] (U) -- +(1.2,-0.4);
+  % graph
+  \node[cf] (g0) at (10,1.4) {$cc\,\mathbf{Q}\,abbc$};
+  \node[cf] (g1) at (8.0,0) {$c\,\mathbf{S}\,cYbbc$};
+  \node[cf] (g2) at (12.0,0) {$ccX\,\mathbf{P}\,bbc$};
+  \node[cf] (g3) at (6.9,-1.6) {$\mathbf{T}\,cZYbbc$};
+  \node[cf] (g4) at (9.4,-1.6) {$cw\,\mathbf{U}\,Ybbc$};
+  \node[cf] (g5) at (12.0,-1.6) {$ccXY\,\mathbf{R}\,bc$};
+  \draw[->, line width=0.7pt] (g0) -- (g1);
+  \draw[->, line width=0.7pt] (g0) -- (g2);
+  \draw[->, line width=0.7pt] (g1) -- (g3);
+  \draw[->, line width=0.7pt] (g1) -- (g4);
+  \draw[->, line width=0.7pt] (g2) -- (g5);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-bfs}{The BFS simulation on the NTM of TM3-20 with input aa: the computation tree with configurations numbered in queue order (left) and the queue after each iteration (right).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cf/.style={draw=ink, rounded corners=2pt, line width=0.6pt, minimum height=7mm, inner sep=3pt},
+  acc/.style={cf, draw=okgreen, fill=oklight},
+  rej/.style={cf, draw=warnred, fill=warnlight},
+  q/.style={draw=ink, minimum width=9mm, minimum height=6mm, inner sep=1pt, line width=0.6pt}]
+  \node[cf] (c0) at (2,3.6) {$C_0$: $A\,aa$};
+  \node[cf] (c1) at (0.8,2.3) {$C_1$: $a\,B\,a$};
+  \node[rej] (c2) at (3.4,2.3) {$C_2$: $a\,C\,a$};
+  \node[cf] (c3) at (0.8,1.0) {$C_3$: $aa\,D\,\sqcup$};
+  \node[acc] (c4) at (0.8,-0.3) {$C_4$: $aa\sqcup q_A\sqcup$};
+  \draw[->, line width=0.7pt] (c0) -- (c1);
+  \draw[->, line width=0.7pt] (c0) -- (c2);
+  \draw[->, line width=0.7pt] (c1) -- (c3);
+  \draw[->, line width=0.7pt] (c3) -- (c4);
+  \foreach \y/\l in {3.6/level 0, 2.3/level 1, 1.0/level 2, -0.3/level 3} { \node[text=muted, left] at (-1.0,\y) {\l}; }
+  % queue
+  \node[font=\sffamily\small\bfseries, anchor=west] at (6.2,4.4) {queue after each iteration (front on the left)};
+  \node[anchor=west] at (6.2,3.6) {start};
+  \node[q] at (8.8,3.6) {$C_0$};
+  \node[anchor=west] at (6.2,2.9) {after 1};
+  \node[q] at (8.8,2.9) {$C_1$}; \node[q] at (9.7,2.9) {$C_2$};
+  \node[anchor=west] at (6.2,2.2) {after 2};
+  \node[q] at (8.8,2.2) {$C_2$}; \node[q] at (9.7,2.2) {$C_3$};
+  \node[anchor=west] at (6.2,1.5) {after 3};
+  \node[q] at (8.8,1.5) {$C_3$};
+  \node[anchor=west] at (6.2,0.8) {after 4};
+  \node[q] at (8.8,0.8) {$C_4$};
+  \node[anchor=west] at (6.2,0.1) {iteration 5};
+  \node[anchor=west, text=okgreen] at (8.35,0.1) {$C_4$ dequeued: accept};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-composite-guess}{The guessing phase of the composite numbers NTM (TM3-31): it writes =, then the right factor, then x, then the left factor, all to the left of the input.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  ch/.style={st, draw=amber, fill=amberlight}]
+  \node[st] (A) at (0,0) {$A_g$};
+  \node[st] (B) at (2.6,0) {$B_g$};
+  \node[st] (C) at (5.2,0) {$C_g$};
+  \node[st] (D) at (7.8,0) {$D_g$};
+  \node[ch] (E) at (10.4,0) {$E_g$};
+  \node[st] (F) at (10.4,-2.6) {$F_g$};
+  \node[st] (G) at (7.8,-2.6) {$G_g$};
+  \node[ch] (H) at (5.2,-2.6) {$H_g$};
+  \node[st] (P) at (2.6,-2.6) {P};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (A);
+  \draw[->, line width=0.7pt] (A) -- node[above] {$1, 1, L$} (B);
+  \draw[->, line width=0.7pt] (B) -- node[above] {$\sqcup, =, L$} (C);
+  \draw[->, line width=0.7pt] (C) -- node[above] {$\sqcup, 1, L$} (D);
+  \draw[->, line width=0.7pt] (D) -- node[above] {$\sqcup, 1, L$} (E);
+  \draw[->, amber, line width=0.8pt] (E.60) .. controls +(70:1.5) and +(10:1.5) .. (E.10) node[pos=0.5, above right, text=ink] {$\sqcup, 1, L$};
+  \draw[->, amber, line width=0.8pt] (E) -- node[right, text=ink] {$\sqcup, x, L$} (F);
+  \draw[->, line width=0.7pt] (F) -- node[above] {$\sqcup, 1, L$} (G);
+  \draw[->, line width=0.7pt] (G) -- node[above] {$\sqcup, 1, L$} (H);
+  \draw[->, amber, line width=0.8pt] (H.240) .. controls +(250:1.5) and +(290:1.5) .. (H.300) node[pos=0.5, below, text=ink] {$\sqcup, 1, L$};
+  \draw[->, amber, line width=0.8pt] (H) -- node[above] {\textcolor{ink}{$\sqcup, \sqcup, R$}} (P);
+  \node[below=2mm of P, text=muted, align=center] {start of the\\checking phase};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{tm3-composite-check}{The checking phase of the composite numbers NTM (TM3-32), with the slide's correction made: the loop on F reads Z, Z, L in place of B, B, L.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  lab/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (P) at (0,0) {P};
+  \node[st] (B) at (3,0) {B};
+  \node[st] (C) at (6,0) {C};
+  \node[st] (D) at (9,0) {D};
+  \node[st] (E) at (12,0) {E};
+  \node[st] (I) at (0,-3.2) {I};
+  \node[st] (H) at (6,-3.2) {H};
+  \node[st] (F) at (12,-3.2) {F};
+  \node[st] (J) at (0,-6.2) {J};
+  \node[st] (K) at (3.4,-6.2) {K};
+  \node[st, double, draw=okgreen, fill=oklight] (L) at (6.8,-6.2) {L};
+  \draw[->, line width=0.7pt] (-1.3,0) -- (P);
+  \draw[->, line width=0.7pt] (P) -- node[lab, above] {$1, \sqcup, R$} (B);
+  \draw[->, line width=0.7pt] (B.120) .. controls +(110:1.4) and +(70:1.4) .. (B.60) node[lab, pos=0.5, above] {$1, 1, R$};
+  \draw[->, line width=0.7pt] (B) -- node[lab, above] {$x, x, R$} (C);
+  \draw[->, line width=0.7pt] (C) -- node[lab, above] {$1, Y, R$} (D);
+  \draw[->, line width=0.7pt] (D.120) .. controls +(110:1.4) and +(70:1.4) .. (D.60) node[lab, pos=0.5, above] {$1, 1, R$};
+  \draw[->, line width=0.7pt] (D) -- node[lab, above] {$=, =, R$} (E);
+  \draw[->, line width=0.7pt] (E.120) .. controls +(110:1.4) and +(70:1.4) .. (E.60) node[lab, pos=0.5, above] {$Z, Z, R$};
+  \draw[->, line width=0.7pt] (E) -- node[lab, right] {$1, Z, L$} (F);
+  \draw[->, line width=0.7pt] (F.330) .. controls +(330:1.6) and +(270:1.6) .. (F.280);
+  \node[lab, align=left, anchor=west] at (13.5,-3.6) {$=, =, L$\\$1, 1, L$};
+  \node[lab, anchor=west, draw=amber, fill=amberlight, rounded corners=2pt, inner sep=2pt] at (13.5,-4.45) {$Z, Z, L$};
+  \draw[->, line width=0.7pt] (F) -- node[lab, above right, pos=0.45] {$Y, Y, R$} (C);
+  \draw[->, line width=0.7pt] (C) -- node[lab, left] {$=, =, L$} (H);
+  \draw[->, line width=0.7pt] (H.250) .. controls +(250:1.6) and +(290:1.6) .. (H.290);
+  \node[lab, align=left, anchor=north] at (6,-5.05) {$Y, 1, L$ \quad $x, x, L$ \quad $1, 1, L$};
+  \draw[->, line width=0.7pt] (H) -- node[lab, above right, pos=0.45] {$\sqcup, \sqcup, R$} (P);
+  \draw[->, line width=0.7pt] (P) -- node[lab, left] {$x, x, R$} (I);
+  \draw[->, line width=0.7pt] (I.30) .. controls +(30:1.4) and +(-30:1.4) .. (I.-30) node[lab, pos=0.5, right] {$1, 1, R$};
+  \draw[->, line width=0.7pt] (I) -- node[lab, left] {$=, \sqcup, R$} (J);
+  \draw[->, line width=0.7pt] (J) -- node[lab, above] {$Z, Z, R$} (K);
+  \draw[->, line width=0.7pt] (K.240) .. controls +(250:1.4) and +(290:1.4) .. (K.300) node[lab, pos=0.5, below] {$Z, Z, R$};
+  \draw[->, okgreen, line width=0.8pt] (K) -- node[lab, above, text=ink] {$\sqcup, \sqcup, R$} (L);
+\end{tikzpicture}
+\end{diagram}

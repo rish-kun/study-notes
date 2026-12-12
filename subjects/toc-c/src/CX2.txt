@@ -1,0 +1,174 @@
+CS F351 Theory of Computation
+         Complexity Classes
+
+
+     Instructor: Shashank Gupta
+     Associate Professor and Applied AI faculty, APPCAIR
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Relationship between P, NP and Co-NP
+    • Co-NP = {L | L` ∈ NP}
+
+      • Is NP = P ? (Open Problem)
+      • Is NP = Co-NP ? (Open Problem)
+
+
+
+
+2
+    Polynomial-time Reductions
+    We say that
+    L1 polynomial time reduces to L2 (denoted as L1 ≤p L2 ) if ∃ a poly time
+    computable function f : Σ* → Σ* s.t. ,
+
+                                x ∈ L1 ⇐⇒ f(x) ∈ L2
+
+
+
+
+3
+    NP-Completeness
+    • We say that L1 polynomial time reduces to L2 (denoted as L1 ≤p L2 ) if
+      ∃ a poly time computable function f : Σ* → Σ* s.t. ,
+                                 x ∈ L1 ⇐⇒ f(x) ∈ L2.
+
+    • L ⊆ Σ*, L is said to be in NP-hard, if ∀ L`∈ NP, L` ≤p L
+
+    • L is NP-complete, if L is NP-hard and L ∈ NP
+
+
+
+
+4
+    Properties of NP-Complete Problems
+    Theorem 1: If L is NP-complete, then L ∈ P if and only if P = NP.
+    Proof: Assume L` ∈ NP then L` ≤p L (via function f)
+    Let the polynomial time bounded (p) Turing computable function f
+    reduces L` to L and let L be decided by a polynomial time bounded (q)
+    Turing machine M. Following is the decider N for L`.
+    N: Input x
+          (a) Compute f(x).
+          (b) Simulate M on f(x).
+          (c) If M accepts f(x), accept x;
+          (d) otherwise reject x.
+
+5
+    NP-Hard Problems
+    Theorem 2: if L1 ≤p L2 and L1 is NP-hard then L2 is also NP-hard.
+
+    Lemma: Let L1, L2, L3 ⊆ Σ*. If L1 ≤p L2 and L2 ≤p L3 then L1 ≤p L3
+    since, L1 ≤p L2 (let’s say via function f ) and L2 ≤p L3 (let’s say via fun g)
+    Define h(x) = g(f(x))
+    L1 ≤p L3 via the function h
+    x ∈ L1⇒f(x) ∈ L2 ⇒h(x) ∈ L3
+    x ∉ L1⇒f(x) ∉ L2 ⇒h(x) ∉ L3
+    h is polytime computable since f and g are polytime computable.
+
+6
+    NP-Hard Problems…
+    Proof of Theorem 2: if L1 ≤p L2 and L1 is NP-hard then L2 is also NP-
+    hard.
+    Let L`∈ NP
+    L` ≤p L1 since L1 is NP-hard
+    L1 ≤p L2 (assumption)
+
+    Hence, as per the lemma, L` ≤p L2
+    Therefore, L2 is NP-hard.
+
+
+7
+    First NP-Complete Problem
+
+    In 1970s, Cook-Levin theorem, states that the Boolean
+    satisfiability problem (SAT) is NP-complete.
+
+
+    That is, it is in NP, and any problem in NP can be reduced
+    in polynomial time by a deterministic Turing machine to the
+    Boolean satisfiability problem.
+
+
+8
+    Satisfiability Problem (SAT)
+    • Boolean Formulae (∅) : A Boolean formula is a formula defined
+      inductively over Boolean variables, and the gates (AND, OR and NOT)
+       • (𝑥1⋁𝑥2) ∧ 𝑥3
+       • (𝑥1⋁𝑥2) ∧ (𝑥3 ⋁𝑥1) ∧ (𝑥2 ∨ 𝑥4)
+    • A truth assignment 𝜏 is an assignment of values (0 or 1) to each
+      Boolean variable
+    • For e.g. 𝜏: 𝑥1 = 0, 𝑥2 = 1, 𝑥3 = 1 𝑎𝑛𝑑 𝑥4 = 1
+    • (𝑥1⋁𝑥2) ∧ (𝑥3 ⋁𝑥1) ∧ (𝑥2 ∨ 𝑥4) = 0
+    • We say that a Boolean formula ∅ is satisfiable if ∃ a truth assignment 𝜏
+      s.t. ∅(𝜏) = 1
+
+9
+     Few Definitions
+     • A literal is a variable 𝑥1 or 𝑥1
+     • A clause is an OR of literals
+     • A 3 CNF formula is an AND of clauses where each clause has 3
+       literals.
+     • 3SAT = {∅ | ∅ is a 3 CNF satisfiable Boolean formulae}
+
+
+
+
+10
+     Is SAT in NP?
+     SAT ≤p 3SAT
+
+     It is very easy to see that SAT is reducible to 3SAT. Take any Boolean
+     formulae and convert it into 3SAT. (You can do it as an exercise)
+     SAT is the first problem known to be in NP-complete by Cook and Levin
+     Theorem
+
+     We will show SAT ∈ NP
+     Certificate: A truth assignment 𝜏.
+     NP Algorithm: Input: (∅, 𝜏)
+     Check if ∅(𝜏) = 1. If so then accept else reject.
+
+11
+     More NP-Complete Problems
+     Clique = {<G, k> | G has a complete graph of size ≥ k}
+
+     We will show 3SAT ≤p Clique
+     Please note that Clique has been already shown in NP
+
+     Input: ∅ = (l11 ∨ l12 ∨ l13) ∧ (l21 ∨ l22 ∨ l23)……. ∧ (lm1 ∨ lm2 ∨ lm3)
+     Construct G = (V, E) as follows
+     V = {Vij | 1 ≤ i ≤ m, 1 ≤ j ≤ 3}
+     E = {[Vij, Vi`j`] | i ≠ i` & lij ≠ 𝑙i`j``}
+     Set k = m
+     Output: <G, k>
+
+12
+     Proof of Correctness
+     • (𝑥1⋁𝑥2⋁𝑥3) ∧ (𝑥1 ‫𝑥 ڀ‬3 ⋁ 𝑥4) ∧ (𝑥2 ∨ 𝑥3 ⋁ 𝑥4)
+     • ∅ is satisfiable, then ∃ exist a truth assignment that gives a value 1 to
+       at least 1 literal per clause.
+     • This set of 1 literals from every clause gives a complete graph.
+     • Since, the number of clauses are m hence, we have a complete graph
+       of size m.
+
+
+
+
+13
+     More NP-Complete Problems
+     Ind Set = {<G, k> | G has an independent set of size ≥ k}
+     We will show Clique ≤p Ind Set
+     <G, k> → <G`, k`>
+     V(G`) = V(G)
+     E(G`) = {{u,v}| {u, v} ∉ E(G)}
+     k`= k
+     Hence, Ind Set is NP-hard.
+     Please note that Ind Set can be easily shown that it belongs to NP-Class
+     Hence, Ind Set is NP-Complete as well.
+
+14
+     Relationship between Complexity Classes
+
+
+
+
+15
+

@@ -1,0 +1,172 @@
+    CS F351 Theory of Computation
+Decidability Properties of Regular and Context
+                Free Languages
+
+
+          Instructor: Shashank Gupta
+          Dept. of CSIS
+          email: shashank.gupta@pilani.bits-pilani.ac.in
+          Profile Web Page Link
+    Outline
+    • More examples of Turing Decidable languages
+    • Encoded machines
+    • Turing Machines that operate on encoded machines
+
+
+
+
+2
+    Machine Encodings
+    • We want to encode a machine as a string!
+       • This allows us to define classes of machines as languages!
+    • Encoding are finite objects and must contain encoding of:
+       1. List of states
+       2. Input and tape alphabets
+       3. Transition function
+       4. Initial and final states, etc.
+    • Let <M> represent the encoding of machine M
+    • Let <M, w> represent the encoding of machine M and string w
+    • We assume that the machine that uses the encoding can interpret it
+
+3
+    Universal Turing Machine
+    • There is a Turing Machine U known as Universal Turing Machine that
+      takes the encoded description of any Turing Machine M and its data x
+      (<M>, <x>), then simulate M on x.
+    • A universal turing machine can thus simulate any other machine.
+
+
+
+
+4
+    Universal Turing Machine
+    • A turing machine simulator
+    • There is a Turing machine U known as universal Turing machine that
+      takes the encoded description of any Turing machine M and its data x
+      (< M , x >), then simulate M on x.
+
+
+
+
+5
+    Universal Turing Machine…
+    Input: <M,w>
+    Goal: Build another TM called “H”, that will output:
+          “accept” if M accepts w, and
+          “reject” otherwise
+    An algorithm for H:
+          Simulate M on w
+          H(<M,w>) = accept, if M accepts w
+          H(<M,w>) = reject, if M does does not accept w
+
+
+6
+    ADFA
+    • ADFA = {< D, w> | D is a DFA that accepts string w}
+
+    • TM M = On input < D, w>, where D is a DFA and w is a string:
+       1. Simulate D on w
+       2. If the simulation ends in an accept state of D, then accept <D,w>
+           • else the simulation must end in a reject state of D, so reject <D,w>
+    • Hence, ADFA is decidable
+
+
+
+
+7
+    ANFA
+    • ANFA = {< B, w> | B is a NFA that accepts string w}
+
+    • TM N = On input < B, w>, where B is a NFA and w is a string:
+       1. Convert NFA B to an equivalent DFA C using subset construction procedure
+       2. Run TM M on < C, w>
+       3. If M accepts, then accept
+           • else reject
+    Hence, ANFA is decidable
+
+
+
+
+8
+    AREX
+    • AREX = {< R, w> | R is a regular expressions that generates string w}
+
+    • TM P = On input < R, w>, where R is a Regular Expression and w is a
+      string:
+       1. Convert Regular Expression R to an equivalent DFA A
+       2. Run TM M on < A, w>
+       3. If M accepts, then accept
+           • else reject
+    • Hence, AREX is decidable
+
+
+9
+     EDFA
+     • EDFA = {< D> | D is a DFA and L(D) = ∅}
+     • TM T = On input < D>, where D is a DFA:
+
+        1.Check if there is any path in the DFA from the start state to an
+          accept using BFS.
+        2. If no such path exist then accept else reject
+
+     • Notice that EDFA is a language:
+        • It's a set of strings
+        • Each string is an encoded DFA
+
+10
+     EQDFA
+     • EQDFA = {< A, B> | A and B are DFAs and L(A) = L(B)}
+     • TM F = On input < A, B>, where A and B are DFAs:
+        1. Construct a DFA C such that L(C) = (L(A) ∩ L(B)') ∪ (L(A)' ∩ L(B))
+        2. Run TM T on input <C> to see if C is empty
+        3. If T accepts, accept
+           1. else reject
+     • L(C) is the symmetric difference of L(A) and L(B)
+        • L(C) = ∅ iff L(A) = L(B)
+
+
+
+
+11
+     ACFG
+     • ACFG = {< G, w> | G is a CFG that generates string w }
+
+     • TM S = On input < G, w>, where G is a CFG and w is a string:
+        1. Convert G to an equivalent grammar in Chomsky Normal Form (CNF) (say
+           G`)
+            1. If w = ∈, then ∃ exist a derivation of w w.r.t. G` having 1 step.
+            2. If w ≠ ∈, then ∃ exist a derivation of w w.r.t. G` having 2|w|-1 steps.
+
+        2. List all derivations with 2n-1 steps, where |w| = n
+        3. If any of these derivations generate w, then accept
+            else reject
+
+
+12
+     ECFG
+     • ECFG = {< G> | G is a CFG and L(G) = ∅ }
+     • TM R = On input < G>, where G is a CFG:
+        1. Mark all terminal symbols in G
+        2. Repeat until no new variables get marked:
+            • Mark all occurrences of any variable that is the LHS of a rule whose entire RHS is
+              marked
+                • Example: if A → PQR is a rule and P, Q, and R are all marked, then mark all occurrences of A
+                  in G
+        3. If the start symbol is not marked, then accept
+            • else reject
+
+
+
+
+13
+     EQCFG
+     • EQCFG = {< G1, G2> | G1 and G2 are two CFGs and L(G1) = 𝐿(G2)}
+       • Not Decidable
+
+       Is EQCFG Turing Recognizable ?
+
+
+
+
+14
+

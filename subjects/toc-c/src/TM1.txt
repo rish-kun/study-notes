@@ -1,0 +1,210 @@
+ CS F351 Theory of Computation
+Turing Machine: A Mathematical Model
+
+
+       Instructor: Shashank Gupta
+       Dept. of CSIS
+       email: shashank.gupta@pilani.bits-pilani.ac.in
+       Profile Web Page Link
+    Recap…
+
+    Finite Automaton
+    • Finite control
+    • Input is read in one direction.
+    • No memory.
+    Pushdown Automaton
+    • Finite control
+    • Input is read in one direction.
+    • Memory is restricted to be in the form of a stack (however the stack length
+      is unbounded).
+                                 CS F351 Theory of Computation
+2
+    Turing Machine
+
+
+    Introduced by Alan Turing in 1936.
+
+     • Mathematical model: It can model the computation of any computing device.
+
+    Finite control and Infinite Memory in the form of a tape (all cells are
+    accessible).
+    Input can be read in both directions.
+     • Has a designated accept state and reject state.
+     • The computation halts when the Turing machine enters one of these two states.
+
+3                                    CS F351 Theory of Computation
+    Transition of Turing Machine
+    • A transition rule of a Turing machine has the following form
+                   δ(p, X) = (q, Y, L)
+    • This means that from state p, on reading the symbol X on the tape, the
+      machine moves to state q, replaces X with Y and moves the tape head
+      to the left L.
+
+
+
+
+4
+                              CS F351 Theory of Computation
+    Transition Function of Turing Machine
+
+    The transition function has the following form
+    δ : Q × Γ → Q × Γ × {L, R}
+
+
+
+    The input to a Turing machine is written in the tape itself.
+    We can do this since the tape can be read in both directions.
+    We assume that the input alphabet Σ is a subset of the tape alphabet Γ.
+     • Also, we assume that there is a blank symbol, t ∈ Γ and t Σ.
+     • Initially, the tape contains the input w and the remaining cells are filled up with blank symbol.
+     • If the tape head ever tries to move left from the leftmost cell, then it stays at its current position.
+
+5                                           CS F351 Theory of Computation
+    Formal Definition of Turing Machine (TM)
+    A Turing machine is a tuple M = (Q, Σ, Γ, δ, q0, qA, qR), where
+       • Q is the set of states,
+       • Σ is the input alphabet,
+       • Γ is the tape alphabet, such that Σ ⊆ Γ and there exists a symbol t ∈ Γ \ Σ,
+       • δ : Q × Γ → Q × Γ × {L, R} is the transition function,
+       • qo is the start state,
+       • qA is the accept state,
+       • qR is the reject state, where qA ≠ qR.
+
+
+
+
+                                    CS F351 Theory of Computation
+6
+    Example
+    Design a Turing Machine for the following language
+    L= {anbn|n ≥ 1}
+
+
+
+
+7
+    Example…
+    Design a Turing Machine for the following language
+    L= {anbn|n ≥ 1}
+
+
+
+
+                              CS F351 Theory of Computation
+8
+    Example…
+    Design a Turing Machine for the following language
+    L= {anbn|n ≥ 1}
+
+
+
+
+                              CS F351 Theory of Computation
+9
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+10
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+11
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+12
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+13
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+14
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+15
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+16
+     Example…
+     Design a Turing Machine for the following language
+     L= {anbn|n ≥ 1}
+
+
+
+
+                               CS F351 Theory of Computation
+17
+Representation of Turing Machine
+
+Transition Diagram         Transition Table Notation
+
+
+                            State   a         b         X         Y         B
+                                A   B, X, R   Halt      Halt      D, Y, R   Halt
+                            B       B, a R    C, Y, L   Halt      B, Y, R   Halt
+                            C       C, a, L   Halt      A, X, R   C, Y, L   Halt
+                            D       Halt      Halt      Halt      D, Y, R   E, B, R
+                            E       Halt      Halt      Halt      Halt      Halt
+
+
+
+
+                                                                            18
+     Language of Turing Machine
+
+     Observe that there can be strings on which M neither accepts nor rejects
+     (basically goes into an infinite loop).
+      • M is said to be a halting TM, if ∀w ∈ Σ* ,
+      • M either accepts w or rejects w. - L(M) = {w | M accepts w}.
+
+     A language L is said to be Turing-recognizable if there exists a TM M such
+     that L = L(M).
+      • A language L is said to be Turing-decidable (or simply decidable) if there exists a halting TM M
+        such that L = L(M).
+      • Remark: Turing-recognizable languages are also called recursively
+        enumerable languages and Turing-decidable languages are also called
+        recursive languages.
+
+
+                                         CS F351 Theory of Computation
+19
+

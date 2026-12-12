@@ -1,0 +1,147 @@
+% Diagrams-only source for part26 (Lecture UD2, Reductions).
+% Notes text lives only in web-content/part26.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "ud2-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part26
+% Check the TikZ alone with: tex/build-part.sh part26
+
+\begin{diagram}{ud2-tm-output}{A TM with output: a read-only input tape, a read-write work tape and a write-only output tape whose head moves only to the right, shown with input $bba$ and output $a$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=0.6cm, minimum height=0.6cm, inner sep=0pt}]
+  \node[draw=ink, fill=fillgray, line width=0.8pt, rounded corners=4pt, minimum width=2.0cm, minimum height=2.0cm, align=center] (fc) at (0,0) {finite\\control};
+  % input tape
+  \node[anchor=south west] at (3.0,2.15) {input tape (read only)};
+  \foreach \i/\s in {0/b,1/b,2/a} { \node[cell, fill=fillgray] at (3.3+\i*0.6,1.7) {\s}; }
+  \node[cell, fill=fillgray] at (5.1,1.7) {$\sqcup$};
+  \node at (5.9,1.7) {\dots};
+  % work tape
+  \node[anchor=south west] at (3.0,0.35) {work tape (read and write)};
+  \foreach \i in {0,1,2,3} { \node[cell, fill=accentlight, draw=accent] at (3.3+\i*0.6,-0.1) {$\sqcup$}; }
+  \node at (5.9,-0.1) {\dots};
+  % output tape
+  \node[anchor=south west] at (3.0,-1.45) {output tape (write only)};
+  \node[cell, fill=oklight, draw=okgreen] at (3.3,-1.9) {a};
+  \foreach \i in {1,2,3} { \node[cell, fill=oklight, draw=okgreen] at (3.3+\i*0.6,-1.9) {$\sqcup$}; }
+  \node at (5.9,-1.9) {\dots};
+  \draw[->, line width=0.7pt] (fc.east) ++(0,0.5) -- (4.5,1.7) node[pos=1, inner sep=0pt] {};
+  \draw[->, line width=0.7pt] (fc.east) -- (3.0,-0.1);
+  \draw[->, line width=0.7pt] (fc.east) ++(0,-0.5) -- (3.9,-1.65);
+  \draw[->, okgreen, line width=0.9pt] (3.0,-2.45) -- (4.6,-2.45) node[right] {output head moves right only};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-mapping}{A mapping reduction $f$ from Slide 7: the strings of $L_1$ go into $L_2$, the strings of $\overline{L_1}$ go into $\overline{L_2}$, and each lands in a smaller oval because not every string has a pre-image.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \draw[ink, line width=0.7pt, rounded corners=3pt] (0,0) rectangle (2.6,4);
+  \draw[ink, line width=0.7pt] (0,2) -- (2.6,2);
+  \node at (1.3,3) {$L_1$};
+  \node at (1.3,1) {$\overline{L_1}$};
+  \draw[ink, line width=0.7pt, rounded corners=3pt] (6,0) rectangle (8.6,4);
+  \draw[ink, line width=0.7pt] (6,2) -- (8.6,2);
+  \node at (8.1,2.4) {$L_2$};
+  \node at (8.1,0.4) {$\overline{L_2}$};
+  \draw[accent, fill=accentlight, line width=0.8pt] (7.0,3.0) ellipse (0.4 and 0.75);
+  \draw[amber, fill=amberlight, line width=0.8pt] (7.0,1.0) ellipse (0.4 and 0.75);
+  \draw[accent, line width=0.7pt] (2.6,4) -- (7.0,3.75);
+  \draw[accent, line width=0.7pt] (2.6,2) -- (7.0,2.25);
+  \draw[amber, line width=0.7pt] (2.6,2) -- (7.0,1.75);
+  \draw[amber, line width=0.7pt] (2.6,0) -- (7.0,0.25);
+  \node at (4.3,2.0) {$f$};
+  \node[muted, anchor=north] at (1.3,-0.1) {$\Sigma^*$};
+  \node[muted, anchor=north] at (7.3,-0.1) {$\Sigma^*$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-pattern}{The general pattern of Slide 9: machine $H$ computes $f(w)$ from its input $w$ and passes it to the subroutine machine $R$, whose yes or no becomes $H$'s answer.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=accent, fill=accentlight, line width=0.9pt, minimum width=7.2cm, minimum height=2.2cm] (H) at (3.6,0) {};
+  \node[accent, anchor=north] at (3.6,-1.15) {machine $H$};
+  \node[draw=ink, fill=white, line width=0.8pt, minimum width=2.0cm, minimum height=1.0cm] (cf) at (1.6,0.1) {Compute $f$};
+  \node[draw=amber, fill=amberlight, line width=0.8pt, minimum width=2.4cm, minimum height=1.0cm, align=center] (R) at (5.4,0.1) {subroutine TM\\machine $R$};
+  \draw[->, line width=0.7pt] (-1.0,0.1) node[left] {$w$} -- (cf.west);
+  \draw[->, line width=0.7pt] (cf.east) -- node[above] {$f(w)$} (R.west);
+  \node[circle, draw=okgreen, fill=oklight, line width=0.8pt, minimum size=1.0cm] (y) at (8.8,0.9) {YES};
+  \node[circle, draw=warnred, fill=warnlight, line width=0.8pt, minimum size=1.0cm] (n) at (8.8,-0.9) {NO};
+  \draw[->, okgreen, line width=0.8pt] (R.east) -- (y.west);
+  \draw[->, warnred, line width=0.8pt] (R.east) -- (n.west);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-etm-machine}{The machine $M'$ built by $f$ for $E_{TM}$: it ignores its input $x$ until it has simulated $M$ on the hardcoded $w$, and accepts only $x = w$, and only if $M$ accepted $w$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.8pt, rounded corners=3pt, inner sep=5pt, align=center}]
+  \node[draw=accent, line width=0.9pt, rounded corners=5pt, minimum width=9.4cm, minimum height=4.4cm] (Mp) at (4.3,0) {};
+  \node[accent, font=\sffamily\bfseries\small, anchor=north west] at (-0.35,2.15) {machine $M'$};
+  \node[box, fill=fillgray] (hc) at (5.8,1.6) {hardcoded: $\langle M \rangle$ and $w$};
+  \node[box, fill=white] (sim) at (1.6,0.3) {simulate\\$M$ on $w$};
+  \node[box, fill=white] (eq) at (5.0,0.3) {is $x = w$?};
+  \draw[->, line width=0.7pt] (-1.4,0.3) node[left] {$x$} -- (sim.west);
+  \draw[->, muted, line width=0.6pt, dashed] (hc.west) -| (sim.north);
+  \draw[->, line width=0.8pt] (sim.east) -- node[above] {accepts} (eq.west);
+  \node[box, fill=oklight, draw=okgreen] (acc) at (8.0,0.9) {accept};
+  \node[box, fill=warnlight, draw=warnred] (rej) at (8.0,-0.5) {reject};
+  \draw[->, okgreen, line width=0.8pt] (eq.east) -- node[above] {yes} (acc.west);
+  \draw[->, warnred, line width=0.8pt] (eq.east) -- node[below] {no} (rej.west);
+  \draw[->, warnred, line width=0.8pt] (sim.south) |- node[pos=0.75, below] {rejects} (rej.south west);
+  \draw[->, muted, line width=0.8pt, dashed] (sim.south west) -- ++(-0.4,-1.1) node[below] {loops: no answer};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-copy-reductions}{The two reductions that copy their input machines: $f$ for $E_{TM} \le_m EQ_{TM}$ adds a machine with empty language, and $f$ for $EQ_{TM} \le_m CON_{TM}$ adds a machine with language $\{\varepsilon\}$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  cp/.style={draw=accent, fill=accentlight, line width=0.8pt, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm},
+  nw/.style={draw=amber, fill=amberlight, line width=0.8pt, rounded corners=3pt, minimum height=0.7cm, align=center}]
+  % row 1
+  \node[anchor=west] at (-0.2,1.0) {$E_{TM} \le_m EQ_{TM}$};
+  \node[cp] (a1) at (0.6,0) {$M$};
+  \draw[->, line width=0.8pt] (1.4,0) -- node[above] {$f$} (2.8,0);
+  \node[cp] (b1) at (4.3,0) {$M_1 = M$};
+  \node[nw] (c1) at (7.6,0) {$M_2$: rejects all\\$L(M_2) = \emptyset$};
+  \node[anchor=west] at (9.3,0) {$L(M) = \emptyset \iff L(M_1) = L(M_2)$};
+  % row 2
+  \node[anchor=west] at (-0.2,-1.3) {$EQ_{TM} \le_m CON_{TM}$};
+  \node[cp] (a2) at (0.6,-2.3) {$N_1, N_2$};
+  \draw[->, line width=0.8pt] (1.4,-2.3) -- node[above] {$f$} (2.8,-2.3);
+  \node[cp] (b2) at (4.3,-2.3) {$M_1 = N_1$, $M_2 = N_2$};
+  \node[nw] (c2) at (8.0,-2.3) {$M_3$: accepts only $\varepsilon$\\$L(M_3) = \{\varepsilon\}$};
+  \node[anchor=west] at (9.7,-2.3) {$L(N_1) = L(N_2) \iff$};
+  \node[anchor=west] at (9.7,-2.85) {$L(M_1) = L(M_2) \cdot L(M_3)$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-reg-machine}{The machine $M'$ built by $f$ for $REG_{TM}$: after simulating $M$ on the hardcoded $w$, it accepts exactly the inputs of the form $0^n1^n$, and only if $M$ accepted $w$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  box/.style={draw=ink, line width=0.8pt, rounded corners=3pt, inner sep=5pt, align=center}]
+  \node[draw=accent, line width=0.9pt, rounded corners=5pt, minimum width=9.6cm, minimum height=4.4cm] (Mp) at (4.4,0) {};
+  \node[accent, font=\sffamily\bfseries\small, anchor=north west] at (-0.35,2.15) {machine $M'$};
+  \node[box, fill=fillgray] (hc) at (5.8,1.6) {hardcoded: $\langle M \rangle$ and $w$};
+  \node[box, fill=white] (sim) at (1.6,0.3) {simulate\\$M$ on $w$};
+  \node[box, fill=amberlight, draw=amber] (eq) at (5.0,0.3) {is $x$ of the\\form $0^n1^n$?};
+  \draw[->, line width=0.7pt] (-1.4,0.3) node[left] {$x$} -- (sim.west);
+  \draw[->, muted, line width=0.6pt, dashed] (hc.west) -| (sim.north);
+  \draw[->, line width=0.8pt] (sim.east) -- node[above] {accepts} (eq.west);
+  \node[box, fill=oklight, draw=okgreen] (acc) at (8.2,0.9) {accept};
+  \node[box, fill=warnlight, draw=warnred] (rej) at (8.2,-0.5) {reject};
+  \draw[->, okgreen, line width=0.8pt] (eq.east) -- node[above] {yes} (acc.west);
+  \draw[->, warnred, line width=0.8pt] (eq.east) -- node[below] {no} (rej.west);
+  \draw[->, warnred, line width=0.8pt] (sim.south) |- node[pos=0.75, below] {rejects} (rej.south west);
+  \draw[->, muted, line width=0.8pt, dashed] (sim.south west) -- ++(-0.4,-1.1) node[below] {loops: no answer};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{ud2-chain}{The reductions of this deck as a chain: from $\overline{A_{TM}}$ to $E_{TM}$, then to $EQ_{TM}$ and $CON_{TM}$, and from $\overline{A_{TM}}$ to $REG_{TM}$; each arrow passes on "not Turing recognizable".}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  lg/.style={draw=warnred, fill=warnlight, line width=0.8pt, rounded corners=3pt, minimum width=1.9cm, minimum height=0.9cm, align=center},
+  ar/.style={->, ink, line width=0.8pt}]
+  \node[lg] (a) at (0,0) {$\overline{A_{TM}}$\\(part 25)};
+  \node[lg] (e) at (4.2,1.2) {$E_{TM}$};
+  \node[lg] (q) at (8.6,1.2) {$EQ_{TM}$};
+  \node[lg] (c) at (13.0,1.2) {$CON_{TM}$};
+  \node[lg] (r) at (4.2,-1.5) {$REG_{TM}$};
+  \draw[ar] (a) -- node[above left] {Slides 11, 12} (e);
+  \draw[ar] (e) -- node[above] {Slides 13 to 15} (q);
+  \draw[ar] (q) -- node[above] {Slides 16 to 18} (c);
+  \draw[ar] (a) -- node[below left] {Slides 19 to 21} (r);
+  \node[anchor=west, muted] at (6.0,-1.5) {red: not Turing recognizable};
+\end{tikzpicture}
+\end{diagram}

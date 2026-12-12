@@ -1,0 +1,113 @@
+% Diagrams-only source for part28 (CX1, Time and Space Complexity, P, NP and co-NP).
+% Notes text lives only in web-content/part28.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "cx1-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part28
+% Check the TikZ alone with: tex/build-part.sh part28
+
+\begin{diagram}{cx1-alt-machine}{A machine with time complexity $n + 1$ (an addition; CX1-5 draws none): it accepts the strings $0101\dots$ that alternate and start with 0, and rejects at the first symbol out of place.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=1cm}]
+  \node[st] (q0) at (0,0) {$q_0$};
+  \node[st] (q1) at (3.6,0) {$q_1$};
+  \node[st, double, double distance=1.5pt, draw=okgreen, fill=oklight] (qa) at (1.8,-2.6) {$q_A$};
+  \node[st, draw=warnred, fill=warnlight] (qr) at (6.6,-1.3) {$q_R$};
+  \draw[->, ink, line width=0.7pt] (-1.3,0) -- (q0);
+  \draw[->, okgreen, line width=0.7pt] (q0) to[bend left=25] node[above] {0, 0, R} (q1);
+  \draw[->, okgreen, line width=0.7pt] (q1) to[bend left=25] node[below] {1, 1, R} (q0);
+  \draw[->, ink, line width=0.7pt] (q0) -- node[left] {$\sqcup$, $\sqcup$, R} (qa);
+  \draw[->, ink, line width=0.7pt] (q1) -- node[right] {$\sqcup$, $\sqcup$, R} (qa);
+  \draw[->, warnred, line width=0.6pt, dashed] (q1) -- node[above right] {0} (qr);
+  \draw[->, warnred, line width=0.6pt, dashed] (q0) .. controls (2.0,1.9) and (5.6,1.6) .. node[above] {1} (qr);
+  \node[text=warnred, align=left, anchor=west] at (5.4,-2.3) {dashed: missing edges,\\ one step into $q_R$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx1-four-classes}{The four complexity classes of CX1-7 and CX1-9: deterministic or nondeterministic machine, bounded in time or in work-tape space.}
+\begin{tikzpicture}[font=\sffamily\small,
+  cell/.style={draw=ink, line width=0.6pt, minimum width=4.6cm, minimum height=1.9cm, align=center}]
+  \node[font=\sffamily\small\bfseries] at (2.4,1.3) {time bounded by $t(n)$};
+  \node[font=\sffamily\small\bfseries] at (7.0,1.3) {work space bounded by $s(n)$};
+  \node[font=\sffamily\small\bfseries, align=right, anchor=east] at (-0.1,0) {deterministic\\ (CX1-7)};
+  \node[font=\sffamily\small\bfseries, align=right, anchor=east] at (-0.1,-1.9) {nondeterministic\\ (CX1-9)};
+  \node[cell, fill=accentlight] at (2.4,0) {$TIME(t(n))$\\ one computation path};
+  \node[cell, fill=accentlight] at (7.0,0) {$SPACE(s(n))$\\ one computation path};
+  \node[cell, fill=violetlight] (nt) at (2.4,-1.9) {$NTIME(t(n))$, every path\\ \\ \\ };
+  \node[cell, fill=violetlight] (ns) at (7.0,-1.9) {$NSPACE(s(n))$, every path\\ \\ \\ };
+  \foreach \cx in {2.4,7.0} {
+    \draw[violet, line width=0.6pt] (\cx,-1.55) -- (\cx-0.5,-2.05) -- (\cx-0.75,-2.55);
+    \draw[violet, line width=0.6pt] (\cx-0.5,-2.05) -- (\cx-0.25,-2.55);
+    \draw[violet, line width=0.6pt] (\cx,-1.55) -- (\cx+0.5,-2.05) -- (\cx+0.75,-2.55);
+    \draw[violet, line width=0.6pt] (\cx+0.5,-2.05) -- (\cx+0.25,-2.55);
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx1-verifier}{A verifier $V$ takes the input $x$ and a certificate $y$ of length at most $c\,n^k$, runs in polynomial time, and outputs 1 or 0.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \node[draw=ink, line width=0.8pt, rounded corners=4pt, fill=accentlight, minimum width=3.6cm, minimum height=1.6cm, align=center] (v) at (0,0) {verifier $V$\\ deterministic,\\ polynomial time};
+  \node (x) at (-4.2,0.45) {input $x$, $|x| = n$};
+  \node (y) at (-4.2,-0.45) {certificate $y$, $|y| \le c\,n^k$};
+  \draw[->, ink, line width=0.7pt] (x.east) -- (v.west |- x.east);
+  \draw[->, ink, line width=0.7pt] (y.east) -- (v.west |- y.east);
+  \node[rounded corners=2pt, inner sep=3pt, fill=oklight, draw=okgreen] (one) at (3.4,0.45) {1};
+  \node[rounded corners=2pt, inner sep=3pt, fill=warnlight, draw=warnred] (zero) at (3.4,-0.45) {0};
+  \draw[->, okgreen, line width=0.7pt] (v.east |- one) -- (one);
+  \draw[->, warnred, line width=0.7pt] (v.east |- zero) -- (zero);
+  \node[align=left, anchor=north] at (0,-1.2) {$x \in L$: some $y$ gives 1\\ $x \notin L$: every $y$ gives 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx1-iso-example}{Two drawings of a path on four vertices, $G_1$ on vertices 1 to 4 and $G_2$ on vertices a to d, with the certificate $f$: 1 to b, 2 to d, 3 to a, 4 to c.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  v/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.75cm}]
+  \node[font=\sffamily\small\bfseries] at (0.9,2.3) {$G_1$};
+  \node[v] (1) at (0,1.4) {1};
+  \node[v] (2) at (1.8,1.4) {2};
+  \node[v] (3) at (1.8,-0.4) {3};
+  \node[v] (4) at (0,-0.4) {4};
+  \draw[ink, line width=0.8pt] (1) -- (2) -- (3) -- (4);
+  \node[font=\sffamily\small\bfseries] at (7.6,2.3) {$G_2$};
+  \node[v] (a) at (7.6,0.5) {a};
+  \node[v] (b) at (6.4,1.6) {b};
+  \node[v] (c) at (8.8,-0.6) {c};
+  \node[v] (d) at (6.4,-0.6) {d};
+  \draw[ink, line width=0.8pt] (b) -- (d) -- (a) -- (c);
+  \draw[->, accent, dashed, line width=0.6pt] (1) to[bend left=12] (b);
+  \draw[->, accent, dashed, line width=0.6pt] (2) to[bend left=8] (d);
+  \draw[->, accent, dashed, line width=0.6pt] (3) to[bend right=8] (a);
+  \draw[->, accent, dashed, line width=0.6pt] (4) to[bend right=25] (c);
+  \node[text=accent] at (4.1,2.3) {certificate $f$ (dashed)};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx1-clique-example}{A graph on vertices 1 to 5 with the certificate $U = \{2, 3, 4\}$ for $k = 3$ marked in green, and its three pairs.}
+\begin{tikzpicture}[font=\sffamily\small,
+  v/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.75cm},
+  u/.style={circle, draw=okgreen, line width=0.9pt, fill=oklight, minimum size=0.75cm}]
+  \node[v] (1) at (0,1.6) {1};
+  \node[u] (2) at (-1.3,0) {2};
+  \node[u] (3) at (1.3,0) {3};
+  \node[u] (4) at (0,-1.6) {4};
+  \node[v] (5) at (2.6,-1.6) {5};
+  \draw[ink, line width=0.7pt] (1) -- (2);
+  \draw[ink, line width=0.7pt] (1) -- (3);
+  \draw[okgreen, line width=1.3pt] (2) -- (3);
+  \draw[okgreen, line width=1.3pt] (2) -- (4);
+  \draw[okgreen, line width=1.3pt] (3) -- (4);
+  \draw[ink, line width=0.7pt] (4) -- (5);
+  \node[align=left, anchor=west, text=okgreen] at (3.2,0.6) {$U = \{2, 3, 4\}$, $k = 3$\\ pairs: $\{2,3\}$, $\{2,4\}$, $\{3,4\}$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{cx1-p-np-conp}{The relationship of CX1-18: NP and co-NP overlap, and P lies inside their overlap. Whether the ovals are really different is open.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \draw[warnred, line width=0.9pt, rotate around={-35:(-0.9,0)}] (-0.9,0) ellipse (2.0cm and 2.9cm);
+  \draw[accent, line width=0.9pt, rotate around={35:(0.9,0)}] (0.9,0) ellipse (2.0cm and 2.9cm);
+  \draw[okgreen, line width=0.9pt, fill=oklight] (0,-0.7) circle (0.45cm);
+  \node[text=warnred] at (-2.6,2.2) {NP};
+  \node[text=accent] at (2.6,2.2) {co-NP};
+  \node[align=center] at (0,0.55) {NP $\cap$\\ co-NP};
+  \node[text=okgreen] at (0,-0.7) {P};
+\end{tikzpicture}
+\end{diagram}

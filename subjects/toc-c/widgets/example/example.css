@@ -1,0 +1,10 @@
+/* Styles of the example pack. Builds on the app's widgets.css (w-root,
+   w-work, w-stats, ...); every class of a pack carries its own prefix (w-ex-)
+   and every colour comes from the shared tokens. */
+.w-ex-steps {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+.w-ex-steps > li + li {
+  margin-top: 0.3rem;
+}
