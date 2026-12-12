@@ -3,8 +3,8 @@
   "subjects": [
     {
       "slug": "toc-a",
-      "title": "Theory of Computation, Part 1",
-      "subtitle": "Lectures 1 to 11: finite automata and regular languages",
+      "title": "Theory of Computation",
+      "subtitle": "Regular languages, context-free languages, Turing machines, computability and complexity",
       "path": "toc-a/index.html",
       "bytes": 10888407,
       "sha256": "13969c5283018f90036125a8db1adc0eefd821b09fcb4d123c824de4247d1967",
@@ -21,7 +21,8 @@
       "sha256": "0e306a2b6d0587ecce24ffc667f7766bb16df662aac1efd591cb62b2d61e7ff0",
       "updated": "2026-12-12",
       "storagePrefix": "tocbnotes",
-      "source": "TOC_Notes_B_CFL_PDA.html"
+      "source": "TOC_Notes_B_CFL_PDA.html",
+      "continues": "toc-a"
     },
     {
       "slug": "toc-c",
@@ -32,7 +33,8 @@
       "sha256": "1c8646054f6481ee15273d248e119dc2fbe6aa46153aaed4f82edf4d60b376e7",
       "updated": "2026-12-12",
       "storagePrefix": "toccnotes",
-      "source": "TOC_Notes_C_TM_Computability_Complexity.html"
+      "source": "TOC_Notes_C_TM_Computability_Complexity.html",
+      "continues": "toc-b"
     },
     {
       "slug": "comparc-a",

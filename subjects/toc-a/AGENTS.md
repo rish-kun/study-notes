@@ -125,3 +125,4 @@ Alternative (CI path): after browser QA passed locally, write its hash to `qa.sh
 - 2026-12-12: published: TOC/notes/TOC_Notes_A_Regular_Languages.html sha256 13969c5283018f90036125a8db1adc0eefd821b09fcb4d123c824de4247d1967 (QA 8 of 8 priority checks and 12 checklist items passed, 0 failed); site.ts add toc-a.
 - 2026-12-12: web-app now carries the #try: on-load fix (candidate built and QA'd, not published: it adds only that path, which has the first-instance mismatch; the published edition stays). Republish after the instance-choice fix.
 - 2026-12-12: web-app synced with the template's #try: instance-choice fix (next edition).
+- 2026-12-12: the three TOC pages are one card on the home page (title "Theory of Computation", subtitle for the whole course on toc-a; toc-b and toc-c linked as its parts 2 and 3). site.ts add now links a course's later pages itself from the course config, and site.ts check fails on a part with a card of its own.

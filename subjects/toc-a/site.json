@@ -1,5 +1,5 @@
 {
   "slug": "toc-a",
-  "title": "Theory of Computation, Part 1",
-  "subtitle": "Lectures 1 to 11: finite automata and regular languages"
+  "title": "Theory of Computation",
+  "subtitle": "Regular languages, context-free languages, Turing machines, computability and complexity"
 }
