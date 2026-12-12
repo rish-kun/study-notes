@@ -1,0 +1,399 @@
+/* panel.css: the side panel on the right (components/SidePanel.tsx,
+   lib/panel.ts, UI proposal b.6, c.1, c.2, c.7). Loaded after slides.css,
+   before pins.css. Classes are prefixed sp-, the panel itself is .side.
+
+   lib/panelLayout.ts decides every size; lib/panel.ts writes the results
+   inline on .app while the panel is open:
+     --sp-w        panel width
+     --sp-right    gap between the panel and the window's right edge
+     --sp-pad-l    left pad of the notes
+     --sp-slide-h  slide region height (slide and pins share the panel)
+   .app classes: has-side (the panel is open), has-slides (the slide card is
+   in it), has-pins, is-folded (the contents are not a permanent rail: Focus,
+   or the automatic fold below three columns), is-focus (the reader's switch). */
+
+.app {
+  --sp-gap: 28px; /* between the reading area and the panel; the column divider sits on its panel side */
+  --sp-foot: 44px; /* pin strip or empty foot */
+  --sp-foot-reserve: 92px; /* right part of the foot kept free for the two round buttons */
+}
+
+/* ------------------------------------------------------------ the panel */
+
+.side {
+  position: fixed;
+  top: var(--topbar-h);
+  bottom: 0;
+  right: 0;
+  z-index: 24;
+  width: min(360px, 88vw);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  /* the left line is drawn inside, so the slide stage is exactly the panel width minus 32 */
+  box-shadow: inset 1px 0 0 var(--border);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+/* below 1024px (out of scope): the panel overlays the right edge of the notes, no dividers */
+@media screen and (max-width: 1023.98px) {
+  .side {
+    box-shadow: inset 1px 0 0 var(--border), var(--shadow-lg);
+  }
+  .sp-div-col,
+  .sp-div-row {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .side {
+    right: var(--sp-right, 0px);
+    width: var(--sp-w, 360px);
+  }
+  .app.has-side .main {
+    padding-left: var(--sp-pad-l, 28px);
+    padding-right: calc(var(--sp-right, 0px) + var(--sp-w, 360px) + var(--sp-gap));
+  }
+
+  /* the drawer of an automatic fold opens over the panel too */
+  .app.has-side .scrim {
+    z-index: 28;
+  }
+  .app.has-side .sidebar.is-open {
+    z-index: 29;
+  }
+
+  /* Back to top and the round Back button sit in the foot while the panel is open */
+  .app.has-side .to-top {
+    right: calc(var(--sp-right, 0px) + 12px);
+    bottom: 6px;
+    width: 32px;
+    height: 32px;
+    box-shadow: none;
+    z-index: 27;
+  }
+  .app.has-side .back-mini {
+    right: calc(var(--sp-right, 0px) + 52px);
+    bottom: 6px;
+    width: 32px;
+    height: 32px;
+    box-shadow: none;
+    z-index: 27;
+  }
+}
+
+/* ------------------------------------------------------ the slide region */
+
+.sp-slide {
+  flex: none;
+  min-height: 0;
+}
+.side .sl-card {
+  width: 100%;
+  border-bottom: 0;
+}
+/* its height is managed only while pins share the panel */
+.app.has-slides.has-pins .sp-slide {
+  height: var(--sp-slide-h);
+  container-type: size;
+  overflow: hidden;
+}
+/* the stage keeps the slide's aspect: full width, or as wide as the region's height allows */
+.app.has-slides.has-pins .side .sl-stage {
+  width: min(calc(100% - 2px), calc((100cqh - 100px) * var(--sl-ar, 1.3333)));
+  margin-inline: auto;
+}
+/* the slide folded to its bar: number, tools and scrubber only */
+.side[data-slide-bar] .sp-slide {
+  height: 58px;
+}
+.side[data-slide-bar] :is(.sl-stage, .sl-state) {
+  display: none;
+}
+.side[data-slide-bar] .sl-card {
+  padding-top: 6px;
+}
+.side[data-slide-bar] .sl-meta {
+  margin-top: 0;
+}
+
+/* the fold chevron: up hides the picture, down brings it back */
+.sl-fold svg {
+  transform: rotate(-90deg);
+}
+.sl-fold[aria-pressed='true'] svg {
+  transform: rotate(90deg);
+}
+
+/* the "separate window" line at the top of the panel */
+.side > .sl-out {
+  flex: none;
+}
+
+/* ------------------------------------------------ board slot and foot */
+
+.sp-board {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* the pin shelf from before the pin board (WP-B) fills the slot too, and
+   keeps the foot free for the round buttons until the strip takes it */
+.sp-board > .pin-shelf {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  border-bottom: 0;
+}
+.sp-board:not(:has(.pin-strip)) {
+  padding-bottom: var(--sp-foot);
+}
+.sp-foot {
+  flex: none;
+  height: var(--sp-foot);
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------ dividers */
+
+.sp-div-col {
+  position: fixed;
+  top: var(--topbar-h);
+  bottom: 0;
+  /* 12px hit strip centred on the panel's left border */
+  right: calc(var(--sp-right, 0px) + var(--sp-w, 360px) - 6px);
+  z-index: 26;
+  width: 12px;
+  touch-action: none;
+  cursor: col-resize;
+  outline: none;
+}
+.sp-div-row {
+  position: relative;
+  flex: none;
+  height: 9px;
+  margin: 0 16px;
+  touch-action: none;
+  cursor: row-resize;
+  outline: none;
+}
+
+/* the line: the panel's own 1px border at rest; 2px on hover, drag and focus */
+.sp-div-col::before,
+.sp-div-row::before {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background-color 0s linear 80ms;
+}
+.sp-div-col::before {
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+}
+.sp-div-row::before {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* the grip: always visible, so the edge reads as something to drag */
+.sp-grip {
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-muted) 45%, var(--border));
+  pointer-events: none;
+  transition: background-color 0s linear 80ms;
+}
+.sp-div-col .sp-grip {
+  top: calc(50% - 18px);
+  left: 4px;
+  width: 4px;
+  height: 36px;
+}
+.sp-div-row .sp-grip {
+  top: 2.5px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+}
+
+/* hover (after 80ms, so passing over it does not flash) */
+.sp-div-col:hover::before,
+.sp-div-row:hover::before {
+  background: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+.sp-div-row:hover::before {
+  top: 3.5px;
+  height: 2px;
+}
+.sp-div-col:hover .sp-grip,
+.sp-div-row:hover .sp-grip {
+  background: var(--accent);
+}
+
+/* dragging and keyboard focus: accent line and grip, at once */
+html[data-sp-drag='col'] .sp-div-col::before,
+html[data-sp-drag='row'] .sp-div-row::before,
+.sp-div-col:focus-visible::before,
+.sp-div-row:focus-visible::before {
+  background: var(--accent);
+  transition: none;
+}
+html[data-sp-drag='row'] .sp-div-row::before,
+.sp-div-row:focus-visible::before {
+  top: 3.5px;
+  height: 2px;
+}
+html[data-sp-drag='col'] .sp-div-col .sp-grip,
+html[data-sp-drag='row'] .sp-div-row .sp-grip,
+.sp-div-col:focus-visible .sp-grip,
+.sp-div-row:focus-visible .sp-grip {
+  background: var(--accent);
+  transition: none;
+}
+
+/* while dragging: the resize cursor everywhere, no text selection, no hover cards under the pointer */
+html[data-sp-drag] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-sp-drag='col'],
+html[data-sp-drag='col'] * {
+  cursor: col-resize !important;
+}
+html[data-sp-drag='row'],
+html[data-sp-drag='row'] * {
+  cursor: row-resize !important;
+}
+html[data-sp-drag] .main {
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- motion */
+
+/* a reset (double click, Enter, Option Shift 0): width, right edge and slide
+   height over 160ms; the notes column moves by FLIP (lib/panel.ts) */
+html[data-sp-anim] .side {
+  transition:
+    width 160ms var(--ease-out),
+    right 160ms var(--ease-out);
+}
+html[data-sp-anim] .sp-div-col {
+  transition: right 160ms var(--ease-out);
+}
+html[data-sp-anim] .sp-slide {
+  transition: height 160ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sp-anim] :is(.side, .sp-div-col, .sp-slide) {
+    transition: none;
+  }
+  .sp-div-col::before,
+  .sp-div-row::before,
+  .sp-grip {
+    transition: none;
+  }
+}
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .side,
+  .sp-div-col {
+    display: none !important;
+  }
+}
+
+/* ----------------------------------------- UX round 1, Engineer 2: panel
+   Finding 10: the column divider's handle is a little more visible and names
+   itself ("Drag to resize") on hover and keyboard focus, beside the grip on
+   the notes side. */
+
+.sp-div-col .sp-grip {
+  top: calc(50% - 24px);
+  height: 48px;
+  background: color-mix(in srgb, var(--text-muted) 60%, var(--border));
+}
+.sp-grip-label {
+  position: absolute;
+  top: calc(50% - 11px);
+  right: 14px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-std) 0s;
+}
+.sp-div-col:hover .sp-grip-label,
+.sp-div-col:focus-visible .sp-grip-label {
+  opacity: 1;
+  transition-delay: 250ms;
+}
+html[data-sp-drag='col'] .sp-grip-label {
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-grip-label {
+    transition: none;
+  }
+}
+
+/* ----------------------------------------- UX round 3, Engineer 2: pins
+   Item F: pinned diagrams folded away in Practice and Revise. The line above
+   the board folds them; this button, at the foot of the screen where the
+   panel was, brings them back. */
+
+.sl-foldpins {
+  margin-left: auto;
+}
+.sl-away .sl-foldpins {
+  margin-left: 0;
+}
+.pins-folded-chip {
+  position: fixed;
+  right: 72px;
+  bottom: 18px;
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg); /* 2.2: one shadow for floating things */
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.pins-folded-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.pins-folded-n {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .pins-folded-chip {
+    display: none;
+  }
+}

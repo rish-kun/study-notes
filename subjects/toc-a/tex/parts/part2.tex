@@ -1,0 +1,105 @@
+% Diagrams-only source for part2 (Lecture 4, Non-Determinism in Finite Automata).
+% Notes text lives only in web-content/part2.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l4-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part2
+% Check the TikZ alone with: tex/build-part.sh part2 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l4-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l4-abc}{The NFA of L4-3: A loops on 0 and 1 and goes to B on 1; B goes to C on $\varepsilon$; C loops on 0 and 1, goes back to B on 0 and to A on 1.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (A) at (0,0) {A};
+  \node[st] (B) at (3,0) {B};
+  \node[acc] (C) at (6,0) {C};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (A);
+  \draw[->, line width=0.7pt] (A.120) .. controls +(110:1.3) and +(70:1.3) .. (A.60) node[pos=0.5, above] {0, 1};
+  \draw[->, line width=0.7pt] (A) -- node[above] {1} (B);
+  \draw[->, accent, line width=0.8pt] (B.15) -- node[above, text=ink] {$\varepsilon$} (C.165);
+  \draw[->, line width=0.7pt] (C.195) -- node[below] {0} (B.345);
+  \draw[->, line width=0.7pt] (C.120) .. controls +(110:1.3) and +(70:1.3) .. (C.60) node[pos=0.5, above] {0, 1};
+  \draw[->, line width=0.7pt] (C.270) -- ++(0,-1.0) -| node[pos=0.25, below] {1} (A.270);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l4-tree-nfa}{The NFA of L4-4: q1 loops on 0 and 1 and goes to q2 on 1; q2 goes to q3 on 0 or on $\varepsilon$; q3 goes to q4 on 1; q4 loops on 0 and 1 and accepts.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (1) at (0,0) {$q_1$};
+  \node[st] (2) at (2.8,0) {$q_2$};
+  \node[st] (3) at (5.6,0) {$q_3$};
+  \node[acc] (4) at (8.4,0) {$q_4$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (1);
+  \draw[->, line width=0.7pt] (1.120) .. controls +(110:1.3) and +(70:1.3) .. (1.60) node[pos=0.5, above] {0, 1};
+  \draw[->, line width=0.7pt] (1) -- node[above] {1} (2);
+  \draw[->, line width=0.7pt] (2) -- node[above] {$\varepsilon$, 0} (3);
+  \draw[->, line width=0.7pt] (3) -- node[above] {1} (4);
+  \draw[->, line width=0.7pt] (4.120) .. controls +(110:1.3) and +(70:1.3) .. (4.60) node[pos=0.5, above] {0, 1};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l4-comp-tree}{The computation tree of the L4-4 NFA on 010110: one level per symbol read, each node a state, with the paths that reach the accept state q4 ending in green.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  n/.style={circle, draw=ink, line width=0.6pt, minimum size=7.5mm, inner sep=0pt, font=\sffamily\footnotesize},
+  a/.style={n, double, draw=okgreen, fill=oklight}]
+  \foreach \y/\s in {-1/0, -2/1, -3/0, -4/1, -5/1, -6/0} { \node[text=muted] at (-1.2,\y+0.5) {\s}; }
+  \node[text=muted, font=\sffamily\footnotesize] at (-1.2,0.6) {read};
+  \node[n] (r) at (3,0) {$q_1$};
+  \node[n] (a1) at (3,-1) {$q_1$};
+  \node[n] (b1) at (1.5,-2) {$q_1$}; \node[n] (b2) at (3.6,-2) {$q_2$}; \node[n] (b3) at (5.2,-2) {$q_3$};
+  \node[n] (c1) at (1.5,-3) {$q_1$}; \node[n] (c2) at (3.6,-3) {$q_3$};
+  \node[n] (d1) at (0.6,-4) {$q_1$}; \node[n] (d2) at (1.6,-4) {$q_2$}; \node[n] (d3) at (2.6,-4) {$q_3$}; \node[n] (d4) at (4.4,-4) {$q_4$};
+  \node[n] (e1) at (-0.2,-5) {$q_1$}; \node[n] (e2) at (0.8,-5) {$q_2$}; \node[n] (e3) at (1.8,-5) {$q_3$}; \node[n] (e4) at (2.8,-5) {$q_4$}; \node[n] (e5) at (4.4,-5) {$q_4$};
+  \node[n] (f1) at (-0.2,-6) {$q_1$}; \node[n] (f2) at (0.8,-6) {$q_3$}; \node[a] (f3) at (2.8,-6) {$q_4$}; \node[a] (f4) at (4.4,-6) {$q_4$};
+  \foreach \p/\c in {r/a1, a1/b1, a1/b2, a1/b3, b1/c1, b2/c2, c1/d1, c1/d2, c1/d3, c2/d4, d1/e1, d1/e2, d1/e3, d3/e4, d4/e5, e1/f1, e2/f2, e4/f3, e5/f4} { \draw[->, line width=0.6pt] (\p) -- (\c); }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l4-third-last}{The NFA of L4-9 for "the third last symbol is 1": q0 loops on 0 and 1 and goes to q1 on 1; then q1 to q2 and q2 to q3 on 0 or 1; q3 accepts.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (0) at (0,0) {$q_0$};
+  \node[st] (1) at (2.8,0) {$q_1$};
+  \node[st] (2) at (5.6,0) {$q_2$};
+  \node[acc] (3) at (8.4,0) {$q_3$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (0);
+  \draw[->, line width=0.7pt] (0.120) .. controls +(110:1.3) and +(70:1.3) .. (0.60) node[pos=0.5, above] {0, 1};
+  \draw[->, accent, line width=0.8pt] (0) -- node[above, text=ink] {1} (1);
+  \draw[->, line width=0.7pt] (1) -- node[above] {0, 1} (2);
+  \draw[->, line width=0.7pt] (2) -- node[above] {0, 1} (3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l4-div-2-or-5}{The NFA of L4-10: from q0, $\varepsilon$ moves to a 2-cycle q1, q3 and to a 5-cycle q2, q4, q5, q6, q7; q1 and q2 accept.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (0) at (0,0) {$q_0$};
+  \node[acc] (1) at (2.4,1.6) {$q_1$};
+  \node[st] (3) at (4.8,1.6) {$q_3$};
+  \node[acc] (2) at (2.4,-1.4) {$q_2$};
+  \node[st] (4) at (4.6,-1.4) {$q_4$};
+  \node[st] (5) at (5.6,-3.0) {$q_5$};
+  \node[st] (6) at (4.6,-4.6) {$q_6$};
+  \node[st] (7) at (2.4,-4.6) {$q_7$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (0);
+  \draw[->, accent, line width=0.8pt] (0) -- node[above left, text=ink] {$\varepsilon$} (1);
+  \draw[->, accent, line width=0.8pt] (0) -- node[below left, text=ink] {$\varepsilon$} (2);
+  \draw[->, line width=0.7pt] (1) to[bend left=25] node[above] {0} (3);
+  \draw[->, line width=0.7pt] (3) to[bend left=25] node[below] {0} (1);
+  \draw[->, line width=0.7pt] (2) -- node[above] {0} (4);
+  \draw[->, line width=0.7pt] (4) -- node[right] {0} (5);
+  \draw[->, line width=0.7pt] (5) -- node[right] {0} (6);
+  \draw[->, line width=0.7pt] (6) -- node[below] {0} (7);
+  \draw[->, line width=0.7pt] (7) -- node[left] {0} (2);
+\end{tikzpicture}
+\end{diagram}

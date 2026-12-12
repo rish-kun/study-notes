@@ -1,0 +1,29 @@
+% Diagrams of part2 of the section pin fixture (scripts/fixtures/section-pins/README.md).
+% Copied to <project>/tex/parts/part2.tex; extract with python3 -I tex/extract_diagrams.py part2.
+% fy-a and fy-b are drawn in lecture L2; fy-b is kept beside the page's last stretch.
+
+% ============================================================
+% fy-a: two boxes in violet
+% ============================================================
+\begin{diagram}{fy-a}{Figure FA: two boxes in violet.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=3.6cm, minimum height=3.0cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, violet] at (2.75, 2.4) {fy-a};
+  \node[box] (a) at (0, 0) {\Large FA one};
+  \node[box] (b) at (5.5, 0) {\Large FA two};
+  \draw[->, violet, line width=1.1pt] (a) -- (b);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fy-b: two boxes in amber (fy-plain-b; kept beside fy-last, the end of the page)
+% ============================================================
+\begin{diagram}{fy-b}{Figure FB: two boxes in amber.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=amber, fill=amberlight, rounded corners=2pt, line width=0.8pt, minimum width=3.6cm, minimum height=3.0cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, amber] at (2.75, 2.4) {fy-b};
+  \node[box] (a) at (0, 0) {\Large FB one};
+  \node[box] (b) at (5.5, 0) {\Large FB two};
+  \draw[->, amber, line width=1.1pt] (a) -- (b);
+\end{tikzpicture}
+\end{diagram}

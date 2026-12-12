@@ -1,0 +1,113 @@
+% Diagrams of part1 of the section pin fixture (scripts/fixtures/section-pins/README.md).
+% Copied to <project>/tex/parts/part1.tex; extract with python3 -I tex/extract_diagrams.py part1.
+% Each drawing carries its id in large type, so a swap in the side panel is seen at once.
+% fx-a near square, fx-b and fx-c ordinary, fx-d and fx-e ordinary with a strong hue each,
+% fx-w a wide strip (aspect 3 or more), fx-t tall (aspect under 0.8). Preamble colours only.
+
+% ============================================================
+% fx-c: three plain boxes in a row (gallery; kept from afar by fx-adj-1 and the chain)
+% ============================================================
+\begin{diagram}{fx-c}{Figure C: three plain boxes in a row.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.0cm, minimum height=3.6cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (4.4, 2.9) {fx-c};
+  \node[box] (a) at (0, 0) {\Large C one};
+  \node[box] (b) at (4.4, 0) {\Large C two};
+  \node[box] (c) at (8.8, 0) {\Large C three};
+  \draw[->, ink, line width=0.9pt] (a) -- (b);
+  \draw[->, ink, line width=0.9pt] (b) -- (c);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-d: three boxes in strong red (gallery; fx-adj-2 and fx-short)
+% ============================================================
+\begin{diagram}{fx-d}{Figure D: three boxes in strong red.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=warnred, fill=warnred, text=white, rounded corners=2pt, line width=0.8pt, minimum width=3.0cm, minimum height=3.6cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, warnred] at (4.4, 2.9) {fx-d};
+  \node[box] (a) at (0, 0) {\Large D one};
+  \node[box] (b) at (4.4, 0) {\Large D two};
+  \node[box] (c) at (8.8, 0) {\Large D three};
+  \draw[->, warnred, line width=1.2pt] (a) -- (b);
+  \draw[->, warnred, line width=1.2pt] (b) -- (c);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-e: three boxes in strong green (gallery; fx-nest-2)
+% ============================================================
+\begin{diagram}{fx-e}{Figure E: three boxes in strong green.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=okgreen, fill=okgreen, text=white, rounded corners=2pt, line width=0.8pt, minimum width=3.0cm, minimum height=3.6cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, okgreen] at (4.4, 2.9) {fx-e};
+  \node[box] (a) at (0, 0) {\Large E one};
+  \node[box] (b) at (4.4, 0) {\Large E two};
+  \node[box] (c) at (8.8, 0) {\Large E three};
+  \draw[->, okgreen, line width=1.2pt] (a) -- (b);
+  \draw[->, okgreen, line width=1.2pt] (b) -- (c);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-t: a tall column of four boxes (gallery)
+% ============================================================
+\begin{diagram}{fx-t}{Figure T: a tall column of four boxes.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=violet, fill=violetlight, rounded corners=2pt, line width=0.8pt, minimum width=3.6cm, minimum height=1.8cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (0, 1.6) {fx-t};
+  \node[box] (a) at (0, 0) {\Large T one};
+  \node[box] (b) at (0, -2.8) {\Large T two};
+  \node[box] (c) at (0, -5.6) {\Large T three};
+  \node[box] (d) at (0, -8.4) {\Large T four};
+  \draw[->, ink, line width=0.9pt] (a) -- (b);
+  \draw[->, ink, line width=0.9pt] (b) -- (c);
+  \draw[->, ink, line width=0.9pt] (c) -- (d);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-a: four blocks in a square, near square (fx-own, fx-far, fx-nest, fy-cross)
+% ============================================================
+\begin{diagram}{fx-a}{Figure A: four blocks in a square.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=4.6cm, minimum height=3.4cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (3.3, 2.6) {fx-a};
+  \node[box] (a) at (0, 0) {\Large A one};
+  \node[box] (b) at (6.6, 0) {\Large A two};
+  \node[box, draw=amber, fill=amberlight] (c) at (6.6, -5.6) {\Large A three};
+  \node[box, draw=amber, fill=amberlight] (d) at (0, -5.6) {\Large A four};
+  \draw[->, ink, line width=0.9pt] (a) -- (b);
+  \draw[->, ink, line width=0.9pt] (b) -- (c);
+  \draw[->, ink, line width=0.9pt] (c) -- (d);
+  \draw[->, ink, line width=0.9pt] (d) -- (a);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-b: two boxes and a diamond (fx-lone)
+% ============================================================
+\begin{diagram}{fx-b}{Figure B: two boxes and a diamond.}
+\begin{tikzpicture}[font=\sffamily, >=Stealth,
+  box/.style={draw=accent, fill=accentlight, rounded corners=2pt, line width=0.8pt, minimum width=3.0cm, minimum height=3.6cm, align=center}]
+  \node[font=\sffamily\huge\bfseries, ink] at (4.4, 2.9) {fx-b};
+  \node[box] (a) at (0, 0) {\Large B one};
+  \node[draw=violet, fill=violetlight, diamond, aspect=1.6, line width=0.8pt, minimum width=3.0cm] (m) at (4.4, 0) {\Large B test};
+  \node[box] (b) at (8.8, 0) {\Large B two};
+  \draw[->, ink, line width=0.9pt] (a) -- (m);
+  \draw[->, ink, line width=0.9pt] (m) -- (b);
+\end{tikzpicture}
+\end{diagram}
+
+% ============================================================
+% fx-w: a wide strip of eight numbered cells, aspect over 3 (fx-num, Fill height)
+% ============================================================
+\begin{diagram}{fx-w}{Figure W: a wide strip of eight numbered cells.}
+\begin{tikzpicture}[font=\sffamily,
+  cell/.style={draw=accent, fill=accentlight, line width=0.8pt, minimum width=1.75cm, minimum height=1.5cm, align=center}]
+  \node[font=\sffamily\Large\bfseries, ink, anchor=east] at (-1.1, 0) {fx-w};
+  \foreach \k in {1,...,8} {
+    \node[cell] at ({(\k-1)*1.75}, 0) {\Large \k};
+  }
+\end{tikzpicture}
+\end{diagram}

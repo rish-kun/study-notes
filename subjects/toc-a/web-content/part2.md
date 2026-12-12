@@ -1,0 +1,503 @@
+# Non-Determinism in Finite Automata {slides:L4-1} {#l4-non-determinism-in-finite-automata}
+
+A deterministic finite automaton (DFA) from [part 1](#l1-dfa-formal-definition) has exactly one move for every state and every symbol, so its run on a string is one fixed path. Designing a DFA can be hard for exactly that reason: the machine must always know, symbol by symbol, everything it will need later. This chapter relaxes the rule. A nondeterministic finite automaton (NFA) may have several moves, or none, and may even move without reading anything. It accepts a string when at least one of its possible paths ends in an accept state.
+
+## What Non-Determinism Means {slides:L4-2} {#l4-nondeterminism}
+
+Suppose you want a machine for "the strings over $\{0, 1\}$ whose third last symbol is 1". Reading left to right, a DFA cannot know which 1 will turn out to be the third last, so it must remember the last three symbols at all times. A guessing machine is simpler: whenever it reads a 1, it may guess "this is the third last symbol" and then check that exactly two more symbols follow.
+
+:::keyidea Non-determinism
+A nondeterministic machine may have several possible moves at once. It runs all of them side by side, and it accepts when any one of them leads to an accept state.
+:::
+
+[Slide 2](#slide:L4-2) lists the four changes from a DFA.
+
+1. **Several moves, or none.** From a state $q$ on an input symbol $a$, the automaton can go to $k$ states, with $k \ge 0$. With $k = 0$ the path simply stops there; with $k = 2$ it splits in two. A DFA always has $k = 1$.
+2. **Paths run side by side.** The slide writes: **computation executes simultaneously along each of these computation paths.** A **computation path** is one sequence of choices, one move at each step. Think of it like this: at every choice the machine makes copies of itself, one per choice, and each copy carries on alone.
+3. **Moves on ε.** Transitions can also be labelled by the empty string $\varepsilon$. On an **ε move** the automaton changes state **without reading an input bit**: the next input symbol stays unread. (The slides draw $\varepsilon$ with the glyph ∈; on these slides it always means the empty string, never "is a member of".)
+4. **Acceptance by some path.** The slide writes: **Automaton accepts its input if one of the computation paths leads to an accept state.** Other paths may stop or end in non-accept states; one good path is enough.
+
+## An NFA with an ε Move {slides:L4-3} {#l4-abc-nfa}
+
+[Slide 3](#slide:L4-3) draws a first NFA, with states A, B and C; A is the start state and C the only accept state. {{fig:l4-abc}} redraws it.
+
+:::diagram l4-abc
+The NFA of L4-3: A loops on 0 and 1 and goes to B on 1; B goes to C on $\varepsilon$; C loops on 0 and 1, goes back to B on 0 and to A on 1.
+:::
+
+:::explain
+Start at A, where the arrow from nowhere enters. A has two moves on 1: the loop back to A and the edge to B, so reading a 1 in A splits the path. Follow the edge labelled $\varepsilon$ from B to the double circle C: a copy in B also stands in C at once, without reading anything. Find the state that has no move on 0 or 1 of its own: B, whose only edge is the $\varepsilon$ move.
+:::
+
+The slide reads off three facts.
+
+- **Zero, one or many moves.** $\delta(A, 0) = \{A\}$ is one move. $\delta(A, 1) = \{A, B\}$ is two. $\delta(B, 0) = \emptyset$, the empty set, is none: a path that is in B and reads 0 stops. The slide writes this last one as "{} or ϕ"; both mean the empty set.
+- **Labels come from $\Sigma_\varepsilon$.** Every edge label is an input symbol or $\varepsilon$. The slide writes **$\Sigma_\varepsilon = \Sigma \cup \{\varepsilon\}$**; here $\Sigma = \{0, 1\}$, so $\Sigma_\varepsilon = \{0, 1, \varepsilon\}$.
+- **An ε move keeps both states.** The slide says that with an $\varepsilon$ edge from $q_i$ to $q_j$ the automaton **simultaneously moves to the states $q_i$ (i.e. stays at the same state) and $q_j$**, and writes $\delta(B, \varepsilon) \to \{B, C\}$.
+
+That last line mixes two things. The transition function gives only the target of the edge: $\delta(B, \varepsilon) = \{C\}$, as in the formal definition of [Slide 5](#slide:L4-5). What the slide means is the set of states the machine can be in after following ε moves from B, staying put included: $\{B, C\}$. This set is called the **ε-closure** of B and is written $E(\{B\})$; part 3 uses it in the [subset construction](#l5-equivalence-of-nfa-and-dfa). These notes write $\delta(B, \varepsilon) = \{C\}$ and $E(\{B\}) = \{B, C\}$.
+
+**Given.** The NFA of {{fig:l4-abc}} and the input $010$.
+
+**Find.** The set of states the NFA can be in after each symbol, and whether it accepts.
+
+**Method.** After each symbol, take every move on that symbol from every current state, then add every state reachable by ε moves.
+
+1. **Start.** The NFA is in $\{A\}$; A has no ε move, so the set stays $\{A\}$.
+2. **Read 0.** $\delta(A, 0) = \{A\}$, so the set is $\{A\}$.
+3. **Read 1.** $\delta(A, 1) = \{A, B\}$. B has an ε move to C, so add C: the set is $\{A, B, C\}$.
+4. **Read 0.** From A: $\{A\}$. From B: $\emptyset$, so that path stops. From C: $\{B, C\}$. Together $\{A\} \cup \emptyset \cup \{B, C\} = \{A, B, C\}$; B adds C again, which is already there. The set is $\{A, B, C\}$.
+
+**Check.** One accepting path, written out: $A \xrightarrow{0} A \xrightarrow{1} B \xrightarrow{\varepsilon} C \xrightarrow{0} C$. It reads $0$, $1$, nothing, $0$, which is the input $010$, and it ends in the accept state C.
+
+**Answer.** After the whole input the NFA can be in $\{A, B, C\}$, which contains the accept state C, so it **accepts** $010$.
+
+Once a path reaches C it can stay there forever, because C loops on 0 and 1; and the only way to reach C is the edge $A \xrightarrow{1} B$ followed by the ε move. So this NFA accepts exactly the strings that contain at least one 1 (this description is an addition; the slide does not name the language).
+
+:::widget fa-run preset=l4-abc input=010
+Step through 010 and watch the lit states: after the 1, B and C light together because of the ε move. Then enter 00 and see that C never lights.
+:::
+
+## Computation of an NFA {slides:L4-4} {pin:l4-comp-tree} {#l4-computation-tree}
+
+With several paths at once, a single line of states no longer describes a run. [Slide 4](#slide:L4-4) draws all the paths of one run as a tree: the root is the start state, each level is one symbol read, and a node with several children is a choice. Its NFA has states $q_1$ to $q_4$, drawn in {{fig:l4-tree-nfa}}.
+
+:::diagram l4-tree-nfa
+The NFA of L4-4: q1 loops on 0 and 1 and goes to q2 on 1; q2 goes to q3 on 0 or on $\varepsilon$; q3 goes to q4 on 1; q4 loops on 0 and 1 and accepts.
+:::
+
+:::explain
+Start at $q_1$ and follow the chain to the right: $q_1$ to $q_2$ on 1, $q_2$ to $q_3$ on 0 or $\varepsilon$, and $q_3$ to the double circle $q_4$ on 1. The loops on $q_1$ and $q_4$ let any symbols come before and after. Find the edge with two labels, "$\varepsilon, 0$": it means $q_2$ may move to $q_3$ either by reading a 0 or by reading nothing.
+:::
+
+{{fig:l4-comp-tree}} redraws the slide's tree for the input $010110$.
+
+:::diagram l4-comp-tree
+The computation tree of the L4-4 NFA on 010110: one level per symbol read, each node a state, with the paths that reach the accept state q4 ending in green.
+:::
+
+:::explain
+Start at the root $q_1$ and read the symbols down the left margin. At the first 1 the tree splits into three: $q_1$ by the loop, $q_2$ by the edge, and $q_3$ by the edge followed by the $\varepsilon$ move. A node with no child is a path that stopped, like the $q_3$ that reads 0. Find the green nodes on the bottom level: two of them are $q_4$, so two paths accept.
+:::
+
+**Given.** The NFA of {{fig:l4-tree-nfa}} and the input $010110$.
+
+**Find.** The set of live states after each symbol, and the verdict.
+
+**Method.** A state is **live** after a symbol when some path is in it at that point. Move every live state on the symbol, then add the ε moves; a state with no move on the symbol drops out.
+
+Read the first two rows like this. Before any input the live set is $\{q_1\}$; $q_1$ has no ε move. Reading 0, $q_1$ loops, so the set stays $\{q_1\}$.
+
+| Symbol read | Live states after it | Why |
+| :- | :- | :- |
+| none | $\{q_1\}$ | start state, no ε move |
+| 0 | $\{q_1\}$ | $q_1 \xrightarrow{0} q_1$ |
+| 1 | $\{q_1, q_2, q_3\}$ | $q_1 \xrightarrow{1} q_1$ and $q_1 \xrightarrow{1} q_2$; then $q_2 \xrightarrow{\varepsilon} q_3$ |
+| 0 | $\{q_1, q_3\}$ | $q_1 \xrightarrow{0} q_1$; $q_2 \xrightarrow{0} q_3$; $q_3$ has no move on 0 |
+| 1 | $\{q_1, q_2, q_3, q_4\}$ | $q_1 \xrightarrow{1} q_1, q_2$; $q_2 \xrightarrow{\varepsilon} q_3$; $q_3 \xrightarrow{1} q_4$ |
+| 1 | $\{q_1, q_2, q_3, q_4\}$ | as the row above for $q_1$ and $q_3$; $q_2$ has no move on 1; $q_4$ loops |
+| 0 | $\{q_1, q_3, q_4\}$ | $q_1 \xrightarrow{0} q_1$; $q_2 \xrightarrow{0} q_3$; $q_4$ loops; $q_3$ has no move on 0 |
+
+After the last symbol $q_4$ is live, so the NFA **accepts** $010110$.
+
+**Check.** Read one accepting path off the tree and test it against the diagram: $q_1 \xrightarrow{0} q_1 \xrightarrow{1} q_2 \xrightarrow{0} q_3 \xrightarrow{1} q_4 \xrightarrow{1} q_4 \xrightarrow{0} q_4$. Every step is an edge of {{fig:l4-tree-nfa}}, it reads $0, 1, 0, 1, 1, 0$, and it ends in $q_4$. A second one: $q_1 \xrightarrow{0} q_1 \xrightarrow{1} q_1 \xrightarrow{0} q_1 \xrightarrow{1} q_2 \xrightarrow{\varepsilon} q_3 \xrightarrow{1} q_4 \xrightarrow{0} q_4$.
+
+**Answer.** The NFA **accepts $010110$**; the tree has two paths that end in $q_4$, one through $101$ and one through $11$.
+
+A path reaches $q_4$ through $q_2 \xrightarrow{0} q_3$ when the input contains $101$, and through $q_2 \xrightarrow{\varepsilon} q_3$ when it contains $11$. So this NFA accepts the strings that contain $101$ or $11$ as a substring. The slide does not name the language; this description is an addition.
+
+:::widget fa-run preset=l4-tree input=010110
+Step through 010110 and compare the lit states with each row of the live-state table; then try 1001 and watch q4 never light.
+:::
+
+{pin:none}
+
+:::pitfall Mistakes when tracing an NFA
+- **Forgetting the ε moves after a symbol.** It is tempting to stop at the states the symbol leads to. On $011$, after the first 1 that gives $\{q_1, q_2\}$ and misses $q_3$. Then the second 1 cannot reach $q_4$, and the trace wrongly rejects $011$, which contains $11$.
+- **Treating a stopped path as a reject of the whole input.** The $q_3$ that reads 0 has no move and stops. That ends one path only; the NFA still accepts if another path accepts.
+:::
+
+## The Formal Definition {slides:L4-5} {#l4-nfa-formal-definition}
+
+The examples used three new ideas: sets of next states, ε moves and acceptance by some path. The formal definition writes them down with the same five parts as a DFA, and changes only the transition function. [Slide 5](#slide:L4-5) (repeated on [Slide 7](#slide:L4-7)) gives the 5 tuple $N = (Q, \Sigma, \delta, q_0, F)$:
+
+- $Q$: a finite set of states;
+- $\Sigma$: the input alphabet;
+- $\delta: Q \times \Sigma_\varepsilon \to 2^Q$: the transition function;
+- $q_0 \in Q$: the start state;
+- $F \subseteq Q$: the set of accept states.
+
+$2^Q$ is the **power set** of $Q$, the set of all subsets of $Q$. So $\delta(q, a)$ is a set of states: empty for no move, one state for one move, several for a choice. For $Q = \{A, B, C\}$ the power set has $2 \times 2 \times 2 = 8$ members, from $\emptyset$ to $\{A, B, C\}$. And $\delta$ takes a symbol of $\Sigma_\varepsilon$, so $\delta(q, \varepsilon)$ is the set of ε moves from $q$.
+
+Unlike a DFA's $\delta: Q \times \Sigma \to Q$, which gives exactly one state for each symbol, an NFA's $\delta$ gives any number of states, and also has a column for $\varepsilon$. The NFA of {{fig:l4-abc}} is $(\{A, B, C\}, \{0, 1\}, \delta, A, \{C\})$, with $\delta$ in this table:
+
+| $\delta$ | $0$ | $1$ | $\varepsilon$ |
+| :- | :- | :- | :- |
+| A | $\{A\}$ | $\{A, B\}$ | $\emptyset$ |
+| B | $\emptyset$ | $\emptyset$ | $\{C\}$ |
+| C | $\{B, C\}$ | $\{A, C\}$ | $\emptyset$ |
+
+Every DFA is an NFA: take each DFA move $\delta(q, a) = p$ as the one-element set $\{p\}$, and give every $\varepsilon$ column $\emptyset$.
+
+{slides:L4-7}
+
+The slide states acceptance in words, here as on the repeat in [Slide 7](#slide:L4-7).
+
+The slide writes: **A NFA N accepts a string w by one of the computation path leads to one of the accept state.** And the other side: **Hence, NFA will reject the strings only if all the computation paths ends up in any of the non-accept states.** Here a path that stops early, with no move on its next symbol, also counts as ending outside the accept states: it never reads the whole input, so it cannot accept.
+
+### Acceptance by Some Path, Formally {slides:L4-6} {#l4-acceptance}
+
+"Some path" needs a precise form, because ε moves let a path take more steps than the input has symbols. [Slide 6](#slide:L4-6) (repeated on [Slide 8](#slide:L4-8)) says: $N$ accepts $w = a_1a_2 \dots a_n$ if we can write $w = b_1b_2 \dots b_m$ with each $b_i \in \Sigma_\varepsilon$, and there is a sequence of states $r_0, r_1, \dots, r_m$, not necessarily distinct, such that
+
+1. $r_0 = q_0$ (initial condition): the path starts at the start state;
+2. $r_i \in \delta(r_{i-1}, b_i)$ for $i = 1, 2, \dots, m$ (transition condition): each step follows a move of the NFA;
+3. $r_m \in F$ (acceptance condition): the path ends in an accept state.
+
+{slides:L4-8}
+
+[Slide 8](#slide:L4-8) repeats these three conditions word for word. Writing $w$ as $b_1 \dots b_m$ means inserting $\varepsilon$s between its symbols, one per ε move, so $m$ can be larger than $n$. The language of $N$ is $L(N) = \{w \in \Sigma^* \mid N \text{ accepts } w\}$.
+
+A small case, the input $1$ on the NFA of {{fig:l4-abc}}. Write $1 = b_1b_2$ with $b_1 = 1$ and $b_2 = \varepsilon$, so $m = 2$ while $n = 1$. Take $r_0 = A$, $r_1 = B$, $r_2 = C$. Then $r_0 = A$ is the start state; $r_1 = B \in \delta(A, 1) = \{A, B\}$ and $r_2 = C \in \delta(B, \varepsilon) = \{C\}$; and $r_2 = C \in F$. All three conditions hold, so the NFA accepts $1$. With $b_1 = 1$ alone ($m = 1$) no choice of $r_1 \in \{A, B\}$ is in $F$: the ε step is what reaches C.
+
+:::keyidea The NFA in exam words
+- $N = (Q, \Sigma, \delta, q_0, F)$ with $\delta: Q \times \Sigma_\varepsilon \to 2^Q$.
+- $N$ accepts $w$ when some sequence $r_0, \dots, r_m$ starts at $q_0$, follows moves on $w$ written with extra $\varepsilon$s, and ends in $F$; it rejects when no such sequence exists.
+:::
+
+## Designing NFAs {slides:L4-9} {#l4-design}
+
+Guessing makes some machines much smaller than any DFA for the same language. The slides show two designs: one guesses where the interesting part of the string starts, the other guesses which of two conditions to check.
+
+### The Third Last Symbol Is 1 {slides:L4-9} {#l4-third-last}
+
+[Slide 9](#slide:L4-9) designs an NFA for $L_1 = \{w \in \{0, 1\}^* \mid \text{the 3rd last symbol of } w \text{ is a } 1\}$, drawn in {{fig:l4-third-last}}.
+
+:::diagram l4-third-last
+The NFA of L4-9 for "the third last symbol is 1": q0 loops on 0 and 1 and goes to q1 on 1; then q1 to q2 and q2 to q3 on 0 or 1; q3 accepts.
+:::
+
+:::explain
+Start at $q_0$: its loop reads any prefix. Follow the edge labelled 1 out of $q_0$: this is the guess "this 1 is the third last symbol". Then two edges labelled "0, 1" read exactly two more symbols into the double circle $q_3$, which has no moves at all. Find why a path that guesses too early dies: $q_3$ has no edge, so any further symbol stops it.
+:::
+
+**Given.** The NFA of {{fig:l4-third-last}} and the input $0100$.
+
+**Find.** The live states after each symbol, and the verdict.
+
+**Method.** Move every live state on the symbol; there are no ε moves.
+
+1. **Start.** $\{q_0\}$.
+2. **Read 0.** $q_0 \xrightarrow{0} q_0$: $\{q_0\}$.
+3. **Read 1.** $q_0 \xrightarrow{1} q_0$ and $q_0 \xrightarrow{1} q_1$: $\{q_0, q_1\}$.
+4. **Read 0.** $q_0 \xrightarrow{0} q_0$; $q_1 \xrightarrow{0} q_2$: $\{q_0, q_2\}$.
+5. **Read 0.** $q_0 \xrightarrow{0} q_0$; $q_2 \xrightarrow{0} q_3$: $\{q_0, q_3\}$.
+
+$q_3$ is live at the end, so the NFA **accepts** $0100$.
+
+**Check.** The third last symbol of $0100$ is the second symbol, a 1: the string has length 4, and $4 - 3 = 1$ symbol comes before it, so it is symbol number $1 + 1 = 2$. So $0100 \in L_1$, as the run says.
+
+**Answer.** The NFA **accepts $0100$**: the path that guesses at the 1 reaches $q_3$ exactly at the end.
+
+The NFA has 4 states. A DFA for the same language must remember the last three symbols read, because each of the $2 \times 2 \times 2 = 8$ possible endings needs a different future. The 8 strings of length 3 must end in 8 different DFA states. So a DFA needs 8 states. (This count is an addition; part 3 builds the DFA from the NFA.)
+
+:::widget fa-run preset=l4-third-last input=0100
+Step through 0100 and watch a new q1 light at each 1; then add one more 0 and watch q3 go dark.
+:::
+
+### Length Divisible by 2 or by 5 {slides:L4-10} {#l4-div-2-or-5}
+
+[Slide 10](#slide:L4-10) designs an NFA for $L_2 = \{w \in \{0\}^* \mid |w| \text{ is divisible by 2 or by 5}\}$. The machine guesses at the start which of the two conditions it will check, with two ε moves, as {{fig:l4-div-2-or-5}} shows.
+
+:::diagram l4-div-2-or-5
+The NFA of L4-10: from q0, $\varepsilon$ moves to a 2-cycle q1, q3 and to a 5-cycle q2, q4, q5, q6, q7; q1 and q2 accept.
+:::
+
+:::explain
+Start at $q_0$ and follow the two $\varepsilon$ edges: one into the top cycle of length 2, one into the bottom cycle of length 5. Each 0 moves one step round a cycle. The double circles $q_1$ and $q_2$ are the cycle starts, reached again after every 2 or every 5 symbols. Find the state the top branch is in after three 0s: $q_3$, because $3$ is odd.
+:::
+
+**Given.** The NFA of {{fig:l4-div-2-or-5}} and the input $00000$.
+
+**Find.** The live states after each 0, and the verdict.
+
+**Method.** Start with $q_0$ and its ε moves; then move every live state one step along its cycle.
+
+| 0s read | Live states | Why |
+| :- | :- | :- |
+| 0 | $\{q_0, q_1, q_2\}$ | $q_0$ and its ε moves to $q_1$, $q_2$ |
+| 1 | $\{q_3, q_4\}$ | $q_1 \xrightarrow{0} q_3$, $q_2 \xrightarrow{0} q_4$; $q_0$ has no move on 0 |
+| 2 | $\{q_1, q_5\}$ | $q_3 \xrightarrow{0} q_1$, $q_4 \xrightarrow{0} q_5$ |
+| 3 | $\{q_3, q_6\}$ | $q_1 \xrightarrow{0} q_3$, $q_5 \xrightarrow{0} q_6$ |
+| 4 | $\{q_1, q_7\}$ | $q_3 \xrightarrow{0} q_1$, $q_6 \xrightarrow{0} q_7$ |
+| 5 | $\{q_2, q_3\}$ | $q_1 \xrightarrow{0} q_3$, $q_7 \xrightarrow{0} q_2$ |
+
+Read the first two rows like this. Before any input, the start state $q_0$ and its two ε targets are live. The first 0 moves $q_1$ to $q_3$ and $q_2$ to $q_4$; $q_0$ has no 0 move, so it drops out.
+
+After five 0s $q_2$ is live, so the NFA **accepts** $00000$.
+
+**Check.** $5$ is divisible by 5, so $00000 \in L_2$. The top branch is in $q_3$ after five 0s, as it must be, because $5 = 2 \times 2 + 1$ is odd; only the bottom branch accepts.
+
+**Answer.** The NFA **accepts $00000$** through the 5-cycle branch.
+
+The empty string is accepted too: with no input the live set is $\{q_0, q_1, q_2\}$, which contains accept states, and $0$ is divisible by 2. A DFA for $L_2$ would count the length modulo $2 \times 5 = 10$, with 10 states (an addition); the NFA uses $1 + 2 + 5 = 8$.
+
+:::pitfall Mistakes with these designs
+- **Putting the guess at the end of the third last machine.** It is tempting to let $q_3$ loop on 0 and 1 so that "it keeps accepting". Then $10000$ would be accepted although its third last symbol is 0.
+- **Joining the two cycles in one start state.** It is tempting to drop $q_0$ and merge $q_1$ and $q_2$ into one start state. Then a path can go once round the 2-cycle and once round the 5-cycle, and the NFA accepts $0^7$, although 7 is divisible by neither 2 nor 5. The ε split makes each path commit to one test.
+:::
+
+## Board Problems and Questions {slides:L4-11} {#l4-questions}
+
+[Slide 11](#slide:L4-11) lists four design problems solved on the lecture board; they are the first four questions below, in the slide's words. The other questions trace, tabulate and compare.
+
+:::question From Slide L4-11: zero or more copies of qrpp {#l4-q-qrpp}
+From Slide L4-11. Design a nondeterministic finite automaton for all strings of p, q and r where each string consists of zero or any occurrences of "qrpp". Trace it on $qrppqrpp$ and on $qrp$.
+:::
+
+:::solution
+**Given.** The alphabet $\{p, q, r\}$ and the language $\{qrpp\}^*$: the empty string, $qrpp$, $qrppqrpp$, $qrppqrppqrpp$ and every further repetition.
+
+**Find.** An NFA, and its runs on $qrppqrpp$ and $qrp$.
+
+**Method.** Make the start state accepting, for zero copies, and add a cycle that reads one copy of $qrpp$ and returns to the start.
+
+1. **States.** $s$ (start, accepting), $1$, $2$, $3$.
+2. **Moves.** $s \xrightarrow{q} 1 \xrightarrow{r} 2 \xrightarrow{p} 3 \xrightarrow{p} s$; every other move is missing, so a wrong symbol stops the path.
+3. **Run on $qrppqrpp$.** The live states after each symbol are $\{1\}$, $\{2\}$, $\{3\}$, $\{s\}$, $\{1\}$, $\{2\}$, $\{3\}$, $\{s\}$. It ends in $s$: accepted.
+4. **Run on $qrp$.** The live states are $\{1\}$, $\{2\}$, $\{3\}$. It ends in $3$, not accepting: rejected.
+
+**Check.** $qrppqrpp$ is two copies of $qrpp$, so it is in the language; the run passes through $s$ after 4 and after $4 + 4 = 8$ symbols. $qrp$ is three symbols, not a multiple of 4, so it cannot be copies of a 4-symbol block.
+
+**Answer.** The NFA $s \xrightarrow{q} 1 \xrightarrow{r} 2 \xrightarrow{p} 3 \xrightarrow{p} s$ with $s$ start and accepting **accepts $qrppqrpp$** and **rejects $qrp$**. It has at most one move everywhere, so it is also a DFA with its missing moves left out.
+:::
+
+:::question From Slide L4-11: two a's with a gap divisible by 4 {#l4-q-two-a}
+From Slide L4-11. Design a nondeterministic finite automaton that accepts all strings of a's and b's where each string contains two a's separated by a substring whose length is divisible by 4. Trace it on $abbbba$ and on $abba$.
+:::
+
+:::solution
+**Given.** The alphabet $\{a, b\}$. These notes read the language as the strings that contain somewhere an $a$, then a substring of length $0, 4, 8, \dots$, then another $a$: $(a \cup b)^*\,a\,((a \cup b)^4)^*\,a\,(a \cup b)^*$.
+
+**Find.** An NFA, and its runs on $abbbba$ and $abba$.
+
+**Method.** Guess the first $a$, count the gap modulo 4 in a 4-cycle, and at gap count 0 guess the second $a$.
+
+1. **States.** $q_0$ is the start state. $p_0, p_1, p_2, p_3$ hold the gap length so far, modulo 4. $f$ is the accepting state.
+2. **Moves.** $q_0$ loops on $a$ and $b$, and $q_0 \xrightarrow{a} p_0$. Each $p_i$ goes to $p_{i+1}$ on $a$ or $b$, and $p_3$ goes back to $p_0$. $p_0 \xrightarrow{a} f$. $f$ loops on $a$ and $b$.
+3. **Run on $abbbba$.** Read the first two rows like this: before input only $q_0$ is live; the first $a$ keeps $q_0$ by the loop and adds $p_0$ by the guess.
+
+| Symbol | Live states | Why |
+| :- | :- | :- |
+| none | $\{q_0\}$ | start |
+| $a$ | $\{q_0, p_0\}$ | loop, and the guess $q_0 \xrightarrow{a} p_0$ |
+| $b$ | $\{q_0, p_1\}$ | loop; $p_0 \xrightarrow{b} p_1$ |
+| $b$ | $\{q_0, p_2\}$ | loop; $p_1 \xrightarrow{b} p_2$ |
+| $b$ | $\{q_0, p_3\}$ | loop; $p_2 \xrightarrow{b} p_3$ |
+| $b$ | $\{q_0, p_0\}$ | loop; $p_3 \xrightarrow{b} p_0$ |
+| $a$ | $\{q_0, p_0, p_1, f\}$ | loop and guess; $p_0 \xrightarrow{a} p_1$ and $p_0 \xrightarrow{a} f$ |
+
+$f$ is live: accepted.
+
+4. **Run on $abba$.** The live sets are $\{q_0, p_0\}$, $\{q_0, p_1\}$, $\{q_0, p_2\}$, then on the last $a$: $q_0$ gives $q_0$ and $p_0$, and $p_2$ gives $p_3$. The set $\{q_0, p_0, p_3\}$ has no $f$: rejected.
+
+**Check.** In $abbbba$ the two $a$s enclose $bbbb$, of length 4, divisible by 4. In $abba$ the only two $a$s enclose $bb$, of length 2, not divisible by 4.
+
+**Answer.** The NFA of step 2 **accepts $abbbba$** and **rejects $abba$**. Under a stricter reading, "exactly two $a$s", the loops on $q_0$, the $p_i$ and $f$ would read only $b$.
+:::
+
+:::question From Slide L4-11: exactly one ppp {#l4-q-one-ppp}
+From Slide L4-11. Design a nondeterministic finite automaton for all strings of p and q where each string contains exactly one occurrence of the substring "ppp". Trace it on $ppqppp$ and on $pppp$.
+:::
+
+:::solution
+**Given.** The alphabet $\{p, q\}$. An occurrence of $ppp$ is any position where three $p$s start, so $pppp$ has two occurrences, at positions 1 and 2.
+
+**Find.** An NFA, and its runs on $ppqppp$ and $pppp$.
+
+**Method.** Before the occurrence, count the current run of $p$s up to 2; the third $p$ is the occurrence; after it, the next symbol must be $q$, and later runs of $p$ may have length at most 2.
+
+1. **States.** Before: $B_0, B_1, B_2$ (current run of $p$s is 0, 1, 2). The occurrence: $C$. After: $A_0, A_1, A_2$. Accepting: $C, A_0, A_1, A_2$.
+2. **Moves.** $B_0 \xrightarrow{p} B_1 \xrightarrow{p} B_2 \xrightarrow{p} C$; each $B_i \xrightarrow{q} B_0$. $C \xrightarrow{q} A_0$, and $C$ has no move on $p$. $A_0 \xrightarrow{p} A_1 \xrightarrow{p} A_2$; each $A_i \xrightarrow{q} A_0$; $A_2$ has no move on $p$.
+3. **Run on $ppqppp$.** The live states are $\{B_1\}$, $\{B_2\}$, $\{B_0\}$, $\{B_1\}$, $\{B_2\}$, $\{C\}$. It ends in $C$: accepted.
+4. **Run on $pppp$.** The live states are $\{B_1\}$, $\{B_2\}$, $\{C\}$, and then $C$ has no move on $p$: the set becomes $\emptyset$. Rejected.
+
+**Check.** $ppqppp$ has $ppp$ only at positions 4 to 6; its first run $pp$ is too short. $pppp$ has two occurrences, so it must be rejected, and the run dies at the fourth $p$, the moment the second occurrence appears.
+
+**Answer.** The NFA of step 2 **accepts $ppqppp$** and **rejects $pppp$**. A program checked it against the definition on every string up to length 11.
+:::
+
+:::question From Slide L4-11: fragments that start and end alike {#l4-q-fragments}
+From Slide L4-11. Design a nondeterministic finite automaton that accepts all strings of 0's, 1's and 2's such that each string can be broken into fragments. Each fragment starts and ends with the same symbol and has length at least 2. Trace it on $011022$ and on $012$.
+:::
+
+:::solution
+**Given.** The alphabet $\{0, 1, 2\}$. A fragment is a substring like $00$, $0110$ or $212$. These notes accept the empty string as zero fragments; a stricter reading would leave it out.
+
+**Find.** An NFA, and its runs on $011022$ and $012$.
+
+**Method.** From a "between fragments" state, read the first symbol of a fragment and remember it; inside the fragment read anything; on a matching symbol, guess that the fragment ends here.
+
+1. **States.** $s$ is the start state and accepting; it means "between fragments". $m_0, m_1, m_2$ mean "inside a fragment that started with 0, 1 or 2".
+2. **Moves.** $s \xrightarrow{x} m_x$ for each symbol $x$. Each $m_x$ loops on 0, 1 and 2, and $m_x \xrightarrow{x} s$ (the guess "this $x$ ends the fragment"). A fragment therefore has length at least 2.
+3. **Run on $011022$.** Read the first two rows like this: before input only $s$ is live; the first 0 starts a fragment, giving $m_0$.
+
+| Symbol | Live states | Why |
+| :- | :- | :- |
+| none | $\{s\}$ | start |
+| 0 | $\{m_0\}$ | $s \xrightarrow{0} m_0$ |
+| 1 | $\{m_0\}$ | $m_0$ loops |
+| 1 | $\{m_0\}$ | $m_0$ loops |
+| 0 | $\{m_0, s\}$ | loop, and the guess $m_0 \xrightarrow{0} s$ |
+| 2 | $\{m_0, m_2\}$ | $m_0$ loops; $s \xrightarrow{2} m_2$ |
+| 2 | $\{m_0, m_2, s\}$ | loops, and the guess $m_2 \xrightarrow{2} s$ |
+
+$s$ is live: accepted, as $0110 \cdot 22$.
+
+4. **Run on $012$.** The live sets are $\{m_0\}$, $\{m_0\}$, $\{m_0\}$: the 2 is not a 0, so no guess returns to $s$. Rejected.
+
+**Check.** $011022$ splits as $0110$, which starts and ends with 0 and has length 4, and $22$, of length 2. $012$ starts with 0 and contains no later 0, so its first fragment can never close.
+
+**Answer.** The NFA of step 2 **accepts $011022$** and **rejects $012$**.
+:::
+
+:::question All branches on 1001 {#l4-q-trace-1001}
+Run the NFA of Slide 4 ($q_1$ to $q_4$, accepting $q_4$) on $1001$. Give the live states after each symbol, and say whether it accepts.
+:::
+
+:::solution
+**Given.** The NFA of Slide 4: $q_1$ loops on 0 and 1 and goes to $q_2$ on 1; $q_2$ goes to $q_3$ on 0 and on $\varepsilon$; $q_3$ goes to $q_4$ on 1; $q_4$ loops on 0 and 1; $F = \{q_4\}$. The input $1001$.
+
+**Find.** The live states after each symbol and the verdict.
+
+**Method.** Move every live state on the symbol, then add the ε move from $q_2$; drop states with no move.
+
+Read the first two rows like this. Before input, $\{q_1\}$ is live. The first 1 keeps $q_1$ and adds $q_2$, and the ε move from $q_2$ adds $q_3$.
+
+| Symbol | Live states | Why |
+| :- | :- | :- |
+| none | $\{q_1\}$ | start |
+| 1 | $\{q_1, q_2, q_3\}$ | $q_1 \xrightarrow{1} q_1, q_2$; $q_2 \xrightarrow{\varepsilon} q_3$ |
+| 0 | $\{q_1, q_3\}$ | $q_1$ loops; $q_2 \xrightarrow{0} q_3$; $q_3$ has no move on 0 |
+| 0 | $\{q_1\}$ | $q_1$ loops; $q_3$ has no move on 0 |
+| 1 | $\{q_1, q_2, q_3\}$ | as after the first 1 |
+
+$q_4$ is not live at the end: the NFA **rejects**.
+
+**Check.** The NFA accepts the strings containing $101$ or $11$. $1001$ contains neither: its two 1s are separated by $00$.
+
+**Answer.** The NFA **rejects $1001$**: every path either stops on a 0 in $q_3$ or ends in $q_1$, $q_2$ or $q_3$.
+:::
+
+:::question The transition table of the L4-4 NFA {#l4-q-delta-table}
+Write the NFA of Slide 4 as a 5 tuple, with $\delta$ as a table whose columns are the symbols of $\Sigma_\varepsilon$. How many members does $2^Q$ have for this NFA?
+:::
+
+:::solution
+**Given.** The NFA of Slide 4 with states $q_1, q_2, q_3, q_4$, start $q_1$, accept state $q_4$, alphabet $\{0, 1\}$.
+
+**Find.** The 5 tuple, the table of $\delta$, and the size of $2^Q$.
+
+**Method.** One row per state and one column per symbol of $\Sigma_\varepsilon = \{0, 1, \varepsilon\}$; each cell is the set of targets, $\emptyset$ when there is no edge.
+
+1. **The 5 tuple.** $N = (\{q_1, q_2, q_3, q_4\}, \{0, 1\}, \delta, q_1, \{q_4\})$.
+2. **The table.**
+
+| $\delta$ | $0$ | $1$ | $\varepsilon$ |
+| :- | :- | :- | :- |
+| $q_1$ | $\{q_1\}$ | $\{q_1, q_2\}$ | $\emptyset$ |
+| $q_2$ | $\{q_3\}$ | $\emptyset$ | $\{q_3\}$ |
+| $q_3$ | $\emptyset$ | $\{q_4\}$ | $\emptyset$ |
+| $q_4$ | $\{q_4\}$ | $\{q_4\}$ | $\emptyset$ |
+
+3. **Size of $2^Q$.** Each of the 4 states is either in a subset or not: $2 \times 2 \times 2 \times 2 = 16$.
+
+**Check.** Count the edge labels of the drawing: 2 on the loop of $q_1$, 2 on the loop of $q_4$, 1 on $q_1 \to q_2$, 2 on $q_2 \to q_3$ and 1 on $q_3 \to q_4$, so $2 + 2 + 1 + 2 + 1 = 8$. The table's sets hold $1 + 2 + 1 + 1 + 1 + 1 + 1 = 8$ targets.
+
+**Answer.** $N = (\{q_1, q_2, q_3, q_4\}, \{0, 1\}, \delta, q_1, \{q_4\})$ with the table of step 2, and $2^Q$ has **16** members.
+:::
+
+:::question NFA against DFA for the second last symbol {#l4-q-dfa-size}
+A classmate says: "The NFA for 'the second last symbol is 1' has 3 states, so a DFA for it needs only 3 states too." Show that a DFA needs at least 4 states.
+:::
+
+:::solution
+**Answer.** The classmate is wrong. Any DFA for this language needs at least 4 states, because the four strings $00$, $01$, $10$, $11$ must lead to four different states.
+
+**Why.**
+
+1. The NFA guesses: $q_0$ loops on 0 and 1, $q_0 \xrightarrow{1} q_1$, $q_1 \xrightarrow{0, 1} q_2$, $q_2$ accepting. That is 3 states. A DFA cannot guess; it must remember enough of the input to decide at the end.
+2. If two strings $x$ and $y$ end in the same DFA state, then $xz$ and $yz$ end in the same state for every $z$, so they are both accepted or both rejected.
+3. Compare the four strings in pairs, each with a suffix $z$ that separates them:
+   - $00$ and $10$, with $z = \varepsilon$: $00$ is rejected (second last 0), $10$ accepted.
+   - $00$ and $11$, with $z = \varepsilon$: rejected against accepted.
+   - $00$ and $01$, with $z = 0$: $000$ rejected, $010$ accepted.
+   - $01$ and $10$, with $z = \varepsilon$: rejected against accepted.
+   - $01$ and $11$, with $z = \varepsilon$: rejected against accepted.
+   - $10$ and $11$, with $z = 0$: $100$ rejected (second last 0), $110$ accepted.
+4. All $4 \times 3 = 12$ ordered pairs, that is $12 / 2 = 6$ pairs, are separated, so the four strings end in four different states, and the DFA has at least 4. Four is enough: a DFA that remembers the last two symbols read has exactly 4 states.
+
+**Common wrong answer.** "Each NFA state becomes one DFA state." The DFA must track the set of NFA states that are live, and here 4 different sets occur.
+:::
+
+:::question Which cycle accepts {#l4-q-div25}
+Run the NFA of Slide 10 on $0^7$ and on $0^{10}$, the strings of seven and of ten 0s. For each, give the live states at the end and say which branch, if any, accepts.
+:::
+
+:::solution
+**Given.** The NFA of Slide 10: $q_0$ with ε moves to $q_1$ and $q_2$; the 2-cycle $q_1 \to q_3 \to q_1$; the 5-cycle $q_2 \to q_4 \to q_5 \to q_6 \to q_7 \to q_2$, every move on 0; $F = \{q_1, q_2\}$.
+
+**Find.** The live states after $0^7$ and after $0^{10}$, and the accepting branch.
+
+**Method.** After $k$ zeros the top branch is $k \bmod 2$ steps round its cycle and the bottom branch $k \bmod 5$ steps round its own; $q_0$ itself drops out after the first 0.
+
+1. **Top branch after 7.** $7 = 2 \times 3 + 1$, remainder 1: one step from $q_1$, so $q_3$.
+2. **Bottom branch after 7.** $7 = 5 \times 1 + 2$, remainder 2: two steps from $q_2$, so $q_5$.
+3. **After $0^7$.** The live set is $\{q_3, q_5\}$: no accept state, so rejected.
+4. **Top branch after 10.** $10 = 2 \times 5 + 0$, remainder 0: $q_1$.
+5. **Bottom branch after 10.** $10 = 5 \times 2 + 0$, remainder 0: $q_2$.
+6. **After $0^{10}$.** The live set is $\{q_1, q_2\}$: both are accept states, so accepted.
+
+**Check.** $7$ is divisible by neither 2 nor 5, so $0^7 \notin L_2$. $10$ is divisible by both, so both branches accept. A program ran the NFA on every length from 0 to 20 and found it accepts exactly the lengths divisible by 2 or 5.
+
+**Answer.** On $0^7$ the live set is **$\{q_3, q_5\}$** and the NFA rejects; on $0^{10}$ it is **$\{q_1, q_2\}$**, and **both branches** accept.
+:::
+
+## Quick Revision: Non-Determinism in Finite Automata {slides:none} {#l4-rev-nfa}
+
+:::recap The NFA {#l4-rev-definition}
+- An NFA is $(Q, \Sigma, \delta, q_0, F)$ with $\delta: Q \times$ ==$\Sigma_\varepsilon$== $\to$ ==$2^Q$==. [Definition](#l4-nfa-formal-definition)
+- From one state on one symbol an NFA may have ==zero, one or many== moves; zero moves means the path ==stops==. [ABC NFA](#l4-abc-nfa)
+- An ε move changes state ==without reading input==. [ABC NFA](#l4-abc-nfa)
+- An NFA accepts $w$ when ==some== path ends in an accept state, and rejects when ==no path does==. [Acceptance](#l4-acceptance)
+- On L4-3, $\delta(B, \varepsilon) =$ ==$\{C\}$==; the set ==$\{B, C\}$== is the ε-closure $E(\{B\})$. [ABC NFA](#l4-abc-nfa)
+:::
+
+:::recap The slides' machines {#l4-rev-machines}
+| Machine | Language | Fact to recall | Where |
+| :- | :- | :- | :- |
+| L4-3 (A, B, C) | strings with a ==1== | accepts $010$ with live set ==$\{A, B, C\}$== | [ABC NFA](#l4-abc-nfa) |
+| L4-4 ($q_1$ to $q_4$) | strings containing ==$101$ or $11$== | live set after $010110$ is ==$\{q_1, q_3, q_4\}$== | [Tree](#l4-computation-tree) |
+| L4-9 | third last symbol 1 | NFA 4 states, DFA ==8== states | [Third last](#l4-third-last) |
+| L4-10 | length divisible by 2 or 5 | ==ε moves== choose the cycle; accepts $\varepsilon$ | [Divisible](#l4-div-2-or-5) |
+:::
+
+:::terms
+| Term | Also written as | Defined at | Card text |
+| :- | :- | :- | :- |
+| nondeterministic finite automaton | NFA; NFAs; non-deterministic finite automaton | #l4-non-determinism-in-finite-automata | A finite automaton that may have zero, one or several moves on a symbol, and moves on ε; it accepts when some path ends in an accept state. |
+| non-determinism | nondeterminism; nondeterministic | #l4-nondeterminism | Having several possible moves at once, all followed side by side. |
+| computation path | computation paths; path | #l4-nondeterminism | One sequence of choices of an NFA on an input, one move at each step. |
+| ε move | epsilon transition; ε moves; epsilon move | #l4-nondeterminism | A move that changes state without reading an input symbol. |
+| $\Sigma_\varepsilon$ | | #l4-abc-nfa | The input alphabet with the empty string added, $\Sigma \cup \{\varepsilon\}$: the possible labels of an NFA edge. |
+| computation tree | | #l4-computation-tree | A tree of all paths of an NFA on one input: one level per symbol read, one node per state a path is in. |
+| live | | #l4-computation-tree | A state is live after a symbol when some path of the NFA is in it at that point. |
+| power set | $2^Q$ | #l4-nfa-formal-definition | The set of all subsets of a set; $2^Q$ has $2^{|Q|}$ members. |
+| L(N) | | #l4-acceptance | The language of an NFA $N$: the set of strings $N$ accepts. |
+| Several moves, or none | | | hide |
+| Paths run side by side | | | hide |
+| Moves on ε | | | hide |
+| Acceptance by some path | | | hide |
+| Zero, one or many moves | | | hide |
+| Labels come from $\Sigma_\varepsilon$ | | | hide |
+| An ε move keeps both states | | | hide |
+:::

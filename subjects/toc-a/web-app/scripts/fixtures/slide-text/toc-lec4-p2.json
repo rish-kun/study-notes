@@ -1,0 +1,103 @@
+{
+ "source": "Lec 4.pdf",
+ "page": 2,
+ "raw": "    Non-Determinism\n    1. From a state q on an input symbol a, the automaton can go to\n       multiple k states (k = 0)\n    2. Here, computation executes simultaneously along each of\n       these computation paths.\n    3. Here, transitions can also be labelled by ∈. On an epsilon\n       transition, the automaton moves to corresponding state\n       without reading an input bit.\n    4. Automaton accepts its input if one of the computation paths\n       leads to an accept state.\n\n\n2\n\f",
+ "runs": [
+  {
+   "font": "PalatinoLinotype",
+   "text": "Non-Determinism"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "1. From a state "
+  },
+  {
+   "font": "Garamond",
+   "text": "q"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": " on an input symbol "
+  },
+  {
+   "font": "Garamond",
+   "text": "a"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ", the automaton can go to "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "multiple "
+  },
+  {
+   "font": "Garamond",
+   "text": "k"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": " states "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "("
+  },
+  {
+   "font": "Garamond",
+   "text": "k "
+  },
+  {
+   "font": "SymbolMT",
+   "text": ""
+  },
+  {
+   "font": "Garamond",
+   "text": "= 0"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ")"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "2. Here,  computation  executes  simultaneously  along  each  of "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "these computation paths."
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "3. Here,  transitions  can  also  be  labelled  by "
+  },
+  {
+   "font": "CambriaMath",
+   "text": "∈"
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": ".  On  an  epsilon "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "transition,  the  automaton  moves  to  corresponding  state "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "without reading an input bit."
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "4. Automaton  accepts  its  input  if  one  of  the  computation  paths "
+  },
+  {
+   "font": "PalatinoLinotype",
+   "text": "leads to an accept state. "
+  },
+  {
+   "font": "Calibri",
+   "text": "2"
+  }
+ ]
+}

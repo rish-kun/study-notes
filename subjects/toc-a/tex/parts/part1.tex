@@ -1,0 +1,198 @@
+% Diagrams-only source for part1 (Lecture L1, Computation and Finite Automata).
+% Notes text lives only in web-content/part1.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l1-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part1
+% Check the TikZ alone with: tex/build-part.sh part1
+
+\begin{diagram}{l1-switch-fan}{Two state machines from Slide 7: an electric switch with states OFF and ON, and a fan regulator with states OFF, LOW, MEDIUM and HIGH, turned clockwise (C) or anticlockwise (A).}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=1.15cm, inner sep=0pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[font=\sffamily\bfseries\small] at (1.3,1.8) {electric switch};
+  \node[st] (off) at (0,0) {OFF}; \node[st] (on) at (2.6,0) {ON};
+  \draw[->, line width=0.8pt] (off) to[bend left=20] node[lb, above] {PUSH} (on);
+  \draw[->, line width=0.8pt] (on) to[bend left=20] node[lb, below] {PUSH} (off);
+  \begin{scope}[xshift=7.2cm]
+  \node[font=\sffamily\bfseries\small] at (0,2.6) {fan regulator};
+  \node[st] (o) at (-2,0) {OFF}; \node[st] (l) at (0,1.7) {LOW};
+  \node[st] (m) at (2,0) {MEDIUM}; \node[st] (h) at (0,-1.7) {HIGH};
+  \draw[->, accent, line width=0.9pt] (o) to[bend left=15] node[lb, above left] {C} (l);
+  \draw[->, accent, line width=0.9pt] (l) to[bend left=15] node[lb, above right] {C} (m);
+  \draw[->, accent, line width=0.9pt] (m) to[bend left=15] node[lb, below right] {C} (h);
+  \draw[->, accent, line width=0.9pt] (h) to[bend left=15] node[lb, below left] {C} (o);
+  \draw[->, amber, line width=0.9pt] (l) to[bend left=15] node[lb, below right] {A} (o);
+  \draw[->, amber, line width=0.9pt] (m) to[bend left=15] node[lb, below left] {A} (l);
+  \draw[->, amber, line width=0.9pt] (h) to[bend left=15] node[lb, above left] {A} (m);
+  \draw[->, amber, line width=0.9pt] (o) to[bend left=15] node[lb, above right] {A} (h);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-div4}{The DFA of Slide 8 for binary numbers divisible by 4: four states named by the last two bits read, start and accept state 00.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[acc] (a) at (0,2.6) {00}; \node[st] (b) at (3.2,2.6) {01};
+  \node[st] (c) at (0,0) {10}; \node[st] (d) at (3.2,0) {11};
+  \draw[->, line width=0.7pt] (-1.1,2.6) -- (a);
+  \draw[->, line width=0.7pt] (a) to[out=120, in=60, looseness=6] node[lb, above] {0} (a);
+  \draw[->, line width=0.7pt] (a) -- node[lb, above] {1} (b);
+  \draw[->, line width=0.7pt] (b) -- node[lb, right] {1} (d);
+  \draw[->, line width=0.7pt] (b) to[bend left=18] node[lb, below right, pos=0.4] {0} (c);
+  \draw[->, line width=0.7pt] (c) to[bend left=18] node[lb, above left, pos=0.4] {1} (b);
+  \draw[->, line width=0.7pt] (c) -- node[lb, left] {0} (a);
+  \draw[->, line width=0.7pt] (d) -- node[lb, below] {0} (c);
+  \draw[->, line width=0.7pt] (d) to[out=-30, in=30, looseness=6] node[lb, right] {1} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-pq-dfa}{The DFA of Slide 11: states $P$ (start) and $Q$ (accept); every $a$ leads to $P$ and every $b$ leads to $Q$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.95cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (p) at (0,0) {$P$}; \node[acc] (q) at (3.2,0) {$Q$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (p);
+  \draw[->, line width=0.7pt] (p) to[out=120, in=60, looseness=6] node[lb, above] {$a$} (p);
+  \draw[->, line width=0.7pt] (q) to[out=120, in=60, looseness=6] node[lb, above] {$b$} (q);
+  \draw[->, line width=0.7pt] (p) to[bend left=18] node[lb, above] {$b$} (q);
+  \draw[->, line width=0.7pt] (q) to[bend left=18] node[lb, below] {$a$} (p);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-same-ends}{The DFA of Slide 16 for strings that begin and end with the same symbol: the upper branch for strings starting with 0, the lower for strings starting with 1.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[acc] (q0) at (0,0) {$q_0$};
+  \node[acc] (q1) at (2.6,1.5) {$q_1$}; \node[st] (q3) at (5.4,1.5) {$q_3$};
+  \node[acc] (q2) at (2.6,-1.5) {$q_2$}; \node[st] (q4) at (5.4,-1.5) {$q_4$};
+  \draw[->, line width=0.7pt] (-1.1,0) -- (q0);
+  \draw[->, line width=0.7pt] (q0) -- node[lb, above left] {0} (q1);
+  \draw[->, line width=0.7pt] (q0) -- node[lb, below left] {1} (q2);
+  \draw[->, line width=0.7pt] (q1) to[out=120, in=60, looseness=6] node[lb, above] {0} (q1);
+  \draw[->, line width=0.7pt] (q1) to[bend left=15] node[lb, above] {1} (q3);
+  \draw[->, line width=0.7pt] (q3) to[bend left=15] node[lb, below] {0} (q1);
+  \draw[->, line width=0.7pt] (q3) to[out=120, in=60, looseness=6] node[lb, above] {1} (q3);
+  \draw[->, line width=0.7pt] (q2) to[out=-120, in=-60, looseness=6] node[lb, below] {1} (q2);
+  \draw[->, line width=0.7pt] (q2) to[bend left=15] node[lb, above] {0} (q4);
+  \draw[->, line width=0.7pt] (q4) to[bend left=15] node[lb, below] {1} (q2);
+  \draw[->, line width=0.7pt] (q4) to[out=-120, in=-60, looseness=6] node[lb, below] {0} (q4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-div3}{The DFA of Slide 18 for binary numbers divisible by 3, corrected: the arrow from $q_1$ to $q_0$ is labelled 1, not 0.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[acc] (q0) at (0,0) {$q_0$}; \node[st] (q1) at (3,0) {$q_1$}; \node[st] (q2) at (6,0) {$q_2$};
+  \draw[->, line width=0.7pt] (-1.1,0) -- (q0);
+  \draw[->, line width=0.7pt] (q0) to[out=120, in=60, looseness=6] node[lb, above] {0} (q0);
+  \draw[->, line width=0.7pt] (q0) to[bend left=18] node[lb, above] {1} (q1);
+  \draw[->, warnred, line width=1.1pt] (q1) to[bend left=18] node[lb, below] {1} (q0);
+  \draw[->, line width=0.7pt] (q1) to[bend left=18] node[lb, above] {0} (q2);
+  \draw[->, line width=0.7pt] (q2) to[bend left=18] node[lb, below] {0} (q1);
+  \draw[->, line width=0.7pt] (q2) to[out=120, in=60, looseness=6] node[lb, above] {1} (q2);
+  \node[muted, align=center] at (0,-1.3) {remainder 0};
+  \node[muted, align=center] at (3,-1.3) {remainder 1};
+  \node[muted, align=center] at (6,-1.3) {remainder 2};
+  \node[warnred, anchor=west] at (7.0,-0.2) {corrected: slide shows 0};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-starts0-ends1}{The DFA of Slide 19 for strings that start with 0 and end with 1: a first 1 leads to a dump state that loops on both symbols.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (a) at (0,0) {$A$}; \node[st] (b) at (2.8,0) {$B$}; \node[acc] (c) at (5.6,0) {$C$};
+  \node[st, fill=gridgray, align=center] (d) at (2.8,-2.2) {dump};
+  \draw[->, line width=0.7pt] (-1.1,0) -- (a);
+  \draw[->, line width=0.7pt] (a) -- node[lb, above] {0} (b);
+  \draw[->, line width=0.7pt] (a) -- node[lb, below left] {1} (d);
+  \draw[->, line width=0.7pt] (b) to[out=120, in=60, looseness=6] node[lb, above] {0} (b);
+  \draw[->, line width=0.7pt] (b) to[bend left=15] node[lb, above] {1} (c);
+  \draw[->, line width=0.7pt] (c) to[bend left=15] node[lb, below] {0} (b);
+  \draw[->, line width=0.7pt] (c) to[out=120, in=60, looseness=6] node[lb, above] {1} (c);
+  \draw[->, line width=0.7pt] (d) to[out=-30, in=30, looseness=6] node[lb, right] {0, 1} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-no11}{The DFA of Slide 20 for strings with no 11: $q_0$ and $q_1$ accept, and $q_2$ is the dump state entered on a second 1 in a row.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[acc] (q0) at (0,0) {$q_0$}; \node[acc] (q1) at (3,0) {$q_1$}; \node[st, fill=gridgray] (q2) at (6,0) {$q_2$};
+  \draw[->, line width=0.7pt] (-1.1,0) -- (q0);
+  \draw[->, line width=0.7pt] (q0) to[out=120, in=60, looseness=6] node[lb, above] {0} (q0);
+  \draw[->, line width=0.7pt] (q0) to[bend left=18] node[lb, above] {1} (q1);
+  \draw[->, line width=0.7pt] (q1) to[bend left=18] node[lb, below] {0} (q0);
+  \draw[->, line width=0.7pt] (q1) -- node[lb, above] {1} (q2);
+  \draw[->, line width=0.7pt] (q2) to[out=120, in=60, looseness=6] node[lb, above] {0, 1} (q2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-complement}{The no-11 DFA (left) and its complement (right): the same states and arrows, with accepting and non-accepting states swapped, so the complement accepts the strings containing 11.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \foreach \x/\title/\fa/\fb/\fc in {0/{no 11: $F = \{q_0, q_1\}$}/acc/acc/st, 7.2/{complement: $Q - F = \{q_2\}$}/st/st/acc} {
+    \begin{scope}[xshift=\x cm]
+    \node[font=\sffamily\bfseries\small] at (2.4,1.6) {\title};
+    \node[\fa] (q0) at (0,0) {$q_0$}; \node[\fb] (q1) at (2.4,0) {$q_1$}; \node[\fc] (q2) at (4.8,0) {$q_2$};
+    \draw[->, line width=0.7pt] (-0.9,0) -- (q0);
+    \draw[->, line width=0.7pt] (q0) to[out=-120, in=-60, looseness=6] node[lb, below] {0} (q0);
+    \draw[->, line width=0.7pt] (q0) to[bend left=18] node[lb, above] {1} (q1);
+    \draw[->, line width=0.7pt] (q1) to[bend left=18] node[lb, below] {0} (q0);
+    \draw[->, line width=0.7pt] (q1) -- node[lb, above] {1} (q2);
+    \draw[->, line width=0.7pt] (q2) to[out=-120, in=-60, looseness=6] node[lb, below] {0, 1} (q2);
+    \end{scope}
+  }
+  \node[circle, draw=okgreen, fill=oklight, double, double distance=1.2pt, line width=0.7pt, minimum size=0.85cm, inner sep=0pt] at (12,0) {$q_2$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-pigeonhole}{The pigeonhole principle on a DFA walk: the 5 states of the walk of the divisible-by-3 DFA on $1011$ fall into only 3 boxes, so some box holds two of them.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+  \foreach \i/\s in {0/q_0,1/q_1,2/q_2,3/q_2,4/q_2} {
+    \node[draw=ink, fill=white, rounded corners=2pt, minimum width=1.2cm, minimum height=0.65cm] (r\i) at (\i*1.8,2.2) {$r_{\i} = \s$};
+  }
+  \foreach \i/\b in {1/1,2/0,3/1,4/1} { \node[muted] at (\i*1.8-0.9,2.75) {\b}; }
+  \node[draw=ink, fill=fillgray, minimum width=2.2cm, minimum height=0.9cm] (b0) at (1.2,0) {box $q_0$};
+  \node[draw=ink, fill=fillgray, minimum width=2.2cm, minimum height=0.9cm] (b1) at (3.6,0) {box $q_1$};
+  \node[draw=amber, fill=amberlight, line width=1.0pt, minimum width=2.2cm, minimum height=0.9cm] (b2) at (6.0,0) {box $q_2$: 3 items};
+  \draw[->, line width=0.6pt] (r0.south) -- (b0.north);
+  \draw[->, line width=0.6pt] (r1.south) -- (b1.north);
+  \draw[->, amber, line width=0.8pt] (r2.south) -- (b2.north);
+  \draw[->, amber, line width=0.8pt] (r3.south) -- (b2.north);
+  \draw[->, amber, line width=0.8pt] (r4.south) -- (b2.north);
+  \node[anchor=west] at (7.4,0) {5 items, 3 boxes};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-diagonal}{Cantor's diagonal argument: a table whose row $i$ marks which numbers belong to $S_i$; flipping the diagonal entries gives a set $D$ that differs from every row.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  c/.style={draw=ink, line width=0.5pt, minimum width=0.8cm, minimum height=0.6cm, inner sep=0pt},
+  dg/.style={c, fill=amberlight, draw=amber, line width=1.0pt}]
+  \foreach \j in {0,1,2,3} { \node at (1.2+\j*0.8,0.65) {\j}; }
+  \node at (4.6,0.65) {\dots};
+  \node[muted, anchor=east] at (0.6,0.65) {number $j$:};
+  % rows: S0 = 1 0 1 0 ; S1 = 0 0 1 1 ; S2 = 1 1 1 0 ; S3 = 0 1 0 1
+  \foreach \r/\a/\b/\c/\d in {0/1/0/1/0, 1/0/0/1/1, 2/1/1/1/0, 3/0/1/0/1} {
+    \node[anchor=east] at (0.6,-\r*0.6) {$S_{\r}$};
+    \foreach \j/\v in {0/\a,1/\b,2/\c,3/\d} {
+      \ifnum\r=\j \node[dg] at (1.2+\j*0.8,-\r*0.6) {\v}; \else \node[c] at (1.2+\j*0.8,-\r*0.6) {\v}; \fi
+    }
+    \node at (4.6,-\r*0.6) {\dots};
+  }
+  \node[anchor=east] at (0.6,-3.0) {$D$};
+  \foreach \j/\v in {0/0,1/1,2/0,3/0} { \node[c, fill=oklight, draw=okgreen, line width=1.0pt] at (1.2+\j*0.8,-3.0) {\v}; }
+  \node[anchor=west, align=left] at (5.2,-1.0) {$D$ flips the diagonal:\\$i \in D$ exactly when $i \notin S_i$};
+\end{tikzpicture}
+\end{diagram}

@@ -2,6 +2,17 @@
   "version": 1,
   "subjects": [
     {
+      "slug": "toc-a",
+      "title": "Theory of Computation, Part 1",
+      "subtitle": "Lectures 1 to 11: finite automata and regular languages",
+      "path": "toc-a/index.html",
+      "bytes": 10888407,
+      "sha256": "13969c5283018f90036125a8db1adc0eefd821b09fcb4d123c824de4247d1967",
+      "updated": "2026-12-12",
+      "storagePrefix": "tocanotes",
+      "source": "TOC_Notes_A_Regular_Languages.html"
+    },
+    {
       "slug": "toc-b",
       "title": "Theory of Computation, Part 2",
       "subtitle": "Lectures 12 to 23: context-free languages and pushdown automata",
@@ -17,8 +28,8 @@
       "title": "Theory of Computation, Part 3",
       "subtitle": "Turing machines, decidability, undecidability, reductions, Rice's theorem, P, NP and NP-completeness",
       "path": "toc-c/index.html",
-      "bytes": 13611705,
-      "sha256": "1cb8ec85ec668f4d6062317abd7b4f98c8f2cbf5d7422e583434f0b22ac1c8ae",
+      "bytes": 13612864,
+      "sha256": "1c8646054f6481ee15273d248e119dc2fbe6aa46153aaed4f82edf4d60b376e7",
       "updated": "2026-12-12",
       "storagePrefix": "toccnotes",
       "source": "TOC_Notes_C_TM_Computability_Complexity.html"

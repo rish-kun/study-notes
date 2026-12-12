@@ -1,0 +1,262 @@
+{
+ "l1-switch-fan": {
+  "part": "part1",
+  "caption": "Two state machines from Slide 7: an electric switch with states OFF and ON, and a fan regulator with states OFF, LOW, MEDIUM and HIGH, turned clockwise (C) or anticlockwise (A).",
+  "file": "l1-switch-fan.svg"
+ },
+ "l1-div4": {
+  "part": "part1",
+  "caption": "The DFA of Slide 8 for binary numbers divisible by 4: four states named by the last two bits read, start and accept state 00.",
+  "file": "l1-div4.svg"
+ },
+ "l1-pq-dfa": {
+  "part": "part1",
+  "caption": "The DFA of Slide 11: states $P$ (start) and $Q$ (accept); every $a$ leads to $P$ and every $b$ leads to $Q$.",
+  "file": "l1-pq-dfa.svg"
+ },
+ "l1-same-ends": {
+  "part": "part1",
+  "caption": "The DFA of Slide 16 for strings that begin and end with the same symbol: the upper branch for strings starting with 0, the lower for strings starting with 1.",
+  "file": "l1-same-ends.svg"
+ },
+ "l1-div3": {
+  "part": "part1",
+  "caption": "The DFA of Slide 18 for binary numbers divisible by 3, corrected: the arrow from $q_1$ to $q_0$ is labelled 1, not 0.",
+  "file": "l1-div3.svg"
+ },
+ "l1-starts0-ends1": {
+  "part": "part1",
+  "caption": "The DFA of Slide 19 for strings that start with 0 and end with 1: a first 1 leads to a dump state that loops on both symbols.",
+  "file": "l1-starts0-ends1.svg"
+ },
+ "l1-no11": {
+  "part": "part1",
+  "caption": "The DFA of Slide 20 for strings with no 11: $q_0$ and $q_1$ accept, and $q_2$ is the dump state entered on a second 1 in a row.",
+  "file": "l1-no11.svg"
+ },
+ "l1-complement": {
+  "part": "part1",
+  "caption": "The no-11 DFA (left) and its complement (right): the same states and arrows, with accepting and non-accepting states swapped, so the complement accepts the strings containing 11.",
+  "file": "l1-complement.svg"
+ },
+ "l1-pigeonhole": {
+  "part": "part1",
+  "caption": "The pigeonhole principle on a DFA walk: the 5 states of the walk of the divisible-by-3 DFA on $1011$ fall into only 3 boxes, so some box holds two of them.",
+  "file": "l1-pigeonhole.svg"
+ },
+ "l1-diagonal": {
+  "part": "part1",
+  "caption": "Cantor's diagonal argument: a table whose row $i$ marks which numbers belong to $S_i$; flipping the diagonal entries gives a set $D$ that differs from every row.",
+  "file": "l1-diagonal.svg"
+ },
+ "l5-endsab-nfa": {
+  "part": "part3",
+  "caption": "The ends-in-ab NFA: $q_0$ loops on $a$ and $b$, guesses the final $ab$ with an $a$ move to $q_1$, and $q_1$ reaches the accept state $q_2$ on $b$.",
+  "file": "l5-endsab-nfa.svg"
+ },
+ "l5-endsab-dfa": {
+  "part": "part3",
+  "caption": "The DFA built from the ends-in-ab NFA: three subset states, with $\\{q_0, q_2\\}$ the only accept state.",
+  "file": "l5-endsab-dfa.svg"
+ },
+ "l5-sipser-nfa": {
+  "part": "part3",
+  "caption": "The NFA of L5-4 over $\\{a, b\\}$: start and accept state 1, an $\\varepsilon$ arrow from 1 to 3, state 2 looping on $a$, and arrows $1 \\xrightarrow{b} 2$, $2 \\xrightarrow{a, b} 3$ and $3 \\xrightarrow{a} 1$.",
+  "file": "l5-sipser-nfa.svg"
+ },
+ "l5-subset-table": {
+  "part": "part3",
+  "caption": "The subset table of the L5-4 NFA, built row by row: each cell carries the number of the step that filled it, and each new set is tagged with the row it created.",
+  "file": "l5-subset-table.svg"
+ },
+ "l5-sipser-dfa": {
+  "part": "part3",
+  "caption": "The DFA of L5-5 built from the L5-4 NFA: six subset states, start state $\\{1, 3\\}$, accept states $\\{1, 3\\}$ and $\\{1, 2, 3\\}$, and the empty set state looping on $a$ and $b$.",
+  "file": "l5-sipser-dfa.svg"
+ },
+ "l5-prac-nfas": {
+  "part": "part3",
+  "caption": "The two practice NFAs of L5-6 over $\\{a, b\\}$: on the left, states 0, 1, 2 with accept state 2 and an $\\varepsilon$ arrow from 2 back to 0; on the right, states 0 to 4 with accept states 3 and 4 and $\\varepsilon$ arrows $1 \\to 3$ and $2 \\to 4$.",
+  "file": "l5-prac-nfas.svg"
+ },
+ "l5-prac1-dfa": {
+  "part": "part3",
+  "caption": "The DFA for the left NFA of L5-6: start state $\\{0\\}$, accept state $\\{0, 2\\}$, and the empty set state reached by a first $b$.",
+  "file": "l5-prac1-dfa.svg"
+ },
+ "l5-prac2-dfa": {
+  "part": "part3",
+  "caption": "The DFA for the right NFA of L5-6: from the start state $\\{0\\}$, an $a$ branch through $\\{1, 3\\}$ and $\\{3\\}$ and a $b$ branch through $\\{2, 4\\}$ and $\\{4\\}$, with the empty set state shared.",
+  "file": "l5-prac2-dfa.svg"
+ },
+ "l5-chain-nfa": {
+  "part": "part3",
+  "caption": "A chain NFA over $\\{a, b\\}$: $p_1$ loops on $a$, $p_2$ loops on $b$, $p_3$ loops on $a$, with $\\varepsilon$ arrows $p_1 \\to p_2$ and $p_2 \\to p_3$; $p_1$ is the start state and $p_3$ the only accept state.",
+  "file": "l5-chain-nfa.svg"
+ },
+ "l6-star-pieces": {
+  "part": "part4",
+  "caption": "Strings of $\\{10, 001\\}^*$ from Slide 2, each cut into pieces from $\\{10, 001\\}$: the blue pieces are $10$ and the amber pieces are $001$.",
+  "file": "l6-star-pieces.svg"
+ },
+ "l6-expression-tree": {
+  "part": "part4",
+  "caption": "The expression tree of $0 \\cup 10^*$: the star applies only to the last 0, concatenation joins 1 with $0^*$, and union is applied last.",
+  "file": "l6-expression-tree.svg"
+ },
+ "l6-email": {
+  "part": "part4",
+  "caption": "The e-mail expression of Slide 9 cut into parts: a name of one or more words separated by dots, the symbol @, and a domain of at least two words separated by dots, matched against first.middle.last@mail.site.org.",
+  "file": "l6-email.svg"
+ },
+ "l4-abc": {
+  "part": "part2",
+  "caption": "The NFA of L4-3: A loops on 0 and 1 and goes to B on 1; B goes to C on $\\varepsilon$; C loops on 0 and 1, goes back to B on 0 and to A on 1.",
+  "file": "l4-abc.svg"
+ },
+ "l4-tree-nfa": {
+  "part": "part2",
+  "caption": "The NFA of L4-4: q1 loops on 0 and 1 and goes to q2 on 1; q2 goes to q3 on 0 or on $\\varepsilon$; q3 goes to q4 on 1; q4 loops on 0 and 1 and accepts.",
+  "file": "l4-tree-nfa.svg"
+ },
+ "l4-comp-tree": {
+  "part": "part2",
+  "caption": "The computation tree of the L4-4 NFA on 010110: one level per symbol read, each node a state, with the paths that reach the accept state q4 ending in green.",
+  "file": "l4-comp-tree.svg"
+ },
+ "l4-third-last": {
+  "part": "part2",
+  "caption": "The NFA of L4-9 for \"the third last symbol is 1\": q0 loops on 0 and 1 and goes to q1 on 1; then q1 to q2 and q2 to q3 on 0 or 1; q3 accepts.",
+  "file": "l4-third-last.svg"
+ },
+ "l4-div-2-or-5": {
+  "part": "part2",
+  "caption": "The NFA of L4-10: from q0, $\\varepsilon$ moves to a 2-cycle q1, q3 and to a 5-cycle q2, q4, q5, q6, q7; q1 and q2 accept.",
+  "file": "l4-div-2-or-5.svg"
+ },
+ "l10-four-state": {
+  "part": "part7",
+  "caption": "The DFA of Slide 5 (left) and its minimal DFA of Slide 6 (right): the equivalent states $q_0$ and $q_2$, shaded blue, become the single state $[q_0q_2]$.",
+  "file": "l10-four-state.svg"
+ },
+ "l10-chain": {
+  "part": "part7",
+  "caption": "The chain of Slide 10: five states on the symbol 0, only $E$ accepting. $A$ and $B$ agree on every string of length at most 2 and are separated by $000$.",
+  "file": "l10-chain.svg"
+ },
+ "l10-three-state": {
+  "part": "part7",
+  "caption": "The DFA of Slide 12 (left) and its minimal DFA of Slide 14 (right): $q_1$ and $q_2$ always return to $q_0$, so they merge into $[q_1q_2]$.",
+  "file": "l10-three-state.svg"
+ },
+ "l10-eight-state": {
+  "part": "part7",
+  "caption": "The eight-state DFA of Slide 18: start $q_0$, accept state $q_2$; $q_3$, shaded grey, has no arrow coming in.",
+  "file": "l10-eight-state.svg"
+ },
+ "l10-eight-classes": {
+  "part": "part7",
+  "caption": "The classes of the eight-state DFA level by level: each row is one $E_k$, and cells with the same colour and letter are one class. $q_6$ leaves $q_0$ and $q_4$ at $E_2$, and $E_3$ repeats $E_2$.",
+  "file": "l10-eight-classes.svg"
+ },
+ "l10-eight-min": {
+  "part": "part7",
+  "caption": "The minimal DFA of Slide 22: five states, $[q_0q_4]$ the start state and $q_2$ the accept state.",
+  "file": "l10-eight-min.svg"
+ },
+ "l9-base-nfas": {
+  "part": "part6",
+  "caption": "The two example NFAs: $N_1$ accepts one $a$ followed by any number of $b$s, and $N_2$ accepts one $b$ followed by any number of $a$s. Each has one start state and one accept state.",
+  "file": "l9-base-nfas.svg"
+ },
+ "l9-union-nfa": {
+  "part": "part6",
+  "caption": "The union NFA for the example: a new start state $q$ with $\\varepsilon$ moves into $N_1$ and $N_2$, and $\\varepsilon$ moves from $f_1$ and $f_2$ to the new accept state $r$.",
+  "file": "l9-union-nfa.svg"
+ },
+ "l9-concat-nfa": {
+  "part": "part6",
+  "caption": "The concatenation NFA for the example: $q \\to q_1$, then $N_1$, then the $\\varepsilon$ move $f_1 \\to q_2$ into $N_2$, then $f_2 \\to r$.",
+  "file": "l9-concat-nfa.svg"
+ },
+ "l9-star-nfa": {
+  "part": "part6",
+  "caption": "The star NFA for the example $N_1$: a new start state $q$, $\\varepsilon$ moves $q \\to q_1$, $f_1 \\to q_1$ (back), $f_1 \\to r$ and $q \\to r$, with $r$ the only accept state.",
+  "file": "l9-star-nfa.svg"
+ },
+ "l9-complement-dfa": {
+  "part": "part6",
+  "caption": "The ends-in-ab DFA $D$ (left) and its complement $\\overline{D}$ (right): the same states and moves, with the accept states swapped.",
+  "file": "l9-complement-dfa.svg"
+ },
+ "l9-product-dfa": {
+  "part": "part6",
+  "caption": "The product DFA for the strings with an even number of $a$s that end in $b$: four pair states, start $(E, X)$, and $(E, Y)$ the only accept state.",
+  "file": "l9-product-dfa.svg"
+ },
+ "l9-reversal-nfa": {
+  "part": "part6",
+  "caption": "The ends-in-ab DFA $D$ (left) and its reversal NFA $N'$ (right): every arrow turned round, a new start state $s$ with an $\\varepsilon$ move to $s_2$, and $s_0$ the only accept state.",
+  "file": "l9-reversal-nfa.svg"
+ },
+ "l9-subset-nest": {
+  "part": "part6",
+  "caption": "The three nested languages of L9-16: $\\{a^nb^n \\mid n \\ge 1\\}$ inside $L(a^*b^*)$ inside $L((a \\cup b)^*)$; the two outer ones are regular and the inner one is not.",
+  "file": "l9-subset-nest.svg"
+ },
+ "l11-loop-path": {
+  "part": "part8",
+  "caption": "The proof of Slide 11: the walk of the DFA on $w = xyz$. $x$ leads from $q_0$ to $q_m$, $y$ goes round a loop back to $q_n = q_m$, and $z$ leads on to the accept state $q_t$. The repeat is found among the first $p + 1$ states, so $|xy| \\le p$.",
+  "file": "l11-loop-path.svg"
+ },
+ "l11-game": {
+  "part": "part8",
+  "caption": "The contrapositive as a game (Slide 6): the opponent picks $p$, you pick $w$, the opponent picks the split, you pick $i$. You win, and $L$ is not regular, if $xy^iz \\notin L$ for every possible move of the opponent.",
+  "file": "l11-game.svg"
+ },
+ "l11-split": {
+  "part": "part8",
+  "caption": "The split of $w = 0^p1^p$ (Slide 7): $|xy| \\le p$ puts $x$ and $y$ inside the first $p$ symbols, which are all 0s. Deleting $y$ ($i = 0$) leaves fewer 0s than 1s.",
+  "file": "l11-split.svg"
+ },
+ "l11-closure": {
+  "part": "part8",
+  "caption": "The closure argument of Slide 9: if $L_3$ were regular, then $L(0^*1^*) \\cap L_3 = L_1$ would be regular too, but $L_1$ is not regular.",
+  "file": "l11-closure.svg"
+ },
+ "l7-base-cases": {
+  "part": "part5",
+  "caption": "The NFAs of the three base cases (L7-4 to L7-6): for the empty set, one non-accepting state; for $\\varepsilon$, one accepting state; for a symbol $a$, two states joined by $a$.",
+  "file": "l7-base-cases.svg"
+ },
+ "l7-constructions": {
+  "part": "part5",
+  "caption": "The union, concatenation, star and plus constructions (L7-7 to L7-13): each NFA part is a box with its start and accept states; the blue $\\varepsilon$ moves are the ones each construction adds.",
+  "file": "l7-constructions.svg"
+ },
+ "l7-example-abua-fig": {
+  "part": "part5",
+  "caption": "The NFA for $(ab \\cup a)^*$ built in five stages (L7-14): $a$, $b$, $ab$, $ab \\cup a$, and the star.",
+  "file": "l7-example-abua-fig.svg"
+ },
+ "l7-special-form": {
+  "part": "part5",
+  "caption": "A GNFA in the special form (L7-19): the start state has only outgoing arrows, the single accept state only incoming ones, and q0 and q1 are joined both ways and to themselves.",
+  "file": "l7-special-form.svg"
+ },
+ "l7-rip": {
+  "part": "part5",
+  "caption": "Ripping one state (L7-22): before, A reaches B directly by $r_1$ or through RIP by $r_2$, the loop $r_4$ and $r_3$; after, one arrow from A to B labelled $r_1 \\cup r_2r_4^*r_3$.",
+  "file": "l7-rip.svg"
+ },
+ "l7-odd-stages": {
+  "part": "part5",
+  "caption": "State elimination on the DFA for an odd number of 1s (L7-24 to L7-27): the GNFA with S and D, after ripping A, and after ripping B.",
+  "file": "l7-odd-stages.svg"
+ },
+ "l7-pq-stages": {
+  "part": "part5",
+  "caption": "State elimination on the three-state DFA over p and q (L7-30 to L7-34): the GNFA with S and D, after ripping A, after ripping B, and after ripping C.",
+  "file": "l7-pq-stages.svg"
+ }
+}

@@ -1,0 +1,58 @@
+% Diagrams-only source for part4 (Lecture L6, Regular Expressions).
+% Notes text lives only in web-content/part4.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l6-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part4
+% Check the TikZ alone with: tex/build-part.sh part4
+
+\begin{diagram}{l6-star-pieces}{Strings of $\{10, 001\}^*$ from Slide 2, each cut into pieces from $\{10, 001\}$: the blue pieces are $10$ and the amber pieces are $001$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  ten/.style={draw=accent, fill=accentlight, line width=0.8pt, minimum height=0.6cm, minimum width=1.0cm, inner sep=1pt},
+  oo/.style={draw=amber, fill=amberlight, line width=0.8pt, minimum height=0.6cm, minimum width=1.4cm, inner sep=1pt}]
+  \node[anchor=east] at (-0.2,0) {$k = 0$}; \node[anchor=west] at (0,0) {$\varepsilon$ (nothing glued)};
+  \node[anchor=east] at (-0.2,-0.8) {$k = 1$}; \node[ten, anchor=west] at (0,-0.8) {10};
+  \node[anchor=east] at (-0.2,-1.6) {$k = 1$}; \node[oo, anchor=west] at (0,-1.6) {001};
+  \node[anchor=east] at (-0.2,-2.4) {$k = 2$}; \node[ten, anchor=west] at (0,-2.4) {10}; \node[ten, anchor=west] at (1.05,-2.4) {10};
+  \node[anchor=east] at (-0.2,-3.2) {$k = 2$}; \node[ten, anchor=west] at (0,-3.2) {10}; \node[oo, anchor=west] at (1.05,-3.2) {001};
+  \node[anchor=east] at (-0.2,-4.0) {$k = 2$}; \node[oo, anchor=west] at (0,-4.0) {001}; \node[oo, anchor=west] at (1.45,-4.0) {001};
+  \node[anchor=east] at (-0.2,-4.8) {$k = 2$}; \node[oo, anchor=west] at (0,-4.8) {001}; \node[ten, anchor=west] at (1.45,-4.8) {10};
+  \foreach \y/\w in {-0.8/10, -1.6/001, -2.4/1010, -3.2/10001, -4.0/001001, -4.8/00110} { \node[anchor=west] at (3.6,\y) {$= \w$}; }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l6-expression-tree}{The expression tree of $0 \cup 10^*$: the star applies only to the last 0, concatenation joins 1 with $0^*$, and union is applied last.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  op/.style={circle, line width=0.9pt, minimum size=0.8cm, inner sep=0pt},
+  lf/.style={draw=ink, fill=fillgray, rounded corners=2pt, minimum size=0.6cm, inner sep=1pt},
+  ed/.style={ink, line width=0.7pt}]
+  \node[op, draw=okgreen, fill=oklight] (u) at (0,0) {$\cup$};
+  \node[lf] (z1) at (-1.6,-1.3) {0};
+  \node[op, draw=amber, fill=amberlight] (c) at (1.6,-1.3) {$\circ$};
+  \node[lf] (one) at (0.6,-2.6) {1};
+  \node[op, draw=accent, fill=accentlight] (st) at (2.6,-2.6) {$*$};
+  \node[lf] (z2) at (2.6,-3.9) {0};
+  \draw[ed] (u) -- (z1); \draw[ed] (u) -- (c); \draw[ed] (c) -- (one); \draw[ed] (c) -- (st); \draw[ed] (st) -- (z2);
+  \node[anchor=west, accent] at (3.3,-2.6) {applied first: $0^*$};
+  \node[anchor=west, amber] at (2.4,-1.3) {then: $10^*$};
+  \node[anchor=west, okgreen] at (0.6,0) {last: $0 \cup 10^*$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l6-email}{The e-mail expression of Slide 9 cut into parts: a name of one or more words separated by dots, the symbol @, and a domain of at least two words separated by dots, matched against first.middle.last@mail.site.org.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  pt/.style={line width=0.8pt, rounded corners=2pt, minimum height=0.7cm, inner sep=3pt}]
+  \node[pt, draw=accent, fill=accentlight, anchor=west] (p1) at (0,0) {$aa^*$};
+  \node[pt, draw=amber, fill=amberlight, anchor=west] (p2) at (p1.east) {$(.aa^*)^*$};
+  \node[pt, draw=muted, fill=fillgray, anchor=west] (p3) at (p2.east) {$@$};
+  \node[pt, draw=okgreen, fill=oklight, anchor=west] (p4) at (p3.east) {$aa^*.aa^*$};
+  \node[pt, draw=violet, fill=violetlight, anchor=west] (p5) at (p4.east) {$(.aa^*)^*$};
+  \node[pt, draw=accent, fill=accentlight, anchor=west, font=\ttfamily\small] (e1) at (0,-1.4) {first};
+  \node[pt, draw=amber, fill=amberlight, anchor=west, font=\ttfamily\small] (e2) at (e1.east) {.middle.last};
+  \node[pt, draw=muted, fill=fillgray, anchor=west, font=\ttfamily\small] (e3) at (e2.east) {@};
+  \node[pt, draw=okgreen, fill=oklight, anchor=west, font=\ttfamily\small] (e4) at (e3.east) {mail.site};
+  \node[pt, draw=violet, fill=violetlight, anchor=west, font=\ttfamily\small] (e5) at (e4.east) {.org};
+  \node[anchor=east] at (-0.2,0) {expression};
+  \node[anchor=east] at (-0.2,-1.4) {address};
+  \node[muted, anchor=north] at ($(p1.south)!0.5!(p2.south)+(0,-0.05)$) {};
+\end{tikzpicture}
+\end{diagram}

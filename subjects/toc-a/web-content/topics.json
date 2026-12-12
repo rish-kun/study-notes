@@ -1,0 +1,205 @@
+{
+  "t01": {
+    "text": "Computation, computational models and automata; basic terminology: symbol, alphabet, string, length, language, Sigma star",
+    "units": [
+      "L1"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l1-basic-notation",
+      "l1-fa-informal",
+      "l1-introduction"
+    ]
+  },
+  "t02": {
+    "text": "Deterministic finite automata: formal definition, computation, acceptance, language of a DFA, designing DFAs",
+    "units": [
+      "L1"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l1-acceptance",
+      "l1-computation",
+      "l1-designing-dfas",
+      "l1-determinism",
+      "l1-dfa-formal-definition",
+      "l1-regular-languages"
+    ]
+  },
+  "t03": {
+    "text": "Complement of a language and the complement DFA",
+    "units": [
+      "L1"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l1-complement-dfa"
+    ]
+  },
+  "t04": {
+    "text": "Non-deterministic finite automata: formal definition, computation and acceptance, designing NFAs",
+    "units": [
+      "L4"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l4-abc-nfa",
+      "l4-acceptance",
+      "l4-computation-tree",
+      "l4-design",
+      "l4-nfa-formal-definition",
+      "l4-nondeterminism",
+      "l4-questions"
+    ]
+  },
+  "t05": {
+    "text": "Equivalence of NFA and DFA: subset construction",
+    "units": [
+      "L5"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l5-building",
+      "l5-dfa-is-nfa",
+      "l5-formal",
+      "l5-questions",
+      "l5-set-of-states",
+      "l5-subset-construction"
+    ]
+  },
+  "t06": {
+    "text": "NFA with epsilon (null) moves and conversion of an epsilon NFA to a DFA",
+    "units": [
+      "L5"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l5-closure-def",
+      "l5-epsilon-closure",
+      "l5-new-rule",
+      "l5-practice",
+      "l5-questions",
+      "l5-sipser-example"
+    ]
+  },
+  "t07": {
+    "text": "Regular operations and regular expressions: formal definition, notation, designing regular expressions",
+    "units": [
+      "L6"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l6-email",
+      "l6-precedence",
+      "l6-re-examples",
+      "l6-re-formal-definition",
+      "l6-re-intro",
+      "l6-regular-operations",
+      "l6-shorthands"
+    ]
+  },
+  "t08": {
+    "text": "Algebraic identities of regular expressions",
+    "units": [
+      "L6"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l6-re-identities"
+    ]
+  },
+  "t09": {
+    "text": "Converting a regular expression to an NFA",
+    "units": [
+      "L7"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l7-base-cases",
+      "l7-concatenation",
+      "l7-example-aba",
+      "l7-example-abua",
+      "l7-plus",
+      "l7-re-to-nfa",
+      "l7-star",
+      "l7-union"
+    ]
+  },
+  "t10": {
+    "text": "Converting a DFA to a regular expression through a generalized NFA (state elimination)",
+    "units": [
+      "L7"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l7-dfa-to-re",
+      "l7-example-odd",
+      "l7-example-pq",
+      "l7-gnfa",
+      "l7-gnfa-definition",
+      "l7-rip",
+      "l7-special-form",
+      "l7-stages",
+      "l7-state-elimination"
+    ]
+  },
+  "t11": {
+    "text": "Closure properties of regular languages: union, concatenation, star, complement, intersection, difference, reversal, homomorphism",
+    "units": [
+      "L9"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l9-closure-meaning",
+      "l9-closure-regular-operations",
+      "l9-complement",
+      "l9-complement-intersection",
+      "l9-concatenation",
+      "l9-difference",
+      "l9-homomorphism",
+      "l9-intersection",
+      "l9-reversal-homomorphism",
+      "l9-reversal-nfa",
+      "l9-star",
+      "l9-subset",
+      "l9-union"
+    ]
+  },
+  "t12": {
+    "text": "DFA minimization: state equivalence, distinguishable states, k equivalence and the equivalence class algorithm",
+    "units": [
+      "L10"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l10-eight-state",
+      "l10-minimization-algorithm",
+      "l10-state-equivalence"
+    ]
+  },
+  "t13": {
+    "text": "Non-regular languages: pumping lemma for regular languages, its proof and its contrapositive use",
+    "units": [
+      "L11"
+    ],
+    "module": "Finite automata and regular languages",
+    "sections": [
+      "l11-albmcn",
+      "l11-equal-count",
+      "l11-non-regular-proofs",
+      "l11-primes",
+      "l11-pumping-lemma",
+      "l11-zero-n-one-n"
+    ]
+  },
+  "t45": {
+    "text": "Infinite sets, proof techniques and closures (handout L2, L3; Lewis and Papadimitriou 1.4 to 1.6)",
+    "units": [
+      "L1"
+    ],
+    "module": "Background and Introduction",
+    "sections": [
+      "l1-infinite-sets-proofs-closures"
+    ]
+  }
+}

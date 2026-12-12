@@ -1,0 +1,69 @@
+CS F351 Theory of Computation
+    Equivalence of NFA and DFA
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Equivalence of DFA and NFA
+    • Every DFA is also an NFA
+    • Theorem: Let N = (Q, , , q0, F) be an NFA, we can construct a
+      DFA M = (Q`, , `, q0`, F`) s.t. L(N) = L(M)
+    • Construction of D (using subset construction method) is as
+      follows:
+        • Q` = 2Q
+        • Let A ⊆ Q and a ∈  then 𝛿`(𝐴, 𝑎) = ‫𝑟(𝛿 𝐴∈𝑟ڂ‬, 𝑎)
+        • q`0= {q0}
+        • F` = {A  Q | A  F  }
+
+
+2
+    How to handle ∈ transitions
+    • Let R ⊆ Q
+    • Define the ∈-closure of R as
+    • E(R) = ‫𝑐𝑎𝑒𝑟 𝑠𝑖 𝑡 𝑡 𝑅𝜖𝑟ڂ‬ℎ𝑎𝑏𝑙𝑒 𝑓𝑟𝑜𝑚 𝑟 𝑢𝑠𝑖𝑛𝑔 0 𝑜𝑟 𝑚𝑜𝑟𝑒 ∈ 𝑡𝑟𝑎𝑛𝑠𝑖𝑡𝑖𝑜𝑛𝑠}
+    • We will re-define ` to accommodate ∈ transitions.
+       • `(A, a) = ‫( 𝐸 𝐴𝜖𝑟ڂ‬(r, a))
+    • Additionally, we need to modify the start state of DFA M to move the
+      fingers initially to all possible states that can be reached from the start
+      state of NFA N along the ∈ arrows.
+        • Changing q0` = E ({q0}) achieves this effect.
+
+
+
+3
+    Example
+
+
+
+
+    • DFA’s state set = {∅, {1}, {2}, {3}, {1,2}, {1,3}, {2,3}, {1,2,3}}
+    • DFA’s start state is E({1}) = {1, 3}
+    • DFA’s accept state(s): {{1}, {1, 2}, {1, 3}, {1, 2, 3}}
+
+
+4
+     Example…
+
+
+
+
+    Few Entries of transition function
+    `({1, 3}, a) = E((1, a) U (3, a)) = E(∅ ∪ {1}) = E({1}) = {1, 3}
+    `({2}, a) = E((2, a)) = E({2, 3}) = {2, 3}
+    `({2, 3}, a) = E((2, a) U (3,a)) = E({2,3}∪ {1}) = E({1, 2, 3 }) = {1, 2, 3}
+    `({3}, b) = E((3, b)) = E(∅) = ∅
+
+5
+    More Practice Problems
+    Convert the following NFA to an equivalent DFA using the
+    subset-construction procedure. Take {a, b} as the input alphabet.
+    Draw the state-transition diagram/transition table notation of
+    your DFA.
+
+
+
+
+6
+

@@ -1,0 +1,28 @@
+{
+ "skip": {
+  "L1-2": "reading reference and acknowledgement only (the book is named in the chapter opener)",
+  "L1-3": "outline (agenda) slide; its items are the headings of this chapter"
+ },
+ "titles": {
+  "L7-25": "DFA to RE example 1: the GNFA with new start and accept states",
+  "L7-26": "DFA to RE example 1: removing A",
+  "L7-27": "DFA to RE example 1: removing B",
+  "L7-31": "DFA to RE example 2: the GNFA with new start and accept states",
+  "L7-32": "DFA to RE example 2: removing A",
+  "L7-33": "DFA to RE example 2: removing B",
+  "L4-3": "NFA with states A, B, C",
+  "L4-4": "NFA and computation tree of 010110",
+  "L4-9": "NFA: third last symbol is 1",
+  "L4-10": "NFA: length divisible by 2 or 5",
+  "L7-7": "NFA for a union",
+  "L7-9": "NFA for a concatenation",
+  "L7-11": "NFA for a star",
+  "L7-13": "NFA for a plus",
+  "L7-14": "RE to NFA in stages: (ab + a)*",
+  "L7-15": "RE to NFA in stages: (a + b)*aba",
+  "L7-22": "Ripping one state",
+  "L7-24": "State elimination example 1: the DFA",
+  "L7-30": "State elimination example 2: the DFA",
+  "L7-34": "State elimination example 2: removing C"
+ }
+}

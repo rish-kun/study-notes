@@ -1,0 +1,166 @@
+% Diagrams-only source for part7 (Lecture 10, Minimization of DFA).
+% Notes text lives only in web-content/part7.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l10-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part7
+% Check the TikZ alone with: tex/build-part.sh part7
+
+\begin{diagram}{l10-four-state}{The DFA of Slide 5 (left) and its minimal DFA of Slide 6 (right): the equivalent states $q_0$ and $q_2$, shaded blue, become the single state $[q_0q_2]$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  bl/.style={st, draw=accent, fill=accentlight},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt},
+  ed/.style={->, line width=0.7pt}]
+  \node[font=\sffamily\bfseries\small] at (1.3,1.4) {Slide 5: four states};
+  \node[bl] (a0) at (0,0) {$q_0$}; \node[acc] (a3) at (2.6,0) {$q_3$};
+  \node[st] (a1) at (0,-2.6) {$q_1$}; \node[bl] (a2) at (2.6,-2.6) {$q_2$};
+  \draw[ed] (-1.1,0) -- (a0);
+  \draw[ed] (a0) -- node[lb, left] {0} (a1);
+  \draw[ed] (a0) -- node[lb, above] {1} (a3);
+  \draw[ed] (a1) to[bend left=15] node[lb, above] {0} (a2);
+  \draw[ed] (a2) to[bend left=15] node[lb, below] {0} (a1);
+  \draw[ed] (a1) to[out=-150, in=150, looseness=6] node[lb, left] {1} (a1);
+  \draw[ed] (a2) -- node[lb, right] {1} (a3);
+  \draw[ed] (a3) to[out=30, in=-30, looseness=6] node[lb, right] {0} (a3);
+  \draw[ed] (a3) -- node[lb, above left, pos=0.35] {1} (a1);
+  \begin{scope}[xshift=6.6cm]
+  \node[font=\sffamily\bfseries\small] at (1.3,1.4) {Slide 6: minimal, three states};
+  \node[bl, minimum size=1.15cm] (b0) at (0,0) {$[q_0q_2]$}; \node[acc] (b3) at (2.8,0) {$q_3$};
+  \node[st] (b1) at (1.4,-2.6) {$q_1$};
+  \draw[ed] (-1.2,0) -- (b0);
+  \draw[ed] (b0) -- node[lb, above] {1} (b3);
+  \draw[ed] (b0) to[bend left=15] node[lb, right] {0} (b1);
+  \draw[ed] (b1) to[bend left=15] node[lb, left] {0} (b0);
+  \draw[ed] (b1) to[out=-120, in=-60, looseness=6] node[lb, below] {1} (b1);
+  \draw[ed] (b3) to[out=30, in=-30, looseness=6] node[lb, right] {0} (b3);
+  \draw[ed] (b3) -- node[lb, right] {1} (b1);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-chain}{The chain of Slide 10: five states on the symbol 0, only $E$ accepting. $A$ and $B$ agree on every string of length at most 2 and are separated by $000$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt},
+  ed/.style={->, line width=0.7pt}]
+  \node[st] (A) at (0,0) {$A$}; \node[st] (B) at (1.8,0) {$B$}; \node[st] (C) at (3.6,0) {$C$};
+  \node[st] (D) at (5.4,0) {$D$}; \node[acc] (E) at (7.2,0) {$E$};
+  \draw[ed] (-1.0,0) -- (A);
+  \draw[ed] (A) -- node[lb, above] {0} (B); \draw[ed] (B) -- node[lb, above] {0} (C);
+  \draw[ed] (C) -- node[lb, above] {0} (D); \draw[ed] (D) -- node[lb, above] {0} (E);
+  \draw[accent, line width=1pt] (0,-0.65) -- (0,-0.9) -- (5.4,-0.9) -- (5.4,-0.65);
+  \node[accent, anchor=north] at (2.7,-0.95) {$\delta(A, 000) = D$, not accepting};
+  \draw[amber, line width=1pt] (1.8,-1.55) -- (1.8,-1.8) -- (7.2,-1.8) -- (7.2,-0.65);
+  \node[amber, anchor=north] at (4.5,-1.85) {$\delta(B, 000) = E$, accepting};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-three-state}{The DFA of Slide 12 (left) and its minimal DFA of Slide 14 (right): $q_1$ and $q_2$ always return to $q_0$, so they merge into $[q_1q_2]$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  am/.style={st, draw=amber, fill=amberlight},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt},
+  ed/.style={->, line width=0.7pt}]
+  \node[font=\sffamily\bfseries\small] at (1.3,2.2) {Slide 12: three states};
+  \node[acc] (a0) at (0,0) {$q_0$}; \node[am] (a1) at (2.8,1.2) {$q_1$}; \node[am] (a2) at (2.8,-1.2) {$q_2$};
+  \draw[ed] (-1.1,0) -- (a0);
+  \draw[ed] (a0) to[bend left=15] node[lb, above left] {0} (a1);
+  \draw[ed] (a1) to[bend left=15] node[lb, below, pos=0.3] {0, 1} (a0);
+  \draw[ed] (a0) to[bend right=15] node[lb, below left] {1} (a2);
+  \draw[ed] (a2) to[bend right=15] node[lb, above, pos=0.3] {0, 1} (a0);
+  \begin{scope}[xshift=6.4cm]
+  \node[font=\sffamily\bfseries\small] at (1.4,2.2) {Slide 14: minimal, two states};
+  \node[acc] (b0) at (0,0) {$q_0$}; \node[am, minimum size=1.15cm] (b1) at (2.8,0) {$[q_1q_2]$};
+  \draw[ed] (-1.1,0) -- (b0);
+  \draw[ed] (b0) to[bend left=25] node[lb, above] {0, 1} (b1);
+  \draw[ed] (b1) to[bend left=25] node[lb, below] {0, 1} (b0);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-eight-state}{The eight-state DFA of Slide 18: start $q_0$, accept state $q_2$; $q_3$, shaded grey, has no arrow coming in.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=white, line width=0.7pt, minimum size=0.9cm, inner sep=0pt},
+  un/.style={st, draw=muted, fill=fillgray},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt, fill=white},
+  ed/.style={->, line width=0.7pt}]
+  \node[st] (q0) at (0,0) {$q_0$}; \node[st] (q1) at (2.6,0) {$q_1$};
+  \node[acc] (q2) at (5.2,0) {$q_2$}; \node[un] (q3) at (7.8,0) {$q_3$};
+  \node[st] (q4) at (0,-2.8) {$q_4$}; \node[st] (q5) at (2.6,-2.8) {$q_5$};
+  \node[st] (q6) at (5.2,-2.8) {$q_6$}; \node[st] (q7) at (7.8,-2.8) {$q_7$};
+  \draw[ed] (-1.1,0) -- (q0);
+  \draw[ed] (q0) -- node[lb, above] {0} (q1);
+  \draw[ed] (q0) -- node[lb, pos=0.3] {1} (q5);
+  \draw[ed] (q1) -- node[lb, above] {1} (q2);
+  \draw[ed] (q1) -- node[lb, pos=0.25] {0} (q6);
+  \draw[ed] (q2) to[out=125, in=55] node[lb, above] {0} (q0);
+  \draw[ed] (q2) to[out=80, in=20, looseness=6] node[lb, above right] {1} (q2);
+  \draw[ed] (q3) -- node[lb, above] {0} (q2);
+  \draw[ed] (q3) -- node[lb, pos=0.25] {1} (q6);
+  \draw[ed] (q4) -- node[lb, above] {1} (q5);
+  \draw[ed] (q4) .. controls (1.5,-5.0) and (6.3,-5.0) .. node[lb, below] {0} (q7);
+  \draw[ed] (q5) -- node[lb, above] {1} (q6);
+  \draw[ed] (q5) -- node[lb, pos=0.25] {0} (q2);
+  \draw[ed] (q6) to[out=-75, in=-15, looseness=6] node[lb, below right] {0} (q6);
+  \draw[ed] (q6) to[bend left=30] node[lb, below] {1} (q4);
+  \draw[ed] (q7) -- node[lb, above] {0} (q6);
+  \draw[ed] (q7) -- node[lb, pos=0.25] {1} (q2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-eight-classes}{The classes of the eight-state DFA level by level: each row is one $E_k$, and cells with the same colour and letter are one class. $q_6$ leaves $q_0$ and $q_4$ at $E_2$, and $E_3$ repeats $E_2$.}
+\begin{tikzpicture}[font=\sffamily\small,
+  cl/.style={draw=#1, fill=#1light, line width=0.7pt, minimum width=1.0cm, minimum height=0.6cm, inner sep=1pt},
+  cg/.style={draw=muted, fill=fillgray, line width=0.7pt, minimum width=1.0cm, minimum height=0.6cm, inner sep=1pt},
+  cf/.style={draw=okgreen, fill=oklight, line width=0.7pt, minimum width=1.0cm, minimum height=0.6cm, inner sep=1pt},
+  cr/.style={draw=warnred, fill=warnlight, line width=0.7pt, minimum width=1.0cm, minimum height=0.6cm, inner sep=1pt}]
+  \foreach \i in {0,...,7} { \node at (1.1*\i,0.7) {$q_{\i}$}; }
+  \node[anchor=east] at (-0.7,0) {$E_0$};
+  \foreach \i/\c in {0/N,1/N,3/N,4/N,5/N,6/N,7/N} { \node[cg] at (1.1*\i,0) {\c}; }
+  \node[cf] at (2.2,0) {F};
+  \node[anchor=east] at (-0.7,-0.8) {$E_1$};
+  \foreach \i in {0,4,6} { \node[cl=accent] at (1.1*\i,-0.8) {X}; }
+  \foreach \i in {1,7} { \node[cl=amber] at (1.1*\i,-0.8) {Y}; }
+  \foreach \i in {3,5} { \node[cl=violet] at (1.1*\i,-0.8) {Z}; }
+  \node[cf] at (2.2,-0.8) {F};
+  \foreach \y/\k in {-1.6/2, -2.4/3} {
+    \node[anchor=east] at (-0.7,\y) {$E_\k$};
+    \foreach \i in {0,4} { \node[cl=accent] at (1.1*\i,\y) {P}; }
+    \node[cr] at (6.6,\y) {S};
+    \foreach \i in {1,7} { \node[cl=amber] at (1.1*\i,\y) {Y}; }
+    \foreach \i in {3,5} { \node[cl=violet] at (1.1*\i,\y) {Z}; }
+    \node[cf] at (2.2,\y) {F};
+  }
+  \node[anchor=west] at (8.3,0) {2 classes};
+  \node[anchor=west] at (8.3,-0.8) {4 classes};
+  \node[anchor=west] at (8.3,-1.6) {5 classes};
+  \node[anchor=west] at (8.3,-2.4) {5 classes: stop};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l10-eight-min}{The minimal DFA of Slide 22: five states, $[q_0q_4]$ the start state and $q_2$ the accept state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=1.15cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt, fill=white},
+  ed/.style={->, line width=0.7pt}]
+  \node[st] (A) at (0,0) {$[q_0q_4]$};
+  \node[st] (B) at (3.0,1.6) {$[q_1q_7]$}; \node[st] (C) at (3.0,-1.6) {$[q_3q_5]$};
+  \node[st] (S) at (6.2,1.6) {$q_6$}; \node[acc] (F) at (6.2,-1.6) {$q_2$};
+  \draw[ed] (-1.3,0) -- (A);
+  \draw[ed] (A) -- node[lb, above left] {0} (B);
+  \draw[ed] (A) -- node[lb, below left] {1} (C);
+  \draw[ed] (B) -- node[lb, above] {0} (S);
+  \draw[ed] (B) -- node[lb, pos=0.25] {1} (F);
+  \draw[ed] (C) -- node[lb, below] {0} (F);
+  \draw[ed] (C) -- node[lb, pos=0.25] {1} (S);
+  \draw[ed] (S) to[out=30, in=-30, looseness=5] node[lb, right] {0} (S);
+  \draw[ed] (S) to[out=110, in=90] node[lb, above] {1} (A);
+  \draw[ed] (F) to[out=30, in=-30, looseness=5] node[lb, right] {1} (F);
+  \draw[ed] (F) to[out=-110, in=-90] node[lb, below] {0} (A);
+\end{tikzpicture}
+\end{diagram}

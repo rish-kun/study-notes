@@ -1,0 +1,135 @@
+{
+ "source": "L5-process Synchronization.pdf",
+ "page": 71,
+ "raw": "              Interprocess Communication\n• Processes within a system may be independent or\n  cooperating\n• Cooperating process can affect or be affected by other\n  processes, including sharing data\n• Reasons for cooperating processes:\n   ➢ Information sharing\n   ➢ Computation speedup\n   ➢ Modularity\n   ➢ Convenience\n• Cooperating processes need interprocess communication\n  (IPC)\n• Two models of IPC\n   ➢ Shared memory\n   ➢ Message passing\n\f",
+ "runs": [
+  {
+   "font": "ArialMT",
+   "text": "Interprocess Communication"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Processes within a system may be "
+  },
+  {
+   "font": "Arial",
+   "text": "independent"
+  },
+  {
+   "font": "Arial",
+   "text": " "
+  },
+  {
+   "font": "ArialMT",
+   "text": "or "
+  },
+  {
+   "font": "Arial",
+   "text": "cooperating"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Cooperating process can affect or be affected by other "
+  },
+  {
+   "font": "ArialMT",
+   "text": "processes, including sharing data"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Reasons for cooperating processes:"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Information sharing"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Computation speedup"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Modularity"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Convenience "
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Cooperating processes need "
+  },
+  {
+   "font": "Arial",
+   "text": "interprocess communication "
+  },
+  {
+   "font": "ArialMT",
+   "text": "("
+  },
+  {
+   "font": "Arial",
+   "text": "IPC"
+  },
+  {
+   "font": "ArialMT",
+   "text": ")"
+  },
+  {
+   "font": "ArialMT",
+   "text": "•"
+  },
+  {
+   "font": "ArialMT",
+   "text": "Two models of IPC"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "Arial",
+   "text": "Shared memory"
+  },
+  {
+   "font": "Wingdings",
+   "text": "➢"
+  },
+  {
+   "font": "Arial",
+   "text": "Message passing"
+  }
+ ]
+}

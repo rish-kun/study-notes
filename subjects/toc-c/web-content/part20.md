@@ -235,7 +235,7 @@ Every other cell matches the diagram of [Slide 17](#slide:TM1-17). **Check.** Co
 
 An exam may ask for this machine as a 7-tuple. The diagram gives every part except one: the reject state, which the slides never draw.
 
-These notes follow the usual convention: every Halt cell in rows A to D sends the machine to a reject state $q_R$. The symbol written and the move on that last step do not matter. With that, the machine is
+These notes follow the usual convention: every Halt cell in rows A to D sends the machine to a reject state $q_R$. On that last move the machine writes the symbol it read back and moves R, so the tapes in the traces show the head one cell to the right. With that, the machine is
 
 $$
 M = (\{A, B, C, D, E, q_R\},\ \{a, b\},\ \{a, b, X, Y, \sqcup\},\ \delta,\ A,\ E,\ q_R)
@@ -323,7 +323,7 @@ A correct machine must also say no to every string outside the language. Two kin
 | 5 | C | 0 | X | A, X, R | $X\underline{a}Y$ | round 1 ends |
 | 6 | A | 1 | a | B, X, R | $XX\underline{Y}$ | round 2: mark the second a |
 | 7 | B | 2 | Y | B, Y, R | $XXY\underline{\sqcup}$ | skip the Y |
-| 8 | B | 3 | $\sqcup$ | Halt | $XXY\underline{\sqcup}$ | no b for the second a: reject |
+| 8 | B | 3 | $\sqcup$ | Halt | $XXY\sqcup\underline{\sqcup}$ | no b for the second a: reject |
 
 **(b) The input $abab$.** Move 4 is the first time A reads a Y after only one round, and move 5 is the first time D meets an $a$.
 
@@ -333,7 +333,7 @@ A correct machine must also say no to every string outside the language. Two kin
 | 2 | B | 1 | b | C, Y, L | $\underline{X}Yab$ | mark the b, turn back |
 | 3 | C | 0 | X | A, X, R | $X\underline{Y}ab$ | round 1 ends |
 | 4 | A | 1 | Y | D, Y, R | $XY\underline{a}b$ | A sees Y: start the check |
-| 5 | D | 2 | a | Halt | $XY\underline{a}b$ | an a after the b's: reject |
+| 5 | D | 2 | a | Halt | $XYa\underline{b}$ | an a after the b's: reject |
 
 **Check.**
 
@@ -381,11 +381,11 @@ A Halt cell rejects, and E accepts. Inputs: (a) $abb$, (b) $ba$, each starting i
 | 2 | B | 1 | b | C, Y, L | $\underline{X}Yb$ | pair it with the first b |
 | 3 | C | 0 | X | A, X, R | $X\underline{Y}b$ | round 1 ends |
 | 4 | A | 1 | Y | D, Y, R | $XY\underline{b}$ | no a left: start the check |
-| 5 | D | 2 | b | Halt | $XY\underline{b}$ | an unmarked b is left: reject |
+| 5 | D | 2 | b | Halt | $XYb\underline{\sqcup}$ | an unmarked b is left: reject |
 
 The run stops in move 5 at row D, column b.
 
-**(b) The input $ba$.** Move 1: A reads $b$ in cell 0. Row A, column b says Halt, so the machine rejects at once, with the tape unchanged.
+**(b) The input $ba$.** Move 1: A reads $b$ in cell 0. Row A, column b says Halt, so the machine rejects at once. The tape is unchanged, and the head ends on cell 1.
 
 **Check.**
 

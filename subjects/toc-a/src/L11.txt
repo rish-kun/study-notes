@@ -1,0 +1,166 @@
+CS F351 Theory of Computation
+        Non-Regular Languages
+
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Weak Points of Finite Automaton (FA)
+
+
+    Every language is not regular.
+
+     • There exists some non-regular languages as well.
+
+    Non-regular languages cannot be recognized
+    by FA
+
+
+2                          CS F351 Theory of Computation
+    Pumping Lemma for Regular Languages
+
+     Technique for proving nonregularity comes from a theorem
+     about regular languages, traditionally called the pumping
+     lemma.
+
+
+
+     This theorem states that all regular languages have                         the
+     following special property:
+
+       • Each string contains a section that can be repeated any number of times with
+         the resulting string remaining in the language.
+
+3   8/30/2026
+    Pumping Lemma for Regular Languages…
+    Statement of Theorem: If L is a regular language, then there
+    exists a constant p such that for every string w ∈ L s.t. |w| ≥ p
+    there exists a partition of w in strings x, y, and z s.t. w = xyz such
+    that
+    • |y| > 0,
+    • |xy| ≤ p, and
+    • for all i ≥ 0 we have xyiz ∈ L.
+
+
+
+
+4                           CS F351 Theory of Computation
+    Contrapositive form of Pumping Lemma
+    • Let L  * if
+    •  p  0,
+    •  w  L s.t. |w|  p
+    • s.t.  partitions w = xyz where
+       • |xy|  p and |y| > 0
+    •  i  0 s.t. xyiz  L
+    • Then L is not regular.
+
+
+
+
+5                               CS F351 Theory of Computation
+    Contrapositive form of Pumping Lemma
+    • Let L  * if
+    •  p  0,                        {opponent move}
+    •  w  L s.t. |w|  p            {your move}
+    • s.t.  partitions w = xyz where {opponent move}
+       • |xy|  p and |y| > 0
+    •  i  0 s.t. xyiz  L                 {your move}
+    • Then L is not regular.
+
+
+
+
+6                               CS F351 Theory of Computation
+    Example
+    Prove that the language L1 = {0n1n| n  0} is not regular.
+    Proof: Given p  0
+    Choose w = 0p1p
+    Now, given a partition
+    w=xyz where |xy|  p and |y| > 0
+    Note that x and y consist only of 0’s.
+    Choose i = 0
+    xy0z = xz = 0r1p where r = p - |y|  p
+    Hence, xy0z L1, Therefore, L is not regular.
+
+7                             CS F351 Theory of Computation
+    More Examples
+    Prove that the language L2 = {albmcn| l+mn} is not regular.
+    Proof: Given p
+    Choose w = apbpc2p
+    Now, given a partition
+    w=xyz where |xy|  p and |y| > 0
+    We have y = at for some t  0
+    Choose i = 2
+    xy2z = ap+tbpc2p which implies |a|+|b|>|c|
+    Hence, xy2z L2, Therefore, L is not regular.
+
+8                               CS F351 Theory of Computation
+    More Examples
+    Prove that the language L3 = {w ∈ {0, 1}*| # of 0’s in w = # of 1’s in w
+    } is not regular.
+    L(0*1*) ∩ L3 = L1
+    If L3 is regular which implies L1 is regular (which is contradiction)
+    Hence, L3 is not regular
+
+
+
+
+9   8/30/2026
+     Revisited Pumping Lemma
+     If L is a regular language, then there exists a constant p such that for
+     every string w ∈ L s.t. |w| ≥ p there exists a partition of w in
+     strings x, y, and z s.t. w = xyz such that
+     • |y| > 0,
+     • |xy| ≤ p, and
+     • for all i ≥ 0 we have that xyiz ∈ L.
+
+
+
+
+                      CS F351 Theory of Computation
+10
+     Proof of Pumping Lemma
+     Let D = (Q, , , q0, F) be a DFA for L.
+     Set p = |Q|
+
+
+
+     Given w L s.t. |w|  p,  a sequence of states q0, q1, q2, ------ qt s.t. t  p and qt  F
+
+     By pigeonhole principle,  m, n  0 s.t. 0  m < n  t and qm = qn
+     Set x = String from q0 to qm
+     y = String on the loop
+     z = Remaining String
+     Hence, i, xyiz L
+
+11                                          CS F351 Theory of Computation
+     Proof of Pumping Lemma
+
+
+     In other words, the DFA traverses from q0 to qm on x,
+     traverses from qm to qn (qn is the same as qm) on y and then
+     proceeds to qt .
+      • Since m < n therefore |y| > 0.
+
+
+     Now for all i ≥ 0, δ(q0, xyi ) = qm, as the automaton loops on
+     the state qm on the string y.
+
+      • Therefore δ(q0, xyiz) = qt and hence, xyi z ∈ L.
+
+12                                 CS F351 Theory of Computation
+     More Examples
+     Prove that the language L4 = {0p| p is a prime} is not regular.
+     Proof: Given q
+     Choose w = 0r where r is prime and |w| ≥ q
+     Now, given a partition
+     w = xyz where |y| = t
+     We have y = 0t for some t  0
+     Choose i = r + 1
+     xyiz = 0r+(i-1)t which implies r + rt = r (1 + t) not a prime
+     Hence, xyiz L4, Therefore, L is not regular.
+
+13                               CS F351 Theory of Computation
+

@@ -717,6 +717,11 @@ const lower = (n: N): N => {
   ok(s === 'Before.\n\n$$\nx^2\n$$\nAfter.', 'a display block on its own lines', JSON.stringify(s));
   const err = h('div', { class: 'math-block', 'aria-label': '\\bad{x}' }, [h('span', { class: 'katex-error', title: 'ParseError' }, ['\\bad{x}'])]);
   ok(serialise(frag(err)) === '$$\n\\bad{x}\n$$', 'a formula KaTeX could not draw: its TeX');
+  // since TOC C QA round 2 the aria-label is plain words and the TeX is in data-tex
+  const err2 = h('div', { class: 'math-block', role: 'math', 'aria-label': 'x <= y', 'data-tex': '\\bad{x} \\le y' }, [h('span', { class: 'katex-error', title: 'ParseError' }, ['\\bad{x} \\le y'])]);
+  ok(serialise(frag(err2)) === '$$\n\\bad{x} \\le y\n$$', 'a formula KaTeX could not draw: the TeX of data-tex, not the plain aria-label', serialise(frag(err2)));
+  const blk2 = lower(h('div', { class: 'math-block', role: 'math', 'aria-label': 'x squared', 'data-tex': 'x^2' }, [h('span', { class: 'katex-display' }, [katex('x^2', 'x2')])]));
+  ok(serialise(frag(blk2)) === '$$\nx^2\n$$', 'a drawn display formula: the TeX of its annotation', serialise(frag(blk2)));
 }
 {
   const list = h('ul', [h('li', ['first ', h('strong', ['bold'])]), h('li', ['second', h('ul', [h('li', ['nested'])])]), h('li', ['third'])]);

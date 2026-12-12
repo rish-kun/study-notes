@@ -1,0 +1,327 @@
+{
+ "source": "L8-page_replacement.pdf",
+ "page": 28,
+ "raw": "                           Fixed Allocation\n\n Equal allocation \u2013 e.g., if 100 frames and 5 processes,\n  give each 20 pages.\n Proportional allocation \u2013 Allocate according to the size of\n  process.\n#& =!-)1,!#\" !0$#',--!$&\n\" = \" #&\n! =!(#(%&!*.+/,$ !#\" !\"$%+,-\n                         #\n%& =!%&&#'%()#*!\"#$!$& = & ! !\n                         \"\n                                 m = 64\n                                 s1i = 10\n                                 s2 = 127\n                                      10\n                                 a1 =     ´ 64 » 5\n                                     137\n                                      127\n                                 a2 =     ´ 64 » 59\n                                      137\n\f",
+ "runs": [
+  {
+   "font": "Helvetica",
+   "text": "Fixed Allocation"
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "Equal allocation \u2013 e.g., if 100 frames and 5 processes, "
+  },
+  {
+   "font": "Helvetica",
+   "text": "give each 20 pages."
+  },
+  {
+   "font": "MonotypeSorts",
+   "text": ""
+  },
+  {
+   "font": "Helvetica",
+   "text": "Proportional allocation \u2013 Allocate according to the size of "
+  },
+  {
+   "font": "Helvetica",
+   "text": "process."
+  },
+  {
+   "font": "Arial",
+   "text": "!"
+  },
+  {
+   "font": "Arial",
+   "text": "\""
+  },
+  {
+   "font": "Arial",
+   "text": "#"
+  },
+  {
+   "font": "Arial",
+   "text": "$"
+  },
+  {
+   "font": "Arial",
+   "text": "%"
+  },
+  {
+   "font": "Arial",
+   "text": "!"
+  },
+  {
+   "font": "Arial",
+   "text": "#"
+  },
+  {
+   "font": "Arial",
+   "text": "\""
+  },
+  {
+   "font": "Arial",
+   "text": "$"
+  },
+  {
+   "font": "Arial",
+   "text": "#"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "Arial",
+   "text": "&"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "!"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "\""
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "\"#$"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "%&&#'%()#*"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "\"$%+,-"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "#\""
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "*.+/,$"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "(#(%&"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "0$#',--"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "#\""
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "-)1,"
+  },
+  {
+   "font": "ArialMT",
+   "text": "!"
+  },
+  {
+   "font": "ArialMT",
+   "text": "59"
+  },
+  {
+   "font": "ArialMT",
+   "text": "64"
+  },
+  {
+   "font": "ArialMT",
+   "text": "137"
+  },
+  {
+   "font": "ArialMT",
+   "text": "127"
+  },
+  {
+   "font": "ArialMT",
+   "text": "5"
+  },
+  {
+   "font": "ArialMT",
+   "text": "64"
+  },
+  {
+   "font": "ArialMT",
+   "text": "137"
+  },
+  {
+   "font": "ArialMT",
+   "text": "10"
+  },
+  {
+   "font": "ArialMT",
+   "text": "127"
+  },
+  {
+   "font": "ArialMT",
+   "text": "10"
+  },
+  {
+   "font": "ArialMT",
+   "text": "64"
+  },
+  {
+   "font": "ArialMT",
+   "text": "2"
+  },
+  {
+   "font": "ArialMT",
+   "text": "1"
+  },
+  {
+   "font": "ArialMT",
+   "text": "2"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "»"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "´"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "»"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "´"
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "SymbolMT",
+   "text": "="
+  },
+  {
+   "font": "Arial",
+   "text": "a"
+  },
+  {
+   "font": "Arial",
+   "text": "a"
+  },
+  {
+   "font": "Arial",
+   "text": "s"
+  },
+  {
+   "font": "Arial",
+   "text": "s"
+  },
+  {
+   "font": "Arial",
+   "text": "1"
+  },
+  {
+   "font": "Arial",
+   "text": "m"
+  },
+  {
+   "font": "Arial",
+   "text": "i"
+  }
+ ]
+}

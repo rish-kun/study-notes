@@ -1,0 +1,91 @@
+% Diagrams-only source for part8 (Lecture 11, Non-Regular Languages).
+% Notes text lives only in web-content/part8.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l11-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part8
+% Check the TikZ alone with: tex/build-part.sh part8
+
+\begin{diagram}{l11-loop-path}{The proof of Slide 11: the walk of the DFA on $w = xyz$. $x$ leads from $q_0$ to $q_m$, $y$ goes round a loop back to $q_n = q_m$, and $z$ leads on to the accept state $q_t$. The repeat is found among the first $p + 1$ states, so $|xy| \le p$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=1.0cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  bx/.style={draw=ink, fill=white, line width=0.6pt, minimum width=0.9cm, minimum height=0.6cm, inner sep=1pt},
+  rp/.style={bx, draw=amber, fill=amberlight},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (s) at (0,0) {$q_0$};
+  \node[st, draw=amber, fill=amberlight, minimum size=1.7cm] (m) at (4,0) {$q_m = q_n$};
+  \node[acc] (t) at (8,0) {$q_t$};
+  \draw[->, line width=0.7pt] (-1.2,0) -- (s);
+  \draw[->, accent, line width=1.1pt] (s) -- node[lb, above] {$x$} (m);
+  \draw[->, amber, line width=1.1pt] (m) to[out=60, in=120, looseness=5] node[lb, above] {$y$} (m);
+  \draw[->, okgreen, line width=1.1pt] (m) -- node[lb, above] {$z$} (t);
+  \foreach \x/\t/\s in {0/q_0/bx, 1/\cdots/bx, 2/q_m/rp, 3/\cdots/bx, 4/q_n/rp, 5/\cdots/bx, 6/q_p/bx, 7/\cdots/bx, 8/q_t/bx} {
+    \node[\s] at (\x,-2.4) {$\t$};
+  }
+  \draw[muted, line width=0.9pt] (-0.45,-1.85) -- (-0.45,-1.7) -- (6.45,-1.7) -- (6.45,-1.85);
+  \node[muted, anchor=south] at (3,-1.7) {the first $p + 1$ states: the repeat is found here};
+  \draw[accent, line width=1pt] (-0.45,-2.9) -- (-0.45,-3.05) -- (1.95,-3.05) -- (1.95,-2.9);
+  \node[accent, anchor=north] at (0.75,-3.1) {$x$};
+  \draw[amber, line width=1pt] (2.05,-2.9) -- (2.05,-3.05) -- (3.95,-3.05) -- (3.95,-2.9);
+  \node[amber, anchor=north] at (3,-3.1) {$y$};
+  \draw[okgreen, line width=1pt] (4.05,-2.9) -- (4.05,-3.05) -- (8.45,-3.05) -- (8.45,-2.9);
+  \node[okgreen, anchor=north] at (6.25,-3.1) {$z$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l11-game}{The contrapositive as a game (Slide 6): the opponent picks $p$, you pick $w$, the opponent picks the split, you pick $i$. You win, and $L$ is not regular, if $xy^iz \notin L$ for every possible move of the opponent.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  op/.style={draw=warnred, fill=warnlight, line width=0.8pt, rounded corners=2pt, text width=5.6cm, align=left, inner sep=4pt},
+  me/.style={draw=okgreen, fill=oklight, line width=0.8pt, rounded corners=2pt, text width=5.6cm, align=left, inner sep=4pt},
+  ar/.style={->, line width=0.8pt, ink}]
+  \node[font=\sffamily\bfseries\small, warnred] at (0,1.1) {opponent};
+  \node[font=\sffamily\bfseries\small, okgreen] at (6.8,1.1) {you};
+  \node[op] (a) at (0,0) {1. Picks a number $p \ge 0$ (for all $p$).};
+  \node[me] (b) at (6.8,-1.3) {2. Pick a string $w \in L$ with $|w| \ge p$ (there exists $w$).};
+  \node[op] (c) at (0,-2.6) {3. Splits $w = xyz$ with $|xy| \le p$ and $|y| > 0$ (for all splits).};
+  \node[me] (d) at (6.8,-3.9) {4. Pick $i \ge 0$ with $xy^iz \notin L$ (there exists $i$).};
+  \draw[ar] (a.east) -| (b.north);
+  \draw[ar] (b.west) -| (c.north);
+  \draw[ar] (c.east) -| (d.north);
+  \node[draw=ink, fill=fillgray, line width=0.8pt, rounded corners=2pt, align=center, inner sep=4pt] (w) at (3.4,-5.4) {You win against every move of the opponent: $L$ is not regular.};
+  \draw[ar] (d.south) -- (d.south |- w.north);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l11-split}{The split of $w = 0^p1^p$ (Slide 7): $|xy| \le p$ puts $x$ and $y$ inside the first $p$ symbols, which are all 0s. Deleting $y$ ($i = 0$) leaves fewer 0s than 1s.}
+\begin{tikzpicture}[font=\sffamily\small,
+  zc/.style={draw=accent, fill=accentlight, line width=0.6pt, minimum width=0.6cm, minimum height=0.6cm, inner sep=0pt},
+  zy/.style={draw=amber, fill=amberlight, line width=0.9pt, minimum width=0.6cm, minimum height=0.6cm, inner sep=0pt},
+  oc/.style={draw=muted, fill=fillgray, line width=0.6pt, minimum width=0.6cm, minimum height=0.6cm, inner sep=0pt}]
+  \node[anchor=east] at (-0.5,0) {$w$};
+  \foreach \i in {0,1,4,5} { \node[zc] at (0.6*\i,0) {0}; }
+  \foreach \i in {2,3} { \node[zy] at (0.6*\i,0) {0}; }
+  \foreach \i in {6,...,11} { \node[oc] at (0.6*\i,0) {1}; }
+  \draw[ink, line width=0.8pt] (-0.3,0.45) -- (-0.3,0.6) -- (3.3,0.6) -- (3.3,0.45);
+  \node[anchor=south] at (1.5,0.6) {the first $p$ symbols: all 0s};
+  \draw[accent, line width=0.9pt] (-0.27,-0.42) -- (0.87,-0.42);
+  \draw[amber, line width=0.9pt] (0.93,-0.42) -- (2.07,-0.42);
+  \draw[okgreen, line width=0.9pt] (2.13,-0.42) -- (6.87,-0.42);
+  \node[accent, anchor=north] at (0.3,-0.45) {$x$};
+  \node[amber, anchor=north] at (1.5,-0.45) {$y = 0^t$};
+  \node[okgreen, anchor=north] at (4.5,-0.45) {$z$};
+  \node[anchor=east] at (-0.5,-1.6) {$xz$};
+  \foreach \i in {0,...,3} { \node[zc] at (0.6*\i,-1.6) {0}; }
+  \foreach \i in {4,...,9} { \node[oc] at (0.6*\i,-1.6) {1}; }
+  \node[anchor=west] at (6.2,-1.6) {$0^{p-t}1^p$: fewer 0s than 1s};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l11-closure}{The closure argument of Slide 9: if $L_3$ were regular, then $L(0^*1^*) \cap L_3 = L_1$ would be regular too, but $L_1$ is not regular.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  bxs/.style={line width=0.8pt, rounded corners=2pt, align=center, inner sep=5pt},
+  ar/.style={->, line width=0.8pt, ink}]
+  \node[bxs, draw=okgreen, fill=oklight] (r) at (0,1) {$L(0^*1^*)$\\regular};
+  \node[bxs, draw=amber, fill=amberlight] (a) at (0,-1) {$L_3$\\assumed regular};
+  \node[bxs, draw=ink, fill=fillgray] (i) at (3.6,0) {$\cap$\\would be regular};
+  \node[bxs, draw=warnred, fill=warnlight] (l) at (8.0,0) {$L_1 = \{0^n1^n\}$\\not regular (Slide 7)};
+  \draw[ar] (r.east) -- (i); \draw[ar] (a.east) -- (i);
+  \draw[ar] (i) -- node[above=2pt] {equals} (l);
+  \draw[->, warnred, line width=0.8pt, dashed] (l.south) to[out=-110, in=-20] node[below, font=\sffamily\small] {contradiction} (a.east);
+\end{tikzpicture}
+\end{diagram}

@@ -1,0 +1,707 @@
+/* study.css: owned by WP-E2. Overrides and new rules, loaded after the frozen styles.css.
+   Self test (grade mark, grade row), solution reveal motion, Practice tools,
+   the Revise view. Colours come from the shared tokens, so both themes work. */
+
+/* ------------------------------------------------------------ grade mark */
+
+.grade-mark {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  overflow: visible;
+}
+.grade-mark.is-none {
+  color: var(--text-muted);
+}
+.grade-mark.is-again {
+  color: var(--amber);
+}
+.grade-mark.is-got {
+  color: var(--ok);
+}
+.grade-mark .grade-tick {
+  stroke: var(--surface);
+}
+
+/* the ring beside "Question N" is now the state mark */
+.qa-q .callout-kind.has-mark::before {
+  content: none;
+  display: none;
+}
+.qa-q .qa-mark {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.45em; /* CC3 */
+  vertical-align: -0.2em;
+  transition: color var(--dur-2) var(--ease-std);
+}
+
+/* -------------------------------------------------------- solution reveal
+   The solution stays in the DOM. Closed: hidden (display none, so search
+   highlighting skips it and print can force it open). Opening and closing
+   from the card's own button animate the row height and opacity. */
+
+.sol-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-std);
+}
+.sol-reveal.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.sol-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.sol-reveal.is-settled > .sol-reveal-inner {
+  overflow: visible;
+}
+.sol-reveal .sol-body {
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------- grade row */
+
+.qa-grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0.65em 1.2em;
+  border-top: 1px solid color-mix(in srgb, var(--ok) 22%, var(--border));
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: 0.86em; /* QS4 */
+  line-height: 1.3;
+}
+.qa > .qa-s:last-child .qa-grade {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.qa-grade-label {
+  margin-right: 6px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.grade-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: var(--ctl-h-sm); /* QS4 */
+  padding: 4px 12px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1em;
+  font-weight: 600;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.grade-btn:hover {
+  background: var(--surface-2);
+}
+.grade-btn .grade-mark {
+  width: 1.1em;
+  height: 1.1em;
+}
+.grade-btn:not([aria-pressed='true']) .grade-mark {
+  opacity: 0.75;
+}
+.grade-got[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+  background: var(--ok-soft);
+  color: color-mix(in srgb, var(--ok) 78%, var(--text));
+}
+.grade-again[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--amber) 60%, var(--border));
+  background: var(--amber-soft);
+  color: color-mix(in srgb, var(--amber) 78%, var(--text));
+}
+
+/* ------------------------------------------------------- practice tools */
+
+.pr-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 28px;
+  margin-top: 1.5em;
+  font-family: var(--font-ui);
+}
+.pr-score-text {
+  color: var(--text-muted);
+  font-size: 0.84em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.pr-score-lec {
+  color: var(--text);
+  font-weight: 600;
+}
+.pr-bar {
+  display: flex;
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+}
+.pr-bar > span {
+  flex: none;
+  height: 100%;
+  transition: width var(--dur-3) var(--ease-out);
+}
+.pr-bar-got {
+  background: var(--ok);
+}
+.pr-bar-again {
+  background: var(--amber);
+}
+
+.pr-filters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 1.5em;
+  font-family: var(--font-ui);
+}
+.pr-filter-label {
+  color: var(--text-muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+.pr-filters > .seg {
+  justify-self: start;
+  flex-wrap: wrap;
+}
+.pr-filters .seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 7px; /* PR4: no orphan lecture on a second row (6px if a long lecture label still wraps) */
+}
+.pr-status .grade-mark {
+  width: 0.95em;
+  height: 0.95em;
+}
+.pr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* the chip row can wrap to several lines: its label sits beside the first
+   line (a chip is 28px tall), not in the middle of the block */
+.pr-filters > .pr-filter-label-top {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+.pr-chips-hint {
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.pr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ctl-h-sm); /* PR5 */
+  padding: 2px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std),
+    color var(--dur-1) var(--ease-std);
+}
+.pr-chip:hover {
+  color: var(--text);
+}
+.pr-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 75%, var(--text));
+}
+.pr-count {
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 1.4em;
+  font-family: var(--font-ui);
+}
+.pr-btn {
+  min-height: var(--ctl-h); /* PR5 */
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-ui);
+  font-weight: 600;
+  transition:
+    background-color var(--dur-1) var(--ease-std),
+    border-color var(--dur-1) var(--ease-std);
+}
+.pr-btn:hover {
+  background: var(--surface-2);
+}
+.pr-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.pr-btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+.pr-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pr-btn-primary:disabled:hover {
+  background: var(--accent);
+}
+.pr-btn-danger {
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: var(--warn-soft);
+  color: color-mix(in srgb, var(--warn) 80%, var(--text));
+}
+.pr-btn-danger:hover {
+  background: color-mix(in srgb, var(--warn) 18%, var(--warn-soft));
+}
+.pr-reset {
+  color: var(--text-muted);
+}
+.pr-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: var(--t-ui);
+}
+
+.pr-notes > .pr-stale {
+  margin-top: 2em;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+}
+
+/* --------------------------------------------------------------- revise
+   The view shares the reading grid of the notes and Practice (the frozen
+   stylesheet scopes those rules to .article and .practice). */
+
+.revise {
+  --measure: calc(35 * var(--fs-body));
+  --card-w: calc(56 * var(--fs-body));
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.revise [id] {
+  scroll-margin-top: calc(var(--topbar-h) + 22px);
+}
+:where(.revise) p {
+  margin-block: 0;
+}
+:where(.revise) :is(.callout, .explain, li) > * + * {
+  margin-top: 0.8em;
+}
+:where(.revise) :is(ul, ol) {
+  margin-block: 0;
+  padding-left: 1.5em;
+}
+:where(.revise) li + li,
+:where(.revise) li > :is(ul, ol) {
+  margin-top: 0.42em;
+}
+:where(.revise) li::marker {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.88em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+:where(.revise) code {
+  padding: 0.1em 0.34em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-variant-numeric: lining-nums;
+  overflow-wrap: anywhere;
+}
+.revise .flow > .rv-item {
+  max-width: var(--card-w);
+}
+.revise .flow > .rv-item,
+.revise .flow > .rv-item + * {
+  margin-top: 1.6em;
+}
+.revise .flow > .practice-chapter + .rv-item {
+  margin-top: 1.1em;
+}
+@media screen {
+  .revise {
+    container: read / inline-size;
+    --fs: var(--fs-body);
+  }
+  .revise .flow > .rv-item {
+    max-width: var(--g);
+    margin-left: var(--ml-wide);
+  }
+}
+
+.rv-chip-dot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 2px;
+  background: var(--c, var(--accent));
+}
+.rv-chip-recap {
+  --c: var(--ok);
+}
+.rv-chip-formula {
+  --c: var(--violet);
+}
+.rv-chip-formula .rv-chip-dot {
+  transform: rotate(45deg) scale(0.9);
+}
+.rv-chip-trap {
+  --c: var(--warn);
+}
+.rv-chip-trap .rv-chip-dot {
+  border-radius: 50%;
+}
+.rv-chip-keyidea {
+  --c: var(--accent);
+}
+.rv-chip-figure {
+  --c: var(--text-muted);
+}
+/* a small landscape frame, like a figure card */
+.rv-chip-figure .rv-chip-dot {
+  width: 0.78em;
+  height: 0.52em;
+  border-radius: 1.5px;
+}
+.rv-chip[aria-pressed='false'] .rv-chip-dot {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+
+.rv-answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.rv-answers .switch:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rv-hint {
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.rv-source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 0.5em;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+.rv-sec {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-context {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rv-context::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.rv-context:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* Revise figures (Figure.tsx, revise): the note is a closed band under the
+   caption bar, opened by its own row (the solution toggle's pattern, in the
+   note's accent). */
+.fig-group.rv-fig[data-layout] > .rv-explain {
+  padding: 0;
+}
+.fig-group.rv-fig[data-layout] > .rv-explain > * {
+  max-width: none;
+  margin: 0;
+}
+.rv-explain-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5em 1.4em;
+  border-radius: 0 0 var(--radius) var(--radius);
+  color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  font-family: var(--font-ui);
+  font-size: 0.86em;
+  font-weight: 700;
+  text-align: left;
+}
+.rv-explain-toggle:hover {
+  background: var(--accent-soft);
+}
+.rv-explain.is-open > .rv-explain-toggle {
+  border-radius: 0;
+}
+.rv-explain.is-open .sol-caret {
+  transform: translateY(15%) rotate(-135deg);
+}
+.rv-explain-body {
+  padding: 0 1.4em 1.15em;
+}
+.rv-explain-body > * {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.rv-explain-body > * + * {
+  margin-top: 0.8em;
+}
+/* a graph not drawn yet (off screen): about the height it will have */
+.gr-wait {
+  min-height: 30em;
+  background: var(--g-surface, var(--paper));
+}
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .revise,
+  .qa-grade,
+  .pr-scores,
+  .pr-filters,
+  .pr-actions {
+    display: none !important;
+  }
+  /* print shows every solution, open or not */
+  .sol-reveal,
+  .sol-reveal[hidden] {
+    display: grid !important;
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+  }
+  .sol-reveal-inner {
+    overflow: visible !important;
+  }
+  .sol-reveal .sol-body {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+
+/* ------------------------------------- UX round 1, Engineer 2: practice
+   The review queue first (Next to review with its due count), then the
+   per lecture progress folded into a one line disclosure. */
+
+.pr-queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 1.4em;
+  font-family: var(--font-ui);
+}
+.pr-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.pr-due .grade-mark {
+  width: 0.95em;
+  height: 0.95em;
+}
+.pr-progress {
+  margin-top: 1.3em;
+  font-family: var(--font-ui);
+}
+.pr-progress > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-size: var(--t-ui);
+  cursor: pointer;
+  list-style: none;
+}
+.pr-progress > summary::-webkit-details-marker {
+  display: none;
+}
+.pr-progress > summary::before {
+  content: '';
+  align-self: center;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-1) var(--ease-std);
+}
+.pr-progress[open] > summary::before {
+  transform: rotate(45deg);
+}
+.pr-progress > summary:hover {
+  color: var(--text);
+}
+.pr-progress-title {
+  color: var(--text);
+  font-weight: 600;
+}
+.pr-progress-sum {
+  font-variant-numeric: tabular-nums;
+}
+.pr-progress > .pr-scores {
+  margin-top: 0.9em;
+}
+
+@media print {
+  .pr-queue,
+  .pr-progress {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------- UX round 3, Engineer 2: Revise
+   Recall order: the two parts of the feed with answers hidden. */
+
+.rv-phase {
+  margin-top: 2.2em;
+  font-family: var(--font-ui);
+}
+.rv-phase-after {
+  margin-top: 3em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--border);
+}
+.rv-phase-title {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.rv-phase-note {
+  margin-top: 0.2em;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+@media print {
+  .rv-phase {
+    display: none;
+  }
+}
+
+/* ------------------------------------- UX round 3, Engineer 2: queue
+   PR1 (finesse): the running queue reports from the top bar (Practice.tsx
+   QueueChip). Only the finished block stays, at the end of the list, in the
+   flow, with the standard card look. */
+
+.pr-queuebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 1.6em;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--t-ui);
+  font-variant-numeric: tabular-nums;
+}
+.flow > .pr-queuebar {
+  max-width: var(--card-w);
+}
+.pr-queuebar-text strong {
+  margin-right: 0.35em;
+}
+.pr-queuebar.is-done {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+}
+@media print {
+  .pr-queuebar {
+    display: none;
+  }
+}
+
+/* ------------------------------------- UX round 4, Engineer 2: Revise
+   The jumps between Recall and Check sit beside each part's title. */
+
+.rv-phase-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.rv-phase-jump {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.rv-phase-jump:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.rv-phase:focus {
+  outline: none;
+}
+.rv-phase:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}

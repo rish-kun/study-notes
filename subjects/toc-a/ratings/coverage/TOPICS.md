@@ -1,0 +1,20 @@
+# Topic matrix
+
+Generated 2026-12-12 by `node web-app/scripts/slide-audit.ts` from `web-content/topics.json`. Read this first: an unclaimed topic is a hole no per-slide check can see. Flags: `unclaimed` no section claims it; `no source` no slide or notes page of its unit matches its words (it needs the textbook chapter or a user decision); `thin` claimed, but under 40% of its words occur in the claiming sections; `no question` weight at or above the median and no question in its sections.
+
+| Topic | Text | Unit | Weight | Best source pages | Sections | Words found | Questions | Flag |
+|---|---|---|---|---|---|---|---|---|
+| t01 | Computation, computational models and automata; basic terminology: symbol, alphabet, string, length, language, Sigma star |  |  | L1-9 38%, L1-12 38%, L1-10 31% | l1-basic-notation, l1-fa-informal, l1-introduction | 85% | 0 |  |
+| t02 | Deterministic finite automata: formal definition, computation, acceptance, language of a DFA, designing DFAs |  |  | L1-11 45%, L1-14 36%, L4-5 36% | l1-acceptance, l1-computation, l1-designing-dfas, l1-determinism, l1-dfa-formal-definition, l1-regular-languages | 82% | 0 |  |
+| t03 | Complement of a language and the complement DFA |  |  | L1-21 100%, L1-13 67%, L1-14 67% | l1-complement-dfa | 100% | 6 |  |
+| t04 | Non-deterministic finite automata: formal definition, computation and acceptance, designing NFAs |  |  | L4-5 50%, L4-7 50%, L1-11 40% | l4-abc-nfa, l4-acceptance, l4-computation-tree, l4-design, l4-nfa-formal-definition, l4-nondeterminism, l4-questions | 70% | 8 |  |
+| t05 | Equivalence of NFA and DFA: subset construction |  |  | L5-2 100%, L5-6 80%, L10-2 80% | l5-building, l5-dfa-is-nfa, l5-formal, l5-questions, l5-set-of-states, l5-subset-construction | 100% | 5 |  |
+| t06 | NFA with epsilon (null) moves and conversion of an epsilon NFA to a DFA |  |  | L5-3 50%, L10-2 50%, L1-16 33% | l5-closure-def, l5-epsilon-closure, l5-new-rule, l5-practice, l5-questions, l5-sipser-example | 67% | 7 |  |
+| t07 | Regular operations and regular expressions: formal definition, notation, designing regular expressions |  |  | L6-4 57%, L6-3 43%, L6-6 43% | l6-email, l6-precedence, l6-re-examples, l6-re-formal-definition, l6-re-intro, l6-regular-operations, l6-shorthands | 71% | 9 |  |
+| t08 | Algebraic identities of regular expressions |  |  | L6-3 75%, L6-8 75%, L10-2 75% | l6-re-identities | 50% | 0 |  |
+| t09 | Converting a regular expression to an NFA |  |  | L7-3 100%, L7-14 75%, L7-15 75% | l7-base-cases, l7-concatenation, l7-example-aba, l7-example-abua, l7-plus, l7-re-to-nfa, l7-star, l7-union | 75% | 0 |  |
+| t10 | Converting a DFA to a regular expression through a generalized NFA (state elimination) |  |  | L7-29 67%, L7-16 56%, L7-17 56% | l7-dfa-to-re, l7-example-odd, l7-example-pq, l7-gnfa, l7-gnfa-definition, l7-rip, l7-special-form, l7-stages, l7-state-elimination | 89% | 0 |  |
+| t11 | Closure properties of regular languages: union, concatenation, star, complement, intersection, difference, reversal, homomorphism |  |  | L10-2 75%, L9-11 58%, L6-6 50% | l9-closure-meaning, l9-closure-regular-operations, l9-complement, l9-complement-intersection, l9-concatenation, l9-difference, l9-homomorphism, l9-intersection, l9-reversal-homomorphism, l9-reversal-nfa, l9-star, l9-subset, l9-union | 100% | 0 |  |
+| t12 | DFA minimization: state equivalence, distinguishable states, k equivalence and the equivalence class algorithm |  |  | L10-16 71%, L10-17 71%, L10-11 57% | l10-eight-state, l10-minimization-algorithm, l10-state-equivalence | 100% | 6 |  |
+| t13 | Non-regular languages: pumping lemma for regular languages, its proof and its contrapositive use |  |  | L11-3 57%, L11-4 57%, L11-5 57% | l11-albmcn, l11-equal-count, l11-non-regular-proofs, l11-primes, l11-pumping-lemma, l11-zero-n-one-n | 100% | 0 |  |
+| t45 | Infinite sets, proof techniques and closures (handout L2, L3; Lewis and Papadimitriou 1.4 to 1.6) |  |  | L9-3 20%, L9-4 20%, L9-5 20% | l1-infinite-sets-proofs-closures | 70% | 4 | no source |

@@ -1,0 +1,446 @@
+CS F351 Theory of Computation
+Regular Expressions and its Equivalence with FA
+
+
+
+        Instructor: Shashank Gupta
+        Dept. of CSIS
+        email: shashank.gupta@pilani.bits-pilani.ac.in
+        Profile Web Page Link
+    Regular Expressions (REs) and Regular Languages
+
+
+
+     Theorem: A language L is regular if and only if
+       • L = L(R) for some regular expression R.
+
+     REs are equivalent in power to NFAs/DFAs.
+
+
+
+2   8/21/2026
+    Converting RE to NFA
+
+     Given a regular expression, we will convert it
+     into a NFA N such that L(R) = L(N).
+
+
+     We will give a case-based analysis based on
+     the inductive definition of REs.
+
+
+3   8/21/2026
+    Case 1
+    • R =  then L(R) = ∅, and the following NFA recognizes L(R).
+
+
+
+
+      Formally, N = {q}, Σ, δ, q, ∅ , where δ(r,b) = ∅ for any r and b.
+
+
+
+
+                        CS F351 Theory of Computation
+4
+    Case 2
+    • R =  Then L(R)= {},and the following NFA recognizes L(R)
+
+
+
+
+      Formally, N = {q1}, Σ, δ, q1, {q1} , where δ(r ,b) = ∅ for any r and b.
+
+
+
+
+                       CS F351 Theory of Computation
+5
+    Case 3
+    • R = a for some a ∈ Σ. Then L(R) = {a}, and the following NFA
+      recognizes L(R).
+
+
+
+
+    • Formally, N = ({q1, q2}, Σ, δ, q1, {q2}) ,where we describe δ by saying
+      that δ(q1, a) = {q2} and that δ(r, b) = ∅ for r ≠ q1 or b ≠ a.
+
+
+                     CS F351 Theory of Computation
+6
+    Case 4
+    •R=a+b
+
+
+                         
+
+
+
+                          
+
+
+                                NFA N for L(R)
+
+
+             CS F351 Theory of Computation
+7
+    Construction of N to recognize L(R)
+
+
+
+
+8   8/21/2026
+    Case 5
+    • R = a.b
+
+
+
+                                
+
+
+
+                NFA N for L(R)
+
+
+
+
+9               CS F351 Theory of Computation
+     Construction of N to recognize L(R)
+
+
+
+
+10   8/21/2026
+     Case 6
+     • R = a*
+
+
+                                                
+
+                         
+
+
+
+
+                          NFA N for L(R)
+
+
+
+
+11              CS F351 Theory of Computation
+     Construction of N to recognize L(R)
+
+
+
+
+12   8/21/2026
+     Case 6
+     • R = a+
+
+                        
+
+
+
+
+                NFA N for L(R)
+
+
+
+
+13                 CS F351 Theory of Computation
+     Example
+     • Let’s convert the regular expression (ab ∪ a)* to an NFA in a
+       sequence of stages.
+
+
+
+
+14   8/21/2026
+     Example
+     • Convert the regular expression (a ∪ b)∗aba to an NFA
+
+
+
+
+15   8/21/2026
+     Converting DFA to RE
+
+      Theorem: If a language is regular, then it is described
+      by a regular expression.
+        • Proof Idea: We break this procedure into two parts, using a new
+          type of finite automaton called a generalized nondeterministic
+          finite automaton, GNFA.
+
+      First we show how to convert DFAs into GNFAs, and
+      then GNFAs into regular expressions
+
+
+16   8/21/2026
+     Generalized NFA (GNFA)
+
+      A NFA wherein the transition arrows may have any regular
+      expressions as labels.
+        • Reads blocks of symbols from the input, not necessarily just one symbol.
+        • Moves along a transition arrow connecting two states by reading a block of
+          symbols from the input, which themselves constitute a string described by
+          the regular expression on that arrow.
+
+      It accepts its input if its processing can cause the GNFA to
+      be in an accept state at the end of the input.
+
+
+17   8/21/2026
+     Generalized NFA (GNFA)
+     • A GNFA is a NFA with the transitions being labelled by regular
+       expressions.
+
+
+
+
+        For visualizing the property of GNF, we can remove the self transitions from state A and B and the
+        revised label of transition from A to B will become (bb)*.(a*b).(a + bb)*
+
+
+
+
+18   8/21/2026
+     Properties of GNFA
+     GNFAs always have a special form that meets
+     the following conditions.
+         1. The start state has transition arrows
+             going to every other state but no
+             arrows coming in from any other state.
+         2. There is only a single accept state, and
+             it has arrows coming in from every
+             other state but no arrows going to any
+             other state. Furthermore, the accept
+             state is not the same as the start state.
+         3. (Optional) Except for the start and
+             accept states, one arrow goes from
+             every state to every other state and
+             also from each state to itself.
+
+19   8/21/2026
+     Properties of GNFA…
+
+     GNFA has a unique accept state.
+        • If multiple accept states are already there, include a new accept state and include
+          epsilon transitions from the set of old accept states to this new accept state.
+        • Also, make old accept states as non-accept states.
+
+     GNFA has an unique start state
+        • If there is a start state which has incoming transitions from other state, include a
+          new start state and include epsilon transitions from the new start state to the old
+          start state.
+        • There are no incoming transitions to the start state and no outgoing transitions
+          from an accept state.
+
+
+20   8/21/2026
+     Algorithmic Steps for Conversion for FA to GNFA
+              • Create new start state s and new accepting state t.
+     Step 1
+
+
+              • Add  transition from s to old start state.
+     Step 2
+
+
+              • Add  transitions from old accept state(s) to t.
+     Step 3
+
+            • If any arrows have multiple labels (or if there are multiple arrows going between the same two states in the
+     Step 4   same direction), we replace each with a single arrow whose label is the union of the previous labels.
+                                                     start equation empty
+                                                     set
+
+
+
+
+              • Optionally, we add arrows labeled ∅; between the states that had no arrows.
+     Step 5
+
+            • Delete states (except s and t) one at a time. Replace the resulting transitions with suitable labels
+     Step 6   as described further.
+
+              • Repeat the step 6 until all states (except s and t) gets deleted.
+     Step 7
+
+
+
+21   8/21/2026
+     More About Step 6
+                    On removing the state RIP
+
+
+
+
+22   8/21/2026
+     Stages in converting a DFA to RE
+     • Assume GNFA has k states. Then, because a GNFA must have a start and
+       an accept state and they must be different from each other, we know that k
+       > 2.
+     • If k > 2, we construct an equivalent GNFA with k − 1 states. This step can
+       be repeated on the new GNFA until it is reduced to two states. If k = 2, the
+       GNFA has a single arrow that goes from the start state to the accept state.
+       The label of this arrow is the equivalent regular expression.
+
+
+
+
+23   8/21/2026
+     Example
+     Convert the following DFA into regular expression
+
+
+
+
+24   8/21/2026
+     Example…
+
+
+
+
+                    
+
+
+
+
+25   8/21/2026
+     Example…
+
+
+                                     
+
+
+
+
+                 Removing A
+
+
+                                  
+
+
+
+
+26   8/21/2026
+     Example…
+
+                              
+
+
+
+
+                 Removing B
+
+
+
+
+27   8/21/2026
+     Generalized NFA (GNFA)…
+     It is represented by 5 tuples N = (Q, , , qstart, qaccept) where
+          • Q: Finite Set of States
+          • : Input Alphabet
+          • : Transition Function i.e. (Q - {qaccept }) × (Q - {qstart }) → ℛ
+          • qstart is the Start State
+          • qaccept is the Accept State
+
+     The symbol ℛ is the collection of all regular expressions over the
+     alphabet , and qstart and qaccept are the start and accept states.
+     If (qi, qj) = 𝑹, the arrow from state qi to state qj has the regular
+     expression 𝑹 as its label.
+
+28   8/21/2026
+     Generalized NFA (GNFA)…
+
+      A GNFA is said to accept a string w in * if w can be written
+      as w = w1 w2---wk and  states q0, q1, --- qk in the GNFA s.t.
+        • q0 is the initial state
+        • qk is the accept state
+        • i if Ri is label on the transition qi-1 to qi, then wi  L(Ri)
+
+      Infact, all standard DFA transitions are generalized transitions
+      with regular expressions of a single symbol.
+
+
+
+29   8/21/2026
+     More Examples
+     Convert the following DFA into regular expression
+
+
+
+
+30   8/21/2026
+     Example…
+
+                     
+
+
+
+                 
+
+
+
+
+                         
+
+
+
+
+31   8/21/2026
+     Example…
+                     Removing A
+
+                 
+                                  
+
+
+             
+
+
+
+                                      p +
+                     
+
+
+
+
+32   8/21/2026
+     Example…
+
+                     Removing B
+
+                 
+
+                                  
+
+
+
+
+                     p +
+
+
+                                      p +
+
+
+
+
+33   8/21/2026
+     Example…
+                            Removing C
+
+
+                                     + (( p + q) p * q)((q + ( p.( p + q)) p * q)) * . ( p +)
+
+
+
+
+                     p +
+
+
+
+
+34   8/21/2026
+

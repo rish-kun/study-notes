@@ -1,0 +1,301 @@
+CS F351 Theory of Computation
+          Minimization of DFA
+
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Recap…
+    • Automata and algebraic models: DFA, NFA, regular expressions.
+    • Regular languages: All these models accept the same class of
+      languages.
+    • Conversions: from NFA to DFA (Subset construction, Regular
+      expressions to NFA, DFA to regular expressions (GNFA)
+    • Closure Properties: under union, star, intersection, difference,
+      complementation, reversal, subset
+
+
+
+
+2   8/25/2026
+    DFA Minimization
+
+
+    Every DFA accepts a unique language.
+
+     •But in general, there may be many DFAs for a given language.
+
+    In practice, we are interested in DFA with the
+    minimal number of states.
+
+
+                            CS F351 Theory of Computation
+3
+    How to decide which states to Collapse?
+
+
+    Two states can be merged if they behave similarly (in terms
+    of language acceptance) for the same input string
+
+
+
+    Starting from respective states, with the same input string,
+    either both lead to respective accept states or none lead to
+    respective non-accept states
+
+                          CS F351 Theory of Computation
+4
+    Example
+
+
+
+
+    Here, states, q0 and q2 shows the same behavior: - For each input
+    alphabet, both go to the same state: with 1 to q3 and with 0 to q1 . Hence,
+    q0 and q2 are equivalent.
+    However, states, q2 and q3 are not showing similar behavior: - since, q2
+    on 1 going to accept state q3 whereas, q3 on 1 going to non-accept state q1.
+    Hence, q2 and q3 are not equivalent states.
+5                              CS F351 Theory of Computation
+    Example…
+
+
+
+
+         Non-Minimal DFA                                   Minimal DFA
+
+
+
+
+                           CS F351 Theory of Computation
+6
+    State Equivalence
+
+    Two states are equivalent (aka indistinguishable) if there is no
+    string which leads from one to an accepting state and from the
+    other to a non-accepting state.
+
+
+
+    Two states p and q of a DFA are called indistinguishable (p  q)
+    if
+     • δ (p, w) ∈ F implies δ (q, w) ∈ F, or
+     • δ (p, w)  F implies δ (q, w)  F, for all w ∈ Σ∗
+7                               CS F351 Theory of Computation
+    Distinguishable States
+
+    Two states p and q are not equivalent if there is a
+    string w such that either
+     • δ (p, w) ∈ F and δ(q, w)  F or
+     • δ (p, w)  F and δ(q, w) ∈ F
+
+    In other words, we can also say that p and q are
+    separated by a string w of length k.
+
+                                CS F351 Theory of Computation
+8
+    K-Equivalence Mechanism
+
+
+    Two states p and q are K-equivalent (p k q)
+
+     • if they have no separating string of length  K
+
+    Two K-equivalent states are always K-1, K-2, K-3,----0
+    equivalent.
+     • Two equivalent states are always 0-equivalent.
+     • Two (or more) final and two non-final (or more) states are always 0-
+       equivalent but need not to be 1-equivalent.
+                                 CS F351 Theory of Computation
+9
+     Example
+
+
+
+
+     The states A and B are 2-equivalent because there is no string (of length 0,1,or 2)
+     that separates them. Formally: A 2 B
+
+
+     But, states A and B are not 3-equivalent because there is a string, w=000, that
+     separates them. δ(A, 000) = D  F and δ (B, 000) = E  F
+
+
+
+
+                                     CS F351 Theory of Computation
+10
+     Steps for Minimizing the DFA using K-equivalence
+
+            •Construct a 0-equivalence class by taking set of accept states
+     Step 1 in one set and set of non-accept states in another set.
+
+            •Repeat this process of calculating the equivalence classes
+     Step 2 until K-equivalent and K-1 equivalent classes are same.
+
+            •Construct a DFA by taking all the sets of K-equivalence class
+     Step 3 as new states of minimal DFA.
+
+                               CS F351 Theory of Computation
+11
+     Example
+
+
+
+
+     For E0, we have string of length 0 that separates between q0 and q1 ,q2 .
+     Hence, E0 is composed of two equivalents classes: {q0},{q1,q2}.
+
+     E0 = {{q0}, {q1,q2}}
+
+
+
+                                          CS F351 Theory of Computation
+12
+         Example…
+
+
+
+
+     E0 : {{q0}, {q1,q2}}
+
+     •   The set with only one state can't be further divided into subclasses.
+     •   But, the set with more than one state can be divided. So, lets check the set {q1 ,q2 }.
+     •   For any string of length equal to 1 both of them lead to the same state q0.
+     •   So, there is no separating word (|w|  1) between q1 and q2 .
+     •   That means that they are 1-equivalent.
+     •   Hence E1 : {{q0}, {q1,q2}}
+
+                                                CS F351 Theory of Computation
+13
+     Example…
+     Since, we are getting the same sets in both the K and K-1 equivalence classes, Stop
+
+
+
+
+                                                                            Minimal DFA
+
+
+                     E0 : {{q0}, {q1,q2}}
+                     E1 : {{q0}, {q1,q2}}
+
+
+
+                                            CS F351 Theory of Computation
+14
+     DFA Equivalence Class Algorithm
+
+
+     Input: DFA, A= (Q, , , q0, F)
+
+
+     Output: Equivalence classes over Q
+
+                CS F351 Theory of Computation
+15
+     DFA Equivalence Class Algorithm…
+     1. Divide Q into two classes C1 and C2 :
+         • Final states C1 = F
+         • Non-final states C2 = Q - F
+     2. While in the previous step a change has been made
+             do at step k+1
+                    for each k-equivalence class Cj in Ek
+                            for each pair of states p,q in Cj
+                                    for each 
+                                           if (p, ) k (q, ) then divide
+                                           Cj into classes in such way that p and q
+                                           will be in different classes.
+16                            CS F351 Theory of Computation
+     DFA Equivalence Class Algorithm…
+
+
+     The computation of equivalence states can stop
+     when Ek =Ek+1
+
+
+
+     If Ek = Ek+1then Ek+1 = Ek+2
+
+
+17                     CS F351 Theory of Computation
+     More Examples
+
+
+
+
+       For E0, we have string of length 0 that separates between q2 and q0, q1, q3, q4, q5, q6, q7 .
+       Hence, E0 : {{q2}, {q0 ,q1, q3, q4, q5, q6, q7}}.
+
+
+                                         CS F351 Theory of Computation
+18
+     Example…
+
+
+
+
+     E0 : {{q2}, {q0 ,q1, q3, q4, q5, q6, q7}}
+
+     • For any string of length equal to 1, the states {q0, q4, q6} over ={0,1} can lead to combination
+       of {NF,NF}. Hence, they are 1-equivalent states.
+     • On the other hand, the states {q1, q7} over ={0,1} can lead to combination of {NF, F} for all
+       strings of length 1.
+     • Similarly, the states {q3, q5} over ={0,1} can lead to combination of {F,NF}for all strings of
+       length 1.
+     • That means that they are 1-equivalent.
+     • Hence: E1 : {{q2}, {q0, q4, q6}, {q1, q7}, {q3, q5}}
+19                                               CS F351 Theory of Computation
+     Example…
+
+
+
+
+     E1 : {{q2}, {q0, q4, q6}, {q1, q7}, {q3, q5}}
+
+     • For any string of length equal to 2, the states {q0, q4, q6} can be further partitioned into {q0,
+       q4} and {q6} since, (q0, 01) = q2  F, (q4, 01) = q2  F. However, (q6, 01) = q4  NF
+     • On the other hand, the states {q1, q7} cannot be further partitioned since (q1,00) = q6  NF,
+       (q7, 00) = q6  NF.
+     • Similarly, the states {q3, q5} cannot be further partitioned since (q3, 01) = q2  F, (q5, 01) =
+       q2  F. That means that they are 2-equivalent.
+     • Hence: E2 : {{q2}, {q0, q4}, {q6}, {q1, q7}, {q3, q5}}
+20                                               CS F351 Theory of Computation
+       Example…
+
+
+
+
+     • E2 : {q2}, {q0, q4}, {q6}, {q1, q7}, {q3, q5}
+
+     • For any string of length equal to 3, the states {q0, q4} cannot be further partitioned since, (q0,
+       011) = q2  F, (q4, 011) = q2  F.
+     • On the other hand, the states {q1, q7} cannot be further partitioned since (q1,000) = q6  NF,
+       (q7,000) = q6  NF.
+     • Similarly, the states {q3, q5} cannot be further partitioned since (q3,011) = q2  F, (q5,011) = q2
+        F. That means that they are 3-equivalent.
+     • Hence: E3 : {{q2}, {q0, q4}, {q6}, {q1, q7}, {q3, q5}}
+21                                                CS F351 Theory of Computation
+     Example…
+
+
+
+
+      E0 : {{q2}, {q0 ,q1, q3, q4, q5, q6, q7}}
+      E1 : {{q2}, {q0, q4, q6}, {q1, q7}, {q3, q5}}
+      E2 : {{q2}, {q0, q4}, {q6}, {q1, q7}, {q3, q5}}                             Transition Table
+      E3 : {{q2}, {q0, q4}, {q6}, {q1, q7}, {q3, q5}}                           Notation for Minimal
+                                                                                        DFA
+22                                              CS F351 Theory of Computation
+     Practice Problem (for Home)
+     Generate the minimal DFA for the following DFA over  = {a,b} using State Equivalence
+     Mechanism.
+
+
+
+
+                         CS F351 Theory of Computation
+23
+

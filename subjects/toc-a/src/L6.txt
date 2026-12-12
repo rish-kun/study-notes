@@ -1,0 +1,117 @@
+CS F351 Theory of Computation
+        Regular Expressions
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Regular Operations
+    Let A, B  *
+
+    Union Operation: A ∪ B = {x | x ∈ A or x ∈ B}
+
+    Concatenation Operation: A.B = {xy | x ∈ A and y ∈ B} also denoted as AB
+         E.g. A = {a, b}, B = {1, 2, 3,…..} AB = {a1, b1, a2, b2, a3, b3,-----}
+
+    Star Operation: A* = {x1 x2…..xk | k ≥ 0 and xi ∈ A for all i}
+          E.g. A = {10, 001}, A* = {∈, 10, 001, 1010, 10001, 001001, 00110, ----
+    }
+
+2   8/14/2026
+    Regular Expressions
+
+     A way of describing a language via a string
+     representation.
+       • Algebraic representation of a regular language.
+       • In order to represent regular language using regular expression,
+         some operators will be utilized.
+
+     It has several applications in designing                       and
+     development of compilers and text editors.
+
+
+3   8/14/2026
+    Formal Definition
+    R is a regular expression (RE in short) if R is
+        1. a for some a in the alphabet Σ,
+        2. ε,
+        3. ∅,
+        4. (R1 ∪ R2),
+        5. (R1 ◦ R2),
+        6. (R1*),
+        7. (R1), where R1 and R2 are regular expressions
+          In items 1 and 2, the regular expressions a and ε represent the languages {a} and {ε},
+          respectively.
+
+          In item 3, the regular expression ∅ represents the empty language.
+
+          In items 4, 5, 6 and 7 the expressions represent the languages obtained by taking the union or
+          concatenation of the languages R1 and R2, or the star of the language R1, i.e. L (R1) ∪ L(R2), L
+          (R1) . L(R2), (L (R1) )* and L(R1) respectively.
+
+4   8/14/2026
+    • If Σ = {0,1}, we can write Σ (as shorthand) for the regular
+      expression (0 ∪ 1).
+    • More generally, if Σ is any alphabet, the regular expression Σ
+      describes the language consisting of all strings of length 1 over
+      this alphabet, and Σ* describes the language consisting of all
+      strings over that alphabet.
+    • Similarly, Σ*1 is the language that contains all strings that end
+      with 1.
+    • The language (0 Σ*) ∪(Σ* 1) consists of all strings that start with
+      a 0 or end with a 1.
+
+5   8/14/2026
+    Properties and Some Notations
+
+    For every regular expression R, there is a unique language L(R)
+    corresponding to it.
+       • It’s converse is not true.
+       • We often drop this . (concatenation) operator symbol from the regular expression.
+         (ab is also a regular expression without the dot operator).
+
+    Precedence of the operators of regular expression is from (High to
+    Low). (), Kleene Closure/Positive Closure, Concatenation, Union.
+       • The language corresponding to the RE * = {} Note that  is the regular
+         expression for Null set {} (the empty set) and this set does not contain the epsilon.
+
+
+6   8/14/2026
+    Few Examples
+    In the following instances of language, we assume that the alphabet Σ is
+    {0,1}
+    • {w|w contains a single 1}.                    0* 1 0*
+    • {w| w has at atmost a single 1}.              0*(1 + ε) 0*
+    • {w| |w| is divisible by 3}.                   (Σ Σ Σ)*
+    • {w| w has a 1 at every odd position and length of w is odd}. 1((0+1)1)*
+    • {w| every 0 in w is followed by at least one 1}.           1*(01+)*
+    • {w| w is a string of even length}.                         (Σ Σ)*
+
+
+7   8/14/2026
+    Algebraic Properties of Regular Expression
+    • R1 + (R2 + R3) = (R1 + R2) + R3
+    • R1(R2R3) = (R1R2)R3
+    • R1(R2 + R3) = R1R2 + R1R3
+    • (R1 + R2)R3 = R1R3 + R2R3
+    • R1 + R2 = R2 + R1
+    • (R1∗)∗ = R1∗
+    • R1. = .R1 = R1
+    • R1 + ∅ = R1
+
+
+8   8/14/2026
+    Regular Expressions for email addresses
+    Let Σ = { a, ., @ }, where a represents “some letter.”
+    Regular expression for email addresses:
+                             aa*(.aa*)*@ aa*.aa*(.aa*)*
+                               cs103@cs.stanford.edu
+                           first.middle.last@mail.site.org
+                          barack.obama@whitehouse.gov
+
+
+
+
+9   8/14/2026
+

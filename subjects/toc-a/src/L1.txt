@@ -1,0 +1,268 @@
+CS F351 Theory of Computation
+  Computation and Finite Automata
+
+
+     Instructor: Shashank Gupta
+     Associate Professor and Applied AI faculty, APPCAIR
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+Reading Reference
+
+    Michael Sipser, Introduction to Theory of
+    Computation
+
+
+
+    Acknowledgement: Most of the content of
+    my lecture notes has taken from this text
+    book.
+
+
+                          CS F351 Theory of Computation
+2   8/6/2025
+    Outline
+    • Background and Introduction
+    • Finite Automaton
+    • Determinism in Finite Automaton
+
+
+
+
+3   8/6/2025                    CS F351 Theory of Computation
+    Introduction
+
+     Computation: A well defined step-by-step method to solve
+     a problem.
+       • Multiplication of two numbers,
+       • Searching for a word in a dictionary, etc.
+
+
+     Computational Devices
+
+       • Calculator, computer, phone, pen and paper, etc.
+       • Focus is on the study of such devices based on the resources that they use.
+
+4   8/6/2025
+    Introduction…
+    • Introduce mathematical models that characterize all such
+      computational devices based on their fundamental property
+      and study them.
+    • We will be studying power and limitations of these models.
+    • How do we come up with a solution? (Algorithms)
+    • What can be computed? Are there problems that cannot be
+      computed?
+
+
+
+
+5   8/6/2025
+    Finite Automata
+
+               Automata is the plural of the word
+               automaton.
+
+
+               Informally, it is a model consisting of a set
+               of states and interaction between them.
+
+
+               States are finite and does not depend on
+               the size of an input.
+
+
+6   8/6/2025
+    Informal Examples
+    • Electric Switch   Fan Regulator
+
+
+
+
+7   8/6/2025
+    Informal Examples…
+    • L = {x | x is a binary number and divisible by 4}
+    • Checking if a binary number is divisible by 4.
+
+
+
+
+8   8/6/2025
+    Basic Notations and Definitions
+
+             • A finite, non-empty set symbols.
+    Alphabet • Convention: Σ, Γ. E.g.: {0, 1}, {a, b, . . . , z}.
+
+
+                • A finite sequence of symbols chosen over some fixed alphabet Σ. Eg. 0110.
+                • Special String: The empty string is the string having 0 symbols. Denoted as 𝝐
+     String       (Epsilon)
+
+
+                • Length of a string is the number of symbols in it.
+     Length     • E.g. |0110| = 4, |𝝐| = 0.
+
+
+
+
+9   8/6/2025
+     Some More Notations
+     • For an alphabet Σ,
+        • Σi = {w|w is a string over Σ of length i}.
+     • Σ∗ = ‫ڂ‬i ≥ 0 Σi
+     • Σ+ = ‫ڂ‬i > 0 Σi
+     • Language: Any collection of strings from Σ∗.
+     • L is a language over Σ if L ⊆ Σ∗ .
+     • Note that L can be Σ∗ as well.
+
+
+10   8/6/2025
+     Deterministic Finite Automata
+     DFA (in short) is represented by 5 tuples (Q, , , q0, F) where
+       • Q: Finite Set of States
+       • : Input Alphabet
+       • : Transition Function i.e. Q   → Q
+       • q0  Q is the start state
+       • F  Q is the set of accept states
+
+     Now, according to above definition, here
+     Q:{P, Q}, ∑: {a, b}
+      : (P, a) → P, (P, b) → Q, (Q, a) → P, (Q, b) → Q
+     q0: P, F: {Q}
+11   8/6/2025
+     Deterministic Property of DFA
+
+
+                             ( q, a )  q            '
+
+
+
+     • Here, deterministic property states that given a (state, input
+       alphabet) pair, the computational model will deterministically goes
+       to a unique state.
+     • This means that once a string is fixed, the automaton has a unique
+       walk starting from the start state. If the last state is an accept state
+       then the string is accepted, otherwise not.
+                      CS F351 Theory of Computation
+12   8/6/2025
+     Language Acceptance Mechanism
+
+     A DFA M = (Q, , , q0, F) accepts a string w
+
+        • if starting at the state q0, the DFA ends at an accept state on
+          reading the string w.
+
+     The DFA M accepts a language L  *
+
+        • if every string in L is accepted by M and no more.
+        • Denoted as L(M)
+        • This is also referred to as M recognizes L.
+13   8/6/2025
+     Observations regarding DFA
+
+                For a language, there can be many
+       DFA      DFAs.
+
+                Infact, there can be infinitely many
+                DFAs.
+
+                However, every DFA accepts exactly
+                one unique language.
+14   8/6/2025        CS F351 Theory of Computation
+     Computation of DFA
+     Let M = {Q, ∑, , q0, F}and let w = a1a2a3---anwhere ai  ∑
+     We can say that M accepts w if  exists a sequence of states r0, r1,
+     r2,----,rn s.t.
+              1) r0 = q0 (Initial Condition)
+              2) ri = (ri-1, ai)  i = 1,2,---n (Transition Condition)
+              3) rn = F (Acceptance Condition)
+     Note that here ri need not to be distinct
+
+
+
+
+15   8/6/2025
+     Formal Examples on DFA
+     L1 ={w ∈ {0, 1}* | w begins and ends with the same symbol}
+
+
+                                        The states captures the following property:
+                                        q1: all strings that begin with 0 and end with 0
+                                        q2: all strings that begin with 1 and end with 1
+                                        q3: all strings that begin with 0 and end with 1
+                                        q4: all strings that begin with 1 and end with 0
+                                        q0: epsilon
+
+
+
+
+16   8/6/2025
+     Language of DFA
+
+      Let L  *, we say that M accepts L
+
+        • if L = {w ∈ * | M accepts w}
+
+
+      Let L  *, we say that L is regular
+
+        •if ∃ a DFA M s.t. L = L(M)
+      However, not every language is regular. L = anbn | n  1 is not
+      regular language.
+
+17   8/6/2025
+     More Formal Examples…
+     L3 ={w ∈ {0, 1}* | w is divisible by 3}
+
+
+
+
+                The states captures the following property:
+                q0: all strings w s.t. w mod 3 ≡ 0
+                q1: all strings w s.t. w mod 3 ≡ 1
+                q0: all strings w s.t. w mod 3 ≡ 2
+
+
+
+
+18   8/6/2025
+     More Formal Examples…
+     Construct a DFA which accepts all strings of 0’s and 1’s where
+     each string starts with symbol ‘0’ and ends with the symbol ‘1’.
+                     L = {01, 001, 011, 010101, 011101, ------}
+
+
+
+
+19   8/6/2025
+     More Formal Examples…
+     • L2 ={w ∈ {0, 1}* | w does not contain 11 as a substring}
+                                             The states captures the following property:
+                                             q2: all strings that contain 11 as a substring
+                                             q1: all strings that do not contain 11 as a substring and
+                                             end with 1
+                                             q0: all strings that do not contain 11 as a substring and
+                                             does not end with 1
+
+     • Here, state q2 corresponds to dump state (aka dead state)
+     • A dump state is a state from where the automaton cannot reach
+       to an accept state.
+
+
+20   8/6/2025
+     Complement of a Language
+     • Suppose L  * then Complement of L is as follows
+         −
+        L = {x  | x  L} =  − L
+                 *            *
+
+
+
+     • Then a DFA that accepts the complement of L, i.e. * - L, can be
+       obtained by swapping its accepting states with its non-
+       accepting states,
+     • Mc = < Q, , q0, , Q - F > is a DFA that accepts * - L
+     • Also known as Complemented DFA.
+
+
+
+21   8/6/2025
+

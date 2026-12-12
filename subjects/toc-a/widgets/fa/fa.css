@@ -1,0 +1,310 @@
+/* Styles of the fa pack. Builds on the app's widgets.css (w-root, w-work,
+   w-table, w-player, w-chart-box, w-legend and so on); every class here
+   carries the prefix w-fa- and every colour comes from the shared tokens, so
+   the diagrams read in the light and the dark theme. Marks never rely on
+   colour alone: a live state is filled and bold with a thick ring, the move
+   just taken is thick, and a class of Ek is numbered as well as coloured. */
+
+.w-fa-select {
+  min-width: 14rem;
+  max-width: 100%;
+  font-family: var(--font-ui);
+}
+
+.w-fa-small {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.w-fa-subhead,
+.w-fa-caption {
+  margin: 0 0 0.25rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+}
+
+/* ==== the diagram ==== */
+.w-fa-box {
+  display: flex;
+  justify-content: center;
+}
+.w-fa-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.w-fa-node ellipse {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+.w-fa-node ellipse.w-fa-ring {
+  fill: none;
+}
+.w-fa-node > text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text);
+  pointer-events: none;
+}
+.w-fa-on ellipse {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.w-fa-on ellipse.w-fa-ring {
+  fill: none;
+  stroke-width: 1.5;
+}
+.w-fa-on > text {
+  font-weight: 700;
+}
+.w-fa-new ellipse {
+  fill: var(--ok-soft);
+  stroke: var(--ok);
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
+}
+.w-fa-new ellipse.w-fa-ring {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+}
+.w-fa-new > text {
+  font-weight: 700;
+}
+
+.w-fa-edge path,
+.w-fa-start path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.3;
+}
+.w-fa-edge polygon,
+.w-fa-start polygon {
+  fill: var(--text-muted);
+}
+.w-fa-edge-on path {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.w-fa-edge-on polygon {
+  fill: var(--accent);
+}
+.w-fa-elabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.w-fa-elabel-on {
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+/* class colours of dfa-min: a soft fill and a strong ring per class */
+.w-fa-c0 { --fa-c: var(--accent); --fa-s: var(--accent-soft); }
+.w-fa-c1 { --fa-c: var(--amber); --fa-s: var(--amber-soft); }
+.w-fa-c2 { --fa-c: var(--ok); --fa-s: var(--ok-soft); }
+.w-fa-c3 { --fa-c: var(--violet); --fa-s: var(--violet-soft); }
+.w-fa-c4 { --fa-c: var(--warn); --fa-s: var(--warn-soft); }
+.w-fa-c5 { --fa-c: var(--text-muted); --fa-s: var(--surface-2); }
+.w-fa-cls ellipse {
+  fill: var(--fa-s);
+  stroke: var(--fa-c);
+  stroke-width: 2.5;
+}
+.w-fa-cls ellipse.w-fa-ring {
+  fill: none;
+  stroke-width: 1.5;
+}
+.w-fa-badge circle {
+  fill: var(--surface);
+  stroke: var(--fa-c, var(--text-muted));
+  stroke-width: 2;
+}
+.w-fa-badge text {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.w-fa-key-on {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 50%;
+}
+.w-fa-key-edge {
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* ==== fa-run: the input ==== */
+.w-fa-tape-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.w-fa-sublabel {
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.w-fa-tape {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.w-fa-sym {
+  width: 1.6rem;
+  height: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--t-ui);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.w-fa-sym + .w-fa-sym {
+  border-left: none;
+}
+.w-fa-sym-read {
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+.w-fa-sym-now {
+  position: relative;
+  z-index: 1;
+  font-weight: 700;
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.w-fa-sym-next {
+  border-bottom: 3px solid var(--text-muted);
+}
+
+.w-fa-lines p {
+  margin: 0;
+}
+.w-fa-lines > * + * {
+  margin-top: 0.35rem;
+}
+.w-fa-ok {
+  font-weight: 500;
+  color: var(--ok);
+}
+.w-fa-later {
+  color: var(--text-muted);
+}
+
+/* ==== tables ==== */
+.w-fa-delta td,
+.w-fa-delta th,
+.w-fa-hist td,
+.w-fa-hist th,
+.w-fa-split td,
+.w-fa-split th {
+  white-space: nowrap;
+}
+.w-fa-row-on > * {
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+.w-fa-row-on > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.w-fa-cell-on {
+  font-weight: 700;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.w-fa-pending {
+  color: var(--text-muted);
+}
+.w-fa-tag {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  border-radius: var(--r-xs);
+}
+
+/* ==== subset-step: NFA and DFA side by side when there is room ==== */
+.w-fa-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+.w-fa-pair > div {
+  min-width: 0;
+}
+
+/* ==== dfa-min ==== */
+.w-fa-partition {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--t-ui);
+}
+.w-fa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.4rem 0.05rem 0.1rem;
+  font-family: var(--font-mono);
+  color: var(--text);
+  background: var(--fa-s);
+  border: 2px solid var(--fa-c);
+  border-radius: var(--r-full);
+}
+.w-fa-chip-n {
+  min-width: 1.1rem;
+  height: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 700;
+  background: var(--surface);
+  border: 1.5px solid var(--fa-c);
+  border-radius: 50%;
+}
+.w-fa-split .w-fa-chip {
+  padding: 0.05rem;
+}
+.w-fa-class-first > * {
+  border-top: 2px solid var(--border);
+}
+.w-fa-classcell {
+  vertical-align: middle;
+}
+.w-fa-splitcell {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.w-fa [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}

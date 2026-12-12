@@ -1,0 +1,187 @@
+% Diagrams-only source for part5 (Lecture 7, Regular Expressions and their Equivalence with FA).
+% Notes text lives only in web-content/part5.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l7-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part5
+% Check the TikZ alone with: tex/build-part.sh part5 (it prints NO PDF and
+% exits 1 until the file holds a diagram). Commented lines are never extracted.
+%
+% \begin{diagram}{l7-example}{Caption, the same as in the md.}
+% \begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+%   \node[draw=accent, fill=accentlight, rounded corners=2pt] (a) {A};
+% \end{tikzpicture}
+% \end{diagram}
+
+\begin{diagram}{l7-base-cases}{The NFAs of the three base cases (L7-4 to L7-6): for the empty set, one non-accepting state; for $\varepsilon$, one accepting state; for a symbol $a$, two states joined by $a$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (a) at (0,0) {$q$}; \draw[->, line width=0.7pt] (-1.1,0) -- (a);
+  \node at (0,-1.0) {$R = \emptyset$};
+  \node[acc] (b) at (3.2,0) {$q_1$}; \draw[->, line width=0.7pt] (2.1,0) -- (b);
+  \node at (3.2,-1.0) {$R = \varepsilon$};
+  \node[st] (c) at (6.4,0) {$q_1$}; \node[acc] (d) at (8.6,0) {$q_2$};
+  \draw[->, line width=0.7pt] (5.3,0) -- (c); \draw[->, line width=0.7pt] (c) -- node[above] {$a$} (d);
+  \node at (7.5,-1.0) {$R = a$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-constructions}{The union, concatenation, star and plus constructions (L7-7 to L7-13): each NFA part is a box with its start and accept states; the blue $\varepsilon$ moves are the ones each construction adds.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.6pt, minimum size=6mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight},
+  box/.style={draw=muted, rounded corners=3pt, line width=0.6pt, minimum width=24mm, minimum height=11mm},
+  e/.style={->, accent, line width=0.8pt}]
+  % union
+  \node[font=\sffamily\small\bfseries] at (1.5,2.4) {union};
+  \node[st] (u0) at (-0.6,0.6) {}; \draw[->, line width=0.6pt] (-1.4,0.6) -- (u0);
+  \node[box] at (2.2,1.4) {}; \node[anchor=west] at (3.45,1.4) {$N_1$}; \node[st] (u1) at (1.4,1.4) {}; \node[acc] (u1f) at (3.0,1.4) {};
+  \node[box] at (2.2,-0.2) {}; \node[anchor=west] at (3.45,-0.2) {$N_2$}; \node[st] (u2) at (1.4,-0.2) {}; \node[acc] (u2f) at (3.0,-0.2) {};
+  \draw[e] (u0) -- node[above, text=ink] {$\varepsilon$} (u1); \draw[e] (u0) -- node[below, text=ink] {$\varepsilon$} (u2);
+  % concatenation
+  \node[font=\sffamily\small\bfseries] at (7.6,2.4) {concatenation};
+  \node[box] at (6.2,0.6) {}; \node at (6.2,1.45) {$N_1$}; \node[st] (c1) at (5.4,0.6) {}; \node[st] (c1f) at (7.0,0.6) {};
+  \draw[->, line width=0.6pt] (4.6,0.6) -- (c1);
+  \node[box] at (9.4,0.6) {}; \node at (9.4,1.45) {$N_2$}; \node[st] (c2) at (8.6,0.6) {}; \node[acc] (c2f) at (10.2,0.6) {};
+  \draw[e] (c1f) -- node[above, text=ink] {$\varepsilon$} (c2);
+  % star
+  \node[font=\sffamily\small\bfseries] at (1.5,-1.6) {star};
+  \node[acc] (s0) at (-0.6,-3.2) {}; \draw[->, line width=0.6pt] (-1.4,-3.2) -- (s0);
+  \node[box] at (2.2,-3.2) {}; \node at (2.2,-2.35) {$N_1$}; \node[st] (s1) at (1.4,-3.2) {}; \node[acc] (s1f) at (3.0,-3.2) {};
+  \draw[e] (s0) -- node[above, text=ink] {$\varepsilon$} (s1);
+  \draw[e] (s1f) .. controls (3.0,-4.4) and (1.4,-4.4) .. node[below, text=ink] {$\varepsilon$} (s1);
+  % plus
+  \node[font=\sffamily\small\bfseries] at (7.6,-1.6) {plus};
+  \node[box] at (7.6,-3.2) {}; \node at (7.6,-2.35) {$N_1$}; \node[st] (p1) at (6.8,-3.2) {}; \node[acc] (p1f) at (8.4,-3.2) {};
+  \draw[->, line width=0.6pt] (5.8,-3.2) -- (p1);
+  \draw[e] (p1f) .. controls (8.4,-4.4) and (6.8,-4.4) .. node[below, text=ink] {$\varepsilon$} (p1);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-example-abua-fig}{The NFA for $(ab \cup a)^*$ built in five stages (L7-14): $a$, $b$, $ab$, $ab \cup a$, and the star.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.6pt, minimum size=5.5mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}, l/.style={font=\sffamily\footnotesize}]
+  \node[anchor=east] at (0,0) {$a$}; \node[st] (a1) at (1,0) {}; \node[acc] (a2) at (2.2,0) {}; \draw[->] (0.3,0) -- (a1); \draw[->] (a1) -- node[above,l] {$a$} (a2);
+  \node[anchor=east] at (0,-1) {$b$}; \node[st] (b1) at (1,-1) {}; \node[acc] (b2) at (2.2,-1) {}; \draw[->] (0.3,-1) -- (b1); \draw[->] (b1) -- node[above,l] {$b$} (b2);
+  \node[anchor=east] at (0,-2) {$ab$};
+  \node[st] (c1) at (1,-2) {}; \node[st] (c2) at (2.2,-2) {}; \node[st] (c3) at (3.6,-2) {}; \node[acc] (c4) at (4.8,-2) {};
+  \draw[->] (0.3,-2) -- (c1); \draw[->] (c1) -- node[above,l] {$a$} (c2); \draw[->] (c2) -- node[above,l] {$\varepsilon$} (c3); \draw[->] (c3) -- node[above,l] {$b$} (c4);
+  \node[anchor=east] at (0,-3.4) {$ab \cup a$};
+  \node[st] (d0) at (0.8,-3.4) {}; \draw[->] (0.2,-3.4) -- (d0);
+  \node[st] (d1) at (1.8,-2.95) {}; \node[st] (d2) at (3.0,-2.95) {}; \node[st] (d3) at (4.2,-2.95) {}; \node[acc] (d4) at (5.4,-2.95) {};
+  \node[st] (d5) at (1.8,-3.85) {}; \node[acc] (d6) at (3.0,-3.85) {};
+  \draw[->] (d0) -- node[above,l] {$\varepsilon$} (d1); \draw[->] (d0) -- node[below,l] {$\varepsilon$} (d5);
+  \draw[->] (d1) -- node[above,l] {$a$} (d2); \draw[->] (d2) -- node[above,l] {$\varepsilon$} (d3); \draw[->] (d3) -- node[above,l] {$b$} (d4); \draw[->] (d5) -- node[above,l] {$a$} (d6);
+  \node[anchor=east] at (0,-5.4) {$(ab \cup a)^*$};
+  \node[acc] (e9) at (0.5,-5.4) {}; \draw[->] (0.0,-5.0) -- (e9);
+  \node[st] (e0) at (1.6,-5.4) {}; \draw[->] (e9) -- node[above,l] {$\varepsilon$} (e0);
+  \node[st] (e1) at (2.6,-4.95) {}; \node[st] (e2) at (3.8,-4.95) {}; \node[st] (e3) at (5.0,-4.95) {}; \node[acc] (e4) at (6.2,-4.95) {};
+  \node[st] (e5) at (2.6,-5.85) {}; \node[acc] (e6) at (3.8,-5.85) {};
+  \draw[->] (e0) -- node[above,l] {$\varepsilon$} (e1); \draw[->] (e0) -- node[below,l] {$\varepsilon$} (e5);
+  \draw[->] (e1) -- node[above,l] {$a$} (e2); \draw[->] (e2) -- node[above,l] {$\varepsilon$} (e3); \draw[->] (e3) -- node[above,l] {$b$} (e4); \draw[->] (e5) -- node[above,l] {$a$} (e6);
+  \draw[->, accent, line width=0.7pt] (e4) .. controls (6.2,-4.1) and (1.6,-4.1) .. node[above,l,text=ink] {$\varepsilon$} (e0);
+  \draw[->, accent, line width=0.7pt] (e6) .. controls (3.8,-6.6) and (1.6,-6.6) .. node[below,l,text=ink] {$\varepsilon$} (e0);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-special-form}{A GNFA in the special form (L7-19): the start state has only outgoing arrows, the single accept state only incoming ones, and q0 and q1 are joined both ways and to themselves.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=10mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight}]
+  \node[st] (s) at (0,0) {$q_{start}$};
+  \node[st] (q0) at (4,1.6) {$q_0$};
+  \node[st] (q1) at (3.4,-1.6) {$q_1$};
+  \node[acc, minimum size=12mm] (t) at (7.4,-1.2) {$q_{accept}$};
+  \draw[->, line width=0.7pt] (-1.3,0) -- (s);
+  \draw[->, line width=0.7pt] (s) to[bend left=20] node[above left] {$ab^*$} (q0);
+  \draw[->, line width=0.7pt] (s) -- node[below left] {$\emptyset$} (q1);
+  \draw[->, line width=0.7pt] (s) .. controls (0.5,-4.2) and (6.5,-4.2) .. node[below] {$b$} (t);
+  \draw[->, line width=0.7pt] (q0.60) .. controls +(60:1.3) and +(120:1.3) .. (q0.120) node[pos=0.5, above] {$aa$};
+  \draw[->, line width=0.7pt] (q0) to[bend right=15] node[left] {$a^*$} (q1);
+  \draw[->, line width=0.7pt] (q1) to[bend right=15] node[right] {$(aa)^*$} (q0);
+  \draw[->, line width=0.7pt] (q0) to[bend left=20] node[above right] {$ab \cup ba$} (t);
+  \draw[->, line width=0.7pt] (q1.200) .. controls +(200:1.3) and +(250:1.3) .. (q1.250) node[pos=0.5, below left] {$ab$};
+  \draw[->, line width=0.7pt] (q1) -- node[above] {$b^*$} (t);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rip}{Ripping one state (L7-22): before, A reaches B directly by $r_1$ or through RIP by $r_2$, the loop $r_4$ and $r_3$; after, one arrow from A to B labelled $r_1 \cup r_2r_4^*r_3$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=9mm, inner sep=0pt}]
+  \node[st] (A) at (0,0) {A}; \node[st] (B) at (3.6,0) {B};
+  \node[st, draw=okgreen, fill=oklight] (R) at (1.8,-2.2) {RIP};
+  \draw[->, line width=0.7pt] (A) -- node[above] {$r_1$} (B);
+  \draw[->, line width=0.7pt] (A) -- node[left] {$r_2$} (R);
+  \draw[->, line width=0.7pt] (R) -- node[right] {$r_3$} (B);
+  \draw[->, line width=0.7pt] (R.240) .. controls +(240:1.3) and +(300:1.3) .. (R.300) node[pos=0.5, below] {$r_4$};
+  \draw[->, line width=1.0pt] (4.6,-1.0) -- (5.6,-1.0);
+  \node[st] (A2) at (6.6,-1.0) {A}; \node[st] (B2) at (11.0,-1.0) {B};
+  \draw[->, line width=0.7pt] (A2) -- node[above] {$r_1 \cup r_2\, r_4^*\, r_3$} (B2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-odd-stages}{State elimination on the DFA for an odd number of 1s (L7-24 to L7-27): the GNFA with S and D, after ripping A, and after ripping B.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=8mm, inner sep=0pt},
+  sd/.style={st, draw=okgreen, fill=oklight}, acc/.style={sd, double}]
+  \node[sd] (S) at (0,0) {S}; \node[st] (A) at (2.4,0) {A}; \node[st] (B) at (4.8,0) {B}; \node[acc] (D) at (7.2,0) {D};
+  \draw[->, line width=0.7pt] (-1,0) -- (S);
+  \draw[->, line width=0.7pt] (S) -- node[above] {$\varepsilon$} (A);
+  \draw[->, line width=0.7pt] (A.120) .. controls +(110:1.1) and +(70:1.1) .. (A.60) node[pos=0.5, above] {0};
+  \draw[->, line width=0.7pt] (A.15) -- node[above] {1} (B.165);
+  \draw[->, line width=0.7pt] (B.195) -- node[below] {1} (A.345);
+  \draw[->, line width=0.7pt] (B.120) .. controls +(110:1.1) and +(70:1.1) .. (B.60) node[pos=0.5, above] {0};
+  \draw[->, line width=0.7pt] (B) -- node[above] {$\varepsilon$} (D);
+  \node[text=muted, anchor=west] at (8.0,0) {with S and D};
+  \node[sd] (S2) at (0,-2.4) {S}; \node[st] (B2) at (3.6,-2.4) {B}; \node[acc] (D2) at (7.2,-2.4) {D};
+  \draw[->, line width=0.7pt] (-1,-2.4) -- (S2);
+  \draw[->, line width=0.7pt] (S2) -- node[above] {$0^*1$} (B2);
+  \draw[->, line width=0.7pt] (B2.120) .. controls +(110:1.1) and +(70:1.1) .. (B2.60) node[pos=0.5, above] {$0 \cup 10^*1$};
+  \draw[->, line width=0.7pt] (B2) -- node[above] {$\varepsilon$} (D2);
+  \node[text=muted, anchor=west] at (8.0,-2.4) {A ripped};
+  \node[sd] (S3) at (0,-4.2) {S}; \node[acc] (D3) at (7.2,-4.2) {D};
+  \draw[->, line width=0.7pt] (-1,-4.2) -- (S3);
+  \draw[->, line width=0.7pt] (S3) -- node[above] {$0^*1(0 \cup 10^*1)^*$} (D3);
+  \node[text=muted, anchor=west] at (8.0,-4.2) {B ripped};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-pq-stages}{State elimination on the three-state DFA over p and q (L7-30 to L7-34): the GNFA with S and D, after ripping A, after ripping B, and after ripping C.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, minimum size=8mm, inner sep=0pt},
+  sd/.style={st, draw=okgreen, fill=oklight}, acc/.style={sd, double}, l/.style={font=\sffamily\footnotesize}]
+  % panel 1
+  \node[font=\sffamily\small\bfseries] at (2.6,2.2) {with S and D};
+  \node[sd] (S) at (-0.6,0) {S}; \node[st] (A) at (1.2,0) {A}; \node[st] (B) at (3.6,0) {B}; \node[st] (C) at (2.4,-2.0) {C}; \node[acc] (D) at (5.6,-1.0) {D};
+  \draw[->] (S) -- node[above,l] {$\varepsilon$} (A);
+  \draw[->] (A) -- node[above,l] {$p \cup q$} (B);
+  \draw[->] (B.20) .. controls +(20:1.0) and +(-20:1.0) .. (B.-20) node[pos=0.5, right,l] {$p$};
+  \draw[->] (B) to[bend left=15] node[right,l] {$q$} (C);
+  \draw[->] (C) to[bend left=15] node[left,l] {$q$} (B);
+  \draw[->] (C) -- node[left,l] {$p$} (A);
+  \draw[->] (A) .. controls (1.2,1.9) and (5.6,1.9) .. node[above,l] {$\varepsilon$} (D);
+  \draw[->] (C) -- node[below,l] {$\varepsilon$} (D);
+  % panel 2
+  \node[font=\sffamily\small\bfseries] at (10,2.2) {A ripped};
+  \node[sd] (S2) at (7.4,0) {S}; \node[st] (B2) at (10,0) {B}; \node[st] (C2) at (10,-2.0) {C}; \node[acc] (D2) at (12.6,-1.0) {D};
+  \draw[->] (S2) -- node[above,l] {$p \cup q$} (B2);
+  \draw[->] (S2) .. controls (7.4,1.9) and (12.6,1.9) .. node[above,l] {$\varepsilon$} (D2);
+  \draw[->] (B2.20) .. controls +(20:1.0) and +(-20:1.0) .. (B2.-20) node[pos=0.5, right,l] {$p$};
+  \draw[->] (B2) to[bend left=15] node[right,l] {$q$} (C2);
+  \draw[->] (C2) to[bend left=15] node[left,l] {$q \cup p(p \cup q)$} (B2);
+  \draw[->] (C2) -- node[below right,l] {$p \cup \varepsilon$} (D2);
+  % panel 3
+  \node[font=\sffamily\small\bfseries] at (2.6,-3.6) {B ripped};
+  \node[sd] (S3) at (-0.6,-5.2) {S}; \node[st] (C3) at (2.4,-6.6) {C}; \node[acc] (D3) at (5.6,-5.2) {D};
+  \draw[->] (S3) -- node[above,l] {$\varepsilon$} (D3);
+  \draw[->] (S3) -- node[below left,l] {$(p \cup q)p^*q$} (C3);
+  \draw[->] (C3.240) .. controls +(240:1.2) and +(300:1.2) .. (C3.300) node[pos=0.5, below,l] {$(q \cup p(p \cup q))p^*q$};
+  \draw[->] (C3) -- node[below right,l] {$p \cup \varepsilon$} (D3);
+  % panel 4
+  \node[font=\sffamily\small\bfseries] at (10,-3.6) {C ripped};
+  \node[sd] (S4) at (7.4,-5.2) {S}; \node[acc] (D4) at (12.6,-5.2) {D};
+  \draw[->] (S4) -- (D4);
+  \node[l, align=center] at (10,-6.0) {$\varepsilon \cup (p \cup q)p^*q\,((q \cup p(p \cup q))p^*q)^*(p \cup \varepsilon)$};
+\end{tikzpicture}
+\end{diagram}

@@ -1,0 +1,194 @@
+% Diagrams-only source for part6 (Lecture 9, Closure under Regular Operations).
+% Notes text lives only in web-content/part6.md; this file holds just the
+% diagram environments, with the same ids and captions as the md. Every
+% diagram id starts with "l9-".
+% Extract to SVG with: python3 -I tex/extract_diagrams.py part6
+% Check the TikZ alone with: tex/build-part.sh part6
+
+\begin{diagram}{l9-base-nfas}{The two example NFAs: $N_1$ accepts one $a$ followed by any number of $b$s, and $N_2$ accepts one $b$ followed by any number of $a$s. Each has one start state and one accept state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt},
+  box/.style={draw=muted, dashed, rounded corners=3pt, inner sep=8pt}]
+  \node[st] (q1) at (0,0) {$q_1$};
+  \node[acc] (f1) at (2.6,0) {$f_1$};
+  \draw[ed] (-1.1,0) -- (q1);
+  \draw[ed] (q1) -- node[above] {$a$} (f1);
+  \draw[ed] (f1) to[out=60, in=120, looseness=7] node[above] {$b$} (f1);
+  \node[box, fit=(q1)(f1), label={[font=\sffamily\small\bfseries]above left:$N_1$}] {};
+  \begin{scope}[xshift=6.2cm]
+    \node[st] (q2) at (0,0) {$q_2$};
+    \node[acc] (f2) at (2.6,0) {$f_2$};
+    \draw[ed] (-1.1,0) -- (q2);
+    \draw[ed] (q2) -- node[above] {$b$} (f2);
+    \draw[ed] (f2) to[out=60, in=120, looseness=7] node[above] {$a$} (f2);
+    \node[box, fit=(q2)(f2), label={[font=\sffamily\small\bfseries]above left:$N_2$}] {};
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-union-nfa}{The union NFA for the example: a new start state $q$ with $\varepsilon$ moves into $N_1$ and $N_2$, and $\varepsilon$ moves from $f_1$ and $f_2$ to the new accept state $r$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt},
+  ep/.style={->, amber, line width=1pt},
+  box/.style={draw=muted, dashed, rounded corners=3pt, inner sep=7pt}]
+  \node[st] (q) at (0,0) {$q$};
+  \node[st] (q1) at (2.4,1.4) {$q_1$};
+  \node[st] (f1) at (4.8,1.4) {$f_1$};
+  \node[st] (q2) at (2.4,-1.4) {$q_2$};
+  \node[st] (f2) at (4.8,-1.4) {$f_2$};
+  \node[acc] (r) at (7.2,0) {$r$};
+  \draw[ed] (-1.1,0) -- (q);
+  \draw[ed] (q1) -- node[above] {$a$} (f1);
+  \draw[ed] (f1) to[out=60, in=120, looseness=7] node[above] {$b$} (f1);
+  \draw[ed] (q2) -- node[below] {$b$} (f2);
+  \draw[ed] (f2) to[out=-60, in=-120, looseness=7] node[below] {$a$} (f2);
+  \node[box, fit=(q1)(f1)] {};
+  \node[box, fit=(q2)(f2)] {};
+  \draw[ep] (q) -- node[above left, text=amber] {$\varepsilon$} (q1);
+  \draw[ep] (q) -- node[below left, text=amber] {$\varepsilon$} (q2);
+  \draw[ep] (f1) -- node[above right, text=amber] {$\varepsilon$} (r);
+  \draw[ep] (f2) -- node[below right, text=amber] {$\varepsilon$} (r);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-concat-nfa}{The concatenation NFA for the example: $q \to q_1$, then $N_1$, then the $\varepsilon$ move $f_1 \to q_2$ into $N_2$, then $f_2 \to r$.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt},
+  ep/.style={->, amber, line width=1pt},
+  box/.style={draw=muted, dashed, rounded corners=3pt, inner sep=7pt}]
+  \node[st] (q) at (0,0) {$q$};
+  \node[st] (q1) at (1.9,0) {$q_1$};
+  \node[st] (f1) at (3.9,0) {$f_1$};
+  \node[st] (q2) at (6.0,0) {$q_2$};
+  \node[st] (f2) at (8.0,0) {$f_2$};
+  \node[acc] (r) at (10.0,0) {$r$};
+  \draw[ed] (-1.1,0) -- (q);
+  \draw[ed] (q1) -- node[above] {$a$} (f1);
+  \draw[ed] (f1) to[out=60, in=120, looseness=7] node[above] {$b$} (f1);
+  \draw[ed] (q2) -- node[above] {$b$} (f2);
+  \draw[ed] (f2) to[out=60, in=120, looseness=7] node[above] {$a$} (f2);
+  \node[box, fit=(q1)(f1)] {};
+  \node[box, fit=(q2)(f2)] {};
+  \draw[ep] (q) -- node[below, text=amber] {$\varepsilon$} (q1);
+  \draw[ep] (f1) -- node[below, text=amber] {$\varepsilon$} (q2);
+  \draw[ep] (f2) -- node[below, text=amber] {$\varepsilon$} (r);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-star-nfa}{The star NFA for the example $N_1$: a new start state $q$, $\varepsilon$ moves $q \to q_1$, $f_1 \to q_1$ (back), $f_1 \to r$ and $q \to r$, with $r$ the only accept state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt},
+  ep/.style={->, amber, line width=1pt},
+  box/.style={draw=muted, dashed, rounded corners=3pt, inner sep=7pt}]
+  \node[st] (q) at (0,0) {$q$};
+  \node[st] (q1) at (2.2,0) {$q_1$};
+  \node[st] (f1) at (4.6,0) {$f_1$};
+  \node[acc] (r) at (6.8,0) {$r$};
+  \draw[ed] (-1.1,0) -- (q);
+  \draw[ed] (q1) -- node[below] {$a$} (f1);
+  \draw[ed] (f1) to[out=-60, in=-120, looseness=6] node[below] {$b$} (f1);
+  \node[box, fit=(q1)(f1)] {};
+  \draw[ep] (q) -- node[above, text=amber] {$\varepsilon$} (q1);
+  \draw[ep] (f1) -- node[above, text=amber] {$\varepsilon$} (r);
+  \draw[ep] (f1.north) -- ++(0,0.9) -| node[pos=0.25, above, text=amber] {$\varepsilon$ (back)} (q1.north);
+  \draw[ep] (q.south) -- ++(0,-1.3) -| node[pos=0.25, below, text=amber] {$\varepsilon$ (zero pieces)} (r.south);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-complement-dfa}{The ends-in-ab DFA $D$ (left) and its complement $\overline{D}$ (right): the same states and moves, with the accept states swapped.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \foreach \dx/\A/\B/\C/\name in {0/st/st/acc/{$D$}, 7.4/acc/acc/st/{$\overline{D}$}} {
+    \begin{scope}[xshift=\dx cm]
+      \node[font=\sffamily\small\bfseries] at (2.2,2.0) {\name};
+      \node[\A] (s0) at (0,0) {$s_0$};
+      \node[\B] (s1) at (2.2,0) {$s_1$};
+      \node[\C] (s2) at (4.4,0) {$s_2$};
+      \draw[ed] (-1.0,0) -- (s0);
+      \draw[ed] (s0) -- node[above] {$a$} (s1);
+      \draw[ed] (s0) to[out=60, in=120, looseness=7] node[above] {$b$} (s0);
+      \draw[ed] (s1) to[out=60, in=120, looseness=7] node[above] {$a$} (s1);
+      \draw[ed] (s1) to[bend left=20] node[above] {$b$} (s2);
+      \draw[ed] (s2) to[bend left=20] node[below] {$a$} (s1);
+      \draw[ed] (s2) to[out=-120, in=-60, looseness=0.9] node[below] {$b$} (s0);
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-product-dfa}{The product DFA for the strings with an even number of $a$s that end in $b$: four pair states, start $(E, X)$, and $(E, Y)$ the only accept state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={ellipse, draw=ink, line width=0.7pt, fill=fillgray, minimum height=0.9cm, minimum width=1.5cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (EX) at (0,0) {$(E, X)$};
+  \node[acc] (EY) at (4.2,0) {$(E, Y)$};
+  \node[st] (OX) at (0,-3.0) {$(O, X)$};
+  \node[st] (OY) at (4.2,-3.0) {$(O, Y)$};
+  \draw[ed] (-1.7,0) -- (EX);
+  \draw[ed] (EX) -- node[above] {$b$} (EY);
+  \draw[ed] (EY) to[out=60, in=120, looseness=6] node[above] {$b$} (EY);
+  \draw[ed] (EX) to[bend right=20] node[left] {$a$} (OX);
+  \draw[ed] (OX) to[bend right=20] node[right] {$a$} (EX);
+  \draw[ed] (EY) -- node[above, pos=0.3] {$a$} (OX);
+  \draw[ed] (OX) -- node[below] {$b$} (OY);
+  \draw[ed] (OY) to[out=-60, in=-120, looseness=6] node[below] {$b$} (OY);
+  \draw[ed] (OY) -- node[below, pos=0.3] {$a$} (EX);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-reversal-nfa}{The ends-in-ab DFA $D$ (left) and its reversal NFA $N'$ (right): every arrow turned round, a new start state $s$ with an $\varepsilon$ move to $s_2$, and $s_0$ the only accept state.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.7pt, fill=fillgray, minimum size=0.9cm},
+  acc/.style={st, double, double distance=1.5pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt},
+  ep/.style={->, amber, line width=1pt}]
+  \node[font=\sffamily\small\bfseries] at (2.2,2.0) {$D$};
+  \node[st] (s0) at (0,0) {$s_0$};
+  \node[st] (s1) at (2.2,0) {$s_1$};
+  \node[acc] (s2) at (4.4,0) {$s_2$};
+  \draw[ed] (-1.0,0) -- (s0);
+  \draw[ed] (s0) -- node[above] {$a$} (s1);
+  \draw[ed] (s0) to[out=60, in=120, looseness=7] node[above] {$b$} (s0);
+  \draw[ed] (s1) to[out=60, in=120, looseness=7] node[above] {$a$} (s1);
+  \draw[ed] (s1) to[bend left=20] node[above] {$b$} (s2);
+  \draw[ed] (s2) to[bend left=20] node[below] {$a$} (s1);
+  \draw[ed] (s2) to[out=-120, in=-60, looseness=0.9] node[below] {$b$} (s0);
+  \begin{scope}[xshift=7.6cm]
+    \node[font=\sffamily\small\bfseries] at (2.2,2.0) {$N'$};
+    \node[acc] (t0) at (0,0) {$s_0$};
+    \node[st] (t1) at (2.2,0) {$s_1$};
+    \node[st] (t2) at (4.4,0) {$s_2$};
+    \node[st] (s) at (6.2,1.2) {$s$};
+    \draw[ed] (7.2,1.2) -- (s);
+    \draw[ep] (s) -- node[above right, text=amber] {$\varepsilon$} (t2);
+    \draw[ed] (t1) -- node[above] {$a$} (t0);
+    \draw[ed] (t0) to[out=60, in=120, looseness=7] node[above] {$b$} (t0);
+    \draw[ed] (t1) to[out=60, in=120, looseness=7] node[above] {$a$} (t1);
+    \draw[ed] (t2) to[bend right=20] node[above] {$b$} (t1);
+    \draw[ed] (t1) to[bend right=20] node[below] {$a$} (t2);
+    \draw[ed] (t0) to[out=-60, in=-120, looseness=0.9] node[below] {$b$} (t2);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l9-subset-nest}{The three nested languages of L9-16: $\{a^nb^n \mid n \ge 1\}$ inside $L(a^*b^*)$ inside $L((a \cup b)^*)$; the two outer ones are regular and the inner one is not.}
+\begin{tikzpicture}[font=\sffamily\small]
+  \draw[okgreen, line width=0.9pt, fill=oklight] (0,0) ellipse (5.6cm and 2.6cm);
+  \draw[okgreen, line width=0.9pt, fill=white] (0.6,-0.2) ellipse (3.6cm and 1.5cm);
+  \draw[warnred, line width=0.9pt, fill=warnlight] (1.2,-0.35) ellipse (1.9cm and 0.75cm);
+  \node[text=okgreen] at (0,2.0) {$L((a \cup b)^*)$, regular};
+  \node[text=okgreen] at (0.6,0.85) {$L(a^*b^*)$, regular};
+  \node[text=warnred, align=center] at (1.2,-0.35) {$\{a^nb^n \mid n \ge 1\}$\\not regular};
+\end{tikzpicture}
+\end{diagram}

@@ -1,0 +1,35 @@
+% The two lecture decks of the section pin fixture (scripts/fixtures/section-pins/README.md):
+% L1, 10 pages at 16:9, and L2, 4 pages at 4:3. Each page is a large slide number and a
+% title line, so a wrong slide is seen at once. Pick the deck with \deck before \input:
+%   pdflatex -interaction=nonstopmode -jobname=L1 '\def\deck{L1}\input{deck}'
+%   pdflatex -interaction=nonstopmode -jobname=L2 '\def\deck{L2}\input{deck}'
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\providecommand{\deck}{L1}
+\def\decktwo{L2}
+\ifx\deck\decktwo
+  \usepackage[paperwidth=16cm,paperheight=12cm,margin=1cm]{geometry}
+  \newcommand{\pages}{4}
+\else
+  \usepackage[paperwidth=16cm,paperheight=9cm,margin=1cm]{geometry}
+  \newcommand{\pages}{10}
+\fi
+\pagestyle{empty}
+\newcounter{slide}
+\newcommand{\oneslide}{%
+  \stepcounter{slide}%
+  \null\vfill
+  \begin{center}
+    {\fontsize{90}{96}\selectfont\bfseries\sffamily \deck-\arabic{slide}\par}
+    \vspace{0.8cm}
+    {\LARGE\sffamily Section pin fixture, \deck\ slide \arabic{slide}\par}
+  \end{center}
+  \vfill\null
+  \newpage}
+\begin{document}
+\loop
+  \oneslide
+  \ifnum\value{slide}<\pages\relax
+\repeat
+\end{document}

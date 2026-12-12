@@ -1,0 +1,131 @@
+CS F351 Theory of Computation
+ Non-Determinism in Finite Automata
+
+
+      Instructor: Shashank Gupta
+      Dept. of CSIS
+      email: shashank.gupta@pilani.bits-pilani.ac.in
+      Profile Web Page Link
+    Non-Determinism
+    1. From a state q on an input symbol a, the automaton can go to
+       multiple k states (k = 0)
+    2. Here, computation executes simultaneously along each of
+       these computation paths.
+    3. Here, transitions can also be labelled by ∈. On an epsilon
+       transition, the automaton moves to corresponding state
+       without reading an input bit.
+    4. Automaton accepts its input if one of the computation paths
+       leads to an accept state.
+
+
+2
+    Example of Non-deterministic Automaton (NFA in
+    short)
+
+
+
+
+    • 0,1 or many transitions from a state on seeing a symbol. For e.g.
+        • (A,0) → {A}
+        • (B,0) → {} or 
+    • Labels on transitions are marked with symbols from ∈ = Σ ∪ {∈}.
+    • If there is a transition from a state qi to another state qj labelled with ∈,
+      then the automaton simultaneously moves to the states qi (i.e. stays at
+      the same state) and qj without reading any input symbol. Example
+        • (B, ∈) → {B, C}
+
+3
+    Computation of NFA
+    Computation of 010110 on NFA
+
+
+
+
+4
+    Formal Definition of NFA
+    It is represented by 5 tuples N = (Q, , , q0, F) where
+         • Q: Finite Set of States
+         • : Input Alphabet
+         • : Transition Function i.e. Q  ∈ → 2Q
+         • q0  Q is the Start State
+         • F  Q is the Set of Accept States.
+
+       A NFA N = (Q, , , q0, F) accepts a string w by one of the computation
+       path leads to one of the accept state.
+
+       Hence, NFA will reject the strings only if all the computation paths ends
+       up in any of the non-accept states.
+
+5
+    Computation and Acceptance Mechanism of NFA
+
+    N accepts an input w = a1 a2 a3 ---- an if
+
+    we can write w as w = b1 b2 b3 --- bm where bi ∈ ∈ and
+
+    ∃ exist a sequence of states r0, r1, ----, r m (not necessarily distinct) s.t.
+       1. r0 = q0          (Initial Condition)
+       2. ri ∈  (ri-1, bi) i = 1, 2, --- m   (Transition Condition)
+       3. r m ∈ F        (Acceptance Condition)
+
+    L(N) = { w ∈ *| N accepts w}
+
+6
+    Formal Definition of NFA
+    It is represented by 5 tuples N = (Q, , , q0, F) where
+         • Q: Finite Set of States
+         • : Input Alphabet
+         • : Transition Function i.e. Q  ∈ → 2Q
+         • q0  Q is the Start State
+         • F  Q is the Set of Accept States.
+
+       A NFA N = (Q, , , q0, F) accepts a string w by one of the computation
+       path leads to one of the accept state.
+
+       Hence, NFA will reject the strings only if all the computation paths ends
+       up in any of the non-accept states.
+
+7
+    Computation and Acceptance Mechanism of NFA
+
+    N accepts an input w = a1 a2 a3 ---- an if we can write w as w = b1 b2
+    b3 --- bm where bi ∈ ∈ and ∃ exist a sequence of states r0, r1, ----, r m
+    (not necessarily distinct) s.t.
+       1. r0 = q0          (Initial Condition)
+       2. ri ∈  (ri-1, bi) i = 1, 2, --- m (Transition Condition)
+       3. r m ∈ F      (Acceptance Condition)
+
+    L(N) = { w ∈ *| N accepts w}
+
+8
+    Few Examples of NFA
+    L1 ={w ∈ {0, 1}* | 3rd last symbol of w is a 1}
+
+
+
+
+9
+     More Examples of NFA…
+     L2 ={w ∈ {0}* | |w| is divisible by 2 or by 5}
+
+
+
+
+10
+     More Examples (Covered on Lecture Board)
+     • Design a Non-Deterministic Finite Automata all strings of p, q and r where
+       each string consist of zero or any occurrences of “qrpp”.
+
+     • Design a Non-Deterministic Finite Automata that accepts all strings of a’s and
+       b’s where each string consist of two a’s separated by a substring whose length
+       is divisible by 4.
+
+     • Design a Non-Deterministic Finite Automata For all strings of p and q where
+       each string contains exactly one occurrence of substring ‘ppp’.
+
+     • Design a Non-Deterministic Finite Automata that accepts all strings of 0’s, 1’s
+       and 2’s such that each string can be broken into different fragments where
+       each fragment starts and end with the same alphabet and have length at least 2.
+
+11   8/11/2026
+

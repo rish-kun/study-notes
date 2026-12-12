@@ -1,0 +1,275 @@
+CS F351 Theory of Computation
+    Closure under Regular Operations
+
+
+
+     Instructor: Shashank Gupta
+     Dept. of CSIS
+     email: shashank.gupta@pilani.bits-pilani.ac.in
+     Profile Web Page Link
+    Closure Properties under Regular Operations
+
+    Closure properties on regular languages are defined as
+    certain operations on regular language which are
+    guaranteed to produce regular language.
+
+
+    Closure refers to some operation on a language, resulting in
+    a new language that is of same “type” as originally
+    operated on i.e., regular.
+
+
+2
+    Closure Properties of Regular Language
+
+
+    Theorem: If L1 and L2 are regular language, then
+
+     •L1  L2, L1 . L2 and L1* are also regular.
+
+    For a regular language, we can assume that there is a
+    NFA accepting it with a unique start and accept state.
+
+
+3
+    Constructive Proof
+
+    Assume L1 and L2 are the regular languages for NFA
+    N1 and N2 respectively.
+     •Similarly, consider q1 and q2 are the initial states whereas, f1 and
+      f2 are the accept states of N1 and N2 respectively.
+
+    Hence, L1 = L (N1) and L2 = L (N2)
+
+
+
+4                          CS F351 Theory of Computation
+    Closure Properties: Union
+
+
+
+           NFA for L1                                                     
+
+
+
+
+                                                                          
+
+
+
+                                                         NFA for L1 + L2
+            NFA for L2
+
+
+
+5                        CS F351 Theory of Computation
+    Closure Properties: Concatenation
+
+
+
+
+            NFA for L1                                   NFA for L2
+
+
+
+                                                                    
+
+
+
+                                  NFA for L1 . L2
+
+
+
+
+6                        CS F351 Theory of Computation
+    Closure Properties: Kleene Star
+
+
+
+
+                         NFA for L1 = a
+
+                                   
+
+                                                     
+
+                                    
+                            NFA for L1 = a*
+
+
+7                     CS F351 Theory of Computation
+    More Closure Properties: Complement
+
+
+     Complement of L is
+     •L` = * - L
+
+     If L is regular then L` is also regular.
+
+                CS F351 Theory of Computation
+8
+    Closure Properties: Complement
+
+
+
+    Let D = (Q, , , q0, F) be some DFA for L
+
+
+    We can also construct a DFA D` for L` where
+     • D` = (Q, , , q0, Q - F)
+
+                   CS F351 Theory of Computation
+9
+     Closure Properties: Intersection
+
+
+     A  B = { x | x  A and x  B}
+
+
+
+     If L1 and L2 are regular, then L1  L2 is also
+     regular.
+
+                 CS F351 Theory of Computation
+10
+     Closure Properties: Intersection
+                             −         −
+            L1 L2 = L1 L2
+            −         −
+           L1 and L2 are regular under complement
+            −     −
+           L1 L2 are also regular under union
+                      −      −
+           Hence, L1 L2 is also regular.
+
+            Hence, regular languages are closed under intersection operation.
+
+
+
+
+                          CS F351 Theory of Computation
+11
+     Closure Properties: Set Difference
+
+
+     A - B = { x | x  A and x  B}
+
+      A− B = A B
+
+     If L1 and L2 are regular, then L1 - L2 is also
+     regular.
+      L1− L2 = L1 L2
+                    CS F351 Theory of Computation
+12
+     Closure Properties: Reversal
+
+     Let w = a1 a2 ---- an be a string then rev (w) = an
+     an-1---- a1
+
+
+     For a language L  *,
+      • rev(L) = {w* | rev(w)  L}
+                  CS F351 Theory of Computation
+13
+     Closure Properties: Reversal
+
+
+      If L is regular then, rev(L) is also regular.
+
+
+      Let D = (Q, , , q0, F) be some DFA for L
+
+
+                  CS F351 Theory of Computation
+14
+     Closure Properties: Reversal
+
+
+                                                            N` = (Q`, , `, q0`, F`) where
+                                                            Q` = Q  {q1}
+                                                            `(q,a) = {r | (r,a) = q }
+                                                            `(q1,) = {A | A  F}
+                                                            F` = {q0}
+                                                            Then L(N`) = rev (L)
+
+
+                                                        
+
+
+                                                        
+
+15
+                        CS F351 Theory of Computation
+     Closure Properties: Subset Operation
+
+     Regular languages are not closed under subset
+     operation
+
+
+     The subset of a language may or may not be regular.
+
+      • a*b*  (a + b)*
+      • anbn | n  1 is not regular
+16                                CS F351 Theory of Computation
+     Closure Properties: Homomorphism
+
+
+     Let ,  be two alphabets
+
+
+     A homomorphism is a map
+      • h:  →*
+      • Let w = a1 a2 a3---an be a string in *.Then, h(w) =
+        h(a1)h(a2)----h(an)
+17                        CS F351 Theory of Computation
+     Closure Properties: Homomorphism
+
+
+     A homomorphism on an alphabet is a function that
+     gives a string for each symbol in that alphabet.
+      • Example: h(0) = ab; h(1) = ε .
+
+
+     Extend to strings by h(a1…an) = h(a1)…h(an).
+      • Example: h(01010) = ababab.
+                    CS F351 Theory of Computation
+18
+     Closure under Homomorphism
+
+     If L is a regular language, and h is a homomorphism on its
+     alphabet, then h(L) = {h(w) | w is in L} is also a regular
+     language.
+
+
+
+     Proof: Let E be a regular expression for L.
+
+      • Apply h to each symbol in E. Language of resulting RE is h(L).
+                       CS F351 Theory of Computation
+19
+     Closure under Homomorphism
+
+
+     Let h(0) = ab; h(1) = .
+
+
+     Let L be the language of regular expression 01* +
+     10*.
+      • Then, h(L) is the language of regular expression ab* +
+        (ab)*.
+                  CS F351 Theory of Computation
+20
+     Closure under Homomorphism
+     • ab* + (ab)* can be simplified.
+     • * = , so ab* = ab
+     •  is the identity under concatenation.
+     • That is, E = E = E for any RE E.
+     • Thus, ab* + (ab)* = ab + 
+     • (ab)* = ab + (ab)*.
+     • Finally, L(ab) is contained in L((ab)*), so a RE for h(L) is (ab)*.
+
+
+
+                       CS F351 Theory of Computation
+21
+
