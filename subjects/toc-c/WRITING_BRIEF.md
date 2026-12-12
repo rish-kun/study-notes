@@ -54,7 +54,7 @@ This project produces `TOC_Notes_C_TM_Computability_Complexity.html` in `/Users/
 | CX2 | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/Np Completeness 1.pdf` | slides | `CX2-1` to `CX2-15` | `ROOT/src/CX2.txt` |
 | all | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/CS_F351_1314_b012de8a-ae02-4abf-bda2-b556412569fd-786c1838-f5dc-4c43-a085-d004fcd12903.pdf` | course handout (scope and order only) | none | read with `pdftotext -layout` |
 
-**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes, practice sheets or past papers in the folder, and no textbook: the slides are the only source. The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); the slides acknowledge Sipser. Where the slides lean on a standard fact they do not state (what a lexicographic ordering is, what BFS does, what a bijection is, what O notation hides), teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10).
+**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes or past papers in the folder, and no textbook: the slides are the only source of teaching. Its tutorial sheets and practice question banks are question sources (section 8). The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); the slides acknowledge Sipser. Where the slides lean on a standard fact they do not state (what a lexicographic ordering is, what BFS does, what a bijection is, what O notation hides), teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10).
 
 **Topics no deck covers (user decision, 2026-12-12).** Two handout topics are taught on this page although no slide teaches them. Each gets one short section marked `{slides:none}` that says in its first sentence that it is not on the slides and is a supplementary explanation (no textbook was available, so never name a chapter or credit a book); teach it from zero at the depth a short exam answer needs (definitions, one worked example, how it relates to what the slides teach). It carries a coverage duty for that topic only.
 
@@ -201,7 +201,30 @@ No past papers are in the folder, so the question kinds above follow what the sl
 
 ### Practice sheet problems and past paper questions
 
-None: the course folder has no practice sheets or past papers. Every question is your own, under spec section 5.
+Added 2026-12-12: the user put the course's tutorial sheets and practice question banks in `TOC/tut-qns`. Every problem below is assigned to your part by the approved plan (`ROOT/course-plan.json`, unit `practice`) and is listed in `web-content/practice.json`.
+
+| Unit (part) | Sheet | Problems | Text |
+| :- | :- | :- | :- |
+| TM1 (part20) | Tutorial 11 (`T11`) | 1a, 1b, 2, 3 | `ROOT/src/T11.txt`, page images `ROOT/src/sheets/T11-N.png` |
+| TM3 (part22) | Tutorial 11 (`T11`) | 4 | `ROOT/src/T11.txt`, page images `ROOT/src/sheets/T11-N.png` |
+| TM3 (part22) | Tutorial Sheets #11 (`TS11`) | 1 | `ROOT/src/TS11.txt`, page images `ROOT/src/sheets/TS11-N.png` |
+| DC1 (part23) | Tutorial 3 (`T3`) | 2a, 2b, 2c, 2d, 2e, 2f, 2g | `ROOT/src/T3.txt`, page images `ROOT/src/sheets/T3-N.png` |
+| DC1 (part23) | Tutorial Sheets #11 (`TS11`) | 2 | `ROOT/src/TS11.txt`, page images `ROOT/src/sheets/TS11-N.png` |
+| DC1 (part23) | Practice Questions on Regular Languages (`RQ`) | B3b, B12, B14 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| DC2 (part24) | Tutorial Sheets #11 (`TS11`) | 4, 5 | `ROOT/src/TS11.txt`, page images `ROOT/src/sheets/TS11-N.png` |
+| UD2 (part26) | Tutorial Sheets #11 (`TS11`) | 3, 6a | `ROOT/src/TS11.txt`, page images `ROOT/src/sheets/TS11-N.png` |
+
+Read each problem from the page image as well as the text file: the text loses subscripts, superscripts and every drawn automaton. Ids like `2c` are Question 2, part (c); a bare number is the whole question.
+- **Practice Questions on Regular Languages (`RQ`).** Its problem ids name the four numbered lists of the file: `A1` to `A20` are the first list "1)" to "20)" (pages 1 and 2); `B1` to `B20` are "Q1)" to "Q20)" (pages 2 to 6; `B1a` and `B1b` are Q1 (a) and (b), `B3a` and `B3b` are Q3 a) and b), `B8a` and `B8b` are Q8 a) and b)); `C1` to `C35` are "Questions from Regular Languages" 1. to 35. (pages 6 to 9); `D1` to `D20` are the last list 1) to 20) (pages 9 to 13). Name them in the question the same way: "From Practice Questions on Regular Languages, first list, Question 5." (A), "second list" (B), "third list" (C), "fourth list" (D). Q4 of the first list (A4): a near copy of this bank notes that the language is regular; use that as the **Check.**
+- **Tutorial Sheets #11 (`TS11`).** This is a different sheet from Tutorial 11: name it exactly "Tutorial Sheets #11".
+
+1. **Every problem of your sheets becomes a question**, or gets a drop reason in your report. The only reasons: it needs a tool or a machine, it is outside the scope the user set, or it is word for word another problem already taken (then say which question answers it). "Too easy" and "same path as another" are not reasons.
+2. **The problem is kept**: its data, its parts and what it asks for are unchanged. Wording may be tidied; a problem that leans on a figure gets the figure redrawn in TikZ. A long problem with independent parts may become two questions.
+3. **Attribution**: the question body starts with one clause naming the source, exactly as the sheet's label: "From Tutorial 4, Question 2c." The checker (CP3) looks for the label.
+4. **The solution is written from zero**, at the depth of the worked examples in the notes. No sheet prints an answer; where a slide or a sheet note states one, it is only the known value of a **Check.** A sheet error is an erratum beside the solution and in your report.
+5. **Multiple choice and fill in the blank** problems keep their options or blank; the solution gives the answer, the reasoning, and under **Common wrong answer.** the most tempting wrong answer and why it fails.
+6. **Placement**: after every method the problem uses has been taught, in the chapter of the topic it exercises (your unit's part file), after the questions already there, in sheet order. A problem that needs a method taught later on this page goes at the end of the part that teaches it; say so in your report.
+7. **Ids**: question ids keep your part's prefix, for example `l4-q-t2-1a` for Tutorial 2, Question 1a.
 
 If a step would be clearer with a picture you cannot draw well in TikZ, describe it in your report for the diagram maker.
 
@@ -247,7 +270,7 @@ Reply with these, in this order, when the whole part is written and checked:
 4. **Widgets placed**: id, presets and the section it sits in.
 5. **Source to section map**: every slide of your range with the section id that explains it, or "skip" with the reason.
 6. **Topic to section map**: every topic of your part (`ROOT/web-content/topics.json`, unit column) with the section ids that teach it, or "not taught" with the reason.
-7. **Sheet problem ledger**: "none" (this course has no sheets).
+7. **Sheet problem ledger**: every problem of your sheets (section 8) with its question id, or "drop" with the reason.
 8. **Conflicts**: the thing, source A with its key and wording, source B with its key and wording, the version followed, the reason, and whether an exam answer would change.
 9. **Unsure points**: every source point or fact you were not sure about, with the slide.
 10. **Errata**: each source error: where, what it shows, the correction and why (the ones of section 7 included, with where you placed them).

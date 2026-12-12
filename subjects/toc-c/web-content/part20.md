@@ -734,16 +734,514 @@ A classmate says: "A Turing machine's tape is only a stack that it can read from
 :::
 
 :::solution
-**Answer.** The classmate is wrong. $\{a^nb^nc^n \mid n \ge 1\}$ is accepted by a Turing machine but by no pushdown automaton. A TM can read a symbol and keep it on the tape, and it can come back to it later. A PDA loses each symbol it reads from its stack.
+**Answer.** The classmate is wrong. $\{a^nb^nc^n \mid n \ge 1\}$ is accepted by a Turing machine but by no pushdown automaton. A TM can read a symbol and keep it on the tape, and it can come back to it later. A PDA has direct access to the top of its stack. To reach a symbol below it, the PDA has to remove the symbols above it.
 
 **Why.**
 
 1. $\{a^nb^nc^n \mid n \ge 1\}$ is not context free, by the pumping lemma for context-free languages (page B). So no PDA accepts it.
 2. A TM can accept it with the pairing plan of the $a^nb^n$ machine, made one step longer. Each round marks the leftmost unmarked a, the leftmost unmarked b and the leftmost unmarked c. When no a is left, it checks that no b or c is left. On $aabbcc$ the tape goes from $aabbcc$ after one round to $XaYbZc$, using a third mark Z, and after the second round to $XXYYZZ$. Then only marks are left, and the machine accepts.
-3. The PDA fails at the third count. On $aabbcc$ it pushes 2 symbols for the a's and pops 2 for the b's, so its stack is empty when the c's begin. Nothing records that there were 2 a's, so it cannot check that there are 2 c's.
+3. The stack strategy of counting a’s and then matching b’s fails at the third count. On $aabbcc$ it pushes 2 symbols for the a's and pops 2 for the b's, so its stack is empty when the c's begin. Nothing records that there were 2 a's, so it cannot check that there are 2 c's.
 4. The TM's marks stay on the tape after they are read. In round 2 it walks back over the Y and the Z of round 1, which a PDA could not do after popping.
 
-**Common wrong answer.** "The PDA's stack has no size limit either, so the two have the same memory." Size is not the difference. The difference is access. A stack shows only its top, and reading the top removes it. The TM can read any cell again and rewrite it.
+**Common wrong answer.** "The PDA's stack has no size limit either, so the two have the same memory." Size is not the difference. The difference is access. A stack shows its top, which a PDA can inspect without changing it. Accessing deeper symbols requires popping. A TM can move to another cell while leaving the current symbol in place.
+:::
+
+{slides:TM1-18}
+
+:::question Matching across a separator {#tm1-q-t11-1a}
+From Tutorial 11, Question 1a. Construct a Turing machine for $L_1 = \{xcx \mid x \in \{a,b\}^*\}$.
+:::
+
+:::solution
+**Given.** $L_1$ over $\{a,b,c\}$. Trace inputs `aca` and `acb`. Use `X` to mark a matched position.
+
+**Find.** A Turing machine for the given language.
+
+**Method.** Check that there is one separator. Pair the first unused letter on its left with the first unused letter on its right.
+
+Use the tape with a left end. The head begins in cell 0. The symbol `#` marks cell 0 after setup, and `⊔` is the blank. The start state is `Start`. The machine halts in `Accept` or `Reject`. The tape alphabet contains the input letters, these two tape symbols and the marks defined here.
+
+The setup makes room for `#` by shifting the input one cell right. A state beginning with `Carry` remembers the displaced letter while the head moves to its new cell. In the table, a list in the Read column gives one rule for each listed symbol. The word “same” means to write back the symbol just read.
+
+| State | Read | Next state | Write | Move | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | `a` | `Carrya` | `#` | R | save the first a and put down the left marker |
+| `Start` | `b` | `Carryb` | `#` | R | save the first b and put down the left marker |
+| `Start` | `c` | `Carryc` | `#` | R | save the first c and put down the left marker |
+| `Start` | `⊔` | `Before` | `#` | R | put down the left marker on empty input |
+| `Carrya` | `a` | `Carrya` | `a` | R | write the carried a and save a for the next cell |
+| `Carrya` | `b` | `Carryb` | `a` | R | write the carried a and save b for the next cell |
+| `Carrya` | `c` | `Carryc` | `a` | R | write the carried a and save c for the next cell |
+| `Carrya` | `⊔` | `SetupBack` | `a` | L | place the last a in its new cell |
+| `Carryb` | `a` | `Carrya` | `b` | R | write the carried b and save a for the next cell |
+| `Carryb` | `b` | `Carryb` | `b` | R | write the carried b and save b for the next cell |
+| `Carryb` | `c` | `Carryc` | `b` | R | write the carried b and save c for the next cell |
+| `Carryb` | `⊔` | `SetupBack` | `b` | L | place the last b in its new cell |
+| `Carryc` | `a` | `Carrya` | `c` | R | write the carried c and save a for the next cell |
+| `Carryc` | `b` | `Carryb` | `c` | R | write the carried c and save b for the next cell |
+| `Carryc` | `c` | `Carryc` | `c` | R | write the carried c and save c for the next cell |
+| `Carryc` | `⊔` | `SetupBack` | `c` | L | place the last c in its new cell |
+| `SetupBack` | `a`, `b`, `c` | `SetupBack` | same | L | return over the shifted input |
+| `SetupBack` | `#` | `Before` | same | R | start on the first input cell after the marker |
+| `Before` | `a`, `b` | `Before` | same | R | look for the separator |
+| `Before` | `c` | `After` | same | R | find the separator and inspect its right side |
+| `After` | `a`, `b` | `After` | same | R | check the right block |
+| `After` | `⊔` | `Back` | same | L | the shape is valid, so start pairing from the left |
+| `Back` | `a`, `b`, `c`, `X` | `Back` | same | L | rewind across the input |
+| `Back` | `#` | `Pick` | same | R | return to the beginning of the left block |
+| `Pick` | `X` | `Pick` | same | R | skip a used left letter |
+| `Pick` | `c` | `Finish` | same | R | the left block has no unused letter |
+| `Pick` | `a` | `Crossa` | `X` | R | mark the next left a and remember it |
+| `Crossa` | `a`, `b` | `Crossa` | same | R | walk to the separator |
+| `Crossa` | `c` | `Matcha` | same | R | enter the right block |
+| `Matcha` | `X` | `Matcha` | same | R | skip a used right letter |
+| `Matcha` | `a` | `Back` | `X` | L | mark the matching right a and rewind |
+| `Pick` | `b` | `Crossb` | `X` | R | mark the next left b and remember it |
+| `Crossb` | `a`, `b` | `Crossb` | same | R | walk to the separator |
+| `Crossb` | `c` | `Matchb` | same | R | enter the right block |
+| `Matchb` | `X` | `Matchb` | same | R | skip a used right letter |
+| `Matchb` | `b` | `Back` | `X` | L | mark the matching right b and rewind |
+| `Finish` | `X` | `Finish` | same | R | skip a used right letter |
+| `Finish` | `⊔` | `Accept` | same | R | the right block is exhausted as well |
+| Any other nonhalting state | Any symbol with no rule for that state | `Reject` | same | R | Reject a missing or unequal match or an invalid input shape. |
+
+The trace gives the state, head cell and tape **after** each move. Cells are numbered from 0. Blanks past the shown cells are implicit.
+
+On `aca`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carryc` on cell 2 after the action to write the carried a and save c for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `aca` | Initial input |
+| 1 | `Carrya` | 1 | `#ca` | save the first a and put down the left marker |
+| 2 | `Carryc` | 2 | `#aa` | write the carried a and save c for the next cell |
+| 3 | `Carrya` | 3 | `#ac⊔` | write the carried c and save a for the next cell |
+| 4 | `SetupBack` | 2 | `#aca` | place the last a in its new cell |
+| 5 | `SetupBack` | 1 | `#aca` | return over the shifted input |
+| 6 | `SetupBack` | 0 | `#aca` | return over the shifted input |
+| 7 | `Before` | 1 | `#aca` | start on the first input cell after the marker |
+| 8 | `Before` | 2 | `#aca` | look for the separator |
+| 9 | `After` | 3 | `#aca` | find the separator and inspect its right side |
+| 10 | `After` | 4 | `#aca⊔` | check the right block |
+| 11 | `Back` | 3 | `#aca⊔` | the shape is valid, so start pairing from the left |
+| 12 | `Back` | 2 | `#aca⊔` | rewind across the input |
+| 13 | `Back` | 1 | `#aca⊔` | rewind across the input |
+| 14 | `Back` | 0 | `#aca⊔` | rewind across the input |
+| 15 | `Pick` | 1 | `#aca⊔` | return to the beginning of the left block |
+| 16 | `Crossa` | 2 | `#Xca⊔` | mark the next left a and remember it |
+| 17 | `Matcha` | 3 | `#Xca⊔` | enter the right block |
+| 18 | `Back` | 2 | `#XcX⊔` | mark the matching right a and rewind |
+| 19 | `Back` | 1 | `#XcX⊔` | rewind across the input |
+| 20 | `Back` | 0 | `#XcX⊔` | rewind across the input |
+| 21 | `Pick` | 1 | `#XcX⊔` | return to the beginning of the left block |
+| 22 | `Pick` | 2 | `#XcX⊔` | skip a used left letter |
+| 23 | `Finish` | 3 | `#XcX⊔` | the left block has no unused letter |
+| 24 | `Finish` | 4 | `#XcX⊔` | skip a used right letter |
+| 25 | `Accept` | 5 | `#XcX⊔⊔` | the right block is exhausted as well |
+
+On `acb`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carryc` on cell 2 after the action to write the carried a and save c for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `acb` | Initial input |
+| 1 | `Carrya` | 1 | `#cb` | save the first a and put down the left marker |
+| 2 | `Carryc` | 2 | `#ab` | write the carried a and save c for the next cell |
+| 3 | `Carryb` | 3 | `#ac⊔` | write the carried c and save b for the next cell |
+| 4 | `SetupBack` | 2 | `#acb` | place the last b in its new cell |
+| 5 | `SetupBack` | 1 | `#acb` | return over the shifted input |
+| 6 | `SetupBack` | 0 | `#acb` | return over the shifted input |
+| 7 | `Before` | 1 | `#acb` | start on the first input cell after the marker |
+| 8 | `Before` | 2 | `#acb` | look for the separator |
+| 9 | `After` | 3 | `#acb` | find the separator and inspect its right side |
+| 10 | `After` | 4 | `#acb⊔` | check the right block |
+| 11 | `Back` | 3 | `#acb⊔` | the shape is valid, so start pairing from the left |
+| 12 | `Back` | 2 | `#acb⊔` | rewind across the input |
+| 13 | `Back` | 1 | `#acb⊔` | rewind across the input |
+| 14 | `Back` | 0 | `#acb⊔` | rewind across the input |
+| 15 | `Pick` | 1 | `#acb⊔` | return to the beginning of the left block |
+| 16 | `Crossa` | 2 | `#Xcb⊔` | mark the next left a and remember it |
+| 17 | `Matcha` | 3 | `#Xcb⊔` | enter the right block |
+| 18 | `Reject` | 4 | `#Xcb⊔` | the pair has no special rule, so it rejects |
+
+The first scan rejects at a blank before any `c` or at a second `c`. Otherwise it leaves the shape $ucv$ with $u,v \in \{a,b\}^*$. Each successful round marks one position in each block, in order from the left. If a right letter differs or is missing, the table rejects. When the left block runs out, the finish scan rejects if an unused right letter remains. These cases cover both different lengths and a mismatch at equal length. If the blocks agree, every pair succeeds and the finish scan reaches blank. Every scan is bounded by the input and its marker. Every successful round crosses out a left letter, so the machine halts.
+
+**Check.** Split the inputs at the separator and compare their sides directly. For `aca`, both sides spell `a`. For `acb`, `a` and `b` differ at the first position. The singleton `c` splits into two empty blocks, so the finish scan accepts it without pairing.
+
+**Answer.** The table gives a decider for $L_1$. It accepts `aca` and rejects `acb`.
+:::
+
+:::question Finding the boundary between two copies {#tm1-q-t11-1b}
+From Tutorial 11, Question 1b. Construct a Turing machine for $L_2 = \{xx \mid x \in \{a,b\}^*\}$.
+:::
+
+:::solution
+**Given.** $L_2$ over $\{a,b\}$. Trace inputs `aa` and `ab`. The marks `A` and `B` remember a left-half `a` or `b`. The marks `U` and `V` remember a right-half `a` or `b`. The comparison replaces used letters with `X`.
+
+**Find.** A Turing machine for the given language.
+
+**Method.** Locate the two halves by assigning letters from the outside in. Then compare the halves from left to right.
+
+Use the tape with a left end. The head begins in cell 0. The symbol `#` marks cell 0 after setup, and `⊔` is the blank. The start state is `Start`. The machine halts in `Accept` or `Reject`. The tape alphabet contains the input letters, these two tape symbols and the marks defined here.
+
+The setup makes room for `#` by shifting the input one cell right. A state beginning with `Carry` remembers the displaced letter while the head moves to its new cell. In the table, a list in the Read column gives one rule for each listed symbol. The word “same” means to write back the symbol just read.
+
+| State | Read | Next state | Write | Move | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | `a` | `Carrya` | `#` | R | save the first a and put down the left marker |
+| `Start` | `b` | `Carryb` | `#` | R | save the first b and put down the left marker |
+| `Start` | `⊔` | `Left` | `#` | R | put down the left marker on empty input |
+| `Carrya` | `a` | `Carrya` | `a` | R | write the carried a and save a for the next cell |
+| `Carrya` | `b` | `Carryb` | `a` | R | write the carried a and save b for the next cell |
+| `Carrya` | `⊔` | `SetupBack` | `a` | L | place the last a in its new cell |
+| `Carryb` | `a` | `Carrya` | `b` | R | write the carried b and save a for the next cell |
+| `Carryb` | `b` | `Carryb` | `b` | R | write the carried b and save b for the next cell |
+| `Carryb` | `⊔` | `SetupBack` | `b` | L | place the last b in its new cell |
+| `SetupBack` | `a`, `b` | `SetupBack` | same | L | return over the shifted input |
+| `SetupBack` | `#` | `Left` | same | R | start on the first input cell after the marker |
+| `Left` | `A`, `B` | `Left` | same | R | skip a letter assigned to the left half |
+| `Left` | `a` | `ToEnd` | `A` | R | assign the first free a to the left half |
+| `Left` | `b` | `ToEnd` | `B` | R | assign the first free b to the left half |
+| `Left` | `U`, `V`, `⊔` | `ToCompare` | same | L | no free letter remains at the left boundary |
+| `ToEnd` | `a`, `b`, `U`, `V` | `ToEnd` | same | R | find the end of the input |
+| `ToEnd` | `⊔` | `Right` | same | L | scan back towards the last free letter |
+| `Right` | `U`, `V` | `Right` | same | L | skip a letter assigned to the right half |
+| `Right` | `a` | `BackSplit` | `U` | L | assign the last free a to the right half |
+| `Right` | `b` | `BackSplit` | `V` | L | assign the last free b to the right half |
+| `BackSplit` | `a`, `b`, `A`, `B`, `U`, `V` | `BackSplit` | same | L | rewind for another pair of half assignments |
+| `BackSplit` | `#` | `Left` | same | R | begin another half assignment at the left edge |
+| `ToCompare` | `A`, `B` | `ToCompare` | same | L | rewind over the left half for comparison |
+| `ToCompare` | `#` | `Pick` | same | R | start comparing from the first left letter |
+| `Pick` | `X` | `Pick` | same | R | skip used letters |
+| `Pick` | `A` | `MatchA` | `X` | R | mark the first unused left letter and remember it |
+| `MatchA` | `A`, `B`, `X` | `MatchA` | same | R | pass the rest of the left half and the used right letters |
+| `MatchA` | `U` | `BackMatch` | `X` | L | mark the matching right letter and rewind |
+| `Pick` | `B` | `MatchB` | `X` | R | mark the first unused left letter and remember it |
+| `MatchB` | `A`, `B`, `X` | `MatchB` | same | R | pass the rest of the left half and the used right letters |
+| `MatchB` | `V` | `BackMatch` | `X` | L | mark the matching right letter and rewind |
+| `BackMatch` | `A`, `B`, `U`, `V`, `X` | `BackMatch` | same | L | return over the marked and unused letters |
+| `BackMatch` | `#` | `Pick` | same | R | begin another comparison |
+| `Pick` | `⊔` | `Accept` | same | R | both halves are exhausted |
+| Any other nonhalting state | Any symbol with no rule for that state | `Reject` | same | R | Reject a missing or unequal match or an invalid input shape. |
+
+The trace gives the state, head cell and tape **after** each move. Cells are numbered from 0. Blanks past the shown cells are implicit.
+
+On `aa`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carrya` on cell 2 after the action to write the carried a and save a for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `aa` | Initial input |
+| 1 | `Carrya` | 1 | `#a` | save the first a and put down the left marker |
+| 2 | `Carrya` | 2 | `#a⊔` | write the carried a and save a for the next cell |
+| 3 | `SetupBack` | 1 | `#aa` | place the last a in its new cell |
+| 4 | `SetupBack` | 0 | `#aa` | return over the shifted input |
+| 5 | `Left` | 1 | `#aa` | start on the first input cell after the marker |
+| 6 | `ToEnd` | 2 | `#Aa` | assign the first free a to the left half |
+| 7 | `ToEnd` | 3 | `#Aa⊔` | find the end of the input |
+| 8 | `Right` | 2 | `#Aa⊔` | scan back towards the last free letter |
+| 9 | `BackSplit` | 1 | `#AU⊔` | assign the last free a to the right half |
+| 10 | `BackSplit` | 0 | `#AU⊔` | rewind for another pair of half assignments |
+| 11 | `Left` | 1 | `#AU⊔` | begin another half assignment at the left edge |
+| 12 | `Left` | 2 | `#AU⊔` | skip a letter assigned to the left half |
+| 13 | `ToCompare` | 1 | `#AU⊔` | no free letter remains at the left boundary |
+| 14 | `ToCompare` | 0 | `#AU⊔` | rewind over the left half for comparison |
+| 15 | `Pick` | 1 | `#AU⊔` | start comparing from the first left letter |
+| 16 | `MatchA` | 2 | `#XU⊔` | mark the first unused left letter and remember it |
+| 17 | `BackMatch` | 1 | `#XX⊔` | mark the matching right letter and rewind |
+| 18 | `BackMatch` | 0 | `#XX⊔` | return over the marked and unused letters |
+| 19 | `Pick` | 1 | `#XX⊔` | begin another comparison |
+| 20 | `Pick` | 2 | `#XX⊔` | skip used letters |
+| 21 | `Pick` | 3 | `#XX⊔` | skip used letters |
+| 22 | `Accept` | 4 | `#XX⊔⊔` | both halves are exhausted |
+
+On `ab`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carryb` on cell 2 after the action to write the carried a and save b for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `ab` | Initial input |
+| 1 | `Carrya` | 1 | `#b` | save the first a and put down the left marker |
+| 2 | `Carryb` | 2 | `#a⊔` | write the carried a and save b for the next cell |
+| 3 | `SetupBack` | 1 | `#ab` | place the last b in its new cell |
+| 4 | `SetupBack` | 0 | `#ab` | return over the shifted input |
+| 5 | `Left` | 1 | `#ab` | start on the first input cell after the marker |
+| 6 | `ToEnd` | 2 | `#Ab` | assign the first free a to the left half |
+| 7 | `ToEnd` | 3 | `#Ab⊔` | find the end of the input |
+| 8 | `Right` | 2 | `#Ab⊔` | scan back towards the last free letter |
+| 9 | `BackSplit` | 1 | `#AV⊔` | assign the last free b to the right half |
+| 10 | `BackSplit` | 0 | `#AV⊔` | rewind for another pair of half assignments |
+| 11 | `Left` | 1 | `#AV⊔` | begin another half assignment at the left edge |
+| 12 | `Left` | 2 | `#AV⊔` | skip a letter assigned to the left half |
+| 13 | `ToCompare` | 1 | `#AV⊔` | no free letter remains at the left boundary |
+| 14 | `ToCompare` | 0 | `#AV⊔` | rewind over the left half for comparison |
+| 15 | `Pick` | 1 | `#AV⊔` | start comparing from the first left letter |
+| 16 | `MatchA` | 2 | `#XV⊔` | mark the first unused left letter and remember it |
+| 17 | `Reject` | 3 | `#XV⊔` | the pair has no special rule, so it rejects |
+
+After a completed assignment round the tape has equally long marked regions at its two ends. The unassigned letters are between them. If a round assigns the last free letter to the left, `Right` meets a left mark before finding a free letter. It rejects the odd length. Otherwise either another round starts or the marked regions fill the input, which makes them its two halves.
+
+The comparison starts at the first letter of the left half. After each successful comparison, the used positions in each half form a prefix of that half. Hence the next pair compares the next corresponding positions. A mismatch rejects. If the halves agree, the table eventually finds only `X` before blank and accepts. The empty input reaches comparison with no letters and accepts. Each assignment or comparison round uses up letters, and each scan has a finite endpoint.
+
+**Check.** A word of length $2$ can be $xx$ only with $\lvert x\rvert = 1$. Among words of length $2$ the candidates are therefore `aa` and `bb`. This rules out `ab`, whose two letters would match if the right mark for `b` were accidentally treated as the right mark for `a`.
+
+**Answer.** The table gives a decider for $L_2$. It accepts `aa` and rejects `ab`.
+:::
+
+:::question Matching two pairs of block counts {#tm1-q-t11-2}
+From Tutorial 11, Question 2. Design a Turing machine for $L_3 = \{a^x b^y c^x d^y \mid x,y \ge 0\}$.
+:::
+
+:::solution
+**Given.** $L_3$ over $\{a,b,c,d\}$. Trace inputs `abcd` and `abc`. Uppercase letters `A`, `B`, `C` and `D` mark used copies of their lowercase letters.
+
+**Find.** A Turing machine for the given language.
+
+**Method.** Enforce the block order, then cross out one c per a and one d per b.
+
+Use the tape with a left end. The head begins in cell 0. The symbol `#` marks cell 0 after setup, and `⊔` is the blank. The start state is `Start`. The machine halts in `Accept` or `Reject`. The tape alphabet contains the input letters, these two tape symbols and the marks defined here.
+
+The setup makes room for `#` by shifting the input one cell right. A state beginning with `Carry` remembers the displaced letter while the head moves to its new cell. In the table, a list in the Read column gives one rule for each listed symbol. The word “same” means to write back the symbol just read.
+
+| State | Read | Next state | Write | Move | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | `a` | `Carrya` | `#` | R | save the first a and put down the left marker |
+| `Start` | `b` | `Carryb` | `#` | R | save the first b and put down the left marker |
+| `Start` | `c` | `Carryc` | `#` | R | save the first c and put down the left marker |
+| `Start` | `d` | `Carryd` | `#` | R | save the first d and put down the left marker |
+| `Start` | `⊔` | `ShapeA` | `#` | R | put down the left marker on empty input |
+| `Carrya` | `a` | `Carrya` | `a` | R | write the carried a and save a for the next cell |
+| `Carrya` | `b` | `Carryb` | `a` | R | write the carried a and save b for the next cell |
+| `Carrya` | `c` | `Carryc` | `a` | R | write the carried a and save c for the next cell |
+| `Carrya` | `d` | `Carryd` | `a` | R | write the carried a and save d for the next cell |
+| `Carrya` | `⊔` | `SetupBack` | `a` | L | place the last a in its new cell |
+| `Carryb` | `a` | `Carrya` | `b` | R | write the carried b and save a for the next cell |
+| `Carryb` | `b` | `Carryb` | `b` | R | write the carried b and save b for the next cell |
+| `Carryb` | `c` | `Carryc` | `b` | R | write the carried b and save c for the next cell |
+| `Carryb` | `d` | `Carryd` | `b` | R | write the carried b and save d for the next cell |
+| `Carryb` | `⊔` | `SetupBack` | `b` | L | place the last b in its new cell |
+| `Carryc` | `a` | `Carrya` | `c` | R | write the carried c and save a for the next cell |
+| `Carryc` | `b` | `Carryb` | `c` | R | write the carried c and save b for the next cell |
+| `Carryc` | `c` | `Carryc` | `c` | R | write the carried c and save c for the next cell |
+| `Carryc` | `d` | `Carryd` | `c` | R | write the carried c and save d for the next cell |
+| `Carryc` | `⊔` | `SetupBack` | `c` | L | place the last c in its new cell |
+| `Carryd` | `a` | `Carrya` | `d` | R | write the carried d and save a for the next cell |
+| `Carryd` | `b` | `Carryb` | `d` | R | write the carried d and save b for the next cell |
+| `Carryd` | `c` | `Carryc` | `d` | R | write the carried d and save c for the next cell |
+| `Carryd` | `d` | `Carryd` | `d` | R | write the carried d and save d for the next cell |
+| `Carryd` | `⊔` | `SetupBack` | `d` | L | place the last d in its new cell |
+| `SetupBack` | `a`, `b`, `c`, `d` | `SetupBack` | same | L | return over the shifted input |
+| `SetupBack` | `#` | `ShapeA` | same | R | start on the first input cell after the marker |
+| `ShapeA` | `a` | `ShapeA` | same | R | continue in the a block |
+| `ShapeA` | `b` | `ShapeB` | same | R | continue in the b block |
+| `ShapeA` | `c` | `ShapeC` | same | R | continue in the c block |
+| `ShapeA` | `d` | `ShapeD` | same | R | continue in the d block |
+| `ShapeA` | `⊔` | `Back` | same | L | the block order is valid |
+| `ShapeB` | `b` | `ShapeB` | same | R | continue in the b block |
+| `ShapeB` | `c` | `ShapeC` | same | R | continue in the c block |
+| `ShapeB` | `d` | `ShapeD` | same | R | continue in the d block |
+| `ShapeB` | `⊔` | `Back` | same | L | the block order is valid |
+| `ShapeC` | `c` | `ShapeC` | same | R | continue in the c block |
+| `ShapeC` | `d` | `ShapeD` | same | R | continue in the d block |
+| `ShapeC` | `⊔` | `Back` | same | L | the block order is valid |
+| `ShapeD` | `d` | `ShapeD` | same | R | continue in the d block |
+| `ShapeD` | `⊔` | `Back` | same | L | the block order is valid |
+| `Back` | `a`, `b`, `c`, `d`, `A`, `B`, `C`, `D` | `Back` | same | L | rewind over the blocks and their marks |
+| `Back` | `#` | `Pick` | same | R | begin scanning from the left |
+| `Pick` | `A`, `B` | `Pick` | same | R | skip a used first-block or second-block symbol |
+| `Pick` | `a` | `FindC` | `A` | R | mark one a and look for its c |
+| `Pick` | `b` | `FindD` | `B` | R | mark one b and look for its d |
+| `Pick` | `C`, `D` | `Tail` | same | R | a and b are exhausted, so inspect the remaining marks |
+| `Pick` | `⊔` | `Accept` | same | R | the empty input has equal counts |
+| `FindC` | `a`, `b`, `B`, `C` | `FindC` | same | R | pass the remaining a or b symbols and used c symbols |
+| `FindC` | `c` | `Back` | `C` | L | mark a matching c and rewind |
+| `FindD` | `b`, `B`, `C`, `c`, `D` | `FindD` | same | R | scan to the first unused d |
+| `FindD` | `d` | `Back` | `D` | L | mark a matching d and rewind |
+| `Tail` | `C`, `D` | `Tail` | same | R | verify that this c or d was already paired |
+| `Tail` | `⊔` | `Accept` | same | R | no unpaired c or d remains |
+| Any other nonhalting state | Any symbol with no rule for that state | `Reject` | same | R | Reject a missing or unequal match or an invalid input shape. |
+
+The trace gives the state, head cell and tape **after** each move. Cells are numbered from 0. Blanks past the shown cells are implicit.
+
+On `abcd`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carryb` on cell 2 after the action to write the carried a and save b for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `abcd` | Initial input |
+| 1 | `Carrya` | 1 | `#bcd` | save the first a and put down the left marker |
+| 2 | `Carryb` | 2 | `#acd` | write the carried a and save b for the next cell |
+| 3 | `Carryc` | 3 | `#abd` | write the carried b and save c for the next cell |
+| 4 | `Carryd` | 4 | `#abc⊔` | write the carried c and save d for the next cell |
+| 5 | `SetupBack` | 3 | `#abcd` | place the last d in its new cell |
+| 6 | `SetupBack` | 2 | `#abcd` | return over the shifted input |
+| 7 | `SetupBack` | 1 | `#abcd` | return over the shifted input |
+| 8 | `SetupBack` | 0 | `#abcd` | return over the shifted input |
+| 9 | `ShapeA` | 1 | `#abcd` | start on the first input cell after the marker |
+| 10 | `ShapeA` | 2 | `#abcd` | continue in the a block |
+| 11 | `ShapeB` | 3 | `#abcd` | continue in the b block |
+| 12 | `ShapeC` | 4 | `#abcd` | continue in the c block |
+| 13 | `ShapeD` | 5 | `#abcd⊔` | continue in the d block |
+| 14 | `Back` | 4 | `#abcd⊔` | the block order is valid |
+| 15 | `Back` | 3 | `#abcd⊔` | rewind over the blocks and their marks |
+| 16 | `Back` | 2 | `#abcd⊔` | rewind over the blocks and their marks |
+| 17 | `Back` | 1 | `#abcd⊔` | rewind over the blocks and their marks |
+| 18 | `Back` | 0 | `#abcd⊔` | rewind over the blocks and their marks |
+| 19 | `Pick` | 1 | `#abcd⊔` | begin scanning from the left |
+| 20 | `FindC` | 2 | `#Abcd⊔` | mark one a and look for its c |
+| 21 | `FindC` | 3 | `#Abcd⊔` | pass the remaining a or b symbols and used c symbols |
+| 22 | `Back` | 2 | `#AbCd⊔` | mark a matching c and rewind |
+| 23 | `Back` | 1 | `#AbCd⊔` | rewind over the blocks and their marks |
+| 24 | `Back` | 0 | `#AbCd⊔` | rewind over the blocks and their marks |
+| 25 | `Pick` | 1 | `#AbCd⊔` | begin scanning from the left |
+| 26 | `Pick` | 2 | `#AbCd⊔` | skip a used first-block or second-block symbol |
+| 27 | `FindD` | 3 | `#ABCd⊔` | mark one b and look for its d |
+| 28 | `FindD` | 4 | `#ABCd⊔` | scan to the first unused d |
+| 29 | `Back` | 3 | `#ABCD⊔` | mark a matching d and rewind |
+| 30 | `Back` | 2 | `#ABCD⊔` | rewind over the blocks and their marks |
+| 31 | `Back` | 1 | `#ABCD⊔` | rewind over the blocks and their marks |
+| 32 | `Back` | 0 | `#ABCD⊔` | rewind over the blocks and their marks |
+| 33 | `Pick` | 1 | `#ABCD⊔` | begin scanning from the left |
+| 34 | `Pick` | 2 | `#ABCD⊔` | skip a used first-block or second-block symbol |
+| 35 | `Pick` | 3 | `#ABCD⊔` | skip a used first-block or second-block symbol |
+| 36 | `Tail` | 4 | `#ABCD⊔` | a and b are exhausted, so inspect the remaining marks |
+| 37 | `Tail` | 5 | `#ABCD⊔` | verify that this c or d was already paired |
+| 38 | `Accept` | 6 | `#ABCD⊔⊔` | no unpaired c or d remains |
+
+On `abc`, move 1 leaves state `Carrya` on cell 1 because it must save the first a and put down the left marker. Move 2 leaves `Carryb` on cell 2 after the action to write the carried a and save b for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `abc` | Initial input |
+| 1 | `Carrya` | 1 | `#bc` | save the first a and put down the left marker |
+| 2 | `Carryb` | 2 | `#ac` | write the carried a and save b for the next cell |
+| 3 | `Carryc` | 3 | `#ab⊔` | write the carried b and save c for the next cell |
+| 4 | `SetupBack` | 2 | `#abc` | place the last c in its new cell |
+| 5 | `SetupBack` | 1 | `#abc` | return over the shifted input |
+| 6 | `SetupBack` | 0 | `#abc` | return over the shifted input |
+| 7 | `ShapeA` | 1 | `#abc` | start on the first input cell after the marker |
+| 8 | `ShapeA` | 2 | `#abc` | continue in the a block |
+| 9 | `ShapeB` | 3 | `#abc` | continue in the b block |
+| 10 | `ShapeC` | 4 | `#abc⊔` | continue in the c block |
+| 11 | `Back` | 3 | `#abc⊔` | the block order is valid |
+| 12 | `Back` | 2 | `#abc⊔` | rewind over the blocks and their marks |
+| 13 | `Back` | 1 | `#abc⊔` | rewind over the blocks and their marks |
+| 14 | `Back` | 0 | `#abc⊔` | rewind over the blocks and their marks |
+| 15 | `Pick` | 1 | `#abc⊔` | begin scanning from the left |
+| 16 | `FindC` | 2 | `#Abc⊔` | mark one a and look for its c |
+| 17 | `FindC` | 3 | `#Abc⊔` | pass the remaining a or b symbols and used c symbols |
+| 18 | `Back` | 2 | `#AbC⊔` | mark a matching c and rewind |
+| 19 | `Back` | 1 | `#AbC⊔` | rewind over the blocks and their marks |
+| 20 | `Back` | 0 | `#AbC⊔` | rewind over the blocks and their marks |
+| 21 | `Pick` | 1 | `#AbC⊔` | begin scanning from the left |
+| 22 | `Pick` | 2 | `#AbC⊔` | skip a used first-block or second-block symbol |
+| 23 | `FindD` | 3 | `#ABC⊔` | mark one b and look for its d |
+| 24 | `FindD` | 4 | `#ABC⊔` | scan to the first unused d |
+| 25 | `Reject` | 5 | `#ABC⊔⊔` | the pair has no special rule, so it rejects |
+
+The shape scan accepts a next letter for inspection only if it is in the current block or a later one. This allows empty blocks and rejects a decrease in the block order. On a word that passes this scan, `Pick` processes all a's before the b's. A successful a round marks an a and a c. A successful b round marks a b and a d. If a requested c or d is absent, the search reaches a pair with no special rule and rejects. After the a and b blocks are exhausted, an unused c or d also rejects. Thus acceptance requires both counts to match, and equal counts in the prescribed order give a match for every round with nothing left over. Each scan is finite, and each completed round marks one more a or b.
+
+**Check.** Count the letters of the two inputs without pairing. For `abcd`, the counts in order are $(1,1,1,1)$. For `abc`, they are $(1,1,1,0)$, so the b count differs from the d count. For $\varepsilon$, all four counts are $0$, which agrees with the direct accept after setup and the shape scan.
+
+**Answer.** The table gives a decider for $L_3$. It accepts `abcd` and rejects `abc`.
+:::
+
+:::question Checking an odd-length palindrome {#tm1-q-t11-3}
+From Tutorial 11, Question 3. Design a Turing machine for the language of odd-length palindromes over $\{0,1\}$.
+:::
+
+:::solution
+**Given.** Binary strings. Trace inputs `010` and `00`. A palindrome reads the same from either end. Use `X` for a marked bit.
+
+**Find.** A Turing machine that accepts precisely the odd-length palindromes.
+
+**Method.** Compare and mark the two outside unused bits until a mismatch occurs or the middle is reached.
+
+Use the tape with a left end. The head begins in cell 0. The symbol `#` marks cell 0 after setup, and `⊔` is the blank. The start state is `Start`. The machine halts in `Accept` or `Reject`. The tape alphabet contains the input letters, these two tape symbols and the marks defined here.
+
+The setup makes room for `#` by shifting the input one cell right. A state beginning with `Carry` remembers the displaced letter while the head moves to its new cell. In the table, a list in the Read column gives one rule for each listed symbol. The word “same” means to write back the symbol just read.
+
+| State | Read | Next state | Write | Move | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | `0` | `Carry0` | `#` | R | save the first 0 and put down the left marker |
+| `Start` | `1` | `Carry1` | `#` | R | save the first 1 and put down the left marker |
+| `Start` | `⊔` | `Pick` | `#` | R | put down the left marker on empty input |
+| `Carry0` | `0` | `Carry0` | `0` | R | write the carried 0 and save 0 for the next cell |
+| `Carry0` | `1` | `Carry1` | `0` | R | write the carried 0 and save 1 for the next cell |
+| `Carry0` | `⊔` | `SetupBack` | `0` | L | place the last 0 in its new cell |
+| `Carry1` | `0` | `Carry0` | `1` | R | write the carried 1 and save 0 for the next cell |
+| `Carry1` | `1` | `Carry1` | `1` | R | write the carried 1 and save 1 for the next cell |
+| `Carry1` | `⊔` | `SetupBack` | `1` | L | place the last 1 in its new cell |
+| `SetupBack` | `0`, `1` | `SetupBack` | same | L | return over the shifted input |
+| `SetupBack` | `#` | `Pick` | same | R | start on the first input cell after the marker |
+| `Pick` | `X` | `Pick` | same | R | skip an already marked position |
+| `Pick` | `0` | `ToEnd0` | `X` | R | mark the first unused 0 and remember it |
+| `ToEnd0` | `0`, `1`, `X` | `ToEnd0` | same | R | walk to the right end |
+| `ToEnd0` | `⊔` | `Match0` | same | L | turn left to find the last unused bit |
+| `Match0` | `X` | `Match0` | same | L | pass a position already marked |
+| `Match0` | `0` | `Back` | `X` | L | mark the equal last bit and rewind |
+| `Match0` | `#` | `Accept` | same | R | no unused bit remains after taking the single middle bit |
+| `Pick` | `1` | `ToEnd1` | `X` | R | mark the first unused 1 and remember it |
+| `ToEnd1` | `0`, `1`, `X` | `ToEnd1` | same | R | walk to the right end |
+| `ToEnd1` | `⊔` | `Match1` | same | L | turn left to find the last unused bit |
+| `Match1` | `X` | `Match1` | same | L | pass a position already marked |
+| `Match1` | `1` | `Back` | `X` | L | mark the equal last bit and rewind |
+| `Match1` | `#` | `Accept` | same | R | no unused bit remains after taking the single middle bit |
+| `Back` | `0`, `1`, `X` | `Back` | same | L | return to the left marker |
+| `Back` | `#` | `Pick` | same | R | start another round |
+| Any other nonhalting state | Any symbol with no rule for that state | `Reject` | same | R | Reject a missing or unequal match or an invalid input shape. |
+
+The trace gives the state, head cell and tape **after** each move. Cells are numbered from 0. Blanks past the shown cells are implicit.
+
+On `010`, move 1 leaves state `Carry0` on cell 1 because it must save the first 0 and put down the left marker. Move 2 leaves `Carry1` on cell 2 after the action to write the carried 0 and save 1 for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `010` | Initial input |
+| 1 | `Carry0` | 1 | `#10` | save the first 0 and put down the left marker |
+| 2 | `Carry1` | 2 | `#00` | write the carried 0 and save 1 for the next cell |
+| 3 | `Carry0` | 3 | `#01⊔` | write the carried 1 and save 0 for the next cell |
+| 4 | `SetupBack` | 2 | `#010` | place the last 0 in its new cell |
+| 5 | `SetupBack` | 1 | `#010` | return over the shifted input |
+| 6 | `SetupBack` | 0 | `#010` | return over the shifted input |
+| 7 | `Pick` | 1 | `#010` | start on the first input cell after the marker |
+| 8 | `ToEnd0` | 2 | `#X10` | mark the first unused 0 and remember it |
+| 9 | `ToEnd0` | 3 | `#X10` | walk to the right end |
+| 10 | `ToEnd0` | 4 | `#X10⊔` | walk to the right end |
+| 11 | `Match0` | 3 | `#X10⊔` | turn left to find the last unused bit |
+| 12 | `Back` | 2 | `#X1X⊔` | mark the equal last bit and rewind |
+| 13 | `Back` | 1 | `#X1X⊔` | return to the left marker |
+| 14 | `Back` | 0 | `#X1X⊔` | return to the left marker |
+| 15 | `Pick` | 1 | `#X1X⊔` | start another round |
+| 16 | `Pick` | 2 | `#X1X⊔` | skip an already marked position |
+| 17 | `ToEnd1` | 3 | `#XXX⊔` | mark the first unused 1 and remember it |
+| 18 | `ToEnd1` | 4 | `#XXX⊔` | walk to the right end |
+| 19 | `Match1` | 3 | `#XXX⊔` | turn left to find the last unused bit |
+| 20 | `Match1` | 2 | `#XXX⊔` | pass a position already marked |
+| 21 | `Match1` | 1 | `#XXX⊔` | pass a position already marked |
+| 22 | `Match1` | 0 | `#XXX⊔` | pass a position already marked |
+| 23 | `Accept` | 1 | `#XXX⊔` | no unused bit remains after taking the single middle bit |
+
+On `00`, move 1 leaves state `Carry0` on cell 1 because it must save the first 0 and put down the left marker. Move 2 leaves `Carry0` on cell 2 after the action to write the carried 0 and save 0 for the next cell.
+
+| Move | State | Head cell | Tape | Why |
+| -: | :- | -: | :- | :- |
+| 0 | `Start` | 0 | `00` | Initial input |
+| 1 | `Carry0` | 1 | `#0` | save the first 0 and put down the left marker |
+| 2 | `Carry0` | 2 | `#0⊔` | write the carried 0 and save 0 for the next cell |
+| 3 | `SetupBack` | 1 | `#00` | place the last 0 in its new cell |
+| 4 | `SetupBack` | 0 | `#00` | return over the shifted input |
+| 5 | `Pick` | 1 | `#00` | start on the first input cell after the marker |
+| 6 | `ToEnd0` | 2 | `#X0` | mark the first unused 0 and remember it |
+| 7 | `ToEnd0` | 3 | `#X0⊔` | walk to the right end |
+| 8 | `Match0` | 2 | `#X0⊔` | turn left to find the last unused bit |
+| 9 | `Back` | 1 | `#XX⊔` | mark the equal last bit and rewind |
+| 10 | `Back` | 0 | `#XX⊔` | return to the left marker |
+| 11 | `Pick` | 1 | `#XX⊔` | start another round |
+| 12 | `Pick` | 2 | `#XX⊔` | skip an already marked position |
+| 13 | `Pick` | 3 | `#XX⊔` | skip an already marked position |
+| 14 | `Reject` | 4 | `#XX⊔⊔` | the pair has no special rule, so it rejects |
+
+At the start of a round the unused bits form a contiguous middle block. The first bit taken from that block determines which match state to use. If the match state finds a different unused bit, the machine rejects. If it finds the same bit at the other end, the two marks preserve the middle-block property for the next round. If it reaches `#` instead, the first bit was the sole remaining bit, so the odd middle has been found. Finally, if `Pick` reaches blank, the rounds left no middle bit. This includes empty input and even palindromes. It rejects on that blank. Every completed round removes two bits, and each sweep ends at a marker, a blank or an unused bit.
+
+**Check.** Reverse each input and test its length separately. The reverse of `010` is `010`, and $3 = 2 \cdot 1 + 1$. The reverse of `00` is `00`, but $2 = 2 \cdot 1$. A machine testing reversal alone would accept the second example incorrectly.
+
+**Answer.** The table gives a decider for the odd-length palindromes. It accepts `010` and rejects `00`.
 :::
 
 ## Quick Revision: Turing Machines {slides:none} {#tm1-rev-turing-machines}

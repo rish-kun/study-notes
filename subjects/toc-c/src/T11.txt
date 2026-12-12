@@ -1,0 +1,33 @@
+TOC                                   TOC Tutorial 11                 November 2026
+
+                                 TOC Tutorial 11
+                              Theory of Computation
+
+
+
+1. Construct a Turing machine for each of the following languages:
+
+      a. 𝐿1 = {𝑥𝑐𝑥 | 𝑥 ∈ {𝑎, 𝑏}∗ }.
+
+      b. 𝐿2 = {𝑥𝑥 | 𝑥 ∈ {𝑎, 𝑏}∗ }.
+
+
+2. Design a Turing machine for the following language:
+
+                                 𝐿3 = {𝑎 𝑥 𝑏 𝑦 𝑐 𝑥 𝑑 𝑦 | 𝑥, 𝑦 ≥ 0}.
+
+
+
+3. Design a Turing machine for the language of odd-length palindromes over the input
+   alphabet {0, 1}.
+
+
+4. Design a multi-tape Turing machine for the language
+
+                                        𝐿5 = {𝑎 𝑛 𝑏 𝑛 𝑐 𝑛 }.
+
+
+
+
+                                            1 of 1
+

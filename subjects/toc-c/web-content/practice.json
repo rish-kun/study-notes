@@ -1,1 +1,96 @@
-{}
+{
+  "T11": {
+    "label": "Tutorial 11",
+    "source": "tut-qns/tutorial11.pdf",
+    "kind": "sheet",
+    "units": [
+      "TM1",
+      "TM3"
+    ],
+    "unitOf": {
+      "2": "TM1",
+      "3": "TM1",
+      "4": "TM3",
+      "1a": "TM1",
+      "1b": "TM1"
+    },
+    "problems": {
+      "2": "tm1-q-t11-2",
+      "3": "tm1-q-t11-3",
+      "4": "tm3-q-t11-4",
+      "1a": "tm1-q-t11-1a",
+      "1b": "tm1-q-t11-1b"
+    }
+  },
+  "TS11": {
+    "label": "Tutorial Sheets #11",
+    "source": "tut-qns/Tutorial Sheets #11.pdf",
+    "kind": "sheet",
+    "units": [
+      "TM3",
+      "DC1",
+      "DC2",
+      "UD2"
+    ],
+    "unitOf": {
+      "1": "TM3",
+      "2": "DC1",
+      "3": "UD2",
+      "4": "DC2",
+      "5": "DC2",
+      "6a": "UD2"
+    },
+    "problems": {
+      "1": "tm3-q-ts11-1",
+      "2": "dc1-q-ts11-2",
+      "3": "ud2-q-ts11-3",
+      "4": "dc2-q-ts11-4",
+      "5": "dc2-q-ts11-5",
+      "6a": "ud2-q-ts11-6a"
+    }
+  },
+  "T3": {
+    "label": "Tutorial 3",
+    "source": "tut-qns/tutorial03.pdf",
+    "kind": "sheet",
+    "units": [
+      "DC1"
+    ],
+    "unitOf": {
+      "2a": "DC1",
+      "2b": "DC1",
+      "2c": "DC1",
+      "2d": "DC1",
+      "2e": "DC1",
+      "2f": "DC1",
+      "2g": "DC1"
+    },
+    "problems": {
+      "2a": "dc1-q-t3-2a",
+      "2b": "dc1-q-t3-2b",
+      "2c": "dc1-q-t3-2c",
+      "2d": "dc1-q-t3-2d",
+      "2e": "dc1-q-t3-2e",
+      "2f": "dc1-q-t3-2f",
+      "2g": "dc1-q-t3-2g"
+    }
+  },
+  "RQ": {
+    "label": "Practice Questions on Regular Languages",
+    "source": "tut-qns/Regular Languages Question Bank (2).pdf",
+    "kind": "sheet",
+    "units": [
+      "DC1"
+    ],
+    "unitOf": {
+      "B3b": "DC1",
+      "B12": "DC1",
+      "B14": "DC1"
+    },
+    "problems": {
+      "B3b": "dc1-q-rq-b3b",
+      "B12": "dc1-q-rq-b12",
+      "B14": "dc1-q-rq-b14"
+    }
+  }
+}

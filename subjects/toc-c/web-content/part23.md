@@ -674,6 +674,394 @@ At string 5 exactly one grammar generates the string, so the recognizer stops th
 **Answer.** The grammars first disagree on $ab$, the 5th string in shortlex order, so the recognizer **accepts** $\langle G_1, G_2 \rangle$ after 5 tests: $L(G_1) \ne L(G_2)$.
 :::
 
+{slides:DC1-7}
+
+:::question Membership in a regular language {#dc1-q-t3-2a}
+From Tutorial 3, Question 2a. Given a representation of a regular language $L$, such as a regular expression or a finite automaton, is it decidable whether a given string $w$ is in $L$? Justify your answer.
+:::
+
+:::solution
+**Given.** A regular representation of $L$ and a word $w$. For the trace use the alphabet $\{a,b\}$ and a DFA that records the last letter. Its start state is $N$, and its sole accepting state is $Y$.
+
+| State | a | b |
+| :- | :- | :- |
+| $N$ | $Y$ | $N$ |
+| $Y$ | $Y$ | $N$ |
+
+**Find.** Whether regular-language membership is decidable.
+
+**Method.** Convert the representation to a deterministic finite automaton, then follow one transition per input letter.
+
+1. If the representation is a regular expression, build its equivalent nondeterministic finite automaton (NFA). If it is already an NFA, begin there. Convert the NFA to a DFA whose states are sets of NFA states. Take the closure under empty-string moves at the start and after reading each letter. A set is accepting when it contains an NFA accept state. These constructions preserve the language. They end because the expression and the NFA are finite and a finite set of states has finitely many subsets.
+2. Follow the DFA from its start state on the letters of $w$. Reject an invalid encoding or a word with a letter outside the input alphabet. The run stops after the last letter, or immediately for $\varepsilon$. Accept if its final state belongs to the accepting set. By the definition of DFA acceptance this gives the correct answer.
+
+| Word | After the start | After reading first letter | After reading second letter | Why |
+| :- | :- | :- | :- | :- |
+| `ba` | $N$ | $N$ on b | $Y$ on a | Ends in the accepting state. |
+| `ab` | $N$ | $Y$ on a | $N$ on b | The last move leaves the accepting state. |
+
+On the first run b leaves the start state unchanged. The next letter, a, takes it to $Y$.
+
+**Check.** The regular expression $(a\mid b)^*a$ describes the trace DFA because its final letter determines whether it ends in $Y$. It generates `ba` by taking b in the starred factor. It cannot generate `ab`, whose last letter is b. This catches an acceptance test that stops when it first reaches $Y$.
+
+**Answer.** **Decidable.** Convert to a DFA, run it on $w$ and return its acceptance result.
+:::
+
+{slides:DC1-10}
+
+:::question Emptiness of a regular language {#dc1-q-t3-2b}
+From Tutorial 3, Question 2b. Given a representation of a regular language $L$, such as a regular expression or a finite automaton, is it decidable whether $L=\emptyset$? Justify your answer.
+:::
+
+:::solution
+**Given.** A representation of $L$ as a finite automaton or a regular expression. The trace uses two DFAs over $\{a\}$ with this common table and start state $P$.
+
+| State | a |
+| :- | :- |
+| $P$ | $P$ |
+| $U$ | $U$ |
+
+The first DFA accepts in $U$. The second accepts in $P$.
+
+**Find.** Whether emptiness is decidable.
+
+**Method.** Convert to a DFA and mark states reachable from its start.
+
+1. Use regular expression to NFA conversion and subset construction when needed. Because both are finite constructions and preserve the accepted language, the emptiness answer is unchanged.
+2. Mark the start state. For each marked state, follow every outgoing transition and mark its destination. Process a newly marked state once. This terminates because there are finitely many states.
+3. A reached final state makes the emptiness test reject. The labels of its path give an accepted word, including $\varepsilon$ if the start state is final. If no marked state is final, the test accepts. Any accepted word would have given a path to a final state and would have made that state reachable.
+
+For each DFA mark $P$ first. The a transition from $P$ returns to $P$, so the search ends with $\{P\}$. In the first DFA $U$ stays unmarked, so the emptiness test accepts. In the second DFA $P$ is already final, so the test rejects.
+
+**Check.** As regular expressions the first language is $\emptyset$ and the second is $a^*$. Indeed, reading any number of a's leaves the state unchanged from the start $P$. The word $\varepsilon$ in the second language catches a search that mistakenly checks final states only after at least one transition.
+
+**Answer.** **Decidable.** The language is empty exactly when no accepting state lies on a path from the start.
+:::
+
+:::question Finiteness of a regular language {#dc1-q-t3-2c}
+From Tutorial 3, Question 2c. Given a representation of a regular language $L$, such as a regular expression or a finite automaton, is it decidable whether $L$ is finite? Justify your answer.
+:::
+
+:::solution
+**Given.** A regular representation of $L$. The trace uses two unary DFAs that start at $S$ and share the following transitions. In the first DFA the only final state is $T$. In the second DFA the only final state is $U$.
+
+| State | a |
+| :- | :- |
+| $S$ | $T$ |
+| $T$ | $U$ |
+| $U$ | $U$ |
+
+**Find.** Whether finiteness is decidable.
+
+**Method.** Look for a cycle on a path that starts at the start state and ends at a final state.
+
+1. Obtain a DFA, converting a regular expression through an NFA and an NFA through subset construction when needed. Search forward from its start. Search backward from its final states using the reversed arrows. Keep the states in both search results. An accepted run consists entirely of such states.
+2. Test for a directed cycle among the kept states. For example, from each kept state take its outgoing edges in the kept graph and search whether any of their destinations can return to it. These searches halt on a finite graph.
+3. If there is a cycle, take a path from the start to it. Go around the cycle any number of times before following a path to a final state. A cycle contains at least one transition and each DFA transition reads a letter. More laps give longer accepted words, so the language is infinite.
+4. Without a cycle a successful run cannot repeat a state, because that repetition would give a cycle. With $k$ states an accepted word then has length at most $k-1$. Over a finite alphabet there are finitely many words up to that length, so the language is finite. An empty kept graph also passes this test.
+
+Both traces first reach $S$, then $T$ and then $U$. In the first, the backward search from $T$ adds $S$ and stops. The kept edge $S\xrightarrow{a}T$ gives no return path, so the test accepts. In the second, the backward search starts at $U$ and adds $T$ and $S$. The loop $U\xrightarrow{a}U$ survives, so the test rejects.
+
+**Check.** For the first machine the input `a` is accepted and the start and all lengths from 2 onward are rejected. Its language is $\{a\}$. For the second, reaching $U$ takes two a's and further a's keep it there, so its language is $aa a^*$. Counting the first machine's reachable loop would wrongly classify its singleton language as infinite.
+
+**Answer.** **Decidable.** The language is finite exactly when the states on successful paths contain no directed cycle.
+:::
+
+{slides:DC1-11}
+
+:::question Universality of a regular language {#dc1-q-t3-2d}
+From Tutorial 3, Question 2d. Given a representation of a regular language $L$, such as a regular expression or a finite automaton, is it decidable whether $L=\Sigma^*$? Justify your answer.
+:::
+
+:::solution
+**Given.** A regular representation over a finite alphabet $\Sigma$. The examples use $\Sigma=\{a\}$ and the following complete DFA with start state $E$. For the first instance both states are final. For the second instance only $E$ is final.
+
+| State | a |
+| :- | :- |
+| $E$ | $O$ |
+| $O$ | $E$ |
+
+**Find.** Whether universality is decidable.
+
+**Method.** Search the DFA for a reachable nonfinal state, which is final in the complement DFA.
+
+1. Convert the representation to a DFA. Fill a missing transition by sending it to a nonfinal sink whose transitions stay at that sink. This ensures that each word has a run. If the DFA came from subset construction, the empty set serves as the sink.
+2. Swap final and nonfinal states. Now a word is in the new language precisely when the old DFA rejects it, since its run ends at the same state in both. Run the emptiness test on the new final states. The search halts on the finite graph and accepts universality precisely if no word reaches a swapped-in final state.
+
+The search starts at $E$ and reaches $O$ by `a`. Its next transition returns to $E$, so no further states are reachable. In the first instance the complement has no final states and the test accepts. In the second the complement has final state $O$, so the test rejects.
+
+**Check.** In the first instance each word length is either even, ending at $E$, or odd, ending at $O$. Both states accept. In the second instance the explicit counterexample `a` ends at $O$ and is rejected. Testing only the start state would miss it.
+
+**Answer.** **Decidable.** Complete and complement the DFA, then accept exactly if its complement is empty.
+:::
+
+:::question Kleene closedness {#dc1-q-t3-2e}
+From Tutorial 3, Question 2e. Given a finite automaton $A$, is it decidable whether $L(A)^*=L(A)$? Justify your answer.
+:::
+
+:::solution
+**Given.** An automaton $A$. Its language's Kleene star consists of concatenations of finitely many words from $L(A)$, including the concatenation of zero words, $\varepsilon$. The trace examples are $A_1$ for $a^*$ and $A_2$ for $\{\varepsilon,a\}$, over $\{a\}$.
+
+| DFA | State | a | Start? | Final? |
+| :- | :- | :- | :- | :- |
+| $A_1$ | $T$ | $T$ | yes | yes |
+| $A_2$ | $E$ | $O$ | yes | yes |
+| $A_2$ | $O$ | $D$ | no | yes |
+| $A_2$ | $D$ | $D$ | no | no |
+
+**Find.** Whether equality with the Kleene star is decidable.
+
+**Method.** Build a star NFA and decide equivalence with the original automaton.
+
+Let $Q$ be the states of a complete DFA for $L(A)$, $q_0$ its start, $F$ its final states and $\delta$ its transition function. Add a fresh state $s$ as the new start. Make $s$ and the states in $F$ final. Here $r$ is any input letter.
+
+| Star NFA state | On $r$ | On $\varepsilon$ |
+| :- | :- | :- |
+| $s$ | $\emptyset$ | $\{q_0\}$ |
+| $q\in F$ | $\{\delta(q,r)\}$ | $\{q_0\}$ |
+| $q\in Q\setminus F$ | $\{\delta(q,r)\}$ | $\emptyset$ |
+
+The empty path at $s$ reads zero factors. A nonempty accepting path leaves $s$ and completes a factor each time it reaches a final state and restarts. The last part of the path ends in a final state too. Conversely an accepting run for each factor can be joined by the restart arrows. This proves the new language is exactly $L(A)^*$.
+
+To compare, determinize the star NFA. Explore pairs of states consisting of an original state and a star subset reached by the same word. In the table $P$ is a subset closed under empty-string moves. $\operatorname{cl}$ adds states reachable by such moves. Start at $(q_0,\operatorname{cl}(\{s\}))$ and mark a pair as a witness if exactly one coordinate accepts.
+
+| Pair | On $r$ |
+| :- | :- |
+| $(q,P)$ | $(\delta(q,r),\operatorname{cl}(\{\delta(v,r)\mid v\in P\cap Q\}))$ |
+
+For $A_1$ the start pair is $(T,\{s,T\})$. On a it becomes $(T,\{T\})$, which loops on a. Both decide yes at each reached pair, so the equality test accepts. For $A_2$ the pairs are as follows.
+
+| Word | Original | Star subset | Why |
+| :- | :- | :- | :- |
+| $\varepsilon$ | $E$ | $\{s,E\}$ | Both accept before reading a letter. |
+| `a` | $O$ | $\{E,O\}$ | The transition reaches $O$ and adds $E$ via the restart. |
+| `aa` | $D$ | $\{D,E,O\}$ | $O$ can restart via $E$ so the star accepts even though the original is at $D$. |
+
+If the finite search reaches a witness pair it rejects equality, since the word reaching that pair belongs to one language and not the other. If it finds no witness, every word reaches a pair on which the automata agree, so equality holds.
+
+**Check.** A language equals its star if it contains $\varepsilon$ and is closed under concatenation. Those conditions allow an induction on the number of factors. They hold for $a^*$ since adjoining two unary words gives a unary word. They fail for $\{\varepsilon,a\}$ since $a\cdot a$ gives `aa`, absent from that language. This catches forgetting the restart at a final state.
+
+**Answer.** **Decidable.** Construct the star automaton and test its language for equality with $L(A)$.
+:::
+
+:::question Disjointness of two finite automata {#dc1-q-t3-2f}
+From Tutorial 3, Question 2f. Given automata $A$ and $B$ for regular languages, is it decidable whether $L(A)\cap L(B)=\emptyset$? Justify your answer.
+:::
+
+:::solution
+**Given.** Finite automata $A$ and $B$ over a common alphabet $\Sigma$. If their alphabets differ, use their union and complete each DFA with a nonfinal sink for missing letters. For the traces use unary DFAs with this table and start $E$.
+
+| State | a |
+| :- | :- |
+| $E$ | $O$ |
+| $O$ | $E$ |
+
+In both traces $A$ has final set $\{E\}$. For $B$ use final set $\{O\}$ in the first trace and $\{E\}$ in the second.
+
+**Find.** Whether disjointness is decidable.
+
+**Method.** Track both DFA states while reading one shared word. Search the resulting product for a pair in which both states are final.
+
+Convert each NFA to a DFA if needed. Write $\delta_A$ and $\delta_B$ for the two transition functions, $q_0$ and $p_0$ for their start states, and $F_A$ and $F_B$ for their accepting sets.
+
+| Product state | On $r\in\Sigma$ | Final when |
+| :- | :- | :- |
+| $(q,p)$ | $(\delta_A(q,r),\delta_B(p,r))$ | $q\in F_A$ and $p\in F_B$ |
+
+1. Start at $(q_0,p_0)$. The empty word leaves both machines at their starts. Each new letter advances both states by their own transition. Induction on the word length gives the pair of individual states after any word, so the product language is the intersection.
+2. Search the reachable part of the product. If you reach a final pair, its path word belongs to both languages, so reject disjointness. If the finite search exhausts the pairs without reaching a final one, accept.
+3. For the trace, start at $(E,E)$. Reading a takes it to $(O,O)$, and another a returns to the start. These are all the reachable pairs. With $B$ final only at $O$, neither pair is final in both coordinates, so the test accepts. With $B$ final at $E$, the start pair is final, so the test rejects without reading a letter.
+
+**Check.** Count word length directly. An even length and an odd length cannot occur on the same word, so the first intersection is empty. Two even-length languages share $\varepsilon$. This catches using “or” for the product final condition.
+
+**Answer.** **Decidable.** Test the intersection product for emptiness.
+:::
+
+:::question Inclusion of regular languages {#dc1-q-t3-2g}
+From Tutorial 3, Question 2g. Given automata $A$ and $B$ for regular languages, is it decidable whether $L(A)\subseteq L(B)$? Justify your answer.
+:::
+
+:::solution
+**Given.** Finite automata $A$ and $B$. The examples use complete unary DFAs sharing start state $E$ and the transitions listed here. $A$ accepts at $E$. For the first instance $B$ accepts at both states. For the second instance $B$ accepts at $O$.
+
+| State | a |
+| :- | :- |
+| $E$ | $O$ |
+| $O$ | $E$ |
+
+**Find.** Whether inclusion is decidable.
+
+**Method.** Search for a counterexample in $L(A)\cap\overline{L(B)}$.
+
+1. Obtain complete DFAs over the same alphabet, using the union of the input alphabets if needed. Use a nonfinal sink to reject words that contain letters outside a machine's original alphabet. With a complete transition function swapping final and nonfinal states in $B$ gives precisely the complement of its language.
+2. Let $q_0,p_0$ be the start states, $\delta_A,\delta_B$ the transition functions and $F_A,F_B$ the original accepting sets. Build the product with start $(q_0,p_0)$ using this table.
+
+| Product state | On $r\in\Sigma$ | Final when |
+| :- | :- | :- |
+| $(q,p)$ | $(\delta_A(q,r),\delta_B(p,r))$ | $q\in F_A$ and $p\notin F_B$ |
+
+3. Search its finite graph for a final pair. A word reaches such a pair exactly when it is accepted by $A$ and rejected by $B$. If one is found, reject inclusion. If no such pair is reachable, each word in $L(A)$ is in $L(B)$, so accept inclusion.
+
+The reachable pairs on unary input are $(E,E)$ at the start and $(O,O)$ after the first a. A second a returns to $(E,E)$. In the first instance $B$ has no rejecting state, so neither pair is a counterexample. In the second instance the start pair satisfies the witness condition since $A$ accepts at $E$ and $B$ rejects there.
+
+**Check.** Even-length words are included in the set of all unary words. The odd-length language omits $\varepsilon$, which belongs to the even-length language. This catches taking the complement of the first machine in place of the second.
+
+**Answer.** **Decidable.** Accept inclusion precisely when the product for $L(A)\cap\overline{L(B)}$ is empty.
+:::
+
+{slides:DC1-13}
+
+:::question A grammar restricted to b's {#dc1-q-ts11-2}
+From Tutorial Sheets #11, Question 2. Assume that testing whether a context-free grammar generates some string in $b^*$ is decidable. Let $P=\{\langle G\rangle\mid G\text{ is a context-free grammar over }\{a,b\}\text{ and }b^*\cap L(G)\ne\emptyset\}$. Finish the construction of a decider $X$ for $P$. On input $\langle G\rangle$, its first step is to construct a context-free grammar $H$ with $L(H)=b^*\cap L(G)$.
+:::
+
+:::solution
+**Given.** A context-free grammar (CFG) $G$ over terminal alphabet $\{a,b\}$ and the required language of $H$. For the traces use $G_+$ with $S\to aS\mid T$, $T\to bT\mid\varepsilon$, and $G_-$ with $S\to aS\mid bT$, $T\to a$.
+
+**Find.** An effective construction of $H$ and a decider $X$ for $P$.
+
+**Method.** Delete productions that introduce an a, then test the resulting grammar for emptiness.
+
+**Reading the premise.** Testing whether a CFG generates some string in $b^*$ already expresses the definition of $P$. The requested construction gives a direct decision procedure through ordinary CFG emptiness.
+
+1. Parse the input as a CFG with terminal alphabet $\{a,b\}$. Reject malformed encodings. Keep the start variable and all variables of $G$, and delete each rule whose right side contains the terminal a. Use these rules to form $H$.
+2. A terminal a, once introduced in a CFG derivation, stays in the sentential form, since CFG rules replace only variables. Thus a derivation of a word consisting entirely of b's never uses a deleted rule. This proves $b^*\cap L(G)\subseteq L(H)$. Conversely, every rule of $H$ was a rule of $G$ and introduces no a. So each terminal word derived in $H$ belongs to $b^*\cap L(G)$. The argument includes the empty word.
+3. Mark every variable that has a rule with a terminal-only right side, allowing an empty right side. Then mark a variable if some right side of its rules contains only terminals and already marked variables. Repeat until no new mark appears. Soundness follows because each marked variable can replace the variables of its chosen right side by terminal strings. Conversely the variables of any finite derivation tree are marked starting from its bottom rules and moving towards its root. Because there are finitely many variables, the marking stops. Accept $\langle G\rangle$ if the start variable of $H$ is marked and reject otherwise.
+
+| Input grammar | Rules surviving in $H$ | Marking rounds | Result |
+| :- | :- | :- | :- |
+| $G_+$ | $S\to T$, $T\to bT\mid\varepsilon$ | First mark $T$ by $T\to\varepsilon$. Next mark $S$ by $S\to T$. | Accept. |
+| $G_-$ | $S\to bT$ | No rule begins a mark, because $T$ has no rules. | Reject. |
+
+In the first run, the first mark needs no earlier variable because $T$ can disappear. In the second round that mark lets $S$ derive a terminal word as well.
+
+**Check.** Derive directly in the originals. In $G_+$, $S\Rightarrow T\Rightarrow\varepsilon$, and $\varepsilon\in b^*$. A terminal derivation in $G_-$ takes $S\to aS$ zero or more times, then $S\to bT$, and finally $T\to a$. Every resulting word therefore ends in a. Forgetting to delete the rule $T\to a$ would incorrectly accept $G_-$.
+
+**Answer.** Delete rules with a on the right, then accept precisely if the resulting start variable can derive a terminal string. This decides $P$.
+:::
+
+{slides:DC1-11}
+
+:::question Testing containment for two automata {#dc1-q-rq-b3b}
+From Practice Questions on Regular Languages, second list, Question 3b. Given two finite automata $M_1$ and $M_2$, outline an algorithm that decides whether $L(M_1)\subseteq L(M_2)$.
+:::
+
+:::solution
+**Given.** Finite automata $M_1$ and $M_2$. For a trace use the three NFAs below over $\{a\}$, with start $s$ and final set $\{t\}$ in each. The set $\emptyset$ in a transition cell means there is no successor.
+
+| Machine | State | a | $\varepsilon$ |
+| :- | :- | :- | :- |
+| $M_1$ | $s$ | $\{t\}$ | $\emptyset$ |
+| $M_1$ | $t$ | $\emptyset$ | $\emptyset$ |
+| $M_2^+$ | $s$ | $\{t\}$ | $\emptyset$ |
+| $M_2^+$ | $t$ | $\{t\}$ | $\emptyset$ |
+| $M_2^-$ | $s$ | $\emptyset$ | $\emptyset$ |
+| $M_2^-$ | $t$ | $\emptyset$ | $\emptyset$ |
+
+**Find.** An algorithm that decides containment, even when the machines are nondeterministic.
+
+**Method.** Explore pairs of reachable state sets. Look for a word with an accepting path in the first machine and with no accepting path in the second.
+
+Use the union of the input alphabets and treat a missing transition as having no successor. Let $S_i$ be the set of states reached in machine $M_i$ by the letters read so far and any allowed empty-string moves. Let $F_i$ be its accepting set. Starting with the empty-string closures of the two start states, use this product table as a rule for any pair. Here $\delta_i(q,r)$ is the set of successors of state $q$ on symbol $r$. The function $\operatorname{cl}_i$ takes the empty-string closure in $M_i$.
+
+| Product state | Next on $r$ | Witness pair when |
+| :- | :- | :- |
+| $(S_1,S_2)$ | $(\operatorname{cl}_1(\bigcup_{q\in S_1}\delta_1(q,r)),\operatorname{cl}_2(\bigcup_{q\in S_2}\delta_2(q,r)))$ | $S_1\cap F_1\ne\emptyset$ and $S_2\cap F_2=\emptyset$ |
+
+Track already visited pairs so a search through the finite collection of pairs terminates. The initial pair gives the states reachable on $\varepsilon$. Extending a word by one letter reaches exactly the listed successors followed by any empty moves. This proves by induction that each reachable pair records the two machines' states on its path word. A witness pair proves noninclusion. If none is reachable, there is no word in the first language missing from the second.
+
+| Case | Word | First set | Second set | Why |
+| :- | :- | :- | :- | :- |
+| $M_2^+$ | $\varepsilon$ | $\{s\}$ | $\{s\}$ | Neither set contains $t$. |
+| $M_2^+$ | `a` | $\{t\}$ | $\{t\}$ | Both take the arrow into $t$. |
+| $M_2^+$ | `aa` | $\emptyset$ | $\{t\}$ | The first set stays empty from here, and the second loops at $t$. |
+| $M_2^-$ | $\varepsilon$ | $\{s\}$ | $\{s\}$ | At the start there is no witness. |
+| $M_2^-$ | `a` | $\{t\}$ | $\emptyset$ | The first machine can accept this word and the second has no run. |
+
+With $M_2^+$ the search accepts containment. With $M_2^-$ it rejects.
+
+**Check.** Read the languages from paths into the final state. The first machine accepts only `a`, the second in the plus case accepts any positive number of a's, and in the minus case $t$ is unreachable. The test for the minus case would fail if an empty second set were discarded during the search.
+
+**Answer.** Explore reachable pairs of sets and answer yes if none witnesses acceptance in $M_1$ and rejection in $M_2$.
+:::
+
+:::question A bound on the shortest accepted word {#dc1-q-rq-b12}
+From Practice Questions on Regular Languages, second list, Question 12. Let $M=(Q,\Sigma,\delta,q_0,F)$ be a DFA and let $Q$ contain $k$ states. Show that if $L(M)\ne\emptyset$, then it contains a string of length at most $k-1$.
+:::
+
+:::solution
+**Given.** DFA $M$ with $k$ states and a nonempty language. To see the bound on a concrete machine, take the unary DFA with start $S$, final set $\{T\}$ and the following table.
+
+| State | a |
+| :- | :- |
+| $S$ | $U$ |
+| $U$ | $T$ |
+| $T$ | $T$ |
+
+**Find.** An upper bound of $k-1$ on the length of some accepted word.
+
+**Method.** Choose a shortest accepted word and see what a repeated state in its run would let us remove.
+
+1. The lengths of the accepted words form a nonempty set of nonnegative integers. Take a shortest accepted word $w$ and call its length $\ell$.
+2. Its run visits $\ell+1$ state positions including the start. If $\ell\ge k$, at least $k+1$ positions use at most $k$ distinct states, so some state occurs twice.
+3. Split $w=xyz$ so that $x$ takes the machine to the first occurrence and $xy$ to the later one. The segment $y$ has positive length. Starting at either occurrence, the suffix $z$ has the same transitions and reaches the same accepting state. So $xz$ is accepted and has length strictly less than $\ell$, contradicting the choice of $w$.
+4. Thus the shortest run has at most $k$ state positions, which gives $\ell+1\le k$ and $\ell\le k-1$. This includes a final start state, for which $\ell=0$.
+
+| Input | State after each letter | Why |
+| :- | :- | :- |
+| `aa` | $U$, $T$ | $S$ goes to $U$ on the first a. The second reaches $T$, which accepts. |
+| `a` | $U$ | The run stops before entering $T$, so it rejects. |
+
+Here the bound is attained. The empty word leaves the run in $S$, so neither of the shorter words accepts.
+
+**Check.** A breadth-first search of the general graph puts the start at distance 0. If the first final state appears at distance $d$, there is at least one newly discovered state at each distance 0 through $d$. Otherwise the queue would run out before that distance. Hence $d+1\le k$. In the example the levels are $\{S\}$, $\{U\}$, $\{T\}$, so the first final state is at distance 2. Counting moves as visited states would give the wrong bound on this run.
+
+**Answer.** A nonempty $k$-state DFA language has a word of length at most **$k-1$**.
+:::
+
+:::question Testing whether a language equals its reverse {#dc1-q-rq-b14}
+From Practice Questions on Regular Languages, second list, Question 14. A language is called a palindrome language if $L=L^R$, where $L^R=\{w^R\mid w\in L\}$ and $w^R$ is the reversal of $w$. Find an algorithm for deciding whether a given regular language is a palindrome language.
+:::
+
+:::solution
+**Given.** A representation of the regular language $L$. For examples use the following DFAs over $\{a,b\}$, each starting at $N$ and accepting at $Y$.
+
+| Machine | State | a | b |
+| :- | :- | :- | :- |
+| $D_+$ | $N$ | $Y$ | $N$ |
+| $D_+$ | $Y$ | $Y$ | $Y$ |
+| $D_-$ | $N$ | $Y$ | $N$ |
+| $D_-$ | $Y$ | $Y$ | $N$ |
+
+**Find.** A decider for equality with reversal.
+
+**Method.** Reverse the finite automaton's paths to build an NFA for $L^R$, then test equivalence.
+
+1. Obtain a DFA for $L$, with state set $Q$, start $q_0$, final set $F$ and transitions $\delta$. Introduce a fresh start $s$. Use the following transition table for the reverse NFA, whose only final state is $q_0$.
+
+| State | On $r\in\Sigma$ | On $\varepsilon$ |
+| :- | :- | :- |
+| $s$ | $\emptyset$ | $F$ |
+| $v\in Q$ | $\{u\in Q\mid\delta(u,r)=v\}$ | $\emptyset$ |
+
+2. An accepting DFA path starts at $q_0$ and ends at some $v\in F$. Starting in $s$ and moving to $v$ for free lets the reverse NFA traverse that path backward. The labels appear in reverse order and the path ends at $q_0$. Conversely an accepting reverse path steps from $s$ to some $v\in F$, then follows reversed edges to $q_0$. Reverse this part to obtain an accepting DFA path. This works also for a path reading the empty word.
+3. Search pairs of states for disagreement. The first coordinate is the original DFA state, and the second is an empty-string-closed set $P$ of reverse-NFA states. The first pair is $(q_0,\{s\}\cup F)$. A pair distinguishes the languages if exactly one of $q\in F$ and $q_0\in P$ is true.
+
+| Pair | On $r\in\Sigma$ |
+| :- | :- |
+| $(q,P)$ | $(\delta(q,r),\{u\in Q\mid\delta(u,r)\in P\cap Q\})$ |
+
+All pairs reached by reading a word reflect both runs on that word, by the transition rule. The finite search rejects equality if it finds a distinguishing pair and accepts if it exhausts the pairs without finding one.
+
+For $D_+$ the start pair is $(N,\{s,Y\})$. On a it goes to $(Y,\{N,Y\})$. On b it goes to $(N,\{Y\})$. The latter loops on b and goes to $(Y,\{N,Y\})$ on a. From $(Y,\{N,Y\})$ either letter leaves both coordinates there. There is no disagreement, so the test accepts.
+
+For $D_-$ the start pair is $(N,\{s,Y\})$. The first b takes it to $(N,\emptyset)$, since no b transition ends at $Y$. An a then gives $(Y,\emptyset)$, because the reverse NFA has no run left. Here the two answers differ, so the test rejects.
+
+**Check.** $D_+$ recognizes the words containing at least one a. Reversing a word preserves that occurrence. $D_-$ recognizes words ending in a, so it accepts `ba` while rejecting its reverse `ab`. If the construction checked individual words for being palindromes, it would incorrectly rule out the first language, which contains `ab`.
+
+**Answer.** Reverse the automaton and decide equivalence with the original. The result is yes precisely when $L=L^R$.
+:::
+
 ## Quick Revision: Decidability of Regular and Context-Free Languages {slides:none} {#dc1-rev-decidability}
 
 :::recap Encodings and the universal TM {#dc1-rev-utm}

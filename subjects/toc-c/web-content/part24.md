@@ -442,6 +442,100 @@ For example, let $L_1$ be the strings that start with 0 and $L_2$ the strings th
 **Answer.** (a) **Yes**: run the decider for $L_1$, then the decider for $L_2$ with its answer swapped. (b) **No**: $\Sigma^* - A_{TM} = \overline{A_{TM}}$ is not Turing recognizable.
 :::
 
+{slides:DC2-6}
+
+:::question Two machines accepting the same input {#dc2-q-ts11-4}
+From Tutorial Sheets #11, Question 4. Let $L_3=\{M\mathbin{\#}N\mathbin{\#}x\mid M,N\text{ are Turing machines over }\Sigma,\ x\in\Sigma^*,\text{ and both }M\text{ and }N\text{ accept }x\}$. Is $L_3$ recursively enumerable? Justify your answer.
+:::
+
+:::solution
+**Given.** A purported encoding $M\mathbin{\#}N\mathbin{\#}x$, where the first two fields are machine descriptions and the last is the common input. Treat the delimiters as part of a format that can be parsed. “Recursively enumerable” means Turing recognizable. For the traces use machines over $\{a,b\}$. $M$ accepts a word whose first letter is a. $N$ accepts if the last letter is b. Neither accepts the empty word.
+
+Here are the rules for the two examples. A triple gives the next state, symbol written and head direction. In the entries with $s$, $s$ is the symbol read and is written back unchanged. The halting states $q_A$ and $q_R$ accept and reject.
+
+| Machine and state | Read a | Read b | Read $\sqcup$ |
+| :- | :- | :- | :- |
+| $M$ start $m$ | $(q_A,s,R)$ | $(q_R,s,R)$ | $(q_R,s,R)$ |
+| $N$ start $n_0$ | $(n_0,s,R)$ | $(n_1,s,R)$ | $(q_R,s,R)$ |
+| $N$ state $n_1$ | $(n_0,s,R)$ | $(n_1,s,R)$ | $(q_A,s,R)$ |
+
+**Find.** Whether a recognizer exists for $L_3$.
+
+**Method.** Simulate copies of both machines on $x$ and record which ones have accepted.
+
+1. Parse all three fields. If the descriptions are invalid or $x$ is outside $\Sigma^*$, reject. Otherwise initialize two saved configurations, each with its own copy of $x$. A saved configuration records the simulated machine's current state, head location and tape.
+2. In each round, advance each nonhalting simulation by one transition, using the transition table from its description. Keep an accepting simulation at its accepting configuration. Use the outcomes in this table.
+
+| Outcomes found by the end of the round | What the recognizer does |
+| :- | :- |
+| Either simulation has rejected | Reject. |
+| Both have accepted | Accept. |
+| No rejection, and at least one simulation has yet to halt | Continue to the next round. |
+
+If the encoded input belongs to $L_3$, each accepting run takes a finite number of steps. By the later acceptance, the recognizer has recorded both. If one machine rejects, the recognizer rejects. If neither rejects and one or both loop, the acceptance condition never holds. The recognizer then runs indefinitely, which is allowed on a word outside its language.
+
+On input $x=ab$, in round 1 $M$ reads a and accepts while $N$ remains in $n_0$. In round 2 $M$ stays accepted while $N$ reads b and enters $n_1$. On input $x=aa$, $M$ again accepts in the first round, and $N$ stays in $n_0$ on both letters.
+
+| $x$ | Round | $M$ after the round | $N$ after the round | Why |
+| :- | -: | :- | :- | :- |
+| `ab` | 1 | $q_A$ | $n_0$ | $M$ accepts on the first a. $N$ has seen an a. |
+| `ab` | 2 | $q_A$ | $n_1$ | $N$ reads b and remembers it as the last letter seen. |
+| `ab` | 3 | $q_A$ | $q_A$ | $N$ reads blank in $n_1$, so the recognizer accepts. |
+| `aa` | 1 | $q_A$ | $n_0$ | The first a gives $M$ its answer. |
+| `aa` | 2 | $q_A$ | $n_0$ | The second a leaves $N$ in $n_0$. |
+| `aa` | 3 | $q_A$ | $q_R$ | $N$ reads blank in $n_0$, so the recognizer rejects. |
+
+**Check.** The two example languages are $a(a\mid b)^*$ and $(a\mid b)^*b$. Their intersection requires a first a and a last b, so it contains `ab` and excludes `aa`. This would catch a recognizer that reported success as soon as the first machine accepted.
+
+**Answer.** **Yes.** A recognizer for $L_3$ accepts after seeing acceptance in both simulations.
+:::
+
+{slides:DC2-5}
+
+:::question Closure under Kleene star {#dc2-q-ts11-5}
+From Tutorial Sheets #11, Question 5. Prove or disprove that decidable languages and Turing recognizable languages are closed under the Kleene star operation.
+:::
+
+:::solution
+**Given.** A machine $M$ for a language $L$. The star $L^*$ consists of all strings obtained by concatenating a finite list of words from $L$. The empty list gives $\varepsilon$. For both traces use $L=\{ab\}$ and the inputs `abab` and `aba`.
+
+**Find.** Whether $L^*$ is decidable whenever $L$ is decidable, and recognizable whenever $L$ is recognizable.
+
+**Method.** Try the finitely many ways to cut the input into nonempty factors. With a recognizer, give every cut a share of simulation time.
+
+1. Accept $\varepsilon$ at once. For a nonempty input of length $n$, discard empty factors from any proposed factorization. This preserves the concatenation, so it is enough to choose whether to cut at each of the $n-1$ gaps between letters. Each choice defines a list of at most $n$ nonempty factors.
+2. **If $M$ decides $L$.** For each list, run $M$ on its factors. As soon as one factor rejects, go on to the next list. Accept the input if every factor in some list accepts. Reject if the lists run out. The list count and the number of factors per list are finite, and each simulation halts, so this is a decider.
+3. **If $M$ recognizes $L$.** Keep a saved run for each factor in each list. In a round, advance every unfinished run of every surviving list by one move. Discard a list as soon as one of its runs rejects. Keep completed acceptances recorded and accept if some list has accepted at every factor. If all lists are discarded, reject. Otherwise keep running rounds. Each round uses a finite number of simulations, so every unfinished run on a surviving list advances.
+4. **Why these rules recognize the star.** A list of accepted factors gives an actual concatenation from $L^*$. Conversely if the word belongs to $L^*$, its factorization is among the lists. Every factor of that list accepts in a finite number of steps. In the decider case the search reaches that list after finitely many earlier tests. In the recognizer case the list survives, and each run reaches its accepting state after enough rounds. A word outside $L^*$ has no list of accepting factors, so neither machine accepts it.
+
+The example factor tester starts at $r_0$. It uses the following tape transitions, where $s$ is the symbol read, and writes $s$ back while moving right in every entry. The table shows the next state. Use $B=q_R$ for the decider version and $B=r_\infty$ for the recognizer version. The state $r_\infty$ moves right forever. $q_A$ and $q_R$ halt.
+
+| State | a | b | Blank |
+| :- | :- | :- | :- |
+| $r_0$ | $r_1$ | $B$ | $B$ |
+| $r_1$ | $B$ | $r_2$ | $B$ |
+| $r_2$ | $B$ | $B$ | $q_A$ |
+| $r_\infty$ | $r_\infty$ | $r_\infty$ | $r_\infty$ |
+
+For the decider, visit the cut choices in order of their binary masks, with 1 denoting a cut. On `abab` the no-cut list tries the whole word. Its first two letters reach $r_2$ and the third letter is a, so it rejects. The next list tries `aba` first. That factor has the same first three letters and rejects at the same state.
+
+| Input | Factors tried under a cut choice | Decider's result for that choice |
+| :- | :- | :- |
+| `abab` | `abab` | Reject the list on the third letter of the factor. |
+| `abab` | `aba`, `b` | Reject the list on `aba`. |
+| `abab` | `ab`, `ab` | Both factors read a, b and then blank. Accept the input. |
+| `aba` | `aba` | Reject the list on the third letter of the factor. |
+| `aba` | `ab`, `a` | The first factor accepts. The second ends in a blank in $r_1$ and rejects. |
+| `aba` | `a`, `ba` | The first factor ends in a blank in $r_1$ and rejects. |
+| `aba` | `a`, `b`, `a` | The first factor rejects. The lists are exhausted, so reject the input. |
+
+With the recognizer version on `abab`, each copy of `ab` in the successful list reaches $r_1$ in round 1 and $r_2$ in round 2. In round 3 both read blank and accept, so the star recognizer accepts. The no-cut list enters $r_\infty$ that round. On `aba`, the no-cut list enters $r_\infty$ in round 3. The `ab`, `a` list gets one acceptance in round 3, but its `a` run entered $r_\infty$ in round 2. The other two lists each begin with `a`, which also starts looping in round 2. No list can finish successfully, and the recognizer keeps running.
+
+**Check.** In this example $L^*$ consists of zero or more copies of the fixed block `ab`. The word `abab` is two copies. The word `aba` has odd length and cannot be made of blocks of length 2. Trying the no-cut recognizer to completion first would stall on the even word despite its valid factorization.
+
+**Answer.** **Both classes are closed under Kleene star.** Use finite enumeration of cuts with a decider. With a recognizer, share simulation time across the factorizations.
+:::
+
 ## Quick Revision: Closure Properties {slides:none} {#dc2-rev-closure}
 
 :::recap Which class is closed under which operation {#dc2-rev-closure-table}

@@ -632,6 +632,57 @@ Read the first two rows like this. Instruction 1 puts the constant 1 into $R_0$.
 **Answer.** The machine executes 26 instructions and halts with **$R_0 = 3$**. "jzero 15" fell through twice, while the counter was 2 and then 1, and jumped once, when the counter reached 0.
 :::
 
+{slides:TM3-5}
+
+:::question Comparing three blocks on two tapes {#tm3-q-t11-4}
+From Tutorial 11, Question 4. Design a multi-tape Turing machine for $L_5 = \{a^n b^n c^n\}$.
+:::
+
+:::solution
+**Given.** The input alphabet is $\{a,b,c\}$. Read the exponent as a nonnegative integer, so $n=0$ gives $\varepsilon$. The traces use `aabbcc` and `aabbc`. Use two tapes with separate heads, both starting at cell 0. Tape 1 holds the input. Tape 2 starts blank.
+
+**Find.** A multitape decider for $L_5$.
+
+**Method.** Record one work mark for each a. Walk left over the marks while reading b's, then right over the same marks while reading c's.
+
+Tape 1 is read without changes. Tape 2 uses the blank $\sqcup$, a left marker `#`, and a count mark `1`. The start and halting states are `Start`, `Accept` and `Reject`. The move pair orders the input head first and the work head second. S means stay on the current cell.
+
+| State | Read (tapes 1, 2) | Next state | Write on tape 2 | Move pair | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | $a,\sqcup$ | `Count` | `#` | S, R | Reserve the left end of the work area. |
+| `Start` | $\sqcup,\sqcup$ | `Accept` | $\sqcup$ | S, S | The input is empty. |
+| `Count` | $a,\sqcup$ | `Count` | `1` | R, R | Save a mark for the next a. |
+| `Count` | $b,\sqcup$ | `CheckB` | $\sqcup$ | S, L | Put the work head on the last mark. |
+| `CheckB` | $b,1$ | `CheckB` | `1` | R, L | Account for a b while preserving its mark for the c scan. |
+| `CheckB` | $c,\#$ | `CheckC` | `#` | S, R | The b block consumed the count, so turn around. |
+| `CheckC` | $c,1$ | `CheckC` | `1` | R, R | Account for a c. |
+| `CheckC` | $\sqcup,\sqcup$ | `Accept` | $\sqcup$ | S, S | The c block and the marks ended together. |
+| Any other pair in a nonhalting state | anything else | `Reject` | same work symbol | S, S | A block is out of order or its count is wrong. |
+
+The input and work columns show head cells after each move, numbered from 0. Move 1 writes `#` and advances the work head to cell 1 while the input head stays on the first a. Move 2 writes the mark for that a and moves both heads right.
+
+| Move | State | Input head | Work head | Work tape | Why |
+| -: | :- | -: | -: | :- | :- |
+| 0 | `Start` | 0 | 0 | $\sqcup$ | Both heads start at cell 0. |
+| 1 | `Count` | 0 | 1 | `#` | Put down the left marker. |
+| 2 | `Count` | 1 | 2 | `#1` | Record the first a. |
+| 3 | `Count` | 2 | 3 | `#11` | Record the second a. |
+| 4 | `CheckB` | 2 | 2 | `#11` | The first b waits while the work head turns onto a mark. |
+| 5 | `CheckB` | 3 | 1 | `#11` | Consume the first b. |
+| 6 | `CheckB` | 4 | 0 | `#11` | Consume the second b. |
+| 7 | `CheckC` | 4 | 1 | `#11` | The first c and the marker appear together. |
+| 8 | `CheckC` | 5 | 2 | `#11` | Consume the first c. |
+| 9 on `aabbcc` | `CheckC` | 6 | 3 | `#11` | Consume the second c. |
+| 10 on `aabbcc` | `Accept` | 6 | 3 | `#11` | Both heads read blank. |
+| 9 on `aabbc` | `Reject` | 5 | 2 | `#11` | The input head reads blank while a mark remains. |
+
+The runs share moves 0 to 8. For a general nonempty accepted input, `Count` first sees one or more a's and then a b. Otherwise it has no way to reach `CheckB`. Every b moves the work head left by one mark. A premature c finds a mark, and an extra b finds `#`. Both cases reject. The transition into `CheckC` requires a c when the left marker is reached. That scan accepts only if the next input blank coincides with the first work blank. Too few c's leave a mark, and too many c's reach a work blank while a c remains. A symbol from an earlier block or a missing block also leaves a pair without a continuing rule. Thus nonempty acceptance forces the required order and equal positive counts. Conversely the three blocks of $a^n b^n c^n$ with $n>0$ drive the three scans to their expected boundaries. A move that leaves the input head in place either halts or switches to the next scan. All other nonhalting moves advance over the finite input, so the machine halts.
+
+**Check.** Read the inputs as blocks without the work tape. The first has lengths $(2,2,2)$. The second has lengths $(2,2,1)$. Treating the end of the input as sufficient in `CheckC` would accept the second word even though its c block is short.
+
+**Answer.** The two-tape decider accepts $a^n b^n c^n$ for $n\ge 0$. It accepts `aabbcc` and rejects `aabbc`.
+:::
+
 ## Quick Revision: Multi-tape, Two Stack and Queue Machines {slides:none} {#tm3-rev-variants}
 
 :::recap Models of this chapter {#tm3-rev-models}
@@ -1136,6 +1187,73 @@ Design an NTM for $L = \{1^n \mid n = k \times k \text{ for some } k \ge 1\}$, t
 6. **On $11$.** The guess $k = 1$ marks $1 \times 1 = 1$ one and K finds a second, unmarked $1$, so it rejects. The guess $k = 2$ needs $2 \times 2 = 4$ marks and E runs out of input, so it rejects. Larger guesses need even more marks. The endless guess in stage 2 never halts, so the NTM loops on $11$, as the composite numbers NTM loops on a prime.
 
 **Common wrong answer.** "Guess two factors as the composite numbers NTM does and accept when the check passes." That accepts every composite, such as $6 = 2 \times 3$, which is not a square. The two factors must be the same number, which is why stage 3 copies one guess instead of making a second one.
+:::
+
+{slides:TM3-31}
+
+:::question Guessing two proper factors in unary {#tm3-q-ts11-1}
+From Tutorial Sheets #11, Question 1. Consider $L=\{1^n\mid n\text{ is a composite number}\}$ over $\Sigma=\{1\}$. The sheet defines composite numbers as whole numbers with more than two factors. The proposed nondeterministic TM first guesses two factors and then checks them by deterministic multiplication. Construct just the guessing phase. The tape is infinite in both directions and the head starts on the first input symbol. Use blanks on either side as needed.
+
+For input `111111`, the sheet gives $11\times 111=111111$ and $111\times 11=111111$ as example outputs. Exclude 1 and the input number as factor guesses.
+:::
+
+:::solution
+**Given.** Unary input $1^n$ on a two-way infinite tape. The trace uses `111111` and `11`. The symbols `×` and `=` delimit the guesses. A blank is $\sqcup$, written B on the sheet. The mark `X` temporarily crosses out an input 1.
+
+**Find.** The transition rules for the guessing phase and the tape at the handoff.
+
+**Method.** Use the length of the input to bound each guess. Grow one guess by one mark at a time, then restore the input and use it to bound the other guess.
+
+**Reading the hint.** Composite numbers are integers greater than 1 with a positive divisor other than 1 and themselves. The sheet’s phrase “whole numbers with more than two factors” needs the lower bound, because every positive integer divides 0. The example outputs are candidate factorizations. The guessing phase writes candidates with each length between $2$ and $n-1$. The multiplication phase, which the sheet gives as a separate task, would keep the candidates whose product is $n$.
+
+Write the factor next to `=` first. Put `×` to its left, then write the other factor farther left. The phase index $p$ is 1 for the right factor and 2 for the left factor. The state index $k$ records how many 1s have been copied in the current phase, capped at 2. When the table says $h=\min(k+1,2)$, the destination remembers the count after the new copy. The final state `Ready` hands off with the head on the first 1 of the left factor. `Reject` halts a failed guess.
+
+Here “same” preserves a read symbol. A list in the Read column gives one rule per symbol. The two rows for a 1 in $C_{p,2}$ are alternative moves from the same configuration.
+
+| State | Read | Next state | Write | Move | Why |
+| :- | :- | :- | :- | :- | :- |
+| `Start` | `1` | `PlaceEq` | same | L | Make room to the left of the input. |
+| `PlaceEq` | $\sqcup$ | $C_{1,0}$ | `=` | R | Separate the input from its guesses. |
+| $C_{p,k}$ | `X` | $C_{p,k}$ | same | R | Skip a 1 already used in this phase. |
+| $C_{p,k}$ | `1` | $U_{p,h}$ | `X` | R | Try adding a 1 to the current guess. |
+| $C_{p,2}$ | `1` | $V_p$ | same | L | Stop growing with at least two copies and a spare input 1. |
+| $U_{p,h}$ | `1` | $W_{p,h}$ | same | L | A spare 1 remains to the right. |
+| $W_{p,h}$ | `X`, `=`, `×`, `1` | $W_{p,h}$ | same | L | Find the blank left of the guesses. |
+| $W_{p,h}$ | $\sqcup$ | $Y_{p,h}$ | `1` | R | Extend the current guess by one. |
+| $Y_{p,k}$ | `1`, `×` | $Y_{p,k}$ | same | R | Return through the guesses, including at count 0 after writing `×`. |
+| $Y_{p,k}$ | `=` | $C_{p,k}$ | same | R | Resume scanning at the start of the input. |
+| $V_p$ | `X` | $V_p$ | `1` | L | Restore a crossed-out input 1. |
+| $V_1$ | `=` | `PlaceTimes` | same | L | The right guess is finished. |
+| `PlaceTimes` | `1` | `PlaceTimes` | same | L | Find the cell to the left of the right guess. |
+| `PlaceTimes` | $\sqcup$ | $Y_{2,0}$ | `×` | R | Separate the guesses and start the second phase. |
+| $V_2$ | `=` | `FindStart` | same | L | The input is restored and the left guess is finished. |
+| `FindStart` | `1`, `×` | `FindStart` | same | L | Find the blank before the left factor. |
+| `FindStart` | $\sqcup$ | `Ready` | same | R | Position the head for multiplication. |
+| Any other pair in a nonhalting state | anything else | `Reject` | same | R | The input is empty, or the attempted extension used the last 1. |
+
+The trace shows checkpoints after completed copies and after separator or restore sweeps. On `111111` the first move takes the head left from the first 1. The second move writes `=` on the blank and returns the head to the input. A copy marks the next spare input 1 with `X` and checks for another 1 to its right. It then writes a 1 on the left and returns through `=`.
+
+| Event on `111111` | State and head after the event | Tape between outer blanks | Why |
+| :- | :- | :- | :- |
+| Write `=` | $C_{1,0}$, first input cell | `=111111` | Prepare the right guess. |
+| Copy in phase 1 | $C_{1,1}$, first input cell | `1=X11111` | One input 1 has paid for the first copy. |
+| Copy in phase 1 | $C_{1,2}$, first input cell | `11=XX1111` | The right guess may now stop. |
+| Extend in phase 1 | $C_{1,2}$, first input cell | `111=XXX111` | Take the extension choice on the third 1. |
+| Stop and restore | `PlaceTimes`, rightmost guessed 1 | `111=111111` | Stop on the fourth 1 and erase the three X marks. |
+| Write `×`, then cross `=` | $C_{2,0}$, first input cell | `×111=111111` | Start the left guess. |
+| Copy in phase 2 | $C_{2,1}$, first input cell | `1×111=X11111` | Copy the first 1 into the left guess. |
+| Copy in phase 2 | $C_{2,2}$, first input cell | `11×111=XX1111` | A second 1 makes stopping possible. |
+| Stop, restore and position | `Ready`, leftmost guessed 1 | `11×111=111111` | Stop on the third input 1, erase the X marks and find the start. |
+
+To obtain the other hint output, stop the first phase on input 1 number 3, with two copied 1s. The machine restores the input and writes `×11=111111`. In phase 2 its successive copy checkpoints are `1×11=X11111`, `11×11=XX1111` and `111×11=XXX111`. Stop on the fourth input 1. After restoring and positioning, the tape reads `111×11=111111`.
+
+On `11`, the first two moves produce `=11` with the head on the first 1. A copy gives `1=X1` and returns the head to the first cell. $C_{1,1}$ skips the X and marks the second 1, producing `1=XX`. $U_{1,2}$ now reads blank and rejects. There is no stop choice in $C_{1,1}$, so this is the sole branch.
+
+For correctness, after a copy the guessed length equals the number of initial input 1s marked in that phase. $U_{p,h}$ checks for a spare 1 before the copy is made. So a completed copy cannot bring the guessed length to $n$. The stop row requires the count index 2, so it cannot finish a guess of length 0 or 1. For any desired length in the permitted range, extend that many times, then stop. The spare 1 exists at every extension and at the stop. Restoration lets the next phase choose independently. Thus the handoffs are precisely the ordered pairs of unary guesses in the range. Each branch adds a bounded number of copies and finishes its finite sweeps or rejects at a boundary.
+
+**Check.** For input length 6, the candidate lengths are 2 to 5. Divide 6 by each to check which complete layouts would pass multiplication. The divisors in that range are 2 and 3, giving $6/2=3$ and $6/3=2$. The lengths 4 and 5 leave a remainder. For length 2 the range is empty, so no handoff is possible.
+
+**Answer.** The guessing phase produces the layouts $1^i\times 1^j=1^n$ for $2\le i,j<n$. It keeps the original input for the later multiplication test.
 :::
 
 ## Quick Revision: Nondeterministic Turing Machines {slides:none} {#tm3-rev-ntm}

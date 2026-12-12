@@ -1,0 +1,52 @@
+         Birla Institute of Technology and Science, Pilani, Pilani Campus, Rajasthan
+                               CS F351 (Theory of Computation)
+                                         Tutorial #11
+
+Q1. Consider the following language over Σ = {1}
+
+                                    L = {1n | n is a composite number}
+
+Composite numbers can be defined as the whole numbers that that have more than two factors. The two-
+step approach for the designing of non-deterministic turing machine (TM) for L is : a) Non-
+deterministically guess two factors of n and, b) Deterministically run the multiplication. Complete the
+construction of TM for part a) only by assuming that the given input is already written on the 2-way infinite
+tape and the tape head is initially pointing to the first symbol of your i/p.
+
+Start of Hint: For e.g. if input on tape is 111111 your TM should output 11 × 111 =111111 or 111 × 11
+=111111. Don’t consider the factors such as number itself and 1. You can use as many blank symbols (B)
+as you want on LHS and RHS of an input. End of Hint
+
+
+
+
+Q2. Assume that the problem of testing whether a context-free grammar generates some string in b* is
+decidable. Consider the following language P and you need to show that it is decidable.
+
+                        P = {<G> | G is a CFG over {a, b}* and b* ⋂ L(G) ≠ ∅}.
+
+Complete the following construction of decider/TM as discussed in the lectures. Assume G is a CFG over
+{a, b}. The decider X that decides P is
+
+X = On I/P <G> where G is a CFG
+
+    1. Construct a CFG H s.t. L(H) = b* ∩ L(G)
+
+
+
+
+Q3. Use the following reduction ∼ HTM ≤ m Lr and show the construction of reduction function along with
+its proof of correctness to prove that the following language Lr is not turing recognizable (as discussed in
+the lectures). Note that credits will not be given to use Rice’s theorem for proving this.
+
+        Lr = {<M> | M is a Turing machine that halts on exactly 2024 input strings}
+Q4. Consider the language L3 = {M # N # x | M, N are Turing machines over Σ, x ∈ Σ*, and both M and N
+accept x} Is L recursive enumerable? Justify.
+
+
+
+Q5. Decidable and Turing recognizables languages are closed under Kleene Star operation. Prove/Disprove.
+
+
+Q6. Consider the following languages. Prove that they are undecidable using reductions
+    a) HALT = {<M, w> | M is a TM and M halts on w}.
+

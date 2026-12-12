@@ -533,6 +533,86 @@ The chapter shows $E_{TM}$ is not Turing recognizable. Show that its complement 
 **Common wrong answer.** "$E_{TM}$ is not recognizable, so its complement is not recognizable either." Complements do not share recognizability. Here the complement is recognizable, just as $A_{TM}$ is recognizable while $\overline{A_{TM}}$ is not.
 :::
 
+{slides:UD2-11}
+
+:::question Machines that halt on exactly 2024 inputs {#ud2-q-ts11-3}
+From Tutorial Sheets #11, Question 3. Give the reduction $\overline{H_{TM}}\le_m L_r$, where $L_r=\{\langle M\rangle\mid M\text{ is a Turing machine that halts on exactly }2024\text{ input strings}\}$. Construct the reduction function and prove it correct to show that $L_r$ is not Turing recognizable. Use the indicated reduction without Rice’s theorem.
+:::
+
+:::solution
+**Given.** $H_{TM}$ is the language of encoded pairs $\langle M,w\rangle$ on which $M$ halts on $w$. Halting includes acceptance or rejection. The complement $\overline{H_{TM}}$ is not Turing recognizable. Indeed $H_{TM}$ is recognizable by simulation and is undecidable. A recognizer for its complement would allow the two recognizers to be run in parallel to decide $H_{TM}$, by waiting for whichever one accepts.
+
+**Find.** A total computable function $f$ with $y\in\overline{H_{TM}}$ exactly when $f(y)\in L_r$.
+
+**Method.** Make the output machine halt immediately on a fixed set of 2024 inputs. Let the source computation control whether the output machine halts outside that set.
+
+Pick the binary input alphabet for the constructed machines. Set $S=\{0^i\mid 0\le i<2024\}$. The exponents run from 0 through 2023. Distinct exponents give distinct lengths, so the set has $(2023-0)+1=2023+1=2024$ strings including $\varepsilon$. Membership in $S$ is decided by scanning the word and checking that it consists entirely of 0s and has length below 2024.
+
+On a valid input $y=\langle M,w\rangle$, $f$ writes the description of a machine $N$ with $M$ and $w$ fixed inside it. On its own input $x$, $N$ follows this procedure.
+
+| Case | What $N$ does |
+| :- | :- |
+| $x\in S$ | Accept after the finite membership test. |
+| $x\notin S$ and the simulation of $M$ on $w$ halts | Halt and reject $x$. |
+| $x\notin S$ and the simulation of $M$ on $w$ is still running | Continue simulating. |
+
+The test for $S$ happens first. Thus the last two rows apply only after the first test says no. $f$ can write these instructions with a copy of the encoded machine and the fixed input without running $M$ at all. If $y$ is malformed, $f$ instead writes a fixed machine that accepts on $S$ and runs forever outside $S$. Parsing is finite, so $f$ is total and computable.
+
+1. **Valid source pair with a looping run.** $M$ never halts on $w$. The output machine halts precisely on $S$. So $y\in\overline{H_{TM}}$ and $f(y)\in L_r$.
+2. **Valid source pair with a halting run.** $N$ halts on $S$ by its first rule. It also halts on every string outside $S$ because each simulation there eventually stops. There is an extra halting input $0^{2024}$, so $N$ already has more than 2024 halting inputs. Thus $y\notin\overline{H_{TM}}$ and $f(y)\notin L_r$. This holds whether $M$ accepted or rejected.
+3. **Malformed source string.** It is outside $H_{TM}$ and hence in its complement. The fixed output halts on precisely $S$, so it lands in $L_r$.
+
+For traces, let $w=\varepsilon$. In the first case take a source machine that moves right forever, writing back each symbol. In the second use a source machine that moves right once and rejects, also writing back the symbol it reads. Those rules apply on both binary letters and on blank.
+
+| Source machine on $w$ | Output run on $\varepsilon$ | Output run on $0^{2024}$ | Reduction outcome |
+| :- | :- | :- | :- |
+| Move right forever | Passes the $S$ test and accepts. | Fails the $S$ test. Each simulated step moves right again, so the output loops. | The output is in $L_r$. |
+| Move right and reject | Passes the $S$ test and accepts. | Fails the $S$ test. After one simulated step the source rejects, so the output halts and rejects. | The output is outside $L_r$. |
+
+Since $f$ preserves membership in both directions, a recognizer for $L_r$ could be run on $f(y)$ to recognize $\overline{H_{TM}}$. That contradicts the given nonrecognizability.
+
+**Check.** In the looping case, the halting set has one word at each length from 0 through 2023 and none at later lengths. In the halting case, even at length 2024 alone there are $2^{2024}$ binary words, all outside $S$ and all halting. Disregarding the reject halt would leave the second case with only the original 2024 halting inputs.
+
+**Answer.** The computable function $f$ shows $\overline{H_{TM}}\le_m L_r$. Therefore $L_r$ is **not Turing recognizable**.
+:::
+
+{slides:UD2-8}
+
+:::question Reducing acceptance to halting {#ud2-q-ts11-6a}
+From Tutorial Sheets #11, Question 6a. Prove by a reduction that $HALT=\{\langle M,w\rangle\mid M\text{ is a Turing machine and }M\text{ halts on }w\}$ is undecidable.
+:::
+
+:::solution
+**Given.** The acceptance problem $A_{TM}=\{\langle M,w\rangle\mid M\text{ accepts }w\}$ is undecidable. $HALT$ includes a pair when the machine either accepts or rejects its input.
+
+**Find.** A reduction proving $HALT$ undecidable.
+
+**Method.** Use $A_{TM}$ as the source. Change source rejection into an infinite run in the target.
+
+For valid $y=\langle M,w\rangle$ output $f(y)=\langle N,w\rangle$. The machine $N$ on its input $x$ simulates $M$ on $x$ and uses the following rules.
+
+| Outcome of simulated $M$ on $x$ | Behavior of $N$ on $x$ |
+| :- | :- |
+| Accept | Halt and accept. |
+| Reject | Enter a state that moves right forever on every tape symbol, writing each symbol back. |
+| Still running | Continue the simulation for the next step. |
+
+For a malformed source string, output a fixed pair consisting of a machine that moves right forever and its empty input. The conversion halts because it validates the encoding and builds a fixed simulation wrapper around the supplied machine description. It need not discover whether that simulation will halt.
+
+1. If $M$ accepts $w$, the simulation sees acceptance at a finite step, so $N$ halts on $w$. The source and target pairs are both members.
+2. If $M$ rejects $w$, $N$ moves right forever after seeing rejection. The source and target pairs are both outside their languages.
+3. If $M$ loops on $w$, the simulation never reports a halting state. So $N$ keeps simulating forever, and neither pair belongs to its language.
+4. If the source input is malformed, it is outside $A_{TM}$ and the fixed target is outside $HALT$.
+
+For a trace take a source machine $J$ on the alphabet $\{a,b\}$. Its one running state is its start. Each move writes back the scanned symbol and moves right, entering $q_A$ on a and $q_R$ on b or blank. On `a` the simulated first move reaches $q_A$, so the wrapper halts. On `b` the first move reaches $q_R$, so the wrapper enters its right-moving state. The next step moves right on blank and leaves the wrapper in that state, and all later steps do the same.
+
+**Check.** Read $J$'s accepted words from its single test. They are the words beginning with a. The wrapped machine's halting set has the same description because reaching $q_R$ in the simulation makes the wrapper move right without a stopping rule. In particular $J$ itself halts on `b`. Using $J$ unchanged as the target would incorrectly make that pair a yes instance of $HALT$.
+
+If $HALT$ had a decider, run it on the output of $f$. The four cases show that this would decide $A_{TM}$, a contradiction.
+
+**Answer.** $A_{TM}\le_m HALT$, so $HALT$ is **undecidable**.
+:::
+
 ## Quick Revision: Reductions {slides:none} {#ud2-rev-reductions}
 
 :::recap Definitions {#ud2-rev-definitions}
