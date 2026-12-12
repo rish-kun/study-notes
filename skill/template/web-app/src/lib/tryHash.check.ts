@@ -1,6 +1,6 @@
 // Self-check of lib/tryHash.ts: a "#try:" link in the address bar (TOC B QA,
 // the encoded PDA link). Run: node src/lib/tryHash.check.ts
-import { tryFromHash } from './tryHash.ts';
+import { samePresetSlot, tryFromHash } from './tryHash.ts';
 
 let passed = 0;
 let failed = 0;
@@ -42,6 +42,33 @@ eq('no widget id before the query', tryFromHash('#try:?a=1'), null);
 eq('a widget id with a space', tryFromHash('#try:a%20b'), null);
 eq('upper case prefix is not a link', tryFromHash('#TRY:w'), null);
 eq('a malformed escape is kept as written', tryFromHash('#try:w?a=%E0%A4'), { widget: 'w', preset: { a: '%E0%A4' } });
+
+// samePresetSlot: the placement whose own keys have the address's preset (TOC QA, final)
+{
+  const slot = (domId: string, widget: string, params: Record<string, string>) => ({ domId, widget, params });
+  // the fa-run placements of TOC page A, part 1, in reading order, and another widget with the same preset name
+  const SLOTS = [
+    slot('widget-fa-run', 'fa-run', { preset: 'l1-div4', input: '1100', step: '0' }),
+    slot('widget-fa-run-2', 'fa-run', { preset: 'l1-same-ends', input: '0110', step: '0' }),
+    slot('widget-other', 'other-run', { preset: 'l1-mod3' }),
+    slot('widget-fa-run-3', 'fa-run', { preset: 'l1-mod3', input: '110', step: '0' }),
+    slot('widget-fa-run-4', 'fa-run', { preset: 'l1-no11', input: '0110', step: '0' }),
+    slot('widget-fa-run-5', 'fa-run', { preset: 'l1-mod3', input: '0', step: '0' }),
+  ];
+  const at = (hash: string) => {
+    const t = tryFromHash(hash)!;
+    return samePresetSlot(SLOTS, t.widget, t.preset)?.domId;
+  };
+  eq('the QA address lands on the mod 3 card, not the first fa-run', at('#try:fa-run?preset=l1-mod3&input=1001'), 'widget-fa-run-3');
+  eq('the first placement with that preset, in reading order', at('#try:fa-run?preset=l1-mod3'), 'widget-fa-run-3');
+  eq('the first placement when its own preset is asked for', at('#try:fa-run?preset=l1-div4&input=1'), 'widget-fa-run');
+  eq('a later preset', at('#try:fa-run?preset=l1-no11'), 'widget-fa-run-4');
+  eq('only placements of the same widget', at('#try:other-run?preset=l1-mod3'), 'widget-other');
+  eq('no preset in the address: the click path decides', at('#try:fa-run?input=1001'), undefined);
+  eq('a preset no placement has: the click path decides', at('#try:fa-run?preset=l1-unknown'), undefined);
+  eq('an empty preset: the click path decides', at('#try:fa-run?preset='), undefined);
+  eq('no placements', samePresetSlot([], 'fa-run', { preset: 'l1-mod3' }), undefined);
+}
 
 console.log(`tryHash: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

@@ -8,7 +8,7 @@
 
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
-import { CHAPTER_BY_ID, DOC, LECTURES, NAV_IDS, TITLE_BY_ID, trySlotCandidates, tryPresetFor } from './content';
+import { CHAPTER_BY_ID, DOC, LECTURES, NAV_IDS, TITLE_BY_ID, WIDGET_SLOTS, trySlotCandidates, tryPresetFor } from './content';
 import { clearScroll, createStore, loadLecturePos, loadScroll, saveLecturePos, saveScroll, ui } from './store';
 import type { ReadPos } from './store';
 import { goTo, hashId, quietHover, setHash, setView } from './nav';
@@ -18,7 +18,7 @@ import { UNIT_CLASS } from './units';
 import { cancelLanding, isLanding, land, landAtStart, onLanded } from './jump';
 import { lectureNumbers, rankGroups } from './searchNorm';
 import { LANDMARKS_BY_SEC } from './landmarks';
-import { tryFromHash } from './tryHash';
+import { samePresetSlot, tryFromHash } from './tryHash';
 import { sendPreset } from './widgetBus';
 import type { WidgetPreset } from './widgetBus';
 
@@ -39,14 +39,15 @@ function lectureHashTarget(hash: string): string {
   return '';
 }
 
-// "#try:<widget>?<preset>" in the address bar (lib/tryHash.ts): the placed
-// instance a click on the link would open first (content.ts
-// trySlotCandidates, without a link to be near) and the preset to send it;
+// "#try:<widget>?<preset>" in the address bar (lib/tryHash.ts): the first
+// placement whose own keys have the address's preset (samePresetSlot), else
+// the instance a click on the link would open first (content.ts
+// trySlotCandidates, without a link to be near), and the preset to send it;
 // null for another hash, or when the page has no such instance.
 function tryTarget(hash: string): { domId: string; preset: WidgetPreset } | null {
   const t = tryFromHash(hash);
   if (!t) return null;
-  const slot = trySlotCandidates(t.widget, t.preset)[0];
+  const slot = samePresetSlot(WIDGET_SLOTS, t.widget, t.preset) ?? trySlotCandidates(t.widget, t.preset)[0];
   const domId = slot ? slot.domId : `widget-${t.widget}`;
   return document.getElementById(domId) ? { domId, preset: tryPresetFor(slot, t.preset) } : null;
 }
