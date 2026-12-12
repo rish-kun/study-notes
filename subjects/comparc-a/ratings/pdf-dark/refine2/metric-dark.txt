@@ -1,0 +1,10 @@
+palette dark, FILL (none)
+L14-12 IF    | orig ink 0.075 p95 1.85 | M2 ink 0.024 p95 1.75 fill 006085 F:fill 5.60 | cand ink 0.049 p95 2.10 fill 006085 F:fill 5.60
+L14-12 ID    | orig ink 0.143 p95 2.44 | M2 ink 0.041 p95 1.99 fill 006085 F:fill 5.60 | cand ink 0.066 p95 2.56 fill 006085 F:fill 5.60
+L14-12 EX    | orig ink 0.215 p95 3.49 | M2 ink 0.041 p95 2.46 fill 2b4e0b F:fill 7.67 | cand ink 0.057 p95 2.89 fill 1c5808 F:fill 6.89
+L14-12 MEM   | orig ink 0.188 p95 2.70 | M2 ink 0.038 p95 2.14 fill 893206 F:fill 6.68 | cand ink 0.052 p95 2.53 fill 943403 F:fill 6.13
+L14-12 WB    | orig ink 0.025 p95 1.10 | M2 ink 0.003 p95 1.13 fill 1c1f23 F:fill 13.28 | cand ink 0.003 p95 1.13 fill 1c1f23 F:fill 13.28
+L1-6 upper   | orig ink 0.158 p95 7.03 | M2 ink 0.076 p95 4.91 fill 2b4e0b F:fill 7.67 | cand ink 0.090 p95 4.88 fill 1c5808 F:fill 6.89
+L1-6 lower   | orig ink 0.194 p95 4.35 | M2 ink 0.077 p95 3.10 fill 00682b F:fill 5.59 | cand ink 0.099 p95 3.64 fill 00682b F:fill 5.59
+L7-9 box     | orig ink 0.211 p95 4.22 | M2 ink 0.073 p95 3.51 fill 2b4e0b F:fill 7.67 | cand ink 0.093 p95 3.78 fill 1c5808 F:fill 6.89
+L1-31 green  | orig ink 0.147 p95 4.16 | M2 ink 0.071 p95 4.26 fill 2b4e0b F:fill 7.67 | cand ink 0.069 p95 3.82 fill 1c5808 F:fill 6.89

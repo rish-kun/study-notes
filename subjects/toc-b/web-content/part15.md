@@ -281,8 +281,8 @@ For $0001$, with three 0s and one 1:
 3. $0BD \Rightarrow 00BCD$, by $B \to 0BC$.
 4. $00BCD \Rightarrow 000BCCD$, by $B \to 0BC$.
 5. $000BCCD \Rightarrow 0001CCD$, by $B \to 1$.
-6. $0001CCD \Rightarrow 0001CD$, by $C \to \varepsilon$.
-7. $0001CD \Rightarrow 0001D$, by $C \to \varepsilon$.
+6. $0001CCD \Rightarrow 0001CD$, by $C \to \varepsilon$. Move 5 pops the first leftover $X$ without reading.
+7. $0001CD \Rightarrow 0001D$, by $C \to \varepsilon$. Move 6 pops the second leftover $X$ without reading.
 8. $0001D \Rightarrow 0001$, by $D \to \varepsilon$.
 
 For $0011$, with two 0s and two 1s:
@@ -294,7 +294,23 @@ For $0011$, with two 0s and two 1s:
 5. $001CD \Rightarrow 0011D$, by $C \to 1$.
 6. $0011D \Rightarrow 0011$, by $D \to \varepsilon$.
 
-**Check.** Match the first derivation with the run on $0001$ above. Each $C \to \varepsilon$ is a move by transition 5, popping an $X$ without reading: two of them, as in the run. $D \to \varepsilon$ is transition 6, popping $z_0$. And $0011$: $(q_0, 0011, z_0) \vdash (q_0, 011, Xz_0) \vdash (q_0, 11, XXz_0) \vdash (q_1, 1, Xz_0) \vdash (q_1, \varepsilon, z_0) \vdash (q_1, \varepsilon, \varepsilon)$, accepted, with no transition 5 move, just as the derivation used no $C \to \varepsilon$.
+**Check.** In the [run on $0001$](#fig:l19-run-0001), compare the two $C \to \varepsilon$ expansions with the silent pops in columns 5 and 6. The last rule $D \to \varepsilon$ matches transition 6, which pops $z_0$ in column 7.
+
+On $0011$, the first three moves reach $q_1$ with one 1 unread and $X$ on top. This is the first configuration where two transitions fit.
+
+| Move or choice | Configuration after | Transition | Why |
+| :- | :- | :-: | :- |
+| Start | $(q_0, 0011, z_0)$ | | Start with $z_0$ on the stack. |
+| 1 | $(q_0, 011, Xz_0)$ | 1 | Read 0 and push $X$ over $z_0$. |
+| 2 | $(q_0, 11, XXz_0)$ | 2 | Read 0 and push a second $X$. |
+| 3 | $(q_1, 1, Xz_0)$ | 3 | Read the first 1 and pop $X$. |
+| Choice before move 4 | $(q_1, 1, Xz_0)$ | 4 or 5 | With $X$ on top, either read the 1 or pop without reading. |
+| Read the 1, move 4 | $(q_1, \varepsilon, z_0)$ | 4 | Read the last 1 and pop $X$. |
+| Read the 1, move 5 | $(q_1, \varepsilon, \varepsilon)$ | 6 | Pop $z_0$. The input and stack are empty. |
+| Silent pop, move 4 | $(q_1, 1, z_0)$ | 5 | Pop $X$ and leave the 1 unread. |
+| Silent pop, move 5 | $(q_1, 1, \varepsilon)$ | 6 | Pop $z_0$. The stack is empty and the 1 is still unread. |
+
+The branch that reads the 1 establishes acceptance of $0011$. Its transition 4 matches $C \to 1$ in step 5 of the derivation. After the silent pop, the sole move just removes $z_0$, so that branch has no way to read the remaining 1.
 
 :::pitfall Two mistakes in the construction
 - **Choosing only "sensible" state chains.** It is tempting to write only the pushing rules that look right. But you cannot tell in advance which chains a run will use; the method is to add all $|K|^m$ and remove the useless ones afterwards. In this example the 4 rules of transition 1 included 3 useless ones and 1 needed one, and only the marking tells which.
@@ -306,11 +322,20 @@ For the PDA of Slide 9, write the sequence of configurations, with $\vdash$, for
 :::
 
 :::solution
-**Given.** Transitions 1 to 6 of Slide 9; inputs $011$, and $0011$ without transition 5. Acceptance by empty stack: all input read and stack empty.
+**Given.** Both runs start in $q_0$ with $z_0$ on the stack. For $011$, use all six transitions below. For $0011$, delete transition 5. Acceptance by empty stack requires all input read and the stack empty.
+
+| Number | Transition |
+| :-: | :- |
+| 1 | $\delta(q_0, 0, z_0) = (q_0, Xz_0)$ |
+| 2 | $\delta(q_0, 0, X) = (q_0, XX)$ |
+| 3 | $\delta(q_0, 1, X) = (q_1, \varepsilon)$ |
+| 4 | $\delta(q_1, 1, X) = (q_1, \varepsilon)$ |
+| 5 | $\delta(q_1, \varepsilon, X) = (q_1, \varepsilon)$ |
+| 6 | $\delta(q_1, \varepsilon, z_0) = (q_1, \varepsilon)$ |
 
 **Find.** Both runs, configuration by configuration, and the answers.
 
-**Method.** In each configuration $(q, w, \gamma)$, look at the state, the next input symbol and the top of $\gamma$. Apply the one transition that fits; if none fits, the run stops.
+**Method.** A configuration $(q, w, \gamma)$ gives the state $q$, unread input $w$ and stack $\gamma$ with its top at the left. Match the state, next input symbol and stack top to a transition. An $\varepsilon$ in the input slot reads nothing. In these two runs, at most one transition fits at each step.
 
 **Run on $011$.** Move 1: in $q_0$ with 0 next and $z_0$ on top, transition 1 pushes $X$ over $z_0$: $(q_0, 011, z_0) \vdash (q_0, 11, Xz_0)$. Move 2: in $q_0$ with 1 next and $X$ on top, transition 3 pops $X$ and goes to $q_1$: $(q_1, 1, z_0)$.
 
@@ -323,7 +348,7 @@ For the PDA of Slide 9, write the sequence of configurations, with $\vdash$, for
 
 After move 3 the stack is empty but a 1 is still unread, and with an empty stack no transition applies. The other choice at move 3 does not exist: in $q_1$ with 1 next and $z_0$ on top, only transition 6 fits. So $011$ is **rejected**.
 
-**Run on $0011$ without transition 5.**
+**Run on $0011$ without transition 5.** Move 1 reads the first 0 with $z_0$ on top and pushes $X$ over it. Move 2 reads the second 0 with $X$ on top and replaces it with $XX$.
 
 | Move | Configuration after | Transition | Why |
 | :-: | :- | :-: | :- |
@@ -331,7 +356,7 @@ After move 3 the stack is empty but a 1 is still unread, and with an empty stack
 | 1 | $(q_0, 011, Xz_0)$ | 1 | first 0 |
 | 2 | $(q_0, 11, XXz_0)$ | 2 | second 0 |
 | 3 | $(q_1, 1, Xz_0)$ | 3 | first 1 |
-| 4 | $(q_1, \varepsilon, z_0)$ | 4 | second 1 |
+| 4 | $(q_1, \varepsilon, z_0)$ | 4 | With transition 5 deleted, the move reads the second 1 and pops $X$. |
 | 5 | $(q_1, \varepsilon, \varepsilon)$ | 6 | pop $z_0$ |
 
 All input is read and the stack is empty: **accepted**.

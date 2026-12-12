@@ -74,6 +74,8 @@ This is written $L_1 \le_m L_2$, and $f$ is called the **reduction function**. T
 
 Here is a small case. Take $\Sigma = \{a, b\}$, $L_1 = \{w \mid w \text{ ends in } a\}$ and $L_2 = \{a\}$, the language holding the one string $a$. Let $f$ be the function of the output machine above: $f(w)$ is the last symbol of $w$, and $f(\varepsilon) = b$.
 
+The rows illustrate how $f$ pairs a yes answer with a yes answer and a no answer with a no answer.
+
 | $x$ | $x \in L_1$? | $f(x)$ | $f(x) \in L_2$? | Why the answers match |
 | :- | :-: | :- | :-: | :- |
 | $\varepsilon$ | no | $b$ | no | no last symbol; $f$ writes $b$ |
@@ -82,11 +84,17 @@ Here is a small case. Take $\Sigma = \{a, b\}$, $L_1 = \{w \mid w \text{ ends in
 | $ba$ | yes | $a$ | yes | last symbol $a$ |
 | $bba$ | yes | $a$ | yes | last symbol $a$ |
 
-In every row the two yes/no columns agree, so $L_1 \le_m L_2$ by this $f$.
+**Proof.** Every string over $\{a,b\}$ is empty or has $a$ or $b$ as its last symbol.
 
-The slide adds two notes, and the table shows both.
+- **Empty string.** It has no last symbol, so $\varepsilon \notin L_1$. Its output is $b$, which is outside $L_2$.
+- **Ends in $a$.** It is in $L_1$. Its output is $a$, which is in $L_2$.
+- **Ends in $b$.** It is outside $L_1$. Its output is $b$, which is outside $L_2$.
 
-- **$f$ is a function, so every string is mapped to some string.** Every row has an $f(x)$.
+The output machine halts because it scans the finite input to its first blank, then handles the empty case or writes the last symbol. The three cases give $x \in L_1 \iff f(x) \in L_2$ for every $x$, so $L_1 \le_m L_2$.
+
+The slide adds three notes about the function.
+
+- **$f$ is a function, so every string is mapped to some string.** The three cases give an output for each input.
 - **But not every string in $L_2$ or in $\overline{L_2}$ needs a pre-image**, that is, a string that $f$ maps onto it. The string $aa$ is in $\overline{L_2}$, yet $f$ never outputs $aa$, because it always outputs one symbol.
 - **The m in $\le_m$ stands for "many-to-one".** Many strings may go to the same output: $a$, $ba$ and $bba$ all go to $a$.
 
@@ -102,7 +110,7 @@ A mapping reduction $f$ from Slide 7: the strings of $L_1$ go into $L_2$, the st
 The left box is $\Sigma^*$, all strings, cut into $L_1$ on top and $\overline{L_1}$ below. The right box is $\Sigma^*$ again, cut into $L_2$ on top and $\overline{L_2}$ below. The blue lines from the top half of the left box end on a small oval inside $L_2$. The amber lines from the bottom half end on a small oval inside $\overline{L_2}$. No line crosses from top to bottom. Find the part of $L_2$ outside its oval: those strings are never an output of $f$.
 :::
 
-The picture shows one more fact, an addition the later parts use: **the same $f$ also reduces $\overline{L_1}$ to $\overline{L_2}$**. The definition says $x \in L_1 \iff f(x) \in L_2$, so also $x \notin L_1 \iff f(x) \notin L_2$, which is $x \in \overline{L_1} \iff f(x) \in \overline{L_2}$. In the small case above, $ab \notin L_1$ and $f(ab) = b \notin L_2$.
+The [arrows between the lower halves](#fig:ud2-mapping) show why **the same $f$ also reduces $\overline{L_1}$ to $\overline{L_2}$**. This is an addition the later parts use. The definition says $x \in L_1 \iff f(x) \in L_2$, so also $x \notin L_1 \iff f(x) \notin L_2$, which is $x \in \overline{L_1} \iff f(x) \in \overline{L_2}$. In the small case above, $ab \notin L_1$ and $f(ab) = b \notin L_2$.
 
 ## Using a Reduction: Proposition, Pattern and Corollary {slides:UD2-8} {#ud2-reduction-corollary}
 
@@ -152,9 +160,9 @@ These are the steps every example below follows. $L$ is the new language, and $K
 
 1. **Choose $K$.** For "undecidable", take $K = A_{TM}$ or another undecidable language. For "not Turing recognizable", take $K = \overline{A_{TM}}$ or another language already known to be not recognizable.
 2. **Write $K \le_m L$, in this direction.** The known language is on the left. The other direction proves nothing about $L$.
-3. **Build $f$.** Describe what $f$ outputs on an input of $K$'s form. It usually writes the description of a new machine with the input's parts built in, without running anything.
+3. **Build $f$.** Describe what $f$ outputs on a well-formed input. It usually writes the description of a new machine with the input's parts built in. For malformed strings, test the encoding and choose a fixed output with the required membership. For example, malformed strings are outside $E_{TM}$ but inside $\overline{A_{TM}}$.
 4. **Prove $x \in K \Rightarrow f(x) \in L$.**
-5. **Prove $x \notin K \Rightarrow f(x) \notin L$.** Cover every way a machine in $x$ can fail: it rejects, or it loops.
+5. **Prove $x \notin K \Rightarrow f(x) \notin L$.** Where membership depends on a machine's run, check whether it accepts, rejects or loops. Account for malformed strings in whichever implication applies to them.
 6. **Conclude with the corollary.**
    - *$K$ undecidable:* $L$ is undecidable.
    - *$K$ not Turing recognizable:* $L$ is not Turing recognizable.
@@ -342,12 +350,14 @@ The claim is $E_{TM} \le_m EQ_{TM}$: a computable $f$ that takes $\langle M \ran
 
 {slides:UD2-14}
 
-[Slide 14](#slide:UD2-14) gives $f$. **Input** $\langle M \rangle$.
+[Slide 14](#slide:UD2-14) gives $f$ on a valid description $\langle M \rangle$. First check the syntax of the input. A malformed input is outside $E_{TM}$. Map it to $\langle M_\varepsilon, M_{rej} \rangle$, where $M_\varepsilon$ accepts just $\varepsilon$ and $M_{rej}$ rejects every string. Their languages differ, so the output is outside $EQ_{TM}$.
+
+For a valid description, use these steps.
 
 1. Set $M_1 := M$: the first output machine is $M$ itself.
 2. Construct a TM $M_2$ that rejects all inputs, so $L(M_2) = \emptyset$.
 
-**Output** $\langle M_1, M_2 \rangle$. Both steps only write descriptions, so $f$ is computable.
+**Output** $\langle M_1, M_2 \rangle$. Checking the syntax and writing the appropriate descriptions are computable, so $f$ is computable on every input.
 
 {slides:UD2-15}
 
@@ -377,12 +387,14 @@ and claims $EQ_{TM} \le_m CON_{TM}$. The input is a pair $\langle N_1, N_2 \rang
 
 {slides:UD2-17}
 
-**The function** ([Slide 17](#slide:UD2-17)). Input $\langle N_1, N_2 \rangle$.
+**The function** ([Slide 17](#slide:UD2-17)). First check whether the input encodes a pair of machines. A malformed string is outside $EQ_{TM}$. Output $\langle M_\varepsilon,M_{rej},M_\varepsilon \rangle$. The first language is $\{\varepsilon\}$, while the concatenation of the last two is $\emptyset \cdot \{\varepsilon\} = \emptyset$. The output is therefore outside $CON_{TM}$.
+
+For a valid pair $\langle N_1, N_2 \rangle$, use these steps.
 
 1. Set $M_1 := N_1$ and $M_2 := N_2$.
-2. Construct a TM $M_3$ that accepts the only string $\varepsilon$ and rejects every other string, so $L(M_3) = \{\varepsilon\}$.
+2. Set $M_3 := M_\varepsilon$, so $L(M_3) = \{\varepsilon\}$.
 
-Output $\langle M_1, M_2, M_3 \rangle$.
+Output $\langle M_1, M_2, M_3 \rangle$. The syntax check and both ways of writing an output halt.
 
 {slides:UD2-18}
 
@@ -415,7 +427,7 @@ Let $SUB_{TM} = \{\langle M_1, M_2 \rangle \mid M_1, M_2 \text{ are TMs and } L(
 
 **Method.** Copy $M$ and pair it with a machine whose language is empty: a language is a subset of $\emptyset$ exactly when it is empty.
 
-1. **The function.** On input $\langle M \rangle$, output $\langle M, M_{rej} \rangle$, where $M_{rej}$ rejects every input, so $L(M_{rej}) = \emptyset$. This only writes descriptions, so $f$ is computable.
+1. **The function.** On a valid $\langle M \rangle$, output $\langle M, M_{rej} \rangle$, where $L(M_{rej}) = \emptyset$. A malformed string is outside $E_{TM}$, so output $\langle M_\varepsilon, M_{rej} \rangle$. This pair is outside $SUB_{TM}$ because $\varepsilon \notin L(M_{rej})$. Checking the syntax and writing the output make $f$ computable.
 2. **$L(M) = \emptyset \Rightarrow L(M) \subseteq L(M_{rej})$.** The empty set is a subset of every set, $\emptyset$ included.
 3. **$L(M) \ne \emptyset \Rightarrow L(M) \not\subseteq L(M_{rej})$.** $L(M)$ holds some string $u$, and $u \notin \emptyset$.
 4. **The conclusion.** $E_{TM} \le_m SUB_{TM}$ and $E_{TM}$ is not Turing recognizable, so **$SUB_{TM}$ is not Turing recognizable**.

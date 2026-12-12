@@ -12,6 +12,7 @@ import {
   decide,
   extentsOf,
   seenNext,
+  sectionPinMode,
   shownFig,
   stretchAt,
   togglesPanel,
@@ -201,5 +202,11 @@ ok(ownExt[0].top === 1000 && ownExt[0].bottom === 3042, `extent: an own figure d
   ok(down.some((x) => Math.abs(x.f - 0.581) < 0.002 && x.shown === 'fx-a'), 'check 105: at 58.1 percent going down, the pane');
   ok(up.some((x) => Math.abs(x.f - 0.482) < 0.002 && x.shown === 'fx-a'), 'check 105: at 48.2 percent going up, still the pane');
 }
+for (const [saved, want] of [
+  [undefined, 'auto'], [true, 'auto'], [false, 'off'], ['auto', 'auto'], ['writer', 'writer'], ['off', 'off'], ['unknown', 'auto'],
+]) {
+  ok(sectionPinMode(saved) === want, `section pin mode for ${String(saved)} is ${want}`);
+}
+
 console.log(`sectionPinsCore: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

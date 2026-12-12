@@ -1,0 +1,88 @@
+
+===== DARK: paper #1c1f23, ink #e9e6e0 =====
+
+Ink on paper (source, on white before | per transform: result, ratio on its own dark paper)
+black        #000000 21.00 | fold #e9e6e0 13.28 | E stroke #e9e6e0 13.28 | M #e9e6e0 13.28 |
+grey 50%     #808080  3.95 | fold #828281  4.30 | E stroke #91918f  5.24 | M #91918f  5.24 |
+dark red     #c00000  6.48 | fold #fc7161  6.04 | E stroke #ff8170  6.79 | M #fc7161  6.04 |
+red          #ff0000  4.00 | fold #ff604f  5.54 | E stroke #ff7968  6.45 | M #ff604f  5.54 |
+blue         #0070c0  5.15 | fold #1d9af2  5.48 | E stroke #5fb0ff  7.20 | M #1d9af2  5.48 |
+navy         #002060 15.27 | fold #abc2f0  9.22 | E stroke #8ab4ff  7.92 | M #abc2f0  9.22 |
+purple       #7030a0  8.02 | fold #a68dcd  5.76 | E stroke #a887dd  5.65 | M #ac92d4  6.16 |
+green        #00b050  2.87 | fold #298c51  3.91 | E stroke #32c564  7.33 | M #298c51  3.91 |
+dark green   #006400  7.44 | fold #70ae6b  6.27 | E stroke #73c66c  7.89 | M #70ae6b  6.27 |
+orange text  #ed7d31  2.77 | fold #c0540c  3.56 | E stroke #db6d38  4.93 | M #cd500b  3.74 |
+gold         #ffc000  1.64 | fold #8d6900  3.27 | E stroke #ffc000 10.08 | M #9e6000  3.25 |
+yellow       #ffff00  1.07 | fold #696900  2.85 | E stroke #dada00 11.03 | M #825f00  2.82 |
+pure green   #00ff00  1.37 | fold #007a00  2.98 | E stroke #00fd00 11.85 | M #007a00  2.98 |
+cyan         #00ffff  1.25 | fold #007272  2.87 | E stroke #00eeee 11.39 | M #007272  2.87 |
+
+Text on a fill (ratio before | fold | E fill rule | M), text colour down, fill across
+on yellow      #ffff00: black 19.6>4.7/5.3/4.7 | dark red 6.0>2.1/2.2/2.1 | red 3.7>1.9/1.7/2.0 | blue 4.8>1.9/2.3/1.9 | navy 14.2>3.2/3.5/3.3 | white 1.1>2.9/2.5/2.8 |
+   M fill #825f00, against paper 2.82; fold fill #696900; E fill #606000
+on gold        #ffc000: black 12.8>4.1/4.2/4.1 | dark red 3.9>1.8/1.7/1.9 | red 2.4>1.7/1.4/1.7 | blue 3.1>1.7/1.8/1.7 | navy 9.3>2.8/2.8/2.8 | white 1.6>3.3/3.1/3.3 |
+   M fill #9e6000, against paper 3.25; fold fill #8d6900; E fill #8a6600
+on orange      #ff9900: black 9.8>3.4/3.8/3.4 | dark red 3.0>1.6/1.5/1.6 | red 1.9>1.4/1.2/1.4 | blue 2.4>1.4/1.6/1.4 | navy 7.1>2.4/2.5/2.4 | white 2.1>3.9/3.5/3.9 |
+   M fill #bf6100, against paper 3.88; fold fill #b26900; E fill #a96300
+on dark orange #ed7d31: black 7.6>3.7/3.4/3.6 | dark red 2.3>1.7/1.4/1.6 | red 1.4>1.6/1.1/1.5 | blue 1.9>1.5/1.5/1.5 | navy 5.5>2.6/2.2/2.5 | white 2.8>3.6/3.9/3.7 |
+   M fill #cd500b, against paper 3.74; fold fill #c0540c; E fill #c65d00
+on pale yellow #fff2cc: black 18.8>11.1/6.3/10.3 | dark red 5.8>5.0/2.6/4.7 | red 3.6>4.6/2.0/4.3 | blue 4.6>4.6/2.7/4.2 | navy 13.7>7.7/4.1/7.1 | white 1.1>1.2/2.1/1.3 |
+   M fill #3e301a, against paper 1.29; fold fill #312d1d; E fill #5f5125
+on peach       #ffe4c4: black 17.1>10.3/6.5/9.3 | dark red 5.3>4.7/2.7/4.2 | red 3.3>4.3/2.1/3.9 | blue 4.2>4.2/2.8/3.8 | navy 12.5>7.1/4.3/6.5 | white 1.2>1.3/2.0/1.4 |
+   M fill #503219, against paper 1.43; fold fill #402f1b; E fill #684a26
+on lime        #92d050: black 11.4>5.5/3.6/5.1 | dark red 3.5>2.5/1.5/2.3 | red 2.2>2.3/1.1/2.1 | blue 2.8>2.3/1.5/2.1 | navy 8.3>3.8/2.4/3.6 | white 1.8>2.4/3.7/2.6 |
+   M fill #446921, against paper 2.59; fold fill #406421; E fill #528500
+on green       #00b050: black 7.3>3.4/2.8/3.4 | dark red 2.3>1.5/1.1/1.5 | red 1.4>1.4/1.1/1.4 | blue 1.8>1.4/1.2/1.4 | navy 5.3>2.4/1.8/2.4 | white 2.9>3.9/4.8/3.9 |
+   M fill #298c51, against paper 3.91; fold fill #298c51; E fill #00a048
+on cyan        #00ffff: black 16.7>4.6/4.6/4.6 | dark red 5.2>2.1/1.9/2.1 | red 3.2>1.9/1.5/1.9 | blue 4.1>1.9/2.0/1.9 | navy 12.2>3.2/3.0/3.2 | white 1.3>2.9/2.9/2.9 |
+   M fill #007272, against paper 2.87; fold fill #007272; E fill #007373
+on sky         #00b0f0: black 8.5>3.3/3.2/3.3 | dark red 2.6>1.5/1.3/1.5 | red 1.6>1.4/1.0/1.4 | blue 2.1>1.4/1.4/1.4 | navy 6.2>2.3/2.1/2.3 | white 2.5>4.0/4.2/4.0 |
+   M fill #0386b7, against paper 4.02; fold fill #0386b7; E fill #0089bc
+on pale blue   #ddebf7: black 17.3>11.2/9.0/10.1 | dark red 5.3>5.1/3.7/4.6 | red 3.3>4.7/2.9/4.2 | blue 4.2>4.6/3.9/4.2 | navy 12.6>7.8/6.0/7.0 | white 1.2>1.2/1.5/1.3 |
+   M fill #22354a, against paper 1.32; fold fill #202d3c; E fill #2c3c4f
+on blue        #0070c0: black 4.1>2.4/2.3/2.4 | dark red 1.3>1.1/1.0/1.1 | red 1.3>1.0/1.3/1.0 | blue 1.0>1.0/1.0/1.0 | navy 3.0>1.7/1.5/1.7 | white 5.1>5.5/5.7/5.5 |
+   M fill #1d9af2, against paper 5.48; fold fill #1d9af2; E fill #429cef
+
+===== NIGHT: paper #131416, ink #d8d5ce =====
+
+Ink on paper (source, on white before | per transform: result, ratio on its own dark paper)
+black        #000000 21.00 | fold #d8d5ce 12.58 | E stroke #d6d3cd 12.34 | M #d8d5ce 12.58 |
+grey 50%     #808080  3.95 | fold #757472  3.95 | E stroke #83817f  4.75 | M #84827f  4.81 |
+dark red     #c00000  6.48 | fold #fa6f5f  6.59 | E stroke #ff8170  7.57 | M #fa4f42  5.50 |
+red          #ff0000  4.00 | fold #ff604f  6.18 | E stroke #ff7968  7.19 | M #ff3c2e  5.21 |
+blue         #0070c0  5.15 | fold #1b98f0  5.97 | E stroke #5fb0ff  8.02 | M #1b8cdd  5.13 |
+navy         #002060 15.27 | fold #a2bae7  9.40 | E stroke #8ab4ff  8.82 | M #97b2e7  8.63 |
+purple       #7030a0  8.02 | fold #a087c6  5.95 | E stroke #a785db  6.16 | M #a080cd  5.67 |
+green        #00b050  2.87 | fold #26894e  4.19 | E stroke #32c564  8.17 | M #267d49  3.61 |
+dark green   #006400  7.44 | fold #68a563  6.28 | E stroke #73c66c  8.80 | M #689e63  5.85 |
+orange text  #ed7d31  2.77 | fold #be5109  3.84 | E stroke #da6b36  5.39 | M #ba4708  3.50 |
+gold         #ffc000  1.64 | fold #8d6900  3.65 | E stroke #ffc000 11.23 | M #8d5500  3.01 |
+yellow       #ffff00  1.07 | fold #696900  3.18 | E stroke #dada00 12.30 | M #735400  2.63 |
+pure green   #00ff00  1.37 | fold #007a00  3.32 | E stroke #00fd00 13.21 | M #006c00  2.76 |
+cyan         #00ffff  1.25 | fold #007272  3.20 | E stroke #00eeee 12.70 | M #006565  2.68 |
+
+Text on a fill (ratio before | fold | E fill rule | M), text colour down, fill across
+on yellow      #ffff00: black 19.6>4.0/4.4/4.8 | dark red 6.0>2.1/1.9/2.1 | red 3.7>1.9/1.6/2.0 | blue 4.8>1.9/2.0/1.9 | navy 14.2>3.0/3.0/3.3 | white 1.1>3.2/2.8/2.6 |
+   M fill #735400, against paper 2.63; fold fill #696900; E fill #606000
+on gold        #ffc000: black 12.8>3.5/3.6/4.2 | dark red 3.9>1.8/1.6/1.8 | red 2.4>1.7/1.3/1.7 | blue 3.1>1.6/1.7/1.7 | navy 9.3>2.6/2.5/2.9 | white 1.6>3.6/3.4/3.0 |
+   M fill #8d5500, against paper 3.01; fold fill #8d6900; E fill #876400
+on orange      #ff9900: black 9.8>2.9/3.3/3.5 | dark red 3.0>1.5/1.5/1.5 | red 1.9>1.4/1.2/1.4 | blue 2.4>1.4/1.5/1.4 | navy 7.1>2.2/2.3/2.4 | white 2.1>4.3/3.7/3.6 |
+   M fill #ac5700, against paper 3.61; fold fill #b26900; E fill #a36000
+on dark orange #ed7d31: black 7.6>3.3/3.0/3.6 | dark red 2.3>1.7/1.3/1.6 | red 1.4>1.6/1.1/1.5 | blue 1.9>1.6/1.4/1.5 | navy 5.5>2.5/2.1/2.5 | white 2.8>3.8/4.1/3.5 |
+   M fill #ba4708, against paper 3.50; fold fill #be5109; E fill #bf5900
+on pale yellow #fff2cc: black 18.8>10.5/5.7/10.1 | dark red 5.8>5.5/2.5/4.4 | red 3.6>5.2/2.0/4.2 | blue 4.6>5.0/2.6/4.1 | navy 13.7>7.9/3.9/7.0 | white 1.1>1.2/2.2/1.2 |
+   M fill #332510, against paper 1.24; fold fill #2a2412; E fill #5a4b1e
+on peach       #ffe4c4: black 17.1>9.8/5.9/9.3 | dark red 5.3>5.1/2.6/4.1 | red 3.3>4.8/2.1/3.8 | blue 4.2>4.7/2.7/3.8 | navy 12.5>7.3/4.0/6.4 | white 1.2>1.3/2.1/1.4 |
+   M fill #442710, against paper 1.35; fold fill #392611; E fill #64441f
+on lime        #92d050: black 11.4>5.0/3.1/5.2 | dark red 3.5>2.6/1.4/2.3 | red 2.2>2.5/1.1/2.2 | blue 2.8>2.4/1.4/2.1 | navy 8.3>3.8/2.1/3.6 | white 1.8>2.5/3.9/2.4 |
+   M fill #3c5c1b, against paper 2.40; fold fill #3c5f1b; E fill #4f8100
+on green       #00b050: black 7.3>3.0/2.5/3.5 | dark red 2.3>1.6/1.1/1.5 | red 1.4>1.5/1.1/1.4 | blue 1.8>1.4/1.1/1.4 | navy 5.3>2.2/1.7/2.4 | white 2.9>4.2/5.0/3.6 |
+   M fill #267d49, against paper 3.61; fold fill #26894e; E fill #009945
+on cyan        #00ffff: black 16.7>3.9/3.9/4.7 | dark red 5.2>2.1/1.7/2.1 | red 3.2>1.9/1.3/1.9 | blue 4.1>1.9/1.8/1.9 | navy 12.2>2.9/2.6/3.2 | white 1.3>3.2/3.2/2.7 |
+   M fill #006565, against paper 2.68; fold fill #007272; E fill #007272
+on sky         #00b0f0: black 8.5>2.8/2.8/3.3 | dark red 2.6>1.5/1.2/1.5 | red 1.6>1.4/1.0/1.4 | blue 2.1>1.3/1.3/1.4 | navy 6.2>2.1/1.9/2.3 | white 2.5>4.5/4.4/3.8 |
+   M fill #0379a5, against paper 3.76; fold fill #0386b7; E fill #0084b5
+on pale blue   #ddebf7: black 17.3>10.8/8.6/10.1 | dark red 5.3>5.7/3.8/4.4 | red 3.3>5.3/3.0/4.2 | blue 4.2>5.1/4.0/4.1 | navy 12.6>8.1/5.9/7.0 | white 1.2>1.2/1.4/1.2 |
+   M fill #14293d, against paper 1.24; fold fill #182330; E fill #243345
+on blue        #0070c0: black 4.1>2.1/2.2/2.5 | dark red 1.3>1.1/1.0/1.1 | red 1.3>1.0/1.3/1.0 | blue 1.0>1.0/1.0/1.0 | navy 3.0>1.6/1.5/1.7 | white 5.1>6.0/5.7/5.1 |
+   M fill #1b8cdd, against paper 5.13; fold fill #1b98f0; E fill #3893e6

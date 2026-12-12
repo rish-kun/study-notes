@@ -485,16 +485,16 @@ Collected, the symbols returned are $a$, $b$, $c$.
 
 ## Random Access Turing Machines {slides:none} {#tm3-ram}
 
-This section is not on the slides. It comes from the course handout, which lists random access Turing machines for lectures 24 to 26, and from its textbook, Lewis and Papadimitriou, section 4.3. A real computer reads memory cell 1000 in one step, by its address. A Turing machine has to walk its head across 1000 cells to get there. Does reading by address let a machine compute anything a Turing machine cannot? It does not, and this section shows why.
+Reading a memory cell by address saves the work of walking a tape head to that cell. Does it let a machine compute more? The course handout lists random access Turing machines for lectures 24 to 26. This supplementary explanation beyond the slides uses one model to show why the same computations can run on a Turing machine.
 
-A **random access Turing machine** (the textbook's name; it is often called a random access machine) has these parts.
+A **random access Turing machine**, also called a random access machine, has these parts.
 
-- Registers $R_0, R_1, R_2, \dots$, a fixed number of them. Each holds one natural number, of any size. $R_0$ is the **accumulator**: arithmetic happens there.
+- A fixed, finite number of registers, numbered from $R_0$. Each holds one natural number of any size. $R_0$ is the **accumulator**, where arithmetic happens.
 - Memory: an endless row of cells $T[1], T[2], T[3], \dots$, each holding one natural number. A cell is reached directly by its number, its address.
 - A program: a numbered list of instructions, fixed for the machine.
 - A **program counter** (PC): the number of the next instruction to run. It starts at 1.
 
-The input is written in the memory cells $T[1], T[2], \dots$ as numbers, and the registers start at $0$. The instructions, with $j$ the number of a register, $c$ a constant and $s$ an instruction number, are these:
+The input is written in the memory cells $T[1], T[2], \dots$ as numbers. Registers and all other memory cells start at $0$. The programs here use positive addresses for reads and writes. In the instruction table, $j$ is a register number, $c$ is a constant and $s$ is an instruction number.
 
 | Instruction | What it does |
 | :- | :- |
@@ -511,7 +511,7 @@ The input is written in the memory cells $T[1], T[2], \dots$ as numbers, and the
 | jzero $s$ | if $R_0 = 0$ then PC $:= s$ |
 | halt | stop |
 
-Every instruction except a jump that is taken adds 1 to PC. Read and write are the random access: the address comes from a register, so the program can compute it.
+A taken jump sets PC to its target. Halt stops the machine. Every other instruction advances PC by 1. For read and write, the address comes from a register, so the program can compute it.
 
 **Given.** $T[1] = 5$ and $T[2] = 3$; all registers start at $0$. The program:
 
@@ -529,7 +529,7 @@ Every instruction except a jump that is taken adds 1 to PC. Read and write are t
 
 **Find.** The value in $R_0$ when the machine halts.
 
-**Method.** Run the instructions in order of PC, applying the table; each one adds 1 to PC.
+**Method.** Start with PC at 1. Apply the rule for the current instruction and advance to the next one until halt.
 
 1. **Instruction 1.** $R_0 := 1$.
 2. **Instruction 2.** $R_1 := R_0 = 1$.
@@ -545,7 +545,7 @@ Every instruction except a jump that is taken adds 1 to PC. Read and write are t
 
 **Answer.** The machine halts with **$R_0 = 8$**, the sum of the two input cells.
 
-{{fig:tm3-ram}} draws the machine at instruction 7 of this run.
+{{fig:tm3-ram}} shows the address instruction 7 uses and the value it places in $R_0$.
 
 :::diagram tm3-ram
 A random access Turing machine: registers, the program with its program counter, and the memory cells, at the moment "read 1" uses R1 as an address.
@@ -555,14 +555,16 @@ A random access Turing machine: registers, the program with its program counter,
 The program is on the left, with the program counter pointing at instruction 7. Follow the blue arrow from register $R_1$: it holds 2, and the arrow goes to memory cell $T[2]$, which is how "read 1" finds its address. The green arrow then carries the value 3 from $T[2]$ into $R_0$. Find $R_2$: it holds 5, copied from $T[1]$ by instruction 4.
 :::
 
-Why does a multi-tape Turing machine compute everything such a machine computes? The textbook builds one with a few tapes; here is the idea in words.
+A multi-tape Turing machine can keep the memory, registers and program counter on its tapes or in its finite control. It can then carry out each instruction by scanning those tapes.
 
-1. **Memory.** One tape holds the memory as a list of pairs "address, value", written in binary. A cell never written is not on the list and counts as $0$.
+1. **Memory.** One tape holds address and value pairs in binary, starting with the input cells. An address absent from the list has value $0$.
 2. **Registers.** One tape per register holds its number in binary. There is a fixed number of registers, so a fixed number of tapes is enough.
 3. **Program counter.** The program is a fixed, finite list, so the Turing machine keeps PC in its finite control: one group of states for each instruction.
-4. **One instruction.** Each instruction becomes a fixed routine of walks over the tapes. For "read $j$", the machine looks up the address in the tape of $R_j$. It walks along the memory tape to the pair with that address, and copies the pair's value onto the tape of $R_0$. "add $j$" is binary addition of two tapes, and "half" deletes the last binary digit of $R_0$.
+4. **One instruction.** To simulate "read $j$", scan the memory pairs for the address on register tape $R_j$. Copy the value to register tape $R_0$, using $0$ if the scan reaches the end without a match. For [the read at instruction 7](#fig:tm3-ram), the scan passes address 1 and finds address 2 with value 3. A write updates the matching pair or appends one. Loads and stores copy numbers, and addition and subtraction use binary arithmetic. For subtraction, write $0$ when the result would be negative. Halving drops the last binary digit, with an empty result representing $0$. The finite control updates PC for a jump, after testing $R_0$ when required, and stops on halt.
 
-Each routine ends, so the multi-tape machine does each instruction in a finite number of its own steps, and it halts exactly when the random access machine halts. By [the single tape simulation](#tm3-single-tape-sim), a one tape machine can then do the same. In the other direction, a random access machine can simulate a Turing machine: memory cell $T[i]$ holds tape cell $i$ and one register holds the head position. So the two models compute the same functions and recognize the same languages; random access saves walking, not power.
+Each routine uses finite scans of finite strings. After it finishes, the simulated memory, registers and PC agree with those of the random access machine. The simulation halts exactly when the simulated machine halts. By [the single tape simulation](#tm3-single-tape-sim), a one tape machine can do the same.
+
+In the other direction, number the cells of a left-ended tape starting at 1. Store each tape symbol as a number in the matching memory cell and use one register for the head position. Use $0$ for the blank so untouched memory already represents blank tape. A fixed program can branch on the state and the symbol code, write the new code and update the position. This gives both models the same computable functions and recognizable languages.
 
 :::question A loop on a random access machine {#tm3-q-ram-loop}
 A random access machine has $T[1] = 2$ and all registers at $0$. Run this program to the end. Give the register values after every instruction it executes, and the value of $R_0$ when it halts.

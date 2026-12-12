@@ -28,6 +28,12 @@
 //    solution, every diagram id has an SVG, every SVG is used exactly once,
 //    at least 35 questions.
 // 4. Every inline and display formula renders with KaTeX and throwOnError.
+// MX1. An inline formula with a space just inside a "$" ("$ x$", "$L(M) = $"
+//    or "$ x $") is an error: the parser does not take it as math (findMathEnd
+//    in src/lib/parser.ts), so the page shows the raw TeX. Code spans, fenced
+//    code, "$$" display math and an escaped "\$" are not formulas and are
+//    never reported, nor is money such as "$5 and $10" (src/lib/parser.ts,
+//    mathSlips). One error per line, naming the span.
 // 5. The verified numbers are still present, per file, as substrings (all
 //    whitespace removed from both sides before comparing).
 // P1. (projects whose parts have an idPrefix) every explicit id, diagram id and
@@ -150,11 +156,11 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseInline, parseMarkdown, parseTermsTable, plainInline, slugify, TERMS_HEADER } from '../src/lib/parser.ts';
+import { mathSlips, parseInline, parseMarkdown, parseTermsTable, plainInline, slugify, tapInline, TERMS_HEADER } from '../src/lib/parser.ts';
 import type { Block, Inline } from '../src/lib/parser.ts';
 import { checkSlides, headingText, partFiles } from './slide-audit.ts';
 import { checkDarkMeta } from './slide-dark.ts';
-import { checkPinMarkers } from './pin-markers.ts';
+import { checkPinMarkers, pinDiagramSizes } from './pin-markers.ts';
 import { checkGraphs } from './graph-checks.ts';
 import { parseSpecSrc } from '../src/lib/graphSpec.ts';
 import project, { projectEnv } from './active-project.ts';
@@ -951,10 +957,67 @@ function walkBlocks(file: string, blocks: Block[]) {
   }
 }
 
+// MX1: a space just inside an inline "$" (QA: "$L(M) = $" shown as raw TeX).
+// The tap sees every inline source the parser reads (paragraph lines already
+// joined, so a span broken over two lines is caught); the line is found by
+// searching the file for the span with any whitespace where it has some.
+let mathSlipCount = 0;
+function reportMathSlips(f: string, spans: Set<string>) {
+  if (!spans.size) return;
+  const text = mdText[f];
+  const lines = text.split('\n');
+  const inFence = new Set<number>();
+  let fence = '';
+  lines.forEach((l, i) => {
+    const m = RE_FENCE.exec(l);
+    if (fence) {
+      inFence.add(i);
+      if (m && m[1][0] === fence[0] && m[1].length >= fence.length && !m[2]) fence = '';
+    } else if (m) {
+      fence = m[1];
+      inFence.add(i);
+    }
+  });
+  const starts: number[] = [0];
+  for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+  const lineOf = (at: number) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid] <= at) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  for (const span of spans) {
+    const why = span[1] === ' ' && span[span.length - 2] === ' ' ? 'after its opening $ and before its closing $' : span[1] === ' ' ? 'after its opening $' : 'before its closing $';
+    const re = new RegExp(span.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'g');
+    // a hit inside a code span (an odd number of backticks before it on its line) is code, not the slip
+    const inCode = (at: number) => ((text.slice(starts[lineOf(at)], at).match(/`/g) || []).length % 2) === 1;
+    const hits = [...text.matchAll(re)].filter((m) => !inCode(m.index ?? 0)).map((m) => lineOf(m.index ?? 0));
+    const shown = hits.filter((l) => !inFence.has(l));
+    const at = [...new Set(shown.length ? shown : hits)];
+    const msg = `inline math "${span.slice(0, 100)}" has a space just ${why}, so the page shows it as raw TeX; remove the space (a literal dollar sign is written \\$) (MX1)`;
+    if (!at.length) err(`web-content/${f}: ${msg}`);
+    for (const l of at) err(`web-content/${f}:${l + 1}: ${msg}`);
+    mathSlipCount += Math.max(1, at.length);
+  }
+}
+
 const parsedFiles: Record<string, Block[]> = {};
 for (const f of mdFiles) {
-  parsedFiles[f] = parseMarkdown(mdText[f]);
-  walkBlocks(f, parsedFiles[f]);
+  const slips = new Set<string>();
+  tapInline((src) => {
+    for (const s of mathSlips(src)) slips.add(s);
+  });
+  try {
+    parsedFiles[f] = parseMarkdown(mdText[f]);
+    walkBlocks(f, parsedFiles[f]);
+  } finally {
+    tapInline(null);
+  }
+  reportMathSlips(f, slips);
 }
 
 /* ------------------------------------------------------------ 8. repetition */
@@ -1096,9 +1159,9 @@ for (const w of slides.warnings) warn(w);
 
 /* ------------------------------------------------------------ FP1 to FP8 */
 
-const pinCheck = checkPinMarkers(mdFiles.map((f) => ({ file: f, text: mdText[f] })));
+const pinCheck = checkPinMarkers(mdFiles.map((f) => ({ file: f, text: mdText[f] })), pinDiagramSizes(CONTENT));
 for (const p of pinCheck.problems) (p.level === 'error' ? err : warn)(`web-content/${p.file}${p.line ? `:${p.line}` : ''}: ${p.msg} (${p.rule})`);
-const pinSummary = pinCheck.markers ? `, ${pinCheck.markers} pin marker(s) (${pinCheck.stretches} stretches)` : '';
+const pinSummary = `, ${pinCheck.markers} pin marker(s) (${pinCheck.summary})`;
 
 /* ------------------------------------------------------------ CP0 to CP6 */
 
@@ -1391,7 +1454,7 @@ if (readLines.length) {
 }
 console.log(
   `check-content [${PID}]${STRICT ? ' --strict' : ''}: ${figureCount} figures${graphSummary}, ${questionCount} questions, ` +
-    `${dashHits} dash hits, ${mathFailures} math failures (${mathCount} formulas), ` +
+    `${dashHits} dash hits, ${mathFailures} math failures (${mathCount} formulas), ${mathSlipCount} raw TeX spans, ` +
     `${explicit.size} anchors, ${linkCount} links (${tryCount} try), ${refCount} refs, ` +
     `${widgetsPlaced} widgets placed (${placedWidgetIds.size} distinct), ` +
     `registry ${registryPresent}/${registryTotal}, ` +

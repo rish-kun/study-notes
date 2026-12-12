@@ -85,7 +85,7 @@ Read the three boxes from left to right: $L'$, any language in NP; $L_1$, known 
 
 :::steps Proving a new problem NP-complete {#cx2-np-complete-steps}
 1. **Show $X \in NP$.** Give a certificate and a polynomial time verifier.
-2. **Pick a known NP-complete problem $Y$.** This chapter proves four: the Boolean satisfiability problem (SAT), 3SAT, Clique and Ind Set.
+2. **Pick a known NP-complete problem $Y$.** This chapter invokes Cook-Levin for the Boolean satisfiability problem (SAT) and proves NP-completeness for 3SAT, Clique and Ind Set.
 3. **Give a polynomial time $f$ with $y \in Y \iff f(y) \in X$.** The direction is from the known problem to the new one.
 4. **Prove both directions** of the "if and only if", and that $f$ runs in polynomial time.
 5. **Conclude.** By Theorem 2, $X$ is NP-hard; with step 1, $X$ is NP-complete.
@@ -95,7 +95,7 @@ Read the three boxes from left to right: $L'$, any language in NP; $L_1$, known 
 
 Theorem 2 passes hardness along, but it needs a first NP-hard problem to start from. That first one must be proved NP-hard from the definition, by reducing every problem in NP to it.
 
-[Slide CX2-8](#slide:CX2-8) writes: **In 1970s, Cook-Levin theorem, states that the Boolean satisfiability problem (SAT) is NP-complete.** That is, SAT is in NP, and any problem in NP can be reduced in polynomial time to SAT. Cook proved it in 1971 and Levin, independently, in 1973 (an addition; the slide gives only "1970s"). The proof is not on the slides. It writes the computation of a polynomial time nondeterministic machine as a Boolean formula, which is satisfiable exactly when the machine accepts.
+[Slide CX2-8](#slide:CX2-8) invokes the **Cook-Levin theorem**: SAT is NP-complete. That is, SAT is in NP, and every problem in NP reduces to SAT in polynomial time. Cook proved the result in 1971 and Levin independently in 1973. We use the theorem as a starting point and prove the reductions that follow.
 
 ### Boolean Formulas and Satisfiability {slides:CX2-9} {#cx2-formulas}
 
@@ -149,11 +149,70 @@ A 3CNF formula is 1 exactly when every clause has at least one literal that is 1
 
 ### SAT Is in NP, and SAT Reduces to 3SAT {slides:CX2-11} {#cx2-sat-np}
 
-[Slide CX2-11](#slide:CX2-11), headed "Is SAT in NP?", shows the first half of NP-completeness. The certificate is a truth assignment $\tau$. The verifier, on input $(\phi, \tau)$, checks whether $\phi(\tau) = 1$; if so it accepts, else it rejects. Evaluating gate by gate, as above, takes one step per gate, so the verifier runs in polynomial time. With the Cook Levin theorem, SAT is NP-complete.
+[Slide CX2-11](#slide:CX2-11) shows why SAT is in NP. The certificate is a truth assignment $\tau$. The verifier evaluates $\phi$ under $\tau$, gate by gate, and accepts exactly when $\phi(\tau) = 1$. This takes polynomial time in the formula and assignment lengths.
 
-The slide also states $SAT \le_p 3SAT$ and says: **It is very easy to see that SAT is reducible to 3SAT. Take any Boolean formulae and convert it into 3SAT. (You can do it as an exercise)**. There is a trap here, which these notes add. Rewriting a formula into an equivalent CNF by distributing OR over AND can make it exponentially long. For example, $(a_1 \land b_1) \lor (a_2 \land b_2) \lor \dots \lor (a_n \land b_n)$ becomes $2^n$ clauses. A reduction must run in polynomial time, so it cannot do that. The standard reduction instead adds new variables and produces a formula that is satisfiable exactly when the old one is, though not equivalent to it.
+The slide leaves $SAT \le_p 3SAT$ as an exercise starting from any Boolean formula. Distribution can make that formula exponentially long. In an OR of $n$ pairs $(a_i \land b_i)$, distribution gives one clause for each choice of $a_i$ or $b_i$ from every pair. The $n$ independent choices give $2^n$ clauses.
 
-Here is the part that turns long clauses into clauses of 3 literals. A clause with 4 literals is split with one new variable $z$:
+### Encoding the Gates of Any Boolean Formula {#cx2-gate-encoding}
+
+We can keep the formula small by naming the output of each gate. This is a **Tseitin encoding**, added here to fill in the reduction on CX2-11. Give each operator occurrence a fresh variable, meaning a name unused anywhere else in the formula or the encoding. Clauses make each new variable agree with its gate's output.
+
+For example, if $p$ names the output of $a \land b$, setting $p=1$ requires both $a=1$ and $b=1$. The clauses $(\overline p\lor a)$ and $(\overline p\lor b)$ enforce those requirements. When $a=b=1$, the clause $(p\lor\overline a\lor\overline b)$ forces $p=1$.
+
+In the gate rules, $u$ and $v$ are the inputs and $z$ is the output. An input is either an original variable or the output variable of a gate inside this one.
+
+| Required output | Clauses to include |
+| :- | :- |
+| AND, $z=u\land v$ | $(\overline z\lor u)$, $(\overline z\lor v)$, $(z\lor\overline u\lor\overline v)$ |
+| OR, $z=u\lor v$ | $(z\lor\overline u)$, $(z\lor\overline v)$, $(\overline z\lor u\lor v)$ |
+| NOT, $z=\overline u$ | $(z\lor u)$, $(\overline z\lor\overline u)$ |
+
+For OR, either true input forces $z=1$ by the first two clauses. The third clause requires a true input whenever $z=1$. For NOT, the first clause forces $z=1$ when $u=0$. The second forces $z=0$ when $u=1$. Together with the AND argument, these rules allow exactly the correct output for each gate.
+
+The **root** is the output of the whole formula. Add a clause containing just that output to force it to 1. To get exactly three literal occurrences per clause, repeat a literal in any shorter clause. Repeating a literal leaves the truth value of the OR unchanged. If the input is just $a$, there are no gates and $a$ is the root. The output is $(a\lor a\lor a)$.
+
+:::example Encoding $(a\land b)\lor c$ {#cx2-encode-example}
+**Given.** The formula $(a\land b)\lor c$ on variables $a$, $b$ and $c$.
+
+**Find.** A 3CNF formula that has a satisfying assignment exactly when the given formula does.
+
+**Method.** Name the gate outputs, enforce the gate rules and the root value, then pad the short clauses.
+
+1. **Name the AND output $p$.** Its inputs are $a$ and $b$. The clauses are $(\overline p\lor a)$, $(\overline p\lor b)$ and $(p\lor\overline a\lor\overline b)$.
+2. **Name the OR output $r$.** Its inputs are $p$ and $c$. The clauses are $(r\lor\overline p)$, $(r\lor\overline c)$ and $(\overline r\lor p\lor c)$.
+3. **Force the root.** The OR gives the value of the whole formula, so add the single-literal clause $(r)$.
+4. **Pad.** Repeat the last literal in each two-literal clause. Write the root clause as $(r\lor r\lor r)$.
+
+**Check.** Set $a=b=0$ and $c=1$. The original formula evaluates to $(0\land 0)\lor 1=1$. In the padded formula the first two clauses hold by $\overline p$ with $p=0$. The third holds by $\overline a$, the next two by $r=1$, the sixth by $c$, and the root clause by $r$. This tests that the encoding allows $c$ alone to make the OR true.
+
+**Answer.** The **3CNF formula** is
+
+$$
+\begin{aligned}
+&(\overline p\lor a\lor a)\land(\overline p\lor b\lor b)
+ \land(p\lor\overline a\lor\overline b)\\
+{}\land{}&(r\lor\overline p\lor\overline p)\land(r\lor\overline c\lor\overline c)
+ \land(\overline r\lor p\lor c)\land(r\lor r\lor r).
+\end{aligned}
+$$
+:::
+
+:::steps Reducing SAT to 3SAT {#cx2-sat-to-3sat-steps}
+1. **Read the input as a formula.** If the syntax is malformed, as in $a\land$ with its missing right input, output the fixed 3CNF $(z\lor z\lor z)\land(\overline z\lor\overline z\lor\overline z)$. It is unsatisfiable because it requires $z=1$ and $z=0$.
+2. **Encode gates from the inside out.** For each operator occurrence, give its output a fresh variable and add its row of gate clauses. The inside gates already have names when an outside gate needs their outputs as inputs.
+3. **Force the root to 1.** Add the clause containing just the root.
+4. **Pad the short clauses.** Repeat the last literal until each clause has three literal occurrences, then output their conjunction.
+:::
+
+**From SAT to 3SAT.** Start with a satisfying assignment of the original variables. Evaluate the gates from the inside out and assign each new variable that gate's value. The gate clauses then hold, and so does the root clause because the formula evaluates to 1.
+
+**From 3SAT to SAT.** Take a satisfying assignment of the output clauses and keep its values for the original variables. At an innermost gate, the clauses force the output to agree with its inputs. Applying the same argument outward forces the root to agree with the original formula's value. The root clause forces that value to 1.
+
+For a formula with $g$ gates, the table gives at most three clauses per gate. The root adds one clause, giving at most $3g+1$ clauses and $3(3g+1)$ literal occurrences after padding. Parsing the formula, assigning fresh names and writing these clauses take polynomial time. Thus $SAT \le_p 3SAT$. The assignment verifier also works on 3CNF, so $3SAT \in NP$. Together with SAT's NP-hardness and Theorem 2, this makes 3SAT NP-complete.
+
+### Splitting a Clause That Is Already in CNF {#cx2-split-clause}
+
+If you already have a long clause, you can split it directly. For a clause with four literals $l_1$, $l_2$, $l_3$ and $l_4$, introduce one fresh variable $z$.
 
 $$
 (l_1 \lor l_2 \lor l_3 \lor l_4) \quad \longrightarrow \quad (l_1 \lor l_2 \lor z) \land (\overline{z} \lor l_3 \lor l_4)
@@ -162,7 +221,7 @@ $$
 1. **If the old clause is 1**, some $l_i$ is 1. If it is $l_1$ or $l_2$, set $z = 0$: the first new clause holds by that literal, the second by $\overline{z} = 1$. If it is $l_3$ or $l_4$, set $z = 1$: the first holds by $z$, the second by that literal.
 2. **If the old clause is 0**, all four literals are 0. Then the first new clause needs $z = 1$ and the second needs $\overline{z} = 1$, that is $z = 0$. No value of $z$ does both, so the new pair is 0.
 
-So the old clause can be made true exactly when the new pair can. A clause with fewer than 3 literals is padded by repeating one, such as $(l_1 \lor l_2) \to (l_1 \lor l_2 \lor l_2)$. With $3SAT \in NP$, by the same verifier, and Theorem 2, 3SAT is NP-complete.
+For any fixed values of the original literals, the new pair has a satisfying choice of $z$ exactly when the old clause is true.
 
 ## 3SAT Reduces to Clique {slides:CX2-12} {#cx2-sat-to-clique}
 
@@ -217,14 +276,14 @@ The clause graph of the CX2-13 formula: three groups of three vertices, 22 edges
 :::
 
 :::explain
-Each group of three vertices is one clause, labelled with its literals; vertices of the same group are never joined. The grey lines are the 22 edges. The green triangle joins $\overline{x_2}$ in clause 1, $\overline{x_1}$ in clause 2 and $\overline{x_3}$ in clause 3. Find the vertex of clause 2 that has no edge to $x_1$ in clause 1, and say which rule removes it.
+Each group of three vertices is one clause, labelled with its literals. Vertices of the same group have no edge between them. The 22 edges include the three green sides of the highlighted triangle and $22-3=19$ grey edges. The triangle joins $\overline{x_2}$ in clause 1, $\overline{x_1}$ in clause 2 and $\overline{x_3}$ in clause 3. Find the vertex of clause 2 that has no edge to $x_1$ in clause 1, and say which rule removes it.
 :::
 
 **From an assignment to a clique.** The slide argues: if $\phi$ is satisfiable, a truth assignment gives the value 1 to at least one literal per clause. **This set of 1 literals from every clause gives a complete graph**, and since there are $m$ clauses, a complete graph of size $m$.
 
 1. **The assignment.** Take every variable 0. Clause 1 has $\overline{x_2} = 1$, clause 2 has $\overline{x_1} = 1$ (and $\overline{x_4} = 1$), clause 3 has $\overline{x_3} = 1$.
 2. **One pick per clause.** $v_{12}$ ($\overline{x_2}$), $v_{21}$ ($\overline{x_1}$), $v_{32}$ ($\overline{x_3}$).
-3. **They are joined.** The three are in different clauses. Two true literals can never be complementary, because a literal and its negation cannot both be 1. So each pair has an edge: $\overline{x_2}$ with $\overline{x_1}$, $\overline{x_2}$ with $\overline{x_3}$, $\overline{x_1}$ with $\overline{x_3}$.
+3. **They are joined.** The three are in different clauses. Two true literals can never be complementary, because a literal and its negation cannot both be 1. Follow the [three green edges](#fig:cx2-clause-graph): $\overline{x_2}$ with $\overline{x_1}$, $\overline{x_2}$ with $\overline{x_3}$, and $\overline{x_1}$ with $\overline{x_3}$.
 4. **So** $\{v_{12}, v_{21}, v_{32}\}$ is a clique of size $3 = m$, and $\langle G, 3 \rangle \in Clique$.
 
 **From a clique to an assignment.** The slide proves only the direction above; "if and only if" needs this one too (an addition).
@@ -336,42 +395,37 @@ So $x_1 = x_2 = x_3 = x_4 = 0$: the brackets are $0 \lor 1 = 1$, $1 \lor 1 = 1$,
 **Answer.** (a) $\phi = \mathbf{0}$, because the second bracket is 0. (b) $x_1 = x_2 = x_3 = x_4 = 0$ satisfies $\phi$.
 :::
 
-:::question Splitting a long clause {#cx2-q-split}
-Turn the clause $(l_1 \lor l_2 \lor l_3 \lor l_4 \lor l_5)$ into clauses of 3 literals with new variables. Check that the result keeps satisfiability in two cases: when only $l_4$ is 1, and when all five literals are 0.
+:::question Encoding a formula with NOT {#cx2-q-split}
+Convert $\overline{(a\lor b)}\land a$ to 3CNF by giving each gate its own variable. Use the output clauses to decide whether the formula is satisfiable.
 :::
 
 :::solution
-**Given.** One clause of 5 literals. The two cases: only $l_4 = 1$; all literals 0.
+**Given.** $\overline{(a\lor b)}\land a$ on variables $a$ and $b$.
 
-**Find.** Clauses of 3 literals, and their satisfiability in both cases.
+**Find.** A 3CNF encoding and its satisfiability.
 
-**Method.** Chain new variables: each one carries "the clause is not yet satisfied" from one small clause to the next.
+**Method.** Make each gate's output agree with its inputs by adding clauses. Force the root true, then repeat literals in short clauses.
 
-The clauses, with new variables $z_1$ and $z_2$:
+1. **Encode OR with output $p$.** When $a=1$ or $b=1$, $(p\lor\overline a)$ or $(p\lor\overline b)$ forces $p=1$. The clause $(\overline p\lor a\lor b)$ makes $p=1$ require a true input.
+2. **Encode NOT with output $q$.** The clause $(q\lor p)$ forces $q=1$ when $p=0$. The clause $(\overline q\lor\overline p)$ forces $q=0$ when $p=1$.
+3. **Encode AND with output $r$.** The clauses $(\overline r\lor q)$ and $(\overline r\lor a)$ require both inputs to be true when $r=1$. The clause $(r\lor\overline q\lor\overline a)$ forces $r=1$ when both inputs are true.
+4. **Force and pad the output.** Add $(r)$ and repeat the last literal in each clause shorter than three. In gate order, the resulting conjunction is
 
 $$
-(l_1 \lor l_2 \lor z_1) \land (\overline{z_1} \lor l_3 \lor z_2) \land (\overline{z_2} \lor l_4 \lor l_5)
+\begin{aligned}
+& (p\lor\overline a\lor\overline a)\land(p\lor\overline b\lor\overline b)
+\land(\overline p\lor a\lor b)\\
+{}\land{}& (q\lor p\lor p)\land(\overline q\lor\overline p\lor\overline p)\\
+{}\land{}& (\overline r\lor q\lor q)\land(\overline r\lor a\lor a)
+\land(r\lor\overline q\lor\overline a)\land(r\lor r\lor r).
+\end{aligned}
 $$
 
-**Only $l_4 = 1$.**
+The root clause forces $r=1$. The AND clauses then force $q=a=1$. With $a=1$ the first OR clause forces $p=1$, so the second NOT clause is false.
 
-1. **First clause.** $l_1 = l_2 = 0$, so it needs $z_1 = 1$.
-2. **Second clause.** $\overline{z_1} = 0$ and $l_3 = 0$, so it needs $z_2 = 1$.
-3. **Third clause.** $\overline{z_2} = 0$, but $l_4 = 1$, so it is 1.
+**Check.** Evaluate the original formula by cases. With $a=0$ its final AND has a false input. With $a=1$, the OR is true for either value of $b$, so the NOT is false.
 
-All three are 1 with $z_1 = z_2 = 1$: satisfiable, as the old clause is.
-
-**All literals 0.**
-
-1. **First clause.** Needs $z_1 = 1$.
-2. **Second clause.** Then $\overline{z_1} = 0$ and $l_3 = 0$, so it needs $z_2 = 1$.
-3. **Third clause.** Then $\overline{z_2} = 0$, $l_4 = 0$, $l_5 = 0$: it is $0 \lor 0 \lor 0 = 0$.
-
-No choice of $z_1$, $z_2$ helps, since steps 1 and 2 were forced. Unsatisfiable, as the old clause is.
-
-**Check.** Count: a clause of $r$ literals becomes $r - 2$ clauses with $r - 3$ new variables; for $r = 5$, $5 - 2 = 3$ clauses and $5 - 3 = 2$ variables, the counts of the three clauses with $z_1$ and $z_2$. For $r = 4$ this gives the 2 clauses and 1 variable of the text.
-
-**Answer.** $(l_1 \lor l_2 \lor z_1) \land (\overline{z_1} \lor l_3 \lor z_2) \land (\overline{z_2} \lor l_4 \lor l_5)$; it is **satisfiable** when only $l_4 = 1$ ($z_1 = z_2 = 1$) and **unsatisfiable** when all five literals are 0.
+**Answer.** The padded conjunction has $3+2+3+1=9$ clauses and is **unsatisfiable**.
 :::
 
 :::question Building a clause graph {#cx2-q-build-graph}
@@ -401,7 +455,7 @@ No choice of $z_1$, $z_2$ helps, since steps 1 and 2 were forced. Unsatisfiable,
 :::
 
 :::question Reading an assignment from a clique {#cx2-q-read-clique}
-In the clause graph of CX2-13 ({{fig:cx2-clause-graph}}):
+Use the [clause graph of CX2-13](#fig:cx2-clause-graph) to answer these questions.
 
 - **(a)** Is $\{v_{13}, v_{22}, v_{31}\}$ a clique? If so, give the assignment it yields and check it.
 - **(b)** Is $\{v_{11}, v_{21}, v_{31}\}$ a clique?
@@ -584,15 +638,15 @@ Place each language in the picture of CX2-15 as "in NP only", "NP-complete" or "
 :::recap The chain of CX2 {#cx2-rev-chain}
 | Step | How | Where |
 | :- | :- | :- |
-| every NP problem $\le_p$ SAT | ==Cook Levin== (1971, 1973) | [SAT](#cx2-sat) |
-| SAT $\le_p$ 3SAT | split long clauses with ==new variables== | [SAT to 3SAT](#cx2-sat-np) |
+| every NP problem $\le_p$ SAT | invoke the ==Cook-Levin theorem== | [SAT](#cx2-sat) |
+| SAT $\le_p$ 3SAT | ==one fresh variable per gate==, clauses enforcing the gates and the root, then padding | [SAT to 3SAT](#cx2-gate-encoding) |
 | 3SAT $\le_p$ Clique | clause graph, edges between ==different clauses, not complementary==, $k = m$ | [3SAT to Clique](#cx2-sat-to-clique) |
 | Clique $\le_p$ Ind Set | the ==complement graph==, $k' = k$ | [Ind Set](#cx2-ind-set) |
 :::
 
 :::recap The CX2-13 example {#cx2-rev-example}
 - The clause graph has ==9== vertices and ==22== edges; $k$ is ==$3$==. [The example](#cx2-sat-clique-proof)
-- All variables 0 gives the clique $v_{12}$, $v_{21}$, ==$v_{32}$==. [The example](#cx2-sat-clique-proof)
+- All variables 0 gives the clique $v_{12}$, $v_{21}$, ==$v_{32}$==. [The highlighted triangle](#fig:cx2-clause-graph)
 :::
 
 :::terms
@@ -604,11 +658,12 @@ Place each language in the picture of CX2-15 as "in NP only", "NP-complete" or "
 | Boolean formula | Boolean formulas; formula | #cx2-formulas | A formula built from Boolean variables with AND, OR and NOT. |
 | truth assignment | assignment | #cx2-formulas | A choice of 0 or 1 for each Boolean variable. |
 | satisfiable | satisfiability | #cx2-formulas | A formula is satisfiable when some truth assignment makes it 1. |
-| SAT | | #cx2-sat | The satisfiable Boolean formulas; the first problem proved NP-complete (Cook Levin). |
+| SAT | | #cx2-sat | The language of satisfiable Boolean formulas. Its NP-completeness comes from the Cook-Levin theorem. |
 | literal | literals | #cx2-3cnf | A variable or its negation, such as $x_1$ or its barred form. |
 | clause | clauses | #cx2-3cnf | An OR of literals. |
 | 3CNF formula | 3CNF; 3 CNF | #cx2-3cnf | An AND of clauses with 3 literals each. |
-| 3SAT | | #cx2-3cnf | The satisfiable 3CNF formulas; NP-complete. |
+| 3SAT | | #cx2-3cnf | The language of satisfiable 3CNF formulas. SAT reduces to it by encoding gate outputs in clauses and forcing the root true. |
+| Tseitin encoding | | #cx2-gate-encoding | Give each gate a fresh output variable and enforce its operation with clauses. Forcing the root true preserves satisfiability. |
 | clause graph | | #cx2-sat-to-clique | The graph of the 3SAT to Clique reduction: one vertex per literal place, edges between non-contradicting literals of different clauses. |
 | independent set | independent sets; Ind Set | #cx2-ind-set | A set of vertices with no edge between any two of them. |
 | complement graph | | #cx2-ind-set | The graph on the same vertices whose edges are exactly the pairs that are not edges of the original. |

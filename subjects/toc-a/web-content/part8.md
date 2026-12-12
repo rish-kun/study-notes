@@ -35,15 +35,15 @@ For example, take the regular language $(01)^*$, whose strings are $\varepsilon$
 
 ### Why the Lemma Holds {slides:L11-10} {#l11-pumping-proof}
 
-The proof finds the repeated section inside the DFA. A long string must make the machine visit some state twice, and the input read between the two visits can be repeated. [Slide 10](#slide:L11-10) restates the lemma, and [Slide 11](#slide:L11-11) proves it.
+The proof finds the repeated section inside the DFA. A long string must make the machine visit some state twice, and the input read between the two visits can be repeated. [Slide 10](#slide:L11-10) restates the lemma.
 
-{slides:L11-11}
+{slides:L11-11..12}
 
 Let $D = (Q, \Sigma, \delta, q_0, F)$ be a DFA for $L$, and set $p = |Q|$, the number of states. Take any $w \in L$ with $|w| = t \ge p$. Reading $w$, the DFA passes through $t + 1$ states $q_0, q_1, \dots, q_t$, where $q_k$ is the state after the first $k$ symbols. Here the names $q_0, \dots, q_t$ list the walk, so two of them can be the same state of $D$. Since $w \in L$, the last state $q_t$ is in $F$.
 
 1. **Find a repeat.** Look at the first $p + 1$ states of the walk, $q_0, q_1, \dots, q_p$. That is $p + 1$ positions but only $p$ different states, so by the pigeonhole principle ([part 1](#l1-infinite-sets-proofs-closures)) two positions hold the same state: $q_m = q_n$ with $0 \le m < n \le p$.
 2. **Cut $w$ at the repeat.** $x$ is the first $m$ symbols, which take the DFA from $q_0$ to $q_m$. $y$ is the next $n - m$ symbols, which take it from $q_m$ round a loop back to $q_n = q_m$. $z$ is the rest, which takes it from $q_n$ to $q_t$.
-3. **Check the three conditions.** $|y| = n - m > 0$ because $m < n$. $|xy| = n \le p$ because $n \le p$. And for every $i$, the DFA reads $x$ to reach $q_m$, goes round the loop $i$ times on $y^i$, and is still in $q_m$; then $z$ takes it to $q_t \in F$. So $xy^iz \in L$.
+3. **Check the three conditions** ([Slide 11](#slide:L11-11), [Slide 12](#slide:L11-12)). Since $m < n$, we have $|y| = n - m > 0$. The second visit occurs at $n \le p$, so $|xy| = n \le p$. After reading $x$, the DFA is in $q_m$. The loop returns it to $q_m$ for any number $i \ge 0$ of copies of $y$. Then $z$ takes it to $q_t \in F$, so $xy^iz \in L$.
 
 {{fig:l11-loop-path}} draws the walk and the loop.
 
@@ -56,10 +56,6 @@ The top row is the path of Slide 11. A blue arrow labelled $x$ leads from $q_0$ 
 :::
 
 **An erratum on Slide 11.** The slide applies the pigeonhole principle to the whole walk and gets $0 \le m < n \le t$, where $t = |w|$. That finds a loop, but $n$ may be as large as $t$, so it does not give $|xy| \le p$. The fix is step 1 above: look only at the first $p + 1$ states, so that $n \le p$. The slide's last line, "$xy_iz \in L$", is a typo for $xy^iz \in L$.
-
-{slides:L11-12}
-
-[Slide 12](#slide:L11-12) says the same in words. The DFA goes from $q_0$ to $q_m$ on $x$, from $q_m$ to $q_n$ (the same state) on $y$, then on to $q_t$. **Since $m < n$, $|y| > 0$.** For all $i \ge 0$, $\delta(q_0, xy^i) = q_m$, because the automaton loops on $q_m$ on the string $y$. **Therefore $\delta(q_0, xy^iz) = q_t$, and $xy^iz \in L$.**
 
 ### Pumping in a Real DFA {#l11-pumping-in-dfa}
 
@@ -422,15 +418,20 @@ A student checks a language $L$ and finds that every long string of $L$ can be p
 :::
 
 :::solution
-**Answer.** No. The pumping lemma says "if $L$ is regular, then $L$ can be pumped". It does not say "if $L$ can be pumped, then $L$ is regular". So pumping can prove that a language is not regular, but never that it is.
+**Answer.** No. Regular languages have the pumping property, and some non-regular languages have it too.
 
 **Why.**
 
-1. The lemma has the form "regular implies pumpable". From "pumpable" nothing follows about "regular": that would be the converse, a different statement.
-2. In fact the converse is false: there are non-regular languages whose long strings can all be pumped. Sipser's textbook gives one as an exercise, $\{a^ib^jc^k \mid \text{if } i = 1 \text{ then } j = k\}$. For them the pumping lemma proves nothing either way.
-3. To show a language is regular, give a DFA, a Nondeterministic Finite Automaton (NFA) or a regular expression for it, or build it from regular languages with closure properties.
+1. **Counterexample (an addition).** Let $L = \{a^r b^s c^t \mid r,s,t \ge 0 \text{ and } (r = 1 \implies s = t)\}$. Its strings have their letters in $a,b,c$ order. When there is exactly one $a$, the counts of $b$ and $c$ must match.
+2. **Why $L$ is non-regular.** If $L$ were regular, its intersection with the regular language of $ab^*c^*$ would be regular. The intersection is $\{ab^n c^n \mid n \ge 0\}$. Apply the [homomorphism](#l9-reversal-homomorphism) that erases $a$ and keeps $b$ and $c$. Its image would be regular by closure under homomorphism. The image is $\{b^n c^n \mid n \ge 0\}$, which is the [non-regular language of Slide 7](#l11-zero-n-one-n) with $0,1$ renamed to $b,c$. Renaming $b,c$ back would make the language of Slide 7 regular, a contradiction.
+3. **Why $L$ pumps with $p = 2$.** Take $w \in L$ with $|w| \ge 2$. In each case, $x = \varepsilon$ and $z$ is what follows the chosen $y$. We take one or two initial copies of the same letter, so $0 < |y| = |xy| \le 2$. Replacing $y$ by $i$ copies keeps the letters in $a,b,c$ order for all $i \ge 0$.
+   - **Zero $a$s.** Pump the first letter, either $b$ or $c$. The result still has zero $a$s, so the counts of $b$ and $c$ are free to differ.
+   - **One $a$.** Pump that $a$. The result has $i$ copies of $a$. When $i = 1$, the original equal counts of $b$ and $c$ still hold. For any other $i$, the counts are free to differ.
+   - **Two $a$s.** Pump $aa$. The result has $2i$ copies of $a$, an even number. The condition for exactly one $a$ never applies.
+   - **At least three $a$s.** Pump the first $a$. The result has $r - 1 + i \ge 2$ copies of $a$, including when $i = 0$. The counts of $b$ and $c$ are free to differ.
+4. To show a language is regular, give a DFA, a nondeterministic finite automaton (NFA) or a regular expression for it, or build it from regular languages with closure properties.
 
-**Common wrong answer.** "If no pumping proof works, the language must be regular." Failing to find a proof is not a proof; and for some non-regular languages no pumping proof exists.
+**Common wrong answer.** "Testing $i = 2$ is enough to check a pumping split." If you pump the first $a$ of $aab$, doubling it gives $aaab \in L$ but deleting it gives $ab \notin L$.
 :::
 
 :::question Regular or not? {#l11-q-classify}

@@ -43,9 +43,9 @@ The **fan regulator** has four states, named by fan speed: OFF, LOW, MEDIUM and 
 
 ### Example: Binary Numbers Divisible by 4 {slides:L1-8} {#l1-div4}
 
-A finite automaton can also answer a yes-or-no question about an input string. The machines from here on are deterministic finite automata (DFAs), defined exactly below. [Slide 8](#slide:L1-8) checks whether a binary number is divisible by 4, the language $L = \{x \mid x \text{ is a binary number divisible by } 4\}$.
+A finite automaton can also answer a yes-or-no question about a **string**, a finite sequence of symbols. A **language** is a set of strings over a given set of symbols. The [deterministic finite automaton](#l1-dfa-formal-definition) (DFA) on [Slide 8](#slide:L1-8) accepts the language of binary strings whose value is divisible by 4.
 
-The idea: a binary number is divisible by 4 exactly when its last two bits are 00. The reason is that $4 = 2^2$, and every higher bit stands for a multiple of 4. So the machine only needs to remember the last two bits read. It has one state per pair, 00, 01, 10 and 11. On reading a new bit, it drops the older of its two bits and appends the new one. {{fig:l1-div4}} redraws it.
+A binary number is divisible by 4 exactly when its last two bits are 00. Treat any missing leading bits as 0s. Since $4 = 2^2$, every bit to the left of that pair has a place value that is a multiple of 4. The machine has one state per pair, 00, 01, 10 and 11. On reading a new bit, it drops the older of its two bits and appends the new one. {{fig:l1-div4}} redraws it.
 
 :::diagram l1-div4
 The DFA of Slide 8 for binary numbers divisible by 4: four states named by the last two bits read, start and accept state 00.
@@ -57,11 +57,13 @@ The state 00 at the top left has the start arrow and a double circle. It is wher
 
 {pin:l1-div4}
 
-**Given.** The DFA of {{fig:l1-div4}}: start and accept state 00; the move from state $xy$ on bit $c$ goes to state $yc$. The inputs are $1100$, the number 12, and $110$, the number 6.
+**Given.** The [divisible-by-4 DFA](#fig:l1-div4) starts and accepts at 00. From state $xy$, reading bit $c$ takes it to state $yc$. The inputs are $1100$, the number 12, and $110$, the number 6.
 
 **Find.** Whether each input is accepted.
 
 **Method.** Start in 00, follow one arrow per bit, and accept if the last state is 00.
+
+In the first row, reading 1 from 00 keeps the newer 0 and appends 1, giving 01. In the second row, the next 1 keeps the newer 1 from 01 and appends 1, giving 11.
 
 | Bit read | State before | State after | Why |
 | :-: | :-: | :-: | :- |
@@ -76,7 +78,7 @@ On $1100$ the machine ends in 00, so it accepts. On $110$ it stops after the fir
 
 **Answer.** The DFA **accepts** $1100$ and **rejects** $110$.
 
-The start state 00 is accepting, so the empty string is accepted too. The machine reads the empty input as the number 0, which is divisible by 4. The slide makes this choice without saying so.
+The **empty string**, written $\varepsilon$ (epsilon), has zero symbols. With no bits to read, the machine stays in 00 and accepts. Its starting pair of 0s treats this input as the number 0.
 
 :::widget fa-run preset=l1-div4 input=1100 step=0
 Step through 1100 and say the last two bits before each move; the lit state should always match them. Then try 110.
@@ -87,8 +89,8 @@ Step through 1100 and say the last two bits before each move; the lit state shou
 To define a machine exactly we need exact words for its input. [Slide 9](#slide:L1-9) gives them.
 
 - An **alphabet** is a finite, non-empty set of **symbols**. It is usually written with the Greek letter $\Sigma$, sigma, or $\Gamma$, gamma. Examples: $\{0, 1\}$ and $\{a, b, \dots, z\}$.
-- A **string** over $\Sigma$ is a finite sequence of symbols from $\Sigma$, for example $0110$ over $\{0, 1\}$.
-- The **empty string** is the string with no symbols at all. It is written $\varepsilon$ (epsilon). Later slides of this course sometimes print it with the glyph $\in$; that glyph means $\varepsilon$ there, never "is a member of".
+- The string $0110$ is over the alphabet $\{0, 1\}$ because all its symbols come from that set.
+- Some later slides print $\in$ where they mean the empty string $\varepsilon$. In those labels, read it as epsilon.
 - The **length** of a string is its number of symbols, written $|w|$. For example $|0110| = 4$ and $|\varepsilon| = 0$.
 
 {slides:L1-10}
@@ -101,7 +103,7 @@ $$
 \Sigma^* = \bigcup_{i \ge 0} \Sigma^i = \Sigma^0 \cup \Sigma^1 \cup \Sigma^2 \cup \cdots
 $$
 - $\Sigma^+$ is the set of all **non-empty** strings: the same union, starting at $i = 1$, so $\Sigma^+ = \Sigma^* \setminus \{\varepsilon\}$.
-- A **language** over $\Sigma$ is any set of strings from $\Sigma^*$, that is, any $L \subseteq \Sigma^*$. It may be finite, such as $\{01, 10\}$, empty, or infinite; the slide notes that $L$ can be $\Sigma^*$ itself.
+- With this notation, a language over $\Sigma$ is written $L \subseteq \Sigma^*$. It may be finite, such as $\{01, 10\}$, empty, or infinite. The slide notes that $L$ can be $\Sigma^*$ itself.
 
 Over $\{0, 1\}$, $\Sigma^i$ has $2^i$ strings, since each of the $i$ positions holds one of 2 symbols: $\Sigma^2$ has $2 \times 2 = 4$ strings, as listed. The section on infinite sets below proves this for every $i$.
 
@@ -706,9 +708,9 @@ On the set $\{1, 2, 3, 4\}$, let $R = \{(1, 2), (2, 3), (4, 1)\}$. List every pa
 | finite automaton | finite automata; automaton; automata | #l1-fa-informal | A model with a fixed, finite set of states and moves between them, reading its input once from left to right. |
 | state | states | #l1-fa-informal | One situation a machine can be in; a finite automaton remembers only its current state. |
 | alphabet | alphabets | #l1-basic-notation | A finite, non-empty set of symbols, usually written $\Sigma$. |
-| string | strings | #l1-basic-notation | A finite sequence of symbols from an alphabet. |
-| empty string | $\varepsilon$ | #l1-basic-notation | The string with no symbols; its length is 0. |
-| language | languages | #l1-basic-notation | Any set of strings over an alphabet, that is any subset of $\Sigma^*$. |
+| string | strings | #l1-div4 | A finite sequence of symbols from an alphabet. |
+| empty string | $\varepsilon$ | #l1-div4 | The string with zero symbols. |
+| language | languages | #l1-div4 | A set of strings over a given alphabet. |
 | deterministic finite automaton | DFA; DFAs | #l1-dfa-formal-definition | A 5-tuple $(Q, \Sigma, \delta, q_0, F)$ with exactly one next state for every state and symbol. |
 | transition function | $\delta$ | #l1-dfa-formal-definition | The function $\delta : Q \times \Sigma \to Q$ giving the next state of a DFA. |
 | transition table | | #l1-dfa-formal-definition | A table of a DFA's moves: one row per state, one column per symbol. |

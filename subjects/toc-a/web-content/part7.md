@@ -97,27 +97,27 @@ From $A$, the strings $\varepsilon$, $0$ and $00$ end in $A$, $B$ and $C$; from 
 
 ## The Minimization Algorithm {slides:L10-11} {#l10-minimization-algorithm}
 
-The chain shows that we may need longer and longer strings. The algorithm avoids listing strings: it computes the $k$-equivalence classes for $k = 0, 1, 2, \dots$ from each other.
+The chain shows that we may need longer and longer strings to tell states apart. A **$k$-equivalence class** is a maximal group of states whose members agree on every acceptance test with a string of length at most $k$. Maximal means that the group includes all states that agree on those tests. Write $E_k$ for the set of these classes. The algorithm builds one level from the previous level.
 
 The key fact (an addition that makes the slides' step 2 work): **$p \equiv_{k+1} q$ exactly when $p \equiv_k q$ and, for every symbol $a$, $\delta(p, a) \equiv_k \delta(q, a)$.** The reason: a string of length $1$ to $k + 1$ is one symbol $a$ followed by a string of length at most $k$. Reading it from $p$ and from $q$ means first moving to $\delta(p, a)$ and $\delta(q, a)$, then reading the short rest. So no such string separates $p$ and $q$ exactly when, for each $a$, no short string separates $\delta(p, a)$ and $\delta(q, a)$.
 
-We write $E_k$ for the set of $k$-equivalence classes: groups of states that are pairwise $k$-equivalent.
+A state is **reachable** if some string takes the DFA from its start state to that state. In the four-state example, reading $00$ reaches $q_2$ via $q_1$, and reading $1$ reaches $q_3$. The empty string reaches $q_0$, so all four states take part in the refinement.
 
-[Slide 11](#slide:L10-11) gives three steps, and [Slide 15](#slide:L10-15), [Slide 16](#slide:L10-16) and [Slide 17](#slide:L10-17) restate them as the **equivalence class algorithm**, whose input is a DFA $(Q, \Sigma, \delta, q_0, F)$ and whose output is the equivalence classes over $Q$.
+[Slide 11](#slide:L10-11) and [Slides 15 to 17](#slide:L10-15) describe the **equivalence class algorithm**. The card adds a reachability step so the resulting DFA has only states it can visit from the start.
 
 {slides:L10-15..17}
 
 :::steps Minimizing a DFA by $k$-equivalence {#l10-min-steps}
-1. **Build $E_0$** ([Slide 11](#slide:L10-11), [Slide 16](#slide:L10-16)). Put the accept states in one class, $C_1 = F$, and the other states in another, $C_2 = Q - F$.
-2. **Build $E_{k+1}$ from $E_k$** ([Slide 16](#slide:L10-16)). For each class of $E_k$ and each pair of states $p$, $q$ in it, look up, for every symbol $\sigma$, the classes of $\delta(p, \sigma)$ and $\delta(q, \sigma)$ in $E_k$.
-   - *For every symbol they land in the same class:* $p$ and $q$ stay together.
-   - *For some symbol they land in different classes:* split the class so that $p$ and $q$ are in different parts.
-3. **Stop when $E_{k+1} = E_k$** ([Slide 17](#slide:L10-17)). If $E_k = E_{k+1}$, then $E_{k+1} = E_{k+2}$ too, because step 2 builds the next level only from the current one. So nothing would ever change again, and the classes of $E_k$ are the equivalence classes.
-   - *$E_{k+1} \ne E_k$:* go back to step 2 with $k + 1$.
-4. **Build the minimal DFA** ([Slide 11](#slide:L10-11), step 3). Each class is one state. The start state is the class containing $q_0$; the accept states are the classes made of accept states. The move of a class on $\sigma$ goes to the class of $\delta(p, \sigma)$ for any $p$ in it: all members agree, by step 3.
+1. **Keep reachable states.** Mark $q_0$. Follow the moves from each newly marked state on every input symbol and mark their targets. When there are no newly marked states left to check, discard the unmarked states.
+2. **Build $E_0$** ([Slide 11](#slide:L10-11), [Slide 16](#slide:L10-16)). Group the marked states by whether they accept the empty string. Keep only nonempty groups.
+3. **Build $E_{k+1}$ from $E_k$** ([Slide 16](#slide:L10-16)). Within each class, group states by the classes their moves reach. Use the same order of input symbols for every state. Two states stay together if their lists of successor classes match. Different lists put the states in different groups.
+4. **Check whether the classes changed** ([Slide 17](#slide:L10-17)).
+   - *$E_{k+1} = E_k$:* Go to step 5. Applying step 3 to the same classes gives the same result, so the classes agree on tests of every length.
+   - *$E_{k+1} \ne E_k$:* Go back to step 3 with $k + 1$.
+5. **Build the minimal DFA** ([Slide 11](#slide:L10-11), step 3). Make one state per final class of reachable states. The class containing $q_0$ is the start state. A class accepts if its members accept. On each symbol, send the class to the class reached by any member's move. Step 4 guarantees that all members agree on the destination class.
 :::
 
-The algorithm always stops: each round either splits at least one class or stops, and $Q$ cannot be split into more than $|Q|$ classes.
+Each round either increases the number of classes or stops. Each class contains at least one reachable state, so their number is bounded by the number of reachable states.
 
 :::widget dfa-min preset=l10-5 k=0
 Run the steps on the four-state DFA of Slide 5: at E1 the class {q0, q1, q2} splits, and at E2 nothing changes, leaving the three states of Slide 6.
@@ -161,7 +161,7 @@ Step from E0 to E1 and watch the class {q1, q2}: for each symbol, check that bot
 
 ### The Eight-State Example {slides:L10-18} {#l10-eight-state}
 
-A bigger DFA needs several rounds, and here a class splits only after two symbols. [Slide 18](#slide:L10-18) takes the eight-state DFA of Hopcroft, Motwani and Ullman, over $\{0, 1\}$, start $q_0$, with $q_2$ the only accept state. {{fig:l10-eight-state}} redraws it.
+A bigger DFA may need several rounds. In the eight-state DFA of [Slide 18](#slide:L10-18), one group splits at length 2. The walkthrough reproduces the slide's refinement before pruning unreachable states. {{fig:l10-eight-state}} shows the DFA over $\{0, 1\}$ with start $q_0$ and sole accept state $q_2$.
 
 :::diagram l10-eight-state
 The eight-state DFA of Slide 18: start $q_0$, accept state $q_2$; $q_3$, shaded grey, has no arrow coming in.
@@ -186,11 +186,11 @@ $q_0$ has the start arrow and $q_2$ the double circle. The top row holds $q_0$ t
 
 **Find.** $E_0$, $E_1$, $E_2$, $E_3$ and the minimal DFA.
 
-**Method.** The steps card. For each state, write the classes of its two successors in the current $E_k$; states in one class stay together exactly when their pairs match.
+**Method.** To refine a class, write each state's successor class in the current $E_k$ on 0 first, then on 1.
 
 {pin:l10-eight-state}
 
-Keep {{fig:l10-eight-state}} in view: each row of the tables reads two of its arrows.
+Each row of the tables reads two arrows from the [eight-state DFA](#fig:l10-eight-state).
 
 **$E_0$** ([Slide 18](#slide:L10-18)). The empty string separates $q_2$ from every other state: $E_0 = \{\{q_2\}, \{q_0, q_1, q_3, q_4, q_5, q_6, q_7\}\}$. Call the accept class $F$ and the other class $N$.
 
@@ -257,7 +257,7 @@ The classes of the eight-state DFA level by level: each row is one $E_k$, and ce
 The columns are the states $q_0$ to $q_7$ and the rows are $E_0$ to $E_3$. The green F is $q_2$ on every row. In row $E_1$ the grey N cells split into blue X, amber Y and violet Z. In row $E_2$ the blue cell of $q_6$ turns into a red S. Compare rows $E_2$ and $E_3$ cell by cell.
 :::
 
-Each class becomes one state, named by its members. The slide gives the minimal DFA as a table, with $[q_0q_4]$ the start state and $q_2$ the accept state:
+The slide's table names each state by the members of its final class. The start state is $[q_0q_4]$ and the accept state is $q_2$.
 
 | State | on 0 | on 1 |
 | :- | :- | :- |
@@ -279,7 +279,7 @@ The minimal DFA of Slide 22: five states, $[q_0q_4]$ the start state and $q_2$ t
 $[q_0q_4]$ has the start arrow; $q_2$ has the double circle and a loop on 1. $[q_1q_7]$ sends 0 to $q_6$ and 1 to $q_2$; $[q_3q_5]$ does the opposite. $q_6$ loops on 0 and returns to $[q_0q_4]$ on 1. Find the walk of $01$ from the start and check that it ends in the accept state.
 :::
 
-**The unreachable state $q_3$.** No arrow from another state enters $q_3$, so no string from $q_0$ ever reaches it: $q_3$ is **unreachable**. A minimal DFA must not keep unreachable states, so the first step of a minimization should delete them (an addition; the slides do not say it). Here it makes no difference to the result, because $q_3$ falls into the class $[q_3q_5]$, which survives through $q_5$. {{q:l10-q-unreachable}} shows a DFA where it does make a difference.
+**Pruning $q_3$.** No arrow enters $q_3$, so it is unreachable. Its class survives because $q_5$ is reached from the start by $1$. Pruning first gives the same five-state DFA, with $[q_3q_5]$ renamed $[q_5]$ in the [slide's result](#fig:l10-eight-min). In {{q:l10-q-unreachable}}, pruning removes a whole class.
 
 :::widget dfa-min preset=l10-18 k=0
 Step through E0 to E3. Before each step, predict which class splits by writing the successor classes of each state; at the end, check the five-state machine against the table.
@@ -287,7 +287,7 @@ Step through E0 to E3. Before each step, predict which class splits by writing t
 
 :::pitfall Two mistakes in minimizing
 - **Keeping a class together because one string gives the same answer.** On Slide 20, $q_1$ and $q_7$ both reject $00$, but that alone does not show they are 2-equivalent. Check every symbol against the classes of the current level.
-- **Comparing with the next level's classes, or with acceptance only.** Step 2 uses the classes of $E_k$, not just "accept or not". In $E_2$ the pair $(X, X)$ of $q_6$ differs from $(Y, Z)$ of $q_0$ although all four successors are non-accepting.
+- **Comparing with the next level's classes, or with acceptance only.** Refinement uses the classes of $E_k$. When building $E_2$, the pair $(X, X)$ of $q_6$ differs from $(Y, Z)$ of $q_0$ although all four successors are non-accepting.
 :::
 
 {slides:L10-23}
@@ -359,31 +359,31 @@ In the eight-state DFA of Slide 18, find a shortest separating string for each p
 :::question Remove unreachable states first {#l10-q-unreachable}
 A DFA over $\{0, 1\}$ has start state $A$ and accept states $B$ and $C$. Its moves are $A$: 0 to $B$, 1 to $A$; $B$: 0 to $B$, 1 to $A$; $C$: 0 and 1 to $C$.
 
-- (a) Run the equivalence algorithm on all three states.
-- (b) Which state is unreachable, and what is the minimal DFA?
-- (c) Why must unreachable states be removed before or after the algorithm?
+- (a) Mark the reachable states and identify any state to discard.
+- (b) Run the refinement and give the minimal DFA.
+- (c) What would refinement keep if you skipped the reachability step?
 :::
 
 :::solution
 **Given.** $A$: 0 to $B$, 1 to $A$; $B$: 0 to $B$, 1 to $A$; $C$: 0 and 1 to $C$. $F = \{B, C\}$, start $A$.
 
-**Find.** (a) The classes. (b) The unreachable state and the minimal DFA. (c) The reason for removing it.
+**Find.** (a) The reachable states. (b) The minimal DFA. (c) The classes you get if you skip pruning.
 
-**Method.** The equivalence algorithm, then a reachability check from the start state.
+**Method.** Mark states from the start, then group reachable states by acceptance and refine by successor classes.
 
-**(a) The classes.**
+**(a) Reachable states.** Mark $A$ first. Its move on 0 marks $B$ and its move on 1 returns to $A$. From $B$, 0 returns to $B$ and 1 goes to $A$. Both targets are already marked. Discard $C$ because it was never marked.
 
-1. $E_0 = \{\{B, C\}, \{A\}\}$ by acceptance.
-2. $E_1$: in $\{B, C\}$, on 1, $B$ goes to $A$, in the class $\{A\}$, while $C$ goes to $C$, in the class $\{B, C\}$. Different classes, so they split: $E_1 = \{\{B\}, \{C\}, \{A\}\}$. Every class now has one state, so $E_2 = E_1$.
-3. Three classes: the algorithm alone keeps 3 states.
+**(b) Minimal DFA.**
 
-**(b) Unreachable state.** From $A$ the moves reach $A$ and $B$ only; no arrow enters $C$ from $A$ or $B$. So $C$ is unreachable. Removing it leaves $A$ and $B$, which the algorithm keeps apart ($\varepsilon$ separates them). The minimal DFA has **2 states**, start $A$ and accept $B$, with the same moves. It accepts the strings ending in 0.
+1. **$E_0$.** $B$ accepts the empty string and $A$ rejects it, so $E_0 = \{\{A\}, \{B\}\}$.
+2. **$E_1$.** Each class has one member, so $E_1 = E_0$ and refinement stops.
+3. **Moves.** Both classes go to $\{B\}$ on 0 and to $\{A\}$ on 1. The start class is $\{A\}$ and the accept class is $\{B\}$.
 
-**(c) Why.** The algorithm only merges states that behave the same; it never deletes a state. $C$ behaves differently from both $A$ and $B$, so it survives as its own class, although no input ever uses it.
+**(c) If you skip pruning.** $E_0$ puts $B$ and $C$ together because both accept. On 0 each stays in that class. On 1, $B$ goes to $A$ and $C$ stays in $\{B,C\}$, so $E_1 = \{\{A\},\{B\},\{C\}\}$. The three singleton classes give $E_2 = E_1$, leaving a class the start cannot reach.
 
-**Check.** Run $10$: $A \to A \to B$, accepted, and $10$ ends in 0. Run $01$: $A \to B \to A$, rejected. No run ever visits $C$, so dropping it changes no answer.
+**Check.** Read the language directly from the original moves out of $A$ and $B$. A nonempty input ends in $B$ exactly when its last symbol is 0. The two-state DFA has that behavior, as $10$ ends in $\{B\}$ and $01$ ends in $\{A\}$.
 
-**Answer.** (a) Three classes $\{A\}$, $\{B\}$, $\{C\}$. (b) $C$ is unreachable; the minimal DFA has 2 states. (c) The equivalence algorithm cannot remove a state that is unreachable but not equivalent to another; only a reachability check can.
+**Answer.** (a) $A$ and $B$ are reachable. (b) The minimal DFA has **2 states**, with start $\{A\}$ and accept state $\{B\}$. (c) Skipping pruning leaves a third class, $\{C\}$.
 :::
 
 :::question Are two DFAs equivalent? {#l10-q-equivalent-dfas}
@@ -439,7 +439,7 @@ Slide 17 says the algorithm can stop as soon as $E_k = E_{k+1}$. A classmate wor
 
 **Why.**
 
-1. Step 2 uses only two things: the moves $\delta$, which never change, and the classes of the current level.
+1. Refinement uses the fixed moves $\delta$ and the classes of the current level.
 2. So $E_{k+1}$ is a function of $E_k$ alone. If $E_{k+1} = E_k$, applying the same function again gives $E_{k+2} = E_{k+1} = E_k$.
 3. In the completed chain ({{q:l10-q-chain-levels}}), the levels are all different: $E_1$ splits off $D$, $E_2$ splits off $C$, $E_3$ splits off $B$. A long separating string shows up as a long run of levels that keep changing, never as a level that repeats and then changes.
 4. For example $E_2$ there is $\{E\}, \{D\}, \{C\}, \{A, B, X\}$, and $E_3$ differs from it, so the algorithm does not stop at $k = 2$.
@@ -457,10 +457,10 @@ Slide 17 says the algorithm can stop as soon as $E_k = E_{k+1}$. A classmate wor
 :::
 
 :::recap The algorithm {#l10-rev-algorithm}
-- $E_0$: ==accept states== in one class, the rest in another. [Algorithm](#l10-minimization-algorithm)
-- $p, q$ stay together in $E_{k+1}$ when, on ==every symbol==, their successors are in the same class of $E_k$. [Algorithm](#l10-minimization-algorithm)
-- Stop when ==$E_{k+1} = E_k$==; each class becomes one state. [Algorithm](#l10-minimization-algorithm)
-- Remove ==unreachable== states too: the algorithm does not delete them. [Eight states](#l10-eight-state)
+- First keep only states ==reachable from the start==. [Algorithm](#l10-minimization-algorithm)
+- Build $E_0$ by ==acceptance of the empty string==. Omit empty groups. [Algorithm](#l10-minimization-algorithm)
+- Within a class of $E_k$, $p, q$ stay together when their successors on ==every symbol== land in the same class as each other. [Algorithm](#l10-minimization-algorithm)
+- Stop when ==$E_{k+1} = E_k$==. Make one state per final class. [Algorithm](#l10-minimization-algorithm)
 :::
 
 :::recap Results {#l10-rev-results}
@@ -468,7 +468,7 @@ Slide 17 says the algorithm can stop as soon as $E_k = E_{k+1}$. A classmate wor
 | :- | :-: | :-: | :- |
 | Slide 5 | 4 | ==3==: $[q_0q_2]$ merged | [Example](#l10-example-four) |
 | Slide 12 | 3 | ==2==: $[q_1q_2]$ merged | [Three states](#l10-three-state) |
-| Slide 18 | 8 | ==5==: $[q_0q_4]$, $[q_1q_7]$, $[q_3q_5]$, $q_2$, $q_6$ | [Eight states](#l10-eight-state) |
+| Slide 18 | 8 | ==5==: $[q_0q_4]$, $[q_1q_7]$, $[q_5]$, $q_2$, $q_6$ after pruning $q_3$ | [Eight states](#l10-eight-state) |
 | Slide 23 | 5 | ==4==: $[q_0q_2]$ merged | [Practice](#l10-q-practice) |
 :::
 
@@ -481,9 +481,9 @@ Slide 17 says the algorithm can stop as soon as $E_k = E_{k+1}$. A classmate wor
 | separating string | separating strings | #l10-state-equivalence | A string accepted from one of two states and rejected from the other. |
 | k-equivalent | $\equiv_k$; k-equivalence | #l10-state-equivalence | Two states that no string of length at most $k$ separates. |
 | extended transition function | $\delta(p, w)$ | #l10-state-equivalence | The state reached from $p$ by reading the whole string $w$; $\delta(p, \varepsilon) = p$. |
-| equivalence classes | equivalence class; $E_k$ | #l10-minimization-algorithm | Groups of states that are pairwise equivalent; $E_k$ is the grouping by $k$-equivalence. |
-| equivalence class algorithm | | #l10-minimization-algorithm | Build $E_0$ by acceptance, split each class by the classes of the successors, and stop when a level repeats. |
-| unreachable | unreachable state | #l10-eight-state | A state that no string leads to from the start state; a minimal DFA has none. |
+| equivalence classes | equivalence class; $E_k$ | #l10-minimization-algorithm | Maximal groups of equivalent states. At level $E_k$, members agree on tests of length at most $k$. |
+| equivalence class algorithm | | #l10-minimization-algorithm | Keep reachable states and form nonempty groups by acceptance. Split by successor classes until a level repeats, then make one state per class. |
+| unreachable | unreachable state | #l10-minimization-algorithm | A state that no input leads to from the start state. |
 | partial DFA | | #l10-chain | A DFA drawing with some moves left out; they are understood to go to a dead state. |
 | Models | | | hide |
 | Conversions | | | hide |

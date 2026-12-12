@@ -10,7 +10,8 @@
 // (the stage minus its 12px of padding: panel width minus 46) and the stage
 // height itself, so a row "393 by 292" is fitOne(393 + 12, 292, ...).
 
-import { FILL_BELOW, HEAD_ALL, MAX_SCALE, MIN_PIC, MIN_SHARE, PAD, allocStack, fitOne } from './pinFit.ts';
+import { FILL_BELOW, HEAD_ALL, MAX_SCALE, MIN_PIC, MIN_SHARE, PAD, TOOL_ICON, TOOL_PAD, allocStack, fitOne, toolLabels, toolRowWidth } from './pinFit.ts';
+import type { ToolLabels, ToolText } from './pinFit.ts';
 
 let failed = 0;
 let passed = 0;
@@ -150,6 +151,51 @@ for (const r of D3) {
   // proportional shrink: equal diagrams stay equal
   const c = allocStack(400, 405, [MEDIAN, { ...MEDIAN, extra: 60 }]);
   ok('d.4 proportional shrink keeps equal pictures equal', c.pics[0].h === c.pics[1].h && c.total <= 400, JSON.stringify(c));
+}
+
+/* ------------------------------------------ the One view tool row (F3) */
+
+{
+  const ALL: ToolText[] = ['note', 'large', 'source'];
+  // TOC C QA, F3: at 1280 by 800 the section pin of Figure 67 (Explanation,
+  // Open large, Show in notes, Fill height, Keep, Hide) drew Keep at 1264 to
+  // 1292 and Hide at 1292 to 1320 in a pane ending at 1280: the row wanted
+  // about 440 px. Pane widths of the d.3 table: the picture box plus 46.
+  const need = toolRowWidth(ALL, 3, 'long');
+  ok('F3 the long section row is about 440 px', near(need, 440, 6), String(need));
+  for (const [win, paneW] of [['1280', 344 + 46], ['1440', 393 + 46], ['1680', 546 + 46], ['1920', 674 + 46]] as [string, number][]) {
+    for (const icons of [1, 2, 3]) {
+      for (const texts of [ALL, ALL.slice(1)]) {
+        const mode = toolLabels(paneW, texts, icons);
+        ok(`F3 ${win}: ${texts.length} labelled buttons and ${icons} icon(s) fit the ${paneW} px pane (${mode})`, toolRowWidth(texts, icons, mode) <= paneW);
+      }
+    }
+  }
+  ok('F3 1280: the section pin with Fill height shortens its labels', toolLabels(390, ALL, 3) === 'short');
+  ok('F3 1280: the reader pin with Fill height shortens its labels too', toolLabels(390, ALL, 2) === 'short');
+  ok('F3 1280: the reader pin without Fill height keeps the long labels', toolLabels(390, ALL, 1) === 'long');
+  ok('F3 1680: the section pin keeps the long labels', toolLabels(592, ALL, 3) === 'long');
+  // every width from a phone to a wide window: the row fits whenever it can
+  const order: ToolLabels[] = ['long', 'short', 'none'];
+  let bad = '';
+  let prev = 0;
+  for (let w = 150; w <= 900 && !bad; w++) {
+    for (const icons of [1, 2, 3]) {
+      const mode = toolLabels(w, ALL, icons);
+      const fits = toolRowWidth(ALL, icons, mode) <= w;
+      const minimum = toolRowWidth(ALL, icons, 'none');
+      if (!fits && w >= minimum) bad = `${w} px, ${icons} icons: ${mode} does not fit`;
+      // a longer label set is chosen exactly when it fits
+      const i = order.indexOf(mode);
+      if (i > 0 && toolRowWidth(ALL, icons, order[i - 1]) <= w) bad = `${w} px, ${icons} icons: ${mode} although ${order[i - 1]} fits`;
+    }
+    const m = order.indexOf(toolLabels(w, ALL, 3));
+    if (w > 150 && m > prev) bad = `${w} px: labels got longer then shorter as the pane widened`;
+    prev = m;
+  }
+  ok('F3 the chosen labels always fit and are the longest that fit', !bad, bad);
+  ok('F3 icons only still fits the narrowest panel', toolRowWidth(ALL, 3, 'none') <= 320 && toolRowWidth(ALL, 3, 'none') >= TOOL_PAD + 3 * TOOL_ICON);
+  ok('F3 an unmeasured row keeps the long labels', toolLabels(0, ALL, 3) === 'long');
 }
 
 console.log(`pinFit: ${passed} passed, ${failed} failed`);

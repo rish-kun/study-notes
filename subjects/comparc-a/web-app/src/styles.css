@@ -653,6 +653,26 @@ kbd {
   font-size: var(--t-small);
   white-space: nowrap;
 }
+.opt-pin-passages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.opt-pin-passages,
+.opt-pin-width {
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.opt-pin-width {
+  margin: 0;
+}
+.opt-pin-passages button {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
 /* four columns always (Up and Down move a row of four); a column may be
    narrower than its word, which then ends in an ellipsis */
 .swatch-grid {

@@ -8,16 +8,19 @@
 
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
-import { CHAPTER_BY_ID, DOC, LECTURES, NAV_IDS, TITLE_BY_ID } from './content';
+import { CHAPTER_BY_ID, DOC, LECTURES, NAV_IDS, TITLE_BY_ID, WIDGET_SLOTS, trySlotCandidates, tryPresetFor } from './content';
 import { clearScroll, createStore, loadLecturePos, loadScroll, saveLecturePos, saveScroll, ui } from './store';
 import type { ReadPos } from './store';
-import { hashId, quietHover, setHash, setView } from './nav';
+import { goTo, hashId, quietHover, setHash, setView } from './nav';
 import { captureAnchor } from './anchor';
 import { noteJump } from './linkNav';
 import { UNIT_CLASS } from './units';
 import { cancelLanding, isLanding, land, landAtStart, onLanded } from './jump';
 import { lectureNumbers, rankGroups } from './searchNorm';
 import { LANDMARKS_BY_SEC } from './landmarks';
+import { samePresetSlot, tryFromHash } from './tryHash';
+import { sendPreset } from './widgetBus';
+import type { WidgetPreset } from './widgetBus';
 
 // "#lecture-25" (UX round 3): a lecture asked for by number, from another
 // part of the course (its lecture search, or a link that names a lecture).
@@ -34,6 +37,19 @@ function lectureHashTarget(hash: string): string {
     if (document.getElementById(`lecture-${groups[i].id}`)) return `lecture-${groups[i].id}`;
   }
   return '';
+}
+
+// "#try:<widget>?<preset>" in the address bar (lib/tryHash.ts): the first
+// placement whose own keys have the address's preset (samePresetSlot), else
+// the instance a click on the link would open first (content.ts
+// trySlotCandidates, without a link to be near), and the preset to send it;
+// null for another hash, or when the page has no such instance.
+function tryTarget(hash: string): { domId: string; preset: WidgetPreset } | null {
+  const t = tryFromHash(hash);
+  if (!t) return null;
+  const slot = samePresetSlot(WIDGET_SLOTS, t.widget, t.preset) ?? trySlotCandidates(t.widget, t.preset)[0];
+  const domId = slot ? slot.domId : `widget-${t.widget}`;
+  return document.getElementById(domId) ? { domId, preset: tryPresetFor(slot, t.preset) } : null;
 }
 
 // The active heading is the last one whose top is above this share of the
@@ -381,8 +397,18 @@ export function useScrollSpy(
     };
     quietHover(); // the page opens at a place the pointer did not choose
     const ownHash = !!saved && !!hash && (hash === saved.id || (!!saved.h && hash === hashId(saved.h)));
+    const tryAt = tryTarget(window.location.hash);
     if (hash === 'practice' || hash === 'revise') {
       setView(hash, false);
+    } else if (tryAt) {
+      // a "#try:" link opened here (TOC B QA): like a shared link it wins
+      // over the saved place, which stays saved until the reader moves on
+      if (saved) {
+        keepSaved = true;
+        for (const t of RELEASE_ON) window.addEventListener(t, release, { capture: true, passive: true });
+      }
+      landAtStart(document.getElementById(tryAt.domId)!);
+      sendPreset(tryAt.domId, tryAt.preset);
     } else if (hash && !ownHash && document.getElementById(hash)) {
       if (saved) {
         keepSaved = true;
@@ -487,6 +513,13 @@ export function useScrollSpy(
     // A hash change the browser scrolled to itself (an edited address, Back
     // or Forward between hashes): the target is held in place like any jump.
     const onHashChange = () => {
+      // a "#try:" link: as a click on it (the view, the landing and the Back chip as goTo does them)
+      const tryAt = tryTarget(window.location.hash);
+      if (tryAt) {
+        goTo(tryAt.domId);
+        sendPreset(tryAt.domId, tryAt.preset);
+        return;
+      }
       const id = lectureHashTarget(hashId()) || hashId();
       const el = id ? document.getElementById(id) : null;
       if (el && el.closest('.article') && ui.get().view === 'notes') landAtStart(el);

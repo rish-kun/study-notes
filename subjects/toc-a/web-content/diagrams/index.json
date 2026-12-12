@@ -258,5 +258,10 @@
   "part": "part5",
   "caption": "State elimination on the three-state DFA over p and q (L7-30 to L7-34): the GNFA with S and D, after ripping A, after ripping B, and after ripping C.",
   "file": "l7-pq-stages.svg"
+ },
+ "l7-example-aba-fig": {
+  "part": "part5",
+  "caption": "The NFA for $(a \\cup b)^*aba$ in the six stages of L7-15: $a$, $b$, their union, its star, the $aba$ chain, and the final concatenation.",
+  "file": "l7-example-aba-fig.svg"
  }
 }

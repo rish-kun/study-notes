@@ -1,7 +1,7 @@
 import katex from 'katex';
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { plainInline } from '../lib/parser';
+import { plainInline, texToPlain } from '../lib/parser';
 import type { Block, Cell, Inline } from '../lib/parser';
 import { copyLink } from '../lib/nav';
 import { ANCHORS, TRACE_FAULT_LABEL, TRACE_HIT_LABEL, resolveHref, warnOnce } from '../lib/content';
@@ -766,7 +766,10 @@ export function Blocks({ blocks, nested }: { blocks: Block[]; nested?: boolean }
             className="math-block"
             tabIndex={0}
             role="math"
-            aria-label={b.v}
+            // the name a screen reader gives the formula: plain words, never
+            // TeX (TOC C QA round 2); the TeX stays in data-tex for Ask AI
+            aria-label={texToPlain(b.v)}
+            data-tex={b.v}
             dangerouslySetInnerHTML={{ __html: renderMath(b.v, true) }}
           />
         );

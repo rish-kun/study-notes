@@ -348,5 +348,10 @@
   "part": "part29",
   "caption": "The chain of NP-completeness proofs: every NP problem reduces to SAT (Cook Levin), then $SAT \\le_p 3SAT \\le_p Clique \\le_p Ind\\ Set$, each step by a slide of CX2.",
   "file": "cx2-reduction-map.svg"
+ },
+ "tm1-ab2n-machine": {
+  "part": "part20",
+  "caption": "The machine for $\\{a^nb^{2n} \\mid n \\ge 1\\}$, with the path from B through F to C marked in blue.",
+  "file": "tm1-ab2n-machine.svg"
  }
 }

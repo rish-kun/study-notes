@@ -133,3 +133,5 @@ Alternative (CI path): after browser QA passed locally, write its hash to `qa.sh
 - 2026-12-12: published edition 2: sha256 1c8646054f6481ee15273d248e119dc2fbe6aa46153aaed4f82edf4d60b376e7 (QA 9 of 9 passed: part20 tables, accessible names, check 42, regression); edition 1 backed up to /tmp/toc-backup. Site entry replaced (also replaces the CI build).
 - 2026-12-12: web-app now carries the #try: on-load fix (candidate built and QA'd, not published: it adds only that path, which has the first-instance mismatch; the published edition stays). Republish after the instance-choice fix.
 - 2026-12-12: web-app synced with the template's #try: instance-choice fix (next edition).
+- 2026-12-12: review fixes by a Sol writer (Astra review 2): part29 full SAT to 3SAT gate encoding, part26 case proof and malformed inputs, part20 six-state TM drawn (B to F to C), part22 textbook attribution removed (supplementary). Brief lines 59, 61, 77 and the part29 row corrected to match.
+- 2026-12-12: published edition with the Astra review fixes and automatic section pins (template synced); site updated, TOC one card.

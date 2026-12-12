@@ -219,7 +219,7 @@ export default function App() {
   // place is already on screen when it first looks)
   useSlideSync();
 
-  // the figure the writer pinned beside a passage (lib/sectionPins.ts; no
+  // the figure that belongs beside a passage (lib/sectionPins.ts; no
   // tracker on a page without {pin:} markers)
   useSectionPins();
 

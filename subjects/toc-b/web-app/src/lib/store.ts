@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { DOC } from './content';
 import project from '../../project.config.ts';
 import { sharedLoad, sharedSave } from './coursePrefs';
+import { sectionPinMode } from './sectionPinsCore';
+import type { SectionPinMode } from './sectionPinsCore';
 import { THEME_KIND, isThemeChoice, isThemeId, toggledTheme } from './themes';
 import type { ThemeChoice, ThemeId, ThemeKind } from './themes';
 
@@ -86,7 +88,7 @@ export interface Settings {
   slides: boolean; // the lecture slide follows the reader in the left rail (default off)
   slidesHint: boolean; // the first use toast has been shown
   pinsHint: boolean; // the first pin toast has been shown (lib/pins.ts, side panel copy)
-  secPins: boolean; // "Diagrams beside the text": the figures the writer pinned beside a passage (lib/sectionPins.ts, default on)
+  secPins: SectionPinMode; // "Diagrams beside the text" (default Automatic)
   secPinsHint: boolean; // the first section pin's one line has been shown
 }
 
@@ -112,7 +114,7 @@ export const settings = createStore<Settings>({
   slides: saved.slides === true,
   slidesHint: saved.slidesHint === true,
   pinsHint: saved.pinsHint === true,
-  secPins: saved.secPins !== false,
+  secPins: sectionPinMode(saved.secPins),
   secPinsHint: saved.secPinsHint === true,
 });
 

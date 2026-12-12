@@ -1,0 +1,33 @@
+// The shared hard set: the union of the proto test set and the colour
+// proposal's pairs, plus the known failure cases of both.
+// [key, why it is here, x and y of the top left of its 640 x 360 1:1 crop]
+export const HARD_SET = [
+  ['L1-1', 'title photo, already dark', 0, 300],
+  ['L1-2', 'photo on top, white panel below (photo threshold case)', 300, 250],
+  ['L1-4', 'bullets beside two book covers', 560, 150],
+  ['L1-6', 'lime and green callouts with black text', 380, 150],
+  ['L1-7', 'white text on a green box', 560, 300],
+  ['L1-8', 'dark blue chart screenshot', 100, 130],
+  ['L1-9', 'grey scatter chart on white', 300, 150],
+  ['L1-31', 'table, green and blue boxes, red text', 100, 130],
+  ['L1-42', 'multi colour boxes (E keeps two as photos)', 100, 200],
+  ['L4-13', 'code in green and blue monospace', 100, 150],
+  ['L7-9', 'green highlight box with red and black text', 500, 150],
+  ['L7-11', 'lime box with navy text', 300, 250],
+  ['L7-12', 'scanned figure on a textured blue ground, peach boxes', 300, 200],
+  ['L7-25', 'table with blue header rows', 480, 200],
+  ['L7-30', 'lossy diagram with orange and blue', 300, 200],
+  ['L12-8', 'plain coloured bullets', 60, 130],
+  ['L12-21', 'colour coded datapath (green, cyan, orange)', 300, 180],
+  ['L13-9', 'green callout (E keeps it as a photo)', 300, 200],
+  ['L13-16', 'datapath with thick highlight paths', 300, 180],
+  ['L14-12', 'table with yellow, cyan, green and orange cells', 380, 150],
+  ['L14-20', 'datapath with thick highlight paths', 300, 180],
+  ['L16-10', 'FSM diagram, thin grey labels', 480, 100],
+  ['L16-17', 'table with dark header rows', 200, 150],
+  ['L16-20', 'blue table headers with white text', 200, 150],
+  ['L16-26', 'microprogram table with coloured rows', 60, 180],
+  ['L18-30', 'faint raster line art datapath (lossy)', 380, 200],
+  ['L18-38', 'colour coded pipeline (orange, yellow, cyan fills)', 300, 220],
+  ['L18-53', 'faint grey and orange diagram (lossy)', 380, 200],
+];

@@ -31,14 +31,16 @@ Read each condition in words:
 
 [Slide 18](#slide:L22-18) states the same theorem for any CFL and adds where $p$ comes from; that comes after the proof.
 
-Here is a small case on a real tree. The CNF grammar $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$ generates $\{0^n1^n \mid n \ge 1\}$. In the parse tree of $000111$ the path from the root down the right goes $S, T, S, T, S, B$: the variable $S$ appears three times. Take the upper $R = S$ to be the second $S$, which generates $0011$, and the lower one to be the third $S$, which generates $01$. Then $x = 01$ is what the lower $S$ makes, $v = 0$ and $y = 1$ are what the upper $S$ adds around it, and $u = 0$, $z = 1$ are the rest: $w = u\,v\,x\,y\,z = 0 \cdot 0 \cdot 01 \cdot 1 \cdot 1$. Removing the pieces gives $uxz = 0 \cdot 01 \cdot 1 = 0011$, and doubling them gives $uv^2xy^2z = 0 \cdot 00 \cdot 01 \cdot 11 \cdot 1 = 00001111$. Both are in the language. {{fig:l22-example-tree}} shows this tree.
+Here is a small case on a real tree. The CNF grammar $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$ generates $\{0^n1^n \mid n \ge 1\}$. In the parse tree of $000111$, one path visits three $S$ nodes. Take the upper $R = S$ to be the second $S$, which generates $0011$, and the lower one to be the third $S$, which generates $01$. Then $x = 01$ is what the lower $S$ makes. The upper $S$ adds $v = 0$ to its left and $y = 1$ to its right. The rest is $u = 0$ and $z = 1$, so $w = 0 \cdot 0 \cdot 01 \cdot 1 \cdot 1 = 000111$.
+
+Removing the pieces gives $uxz = 0 \cdot 01 \cdot 1 = 0011$. Doubling them gives $uv^2xy^2z = 0 \cdot 00 \cdot 01 \cdot 11 \cdot 1 = 00001111$. Both are in the language. The [parse tree of $000111$](#fig:l22-example-tree) marks the path's two chosen $S$ nodes and the five pieces.
 
 :::diagram l22-example-tree
-The parse tree of $000111$ in $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$, with the repeated variable $S$ on the right-hand path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.
+The parse tree of $000111$ in $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$, with three $S$ nodes on one path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.
 :::
 
 :::explain
-The root $S$ is at the top. Follow the right-hand path down: $S$, $T$, $S$, $T$, $S$. The upper $R$, shaded blue, is the second $S$; the lower $R$, shaded green, is the third. Under the leaves, coloured brackets mark the cut: amber for $u$ and $z$, violet for $v$ and $y$, green for $x$. Find the leaves under the green $S$: they spell $x = 01$.
+From the root $S$, go right to $T$ and left to the next $S$. Repeat those turns to reach the third $S$. The upper $R$, shaded blue, is the second $S$. The lower $R$, shaded green, is the third. The brackets under the leaves use amber for $u$ and $z$, violet for $v$ and $y$, and green for $x$. Find the leaves under the green $S$ that spell $x = 01$.
 :::
 
 ## Why the Lemma Holds {slides:L22-5} {#l22-proof}
@@ -49,9 +51,11 @@ The proof turns a long string into a tall parse tree, finds a variable that repe
 
 {slides:L22-6}
 
-**A long string needs a tall tree.** [Slide 6](#slide:L22-6): let $d$ be the **maximum degree** of a node, the largest number of children any node has. In CNF $d = 2$. The height $h$ of a tree is the number of edges on its longest path from the root to a leaf. A tree of height $h$ has at most $d^h$ leaves. The root has at most $d$ children, they have at most $d^2$ children together, and so on down to level $h$. So $|w| \le d^h$.
+**A long string needs a tall tree.** [Slide 6](#slide:L22-6) uses the tree's **maximum degree**, the largest number of children any node has. Take $d$ to be a bound on this number with $d \ge 2$. For CNF, $d = 2$ works because every rule has at most two symbols on its right-hand side. The height $h$ of a tree is the number of edges on its longest path from the root to a leaf.
 
-Turn this round. If $|w| \ge d^{|V|+1}$, the tree cannot have height $|V|$ or less, since then $|w| \le d^{|V|} < d^{|V|+1}$. So its height is at least $|V| + 1$, and some path from the root to a leaf has at least $|V| + 2$ nodes. The last node of that path is a leaf, a terminal (or $\varepsilon$, as the slide adds), so the path has at least $|V| + 1$ variables.
+At height 0, the tree has one leaf. At height $h > 0$, each child subtree has height at most $h - 1$ and therefore at most $d^{h-1}$ leaves by the same bound. There are at most $d$ children, so together they have at most $d \cdot d^{h-1} = d^h$ leaves. Thus $|w| \le d^h$.
+
+Turn this round. If the tree had height $|V|$ or less, then $|w| \le d^{|V|} < d^{|V|+1}$. The second inequality is strict because $d \ge 2$. So if $|w| \ge d^{|V|+1}$, the height is at least $|V| + 1$. Choose a longest path from the root to a leaf. It has at least $|V| + 2$ nodes. Its last node is a terminal or $\varepsilon$, so at least $|V| + 1$ nodes are variables.
 
 {slides:L22-7}
 
@@ -113,31 +117,38 @@ The left tree is the original, with $u$, $v$, $x$, $y$, $z$ along the bottom. In
 - **Pump up** (Slide 16): replace $P_1$ by a copy of $P_2$. The leaves become $uv^2xy^2z$, so this string is in $L$.
 - **Again** ([Slide 17](#slide:L22-17)): replace the innermost $P_1$ of that tree by $P_2$ once more, to get $uv^3xy^3z$. Each further swap adds one more $v$ and one more $y$, so $uv^ixy^iz \in L$ for every $i \ge 0$.
 
-With Observations 1 and 2 this proves the lemma, with $p = d^{|V|+1}$.
+With Observations 1 and 2 this proves the lemma. One sufficient pumping constant is $p = d^{|V|+1}$.
 
 ## The Pumping Constant {slides:L22-18} {#l22-pumping-constant}
 
-The proof gives a definite value of $p$, and that value depends on the grammar used. [Slide 18](#slide:L22-18) **revisits the theorem** for any context-free language. It adds that **the choice of $p$ for a CFL $L$ depends solely on the grammar we choose for $L$**. Recall that
+The proof gives a bound you can compute from a grammar. [Slide 18](#slide:L22-18) **revisits the theorem** for any context-free language and notes that different grammars may give different bounds. One sufficient bound is
 
 $$
 p = d^{|V| + 1}
 $$
 
-where **$d$ is the maximum number of symbols in the right-hand side of a rule** of the grammar and $V$ is its set of variables. Hence a different grammar for the same language may give a different $p$. In CNF every right-hand side has at most 2 symbols, so $d = 2$ and $p = 2^{|V|+1}$. For the grammar of the small case, $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$: $|V| = 4$ and $d = 2$, so $p = 2^{4 + 1} = 2^5 = 32$. A proof that a language is not context free never needs the value of $p$; it only uses that some $p$ exists.
+Here $V$ is the set of variables. Use $d = 2$ unless a right-hand side is longer, in which case use the longest length. The same tree argument works for a grammar outside CNF. The bound on the number of children still holds, and the smallest-tree argument in Observation 2 ensures $|vy| > 0$.
+
+Slide 18 gives the longest right-hand side without the lower limit of 2. For $S \to a$, that would give $p = 1^{1 + 1} = 1$. The word $a$ would qualify, but any split with nonempty $vy$ would delete the only letter and give $\varepsilon \notin \{a\}$. With $d = 2$ the bound gives $p = 2^{1 + 1} = 4$, above the length of the sole word.
+
+In CNF the bound is $p = 2^{|V|+1}$. For the [grammar of the small tree](#fig:l22-example-tree), the variables are $S$, $T$, $A$ and $B$, so $p = 2^{4 + 1} = 2^5 = 32$. To prove that a language is outside the CFLs, you use only the existence of a pumping constant.
 
 :::question Pumping constants of two grammars {#l22-q-constant}
-Both grammars below generate $\{0^n1^n \mid n \ge 0\}$. Compute the pumping constant $p = d^{|V|+1}$ of each, and say why the two values differ.
+Both grammars below generate $\{0^n1^n \mid n \ge 0\}$. Compute the sufficient bound $p = d^{|V|+1}$ for each, and say why the two values differ.
 
 - **(a)** $S \to 0S1 \mid \varepsilon$
 - **(b)** $S_0 \to AT \mid AB \mid \varepsilon$, $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$
 :::
 
 :::solution
-**Given.** The two grammars; $p = d^{|V|+1}$ with $d$ the longest right-hand side and $|V|$ the number of variables.
+**Given.** For each grammar, use $p = d^{|V|+1}$. There are $|V|$ variables, and $d$ is the smallest number at least 2 that bounds every right-hand side length.
+
+- **(a)** $S \to 0S1 \mid \varepsilon$
+- **(b)** $S_0 \to AT \mid AB \mid \varepsilon$, $S \to AT \mid AB$, $T \to SB$, $A \to 0$, $B \to 1$
 
 **Find.** $p$ for each grammar.
 
-**Method.** Count the variables, find the longest right-hand side, and substitute.
+**Method.** Count the variables. Compare the longest right-hand side length to 2, then substitute the larger value for $d$.
 
 1. **(a) Variables.** $V = \{S\}$, so $|V| = 1$.
 2. **(a) Longest right side.** $0S1$ has 3 symbols, so $d = 3$.
@@ -148,7 +159,7 @@ Both grammars below generate $\{0^n1^n \mid n \ge 0\}$. Compute the pumping cons
 
 **Check.** The lemma for (a) promises a pumpable split of every string of length at least 9. Take $w = 0^51^5$, of length $10 \ge 9$: $u = 0000$, $v = 0$, $x = \varepsilon$, $y = 1$, $z = 1111$ gives $|vxy| = 2 \le 9$, $|vy| = 2 > 0$, and $uv^ixy^iz = 0^{4+i}1^{4+i}$, in the language for every $i \ge 0$.
 
-**Answer.** (a) $p = \mathbf{9}$; (b) $p = \mathbf{64}$. The constant depends on the grammar, not on the language: (b) has more variables, which raises $p$ more than its shorter rules lower it.
+**Answer.** (a) $p = \mathbf{9}$. (b) $p = \mathbf{64}$. The extra variables in (b) raise the exponent enough to outweigh the smaller base.
 :::
 
 ## How to Prove a Language Is Not Context Free {slides:L22-19} {#l22-non-cfl-proofs}
@@ -227,31 +238,43 @@ The bar holds the four blocks of $p$ symbols, with the middle of the string mark
 2. **$vxy$ inside the second half** (the mirror case the slide leaves out). Now the first $2p$ symbols, $0^p1^p$, are unchanged. The first half of $t$ is its first $2p - k/2$ symbols, the start of $0^p1^p$, so it **starts with 0**. The second half begins with the last $k/2$ symbols of that $0^p1^p$, which are 1s, so it **starts with 1**. The halves differ: $t \notin E$.
 3. **$vxy$ across the middle** (the slide's case 3). Since $|vxy| \le p$, it lies inside the second and third blocks, so $t = 0^p1^i0^j1^p$ with $i + j = 2p - k < 2p$. Suppose $t = rr$ for some string $r$. Each half has length at least $\frac{4p - p}{2} > p$, and $t$ starts with $0^p$ and ends with $1^p$, so $r$ starts with $0^p$ and ends with $1^p$. Then where the two copies of $r$ meet, $t$ has $1^p$ followed by $0^p$. But the only place in $t$ where a 1 is followed by a 0 is between $1^i$ and $0^j$, so $i \ge p$ and $j \ge p$, giving $i + j \ge 2p$. That contradicts $i + j < 2p$, so $t \notin E$.
 
-**Check.** Take $p = 2$: $s = 00110011$. With $u = \varepsilon$, $v = 0$, $x = 0$, $y = 1$, $z = 10011$ (position 1, $k = 2$), $t = uxz = 010011$. Its halves are $010$ and $011$: they differ in the last symbol, 0 against 1, as case 1 says.
+**Check.** Take $p = 2$ and $s = 00110011$, which is two copies of $0011$ and has length $8 \ge 2$. In case 1, take $u = 0$, $v = 0$, $x = \varepsilon$, $y = 1$ and $z = 10011$.
+
+- Rejoin the pieces. $uvxyz = 0 \cdot 0 \cdot \varepsilon \cdot 1 \cdot 10011 = 00110011$.
+- Check the window. $|vxy| = 1 + 0 + 1 = 2 \le p$.
+- Check what will be removed. $|vy| = 1 + 1 = 2 > 0$.
+
+Deleting $v$ and $y$ gives $t = uxz = 0 \cdot \varepsilon \cdot 10011 = 010011$, of length $8 - 2 = 6$. Its halves $010$ and $011$ end in different symbols, so $t \notin E$.
 
 **Answer.** Every decomposition of $0^p1^p0^p1^p$ leaves $E$ at $i = 0$, so $E$ is **not context free**.
 
 ### Example: $a^ib^jc^k$ with $i \le j \le k$ {slides:L22-24} {#l22-aibjck}
 
-Here the counts need not be equal, only ordered, so the right choice of $i$ depends on the case. [Slide 24](#slide:L22-24) shows that $L_2 = \{a^ib^jc^k \mid i \le j \le k\}$ is not a CFL (the slide's title leaves out "is not a CFL"; this is Sipser's Example 2.36).
+Here the counts must be ordered, so the pumping exponent depends on the case. [Slide 24](#slide:L22-24) shows that $L_2 = \{a^ib^jc^k \mid i \le j \le k\}$ is not a CFL. The slide's title leaves out "is not a CFL". This is Sipser's Example 2.36.
 
 **Given.** $L_2$, assumed context free with constant $p$; the string $s = a^pb^pc^p \in L_2$.
 
-**Find.** For each decomposition, an exponent that leaves $L_2$.
+**Find.** For each decomposition, a pumping exponent $r$ that gives $uv^rxy^rz \notin L_2$. Slide 24 writes this exponent as $i$. Here $i$, $j$ and $k$ count the a's, b's and c's.
 
 **Method.** As for $a^nb^nc^n$, $vxy$ cannot contain both an a and a c, because $|vxy| \le p$. So $v$ and $y$ together hold letters from one block or from two neighbouring blocks. Pump up when the left-hand counts grow too much, and pump down when a right-hand count falls.
 
-1. **Case 1: $v$ and $y$ hold only a's.** Take $i = 2$: $uv^2xy^2z$ has more than $p$ a's and $p$ b's, so $i > j$: not in $L_2$.
-2. **Case 2: only b's.** Take $i = 2$: more than $p$ b's and $p$ c's, so $j > k$: not in $L_2$.
-3. **Case 3: only c's.** Take $i = 0$: fewer than $p$ c's and $p$ b's, so $k < j$: not in $L_2$.
-4. **Case 4: a's and b's, at least one of each in $vy$.** Take $i = 2$: the b's grow beyond $p$, so $j > p = k$. Not in $L_2$.
-5. **Case 5: b's and c's, at least one of each in $vy$.** Take $i = 0$: the b's drop below $p$ while there are still $p$ a's, so $j < p = i$. Not in $L_2$.
+1. **Case 1.** If $vy$ holds only a's, take $r = 2$. The a's grow beyond $p$ while the b's stay at $p$, so $i > j$.
+2. **Case 2.** If $vy$ holds only b's, take $r = 2$. The b's grow beyond $p$ while the c's stay at $p$, so $j > k$.
+3. **Case 3.** If $vy$ holds only c's, take $r = 0$. The c's drop below $p$ while the b's stay at $p$, so $j > k$.
+4. **Case 4.** If $vy$ holds both a's and b's, take $r = 2$. The b's grow beyond $p$ while the c's stay at $p$, so $j > k$.
+5. **Case 5.** If $vy$ holds both b's and c's, take $r = 0$. The b's drop below $p$ while the a's stay at $p$, so $i > j$.
 
 If $v$ or $y$ contains two different letters, pumping up also breaks the order of the blocks, which only helps.
 
-**Check.** Take $p = 2$, $s = aabbcc$, and the case-5 decomposition $u = aa$, $v = b$, $x = b$, $y = c$, $z = c$. Then $uxz = aa \cdot b \cdot c = aabc$, with $i = 2$, $j = 1$: $2 \le 1$ fails, so not in $L_2$.
+**Check.** Take $p = 2$ and $s = aabbcc$, which has $i = j = k = 2$ and length $6 \ge 2$. In case 5, take $u = aab$, $v = b$, $x = \varepsilon$, $y = c$ and $z = c$.
 
-**Answer.** Every decomposition leaves $L_2$ at $i = 0$ or $i = 2$, so $L_2$ is **not context free**.
+- Rejoin the pieces. $uvxyz = aab \cdot b \cdot \varepsilon \cdot c \cdot c = aabbcc$.
+- Check the window. $|vxy| = 1 + 0 + 1 = 2 \le p$.
+- Check what will be removed. $|vy| = 1 + 1 = 2 > 0$.
+
+Deleting $v$ and $y$ gives $uxz = aab \cdot \varepsilon \cdot c = aabc$, of length $6 - 2 = 4$. It has two a's and one b, so $i = 2 > 1 = j$ and $uxz \notin L_2$.
+
+**Answer.** Every decomposition leaves $L_2$ at $r = 0$ or $r = 2$, so $L_2$ is **not context free**.
 
 :::pitfall Three mistakes in pumping proofs
 - **Choosing the decomposition yourself.** "Let $v = a$ and $y = b$" proves nothing: the lemma promises only that some decomposition exists, and it may be another one. The proof must break every decomposition.
@@ -281,7 +304,13 @@ From Slide L22-25, problem (a): prove that $L_1 = \{a^nb^mc^nd^m \mid n, m \ge 0
 
 Since $|vy| \ge 1$, $vy$ contains some letter, so one of the four cases applies. Removing letters never breaks the order of the blocks, so in each case the only defect is a count.
 
-**Check.** With $p = 2$: $s = aabbccdd$, $u = a$, $v = a$, $x = b$, $y = b$, $z = ccdd$. Case 1 applies: $uxz = a \cdot b \cdot ccdd = abccdd$, with 1 a against 2 c's, so it is not in $L_1$.
+**Check.** Take $p = 2$ and $s = aabbccdd$, which has $n = m = 2$ and length $8 \ge 2$. In case 1, take $u = a$, $v = a$, $x = \varepsilon$, $y = b$ and $z = bccdd$.
+
+- Rejoin the pieces. $uvxyz = a \cdot a \cdot \varepsilon \cdot b \cdot bccdd = aabbccdd$.
+- Check the window. $|vxy| = 1 + 0 + 1 = 2 \le p$.
+- Check what will be removed. $|vy| = 1 + 1 = 2 > 0$.
+
+Deleting $v$ and $y$ gives $uxz = a \cdot \varepsilon \cdot bccdd = abccdd$, of length $8 - 2 = 6$. One a and two c's fail the equal-count condition, so $uxz \notin L_1$.
 
 **Answer.** Every decomposition of $a^pb^pc^pd^p$ leaves $L_1$ at $i = 0$, so $L_1$ is **not context free**.
 :::
@@ -428,7 +457,7 @@ Prove that $Q = \{a^{n^2} \mid n \ge 0\}$, the strings of a's whose length is a 
 :::recap The lemma {#l22-rev-lemma}
 - Every long string of a CFL can be written $uvxyz$ with ==$\lvert vxy \rvert \le p$==, ==$\lvert vy \rvert > 0$== and $uv^ixy^iz \in L$ for ==every $i \ge 0$==. [Lemma](#l22-cfl-pumping-lemma)
 - Unlike the regular lemma, ==two pieces==, $v$ and $y$, are pumped together. [Recap](#l22-recap)
-- The constant $p$ is ==$d^{\lvert V \rvert + 1}$==, with $d$ the ==longest right-hand side==; in CNF $p = 2^{\lvert V \rvert + 1}$. [Constant](#l22-pumping-constant)
+- One sufficient bound is ==$p = d^{\lvert V \rvert + 1}$==. Use the larger of ==2 and the longest right-hand side length== for $d$. [Constant](#l22-pumping-constant)
 - The proof finds a variable $R$ repeated on a long path, by the ==pigeonhole principle==. [Proof](#l22-proof)
 - $P_1$ in place of $P_2$ gives ==$uxz$==; $P_2$ in place of $P_1$ gives ==$uv^2xy^2z$==. [Proof](#l22-proof)
 :::
@@ -444,9 +473,9 @@ Prove that $Q = \{a^{n^2} \mid n \ge 0\}$, the strings of a's whose length is a 
 | Term | Also written as | Defined at | Card text |
 | :- | :- | :- | :- |
 | pumping lemma for context-free languages | pumping lemma for CFLs; CFL pumping lemma | #l22-cfl-pumping-lemma | Every long string of a CFL splits as $uvxyz$ with $\lvert vxy \rvert \le p$, $\lvert vy \rvert > 0$ and $uv^ixy^iz$ in the language for every $i \ge 0$. |
-| pumping constant | | #l22-cfl-pumping-lemma | The number $p$ of the pumping lemma; strings at least this long can be pumped. From a grammar, $p = d^{\lvert V \rvert + 1}$. |
+| pumping constant | | #l22-cfl-pumping-lemma | Strings of the language of length at least $p$ can be pumped. One sufficient bound is $d^{\lvert V \rvert + 1}$, with $d$ the larger of 2 and the longest right-hand side length. |
 | smallest parse tree | | #l22-proof | A parse tree of a string with the fewest nodes; the proof uses it to show $\lvert vy \rvert > 0$. |
-| maximum degree | | #l22-proof | The largest number of children of any node in a tree; in CNF it is 2. |
+| maximum degree | | #l22-proof | The largest number of children of any node in a tree. In CNF a parse tree has maximum degree at most 2. |
 | pigeonhole principle | PHP | #l22-proof | If more items than boxes are placed, some box gets two items. |
 | pump down | | #l22-proof | Taking $i = 0$: removing $v$ and $y$, giving $uxz$. |
 | pump up | | #l22-proof | Taking $i \ge 2$: repeating $v$ and $y$, giving $uv^ixy^iz$. |

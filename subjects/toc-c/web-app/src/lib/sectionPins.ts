@@ -60,7 +60,7 @@ import {
   togglesPanel,
   visibleShare,
 } from './sectionPinsCore';
-import type { Extent, StretchBox } from './sectionPinsCore';
+import type { Extent, SectionPinMode, StretchBox } from './sectionPinsCore';
 
 export { HAS_PIN_STRETCHES };
 
@@ -102,7 +102,9 @@ export function wideEnough(): boolean {
   return (document.documentElement.clientWidth || window.innerWidth) >= MIN_WIDTH;
 }
 
-// the Aa row shows only on a page with stretches and a wide window
+export const SECTION_PIN_WIDTH_MESSAGE = `Diagrams beside the text need a window at least ${MIN_WIDTH} px wide.`;
+
+// Help and Aa update as the window crosses the side panel breakpoint.
 const wideStore = createStore<{ wide: boolean }>({ wide: wideEnough() });
 if (typeof window !== 'undefined' && HAS_PIN_STRETCHES) {
   window.addEventListener(
@@ -115,15 +117,14 @@ if (typeof window !== 'undefined' && HAS_PIN_STRETCHES) {
   );
 }
 
-/** The "Diagrams beside the text" row of the Aa panel is shown. */
-export function useSecPinsRow(): boolean {
-  const wide = useStore(wideStore, (s) => s.wide);
-  return HAS_PIN_STRETCHES && wide;
+export function useSectionPinsWide(): boolean {
+  return useStore(wideStore, (s) => s.wide);
 }
 
-/** The Aa panel switch: the feature on or off for the whole course. */
-export function toggleSecPins(): void {
-  settings.set({ secPins: !settings.get().secPins });
+const WRITER_STRETCHES = PIN_STRETCHES.filter((s) => s.origin === 'writer');
+
+export function stretchesForMode(mode: SectionPinMode) {
+  return mode === 'off' ? [] : mode === 'writer' ? WRITER_STRETCHES : PIN_STRETCHES;
 }
 
 /* -------------------------------------------------------- reader actions */
@@ -182,11 +183,15 @@ export function showSectionPinAgain(): void {
 /** Option H and h: hide the diagram beside this passage, or show it again. */
 export function toggleSectionPinHidden(): void {
   if (!HAS_PIN_STRETCHES) return;
-  if (!settings.get().secPins) {
+  if (!wideEnough()) {
+    toast(SECTION_PIN_WIDTH_MESSAGE);
+    return;
+  }
+  if (settings.get().secPins === 'off') {
     toast(`Diagrams beside the text are off. Aa turns them on`, 4000);
     return;
   }
-  if (sectionPin.get().stretch < 0 || !wideEnough() || ui.get().view !== 'notes') {
+  if (sectionPin.get().stretch < 0 || ui.get().view !== 'notes') {
     toast('No diagram goes with this passage');
     return;
   }
@@ -206,9 +211,10 @@ const view = { extents: [] as Extent[], line: 0, committed: -1, seen: null as bo
 function installProbe(): void {
   (window as unknown as { __sectionPinsProbe?: () => unknown }).__sectionPinsProbe = () => ({
     state: { ...sectionPin.get() },
-    on: settings.get().secPins,
+    on: settings.get().secPins !== 'off',
+    mode: settings.get().secPins,
     wide: wideEnough(),
-    stretches: PIN_STRETCHES.map((s) => ({ i: s.i, fig: s.fig, first: s.first, last: s.last, chain: s.chain, own: s.own, secId: s.secId, lead: s.lead ? s.before : '', after: s.after })),
+    stretches: PIN_STRETCHES.map((s) => ({ i: s.i, fig: s.fig, first: s.first, last: s.last, chain: s.chain, own: s.own, secId: s.secId, origin: s.origin, evidence: s.evidence, lead: s.lead ? s.before : '', after: s.after })),
     extents: view.extents.map((e) => ({ ...e })),
     line: view.line,
     committed: view.committed,
@@ -310,7 +316,7 @@ function install(): () => void {
     // above it, to the top of the element after it; neighbours touch
     // (sectionPinsCore.ts extentsOf, checks 99 and 105)
     const boxes: StretchBox[] = [];
-    for (const s of PIN_STRETCHES) {
+    for (const s of stretchesForMode(settings.get().secPins)) {
       const a = rectOf(s.first);
       if (!a) continue;
       const b = s.last === s.first ? a : rectOf(s.last) || a;
@@ -391,7 +397,7 @@ function install(): () => void {
     force = false;
     const st = sectionPin.get();
     const notes = ui.get().view === 'notes';
-    const on = settings.get().secPins;
+    const on = settings.get().secPins !== 'off';
     const wide = wideEnough();
     if (!notes || !on || !wide) {
       // leaving Notes: gone at once with no motion; the switch off or a narrow window: gone at once
@@ -525,12 +531,12 @@ function install(): () => void {
     if (art) ro.observe(art);
   }
 
-  let prevOn = settings.get().secPins;
+  let prevMode = settings.get().secPins;
   const unsubSettings = settings.subscribe(() => {
-    const on = settings.get().secPins;
-    if (on !== prevOn) {
-      prevOn = on;
-      if (on) lastWasActive = false; // switched on: a fresh look
+    const mode = settings.get().secPins;
+    if (mode !== prevMode) {
+      prevMode = mode;
+      lastWasActive = false;
       relayout();
     }
   });

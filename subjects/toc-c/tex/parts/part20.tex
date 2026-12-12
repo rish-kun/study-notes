@@ -224,6 +224,35 @@
 \end{tikzpicture}
 \end{diagram}
 
+\begin{diagram}{tm1-ab2n-machine}{The machine for $\{a^nb^{2n} \mid n \ge 1\}$, with the path from B through F to C marked in blue.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.75cm, inner sep=0pt},
+  acc/.style={st, double, double distance=1.2pt},
+  ed/.style={->, ink, line width=0.7pt},
+  ea/.style={->, accent, line width=0.8pt},
+  lb/.style={font=\sffamily\small, inner sep=1pt}]
+  \node[st] (A) at (0,0) {A};
+  \node[st] (B) at (2.5,0) {B};
+  \node[st, draw=accent, fill=accentlight] (F) at (5,0) {F};
+  \node[st] (C) at (7.5,0) {C};
+  \node[st] (D) at (0,1.9) {D};
+  \node[acc] (E) at (0,3.8) {E};
+  \draw[ed] (-1,0) -- (A);
+  \draw[ed] (A) -- node[lb, above] {a, X, R} (B);
+  \draw[ea] (B) -- node[lb, above, accent] {b, Y, R} (F);
+  \draw[ea] (F) -- node[lb, above, accent] {b, Y, L} (C);
+  \draw[ed] (B) to[out=60, in=120, looseness=6] (B);
+  \node[lb, align=center] at (2.5,1.45) {a, a, R\\Y, Y, R};
+  \draw[ed] (C) to[out=60, in=120, looseness=6] (C);
+  \node[lb, align=center] at (7.5,1.45) {a, a, L\\Y, Y, L};
+  \draw[ed, rounded corners=2pt] (C.south) -- (7.5,-1.0)
+    -- node[lb, below] {X, X, R} (0,-1.0) -- (A.south);
+  \draw[ed] (A) -- node[lb, right] {Y, Y, R} (D);
+  \draw[ed] (D) to[out=150, in=210, looseness=6] node[lb, left=3pt] {Y, Y, R} (D);
+  \draw[ed] (D) -- node[lb, right] {$\sqcup$, $\sqcup$, R} (E);
+\end{tikzpicture}
+\end{diagram}
+
 \begin{diagram}{tm1-outcomes}{The three ways a run of a TM can end (accept, reject, loop), what a halting TM allows, and the two classes of languages defined from them.}
 \begin{tikzpicture}[font=\sffamily\small, >=Stealth,
   box/.style={draw=ink, line width=0.7pt, rounded corners=3pt, inner sep=5pt, align=center}]

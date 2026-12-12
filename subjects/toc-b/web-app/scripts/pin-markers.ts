@@ -1,6 +1,6 @@
 // Pin markers: the rules FP1 to FP8 (figure pins), beside the slide rules S1
-// to S10 (subjects/comparc-a/ratings/section-pins/SPEC.md, section 7). Pure:
-// text in, problems out; no file system, no project. scripts/check-content.ts
+// to S10 (subjects/comparc-a/ratings/section-pins/SPEC.md, section 7).
+// The model and checks take text as input. scripts/check-content.ts
 // calls checkPinMarkers() on the part files in the order of config.parts and
 // prints each line with its rule id; scripts/publish.ts --qa-facts calls
 // pinFacts(); scripts/pin-markers.check.ts tests every rule.
@@ -21,20 +21,24 @@
 // FP4  the figure comes after the end of the stretch (error)
 // FP5  fewer than 3 pinned blocks and under 120 words (warning)
 // FP6  a figure from outside the stretch not named ({{fig:id}} or
-//      ](#fig:id)) in its first three blocks (warning)
+//      ](#fig:id), optionally with a slider query) in its first three blocks (warning)
 // FP7  more than 8 stretches in one part file, or a stretch of more than 30
 //      top level blocks (warning)
-// FP8  a marker that changes nothing: {pin:none} with no figure in force, or
+// FP8  a marker that changes nothing: {pin:none} with no writer or automatic pin to stop, or
 //      the id already in force (warning)
 // FP2 to FP8 run on the parsed blocks (parseMarkdown carries `pin`) and on
 // buildPinStretches, over every part file at once (a stretch may keep a
 // figure of an earlier part file). Their line numbers come from the raw scan:
 // the n-th marker of the scan that applies is the n-th block that carries a
-// pin. A file with an FP1 error skips its other FP rules. Every rule is
-// dormant while no part file contains "{pin:".
+// pin. A file with an FP1 error skips its other FP rules.
+// Run this file directly for counts and suggestions for the active project.
 
-import { buildPinStretches, parseMarkdown, plainBlocks, slugify } from '../src/lib/parser.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { buildPinStretches, isPinBodyBlock, parseMarkdown, PIN_MIN_BLOCKS, PIN_MIN_WORDS, plainBlocks, slugify } from '../src/lib/parser.ts';
 import type { Block, PinItem, PinMarkInfo, PinStretch } from '../src/lib/parser.ts';
+import { estimatePinFigureHeight, graphFigureSize, svgFigureSize } from '../src/lib/figureSize.ts';
+import type { FigureSize } from '../src/lib/figureSize.ts';
 
 export interface PinProblem {
   file: string;
@@ -49,8 +53,6 @@ export interface PinFile {
   text: string;
 }
 
-const MIN_BLOCKS = 3;
-const MIN_WORDS = 120;
 const MAX_STRETCHES = 8;
 const MAX_BLOCKS = 30;
 const NAME_WITHIN = 3;
@@ -273,6 +275,17 @@ export function scanPinLines(file: string, text: string): Scan {
 
 /* ------------------------------------------------------------ the model */
 
+// undefined means missing. null means the diagram exists without usable dimensions.
+type DiagramSize = (id: string) => FigureSize | null | undefined;
+
+export function pinDiagramSizes(content: string): DiagramSize {
+  return (id) => {
+    if (!/^[a-z][a-z0-9-]*$/.test(id)) return undefined;
+    const file = path.join(content, 'diagrams', `${id}.svg`);
+    return fs.existsSync(file) ? svgFigureSize(fs.readFileSync(file, 'utf8')) : undefined;
+  };
+}
+
 const NO_ELEMENT = new Set<Block['t']>(['meta', 'terms', 'hr']);
 
 export interface PinModel {
@@ -280,12 +293,14 @@ export interface PinModel {
   fileOf: string[]; // per item
   blockOf: (Block | null)[]; // per item: the block (null for a group heading made up for content before any "#")
   headOf: string[]; // per item: the id of the nearest heading at or above it ("##", "###" or "#")
+  drawable: ReadonlySet<string>;
   result: ReturnType<typeof buildPinStretches>;
 }
 
 /** The top level elements of the page from its part files, grouped as content.ts groups them, and the stretches over them. */
-export function pinModel(files: PinFile[]): PinModel {
+export function pinModel(files: PinFile[], diagramSize?: DiagramSize): PinModel {
   const items: PinItem[] = [];
+  const drawable = new Set<string>();
   const fileOf: string[] = [];
   const blockOf: (Block | null)[] = [];
   const headOf: string[] = [];
@@ -297,19 +312,26 @@ export function pinModel(files: PinFile[]): PinModel {
     used.add(id);
     return id;
   };
+  const parts = files.map(({ file, text }) => ({ file, blocks: parseMarkdown(text) }));
+  for (const { blocks } of parts) for (const b of blocks) {
+    if (!b.aid) continue;
+    if (used.has(b.aid)) delete b.aid;
+    else used.add(b.aid);
+  }
   let chapter = '';
   let section = '';
   let head = '';
   let nb = 0;
+  let carry: string | undefined;
+  const widgetCount = new Map<string, number>();
   const push = (file: string, b: Block | null, it: PinItem) => {
-    items.push(it);
+    items.push({ ...it, part: file });
     fileOf.push(file);
     blockOf.push(b);
     headOf.push(head);
   };
-  for (const { file, text } of files) {
-    let carry: string | undefined;
-    for (const b of parseMarkdown(text)) {
+  for (const { file, blocks } of parts) {
+    for (const b of blocks) {
       if (b.t === 'terms') {
         if (b.pin !== undefined) carry = b.pin; // content.ts passes it to the next block
         continue;
@@ -319,7 +341,7 @@ export function pinModel(files: PinFile[]): PinModel {
         carry = undefined;
       }
       if (b.t === 'heading' && b.level <= 2) {
-        const id = uid(b.aid || slugify(b.text));
+        const id = b.aid || uid(slugify(b.text));
         if (b.level === 1) {
           chapter = id;
           section = '';
@@ -328,7 +350,7 @@ export function pinModel(files: PinFile[]): PinModel {
           section = id;
         }
         head = id;
-        push(file, b, { id, secId: id, shown: true, level: b.level, pin: b.pin });
+        push(file, b, { id, secId: id, shown: true, level: b.level, pin: b.level === 2 ? b.pin : undefined });
         continue;
       }
       if (!chapter) {
@@ -336,8 +358,24 @@ export function pinModel(files: PinFile[]): PinModel {
         head = chapter;
         push(file, null, { id: chapter, secId: chapter, shown: true, level: 1 });
       }
-      const id = b.t === 'heading' ? uid(b.aid || slugify(b.text)) : uid(b.aid || `b${++nb}`);
+      let id = b.aid || `b${++nb}`;
+      if (b.t === 'heading') id = b.aid || uid(slugify(b.text));
+      if (b.t === 'widget') {
+        const n = (widgetCount.get(b.widget) ?? 0) + 1;
+        widgetCount.set(b.widget, n);
+        id = `widget-${b.widget}${n === 1 ? '' : `-${n}`}`;
+      }
       if (b.t === 'heading') head = id;
+      let figureHeight: number | undefined;
+      if (b.t === 'figure') {
+        const size = b.graph
+          ? (b.graph.src.trim() ? graphFigureSize(b.graph.src) : undefined)
+          : (diagramSize ? diagramSize(b.id) : null);
+        if (size !== undefined) {
+          drawable.add(b.id);
+          figureHeight = estimatePinFigureHeight(size);
+        }
+      }
       push(file, b, {
         id,
         secId: section || chapter,
@@ -345,10 +383,12 @@ export function pinModel(files: PinFile[]): PinModel {
         level: b.t === 'heading' ? 3 : undefined,
         pin: b.pin,
         fig: b.t === 'figure' ? b.id : undefined,
+        figureHeight,
+        block: b,
       });
     }
   }
-  return { items, fileOf, blockOf, headOf, result: buildPinStretches(items) };
+  return { items, fileOf, blockOf, headOf, drawable, result: buildPinStretches(items, (id) => drawable.has(id)) };
 }
 
 // words of a block for FP5, with a question's solution (one long question
@@ -359,27 +399,102 @@ function wordsOf(b: Block | null): number {
   return t.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 }
 
-// the block names the figure: {{fig:id}} or a link to #fig:id
-function names(b: Block | null, fig: string): boolean {
-  if (!b) return false;
-  const j = JSON.stringify(b);
-  return j.includes(`"kind":"fig","id":"${fig}"`) || j.includes(`"href":"#fig:${fig}"`);
+// A prose estimate for three screens, since the writer's checker has no layout.
+const FAR_WORDS = 600;
+const IMPLICIT_REUSE = /\b(?:(?:this|that|the same|the earlier|the preceding) (?:figure|diagram|graph|machine|datapath|tree|circuit)|the (?:figure|diagram|graph|machine|datapath|tree|circuit) (?:above|earlier))\b/i;
+
+function pinStats({ items, drawable, result }: PinModel) {
+  const counts = { writer: 0, 'auto-ref': 0, 'auto-trailing': 0 };
+  for (const stretch of result.stretches) counts[stretch.origin]++;
+  let body = 0;
+  let covered = 0;
+  for (const item of items) {
+    if (!item.shown || !isPinBodyBlock(item.block)) continue;
+    body++;
+    if (result.stretchOf[item.id] !== undefined) covered++;
+  }
+  const figureCount = drawable.size;
+  const pct = body ? (100 * covered / body).toFixed(1) : '0.0';
+  const stretches = (count: number, origin: string) => `${count} ${origin} stretch${count === 1 ? '' : 'es'}`;
+  const summary = [
+    `${figureCount} figure${figureCount === 1 ? '' : 's'}`,
+    stretches(counts.writer, 'writer'),
+    stretches(counts['auto-ref'], 'auto-ref'),
+    stretches(counts['auto-trailing'], 'auto-trailing'),
+    `${covered}/${body} body blocks covered (${pct}%)`,
+  ].join(', ');
+  return { summary, counts, figureCount, body, covered };
+}
+
+function writerWorkList({ items, fileOf, blockOf, headOf, drawable, result }: PinModel): string[] {
+  const advice: string[] = [];
+  const seen = new Set<string>();
+  const figures = new Map<string, { heading: string; words: number }>();
+  let words = 0;
+  let nearby = '';
+  for (const [k, item] of items.entries()) {
+    const block = blockOf[k];
+    const heading = headOf[k];
+    if (item.level === 1) nearby = '';
+    if (item.fig && drawable.has(item.fig)) {
+      figures.set(item.fig, { heading, words });
+      nearby = item.fig;
+    }
+    if (!item.shown || !block || item.level) continue;
+
+    const refs = result.references[k];
+    if (refs.length === 1) nearby = refs[0];
+    else if (refs.length > 1) nearby = '';
+
+    const prose = block.t === 'p' || block.t === 'list' || block.t === 'steps' || block.t === 'qa' || block.t === 'table' ||
+      (block.t === 'callout' && block.kind !== 'explain');
+    if (!prose) continue;
+    const copy = plainBlocks([block]).replace(/\s+/g, ' ').trim();
+    const at = words;
+    words += copy.split(/\s+/).length;
+    if (result.explicitSuppression[k] || result.stretchOf[item.id] !== undefined) continue;
+
+    const linked = refs.length === 1;
+    const fig = linked || (!refs.length && IMPLICIT_REUSE.test(copy)) ? nearby : '';
+    const drawn = figures.get(fig);
+    const key = `${heading}:${fig}`;
+    if (drawn && (heading !== drawn.heading || at - drawn.words >= FAR_WORDS) && !seen.has(key)) {
+      seen.add(key);
+      const hint = linked ? 'Check whether the figure is needed through the passage' : 'Check the intended figure, then link it or add a writer pin';
+      advice.push(`${fileOf[k]} #${heading} (#${item.id}): ${fig}${linked ? '' : ' (possible unlinked reuse)'}. "${copy.slice(0, 115)}" ${hint}.`);
+    }
+  }
+  return advice;
 }
 
 /* ------------------------------------------------------------ the rules */
 
-/** FP1 to FP8 over the part files, in the order of config.parts. Dormant (no problems) while no file contains "{pin:". */
-export function checkPinMarkers(files: PinFile[]): { problems: PinProblem[]; markers: number; stretches: number } {
+/** Writer rules, stretch counts and optional advice in config.parts order. */
+export function checkPinMarkers(files: PinFile[], diagramSize?: DiagramSize) {
   const scans = files.map((f) => scanPinLines(f.file, f.text));
   const markers = scans.reduce((n, s) => n + s.occurrences, 0);
-  if (!markers) return { problems: [], markers: 0, stretches: 0 };
   const problems: PinProblem[] = scans.flatMap((s) => s.problems);
-  const model = pinModel(files);
-  const { items, fileOf, blockOf, result } = model;
+  const model = pinModel(files, diagramSize);
+  const { items, fileOf, blockOf, drawable, result } = model;
   const { stretches, marks, forward, empty } = result;
   const forwardAt = new Set(forward.map((f) => f.at));
   const emptyAt = new Set(empty.map((a) => a));
   const isHeading = (k: number) => !!items[k].level;
+  const indexOf = new Map(items.map((it, k) => [it.id, k] as const));
+  const writerStretches = stretches.filter((s) => s.origin === 'writer');
+  const optionalStops = marks.filter((m) => m.kind === 'none' && !m.inForce);
+  const stopAt = new Set(optionalStops.map((m) => m.item));
+  const withoutStops = optionalStops.length
+    ? buildPinStretches(items.map((it, k) => stopAt.has(k) ? { ...it, pin: undefined } : it), (id) => drawable.has(id))
+    : null;
+  const suppressedBy = new Set<number>();
+  for (const span of withoutStops?.stretches ?? []) {
+    if (span.origin === 'writer') continue;
+    for (const id of span.ids) {
+      const j = result.scopeOf[indexOf.get(id)!];
+      if (j !== undefined) suppressedBy.add(marks[j].item);
+    }
+  }
 
   files.forEach((f, fi) => {
     const scan = scans[fi];
@@ -397,45 +512,49 @@ export function checkPinMarkers(files: PinFile[]): { problems: PinProblem[]; mar
       else if (m.kind === 'fig' && (emptyAt.has(m.at) || !m.blocks)) {
         add(line, 'FP3', 'error', `{pin:${m.pin}} keeps nothing: a heading follows at once, or the figure is the last block of its own stretch`);
       }
-      if (m.kind === 'none' && !m.inForce) add(line, 'FP8', 'warn', '{pin:none} where no figure is in force changes nothing');
+      if (m.kind === 'none' && !m.inForce && !suppressedBy.has(m.item)) add(line, 'FP8', 'warn', '{pin:none} where no figure is in force changes nothing');
       else if (m.kind === 'fig' && m.inForce === m.pin) add(line, 'FP8', 'warn', `{pin:${m.pin}} is already in force here and changes nothing`);
     }
     // the stretches that start in this file, each with the line of the marker that made it
-    const own = stretches.filter((s) => fileOf[items.findIndex((it) => it.id === s.first)] === f.file);
+    const own = writerStretches.filter((s) => fileOf[indexOf.get(s.first)!] === f.file);
     const lineOfStretch = (s: PinStretch) => {
       const m = mine.find((x) => x.stretches.includes(s.i));
       return m ? lineOf(m) : 0;
     };
-    const indexOf = new Map(items.map((it, k) => [it.id, k] as const));
     for (const s of own) {
       const ks = s.ids.map((id) => indexOf.get(id)!);
       const body = ks.filter((k) => !isHeading(k));
       if (!body.length) continue; // only headings: FP3 above
       const words = ks.reduce((n, k) => n + wordsOf(blockOf[k]), 0);
-      if (body.length < MIN_BLOCKS && words < MIN_WORDS) {
+      if (body.length < PIN_MIN_BLOCKS && words < PIN_MIN_WORDS) {
         add(lineOfStretch(s), 'FP5', 'warn', `the stretch of ${s.fig} has ${body.length} block(s) and ${words} words: too short to hold a figure beside (a pin that flashes by)`);
       }
-      if (!s.own && !body.slice(0, NAME_WITHIN).some((k) => names(blockOf[k], s.fig))) {
+      if (!s.own && !body.slice(0, NAME_WITHIN).some((k) => result.references[k].includes(s.fig))) {
         add(lineOfStretch(s), 'FP6', 'warn', `the stretch keeps ${s.fig} from outside it but does not name it ({{fig:${s.fig}}}) in its first ${NAME_WITHIN} blocks; say what to look at this time`);
       }
       if (s.ids.length > MAX_BLOCKS) add(lineOfStretch(s), 'FP7', 'warn', `the stretch of ${s.fig} runs over ${s.ids.length} top level blocks (more than ${MAX_BLOCKS}); end it where the text stops reading the figure`);
     }
     if (own.length > MAX_STRETCHES) add(lineOfStretch(own[MAX_STRETCHES]), 'FP7', 'warn', `${own.length} stretches in ${f.file} (more than ${MAX_STRETCHES}): pin a figure only where a passage keeps reading it`);
   });
-  return { problems, markers, stretches: stretches.length };
+  return {
+    problems, markers, stretches: stretches.length,
+    writer: writerStretches.length, auto: stretches.length - writerStretches.length,
+    ...pinStats(model), workList: writerWorkList(model),
+  };
 }
 
 /* ------------------------------------------------------------ qa facts */
 
 /**
  * The section pin line of publish.ts --qa-facts (SPEC 9.4): the stretches of
- * the browser checks, by the heading they sit under. null when the page has
- * no stretch.
+ * the browser checks, by heading, with bounds of representative auto stretches.
  */
-export function pinFacts(files: PinFile[]): string | null {
-  const { items, fileOf, headOf, result } = pinModel(files);
+export function pinFacts(files: PinFile[], diagramSize?: DiagramSize): string {
+  const model = pinModel(files, diagramSize);
+  const { items, fileOf, headOf, blockOf, result } = model;
   const S = result.stretches;
-  if (!S.length) return null;
+  const { summary } = pinStats(model);
+  if (!S.length) return `${summary}. (Checks 97 to 120 use the section pin fixture.)`;
   const at = new Map(items.map((it, k) => [it.id, k] as const));
   const figAt = new Map<string, number>();
   items.forEach((it, k) => {
@@ -445,24 +564,54 @@ export function pinFacts(files: PinFile[]): string | null {
   const parts: string[] = [];
   const own = S.find((s) => s.own);
   if (own) parts.push(`<ownpin> ${own.fig} under #${under(own)} (figure in its own section)`);
-  const far = S.find((s) => {
-    const fk = figAt.get(s.fig)!;
-    return !s.own && items[fk].secId !== s.secId && fileOf[fk] === fileOf[at.get(s.first)!];
-  });
+  const far = S.find((s) => s.origin === 'writer' && (
+    !s.own && items[figAt.get(s.fig)!].secId !== s.secId && fileOf[figAt.get(s.fig)!] === fileOf[at.get(s.first)!]
+  ));
   if (far) parts.push(`<farpin> ${far.fig} under #${under(far)} (figure from an earlier section)`);
-  const adj = S.find((s, k) => k + 1 < S.length && S[k + 1].adj && S[k + 1].fig !== s.fig);
+  const adj = S.find((s, k) => s.origin === 'writer' && S[k + 1]?.origin === 'writer' && S[k + 1].adj && S[k + 1].fig !== s.fig);
   if (adj) {
     const nx = S[adj.i + 1];
     parts.push(`<adjpins> #${under(adj)} (${adj.fig}) then #${under(nx)} (${nx.fig})`);
   }
-  const chain = S.find((s, k) => k + 1 < S.length && S[k + 1].chain === s.chain && s.chain === s.i);
+  const chain = S.find((s, k) => s.origin === 'writer' && S[k + 1]?.origin === 'writer' && S[k + 1].chain === s.chain && s.chain === s.i);
   if (chain) {
-    const rest = S.filter((s) => s.chain === chain.i && s.i !== chain.i).map((s) => `#${under(s)}`);
+    const rest = S.filter((s) => s.origin === 'writer' && s.chain === chain.i && s.i !== chain.i).map((s) => `#${under(s)}`);
     parts.push(`<chain> #${under(chain)} and ${rest.join(', ')} (${chain.fig})`);
   }
   const other = S.find((s) => fileOf[figAt.get(s.fig)!] !== fileOf[at.get(s.first)!]);
   if (other) parts.push(`other part: ${other.fig} under #${under(other)}`);
   const missing = ['<ownpin>', '<farpin>', '<adjpins>', '<chain>'].filter((t) => !parts.some((p) => p.startsWith(t)));
   const tail = missing.length ? `; none for ${missing.join(', ')} (those checks run on the section pin fixture)` : '';
-  return `${S.length} stretches. ${parts.join('; ')}${tail}`;
+  const excerpt = (id: string) => {
+    const block = blockOf[at.get(id)!];
+    return block ? plainBlocks([block]).replace(/\s+/g, ' ').trim().slice(0, 88) : '';
+  };
+  const samples = [
+    ...S.filter((s) => s.origin === 'auto-ref').slice(0, 5),
+    ...S.filter((s) => s.origin === 'auto-trailing').slice(0, 5),
+  ];
+  const auto = samples.map((s) => {
+    const range = s.first === s.last
+      ? `#${s.first} "${excerpt(s.first)}" (one block)`
+      : `#${s.first} "${excerpt(s.first)}" to #${s.last} "${excerpt(s.last)}"`;
+    const label = s.origin === 'auto-trailing' ? 'auto-trailing' : 'autopin';
+    return `<${label}> ${s.fig} under #${under(s)} (${fileOf[at.get(s.first)!]}): ${range}`;
+  });
+  return [summary + '.', parts.length ? parts.join('; ') + tail : tail.replace(/^; /, ''), ...auto].filter(Boolean).join('\nqa    ');
+}
+
+if (import.meta.main) {
+  const { projectEnv: env } = await import('./active-project.ts');
+  const files = env.config.parts.flatMap(({ file }) => {
+    const name = `${file}.md`;
+    const source = path.join(env.content, name);
+    return fs.existsSync(source) ? [{ file: name, text: fs.readFileSync(source, 'utf8') }] : [];
+  });
+  const checked = checkPinMarkers(files, pinDiagramSizes(env.content));
+  for (const p of checked.problems) console.log(`${p.level} ${p.file}${p.line ? `:${p.line}` : ''}: ${p.msg} (${p.rule})`);
+  console.log(`pin-markers: ${checked.markers} pin marker(s), ${checked.summary}`);
+  console.log('Writer work list');
+  for (const line of checked.workList) console.log(`  ${line}`);
+  if (!checked.workList.length) console.log('  No candidates');
+  process.exitCode = Number(checked.problems.some((p) => p.level === 'error'));
 }

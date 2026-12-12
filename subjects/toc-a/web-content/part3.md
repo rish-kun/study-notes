@@ -225,7 +225,7 @@ Step 1 fills the $a$ cell of row 1, $\{1, 3\}$. State 1 has no $a$ arrow and sta
 
 | Step | Row and symbol | Moves of the row's states | Union | $E$ of the union | Why |
 | :- | :- | :- | :- | :- | :- |
-| 1 | $\{1, 3\}$, $a$ | $1 \to \emptyset$, $3 \to \{1\}$ | $\emptyset \cup \{1\} = \{1\}$ | $E(\{1\}) = \{1, 3\}$ | Closure adds 3; row 1 |
+| 1 | $\{1, 3\}$, $a$ | $1 \to \emptyset$, $3 \to \{1\}$ | $\emptyset \cup \{1\} = \{1\}$ | $E(\{1\}) = \{1, 3\}$ | Closure adds 3, giving row 1. [Slide L5-5](#slide:L5-5) prints this move and steps 3, 5 and 8. |
 | 2 | $\{1, 3\}$, $b$ | $1 \to \{2\}$, $3 \to \emptyset$ | $\{2\} \cup \emptyset = \{2\}$ | $E(\{2\}) = \{2\}$ | New: row 2 |
 | 3 | $\{2\}$, $a$ | $2 \to \{2, 3\}$ | $\{2, 3\}$ | $E(\{2, 3\}) = \{2, 3\}$ | New: row 3 |
 | 4 | $\{2\}$, $b$ | $2 \to \{3\}$ | $\{3\}$ | $E(\{3\}) = \{3\}$ | New: row 4 |
@@ -237,8 +237,6 @@ Step 1 fills the $a$ cell of row 1, $\{1, 3\}$. State 1 has no $a$ arrow and sta
 | 10 | $\{1, 2, 3\}$, $b$ | $1 \to \{2\}$, $2 \to \{3\}$, $3 \to \emptyset$ | $\{2\} \cup \{3\} \cup \emptyset = \{2, 3\}$ | $E(\{2, 3\}) = \{2, 3\}$ | Row 3 |
 | 11 | $\emptyset$, $a$ | no state to move | $\emptyset$ | $\emptyset$ | The empty set state stays: row 6 |
 | 12 | $\emptyset$, $b$ | no state to move | $\emptyset$ | $\emptyset$ | Row 6; every row is full, so stop |
-
-In step 9 the union of three sets is written in one line. It is one kind of operation, a union, so it is one hop.
 
 {{fig:l5-subset-table}} shows how the table grew: which cell found each new row.
 
@@ -265,14 +263,7 @@ Read the rows from top to bottom, in the order they were found. A small number i
 
 {slides:L5-5}
 
-[Slide L5-5](#slide:L5-5) draws the NFA beside the reachable DFA and prints **Few Entries of transition function**. Each is one of our steps. The slide writes the union sign as a capital U in places, and δ\` for $\delta'$:
-
-1. Step 1: $\delta'(\{1, 3\}, a) = E(\delta(1, a) \cup \delta(3, a)) = E(\emptyset \cup \{1\}) = E(\{1\}) = \{1, 3\}$.
-2. Step 3: $\delta'(\{2\}, a) = E(\delta(2, a)) = E(\{2, 3\}) = \{2, 3\}$.
-3. Step 5: $\delta'(\{2, 3\}, a) = E(\delta(2, a) \cup \delta(3, a)) = E(\{2, 3\} \cup \{1\}) = E(\{1, 2, 3\}) = \{1, 2, 3\}$.
-4. Step 8: $\delta'(\{3\}, b) = E(\delta(3, b)) = E(\emptyset) = \emptyset$.
-
-All four agree with our table. {{fig:l5-sipser-dfa}} redraws the DFA of L5-5.
+L5-5 sometimes prints the union sign as U and writes δ\` for $\delta'$. {{fig:l5-sipser-dfa}} redraws its reachable DFA.
 
 :::diagram l5-sipser-dfa
 The DFA of L5-5 built from the L5-4 NFA: six subset states, start state $\{1, 3\}$, accept states $\{1, 3\}$ and $\{1, 2, 3\}$, and the empty set state looping on $a$ and $b$.

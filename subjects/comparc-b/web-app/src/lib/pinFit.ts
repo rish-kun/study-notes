@@ -108,3 +108,58 @@ export function allocStack(boardH: number, paneW: number, sizes: StackItem[]): S
   const total = sum(panes);
   return { pics, panes, total, scroll: total > boardH + 0.5 };
 }
+
+/* ------------------------------------------------- One view, the tool row */
+
+// The tool row of a One view pane (styles/pins.css .pin-tools): labelled text
+// buttons (Explanation, Open large, Show in notes), then the icons at the
+// right end (Fill height if offered, then Unpin, or Keep and Hide on the
+// section pin). The row may never be wider than the pane: at 1280 px a
+// section pin with Fill height drew Keep and Hide past the window's right
+// edge (TOC C QA, F3), because the long labels were kept down to a fixed
+// 380 px whatever the number of icons. The widths below are the CSS boxes
+// at the UI font (0.78rem semibold of a 16px root; the text size setting
+// changes only the notes text); label widths are measured with a little to
+// spare. The CSS also lets a labelled button shrink, so an error of a few
+// px truncates a label and never pushes an icon out.
+
+/** .pin-tools padding, 12px left and 10px right. */
+export const TOOL_PAD = 22;
+/** Flex gap between the row's items (each text button, the icon group). */
+export const TOOL_GAP = 2;
+/** One .pin-icon button. */
+export const TOOL_ICON = 28;
+/** A .pin-btn without its label: 6px + 14px icon + 8px padding + 2px border. */
+export const TOOL_BARE = 30;
+/** The 5px gap between a .pin-btn's icon and its label. */
+export const TOOL_LABEL_GAP = 5;
+
+export type ToolText = 'note' | 'large' | 'source';
+export type ToolLabels = 'long' | 'short' | 'none';
+
+/** Label widths in px: [long, short] ("Explanation" and "Note", and so on). */
+export const TOOL_LABEL_W: Record<ToolText, [number, number]> = {
+  note: [72, 32],
+  large: [66, 36],
+  source: [86, 54],
+};
+
+/** Width the tool row needs, padding included, with the given labels. */
+export function toolRowWidth(texts: ToolText[], icons: number, labels: ToolLabels): number {
+  const btn = (t: ToolText) => TOOL_BARE + (labels === 'none' ? 0 : TOOL_LABEL_GAP + TOOL_LABEL_W[t][labels === 'long' ? 0 : 1]);
+  const items = texts.length + (icons > 0 ? 1 : 0);
+  return TOOL_PAD + texts.reduce((a, t) => a + btn(t), 0) + Math.max(0, items - 1) * TOOL_GAP + Math.max(0, icons) * TOOL_ICON;
+}
+
+/**
+ * The labels of a tool row rowW px wide (its client width, padding
+ * included): the long ones when they fit, else the short ones, else none
+ * (icons only; every button keeps its aria-label). An unmeasured row (0)
+ * keeps the long labels.
+ */
+export function toolLabels(rowW: number, texts: ToolText[], icons: number): ToolLabels {
+  if (!(rowW > 0)) return 'long';
+  if (toolRowWidth(texts, icons, 'long') <= rowW) return 'long';
+  if (toolRowWidth(texts, icons, 'short') <= rowW) return 'short';
+  return 'none';
+}

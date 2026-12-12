@@ -454,7 +454,7 @@ To see how signals actually flow through the controlled datapath, [Slides 18 to 
 {{fig:l13-rtype-flow}} illustrates this continuous combinational flow across one single-cycle clock period.
 
 :::diagram l13-rtype-flow
-Combinational signal flow of add $t1, $t2, $t3 across one single-cycle clock period (Slides 18 to 22): four conceptual stages ripple continuously, while state updates happen only at the next clock edge.
+Combinational signal flow of add \$t1, \$t2, \$t3 across one single-cycle clock period (Slides 18 to 22): four conceptual stages ripple continuously, while state updates happen only at the next clock edge.
 :::
 
 :::explain
@@ -487,7 +487,7 @@ Because every single one of those five blocks waits for the previous block's out
 {{fig:l13-lw-beq-flow}} compares the 5-step serial 8 ns path of `lw` against the parallel 4-step 5 ns path of `beq`.
 
 :::diagram l13-lw-beq-flow
-Active datapath flow for lw $t1, offset($t2) (five serial steps, critical path, top) versus beq $t1, $t2, offset (parallel ALU subtraction and branch-target addition, bottom).
+Active datapath flow for lw \$t1, offset(\$t2) (five serial steps, critical path, top) versus beq \$t1, \$t2, offset (parallel ALU subtraction and branch-target addition, bottom).
 :::
 
 :::explain

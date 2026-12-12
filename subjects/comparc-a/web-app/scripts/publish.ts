@@ -59,7 +59,7 @@
 //      present), scripts/explain-checks.check.ts, scripts/slide-text.check.ts,
 //      scripts/intake-rules.check.ts, scripts/subject-icon.check.ts, src/lib/jumpSettle.check.ts, src/lib/panel.check.ts (and,
 //      when present, src/lib/pinFit.check.ts, courseCore.check.ts, searchNorm.check.ts,
-//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts, keys.check.ts and askCore.check.ts), the dark slide checks
+//      recapEcho.check.ts, widgetMemoryCore.check.ts, sectionPinsCore.check.ts, keys.check.ts, askCore.check.ts, parserText.check.ts and tryHash.check.ts), the dark slide checks
 //      (src/lib/slideDark.check.ts, scripts/slide-dark.check.ts, and
 //      src/lib/slideTone.check.ts, src/lib/slideDarkUrl.check.ts and
 //      src/lib/slidePixels.check.ts when present), the theme tests
@@ -90,7 +90,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
-import { pinFacts } from './pin-markers.ts';
+import { pinDiagramSizes, pinFacts } from './pin-markers.ts';
 import { graphFacts } from './graph-checks.ts';
 import { askFacts } from './ask-facts.ts';
 import { badgeIndexHtml, badgeProblem, pageIconBase64, projectBadge, subjectTitle } from './subject-icon.ts';
@@ -235,8 +235,11 @@ if (process.argv.includes('--qa-facts')) {
   }
   // section pins (checks 97 to 120): the stretches of the browser checks, from the part files
   const pinParts = project.parts.map((p) => `${p.file}.md`).filter((f) => fs.existsSync(path.join(ENV.content, f)));
-  const pins = pinFacts(pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })));
-  console.log(`qa    section pins: ${pins ?? 'none (checks 97 to 120 run on the section pin fixture, or are not applicable)'}`);
+  const pins = pinFacts(
+    pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })),
+    pinDiagramSizes(ENV.content),
+  );
+  console.log(`qa    section pins: ${pins}`);
   // Ask AI about a selection (checks 145 on): the site key, the prompt link and five passages
   if (fs.existsSync(path.join(WEB_APP, 'src/lib/askCore.ts'))) for (const line of askFacts(project, ENV.content)) console.log(line);
   // graphs (checks 175 on): <gfn>, <gdata>, <gbars>, <gpin> of this project, or the fixture
@@ -291,6 +294,8 @@ for (const [name, file] of [
   ['section pin rule tests', 'src/lib/sectionPinsCore.check.ts'],
   ['single key matching tests', 'src/lib/keys.check.ts'],
   ['ask AI tests', 'src/lib/askCore.check.ts'],
+  ['math text tests', 'src/lib/parserText.check.ts'],
+  ['#try: address tests', 'src/lib/tryHash.check.ts'],
 ]) {
   if (fs.existsSync(path.join(WEB_APP, file))) step(name, process.execPath, [file]);
 }

@@ -738,7 +738,7 @@ SUBD  F12,F8,F14
 
 `DIVD` issues in cycle 1 into Mult1 and finds both sources as values, so it is ready at once. `ADDD` issues in cycle 2 into Add1; `F0`'s cell names Mult1, so Qj = Mult1 and it waits until cycle 42.
 
-**(b) The gap.** `SUBD` writes in 6 and `ADDD` in 45: $45 - 6 = $ **39** cycles earlier.
+**(b) The gap.** `SUBD` writes in 6 and `ADDD` in 45: $45 - 6 =$ **39** cycles earlier.
 
 **Check.** No two writes share a cycle (42, 45, 6), so the CDB never delayed anyone. And `SUBD`'s timing does not involve `DIVD` at all: issued in 3, it needs only its own 2 cycles plus the write, $3 + 2 + 1 = 6$.
 

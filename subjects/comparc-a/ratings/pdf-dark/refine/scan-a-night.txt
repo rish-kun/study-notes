@@ -1,0 +1,8 @@
+part a, night, 339 slides
+M pass       : mean 3.9, median 3.6, p95 5.4, max 10.4 ms
+M2 pass      : mean 11.8, median 9.9, p95 20.8, max 70.8 ms
+M2 extra     : mean 7.9, median 6.2, p95 15.8, max 64.7 ms
+M2 pass noisy: mean 32.9, median 30.0, p95 40.9, max 428.8 ms
+M under noise 2: max 141, mean 0.101, paper lost 155371 of 264.3 M (0.059 %), moved over 8 / 16 / 32: 197807 / 1458 / 243 of 304.1 M pixels
+M2 under noise 2: max 141, mean 0.124, paper lost 183181 of 264.2 M (0.069 %), moved over 8 / 16 / 32: 727960 / 361753 / 23960 of 304.1 M pixels
+slides with the most M2 pixels moved over 32: L7-25 13614, L7-16 2725, L7-12 2224, L1-15 1225, L7-17 829, L14-19 731, L1-42 589, L18-26 506

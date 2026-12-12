@@ -149,7 +149,7 @@ or  $8, $5, $6
 **Check.**
 
 - (a): each of the two hazards is at distance 1 and needs $3 - 1 = 2$ places of padding, so $2 \times 2 = 4$ nops, as counted.
-- (b): in the new order `add` is in place 4 and reads `$1` in CC5, when `lw $1` (fetched in CC1) writes it in CC$(1 + 4) = $ CC5. `sub` is in place 7 and reads `$2` in CC8, when `add` writes it in CC$(4 + 4) = $ CC8.
+- (b): in the new order `add` is in place 4 and reads `$1` in CC5, when `lw $1` (fetched in CC1) writes it in CC$(1 + 4)$ = CC5. `sub` is in place 7 and reads `$2` in CC8, when `add` writes it in CC$(4 + 4)$ = CC8.
 
 **Answer.** (a) **4 nops** and **13 clock cycles**. (b) **2 nops** and **11 clock cycles**, for example with `lw $4` and `or` moved up between `lw $1` and `add`. Reordering saves 2 cycles here, but it cannot remove every nop, because the chain needs seven places.
 :::
@@ -678,7 +678,7 @@ In CC2 ([Slide 29](#slide:L21-29)), `lw` is in ID and `before<1>` is in EX. `bef
 | CC6 ([Slide 33](#slide:L21-33)) | `slt` | `add` | `or` | `and` | bubble | no | 10, 00 | A: EX rule, `and` writes 4 = Rs 4. B: `or` read `$2` in ID in CC5, when `lw` wrote it. |
 | CC7 ([Slide 34](#slide:L21-34)) | `after<2>` | `slt` | `add` | `or` | `and` | no | 10, 00 | A: EX rule, `or` writes 4 = Rs 4. The MEM rule matches `and` too, 4 = 4, but M3 fails: a double data hazard, and the `$4` of `or` wins. B: `add` read `$2` in CC6. |
 
-Collected: one stall, in CC3. The forwards are from MEM/WB in CC5 and from EX/MEM in CC6 and CC7. `slt` is fetched in CC6, so it writes in CC$(6 + 4) = $ CC10, and the program takes 10 cycles, as on slide 25.
+Collected: one stall, in CC3. The forwards are from MEM/WB in CC5 and from EX/MEM in CC6 and CC7. `slt` is fetched in CC6, so it writes in CC$(6 + 4)$ = CC10, and the program takes 10 cycles, as on slide 25.
 
 In CC5 the bubble sits in EX/MEM with destination 5, so slide 13's test and the complete test of the correction agree here. They would disagree only if the instruction held back read the loaded register as its Rt.
 

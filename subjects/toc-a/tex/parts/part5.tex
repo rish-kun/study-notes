@@ -85,6 +85,106 @@
 \end{tikzpicture}
 \end{diagram}
 
+\begin{diagram}{l7-example-aba-fig}{The NFA for $(a \cup b)^*aba$ in the six stages of L7-15: $a$, $b$, their union, its star, the $aba$ chain, and the final concatenation.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, line width=0.6pt, minimum size=5.5mm, inner sep=0pt},
+  acc/.style={st, double, draw=okgreen, fill=oklight},
+  edge/.style={->, draw=ink, line width=0.7pt},
+  eps/.style={edge, draw=accent}]
+  \node[anchor=east] at (-1,0) {$a$};
+  \node[st] (a0) at (0,0) {};
+  \node[acc] (a1) at (1.5,0) {};
+  \draw[edge] (-0.7,0) -- (a0);
+  \draw[edge] (a0) -- node[above] {$a$} (a1);
+
+  \node[anchor=east] at (-1,-0.95) {$b$};
+  \node[st] (b0) at (0,-0.95) {};
+  \node[acc] (b1) at (1.5,-0.95) {};
+  \draw[edge] (-0.7,-0.95) -- (b0);
+  \draw[edge] (b0) -- node[above] {$b$} (b1);
+
+  \begin{scope}[yshift=-2.65cm]
+    \node[anchor=east] at (-1,0) {$a \cup b$};
+    \node[st] (u0) at (0,0) {};
+    \node[st] (ua0) at (1.2,0.5) {};
+    \node[acc] (ua1) at (2.7,0.5) {};
+    \node[st] (ub0) at (1.2,-0.5) {};
+    \node[acc] (ub1) at (2.7,-0.5) {};
+    \draw[edge] (-0.7,0) -- (u0);
+    \draw[eps] (u0) -- node[above] {$\varepsilon$} (ua0);
+    \draw[eps] (u0) -- node[below] {$\varepsilon$} (ub0);
+    \draw[edge] (ua0) -- node[above] {$a$} (ua1);
+    \draw[edge] (ub0) -- node[above] {$b$} (ub1);
+  \end{scope}
+
+  \begin{scope}[yshift=-5.1cm]
+    \node[anchor=east] at (-1,0) {$(a \cup b)^*$};
+    \node[acc] (s0) at (0,0) {};
+    \node[st] (su) at (1.15,0) {};
+    \node[st] (sa0) at (2.4,0.5) {};
+    \node[acc] (sa1) at (3.9,0.5) {};
+    \node[st] (sb0) at (2.4,-0.5) {};
+    \node[acc] (sb1) at (3.9,-0.5) {};
+    \draw[edge] (-0.7,0) -- (s0);
+    \draw[eps] (s0) -- node[above] {$\varepsilon$} (su);
+    \draw[eps] (su) -- node[above] {$\varepsilon$} (sa0);
+    \draw[eps] (su) -- node[below] {$\varepsilon$} (sb0);
+    \draw[edge] (sa0) -- node[above] {$a$} (sa1);
+    \draw[edge] (sb0) -- node[above] {$b$} (sb1);
+    \draw[eps] (sa1.125) .. controls (3.1,1.65) and (1.25,1.42) .. node[pos=0.28,above] {$\varepsilon$} (su.100);
+    \draw[eps] (sb1.235) .. controls (3.05,-1.65) and (1.25,-1.42) .. node[pos=0.28,below] {$\varepsilon$} (su.260);
+  \end{scope}
+
+  \begin{scope}[yshift=-7.3cm]
+    \node[anchor=east] at (-1,0) {$aba$};
+    \node[st] (w0) at (0,0) {};
+    \node[st] (w1) at (1.5,0) {};
+    \node[st] (w2) at (3.4,0) {};
+    \node[st] (w3) at (4.9,0) {};
+    \node[st] (w4) at (6.8,0) {};
+    \node[acc] (w5) at (8.3,0) {};
+    \draw[edge] (-0.7,0) -- (w0);
+    \draw[edge] (w0) -- node[above] {$a$} (w1);
+    \draw[eps] (w1) -- node[above] {$\varepsilon$} (w2);
+    \draw[edge] (w2) -- node[above] {$b$} (w3);
+    \draw[eps] (w3) -- node[above] {$\varepsilon$} (w4);
+    \draw[edge] (w4) -- node[above] {$a$} (w5);
+  \end{scope}
+
+  \begin{scope}[yshift=-9.5cm]
+    \node[anchor=east] at (-1,0) {$(a \cup b)^*aba$};
+    \node[st] (f0) at (0,0) {};
+    \node[st] (fu) at (1.15,0) {};
+    \node[st] (fa0) at (2.4,0.5) {};
+    \node[st] (fa1) at (3.9,0.5) {};
+    \node[st] (fb0) at (2.4,-0.5) {};
+    \node[st] (fb1) at (3.9,-0.5) {};
+    \node[st] (r0) at (2.4,-2.7) {};
+    \node[st] (r1) at (3.9,-2.7) {};
+    \node[st] (r2) at (5.8,-2.7) {};
+    \node[st] (r3) at (7.3,-2.7) {};
+    \node[st] (r4) at (9.2,-2.7) {};
+    \node[acc] (r5) at (10.7,-2.7) {};
+    \draw[edge] (-0.7,0) -- (f0);
+    \draw[eps] (f0) -- node[above] {$\varepsilon$} (fu);
+    \draw[eps] (fu) -- node[above] {$\varepsilon$} (fa0);
+    \draw[eps] (fu) -- node[below] {$\varepsilon$} (fb0);
+    \draw[edge] (fa0) -- node[above] {$a$} (fa1);
+    \draw[edge] (fb0) -- node[above] {$b$} (fb1);
+    \draw[eps] (fa1.125) .. controls (3.1,1.65) and (1.25,1.42) .. node[pos=0.28,above] {$\varepsilon$} (fu.100);
+    \draw[eps] (fb1.218) .. controls (3.05,-1.65) and (1.25,-1.42) .. node[pos=0.48,below] {$\varepsilon$} (fu.260);
+    \draw[eps] (f0.270) .. controls (0.1,-1.55) and (0.95,-2.54) .. node[pos=0.52,left] {$\varepsilon$} (r0.175);
+    \draw[eps] (fb1.252) -- node[pos=0.56,right] {$\varepsilon$} (r0.68);
+    \draw[eps] (fa1.330) .. controls (5.75,-0.7) and (5.0,-1.85) .. node[pos=0.34,right] {$\varepsilon$} (r0.24);
+    \draw[edge] (r0) -- node[below] {$a$} (r1);
+    \draw[eps] (r1) -- node[above] {$\varepsilon$} (r2);
+    \draw[edge] (r2) -- node[above] {$b$} (r3);
+    \draw[eps] (r3) -- node[above] {$\varepsilon$} (r4);
+    \draw[edge] (r4) -- node[above] {$a$} (r5);
+  \end{scope}
+\end{tikzpicture}
+\end{diagram}
+
 \begin{diagram}{l7-special-form}{A GNFA in the special form (L7-19): the start state has only outgoing arrows, the single accept state only incoming ones, and q0 and q1 are joined both ways and to themselves.}
 \begin{tikzpicture}[font=\sffamily\small, >=Stealth,
   st/.style={circle, draw=ink, line width=0.7pt, minimum size=10mm, inner sep=0pt},

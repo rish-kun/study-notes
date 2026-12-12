@@ -117,6 +117,8 @@ the strings with $n$ zeros, then exactly two $c$s, then $n$ ones, for some $n \g
 
 The plan in words: push one $0$ onto the stack for every input $0$, and check the two $c$s without touching the count. Then pop one $0$ for every input $1$, and accept when the 0s on the stack and the 1s of the input run out together.
 
+This build uses **acceptance by empty stack**. After at least one move, a run accepts if it has read the whole input and reached an empty stack. The state at that point can be any state. On empty input, the PDA takes its first move and pushes $z_0$. It then needs a 0 to proceed, so the run stops with $z_0$ on the stack.
+
 {slides:L17-13..18}
 
 :::steps Building the PDA, slide by slide {#l17-build}
@@ -212,10 +214,10 @@ An NFA accepts when it ends in an accept state. A PDA has a second thing that ca
 
 [Slide 19](#slide:L17-19) defines both.
 
-- **Acceptance by empty stack.** The slide writes: **While reading the entire string, if the stack becomes empty, then the string is accepted, else invalid.** The PDA accepts $w$ when some run reads all of $w$ and ends with an empty stack. The state does not matter.
+- **Acceptance by empty stack.** The slide writes: **While reading the entire string, if the stack becomes empty, then the string is accepted, else invalid.** Apply the [rule used in the build](#l17-example): once a run has made a move and read all the input, check its stack.
 - **Acceptance by final state.** The slide writes: **While reading the entire string, if the PDA reaches to one of the accept states, then the string is accepted, else invalid.** The PDA accepts $w$ when some run reads all of $w$ and ends in a state of $F$. The stack does not matter.
 
-In both, the test is made **after the whole input is read**. A stack that empties, or an accept state that is passed, while input is still left does not accept: the machine must still read the rest. "Becomes empty" also means the run empties the stack itself; the empty stack before the first move does not count. That is the convention of these notes and of the `pda-run` widget, and the slides' machines need it, since they start with an empty stack. The slides state the start in two versions: [Slide L17-10](#slide:L17-10) says the stack initially holds $z_0$, while the pictures from [Slide L17-13](#slide:L17-13) on start with an empty stack and push $z_0$ with the first move. These notes follow the pictures.
+In both modes the test is made **after the whole input is read**. If the stack empties or the run reaches an accept state with input left, it still has to read the rest. [Slide 10](#slide:L17-10) starts with $z_0$ on the stack. The build and the `pda-run` widget follow [Slide 13](#slide:L17-13), where the first move pushes $z_0$ onto an empty stack.
 
 "Accept" here is said of a PDA and one string. A PDA **recognizes** a language: the set of strings it accepts, in its one acceptance mode. A grammar does neither: it **generates** its language.
 

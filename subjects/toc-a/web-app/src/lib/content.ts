@@ -1,10 +1,12 @@
 // Loads whichever content parts and diagrams exist at build time and turns them
 // into the document model used by the shell: lectures > chapters (#) > sections (##).
 // Also the two maps that follow the reading: the slide runs ({slides:...}
-// markers) and the section pin stretches ({pin:...} markers, lib/sectionPins.ts).
+// markers) and the section pin stretches (lib/sectionPins.ts).
 
 import { buildPinStretches, buildSlideMap, normSlideKey, notesOnlyFallbacks, parseMarkdown, plainBlocks, plainInline, slideImageKey, slugify } from './parser';
 import type { Block, GraphBlock, Inline, PinItem, PinMark, PinStretch, SlideItem, SlideSet, TermRow } from './parser';
+import { estimatePinFigureHeight, graphFigureSize, svgFigureSize } from './figureSize';
+import type { FigureSize } from './figureSize';
 import { parseParams } from './widgetBus';
 import { FIG_PALETTES, darkSvg } from './figTone';
 import { parsePlan, resolvePlan } from './slideDark';
@@ -234,23 +236,14 @@ export interface WidgetSlotInfo {
 
 interface SvgInfo {
   src: string;
-  w: number;
-  h: number;
+  size: FigureSize | null;
 }
 
 const svgs = new Map<string, SvgInfo>();
 for (const path of Object.keys(svgFiles)) {
   const id = path.split('/').pop()!.replace(/\.svg$/, '');
   const src = svgFiles[path];
-  const tag = /<svg\b[^>]*>/.exec(src)?.[0] || '';
-  let w = parseFloat(/\swidth="([\d.]+)/.exec(tag)?.[1] || '0');
-  let h = parseFloat(/\sheight="([\d.]+)/.exec(tag)?.[1] || '0');
-  const vb = /viewBox="([^"]+)"/.exec(tag)?.[1].split(/[\s,]+/).map(Number);
-  if ((!w || !h) && vb && vb.length === 4) {
-    w = vb[2];
-    h = vb[3];
-  }
-  svgs.set(id, { src, w: w || 480, h: h || 300 });
+  svgs.set(id, { src, size: svgFigureSize(src) });
 }
 
 /** The palette a diagram is drawn in: the light drawing, or a dark theme's own colours (lib/figTone.ts FIG_PALETTES). */
@@ -288,7 +281,7 @@ export function diagramUrl(id: string, tone: DiagramTone = 'light'): string | nu
 
 export function diagramSize(id: string): { w: number; h: number } | null {
   const info = svgs.get(id);
-  return info ? { w: info.w, h: info.h } : null;
+  return info ? info.size ?? { w: 480, h: 300 } : null;
 }
 
 /* ---------------------------------------------------------------- graphs
@@ -311,8 +304,7 @@ export function figureReady(id: string): boolean {
 export function figureSize(id: string): { w: number; h: number } | null {
   const g = graphById.get(id);
   if (!g) return diagramSize(id);
-  const a = /"aspect"\s*:\s*"(\w+)"/.exec(g.src)?.[1];
-  return a === 'wide' ? { w: 480, h: 270 } : a === 'square' ? { w: 400, h: 400 } : { w: 480, h: 320 };
+  return graphFigureSize(g.src);
 }
 
 /* ------------------------------------------------------------- document */
@@ -344,6 +336,8 @@ export function warnOnce(msg: string): void {
     /* no console */
   }
 }
+
+const partByBlock = new WeakMap<Block, string>();
 
 function build() {
   const chapters: Chapter[] = [];
@@ -436,6 +430,7 @@ function build() {
         chapter.sections.push(section);
         continue;
       }
+      partByBlock.set(b, part.file);
       (section ? section.blocks : chapter.intro).push(b);
     }
   }
@@ -943,7 +938,7 @@ for (const key of [...SLIDE_KEYS, ...SOURCE_DECKS.flatMap((d) => DECK[d.id] || [
 }
 
 /* ------------------------------------------------------------ section pins
-   The stretches the writer marked with {pin:...} (parser.ts, buildPinStretches;
+   The writer and inferred stretches (parser.ts, buildPinStretches;
    subjects/comparc-a/ratings/section-pins/SPEC.md 9.1): the figure each one
    keeps in the side panel. lib/sectionPins.ts follows the reading over them.
    Built over the same top level elements as the slide map. */
@@ -961,6 +956,9 @@ for (const g of GROUPS) {
       level: b.t === 'heading' ? 3 : undefined,
       pin: b.pin,
       fig: b.t === 'figure' ? b.id : undefined,
+      figureHeight: b.t === 'figure' ? estimatePinFigureHeight(b.graph ? graphFigureSize(b.graph.src) : svgs.get(b.id)?.size ?? null) : undefined,
+      part: partByBlock.get(b),
+      block: b,
     });
   }
 }
@@ -971,7 +969,7 @@ if (PIN_MAP.unknown.length) warnOnce(`pin markers name figures that are not in t
 if (PIN_MAP.forward.length) warnOnce(`pin markers keep a figure that comes later: ${PIN_MAP.forward.map((f) => `${f.fig} at #${f.at}`).join(', ')}`);
 if (PIN_MAP.empty.length) warnOnce(`pin markers that keep nothing beside the text: ${PIN_MAP.empty.map((a) => `#${a}`).join(', ')}`);
 
-/** The stretches of the page in document order (empty without {pin:} markers). */
+/** The stretches of the page in document order. */
 export const PIN_STRETCHES: PinStretch[] = PIN_MAP.stretches;
 /** DOM id of a top level element to the index of its stretch in PIN_STRETCHES. */
 export const STRETCH_OF_BLOCK: Record<string, number> = PIN_MAP.stretchOf;

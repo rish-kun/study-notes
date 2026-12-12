@@ -196,7 +196,7 @@
  },
  "l22-example-tree": {
   "part": "part18",
-  "caption": "The parse tree of $000111$ in $S \\to AT \\mid AB$, $T \\to SB$, $A \\to 0$, $B \\to 1$, with the repeated variable $S$ on the right-hand path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.",
+  "caption": "The parse tree of $000111$ in $S \\to AT \\mid AB$, $T \\to SB$, $A \\to 0$, $B \\to 1$, with three $S$ nodes on one path and the cut $u = 0$, $v = 0$, $x = 01$, $y = 1$, $z = 1$.",
   "file": "l22-example-tree.svg"
  },
  "l22-repeated-r": {

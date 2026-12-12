@@ -117,7 +117,8 @@ Fixed section ids each part must create (as the `{#id}` of the `##` or `###` hea
 
 | Id | File | The heading that teaches |
 | :- | :- | :- |
-| `l1-basic-notation` | `part1.md` | alphabet, string, length, ε, $\Sigma^i$, $\Sigma^*$, $\Sigma^+$, language (L1-9, L1-10) |
+| `l1-div4` | `part1.md` | first meaning of string, language and empty string (at their first use, in the divisible by 4 machine) |
+| `l1-basic-notation` | `part1.md` | alphabet, length, $\Sigma^i$, $\Sigma^*$, $\Sigma^+$, and the set notation for string, ε and language (L1-9, L1-10) |
 | `l1-infinite-sets-proofs-closures` | `part1.md` | the t45 section, not from the slides: countable and uncountable sets, induction, contradiction, the pigeonhole principle, closure of a set under a relation |
 | `l1-dfa-formal-definition` | `part1.md` | the 5 tuple, determinism, computation and acceptance (L1-11 to L1-15, L1-17) |
 | `l1-complement-dfa` | `part1.md` | complement of a language and the complemented DFA (L1-21) |

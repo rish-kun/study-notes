@@ -145,26 +145,35 @@ The same stages work for any expression; the second example on the slides ends w
 
 **Find.** The NFA, stage by stage, and its number of states.
 
-**Method.** Build $a \cup b$, star it; build $aba$ by two concatenations; concatenate the two results.
+**Method.** Build the two base machines and join them by union and star. Build $aba$ by two concatenations, then join it to the star machine.
 
-1. **$a \cup b$.** Union of two base NFAs: $1 + 2 + 2 = 5$ states.
-2. **$(a \cup b)^*$.** Star: $5 + 1 = 6$ states.
-3. **$aba$.** Three base NFAs joined by two concatenations: $2 + 2 + 2 = 6$ states.
-4. **$(a \cup b)^*aba$.** Concatenation: every accept state of the star NFA, including its new start, gets an $\varepsilon$ move to the start of the $aba$ NFA, and stops accepting. States: $6 + 6 = 12$.
+1. **$a$ and $b$.** Each base machine has 2 states connected by its symbol.
+2. **$a \cup b$.** Reuse the [five-state union of $a$ and $b$](#l7-union).
+3. **$(a \cup b)^*$.** Add an accepting start for zero repetitions. Add $\varepsilon$ arrows from the two branch ends back to the union start so either branch can read another symbol. The star has $5 + 1 = 6$ states.
+4. **$aba$.** Join three base machines in order with $\varepsilon$ arrows. The chain has $2 + 2 + 2 = 6$ states.
+5. **$(a \cup b)^*aba$.** Connect all three accept states of the star machine to the start of the $aba$ chain with $\varepsilon$ arrows. The chain's end is now the sole accept state. The combined machine has $6 + 6 = 12$ states.
+
+{{fig:l7-example-aba-fig}} shows the six stages, from the two base machines to the final machine.
+
+:::diagram l7-example-aba-fig
+The NFA for $(a \cup b)^*aba$ in the six stages of L7-15: $a$, $b$, their union, its star, the $aba$ chain, and the final concatenation.
+:::
+
+:::explain
+Read each row from its start arrow on the left. The double circles mark accept states. In the union row, the blue $\varepsilon$ arrows choose a branch. In the star row, the curved blue arrows return to the union start after a letter. In the last row, three arrows lead from the star part down to the $aba$ chain. Find the arrow you would use to accept $aba$ with zero repetitions of the star.
+:::
 
 **Check.** The NFA accepts $baba$: the star part reads $b$, then $\varepsilon$ to the $aba$ part, which reads $aba$. It rejects $abab$, whose last symbol is not $a$. A program checked the 12-state NFA against the expression on every string up to length 8.
 
-**Answer.** The NFA has **12 states**, as drawn on the slide.
+**Answer.** The final NFA has **12 states**, with the $aba$ chain at the end of the [last stage](#fig:l7-example-aba-fig).
 
 ## From a DFA to a Regular Expression {slides:L7-16} {#l7-dfa-to-re}
 
-The other direction is harder: a DFA can have loops inside loops, and a regular expression must describe every path through them. [Slide 16](#slide:L7-16) states: **If a language is regular, then it is described by a regular expression.** The proof idea uses a generalized nondeterministic finite automaton (GNFA): **a new type of finite automaton called a generalized nondeterministic finite automaton, GNFA**. First convert the DFA into a GNFA, then shrink the GNFA one state at a time until only one arrow is left; that arrow's label is the regular expression.
+A DFA can have loops inside loops. A regular expression needs to account for the paths that lead to acceptance. [Slide 16](#slide:L7-16) states that every regular language is described by a regular expression. The proof first turns the DFA into a [generalized nondeterministic finite automaton](#l7-gnfa) (GNFA). Then it removes states one at a time until the label on the remaining arrow gives the expression.
 
 ## Generalized NFAs {slides:L7-17} {#l7-gnfa}
 
-Generalized NFAs (GNFAs) need a new kind of label. An NFA's arrows are labelled with single symbols or $\varepsilon$. A GNFA allows any regular expression as a label.
-
-The slide writes: **A NFA wherein the transition arrows may have any regular expressions as labels.** Such a machine reads blocks of symbols from the input, not necessarily one symbol at a time: it moves along an arrow by reading a block that matches the arrow's expression. It accepts if its processing can leave it in an accept state at the end of the input.
+A GNFA can read a whole block of symbols on one move. Each arrow carries a regular expression and the machine can follow it by reading a block that matches that expression. The machine accepts if some path consumes the whole input and ends in an accept state.
 
 For example, an arrow labelled $a^*b$ can be crossed by reading $b$, $ab$, $aab$, and so on through any number of $a$s and then a $b$.
 

@@ -440,7 +440,7 @@ Change the slides' machine so that it accepts $\{a^nb^n \mid n \ge 0\}$, which a
 :::question Design a machine for $a^nb^{2n}$ {#tm1-q-design-ab2n}
 Design a Turing machine over $\Sigma = \{a, b\}$ for the language $\{a^nb^{2n} \mid n \ge 1\}$: some a's followed by twice as many b's (so $abb$ and $aabbbb$ are in it).
 
-- **(a)** Give the transition table, with Halt for every pair that has no rule, and list the arrows of the transition diagram.
+- **(a)** Draw the transition diagram and give its table, with Halt for every pair that has no rule.
 - **(b)** Trace your machine on $abb$ and show that it accepts.
 - **(c)** Trace it on $ab$ and show that it rejects.
 :::
@@ -448,7 +448,7 @@ Design a Turing machine over $\Sigma = \{a, b\}$ for the language $\{a^nb^{2n} \
 :::solution
 **Given.** $\Sigma = \{a, b\}$; the language $\{a^nb^{2n} \mid n \ge 1\}$; inputs $abb$ and $ab$, starting in cell 0.
 
-**Find.** (a) A table and the arrows of a diagram. (b) The run on $abb$. (c) The run on $ab$.
+**Find.** (a) The transition table and diagram. (b) The run on $abb$. (c) The run on $ab$.
 
 **Method.** Pair each a with two b's. Each round marks the leftmost unmarked a with X and the next two unmarked b's with Y, then walks back. When the a's run out, accept only if only Y's are left.
 
@@ -472,17 +472,9 @@ The tape alphabet is $\Gamma = \{a, b, X, Y, \sqcup\}$.
 | D | Halt | Halt | Halt | D, Y, R | E, $\sqcup$, R |
 | E | Halt | Halt | Halt | Halt | Halt |
 
-The arrows of the diagram, with labels (read, write, move):
+B marks the first b and moves right into F. That places the head on the cell where the second b must be. When F reads a b, it marks it and moves left into C. For a Halt cell in a working state, copy the scanned symbol and move right into the implicit reject state $q_R$. Entering E accepts.
 
-- A to B: a, X, R. A to D: Y, Y, R.
-- Loops on B: a, a, R and Y, Y, R. B to F: b, Y, R.
-- F to C: b, Y, L.
-- Loops on C: a, a, L and Y, Y, L. C to A: X, X, R.
-- Loop on D: Y, Y, R. D to E: $\sqcup$, $\sqcup$, R. E is the accept state, drawn with a double circle.
-
-The second b must come right after the first, because within each round's b's the unmarked ones start just after the Y's of earlier rounds. So F moves right one cell and demands a b there.
-
-**(b) The run on $abb$.** Move 1 is the cell (A, a) = "B, X, R": cell 0 becomes X, and B starts on cell 1. Move 2 uses the new cell (B, b) = "F, Y, R". Cell 1 becomes Y, and the head goes right, not left, to cell 2 in F.
+**(b) The run on $abb$.** Move 1 uses (A, a), so cell 0 becomes X and B starts on cell 1. Move 2 uses (B, b), so cell 1 becomes Y and the head moves right to cell 2 in F.
 
 | Move | State | Cell | Reads | Rule | Tape after | Why |
 | :-: | :-: | :-: | :-: | :- | :- | :- |
@@ -495,7 +487,13 @@ The second b must come right after the first, because within each round's b's th
 | 7 | D | 2 | Y | D, Y, R | $XYY\underline{\sqcup}$ | skip Y |
 | 8 | D | 3 | $\sqcup$ | E, $\sqcup$, R | $XYY\sqcup\underline{\sqcup}$ | only Y's were left: accept |
 
-**(c) The run on $ab$.** Moves 1 and 2 use the same two cells as in (b): the a becomes X and the b becomes Y. After move 2 the head is on cell 2 in F. Move 3: F reads the blank in cell 2, and row F, column $\sqcup$ is Halt, so the machine rejects.
+**(c) The run on $ab$.** Move 1 marks cell 0 with X and enters B on cell 1. Move 2 marks cell 1 with Y and enters F on cell 2.
+
+| Move | State | Cell | Reads | Rule | Tape after | Why |
+| :-: | :-: | :-: | :-: | :- | :- | :- |
+| 1 | A | 0 | a | B, X, R | $X\underline{b}\sqcup$ | mark the a |
+| 2 | B | 1 | b | F, Y, R | $XY\underline{\sqcup}$ | mark the first b |
+| 3 | F | 2 | $\sqcup$ | Halt | $XY\sqcup\underline{\sqcup}$ | second b is missing, so enter $q_R$ on cell 3 |
 
 **Check.**
 
@@ -504,9 +502,19 @@ The second b must come right after the first, because within each round's b's th
 
 **Answer.**
 
-- (a) Six states A, B, F, C, D and E with the table of part (a); the new state F sits between B and C.
+- (a) The table has six named states A, B, F, C, D and E, plus the implicit reject state $q_R$. F sits between B and C.
 - (b) The machine **accepts** $abb$ in move 8.
-- (c) It **rejects** $ab$ in move 3, in state F on the blank.
+- (c) It **rejects** $ab$ in move 3, when F reads the blank and enters $q_R$.
+:::
+
+[The transition diagram](#fig:tm1-ab2n-machine) shows where the two b's are marked in a round.
+
+:::diagram tm1-ab2n-machine
+The machine for $\{a^nb^{2n} \mid n \ge 1\}$, with the path from B through F to C marked in blue.
+:::
+
+:::explain
+The incoming arrow marks A as the start. Read each label as (symbol read, symbol written, move). Follow the blue arrows: B marks the first b and moves right to F, then F marks the second b and moves left to C. D checks the remaining Y's, and the double circle marks E as accepting. A missing rule in a working state means Halt in the table. Find the arrow that returns from C to A to start the next round.
 :::
 
 ## Language of a Turing Machine {slides:TM1-19} {#tm1-recognizable-decidable}

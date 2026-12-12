@@ -376,10 +376,291 @@ export interface PinItem {
   shown: boolean; // has an element in the reading flow
   level?: 1 | 2 | 3; // a heading of that level (the group's own heading, or a ### block)
   pin?: PinMark; // a marker starts here
-  fig?: string; // this item is the :::diagram with this id
+  fig?: string; // this item is the figure with this id
+  figureHeight?: number; // estimated desktop drawing height, in px
+  part?: string; // source part, which bounds a trailing passage
+  block?: Block; // visible content used to infer a pin
 }
 
-export interface PinStretch {
+type PinWalk = 'steps' | 'table';
+
+interface RefPinEvidence {
+  references: number; // distinct blocks or list items naming the figure
+  walk?: PinWalk; // a substantial walkthrough following a reference
+}
+
+interface TrailingPinEvidence {
+  blocks: number;
+  words: number;
+  longBlock?: Block['t'];
+}
+
+const TRAILING_MIN_BLOCKS = 3;
+const TRAILING_MIN_WORDS = 180;
+const PIN_MIN_FIGURE_HEIGHT = 160;
+export const PIN_MIN_BLOCKS = 3;
+export const PIN_MIN_WORDS = 120;
+const PIN_MIN_STEPS = 3;
+const PIN_MIN_REFERENCES = 2;
+const PIN_MAX_GAP = 2;
+
+interface PinBlockEvidence {
+  refs: Map<string, number>;
+  words: number;
+  walk?: PinWalk;
+  namedWalk?: PinWalk;
+  list: boolean;
+  setup: boolean;
+  introducesList: boolean;
+  cue: boolean;
+}
+
+const PIN_WALK_CUE = /\b(?:read|reads|reading|follow|trace|tracks?|derive|expressing|count|look|using|use|from)\b.*\bFigure\b|\bFigure\b.*\b(?:step|trace|row|column|walk|derive|read|follow)\w*/i;
+
+/** Same-page figure links, including links that set graph sliders. */
+function pinFigureLink(href: string): string | undefined {
+  return /^#fig:([a-z][a-z0-9-]*)(?:\?[^#]*)?$/.exec(href)?.[1];
+}
+
+// The reading flow has a single DOM block for a list, a table or a card.
+// Count separate list items and blocks inside cards as evidence, while using
+// the containing DOM block as the stretch boundary.
+function inspectPinBlock(block: Block): PinBlockEvidence {
+  const units: Set<string>[] = [];
+  const text: string[] = [];
+  const evidence: PinBlockEvidence = { refs: new Map(), words: 0, list: false, setup: false, introducesList: false, cue: false };
+  let named = false;
+  const read = (nodes: Inline[], unit: Set<string>): string => nodes.map((n): string => {
+    if (n.t === 'ref' && n.kind === 'fig') {
+      unit.add(n.id);
+      named = true;
+      return 'Figure';
+    }
+    if (n.t === 'link') {
+      const fig = pinFigureLink(n.href);
+      if (fig) {
+        unit.add(fig);
+        named = true;
+      }
+      // Count the link destination, and use its label for the word count.
+      return (fig ? 'Figure ' : '') + plainInline(n.c);
+    }
+    if (n.t === 'strong' || n.t === 'em') return read(n.c, unit);
+    return n.t === 'text' || n.t === 'code' ? n.v : ' ';
+  }).join('');
+  const newUnit = () => {
+    const unit = new Set<string>();
+    units.push(unit);
+    return unit;
+  };
+  const add = (nodes: Inline[], unit = newUnit()) => text.push(read(nodes, unit));
+  const walk = (kind: PinWalk, hasName: boolean) => {
+    evidence.walk ??= kind;
+    if (hasName) evidence.namedWalk ??= kind;
+  };
+  const visit = (b: Block, unit?: Set<string>, inSteps = false) => {
+    switch (b.t) {
+      case 'p':
+      case 'heading':
+        add(b.inl, unit);
+        break;
+      case 'list': {
+        const substantial = b.items.length >= PIN_MIN_STEPS;
+        if (substantial) evidence.list = true;
+        let namesWalk = false;
+        b.items.forEach((item, i) => {
+          const own = newUnit();
+          add(item.inl, own);
+          for (const child of item.children) visit(child, own);
+          if (i === b.items.length - PIN_MIN_STEPS) namesWalk = named;
+        });
+        if (substantial && (inSteps || b.ordered)) walk('steps', namesWalk);
+        break;
+      }
+      case 'table': {
+        const own = unit ?? newUnit();
+        for (const cell of b.head) add(cell.inl, own);
+        if (b.rows.length >= PIN_MIN_STEPS) walk('table', named);
+        for (const row of b.rows) for (const cell of row) add(cell.inl, own);
+        break;
+      }
+      case 'callout':
+      case 'qa':
+      case 'steps': {
+        add(b.titleInl, unit);
+        const body = b.t === 'qa' ? b.question : b.body;
+        if (b.t === 'steps' && body.filter((child) => child.t === 'p').length >= PIN_MIN_STEPS) walk('steps', named);
+        for (const child of body) visit(child, unit, b.t === 'steps');
+        break;
+      }
+      case 'widget':
+        for (const child of b.note) visit(child, unit);
+        break;
+    }
+  };
+  visit(block);
+  for (const unit of units) for (const id of unit) evidence.refs.set(id, (evidence.refs.get(id) ?? 0) + 1);
+  const copy = text.join(' ').trim();
+  evidence.words = (copy.match(/[\p{L}\p{N}]+/gu) ?? []).length;
+  evidence.introducesList = block.t === 'p' && /:$/.test(copy);
+  evidence.setup = evidence.introducesList || (block.t === 'p' && /^(?:Given|Find|Method)\b/i.test(copy));
+  evidence.cue = PIN_WALK_CUE.test(copy);
+  return evidence;
+}
+
+type AutoPin = { fig: string } & (
+  | { origin: 'auto-ref'; evidence: RefPinEvidence }
+  | { origin: 'auto-trailing'; evidence: TrailingPinEvidence }
+);
+type RefPin = Extract<AutoPin, { origin: 'auto-ref' }>;
+type TrailingPin = Extract<AutoPin, { origin: 'auto-trailing' }>;
+
+function isLargeEnough(it: PinItem): boolean {
+  return it.figureHeight === undefined || it.figureHeight >= PIN_MIN_FIGURE_HEIGHT;
+}
+
+/** Top-level reading blocks used to qualify a trailing passage and measure coverage. */
+export function isPinBodyBlock(block: Block | undefined): boolean {
+  switch (block?.t) {
+    case 'p':
+    case 'math':
+    case 'table':
+    case 'list':
+    case 'steps':
+      return true;
+    case 'callout':
+      return block.kind !== 'explain';
+    case 'qa':
+      return !!(block.title || block.question.length);
+    default:
+      return false;
+  }
+}
+
+function inferTrailingPins(
+  items: PinItem[],
+  evidence: (PinBlockEvidence | undefined)[],
+  figPos: Map<string, number>,
+  suppressed: boolean[],
+): (TrailingPin | undefined)[] {
+  const matches: (TrailingPin | undefined)[] = [];
+  let fig = '';
+  let body: number[] = [];
+  let words = 0;
+  let longBlock: Block['t'] | undefined;
+  const end = () => {
+    if (fig && body.length && (longBlock || body.length >= TRAILING_MIN_BLOCKS || words >= TRAILING_MIN_WORDS)) {
+      const match: TrailingPin = { fig, origin: 'auto-trailing', evidence: { blocks: body.length, words, longBlock } };
+      for (const k of body) matches[k] = match;
+    }
+    fig = '';
+    body = [];
+    words = 0;
+    longBlock = undefined;
+  };
+
+  items.forEach((it, k) => {
+    const drawn = !!it.fig && figPos.get(it.fig) === k;
+    if (drawn || it.level || it.pin !== undefined || suppressed[k] || it.part !== items[k - 1]?.part) end();
+    if (drawn && !suppressed[k] && it.pin === undefined && isLargeEnough(it)) fig = it.fig!;
+    const block = it.block;
+    if (!fig || !it.shown || !block || !isPinBodyBlock(block)) return;
+    body.push(k);
+    words += evidence[k]?.words ?? 0;
+    if (block.t === 'table' || block.t === 'steps' || (block.t === 'callout' && block.kind === 'example') ||
+        (block.t === 'list' && block.items.length >= PIN_MIN_STEPS)) longBlock ??= block.t;
+  });
+  end();
+  return matches;
+}
+
+function inferPinStretches(
+  items: PinItem[],
+  evidence: (PinBlockEvidence | undefined)[],
+  figPos: Map<string, number>,
+  suppressed: boolean[],
+): (RefPin | undefined)[] {
+  const matches: (RefPin | undefined)[] = [];
+  let fig = '';
+  let first = -1;
+  let last = -1;
+  let refs = 0;
+  let words = 0;
+  let blocks = 0;
+  let list = false;
+  let walk: PinWalk | undefined;
+  let gap = 0;
+  let gapWords = 0;
+  let setup = false;
+  let cue = false;
+  let introducesList = false;
+  let canFollow = false;
+
+  const end = () => {
+    if (fig && (walk || (refs >= PIN_MIN_REFERENCES && (blocks >= PIN_MIN_BLOCKS || words >= PIN_MIN_WORDS || list)))) {
+      const match: RefPin = { fig, origin: 'auto-ref', evidence: { references: refs, walk } };
+      for (let k = first; k <= last; k++) matches[k] = match;
+    }
+    fig = '';
+    refs = words = blocks = gap = gapWords = 0;
+    list = setup = cue = introducesList = canFollow = false;
+    walk = undefined;
+  };
+
+  items.forEach((it, k) => {
+    if (it.level || it.fig || suppressed[k] || it.secId !== items[k - 1]?.secId) end();
+    if (!it.shown || it.level || it.fig || suppressed[k]) return;
+    const info = evidence[k];
+    const targets = info ? [...info.refs.keys()].filter((id) => figPos.has(id)) : [];
+    const drawnAt = targets.length === 1 ? figPos.get(targets[0]) : undefined;
+    const target = drawnAt !== undefined && drawnAt < k && isLargeEnough(items[drawnAt]) ? targets[0] : '';
+    if ((targets.length && target !== fig) || (it.block?.t === 'qa' && !target) || it.block?.t === 'recap') end();
+    if ((targets.length && !target) || it.block?.t === 'recap') return;
+
+    if (target && info) {
+      if (!fig) {
+        fig = target;
+        first = k;
+      }
+      last = k;
+      refs += info.refs.get(fig)!;
+      list ||= info.list;
+      cue = info.cue;
+      introducesList = info.introducesList;
+      const namedWalk = info.namedWalk;
+      const walksHere = namedWalk === 'steps' || (namedWalk === 'table' && (info.cue || (it.block?.t === 'table' && it.block.trace)));
+      if (walksHere) walk ??= namedWalk;
+      canFollow = !walksHere;
+    } else if (fig) {
+      const nextWalk = info?.walk ?? (!gap && introducesList && info?.list ? 'steps' : undefined);
+      const tableTrace = it.block?.t === 'table' && it.block.trace;
+      if (canFollow && nextWalk && (!gap || setup) && (nextWalk === 'steps' || cue || tableTrace)) {
+        last = k;
+        walk ??= nextWalk;
+        canFollow = false;
+      } else {
+        gap++;
+        if (gap === 1) setup = !!info?.setup;
+        else setup &&= !!info?.setup;
+        if (gap > PIN_MAX_GAP) {
+          end();
+          return;
+        }
+        gapWords += info?.words ?? 0;
+        return;
+      }
+    }
+    if (fig) {
+      blocks += gap + 1;
+      words += gapWords + (info?.words ?? 0);
+      gap = gapWords = 0;
+    }
+  });
+  end();
+  return matches;
+}
+
+export type PinStretch = {
   i: number; // index in the list
   fig: string; // diagram id
   first: string; // DOM id of the first pinned element
@@ -392,7 +673,11 @@ export interface PinStretch {
   before: string; // DOM id of the shown element directly before `first`, '' at the start of the page
   after: string; // DOM id of the shown element directly after `last`, '' at the end of the page
   lead: boolean; // `before` is the stretch's own figure (its section, or a lone marker under it)
-}
+} & (
+  | { origin: 'writer'; evidence: { markers: string[] } }
+  | { origin: 'auto-ref'; evidence: RefPinEvidence }
+  | { origin: 'auto-trailing'; evidence: TrailingPinEvidence }
+);
 
 // One marker as the builder resolved it (for the checker, scripts/pin-markers.ts).
 export interface PinMarkInfo {
@@ -417,6 +702,9 @@ export function buildPinStretches(
   forward: { fig: string; at: string }[];
   empty: string[];
   marks: PinMarkInfo[];
+  explicitSuppression: boolean[];
+  scopeOf: (number | undefined)[]; // effective writer marker by item
+  references: string[][]; // earlier renderable figures named in each item
 } {
   const stretches: PinStretch[] = [];
   const stretchOf: Record<string, number> = {};
@@ -427,9 +715,8 @@ export function buildPinStretches(
   // positions over all items of the page, so "before" works across sections and part files
   const figPos = new Map<string, number>();
   items.forEach((it, k) => {
-    if (it.fig && !figPos.has(it.fig)) figPos.set(it.fig, k);
+    if (it.fig && it.shown && (!known || known(it.fig)) && !figPos.has(it.fig)) figPos.set(it.fig, k);
   });
-  const isFig = (p: string) => figPos.has(p) && (!known || known(p));
   const lastPos: number[] = []; // per mark: index of the last shown item it decides
 
   // the state of the group: [value, index into marks] of each scope
@@ -438,14 +725,14 @@ export function buildPinStretches(
   let sec: Scope;
   let sub: Scope;
   let lone: Scope;
-  let cur: PinStretch | null = null;
-  let lastShownIn = -1; // stretch of the last shown item, -1 when it was not pinned
+  const explicitSuppression: boolean[] = [];
+  const scopeOf: (number | undefined)[] = [];
+  const writer: (number | undefined)[] = [];
 
   items.forEach((it, k) => {
     if (it.secId !== group) {
       group = it.secId;
       sec = sub = lone = undefined;
-      cur = null;
     }
     const head = !!it.level && it.id === it.secId;
     const eff0 = lone ?? sub ?? sec;
@@ -453,7 +740,7 @@ export function buildPinStretches(
     if (it.pin !== undefined) {
       const ignored = head && it.level !== 2; // a marker on "#" is ignored
       const p = it.pin;
-      const kind: PinMarkInfo['kind'] = ignored ? 'ignored' : p === '' ? 'none' : isFig(p) ? 'fig' : 'unknown';
+      const kind: PinMarkInfo['kind'] = ignored ? 'ignored' : p === '' ? 'none' : figPos.has(p) ? 'fig' : 'unknown';
       if (kind === 'unknown' && !unknown.includes(p)) unknown.push(p);
       const inForce = head ? undefined : it.level === 3 ? sec?.[0] : eff0?.[0];
       marks.push({ at: it.id, item: k, pin: p, kind, inForce, scope: 0, pinned: 0, blocks: 0, stretches: [] });
@@ -467,7 +754,9 @@ export function buildPinStretches(
       lone = undefined;
     } else if (mk) lone = mk;
     const eff = lone ?? sub ?? sec;
-    if (!it.shown || !it.id) return; // not shown: does not break a stretch
+    explicitSuppression[k] = !!eff;
+    scopeOf[k] = eff?.[1];
+    if (!it.shown || !it.id) return;
     const m = eff ? marks[eff[1]] : null;
     const fig = eff ? eff[0] : '';
     const pinned = !!fig && figPos.get(fig)! < k;
@@ -477,26 +766,55 @@ export function buildPinStretches(
       if (pinned) m.pinned++;
       if (pinned && !it.level) m.blocks++;
     }
-    if (!pinned || !m || !eff) {
-      cur = null;
+    if (pinned && eff) writer[k] = eff[1];
+  });
+
+  const evidence = items.map((it) => it.shown && it.block ? inspectPinBlock(it.block) : undefined);
+  const references = evidence.map((info, k) => info ? [...info.refs.keys()].filter((id) => (figPos.get(id) ?? Infinity) < k) : []);
+  const autoRef = inferPinStretches(items, evidence, figPos, explicitSuppression);
+  const autoTrailing = inferTrailingPins(items, evidence, figPos, explicitSuppression);
+  let cur: PinStretch | undefined;
+  let prev: PinStretch | undefined;
+  let lastShownIn = -1;
+  let previousMatch: AutoPin | undefined;
+
+  items.forEach((it, k) => {
+    if (!it.shown || !it.id) return;
+    const markIndex = writer[k];
+    const mark = markIndex === undefined ? undefined : marks[markIndex];
+    const match = it.block?.t === 'code' ? undefined : autoRef[k] ?? autoTrailing[k];
+    const fig = mark?.pin || match?.fig;
+    const origin = mark ? 'writer' : match?.origin;
+    if (!fig) {
+      cur = undefined;
       lastShownIn = -1;
       return;
     }
-    if (!cur || cur.fig !== fig) {
-      const prev = stretches.length ? stretches[stretches.length - 1] : null;
+    if (!cur || cur.fig !== fig || cur.origin !== origin || cur.secId !== it.secId) {
       const adj = !!prev && lastShownIn === prev.i;
       const i = stretches.length;
-      const s: PinStretch = { i, fig, first: it.id, last: it.id, ids: [], secId: it.secId, chain: i, own: figPos.get(fig)! >= m.item, adj, before: '', after: '', lead: false };
-      if (adj && prev!.fig === fig) s.chain = prev!.chain;
-      stretches.push(s);
-      cur = s;
+      const chain = adj && prev?.fig === fig ? prev.chain : i;
+      const own = !!mark && figPos.get(fig)! >= mark.item;
+      const base = { i, fig, first: it.id, last: it.id, ids: [], secId: it.secId, chain, own, adj, before: '', after: '', lead: false };
+      if (mark) cur = { ...base, origin: 'writer', evidence: { markers: [] } };
+      else if (match?.origin === 'auto-ref') cur = { ...base, origin: match.origin, evidence: { ...match.evidence } };
+      else if (match) cur = { ...base, ...match };
+      else return;
+      stretches.push(cur);
+      prev = cur;
+    } else if (match?.origin === 'auto-ref' && match !== previousMatch && cur.origin === 'auto-ref') {
+      cur.evidence.references += match.evidence.references;
+      cur.evidence.walk ??= match.evidence.walk;
     }
-    const s = cur;
-    s.ids.push(it.id);
-    s.last = it.id;
-    stretchOf[it.id] = s.i;
-    if (!m.stretches.includes(s.i)) m.stretches.push(s.i);
-    lastShownIn = s.i;
+    cur.ids.push(it.id);
+    cur.last = it.id;
+    stretchOf[it.id] = cur.i;
+    if (mark && cur.origin === 'writer' && !mark.stretches.includes(cur.i)) {
+      mark.stretches.push(cur.i);
+      cur.evidence.markers.push(mark.at);
+    }
+    lastShownIn = cur.i;
+    previousMatch = match;
   });
 
   // the shown elements around each stretch: the tracker's extent runs from
@@ -516,7 +834,7 @@ export function buildPinStretches(
     const z = posOf.get(s.last) ?? -1;
     s.before = a > 0 ? shownIds[a - 1] : '';
     s.after = z >= 0 && z + 1 < shownIds.length ? shownIds[z + 1] : '';
-    s.lead = !!s.before && figOf.get(s.before) === s.fig;
+    s.lead = s.origin === 'writer' && !!s.before && figOf.get(s.before) === s.fig;
   }
 
   marks.forEach((m, j) => {
@@ -525,7 +843,7 @@ export function buildPinStretches(
     if (m.scope && figPos.get(m.pin)! > lastPos[j]) forward.push({ fig: m.pin, at: m.at });
     else empty.push(m.at);
   });
-  return { stretches, stretchOf, unknown, forward, empty, marks };
+  return { stretches, stretchOf, unknown, forward, empty, marks, explicitSuppression, scopeOf, references };
 }
 
 /* ------------------------------------------------------------------ inline */
@@ -635,7 +953,70 @@ function matchLink(s: string, i: number): { text: string; href: string; end: num
   return { text: s.slice(i + 1, j), href: m[1], end: j + 1 + m[0].length };
 }
 
+// Inline formulas the page shows as raw TeX only because of a space just
+// inside a delimiter: findMathEnd refuses an opening "$" followed by a space
+// and a closing "$" preceded by one ("$ x$", "$L(M) = $", "$ x $"). Scans
+// like parseInline (backslash escapes, code spans, "$$...$$" and good
+// "$...$" are skipped) and returns each such span, from its "$" to the next
+// unescaped "$". A span that starts and ends at a digit ("$5 and $10") is
+// money, not math, and is not returned. Used by check-content.ts (MX1).
+export function mathSlips(s: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length && /[\\`*_$[\]|#:={}]/.test(s[i + 1])) {
+      i += 2;
+      continue;
+    }
+    if (ch === '`') {
+      const r = findCodeEnd(s, i);
+      if (r) {
+        i = r[0] + r[1];
+        continue;
+      }
+    }
+    if (ch === '$') {
+      if (s[i + 1] === '$') {
+        const e = s.indexOf('$$', i + 2);
+        if (e !== -1) {
+          i = e + 2;
+          continue;
+        }
+      }
+      const e = findMathEnd(s, i);
+      if (e !== -1) {
+        i = e + 1;
+        continue;
+      }
+      let k = -1;
+      for (let j = i + 1; j < s.length; j++) {
+        if (s[j] === '\\') j++;
+        else if (s[j] === '$') {
+          k = j;
+          break;
+        }
+      }
+      if (k !== -1 && s[k + 1] !== '$' && s.slice(i + 1, k).trim() !== '' && (s[i + 1] === ' ' || s[k - 1] === ' ')) {
+        if (!(/\d/.test(s[i + 1]) && /\d/.test(s[k + 1] || ''))) out.push(s.slice(i, k + 1));
+        i = k + 1;
+        continue;
+      }
+    }
+    i++;
+  }
+  return out;
+}
+
+// check-content.ts listens here to see every inline source the parser reads
+// (for mathSlips); null in the app.
+let inlineTap: ((src: string) => void) | null = null;
+export function tapInline(fn: ((src: string) => void) | null): void {
+  inlineTap = fn;
+}
+
 export function parseInline(src: string): Inline[] {
+  if (inlineTap) inlineTap(src);
   const s = src;
   const out: Inline[] = [];
   let buf = '';
@@ -756,32 +1137,82 @@ function fracToPlain(tex: string): string {
   return s;
 }
 
-// Plain text for math, used for alt text, labels and lengths. Search has its
-// own cleaner (searchIndex.ts).
+// Plain text for math, used for alt text, aria labels (a display formula's
+// role="math" name, Render.tsx), headings, the crumb and lengths. Search has
+// its own cleaner (searchIndex.ts). Symbols become words or ASCII ("<=",
+// "union", "for all"); Greek letters stay as their names ("delta", "Gamma";
+// \varepsilon reads "epsilon"), never Unicode letters: a heading's text is
+// also its automatic id (slugify keeps only a to z and digits), so a name
+// keeps every existing id and saved question key, where a Unicode letter
+// would drop out of the id, and screen readers read the name the same way.
 export function texToPlain(tex: string): string {
+  // "\{" and "\}" are set braces the reader must see: they are held out of
+  // the brace stripping below as \u0001 and \u0002 and put back at the end
+  // (QA: "\{a^nb^n \mid n \ge 1\}" came out as "\a^nb^n mid n >= 1\").
   return fracToPlain(
     tex
-      .replace(/\\(?:begin|end)\s*\{[^}]*\}(?:\s*\{[^}]*\})?/g, ' ')
       .replace(/\\\\(?:\[[^\]]*\])?/g, ' ')
+      .replace(/\\\{/g, '\u0001')
+      .replace(/\\\}/g, '\u0002')
+      .replace(/\\(?:begin|end)\s*\{[^}]*\}(?:\s*\{[^}]*\})?/g, ' ')
       .replace(/&/g, ' ')
       .replace(/\\[bB]igg?[lr]?\b|\\left\b|\\right\b/g, '')
       .replace(/\\q?quad\b/g, ' '),
   )
     .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname|boldsymbol)\s*\{([^}]*)\}/g, '$1')
-    .replace(/\\implies\b/g, ' => ')
-    .replace(/\\subseteq\b/g, ' subset of ')
+    // "\overline{A_{TM}}" reads "A_TM bar" ("bar", not "complement of": the
+    // same mark is a negated signal or a mean in other subjects)
+    .replace(/\\(?:overline|bar)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, (_m, x: string) => (/\s/.test(x.trim()) ? ` (${x.trim()}) bar ` : ` ${x.trim()} bar `))
+    .replace(/\\(?:overline|bar)\s+([A-Za-z])/g, ' $1 bar ')
+    // subscripted relations: "\le_m", "\le_{p}", "\leq_{\mathrm{P}}" read "<=_m", "<=_p", "<=_P"
+    .replace(/\\(?:le|leq)\s*_\s*(\{[^{}]*\}|[A-Za-z0-9])/g, (_m, x: string) => ` <=_${x.replace(/[{}\s]/g, '')} `)
+    .replace(/\\(?:ge|geq)\s*_\s*(\{[^{}]*\}|[A-Za-z0-9])/g, (_m, x: string) => ` >=_${x.replace(/[{}\s]/g, '')} `)
+    .replace(/\\var(epsilon|phi|theta|rho|sigma|pi)\b/g, ' $1 ')
+    .replace(/\\sqcup\b/g, ' blank ')
+    .replace(/\\forall\b/g, ' for all ')
+    .replace(/\\exists\b/g, ' there exists ')
+    .replace(/\\(?:lnot|neg)\b/g, ' not ')
+    .replace(/\\(?:land|wedge)\b/g, ' and ')
+    .replace(/\\(?:lor|vee)\b/g, ' or ')
+    .replace(/\\in\b/g, ' in ')
+    .replace(/\\(?:subset|subseteq)\b/g, ' subset of ')
+    .replace(/\\(?:supset|supseteq)\b/g, ' superset of ')
+    .replace(/\\infty\b/g, ' infinity ')
+    .replace(/\\mapsto\b/g, ' maps to ')
+    .replace(/\\(?:iff|Leftrightarrow)\b/g, ' <=> ')
+    .replace(/\\(?:implies|Rightarrow)\b/g, ' => ')
+    .replace(/\\notin\b/g, ' not in ')
+    .replace(/\\(?:emptyset|varnothing)\b/g, ' empty set ')
+    .replace(/\\cup\b/g, ' union ')
+    .replace(/\\cap\b/g, ' intersect ')
+    .replace(/\\setminus\b/g, ' minus ')
     .replace(/\\Delta\b/g, ' delta ')
     .replace(/\\sum\b/g, ' sum ')
     .replace(/\\times/g, ' x ')
     .replace(/\\(?:le|leq)\b/g, ' <= ')
     .replace(/\\(?:ge|geq)\b/g, ' >= ')
+    .replace(/\\(?:ne|neq)\b/g, ' != ')
+    .replace(/\\lt\b/g, ' < ')
+    .replace(/\\gt\b/g, ' > ')
+    .replace(/\\mid\b/g, ' | ')
+    .replace(/\\langle\b\s*/g, '<')
+    .replace(/\s*\\rangle\b/g, '>')
+    .replace(/\\(?:ldots|cdots|dots)\b/g, '...')
+    .replace(/\\cdot\b/g, ' · ')
     .replace(/\\oplus/g, ' xor ')
     .replace(/\\(?:to|rightarrow)\b/g, ' to ')
     .replace(/\\approx/g, ' ~ ')
+    .replace(/\\([_%#$|])/g, '$1')
     .replace(/\\[,;:! ]/g, ' ')
     .replace(/\\([a-zA-Z]+)/g, ' $1 ')
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
+    .replace(/ ([,;:)\]])/g, '$1')
+    .replace(/([([]) /g, '$1')
+    .replace(/\u0001 /g, '\u0001')
+    .replace(/ \u0002/g, '\u0002')
+    .replace(/\u0001/g, '{')
+    .replace(/\u0002/g, '}')
     .trim();
 }
 
