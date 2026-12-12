@@ -3,7 +3,7 @@ import { MOD_CMD } from '../lib/shortcuts';
 import { IS_MAC, altKey } from '../lib/keys';
 import { HAS_SLIDES } from '../lib/slideSync';
 import { SLIDE_DARK_ON } from '../lib/slideTone';
-import { HAS_PIN_STRETCHES } from '../lib/sectionPins';
+import { HAS_PIN_STRETCHES, SECTION_PIN_WIDTH_MESSAGE, useSectionPinsWide } from '../lib/sectionPins';
 import { Modal } from './Modal';
 import { IconClose } from './Icons';
 import { GRAPH_HELP_ROWS } from 'virtual:notes-graphs';
@@ -47,7 +47,7 @@ const PIN_SHORTCUTS: [string[], string[], string][] = [
   [['Enter'], [], 'On a pinned diagram: open it large'],
 ];
 
-// A page with figures the writer keeps beside passages (lib/sectionPins.ts):
+// A page with figures beside passages (lib/sectionPins.ts):
 // Option D also keeps the one beside the passage, and Option H hides it
 const PIN_ROWS: [string[], string[], string][] = HAS_PIN_STRETCHES
   ? [
@@ -141,6 +141,7 @@ function Keys({ keys }: { keys: string[] }) {
 
 export function HelpDialog() {
   const open = useStore(ui, (s) => s.help);
+  const wide = useSectionPinsWide();
   const close = () => ui.set({ help: false });
   return (
     <Modal open={open} onClose={close} label="Keyboard shortcuts" className="help-modal">
@@ -159,6 +160,7 @@ export function HelpDialog() {
         <KeyTable rows={PANEL_SHORTCUTS} />
         <h3 className="help-sub">Pinned diagrams</h3>
         <KeyTable rows={PIN_ROWS} />
+        {HAS_PIN_STRETCHES && !wide && <p className="help-note">{SECTION_PIN_WIDTH_MESSAGE}</p>}
         {HAS_SLIDES && (
           <>
             <h3 className="help-sub">Lecture slides</h3>

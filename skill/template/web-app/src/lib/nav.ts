@@ -6,7 +6,7 @@ import { captureAnchor, restoreAnchor } from './anchor';
 import type { ScrollAnchor } from './anchor';
 import { aimAt, aimRange, cancelLanding, land, landAtStart, landingTarget } from './jump';
 import { LANDMARKS_BY_SEC } from './landmarks';
-import { subSpy } from './scrollspy';
+import { SPY_LINE, subSpy } from './scrollspy';
 
 const memo: Record<UI['view'], number> = { notes: 0, practice: 0, revise: 0 };
 
@@ -178,6 +178,7 @@ export interface GoOpts {
   terms?: string[];
   qid?: string;
   focus?: boolean;
+  readingLine?: boolean; // align a short passage with the reading line
   off?: number; // land this many pixels past the element's top (the saved reading position)
   // Remember the place being left for the Back chip (default). Sequential
   // stepping (j and k, Alt+J and Alt+K) passes false: the reader is moving
@@ -239,7 +240,8 @@ export function goTo(id: string, opts: GoOpts = {}) {
     }
     // lands and stays (lib/jump.ts): `off` puts the element's top that far
     // above the top of the viewport, else its top goes to its scroll margin
-    if (opts.off) land(aimAt(el, -opts.off), { el });
+    if (opts.readingLine) land(aimAt(el, () => window.innerHeight * SPY_LINE - 1), { el });
+    else if (opts.off) land(aimAt(el, -opts.off), { el });
     else landAtStart(el);
     setHash(id);
     if (opts.terms) {

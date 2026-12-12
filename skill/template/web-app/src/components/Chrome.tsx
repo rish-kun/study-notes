@@ -15,7 +15,8 @@ import type { FigDark } from '../lib/figPrefs';
 import { MOD_CMD } from '../lib/shortcuts';
 import { altKey } from '../lib/keys';
 import { HAS_SLIDES, markJump, toggleSlides, useSlidesShown } from '../lib/slideSync';
-import { toggleSecPins, useSecPinsRow } from '../lib/sectionPins';
+import { HAS_PIN_STRETCHES, SECTION_PIN_WIDTH_MESSAGE, stretchesForMode, useSectionPinsWide } from '../lib/sectionPins';
+import type { SectionPinMode } from '../lib/sectionPinsCore';
 import { Inl } from './Render';
 import { TopNotice } from './LinkLayer';
 import { QueueChip } from './Practice';
@@ -73,6 +74,47 @@ const THEME_TIPS: Record<ThemeChoice, string> = {
   contrast: 'Contrast: black page, white text, strong borders',
 };
 
+const SECTION_PIN_OPTIONS: [SectionPinMode, string][] = [
+  ['off', 'Off'],
+  ['writer', 'Writer only'],
+  ['auto', 'Automatic'],
+];
+
+function SectionPinOptions() {
+  const wide = useSectionPinsWide();
+  const mode = useStore(settings, (s) => s.secPins);
+  const passages = stretchesForMode(mode === 'off' ? 'auto' : mode);
+  const first = passages[0];
+  return (
+    <div className="opt-themes">
+      <span className="opt-label" id="opt-section-pins">Diagrams beside the text</span>
+      <div className="seg" role="group" aria-labelledby="opt-section-pins">
+        {SECTION_PIN_OPTIONS.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={mode === value} onClick={() => settings.set({ secPins: value })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="opt-pin-passages">
+        <span>{passages.length} {passages.length === 1 ? 'passage' : 'passages'} with diagrams</span>
+        {first && (
+          <button
+            type="button"
+            aria-label="Go to first passage with a diagram"
+            onClick={() => {
+              ui.set({ options: false });
+              goTo(first.first, { readingLine: true, focus: true });
+            }}
+          >
+            Go to first
+          </button>
+        )}
+      </div>
+      {!wide && <p className="opt-pin-width">{SECTION_PIN_WIDTH_MESSAGE}</p>}
+    </div>
+  );
+}
+
 function OptionsPanel() {
   const open = useStore(ui, (s) => s.options);
   const theme = useStore(settings, (s) => s.theme);
@@ -81,10 +123,6 @@ function OptionsPanel() {
   const focus = useStore(settings, (s) => s.focus);
   const slides = useSlidesShown(); // off while the slide is folded in Practice or Revise (UX round 1)
   const figDark = useStore(figPrefs, (s) => s.dark);
-  // the figures the writer keeps beside passages (lib/sectionPins.ts): only on
-  // a page with {pin:} markers and a window wide enough for the side panel
-  const secPinsRow = useSecPinsRow();
-  const secPins = useStore(settings, (s) => s.secPins);
   const shown = useResolvedTheme(theme);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -200,11 +238,7 @@ function OptionsPanel() {
           <div className="opt-row">
             <Switch checked={revealAll} onChange={toggleSolutions} label="Show all solutions" />
           </div>
-          {secPinsRow && (
-            <div className="opt-row">
-              <Switch checked={secPins} onChange={toggleSecPins} label="Diagrams beside the text" />
-            </div>
-          )}
+          {HAS_PIN_STRETCHES && <SectionPinOptions />}
           {/* TB4: these two repeat top bar controls; shown only where the bar hides them */}
           <div className="opt-row opt-row-dup">
             <Switch checked={focus} onChange={() => toggleFocus('button')} label="Focus" />

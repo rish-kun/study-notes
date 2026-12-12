@@ -138,6 +138,8 @@ const mx1 = (text: string) => project((d) => edit(d, 'web-content/part1.md', (s)
 expect('MX1 good math, code, display math, an escaped dollar and money pass', mx1('with $L(M)$, `$L(M) = $`, $$a $$, \\$ 5 and $5 or $10'), 'MX1', 'clean');
 expect('MX1 a space before the closing $', mx1('where $L(M) = $ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$L\(M\) = \$" has a space just before its closing \$/);
 expect('MX1 a space after the opening $', mx1('where $ x$ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$ x\$" has a space just after its opening \$/);
+expect('MX1 a slip is reported on its own line', mx1('and add $t1, $t2 there\n\nsee `add $t1, $t2` here'), 'MX1', 'error', /part1\.md:3: inline math "\$t1, \$"/);
+expect('MX1 the same text inside a code span on another line is not reported', mx1('and add $t1, $t2 there\n\nsee `add $t1, $t2` here'), 'MX1', 'clean', /part1\.md:5:/);
 expect('MX1 a span broken before its closing $ on the next line', mx1('where $a +\nb\n$ holds'), 'MX1', 'error', /part1\.md:3: inline math "\$a \+ b \$"/);
 
 // CP4: conflicts

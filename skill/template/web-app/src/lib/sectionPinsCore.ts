@@ -5,6 +5,14 @@
 // (sectionPinsCore.check.ts) runs it as is; lib/sectionPins.ts is the tracker
 // that feeds it the page.
 
+export type SectionPinMode = 'off' | 'writer' | 'auto';
+
+/** Legacy false keeps the feature off. Legacy true and new readers get Automatic. */
+export function sectionPinMode(saved: unknown): SectionPinMode {
+  if (saved === false || saved === 'off') return 'off';
+  return saved === 'writer' ? 'writer' : 'auto';
+}
+
 /** px: a stretch is entered this far inside it and left this far outside it (a quarter of a stretch shorter than 4 * BAND). */
 export const BAND = 24;
 /** px per second over the last SPEED_WINDOW ms: above this nothing is applied. */

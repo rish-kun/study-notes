@@ -160,7 +160,7 @@ import { mathSlips, parseInline, parseMarkdown, parseTermsTable, plainInline, sl
 import type { Block, Inline } from '../src/lib/parser.ts';
 import { checkSlides, headingText, partFiles } from './slide-audit.ts';
 import { checkDarkMeta } from './slide-dark.ts';
-import { checkPinMarkers } from './pin-markers.ts';
+import { checkPinMarkers, pinDiagramSizes } from './pin-markers.ts';
 import { checkGraphs } from './graph-checks.ts';
 import { parseSpecSrc } from '../src/lib/graphSpec.ts';
 import project, { projectEnv } from './active-project.ts';
@@ -993,7 +993,9 @@ function reportMathSlips(f: string, spans: Set<string>) {
   for (const span of spans) {
     const why = span[1] === ' ' && span[span.length - 2] === ' ' ? 'after its opening $ and before its closing $' : span[1] === ' ' ? 'after its opening $' : 'before its closing $';
     const re = new RegExp(span.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'g');
-    const hits = [...text.matchAll(re)].map((m) => lineOf(m.index ?? 0));
+    // a hit inside a code span (an odd number of backticks before it on its line) is code, not the slip
+    const inCode = (at: number) => ((text.slice(starts[lineOf(at)], at).match(/`/g) || []).length % 2) === 1;
+    const hits = [...text.matchAll(re)].filter((m) => !inCode(m.index ?? 0)).map((m) => lineOf(m.index ?? 0));
     const shown = hits.filter((l) => !inFence.has(l));
     const at = [...new Set(shown.length ? shown : hits)];
     const msg = `inline math "${span.slice(0, 100)}" has a space just ${why}, so the page shows it as raw TeX; remove the space (a literal dollar sign is written \\$) (MX1)`;
@@ -1157,9 +1159,9 @@ for (const w of slides.warnings) warn(w);
 
 /* ------------------------------------------------------------ FP1 to FP8 */
 
-const pinCheck = checkPinMarkers(mdFiles.map((f) => ({ file: f, text: mdText[f] })));
+const pinCheck = checkPinMarkers(mdFiles.map((f) => ({ file: f, text: mdText[f] })), pinDiagramSizes(CONTENT));
 for (const p of pinCheck.problems) (p.level === 'error' ? err : warn)(`web-content/${p.file}${p.line ? `:${p.line}` : ''}: ${p.msg} (${p.rule})`);
-const pinSummary = pinCheck.markers ? `, ${pinCheck.markers} pin marker(s) (${pinCheck.stretches} stretches)` : '';
+const pinSummary = `, ${pinCheck.markers} pin marker(s) (${pinCheck.summary})`;
 
 /* ------------------------------------------------------------ CP0 to CP6 */
 

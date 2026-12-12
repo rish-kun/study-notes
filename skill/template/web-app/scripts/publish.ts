@@ -90,7 +90,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import project, { projectEnv as ENV } from './active-project.ts';
-import { pinFacts } from './pin-markers.ts';
+import { pinDiagramSizes, pinFacts } from './pin-markers.ts';
 import { graphFacts } from './graph-checks.ts';
 import { askFacts } from './ask-facts.ts';
 import { badgeIndexHtml, badgeProblem, pageIconBase64, projectBadge, subjectTitle } from './subject-icon.ts';
@@ -235,8 +235,11 @@ if (process.argv.includes('--qa-facts')) {
   }
   // section pins (checks 97 to 120): the stretches of the browser checks, from the part files
   const pinParts = project.parts.map((p) => `${p.file}.md`).filter((f) => fs.existsSync(path.join(ENV.content, f)));
-  const pins = pinFacts(pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })));
-  console.log(`qa    section pins: ${pins ?? 'none (checks 97 to 120 run on the section pin fixture, or are not applicable)'}`);
+  const pins = pinFacts(
+    pinParts.map((f) => ({ file: f, text: fs.readFileSync(path.join(ENV.content, f), 'utf8') })),
+    pinDiagramSizes(ENV.content),
+  );
+  console.log(`qa    section pins: ${pins}`);
   // Ask AI about a selection (checks 145 on): the site key, the prompt link and five passages
   if (fs.existsSync(path.join(WEB_APP, 'src/lib/askCore.ts'))) for (const line of askFacts(project, ENV.content)) console.log(line);
   // graphs (checks 175 on): <gfn>, <gdata>, <gbars>, <gpin> of this project, or the fixture

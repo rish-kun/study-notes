@@ -233,30 +233,26 @@ two rows of four, light kinds on top and dark kinds below:
 
 ## Section pins
 
-A writer can keep a figure in the side panel beside a passage that keeps
-reading it: `{pin:<diagram id>}` on a `##` or `###` heading, or alone on a
-line above a block, and `{pin:none}` to end one early
-(`references/CONTENT_FORMAT.md` 8.8; when to pin, `EXPLANATION_SPEC.md`
-section 9; rules FP1 to FP8 in `scripts/pin-markers.ts`, run by
-`check-content.ts`). While the reading line is in the stretch and the inline
+The app keeps an earlier figure beside a passage that reads it through
+repeated links or a linked walkthrough. Writers can override the inference
+with `{pin:<diagram id>}` or `{pin:none}` (CONTENT_FORMAT 8.8 and
+EXPLANATION_SPEC section 9). Run `node web-app/scripts/pin-markers.ts` for
+counts and a list of distant figure uses to review. While the reading line is in the stretch and the inline
 figure is mostly off screen, the figure is a temporary first tab of the pin
 board ("For this passage", with Keep and Hide); the panel opens for it when
 Slides are off and nothing is pinned. Code: `src/lib/sectionPins.ts` (the
-tracker, the store, Keep, Hide, the switch), `src/lib/sectionPinsCore.ts`
+tracker, the store, Keep, Hide, the reading mode), `src/lib/sectionPinsCore.ts`
 (the pure rules and constants), `src/lib/parser.ts` (`takePin`,
 `buildPinStretches`, `withoutPinMarkers`), `src/components/PinShelf.tsx`. The
 decisions are in `references/UI_DECISIONS.md` (A.5), the browser checks in
 `references/UI_ACCEPTANCE.md` ("Section pins", 97 to 120).
 
-- **Only on a page with markers.** A page with no `{pin:` has no tracker, no
-  Aa row and no Help row; ⌥H and `h` are left to the browser; FP1 to FP8 are
-  dormant; its markup outside scripts and styles is what it was before.
-- **The Aa row** "Diagrams beside the text" (after "Show all solutions",
-  default on) shows only on a page with stretches and a window at least 1024px
-  wide (`clientWidth`). Stored as `secPins` in `<prefix>:v1`, with the once per
-  course first time flag `secPinsHint`; with a course both are shared in the
-  `settings` section of `<id>:course-prefs`. No new storage key; the section
-  pin is never written to `<prefix>:pins`.
+- The Aa and Help controls appear on pages with at least one stretch. Aa
+  offers Off, Writer only and Automatic (the default), a passage count and
+  a jump to the first one. It reports the width limit below 1024 px.
+- The mode uses `secPins` in `<prefix>:v1` and the shared course settings.
+  Legacy `false` stays Off. Legacy `true` becomes Automatic. A section pin
+  becomes a personal pin only when the reader uses Keep.
 - **Keys:** ⌥H (single key `h`) hides the figure beside this passage for the
   visit, or shows it again; ⌥D (`d`) keeps it as a reader's pin when no figure
   is on the reading line; ⌥⇧[ ⌥⇧] step through the tabs, the section tab
@@ -613,8 +609,8 @@ neighbours, the `before`, `lead` and `after` of each stretch,
 `withoutPinMarkers` keeping line numbers, and the slide map of a file with
 both markers unchanged), `scripts/pin-markers.check.ts` (every annotated line
 of `scripts/fixtures/section-pins/bad-markers.md` raises exactly its rules,
-FP7 on generated files, a clean file, dormancy, and the fixture's own parts
-and `--qa-facts` line), `src/lib/sectionPinsCore.check.ts` (the band, the
+FP7 on generated files, query links, automatic stretch boundaries, marker
+overrides and the section pin QA facts), `src/lib/sectionPinsCore.check.ts` (the band, the
 neighbour rule, the extents up to the next element and from a figure directly
 above, the 85 and 60 percent hand over walked frame by frame, and the timing
 of when a change may apply) and `src/lib/keys.check.ts` (single key matching:

@@ -401,15 +401,9 @@ A figure and the text beside it explain together. Neither points at the other fo
 
 **Placing a figure.** A figure sits where the thing it draws is built or first read from, and before the first line that reads a value off it. A chart that the working builds comes where it is complete, before anything is measured on it. One sentence directly before the figure says what it is for ("{{fig:id}} shows the same grid with each diagonal in its own colour"). No other text names a figure or a table the reader has not reached yet. When the figure belongs inside a worked example, write that example in the flow.
 
-**Keeping a figure beside the text** (`{pin:id}`, `CONTENT_FORMAT.md` section 8.8). The page can hold a figure in the side panel while the reader goes through the passage that reads it, so the reader does not scroll back to find it. Mark a passage this way when the reader has to look at the figure again and again while reading it:
+**Keeping a figure beside the text** (CONTENT_FORMAT section 8.8). Link to the earlier figure at the points where a trace, a worked example or a later subsection reads from it. Say what to look at each time. The page can keep the figure beside a passage with sustained links or with a link introducing a substantial walkthrough. A single passing mention stays inline.
 
-- a numerical, a trace or a walkthrough worked against one figure, where each step reads a path, a state or a value off it;
-- several paragraphs, or a question with its solution, that keep naming parts of one figure after it has scrolled away;
-- a later section that reads an earlier figure again. Its first paragraph names the figure with `{{fig:id}}` and says what to look at this time.
-
-Do not pin a figure that the text reads once and leaves, a passage that fits on one screen together with its figure, or a figure only because it looks important. The pin replaces nothing: the figure still sits where it is built or first read, with its sentence before it and its note after it, and the passage reads exactly as it would without the pin, because a reader on paper, on a phone or with the feature switched off sees only the inline figure. A passage keeps one figure beside it; when it needs two, pin the one its steps read from and link the other. End the pin where the text stops reading the figure: at the next heading, or with a lone `{pin:none}`.
-
-The test: cover the pinned figure and read the passage. If you never wanted to look across, remove the marker.
+Use `{pin:id}` for a passage that needs a figure beside it but has no link, or to choose which figure to keep when the passage reads two. Use `{pin:none}` to keep a passage clear. Leave the figure where the notes first build or read it, and write the passage so it works on paper or a phone too. Cover the pinned figure and read the passage. A pin is worth keeping when you want to look across while you read.
 
 **Graphs** (`:::graph`, `CONTENT_FORMAT.md` section 7.10). A graph plots numbers: a curve of a rule, values read from a chart, bars. The reader can read any value off it, move a slider and switch a line off. Draw one only when all of these hold.
 

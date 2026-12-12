@@ -12,7 +12,8 @@ installed: the decks are made with the `pdflatex` the diagrams already need.
 | `part1.md`, `part2.md` | the notes (lecture L1, prefix `fx-`; lecture L2, prefix `fy-`), plain numbered filler, so a tester can name the block on the reading line ("Block far-3"). The prose never quotes a marker, not even as inline code, so the page text and a search for "pin:" find nothing (check 118) |
 | `part1.tex`, `part2.tex` | the diagrams, each with its id in large type: `fx-a` near square (1.09), `fx-b` to `fx-e` ordinary (2.22; `fx-d` strong red, `fx-e` strong green), `fx-t` tall (0.35), `fx-w` a wide strip (8.2), `fy-a`, `fy-b` (1.99) |
 | `notes.json` | slide titles for `web-content/slides/notes.json` |
-| `bad-markers.md` | the checker's cases (read by `scripts/pin-markers.check.ts`, never built) |
+| `bad-markers.md` | the checker's FP rule fixtures (read by `scripts/pin-markers.check.ts`) |
+| `automatic.md` | short TOC B excerpts and a linked CYK correction for the automatic pin checks in `scripts/pin-markers.check.ts` |
 
 ## Build it
 
@@ -71,7 +72,8 @@ are the explanation standard's, on the filler.
 `--qa-facts` prints:
 
 ```text
-qa    section pins: 14 stretches. <ownpin> fx-a under #fx-own (figure in its own section); <farpin> fx-a under #fx-far (figure from an earlier section); <adjpins> #fx-adj-1 (fx-c) then #fx-adj-2 (fx-d); <chain> #fx-chain-1 and #fx-chain-2 (fx-c); other part: fx-a under #fy-cross
+qa    section pins: 9 figures, 14 writer stretches, 0 auto-ref stretches, 0 auto-trailing stretches, 65/93 body blocks covered (69.9%).
+qa    <ownpin> fx-a under #fx-own (figure in its own section); <farpin> fx-a under #fx-far (figure from an earlier section); <adjpins> #fx-adj-1 (fx-c) then #fx-adj-2 (fx-d); <chain> #fx-chain-1 and #fx-chain-2 (fx-c); other part: fx-a under #fy-cross
 ```
 
 | Heading id | Content | Exercises |

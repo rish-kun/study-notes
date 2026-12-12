@@ -511,7 +511,12 @@ Projects scaffolded from a course plan (`references/COURSE_INTAKE.md`) cover mor
 
 ### 8.8 Pin markers: a figure kept beside a stretch of text
 
-A pin marker asks the page to hold one figure in the side panel while the reader goes through a stretch of text, and to let it go when the stretch ends. When to use one is set by spec section 9; this section says what is legal. A project with no `{pin:` in any part file has none of it: no tracker, no Aa row, no Help row, and the rules FP1 to FP8 are dormant.
+Automatic can keep a figure beside two kinds of passage:
+
+- A passage that links to an earlier figure with `{{fig:id}}` or `#fig:id`. Nearby references in one subsection or a link introducing a substantial walkthrough can qualify. Links may include graph slider settings such as `#fig:id?f=0.95`.
+- The body after a figure and its own `:::explain`. Three body blocks or about 180 words qualify, as does a table, a steps card, a worked example or a list of three or more items. The passage ends at a heading, the next drawn figure, a pin marker or the end of a part.
+
+Recaps, term cards, hidden solutions and code blocks do not supply trailing evidence. Automatic skips figures estimated below 160 px when size data is available. A linked passage takes priority where it overlaps a trailing one. Writer markers override both rules.
 
 ```text
 {pin:p2-demand-shift}     keep that figure beside this stretch
@@ -521,7 +526,7 @@ A pin marker asks the page to hold one figure in the side panel while the reader
 - The body is the id of one `:::diagram` or `:::graph` of this page (any part file of it; the file's prefix rule P1 does not apply to it), or `none`. No spaces, lower case, one id (a comma list is an error). A figure of another page of a split course cannot be pinned (FP2).
 - **On a `##` or `###` heading**, after the slide marker and before the id: `### Reading the Shift {slides:L2-9} {pin:p2-demand-shift} {#p2-shift-read}`. The stretch is that heading's section: a `##` runs to the next `##` or `#` (through the `###` headings inside it), a `###` to the next heading of any level.
 - **On a line of its own**, at the first column, with a blank line before and after, between two top level blocks. The stretch runs from the next block to the next heading of any level or the next lone pin marker. A lone slide marker and a lone pin marker may both stand above the same block, each on its own line, in either order. A lone pin marker followed at once by another one, or by the end of the file, is dropped (FP3).
-- The innermost marker decides (a lone marker over a `###` over a `##`), and when its stretch ends the one around it applies again. `{pin:none}` is a stretch like any other: a lone `{pin:none}` ends a pin early, and `### Title {pin:none} {#id}` keeps one subsection of a pinned `##` section free.
+- The innermost marker decides (a lone marker over a `###` over a `##`). Its scope overrides automatic inference, and when it ends the surrounding scope applies again. `{pin:none}` is a stretch like any other: a lone `{pin:none}` ends a pin early, and `### Title {pin:none} {#id}` keeps one subsection of a pinned `##` section free.
 - A figure is never pinned at or above its own place: when the figure is drawn inside the stretch, only the blocks after it (and its note) are pinned. So `## Section {pin:id}` on the section that draws the figure means "from the figure to the end of the section". A figure drawn after the whole stretch is an error (FP4).
 - One figure per stretch. Stretches that follow each other with the same figure and nothing unpinned between them (two `##` sections in a row with the same marker) are one chain: the figure stays across the boundary, and the reader's Hide covers the whole chain.
 - Never on a `#` heading, a directive opener, inside a directive body, a list, a table, a paragraph, a code fence or display math, between a figure and its note or a question and its solution, directly above a heading (put it on the heading line), or directly above `:::terms` (FP1).
@@ -535,11 +540,11 @@ A pin marker asks the page to hold one figure in the side panel while the reader
 | FP3 | Empty stretch: no block is pinned (a heading or another marker follows at once, the file ends, or the figure is the last block of its own stretch) | error |
 | FP4 | The figure comes after the end of the stretch (a later section, or a later part file in the order of `config.parts`) | error |
 | FP5 | A stretch with fewer than 3 pinned blocks and under 120 words (a question's words include its solution) | warning |
-| FP6 | A stretch whose figure lies outside it does not name the figure with `{{fig:id}}` or `](#fig:id)` in its first three blocks (each stretch of a chain on its own) | warning |
-| FP7 | More than 8 stretches in one part file, or a stretch of more than 30 top level blocks | warning |
-| FP8 | A marker that changes nothing (`{pin:none}` with no pin in force, or the id already in force) | warning |
+| FP6 | A writer stretch whose figure lies outside it does not link to the figure in its first three blocks (each stretch of a chain on its own) | warning |
+| FP7 | More than 8 writer stretches in one part file, or a writer stretch of more than 30 top level blocks | warning |
+| FP8 | A marker that changes nothing (`{pin:none}` with no writer or automatic pin to stop, or the id already in force) | warning |
 
-`check-content.ts` prints these as `web-content/<file>:<line>: <message> (FPn)`, and its summary line adds `N pin marker(s) (S stretches)` once any marker exists. When a file has an FP1 error, its FP2 to FP8 are skipped until FP1 is fixed.
+`check-content.ts` always reports stretch counts by origin and the share of body blocks covered. Run `node web-app/scripts/pin-markers.ts` for those counts and a list of distant figure references or possible unlinked reuse to review. The work list is advice. When a file has an FP1 error, its FP2 to FP8 are skipped until FP1 is fixed.
 
 ## 9. Quick Revision sections
 
