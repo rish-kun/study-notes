@@ -6,8 +6,8 @@
       "title": "Theory of Computation, Part 3",
       "subtitle": "Turing machines, decidability, undecidability, reductions, Rice's theorem, P, NP and NP-completeness",
       "path": "toc-c/index.html",
-      "bytes": 13611797,
-      "sha256": "5459eb3f4a109f4cc7823a0959e4275a7ff110d201222f9879900c980db0276a",
+      "bytes": 13611705,
+      "sha256": "1cb8ec85ec668f4d6062317abd7b4f98c8f2cbf5d7422e583434f0b22ac1c8ae",
       "updated": "2026-12-12",
       "storagePrefix": "toccnotes",
       "source": "TOC_Notes_C_TM_Computability_Complexity.html"
