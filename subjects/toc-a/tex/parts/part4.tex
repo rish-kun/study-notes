@@ -56,3 +56,21 @@
   \node[muted, anchor=north] at ($(p1.south)!0.5!(p2.south)+(0,-0.05)$) {};
 \end{tikzpicture}
 \end{diagram}
+
+% Tutorial and question bank diagrams
+
+\begin{diagram}{l6-rq-d7-source}{Unary automaton for the order of a language.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (s) at (0,0) {$S$};
+  \node[acc] (a) at (2.6,0) {$A$};
+  \node[st] (b) at (5.2,0) {$B$};
+  \draw[edge] (-1.2,0) -- (s);
+  \draw[edge] (s) to node[lab,above] {$0$} (a);
+  \draw[edge] (a) to[bend left=23] node[lab,above] {$0$} (b);
+  \draw[edge] (b) to[bend left=23] node[lab,below] {$0$} (a);
+\end{tikzpicture}
+\end{diagram}

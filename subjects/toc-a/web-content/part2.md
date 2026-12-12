@@ -268,7 +268,7 @@ From Slide L4-11. Design a nondeterministic finite automaton for all strings of 
 
 **Check.** $qrppqrpp$ is two copies of $qrpp$, so it is in the language; the run passes through $s$ after 4 and after $4 + 4 = 8$ symbols. $qrp$ is three symbols, not a multiple of 4, so it cannot be copies of a 4-symbol block.
 
-**Answer.** The NFA $s \xrightarrow{q} 1 \xrightarrow{r} 2 \xrightarrow{p} 3 \xrightarrow{p} s$ with $s$ start and accepting **accepts $qrppqrpp$** and **rejects $qrp$**. It has at most one move everywhere, so it is also a DFA with its missing moves left out.
+**Answer.** The NFA $s \xrightarrow{q} 1 \xrightarrow{r} 2 \xrightarrow{p} 3 \xrightarrow{p} s$ with $s$ start and accepting **accepts $qrppqrpp$** and **rejects $qrp$**. Send every missing move to a rejecting sink with loops on all input symbols to obtain a DFA.
 :::
 
 :::question From Slide L4-11: two a's with a gap divisible by 4 {#l4-q-two-a}
@@ -460,6 +460,633 @@ Run the NFA of Slide 10 on $0^7$ and on $0^{10}$, the strings of seven and of te
 **Check.** $7$ is divisible by neither 2 nor 5, so $0^7 \notin L_2$. $10$ is divisible by both, so both branches accept. A program ran the NFA on every length from 0 to 20 and found it accepts exactly the lengths divisible by 2 or 5.
 
 **Answer.** On $0^7$ the live set is **$\{q_3, q_5\}$** and the NFA rejects; on $0^{10}$ it is **$\{q_1, q_2\}$**, and **both branches** accept.
+:::
+
+## NFA Practice from the Sheets {slides:none} {#l4-sheet-practice}
+
+These problems use competing paths, paths that stop, and states that record which letters are still due.
+
+:::question Find a 101 or 110 occurrence {#l4-q-t2-1a}
+From Tutorial 2, Question 1a. Give an NFA over $\{0,1\}$ accepting strings containing either $101$ or $110$ as a substring.
+:::
+
+:::solution
+**Given.** The two contiguous patterns are $101$ and $110$.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Scan the input while guessing which 1 begins a matching occurrence.
+
+The scan state $S$ stays live on either bit. On 1 it can also move to $A$, which has read the first bit of the pattern. A 0 from $A$ gives $B$ after $10$, so that branch requires 1 next. A 1 gives $C$ after $11$, so that branch requires 0 next. A wrong next bit stops that guess.
+
+Either successful guess reaches $F$. Its loops consume any remaining suffix because the match has already occurred. Thus an accepting path gives an actual occurrence and an occurrence supplies an accepting path by guessing its first position.
+
+| State | On $0$ | On $1$ |
+| :- | :- | :- |
+| $\to S$ | $\{S\}$ | $\{S, A\}$ |
+| $A$ | $\{B\}$ | $\{C\}$ |
+| $B$ | $\emptyset$ | $\{F\}$ |
+| $C$ | $\{F\}$ | $\emptyset$ |
+| $F$ (accept) | $\{F\}$ | $\{F\}$ |
+
+Before reading $11100$, the live set is $\{S\}$. On the first $1$, the live moves give $\{A, S\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{A, S\}$ | $\{S, A\}$ |
+| $1$ | $11$ | $\{A, C, S\}$ | $\{C\}\cup \{S, A\}$ |
+| $1$ | $111$ | $\{A, C, S\}$ | $\{C\}\cup \emptyset\cup \{S, A\}$ |
+| $0$ | $1110$ | $\{B, F, S\}$ | $\{B\}\cup \{F\}\cup \{S\}$ |
+| $0$ | $11100$ | $\{F, S\}$ | $\emptyset\cup \{F\}\cup \{S\}$ |
+
+$11100$ is accepted.
+
+Before reading $1001$, the live set is $\{S\}$. On the first $1$, the live moves give $\{A, S\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{A, S\}$ | $\{S, A\}$ |
+| $0$ | $10$ | $\{B, S\}$ | $\{B\}\cup \{S\}$ |
+| $0$ | $100$ | $\{S\}$ | $\emptyset\cup \{S\}$ |
+| $1$ | $1001$ | $\{A, S\}$ | $\{S, A\}$ |
+
+$1001$ is rejected.
+
+**Check.** Inspect the length-three windows. $11100$ has $111,110,100$, so its middle window matches. $1001$ has $100,001$, neither a match.
+
+**Answer.** **Start** $S$. **Accept set** $\{F\}$.
+:::
+
+:::question Require two zeros after each 1 {#l4-q-t2-1b}
+From Tutorial 2, Question 1b. Give an NFA over $\{0,1\}$ accepting strings in which every 1 is followed immediately by $00$.
+:::
+
+:::solution
+**Given.** A 1 creates an obligation to read exactly the two next positions as zeros. Additional zeros after that are allowed.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Store the number of zeros the most recent 1 still requires.
+
+State $S$ has no obligation. A 0 keeps it there, and a 1 moves to $U$ requiring two zeros. A 0 at $U$ leaves one required at $V$. A 0 at $V$ closes the obligation. If a 1 arrives in either waiting state the path dies. Ending there also fails because zeros are still owed.
+
+| State | On $0$ | On $1$ |
+| :- | :- | :- |
+| $\to S$ (accept) | $\{S\}$ | $\{U\}$ |
+| $U$ | $\{V\}$ | $\emptyset$ |
+| $V$ | $\{S\}$ | $\emptyset$ |
+
+Before reading $01000$, the live set is $\{S\}$. On the first $0$, the live moves give $\{S\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $0$ | $0$ | $\{S\}$ | $\{S\}$ |
+| $1$ | $01$ | $\{U\}$ | $\{U\}$ |
+| $0$ | $010$ | $\{V\}$ | $\{V\}$ |
+| $0$ | $0100$ | $\{S\}$ | $\{S\}$ |
+| $0$ | $01000$ | $\{S\}$ | $\{S\}$ |
+
+$01000$ is accepted.
+
+Before reading $0101$, the live set is $\{S\}$. On the first $0$, the live moves give $\{S\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $0$ | $0$ | $\{S\}$ | $\{S\}$ |
+| $1$ | $01$ | $\{U\}$ | $\{U\}$ |
+| $0$ | $010$ | $\{V\}$ | $\{V\}$ |
+| $1$ | $0101$ | $\emptyset$ | $\emptyset$ |
+
+$0101$ is rejected.
+
+**Check.** Split a valid string into isolated zeros and blocks $100$. The first input splits as $0,100,0$. The second cannot split that way because its first 1 is followed by $01$.
+
+**Answer.** **Start** $S$. **Accept set** $\{S\}$.
+:::
+
+:::question Count exactly two occurrences of 10 {#l4-q-t2-1c}
+From Tutorial 2, Question 1c. Give an NFA over $\{0,1\}$ accepting strings with exactly two occurrences of $10$.
+:::
+
+:::solution
+**Given.** Count an occurrence whenever adjacent positions contain $10$.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Store the number of completed $10$ windows and whether the latest bit is 1.
+
+Both $A_i$ and $B_i$ have seen $i$ occurrences. At $A_i$ no earlier bit exists or the latest bit is 0, while at $B_i$ the latest bit is 1. Another 1 always enters or stays at $B_i$. A 0 at $A_i$ does not complete $10$. A 0 at $B_i$ does, so increase the count and go to $A_{i+1}$.
+
+After two occurrences, a third completion has no move and the run dies. Ending in either state with count two is allowed.
+
+| State | On $0$ | On $1$ |
+| :- | :- | :- |
+| $\to A_0$ | $\{A_0\}$ | $\{B_0\}$ |
+| $B_0$ | $\{A_1\}$ | $\{B_0\}$ |
+| $A_1$ | $\{A_1\}$ | $\{B_1\}$ |
+| $B_1$ | $\{A_2\}$ | $\{B_1\}$ |
+| $A_2$ (accept) | $\{A_2\}$ | $\{B_2\}$ |
+| $B_2$ (accept) | $\emptyset$ | $\{B_2\}$ |
+
+Before reading $110100$, the live set is $\{A_0\}$. On the first $1$, the live moves give $\{B_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{A_0\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{B_0\}$ | $\{B_0\}$ |
+| $1$ | $11$ | $\{B_0\}$ | $\{B_0\}$ |
+| $0$ | $110$ | $\{A_1\}$ | $\{A_1\}$ |
+| $1$ | $1101$ | $\{B_1\}$ | $\{B_1\}$ |
+| $0$ | $11010$ | $\{A_2\}$ | $\{A_2\}$ |
+| $0$ | $110100$ | $\{A_2\}$ | $\{A_2\}$ |
+
+$110100$ is accepted.
+
+Before reading $101010$, the live set is $\{A_0\}$. On the first $1$, the live moves give $\{B_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{A_0\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{B_0\}$ | $\{B_0\}$ |
+| $0$ | $10$ | $\{A_1\}$ | $\{A_1\}$ |
+| $1$ | $101$ | $\{B_1\}$ | $\{B_1\}$ |
+| $0$ | $1010$ | $\{A_2\}$ | $\{A_2\}$ |
+| $1$ | $10101$ | $\{B_2\}$ | $\{B_2\}$ |
+| $0$ | $101010$ | $\emptyset$ | $\emptyset$ |
+
+$101010$ is rejected.
+
+**Check.** Mark the positions where a 1 is followed by 0. They are 2 and 4 in $110100$. They are 1, 3 and 5 in $101010$, so that last 0 completes a third occurrence.
+
+**Answer.** **Start** $A_0$. **Accept set** $\{A_2, B_2\}$.
+:::
+
+:::question Guess a symbol with an even count {#l4-q-pp-5a}
+From Practice Problems, Question 5a. Design an NFA over $\Sigma=\{c_1,c_2,c_3\}$ for strings in which at least one $c_i$ for $1\le i\le3$ appears an even number of times. The appearances need not be consecutive.
+:::
+
+:::solution
+**Given.** The three symbols are $c_1,c_2,c_3$. Zero is even. Count occurrences throughout the input.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Choose a symbol with an $\varepsilon$ move and test just its parity on that branch.
+
+Start at $S$ and branch to $E_i$ for each possible choice of $c_i$. On branch $i$, states $E_i$ and $O_i$ mean even and odd, respectively. Initially the count is zero. Reading $c_i$ swaps the two states. A different symbol leaves the chosen count alone, so it loops.
+
+A path accepts exactly when its chosen count ends even. If at least one count is even, choose that branch. If all three counts are odd, none of the three paths ends in an accepting state.
+
+| State | On $c_1$ | On $c_2$ | On $c_3$ | On $\varepsilon$ |
+| :- | :- | :- | :- | :- |
+| $\to S$ | $\emptyset$ | $\emptyset$ | $\emptyset$ | $\{E_1, E_2, E_3\}$ |
+| $E_1$ (accept) | $\{O_1\}$ | $\{E_1\}$ | $\{E_1\}$ | $\emptyset$ |
+| $O_1$ | $\{E_1\}$ | $\{O_1\}$ | $\{O_1\}$ | $\emptyset$ |
+| $E_2$ (accept) | $\{E_2\}$ | $\{O_2\}$ | $\{E_2\}$ | $\emptyset$ |
+| $O_2$ | $\{O_2\}$ | $\{E_2\}$ | $\{O_2\}$ | $\emptyset$ |
+| $E_3$ (accept) | $\{E_3\}$ | $\{E_3\}$ | $\{O_3\}$ | $\emptyset$ |
+| $O_3$ | $\{O_3\}$ | $\{O_3\}$ | $\{E_3\}$ | $\emptyset$ |
+
+Before reading $c_1 c_2 c_1 c_3$, the live set is $\{E_1, E_2, E_3, S\}$. On the first $c_1$, the live moves give $\{E_2, E_3, O_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{E_1, E_2, E_3, S\}$ | Initial state or start closure |
+| $c_1$ | $c_1$ | $\{E_2, E_3, O_1\}$ | $E(\{O_1\}\cup \{E_2\}\cup \{E_3\}\cup \emptyset)$ |
+| $c_2$ | $c_1 c_2$ | $\{E_3, O_1, O_2\}$ | $E(\{O_2\}\cup \{E_3\}\cup \{O_1\})$ |
+| $c_1$ | $c_1 c_2 c_1$ | $\{E_1, E_3, O_2\}$ | $E(\{E_3\}\cup \{E_1\}\cup \{O_2\})$ |
+| $c_3$ | $c_1 c_2 c_1 c_3$ | $\{E_1, O_2, O_3\}$ | $E(\{E_1\}\cup \{O_3\}\cup \{O_2\})$ |
+
+$c_1 c_2 c_1 c_3$ is accepted.
+
+Before reading $c_1 c_2 c_3$, the live set is $\{E_1, E_2, E_3, S\}$. On the first $c_1$, the live moves give $\{E_2, E_3, O_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{E_1, E_2, E_3, S\}$ | Initial state or start closure |
+| $c_1$ | $c_1$ | $\{E_2, E_3, O_1\}$ | $E(\{O_1\}\cup \{E_2\}\cup \{E_3\}\cup \emptyset)$ |
+| $c_2$ | $c_1 c_2$ | $\{E_3, O_1, O_2\}$ | $E(\{O_2\}\cup \{E_3\}\cup \{O_1\})$ |
+| $c_3$ | $c_1 c_2 c_3$ | $\{O_1, O_2, O_3\}$ | $E(\{O_3\}\cup \{O_1\}\cup \{O_2\})$ |
+
+$c_1 c_2 c_3$ is rejected.
+
+**Check.** Tally the three symbols independently of the branch updates. The first string has counts $(2,1,1)$ and the second has counts $(1,1,1)$. On the boundary input $c_1$, the $c_2$ and $c_3$ branches still have count zero, so it accepts under this convention. If “appears” requires a positive count, give each branch a separate rejecting zero-count start. Leave that start upon reading the chosen symbol for the first time, entering the odd state. Under that reading, $c_1$ rejects.
+
+**Answer.** **Start** $S$. **Accept set** $\{E_1, E_2, E_3\}$.
+:::
+
+:::question Two endpoint a symbols with a gap divisible by 3 {#l4-q-pp-5b}
+From Practice Problems, Question 5b. Design an NFA over $\{a,b\}$ for strings that comprise two $a$s separated by a substring whose length is a multiple of 3.
+:::
+
+:::solution
+**Given.** Alphabet $\{a,b\}$. The endpoint $a$s enclose a substring of length divisible by 3. The gap can be empty and may contain either letter.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Require an initial $a$, count gap symbols modulo 3, then guess the final $a$ at remainder zero.
+
+The first $a$ takes $S$ to $G_0$. At $G_i$ the gap read so far has remainder $i$. Either letter can extend the gap, advancing its residue by one. A move from the last remainder returns to $G_0$. On $a$ in $G_0$, the machine can instead enter $F$, ending the gap. Since $F$ has no moves, an accepting guess makes this $a$ the last input symbol.
+
+If the two endpoints are meant to be the only $a$s in the word, allow gap extension only on $b$. Keep the $a$ move from $G_0$ to $F$ to read the last letter. If the endpoints may occur anywhere, give the initial scan state and the accepting state loops on both symbols, while retaining the guess from $S$ to $G_0$.
+
+| State | On $a$ | On $b$ |
+| :- | :- | :- |
+| $\to S$ | $\{G_0\}$ | $\emptyset$ |
+| $G_0$ | $\{G_1, F\}$ | $\{G_1\}$ |
+| $G_1$ | $\{G_2\}$ | $\{G_2\}$ |
+| $G_2$ | $\{G_0\}$ | $\{G_0\}$ |
+| $F$ (accept) | $\emptyset$ | $\emptyset$ |
+
+Before reading $abbba$, the live set is $\{S\}$. On the first $a$, the live moves give $\{G_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{G_0\}$ | $\{G_0\}$ |
+| $b$ | $ab$ | $\{G_1\}$ | $\{G_1\}$ |
+| $b$ | $abb$ | $\{G_2\}$ | $\{G_2\}$ |
+| $b$ | $abbb$ | $\{G_0\}$ | $\{G_0\}$ |
+| $a$ | $abbba$ | $\{F, G_1\}$ | $\{G_1, F\}$ |
+
+$abbba$ is accepted.
+
+Before reading $abba$, the live set is $\{S\}$. On the first $a$, the live moves give $\{G_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{G_0\}$ | $\{G_0\}$ |
+| $b$ | $ab$ | $\{G_1\}$ | $\{G_1\}$ |
+| $b$ | $abb$ | $\{G_2\}$ | $\{G_2\}$ |
+| $a$ | $abba$ | $\{G_0\}$ | $\{G_0\}$ |
+
+$abba$ is rejected.
+
+**Check.** Remove the outside $a$s. The first gap has length 3, a multiple of 3. The second has length 2, so its final $a$ arrives at a nonzero remainder.
+
+**Answer.** **Start** $S$. **Accept set** $\{F\}$.
+:::
+
+:::question Does making all NFA states final give the prefix language? {#l4-q-pp-6}
+From Practice Problems, Question 6. Let $N=(Q,\Sigma,\Delta,S,F)$ be an NFA and let $N\prime=(Q,\Sigma,\Delta,S,Q)$ make every state final. Prove or disprove $L(N\prime)=\operatorname{prefix}(L(N))$.
+:::
+
+:::solution
+**Answer.** The equality is false in general. Every prefix of an accepted word is accepted by $N'$; $N'$ can also accept a prefix that has no accepting continuation in $N$.
+
+**Why.**
+
+1. Suppose $x$ is a prefix of an accepted word $xy$. Take one accepting path for $xy$ in $N$ and cut it just after it reads $x$. For $x=\varepsilon$, take the starting point. Silent moves can be left on whichever side of the cut they occur. The state at the cut is final in $N'$, so this path prefix accepts $x$ there.
+2. For the reverse inclusion to hold, a path reading any word accepted in $N'$ would need some endpoint that can reach a final state of $N$. Consider an NFA with a state that has no route to a final state. Start at $S$ with alphabet $\{a,b\}$. Only $S$ is final in $N$, and both $S$ and $D$ are final in $N'$.
+
+| State | On $a$ | On $b$ | On $\varepsilon$ |
+| :- | :- | :- | :- |
+| $\to S$ (accept) | $\{D\}$ | $\emptyset$ | $\emptyset$ |
+| $D$ | $\{D\}$ | $\emptyset$ | $\emptyset$ |
+
+3. The empty string leaves $\{S\}$ live and accepts in both machines. Before reading $a$, the live set is $\{S\}$. The first $a$ takes it to $\{D\}$. This accepts in $N'$ and rejects in $N$. Before reading $b$ the same set $\{S\}$ is live, but its first $b$ has no move. The empty live set therefore rejects in both.
+4. There is no path back to $S$ from $D$. So $N$ accepts just $\varepsilon$, whose only prefix is itself. The string $a$ lies in the difference.
+
+**Check.** Compute which states can reach the original final state, by tracing arrows backwards from $S$. No arrow enters $S$, so only $S$ can finish an accepting path. The word $a$ reaches $D$ alone and fails this test.
+
+**Common wrong answer.** “Any run can be completed to an accepting run.” From $D$ in the table, further $a$s stay at $D$ and a $b$ stops the path.
+:::
+
+:::question Choose an all-a word or copies of ab {#l4-q-pp-7a}
+From Practice Problems, the unnumbered item (a) after Question 6. Give an NFA for strings over $\{a,b\}$ that contain either any number of $a$s or any number of repetitions of $ab$.
+:::
+
+:::solution
+**Given.** Take each alternative as a form for the entire word, with zero repetitions allowed.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Choose one alternative at the start and keep that branch throughout the word.
+
+The start closure includes $A$ for the all-$a$ case and $R$ for the repeated-block case. At $A$, loop on $a$ and stop on $b$. At $R$, read $a$ to enter $P$, which owes a $b$. That $b$ completes a copy and returns to $R$. Both branch starts accept because either form may contain zero copies. State $P$ rejects an unfinished copy.
+
+| State | On $a$ | On $b$ | On $\varepsilon$ |
+| :- | :- | :- | :- |
+| $\to S$ | $\emptyset$ | $\emptyset$ | $\{A, R\}$ |
+| $A$ (accept) | $\{A\}$ | $\emptyset$ | $\emptyset$ |
+| $R$ (accept) | $\{P\}$ | $\emptyset$ | $\emptyset$ |
+| $P$ | $\emptyset$ | $\{R\}$ | $\emptyset$ |
+
+Before reading $abab$, the live set is $\{A, R, S\}$. On the first $a$, the live moves give $\{A, P\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{A, R, S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{A, P\}$ | $E(\{A\}\cup \{P\}\cup \emptyset)$ |
+| $b$ | $ab$ | $\{R\}$ | $E(\emptyset\cup \{R\})$ |
+| $a$ | $aba$ | $\{P\}$ | $E(\{P\})$ |
+| $b$ | $abab$ | $\{R\}$ | $E(\{R\})$ |
+
+$abab$ is accepted.
+
+Before reading $aab$, the live set is $\{A, R, S\}$. On the first $a$, the live moves give $\{A, P\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{A, R, S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{A, P\}$ | $E(\{A\}\cup \{P\}\cup \emptyset)$ |
+| $a$ | $aa$ | $\{A\}$ | $E(\{A\}\cup \emptyset)$ |
+| $b$ | $aab$ | $\emptyset$ | $E(\emptyset)$ |
+
+$aab$ is rejected.
+
+**Check.** Split $abab$ into $ab$ and $ab$. The word $aab$ is not all $a$s and its first two letters are $aa$, so it cannot start with a complete $ab$ block.
+
+**Answer.** **Start** $S$. **Accept set** $\{A, R\}$.
+:::
+
+:::question Two endpoint a symbols with a gap divisible by 4 {#l4-q-pp-7b}
+From Practice Problems, the unnumbered item (b) after Question 6. Design an NFA over $\{a,b\}$ for strings that consist of two $a$s separated by a substring whose length is a multiple of 4.
+:::
+
+:::solution
+**Given.** Alphabet $\{a,b\}$. The endpoint $a$s enclose a substring of length divisible by 4. The gap can be empty and may contain either letter.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Require an initial $a$, count gap symbols modulo 4, then guess the final $a$ at remainder zero.
+
+The first $a$ takes $S$ to $G_0$. At $G_i$ the gap read so far has remainder $i$. Either letter can extend the gap, advancing its residue by one. A move from the last remainder returns to $G_0$. On $a$ in $G_0$, the machine can instead enter $F$, ending the gap. Since $F$ has no moves, an accepting guess makes this $a$ the last input symbol.
+
+If the two endpoints are meant to be the only $a$s in the word, allow gap extension only on $b$. Keep the $a$ move from $G_0$ to $F$ to read the last letter. If the endpoints may occur anywhere, give the initial scan state and the accepting state loops on both symbols, while retaining the guess from $S$ to $G_0$.
+
+| State | On $a$ | On $b$ |
+| :- | :- | :- |
+| $\to S$ | $\{G_0\}$ | $\emptyset$ |
+| $G_0$ | $\{G_1, F\}$ | $\{G_1\}$ |
+| $G_1$ | $\{G_2\}$ | $\{G_2\}$ |
+| $G_2$ | $\{G_3\}$ | $\{G_3\}$ |
+| $G_3$ | $\{G_0\}$ | $\{G_0\}$ |
+| $F$ (accept) | $\emptyset$ | $\emptyset$ |
+
+Before reading $abbbba$, the live set is $\{S\}$. On the first $a$, the live moves give $\{G_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{G_0\}$ | $\{G_0\}$ |
+| $b$ | $ab$ | $\{G_1\}$ | $\{G_1\}$ |
+| $b$ | $abb$ | $\{G_2\}$ | $\{G_2\}$ |
+| $b$ | $abbb$ | $\{G_3\}$ | $\{G_3\}$ |
+| $b$ | $abbbb$ | $\{G_0\}$ | $\{G_0\}$ |
+| $a$ | $abbbba$ | $\{F, G_1\}$ | $\{G_1, F\}$ |
+
+$abbbba$ is accepted.
+
+Before reading $abbba$, the live set is $\{S\}$. On the first $a$, the live moves give $\{G_0\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $a$ | $a$ | $\{G_0\}$ | $\{G_0\}$ |
+| $b$ | $ab$ | $\{G_1\}$ | $\{G_1\}$ |
+| $b$ | $abb$ | $\{G_2\}$ | $\{G_2\}$ |
+| $b$ | $abbb$ | $\{G_3\}$ | $\{G_3\}$ |
+| $a$ | $abbba$ | $\{G_0\}$ | $\{G_0\}$ |
+
+$abbba$ is rejected.
+
+**Check.** Remove the outside $a$s. The first gap has length 4, a multiple of 4. The second has length 3, so its final $a$ arrives at a nonzero remainder.
+
+**Answer.** **Start** $S$. **Accept set** $\{F\}$.
+:::
+
+:::question Keep exactly one ppp occurrence {#l4-q-pp-7c}
+From Practice Problems, the unnumbered item (c) after Question 6. Give an NFA over $\{p,q\}$ for strings with exactly one occurrence of the substring $ppp$.
+:::
+
+:::solution
+**Given.** Count occurrences by starting position. An overlap such as $pppp$ contributes two occurrences.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Track the trailing run of $p$s and whether one occurrence has already formed.
+
+In $B_i$ there has been no occurrence and the current run of $p$s has length $i$. A $q$ resets that run to zero. The third $p$ enters $C$ for the first match. From $C$, a $p$ would create a second, overlapping match, so that move is absent. A $q$ clears the run and enters $A_0$.
+
+The $A_i$ states count a fresh trailing run after the match. A $q$ resets it and a third $p$ has no move, since it would create a second match in a new run. States $C$ and $A_i$ accept because one match has occurred.
+
+| State | On $p$ | On $q$ |
+| :- | :- | :- |
+| $\to B_0$ | $\{B_1\}$ | $\{B_0\}$ |
+| $B_1$ | $\{B_2\}$ | $\{B_0\}$ |
+| $B_2$ | $\{C\}$ | $\{B_0\}$ |
+| $C$ (accept) | $\emptyset$ | $\{A_0\}$ |
+| $A_0$ (accept) | $\{A_1\}$ | $\{A_0\}$ |
+| $A_1$ (accept) | $\{A_2\}$ | $\{A_0\}$ |
+| $A_2$ (accept) | $\emptyset$ | $\{A_0\}$ |
+
+Before reading $pppqp$, the live set is $\{B_0\}$. On the first $p$, the live moves give $\{B_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{B_0\}$ | Initial state or start closure |
+| $p$ | $p$ | $\{B_1\}$ | $\{B_1\}$ |
+| $p$ | $pp$ | $\{B_2\}$ | $\{B_2\}$ |
+| $p$ | $ppp$ | $\{C\}$ | $\{C\}$ |
+| $q$ | $pppq$ | $\{A_0\}$ | $\{A_0\}$ |
+| $p$ | $pppqp$ | $\{A_1\}$ | $\{A_1\}$ |
+
+$pppqp$ is accepted.
+
+Before reading $pppqppp$, the live set is $\{B_0\}$. On the first $p$, the live moves give $\{B_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{B_0\}$ | Initial state or start closure |
+| $p$ | $p$ | $\{B_1\}$ | $\{B_1\}$ |
+| $p$ | $pp$ | $\{B_2\}$ | $\{B_2\}$ |
+| $p$ | $ppp$ | $\{C\}$ | $\{C\}$ |
+| $q$ | $pppq$ | $\{A_0\}$ | $\{A_0\}$ |
+| $p$ | $pppqp$ | $\{A_1\}$ | $\{A_1\}$ |
+| $p$ | $pppqpp$ | $\{A_2\}$ | $\{A_2\}$ |
+| $p$ | $pppqppp$ | $\emptyset$ | $\emptyset$ |
+
+$pppqppp$ is rejected.
+
+**Check.** Separate runs at the $q$. The first string has run lengths three and one, yielding one occurrence. The second has two runs of length three and therefore has two occurrences.
+
+**Answer.** **Start** $B_0$. **Accept set** $\{C, A_0, A_1, A_2\}$.
+:::
+
+:::question Repeat the block qrpp {#l4-q-pp-7d}
+From Practice Problems, the unnumbered item (d) after Question 6. Give an NFA for strings over $\{p,q,r\}$ that consist of zero or any occurrences of $qrpp$.
+:::
+
+:::solution
+**Given.** Read “consist of” as concatenation of whole copies of $qrpp$, with zero copies giving $\varepsilon$.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Read one block around a cycle and accept only at its boundary.
+
+State $S$ is at a block boundary. Read $q$ to enter $Q$, then $r$ to enter $R$. The first $p$ enters $P$ and the second returns to the boundary. A wrong symbol has no move, so every surviving path is following the block order. Ending partway round the cycle rejects.
+
+| State | On $p$ | On $q$ | On $r$ |
+| :- | :- | :- | :- |
+| $\to S$ (accept) | $\emptyset$ | $\{Q\}$ | $\emptyset$ |
+| $Q$ | $\emptyset$ | $\emptyset$ | $\{R\}$ |
+| $R$ | $\{P\}$ | $\emptyset$ | $\emptyset$ |
+| $P$ | $\{S\}$ | $\emptyset$ | $\emptyset$ |
+
+Before reading $qrpp$, the live set is $\{S\}$. On the first $q$, the live moves give $\{Q\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $q$ | $q$ | $\{Q\}$ | $\{Q\}$ |
+| $r$ | $qr$ | $\{R\}$ | $\{R\}$ |
+| $p$ | $qrp$ | $\{P\}$ | $\{P\}$ |
+| $p$ | $qrpp$ | $\{S\}$ | $\{S\}$ |
+
+$qrpp$ is accepted.
+
+Before reading $qrppq$, the live set is $\{S\}$. On the first $q$, the live moves give $\{Q\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $q$ | $q$ | $\{Q\}$ | $\{Q\}$ |
+| $r$ | $qr$ | $\{R\}$ | $\{R\}$ |
+| $p$ | $qrp$ | $\{P\}$ | $\{P\}$ |
+| $p$ | $qrpp$ | $\{S\}$ | $\{S\}$ |
+| $q$ | $qrppq$ | $\{Q\}$ | $\{Q\}$ |
+
+$qrppq$ is rejected.
+
+**Check.** Cut the input into four-symbol blocks. $qrpp$ is one valid block. The second input leaves a trailing $q$ after a full block, which is not a complete second copy.
+
+**Answer.** **Start** $S$. **Accept set** $\{S\}$.
+:::
+
+:::question Begin and end with 1 and protect every 0 {#l4-q-rq-a15}
+From Practice Questions on Regular Languages, first list, Question 15. Draw an NFA over $\{0,1\}$ for the strings that start and end with 1 and in which each 0 is immediately preceded by at least two 1s.
+:::
+
+:::solution
+**Given.** A 0 needs the two preceding positions to be 1. A one-letter string $1$ meets both end tests.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Keep the run of trailing 1s up to two, and remember when the most recent symbol is 0.
+
+At $S$ the first symbol is due. Read 1 to enter $U$ with one trailing 1. Another 1 enters $V$, meaning two or more trailing 1s. A 0 is permitted only there, where it goes to $Z$ and resets the count. The next 1 from $Z$ restarts the count at $U$. Accept at $U$ and $V$, the states that end with 1.
+
+| State | On $0$ | On $1$ |
+| :- | :- | :- |
+| $\to S$ | $\emptyset$ | $\{U\}$ |
+| $U$ (accept) | $\emptyset$ | $\{V\}$ |
+| $V$ (accept) | $\{Z\}$ | $\{V\}$ |
+| $Z$ | $\emptyset$ | $\{U\}$ |
+
+Before reading $1101$, the live set is $\{S\}$. On the first $1$, the live moves give $\{U\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{U\}$ | $\{U\}$ |
+| $1$ | $11$ | $\{V\}$ | $\{V\}$ |
+| $0$ | $110$ | $\{Z\}$ | $\{Z\}$ |
+| $1$ | $1101$ | $\{U\}$ | $\{U\}$ |
+
+$1101$ is accepted.
+
+Before reading $11010$, the live set is $\{S\}$. On the first $1$, the live moves give $\{U\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{S\}$ | Initial state or start closure |
+| $1$ | $1$ | $\{U\}$ | $\{U\}$ |
+| $1$ | $11$ | $\{V\}$ | $\{V\}$ |
+| $0$ | $110$ | $\{Z\}$ | $\{Z\}$ |
+| $1$ | $1101$ | $\{U\}$ | $\{U\}$ |
+| $0$ | $11010$ | $\emptyset$ | $\emptyset$ |
+
+$11010$ is rejected.
+
+**Check.** Check the endpoints and the two positions before every 0. In $1101$ the only 0 is at position three after $11$. In $11010$ the 0 at position five follows $01$, and it also makes the word end in 0.
+
+**Answer.** **Start** $S$. **Accept set** $\{U, V\}$.
+:::
+
+{{fig:l4-rq-a15}} draws the transitions in the solution.
+
+:::diagram l4-rq-a15
+NFA for Practice Questions on Regular Languages, first list, Question 15.
+:::
+
+:::explain
+The entry arrow marks $S$. The accept set is $\{U, V\}$, and double circles mark its members. Follow the live paths on $11010$ and look for an accepting endpoint.
+:::
+
+:::question Unary length divisible by two or three {#l4-q-rq-a16}
+From Practice Questions on Regular Languages, first list, Question 16. Draw an NFA over $\{0\}$ for the sheet’s language $L=\{0^k\mid k\bmod 2=0\text{ or }k\bmod={}3\}$.
+:::
+
+:::solution
+**Given.** The second condition is incomplete as printed. Read it as $k\bmod 3=0$, parallel to the divisibility test for 2. The unary input $0^k$ has length $k$.
+
+**Find.** A NFA for the specified language.
+
+**Method.** Choose one of two cycles by a silent move and return to the selected start at multiples of its length.
+
+From $S$ two silent choices start the remainder counters. The $P$ cycle alternates $P_0$ and $P_1$ on 0, so it returns to $P_0$ at even lengths. The $Q$ cycle visits $Q_0,Q_1,Q_2$ in order and returns to $Q_0$ at lengths divisible by three. Only the residue-zero state in each cycle accepts. The empty input reaches both such states through the silent start moves.
+
+| State | On $0$ | On $\varepsilon$ |
+| :- | :- | :- |
+| $\to S$ | $\emptyset$ | $\{P_0, Q_0\}$ |
+| $P_0$ (accept) | $\{P_1\}$ | $\emptyset$ |
+| $P_1$ | $\{P_0\}$ | $\emptyset$ |
+| $Q_0$ (accept) | $\{Q_1\}$ | $\emptyset$ |
+| $Q_1$ | $\{Q_2\}$ | $\emptyset$ |
+| $Q_2$ | $\{Q_0\}$ | $\emptyset$ |
+
+Before reading $000$, the live set is $\{P_0, Q_0, S\}$. On the first $0$, the live moves give $\{P_1, Q_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{P_0, Q_0, S\}$ | Initial state or start closure |
+| $0$ | $0$ | $\{P_1, Q_1\}$ | $E(\{P_1\}\cup \{Q_1\}\cup \emptyset)$ |
+| $0$ | $00$ | $\{P_0, Q_2\}$ | $E(\{P_0\}\cup \{Q_2\})$ |
+| $0$ | $000$ | $\{P_1, Q_0\}$ | $E(\{P_1\}\cup \{Q_0\})$ |
+
+$000$ is accepted.
+
+Before reading $00000$, the live set is $\{P_0, Q_0, S\}$. On the first $0$, the live moves give $\{P_1, Q_1\}$.
+
+| Symbol read | Prefix read | Live states after | Why |
+| :- | :- | :- | :- |
+| Start | $\varepsilon$ | $\{P_0, Q_0, S\}$ | Initial state or start closure |
+| $0$ | $0$ | $\{P_1, Q_1\}$ | $E(\{P_1\}\cup \{Q_1\}\cup \emptyset)$ |
+| $0$ | $00$ | $\{P_0, Q_2\}$ | $E(\{P_0\}\cup \{Q_2\})$ |
+| $0$ | $000$ | $\{P_1, Q_0\}$ | $E(\{P_1\}\cup \{Q_0\})$ |
+| $0$ | $0000$ | $\{P_0, Q_1\}$ | $E(\{P_0\}\cup \{Q_1\})$ |
+| $0$ | $00000$ | $\{P_1, Q_2\}$ | $E(\{P_1\}\cup \{Q_2\})$ |
+
+$00000$ is rejected.
+
+**Check.** Direct division gives $3=1\cdot 3$ and $5=2\cdot2+1=1\cdot3+2$. Length three qualifies via the second cycle and five fails both tests.
+
+**Answer.** **Start** $S$. **Accept set** $\{P_0, Q_0\}$.
+:::
+
+{{fig:l4-rq-a16}} draws the transitions in the solution.
+
+:::diagram l4-rq-a16
+NFA for Practice Questions on Regular Languages, first list, Question 16.
+:::
+
+:::explain
+The entry arrow marks $S$. The accept set is $\{P_0, Q_0\}$, and double circles mark its members. Follow the live paths on $00000$ and look for an accepting endpoint.
 :::
 
 ## Quick Revision: Non-Determinism in Finite Automata {slides:none} {#l4-rev-nfa}

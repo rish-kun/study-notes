@@ -467,6 +467,335 @@ Slide 11 finds the repeated state anywhere in the walk, $0 \le m < n \le t$. A s
 **Common wrong answer.** "The condition $|xy| \le p$ is only a convenience." The lemma states it, and proofs rely on it; a proof of the lemma that does not deliver it proves a weaker lemma.
 :::
 
+## Tutorial and Question Bank Practice {slides:none} {#l11-sheet-practice}
+
+The tutorial and question bank problems use the methods from this chapter.
+
+:::question Removing unequal blocks {#l11-q-t3-4a}
+From Tutorial 3, Question 4a. Take as given that $E=\{0^n1^n\mid n\ge0\}$ is not regular. Use operations that preserve regularity to transform $\{0^i1^j\mid i\ne j\}$ into $E$, and prove that the given language is not regular.
+:::
+
+:::solution
+**Given.** Let $U=\{0^i1^j\mid i,j\ge0,\ i\ne j\}$. The language $E$ is nonregular.
+
+**Find.** A transformation to $E$ and a contradiction.
+
+**Method.** Subtract the unequal strings from the regular language of all ordered strings.
+
+1. $0^*1^*$ contains every ordered word $0^i1^j$. On subtracting $U$, it loses the words with $i\ne j$ and keeps those with $i=j$. Therefore $L(0^*1^*)\setminus U=E$.
+2. If $U$ were regular, closure under difference would make $E$ regular. This contradicts the premise.
+3. The transformation keeps $0011$: it is ordered and the two counts agree. It discards $001$ because the counts are unequal and the word is in $U$.
+
+**Check.** Within $0^*1^*$, $E$ and $U$ are disjoint and their union is the whole language. The disjointness and full union give the same difference identity.
+
+**Answer.** $U$ is **not regular**.
+:::
+
+:::question Merging two types of symbol {#l11-q-t3-4b}
+From Tutorial 3, Question 4b. Take as given that $E=\{0^n1^n\mid n\ge0\}$ is not regular. Use operations that preserve regularity to transform $\{0^n1^m2^{n-m}\mid n\ge m\ge0\}$ into $E$, and prove that the given language is not regular.
+:::
+
+:::solution
+**Given.** Let $K=\{0^n1^m2^{n-m}\mid n\ge m\ge0\}$. The target $E$ is nonregular.
+
+**Find.** A closure transformation to $E$.
+
+**Method.** Apply the homomorphism that keeps $0,1$ and replaces each $2$ by $1$.
+
+1. A word of $K$ becomes $0^n1^{m+(n-m)}=0^n1^n$. Conversely, each word $0^n1^n$ has a preimage: take $m=n$ so that there are no $2$s.
+2. For $0012$ the transformation copies $001$ and changes the last $2$ to $1$, producing $0011$. The output $001$ has no preimage in $K$: a candidate would have two zeros and just one later symbol, whereas $m+(2-m)=2$.
+3. If $K$ were regular, its homomorphic image would be regular, contradicting the given status of $E$.
+
+**Check.** For any target $0^n1^n$, the preimages of the required form replace a terminal run of $1$s of length $r$ by $2$s. With $0\le r\le n$, the resulting counts are $n,n-r,r$, which meet the original condition.
+
+**Answer.** $K$ is **not regular**.
+:::
+
+:::question Unary perfect square lengths {#l11-q-t4-2a}
+From Tutorial 4, Question 2a. Prove that the language $\{0^n\mid n\text{ is a perfect square}\}$ is not regular.
+:::
+
+:::solution
+**Given.** A string is in the language when its length is a square.
+
+**Find.** A nonregularity proof.
+
+**Method.** Pump up inside a square-length word and bound the increase by less than the gap to the next square.
+
+1. If the language were regular, let $p\ge1$ be its pumping length. Choose $s=0^{p^2}$. Its length is at least $p$.
+2. Take an arbitrary split $s=xyz$ satisfying $|xy|\le p$ and $|y|>0$. Then $y=0^t$ for some $1\le t\le p$.
+3. Pump with exponent 2. The length is $p^2+t$. It exceeds $p^2$ and is at most $p^2+p$. The next square is $(p+1)^2=p^2+2p+1$, strictly larger.
+4. Thus every legal split fails when pumped twice, contrary to the lemma.
+
+**Check.** In a unary DFA with $d$ states, the run must enter a cycle by length $d$. For any accepted length beyond $d$, following one cycle of length at most $d$ yields another accepted length. Squares eventually have gaps exceeding $d$.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question Unary perfect cube lengths {#l11-q-t4-2b}
+From Tutorial 4, Question 2b. Prove that the language $\{0^n\mid n\text{ is a perfect cube}\}$ is not regular.
+:::
+
+:::solution
+**Given.** Accepted lengths are cubes of nonnegative integers.
+
+**Find.** A nonregularity proof.
+
+**Method.** Choose a cube length and pump a short piece to move inside the gap after it.
+
+1. Assume regularity and take a pumping length $p\ge1$. Use $s=0^{p^3}$, which has length at least $p$.
+2. For each split $s=xyz$ with $|xy|\le p$ and $|y|>0$, write $y=0^t$ with $1\le t\le p$. Then $xy^2z$ has length $p^3+t>p^3$.
+3. The difference to the next cube is $(p+1)^3-p^3=3p^2+3p+1$. Since this exceeds $p$, the pumped length is below the next cube. Hence the split fails.
+
+**Check.** The same impossibility follows from bounded gaps in the accepted tail of a unary DFA. Once the run cycles with period $d>0$, each sufficiently late accepted length has another accepted length $d$ later. The displayed cube gaps eventually exceed $d$.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question Unary power-of-two lengths {#l11-q-t4-2c}
+From Tutorial 4, Question 2c. Prove that $\{0^n\mid n\text{ is a power of }2\}$ is not regular.
+:::
+
+:::solution
+**Given.** Accepted lengths have form $2^k$ for nonnegative integers $k$.
+
+**Find.** A nonregularity proof.
+
+**Method.** Pump a word whose length is a power of two strictly greater than the pumping bound.
+
+1. Assume regularity and let $p\ge1$ be the pumping length. Choose $2^k>p$ and take $s=0^{2^k}$.
+2. In every split allowed by $|xy|\le p$ and $|y|>0$, the piece pumped is $0^t$ with $1\le t\le p$.
+3. The length of $xy^2z$ is $2^k+t$. Since $0<t<2^k$, it lies strictly between $2^k$ and $2^{k+1}$. So the lemma's required split does not exist.
+
+**Check.** A unary DFA in a cycle of period $d$ would accept a second length $2^k+d$ after any late accepted $2^k$. Taking $2^k>d$ makes the next power too far away.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question Binary perfect square lengths {#l11-q-t4-2d}
+From Tutorial 4, Question 2d. Prove that the set of binary strings whose length is a perfect square is not regular.
+:::
+
+:::solution
+**Given.** Let $K$ contain all strings over $\{0,1\}$ of square length.
+
+**Find.** A nonregularity proof for $K$.
+
+**Method.** Retain only strings made of zeros by intersecting with the regular language $0^*$.
+
+1. Every word of $K\cap L(0^*)$ has only zeros and retains its square length. Every all-zero square-length word is in both sets.
+2. Hence the intersection is the unary square-length language. For example, $0000$ survives, $0101$ fails the zero-only restriction and $000$ fails the square-length restriction.
+3. The unary square language is nonregular by {{q:l11-q-t4-2a}}. If $K$ were regular, the intersection of two regular languages would be regular.
+
+**Check.** Use the pumping lemma directly on $0^{p^2}$ for a proposed pumping length $p$. Pumping twice adds $t$ with $1\le t\le p$, which stays below $(p+1)^2$ and exceeds $p^2$.
+
+**Answer.** $K$ is **not regular**.
+:::
+
+:::question A word repeated {#l11-q-t4-2e}
+From Tutorial 4, Question 2e. Prove that the set of binary strings of the form $ww$ is not regular.
+:::
+
+:::solution
+**Given.** The two halves must be copies of the same binary word $w$.
+
+**Find.** A nonregularity proof.
+
+**Method.** Choose halves with one $1$ each. Pump down to shorten the zero run in the first half.
+
+1. Assume regularity with pumping length $p\ge1$. The word $s=0^p10^p1$ is the square of $0^p1$ and has length at least $p$.
+2. For every split $s=xyz$ with $|xy|\le p$ and $|y|>0$, $y=0^t$ with $1\le t\le p$.
+3. Pump down to get $0^{p-t}10^p1$. If it were a square, each half would contain one $1$ because the whole word has two. The second half ends in $1$, so the first half would also end in its sole $1$. The only possible two halves would be $0^{p-t}1$ and $0^p1$, which differ.
+4. Hence no legal split pumps, contradicting the lemma.
+
+**Check.** Take distinct nonnegative $i,j$. The prefixes $0^i1$ and $0^j1$ are distinguished by the suffix $0^i1$. Only the first concatenation has matching halves by the two-$1$ argument. Infinitely many such prefixes cannot lead to distinct states in a finite machine.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question A word followed by its reverse {#l11-q-t4-2f}
+From Tutorial 4, Question 2f. Prove that the set of binary strings of the form $ww^R$ is not regular, where $w^R$ is the reversal of $w$.
+:::
+
+:::solution
+**Given.** Each string $ww^R$ is an even-length palindrome.
+
+**Find.** A nonregularity proof.
+
+**Method.** Put a pair of central ones between matching zero runs and pump inside the first zero run.
+
+1. Assume a pumping length $p\ge1$. Choose $s=0^p110^p$, which uses $w=0^p1$.
+2. In any allowed split $s=xyz$, the bounds $|xy|\le p$ and $|y|>0$ force $y=0^t$ with $1\le t\le p$.
+3. Set the pumping exponent to zero. The result $0^{p-t}110^p$ has its first $1$ after $p-t$ zeros. Its last $1$ has $p$ zeros after it. Reversal would interchange those lengths, so the word is no longer a palindrome.
+
+**Check.** The prefixes $0^i11$ for nonnegative $i$ require distinct DFA states. Appending $0^i$ to the prefix indexed by $i$ gives an even palindrome. Appending it to a prefix indexed by any $j\ne i$ gives mismatched zero runs.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question A word followed by its bitwise complement {#l11-q-t4-2g}
+From Tutorial 4, Question 2g. Prove that the set of binary strings of the form $w\overline{w}$ is not regular. Here $\overline{w}$ swaps zeros and ones. For example, $\overline{011}=100$, so $011100$ belongs to the language.
+:::
+
+:::solution
+**Given.** Each $0$ in the first half contributes a $1$ at the corresponding position in the second half, and each $1$ contributes a $0$.
+
+**Find.** A nonregularity proof.
+
+**Method.** Use the necessary condition that the total numbers of zeros and ones agree.
+
+1. Suppose the pumping length is $p\ge1$. Take $s=0^p1^p$, whose second half complements its first.
+2. For any split with $|xy|\le p$ and $|y|>0$, the part $y$ consists of $t$ zeros with $1\le t\le p$.
+3. Pump down. The result contains $p-t$ zeros and $p$ ones, breaking the necessary condition.
+
+**Check.** Intersecting with $0^*1^*$ yields exactly $\{0^n1^n\mid n\ge0\}$. Equal counts are necessary, and for these ordered words they suffice because $1^n$ complements $0^n$. Thus closure under intersection gives a second contradiction.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question A final block as long as the first half {#l11-q-t4-2h}
+From Tutorial 4, Question 2h. Prove that the set of strings $w1^n$, where $w$ is binary and $|w|=n$, is not regular.
+:::
+
+:::solution
+**Given.** The total length is $2n$, and at least its last $n$ symbols must be ones.
+
+**Find.** A nonregularity proof.
+
+**Method.** Start with just enough final ones and lengthen the first zero run.
+
+1. Assume the pumping length is $p\ge1$. Choose $s=0^p1^p$, using $w=0^p$ and $n=p$.
+2. Every split with $|xy|\le p$ and $|y|>0$ has $y=0^t$ with $1\le t\le p$.
+3. Pump twice to get $0^{p+t}1^p$. If $t$ is odd then $2p+t$ is odd and there is no midpoint. If $t$ is even then the required number of trailing ones is $p+t/2>p$, so the word fails.
+
+**Check.** The prefixes $0^i$, for nonnegative $i$, are pairwise distinguishable. For $i<j$, append $1^i$. The first result is in the language. The second has too few trailing ones for half its length or else has odd length.
+
+**Answer.** The language is **not regular**.
+:::
+
+:::question A reversal with an intervening word {#l11-q-rq-a4}
+From Practice Questions on Regular Languages, first list, Question 4. Let $L=\{wxw^R\mid w,x\in\{0,1\}^+\}$. Is $L$ regular?
+:::
+
+:::solution
+**Given.** Both $w$ and $x$ are nonempty. The superscript $R$ reverses the order of symbols.
+
+**Find.** A regularity verdict with justification.
+
+**Method.** Identify the necessary endpoint and length conditions, then try using a one-symbol $w$ to show they suffice.
+
+1. In $wxw^R$ the last symbol equals the first. The total length is at least $1+1+1=3$.
+2. Conversely, in a string with matching endpoints and length at least 3, take the first symbol as $w$. The last symbol is $w^R$ and the nonempty middle is $x$.
+3. With $U=0+1$, the middle uses $UU^*$. The word $010$ takes $w=0$ and $x=1$. The word $00$ has matching endpoints but leaves an empty middle.
+
+**Check.** The fourth-list version asks for an expression when this language is regular. A near copy of the bank also identifies it as regular. The expression $0UU^*0+1UU^*1$ independently encodes the minimum length and matching endpoints.
+
+**Answer.** **Yes**, the language is regular.
+:::
+
+:::question A nonregular language that satisfies the pumping condition {#l11-q-rq-b6}
+From Practice Questions on Regular Languages, second list, Question 6. Let $F=\{a^ib^jc^k\mid i,j,k\ge0,\ \text{if }i=1\text{ then }j=k\}$.
+
+- **(a)** Show that $F$ is not regular.
+- **(b)** Give a pumping length $p$ and show that $F$ satisfies the pumping lemma's three conditions for this $p$.
+- **(c)** Explain why (a) and (b) do not contradict the pumping lemma.
+:::
+
+:::solution
+**Given.** The equality of the last two counts is imposed precisely when there is one initial $a$.
+
+**Find.** A nonregularity proof, a valid pumping bound and the implication connecting the two.
+
+**Method.** Restrict to the branch $i=1$ for nonregularity. Choose a pumpable piece for each possible initial $a$ count.
+
+**(a) Restriction.**
+
+1. If $F$ were regular, $F\cap L(ab^*c^*)=\{ab^jc^j\mid j\ge0\}$ would be regular.
+2. The homomorphism $a\mapsto\varepsilon$, $b\mapsto0$, $c\mapsto1$ would then give $\{0^j1^j\mid j\ge0\}$. Every equal pair has a preimage with one $a$. This contradicts the known nonregularity of the equal-block language.
+
+**(b) Splits.**
+
+1. Take a word of length at least $p=2$. In each row use $x=\varepsilon$, take the displayed prefix for $y$, and put the rest in $z$. Thus $|y|>0$ and $|xy|\le2$. Let $t$ be the pumping exponent.
+
+| Original count $i$ | Take $y$ | Why $xy^tz\in F$ for every $t\ge0$ |
+| :- | :- | :- |
+| $0$ | first letter, $b$ if present and $c$ otherwise | The word stays ordered and still has no $a$. |
+| $1$ | $a$ | The new count is $t$. When $t=1$ the already equal counts of $b,c$ stay equal. |
+| $2$ | $aa$ | The new count is $2t$, which never equals $1$. |
+| $i\ge3$ | $a$ | The new count is $i-1+t\ge2$. |
+
+For example, $aabbc$ uses $y=aa$, with the word $bbc$ at $t=0$ and $aaaabbc$ at $t=2$. Taking $y=a$ here would instead produce $abbc$ at $t=0$, which fails.
+
+**(c) Logic.**
+
+1. The lemma says that regularity implies existence of such a bound and splits. A language that meets the pumping condition can still be nonregular.
+
+**Check.** For (a), the prefixes $ab^j$ are pairwise distinguishable in $F$ via the suffix $c^j$. For (b), pumping preserves order and the only row that can reach count 1 has $j=k$ from the original input. For (c), the same $F$ witnesses why reversing the implication fails.
+
+**Answer.** (a) $F$ is **not regular**. (b) **$p=2$** works. (c) The pumping condition is necessary for regular languages.
+:::
+
+:::question Regularity of a separated reverse {#l11-q-rq-d5}
+From Practice Questions on Regular Languages, fourth list, Question 5. Is $L=\{wxw^R\mid w,x\in\{0,1\}^+\}$ regular? If it is, give a regular expression. Here $w^R$ reverses $w$.
+:::
+
+:::solution
+**Given.** The outer word and the intervening word must both have positive length.
+
+**Find.** A regularity decision and a regular expression if one exists.
+
+**Method.** Express all witnesses using one-symbol outer words. A longer witness gives a shorter one by leaving its extra letters in the middle.
+
+1. Suppose $w=au$ for a symbol $a$. Then $wxw^R=a(uxu^R)a$. The new middle stays nonempty because $x$ was nonempty.
+2. Thus union over $a=0$ and $a=1$. For either choice, every nonempty middle is valid by choosing the outer word to be that one symbol.
+3. In $01110$, the outer zeros leave $111$ in the middle. The word $01111$ fails the matching endpoints. The word $11$ fails the length requirement.
+
+**Check.** The short words give a boundary test. The expression accepts precisely the four length-three strings $000,010,101,111$ and rejects every binary string of shorter length, as forced by $|w|,|x|\ge1$.
+
+**Answer.** **Regular**, with expression $0(0+1)(0+1)^*0+1(0+1)(0+1)^*1$.
+:::
+
+:::question Two equally long pieces {#l11-q-rq-d15}
+From Practice Questions on Regular Languages, fourth list, Question 15. Is $L=\{xy\mid x,y\in\{0,1\}^*,\ |x|=|y|\}$ regular? If yes, give a regular expression.
+:::
+
+:::solution
+**Given.** The two pieces can be arbitrary; the lengths must agree.
+
+**Find.** A regularity verdict and expression.
+
+**Method.** A word can be split at its midpoint precisely when its length is even.
+
+1. If it has the required split, the length is $|x|+|y|=2|x|$.
+2. If it has length $2n$, choose the first $n$ symbols as $x$ and the last $n$ as $y$. This also works with $n=0$.
+3. A pair of arbitrary bits is $(0+1)(0+1)$. Repeat the pair. For $1011$ take the pairs $10$ and $11$. For $101$ the final bit has no partner.
+
+**Check.** Flipping a parity marker at each bit returns it to even after reading $1011$ and leaves it odd after reading $101$. This tracks length without guessing a split.
+
+**Answer.** **Regular**, with expression $((0+1)(0+1))^*$.
+:::
+
+:::question Equal counts with and without a separator {#l11-q-rq-d20}
+From Practice Questions on Regular Languages, fourth list, Question 20. Let $A=\{xy\mid x,y\in\{a,b\}^*,\ \#_a(x)=\#_b(y)\}$ and $B=\{x\$y\mid x,y\in\{a,b\}^*,\ \#_a(x)=\#_b(y)\}$. These are languages over $\{a,b,\$\}$. Here $\#_a$ and $\#_b$ count occurrences of the indicated letter. Which languages are regular? Justify the answer and give an expression for each regular language.
+:::
+
+:::solution
+**Given.** The split can move in $A$. In $B$ the dollar sign fixes the split.
+
+**Find.** The status of $A,B$ and any required expression.
+
+**Method.** Follow the difference of the two counts as the split moves. For the fixed split, use a restriction to expose an equal-block language.
+
+1. For any input over $\{a,b\}$, begin with the split before the first symbol. The difference $\#_a(x)-\#_b(y)$ is then nonpositive. At the split after the last symbol it is nonnegative.
+2. Moving the split past $a$ increases $\#_a(x)$ by one. Moving it past $b$ decreases $\#_b(y)$ by one. Either move increases the difference by one, so the split reaches zero. On $abba$, the differences are $-2,-1,0,1,2$, and the zero uses $ab$ and $ba$. A word with a dollar sign cannot be formed by $xy$ here.
+3. Intersect $B$ with $L(a^*\$b^*)$. The result is precisely $\{a^n\$b^n\mid n\ge0\}$. Both directions follow from the separator fixing the two counted blocks. For instance $aa\$bb$ survives, while $aa\$b$ fails the count.
+4. Map $a$ to $0$, $b$ to $1$ and $\$$ to $\varepsilon$. The resulting language is $\{0^n1^n\mid n\ge0\}$. If $B$ were regular, the intersection and homomorphic image would be regular.
+
+**Check.** For $A$, put the split after exactly the total number of $b$s, say $r$. There are $r$ symbols before it, and the $b$s there plus those after it also total $r$, so the $a$s before it equal the $b$s after it. For $B$, distinct prefixes $a^i\$$ and $a^j\$$ are separated by the suffix $b^i$, proving directly that a DFA needs infinitely many states.
+
+**Answer.** $A$ is **regular**, with expression $(a+b)^*$. $B$ is **not regular**.
+:::
+
 ## Quick Revision: Non-Regular Languages {slides:none} {#l11-rev-non-regular}
 
 :::recap The lemma {#l11-rev-lemma}

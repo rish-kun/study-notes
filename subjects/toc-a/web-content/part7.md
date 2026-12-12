@@ -447,6 +447,324 @@ Slide 17 says the algorithm can stop as soon as $E_k = E_{k+1}$. A classmate wor
 **Common wrong answer.** "Stop when a level has no class of size 1 left to check." The stopping test is that two consecutive levels are equal, whatever the class sizes.
 :::
 
+## Tutorial and Question Bank Practice {slides:none} {#l10-sheet-practice}
+
+The tutorial and question bank problems use the methods from this chapter.
+
+:::question Distinguishability table {#l10-q-t4-1a}
+From Tutorial 4, Question 1a. Draw the table of distinguishabilities for this DFA. The start is $q_1$ and the accepting states are $q_3,q_6$.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $q_1$ | $q_2$ | $q_6$ |
+| $q_2$ | $q_1$ | $q_3$ |
+| $q_3$ | $q_2$ | $q_4$ |
+| $q_4$ | $q_4$ | $q_2$ |
+| $q_5$ | $q_4$ | $q_5$ |
+| $q_6$ | $q_5$ | $q_4$ |
+:::
+
+:::solution
+**Given.** The six rows specify the successor of each state on each binary symbol.
+
+**Find.** A distinguishability table.
+
+**Method.** Mark a pair once there is a suffix accepted from one member and rejected from the other. Prepending a symbol that leads to a marked pair extends its witness.
+
+1. In round zero, mark every mixed pair: a pair containing one member of $\{q_3,q_6\}$ and one member of $\{q_1,q_2,q_4,q_5\}$. The suffix is $\varepsilon$.
+2. With prefix $1$, either of $q_1,q_2$ reaches an accepting state, while either of $q_4,q_5$ reaches a rejecting one. Mark $(q_1,q_4),(q_1,q_5),(q_2,q_4),(q_2,q_5)$ with $1$.
+3. The pair $(q_3,q_6)$ goes on $0$ to $(q_2,q_5)$, so record $01$. The pair $(q_4,q_5)$ goes on $1$ to $(q_2,q_5)$, so record $11$.
+4. On $1$, the last pair $(q_1,q_2)$ reaches $(q_6,q_3)$, already separated by $01$. Record $101$.
+
+The upper triangle contains a shortest witness in each cell. The lower triangle duplicates the same pairs.
+
+| | $q_2$ | $q_3$ | $q_4$ | $q_5$ | $q_6$ |
+| :- | :- | :- | :- | :- | :- |
+| $q_1$ | $101$ | $\varepsilon$ | $1$ | $1$ | $\varepsilon$ |
+| $q_2$ | | $\varepsilon$ | $1$ | $1$ | $\varepsilon$ |
+| $q_3$ | | | $\varepsilon$ | $\varepsilon$ | $01$ |
+| $q_4$ | | | | $11$ | $\varepsilon$ |
+| $q_5$ | | | | | $\varepsilon$ |
+
+**Check.** Run the longer witnesses from their two starting states. On $01$, $q_3$ visits $q_2,q_3$ while $q_6$ visits $q_5,q_5$. On $11$, $q_4$ visits $q_2,q_3$ while $q_5$ stays at $q_5$. On $101$, $q_1$ visits $q_6,q_5,q_5$ while $q_2$ visits $q_3,q_2,q_3$.
+
+**Answer.** Every distinct pair is distinguishable, with witnesses shown in the table.
+:::
+
+:::question Minimum-state equivalent DFA {#l10-q-t4-1b}
+From Tutorial 4, Question 1b. Construct the minimum-state equivalent DFA for the machine in {{q:l10-q-t4-1a}}.
+:::
+
+:::solution
+**Given.** In state order $q_1$ through $q_6$, the $0$ successors are $q_2,q_1,q_2,q_4,q_4,q_5$ and the $1$ successors are $q_6,q_3,q_4,q_2,q_5,q_4$. Start at $q_1$ and accept at $q_3,q_6$.
+
+**Find.** The minimal machine, including its transitions.
+
+**Method.** Retain reachable states and collapse those whose future acceptance agrees for every suffix.
+
+1. From $q_1$ reach $q_1,q_2,q_3,q_4,q_5,q_6$ using $\varepsilon,0,01,11,10,1$, respectively.
+2. Initial classes are $36$ and $1245$, with digits standing for state indices. After testing one symbol, the accepting class stays intact. In the rejecting class, $q_1,q_2$ go to an accepting state on $1$, and $q_4,q_5$ do not. This gives $36,12,45$.
+3. Test successors against these three classes. In $36$ the $0$ successors lie in $12$ and $45$. In $45$ the $1$ successors lie in $12$ and $45$. In $12$ the $0$ successors stay in $12$ and the $1$ successors lie in $36$. The new classes are $3,6,12,4,5$.
+4. In $12$ the $1$ successors now go to separate classes $6$ and $3$. This splits the last pair. The quotient retains the original transition table.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $q_1$ (start) | $q_2$ | $q_6$ |
+| $q_2$ | $q_1$ | $q_3$ |
+| $q_3$ (accept) | $q_2$ | $q_4$ |
+| $q_4$ | $q_4$ | $q_2$ |
+| $q_5$ | $q_4$ | $q_5$ |
+| $q_6$ (accept) | $q_5$ | $q_4$ |
+
+**Check.** The witnesses in {{q:l10-q-t4-1a}} give a separate lower bound: the six reachable prefixes must reach different states since each pair has different acceptance on an extension. For example, $01$ goes $q_1,q_2,q_3$ and accepts. The input $10$ goes $q_1,q_6,q_5$ and rejects.
+
+**Answer.** The given DFA already has the minimum of **6 states**.
+:::
+
+:::question Prefix with length divisible by three {#l10-q-rq-a6}
+From Practice Questions on Regular Languages, first list, Question 6. Find the number of states in a minimal DFA over $\{0,1\}$ that accepts strings starting with $10$ and having length congruent to $0\bmod 3$.
+:::
+
+:::solution
+**Given.** Two initial symbols are prescribed and the whole length is counted modulo 3.
+
+**Find.** The least possible state count.
+
+**Method.** Verify the prefix before entering a three-state length cycle.
+
+1. Let $S$ expect the first $1$, and $I$ expect the following $0$. If either expectation fails, enter a rejecting state $X$ that cannot recover. After $10$ the length is 2, so enter $R_2$. In $R_i$, the verified prefix is in place and the current length has residue $i$.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $S$ (start) | $X$ | $I$ |
+| $I$ | $R_2$ | $X$ |
+| $R_0$ (accept) | $R_1$ | $R_1$ |
+| $R_1$ | $R_2$ | $R_2$ |
+| $R_2$ | $R_0$ | $R_0$ |
+| $X$ | $X$ | $X$ |
+
+2. The visits on $101$ are $S,I,R_2,R_0$, accepting. The visits on $110$ are $S,I,X,X$, rejecting.
+3. Reach $S,I,R_2,R_0,R_1,X$ with $\varepsilon,1,10,100,1000,0$. The shortest accepting suffix lengths from those states are $3,2,1,0,2,\infty$, where $\infty$ means no accepting suffix. These lengths separate all reachable pairs except $(I,R_1)$. That pair is separated by $10$, which accepts from $R_1$ but enters $X$ on the first symbol from $I$.
+
+**Check.** Prefix testing and length testing agree with direct membership. In particular $10$ clears the prefix but ends at residue 2, and $000$ clears the length test but fails the prefix. Each belongs to a different rejecting state in the table.
+
+**Answer.** **6 states**.
+:::
+
+{{fig:l10-rq-a18-source}} shows the drawing supplied with the question.
+
+:::diagram l10-rq-a18-source
+Seven-state DFA from the first list, Question 18.
+:::
+
+:::explain
+Start at $1$ on the left. The $a$ and $b$ branches first reach $2$ and $3$. The double circle on the right is state $6$. Its $a$ edge curves back to $4$.
+:::
+
+:::question Minimizing the seven-state machine {#l10-q-rq-a18}
+From Practice Questions on Regular Languages, first list, Question 18. Find a minimum equivalent finite automaton for {{fig:l10-rq-a18-source}}.
+:::
+
+:::solution
+**Given.** The start is state $1$, state $6$ accepts, and the table gives the picture's successors.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $1$ | $2$ | $3$ |
+| $2$ | $4$ | $5$ |
+| $3$ | $6$ | $7$ |
+| $4$ | $4$ | $5$ |
+| $5$ | $6$ | $7$ |
+| $6$ | $4$ | $5$ |
+| $7$ | $6$ | $7$ |
+
+**Find.** A minimum equivalent DFA.
+
+**Method.** Start with acceptance classes and split them when transitions go to different classes.
+
+1. Reach states $1$ through $7$ with $\varepsilon,a,b,aa,ab,ba,bb$, respectively.
+2. Start with $\{6\}$ versus all other states. On $a$, states $3,5,7$ move to $6$, while $1,2,4$ do not. On $b$ all rejecting states go to a rejecting state.
+3. Let $S=\{1,2,4\}$, $T=\{3,5,7\}$ and $F=\{6\}$. For each symbol, each member of one class has its successor in the class shown below. Thus these classes remain intact after any further tests.
+
+| Class | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start) | $S$ | $T$ |
+| $T$ | $F$ | $T$ |
+| $F$ (accept) | $S$ | $T$ |
+
+4. On $ba$ the quotient goes $S,T,F$ and accepts. On $bb$ it goes $S,T,T$ and rejects.
+
+**Check.** The source accepts precisely a final $a$ whose preceding symbol is $b$. Every $b$ enters a member of $T$, and the only edges into $6$ are $a$ edges from those states. Consequently the prefixes $\varepsilon,b,ba$ require separate states: $\varepsilon$ as suffix separates the accepting prefix and $a$ separates the two rejecting prefixes.
+
+**Answer.** The minimum DFA has **3 states**, given by the quotient table.
+:::
+
+:::question Classes for exactly one 1 {#l10-q-rq-b5}
+From Practice Questions on Regular Languages, second list, Question 5. Let $L$ be generated by $0^*10^*$ and accepted by a DFA $M$ whose states are all reachable. The equivalence relation $R(M)$ has \_\_\_\_ classes.
+:::
+
+:::solution
+**Given.** The expression requires one $1$. The sheet leaves $R(M)$ undefined. For state minimization, read it as the relation that compares acceptance on every future suffix. We also consider equality of the state reached by two words.
+
+**Find.** The number of equivalence classes.
+
+**Method.** Associate each reachable state with the remaining language after its reaching prefix.
+
+1. After zero $1$s, the remaining language is $0^*10^*$. It contains suffix $1$ and excludes $\varepsilon$.
+2. After one $1$, the remaining language is $0^*$. It contains $\varepsilon$ and excludes suffix $1$.
+3. After two or more $1$s, no suffix can restore acceptance. This remaining language excludes both witnesses. The three cases are reached by $\varepsilon,1,11$, and their remaining languages are distinct.
+
+**Check.** The following machine tracks the count directly. On $101$ it visits $C_0,C_1,C_1,C_2$ and rejects. On $010$ the visits are $C_0,C_0,C_1,C_1$, so it accepts.
+
+| Count state | $0$ | $1$ |
+| :- | :- | :- |
+| $C_0$ (start) | $C_0$ | $C_1$ |
+| $C_1$ (accept) | $C_1$ | $C_2$ |
+| $C_2$ | $C_2$ | $C_2$ |
+
+If $R(M)$ instead relates words that reach the same state of the given DFA, each reachable state contributes one class. Reachability alone does not determine the count. For example, split $C_0$ into $E$ and $O$ according to whether the initial run of zeros is even or odd.
+
+| Modified state | $0$ | $1$ |
+| :- | :- | :- |
+| $E$ (start) | $O$ | $C_1$ |
+| $O$ | $E$ | $C_1$ |
+| $C_1$ (accept) | $C_1$ | $C_2$ |
+| $C_2$ | $C_2$ | $C_2$ |
+
+Now $\varepsilon,0,1,11$ reach four different states. Both $E$ and $O$ still represent zero ones, so the language is unchanged. The word $01$ takes $E,O,C_1$ and accepts. The word $011$ continues to $C_2$ and rejects.
+
+**Common wrong answer.** **2** for future acceptance. The zero and two-or-more cases both reject the empty suffix, but suffix $1$ distinguishes them.
+
+**Answer.** **3 classes** under future acceptance. Under equality of reached states, the number depends on $M$.
+:::
+
+{{fig:l10-rq-b11-source}} shows the drawing supplied with the question.
+
+:::diagram l10-rq-b11-source
+Eight-state DFA from the second list, Question 11.
+:::
+
+:::explain
+The start is $q_0$, at the left. The double circle is $q_3$. The long curve on the right points from $q_7$ to $q_3$. The long curve on the left points from $q_3$ back to $q_0$.
+:::
+
+:::question Minimizing the eight-state diagram {#l10-q-rq-b11}
+From Practice Questions on Regular Languages, second list, Question 11. Find the minimum-state DFA equivalent to the DFA in {{fig:l10-rq-b11-source}}.
+:::
+
+:::solution
+**Given.** The binary DFA starts in $q_0$. State $q_3$ is the sole accepting state.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $q_0$ | $q_1$ | $q_0$ |
+| $q_1$ | $q_0$ | $q_2$ |
+| $q_2$ | $q_3$ | $q_1$ |
+| $q_3$ | $q_3$ | $q_0$ |
+| $q_4$ | $q_3$ | $q_5$ |
+| $q_5$ | $q_6$ | $q_4$ |
+| $q_6$ | $q_5$ | $q_6$ |
+| $q_7$ | $q_6$ | $q_3$ |
+
+**Find.** The minimum equivalent DFA.
+
+**Method.** First retain states reachable from $q_0$. Then refine by acceptance on successively longer suffixes.
+
+1. The prefixes $\varepsilon,0,01,010$ reach $q_0,q_1,q_2,q_3$, respectively. Both successors of every one of those states stay among the four, so $q_4,q_5,q_6,q_7$ are unreachable.
+2. Start with $\{q_3\}$ and $\{q_0,q_1,q_2\}$. On $0$, $q_2$ reaches acceptance while $q_0$ and $q_1$ remain rejecting. On $1$, all three go to a rejecting state. Separate $q_2$.
+3. The remaining pair is $q_0,q_1$. On $1$, $q_0$ returns to $q_0$, while $q_1$ reaches the now separate $q_2$. The partition becomes discrete.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $q_0$ (start) | $q_1$ | $q_0$ |
+| $q_1$ | $q_0$ | $q_2$ |
+| $q_2$ | $q_3$ | $q_1$ |
+| $q_3$ (accept) | $q_3$ | $q_0$ |
+
+**Check.** Direct runs give $q_0,q_1,q_2,q_3$ on $010$ and $q_0,q_1,q_2,q_1$ on $011$. Starting from $q_0$ and $q_1$ separately, suffix $10$ ends in $q_1$ and $q_3$, respectively. Suffix $0$ separates $q_2$ from $q_0,q_1$, and $\varepsilon$ separates $q_3$ from the rest.
+
+**Answer.** The minimum DFA consists of **$q_0,q_1,q_2,q_3$** with their transitions as shown.
+:::
+
+:::question Positive multiples in unary {#l10-q-rq-d8}
+From Practice Questions on Regular Languages, fourth list, Question 8. Over $\{a\}$ let $L=\{a^{nk}\mid k>0\}$, with $n$ a positive integer constant. What is the minimum number of DFA states? Give the answer in terms of $k$ or $n$ as appropriate.
+:::
+
+:::solution
+**Given.** The allowed lengths are the positive multiples of $n$, and $\varepsilon$ must be rejected.
+
+**Find.** The least state count for fixed $n$.
+
+**Method.** Use a rejecting start for length zero and then a cycle for residues of positive lengths.
+
+1. The cycle states are $R_0,\ldots,R_{n-1}$, with $R_0$ accepting. The special start is $S$. The indexed table includes the case $n=1$.
+
+| State | $a$ |
+| :- | :- |
+| $S$ (start) | $R_{1\bmod n}$ |
+| $R_i$ for $0\le i<n$ | $R_{(i+1)\bmod n}$ |
+
+2. The input $a^n$ takes one step to $R_{1\bmod n}$ and advances one residue per remaining symbol to $R_0$. For example at $n=3$, $aaa$ runs $S,R_1,R_2,R_0$ and accepts. At $n=3$, $aa$ runs $S,R_1,R_2$ and rejects. For $n=1$ the empty input rejects at $S$ while $a$ reaches $R_0$.
+3. Reach $R_0$ with $a^n$ and every other $R_i$ with $a^i$. Their shortest accepting suffix lengths are zero for $R_0$ and $n-i$ for positive $i$. The corresponding length from $S$ is $n$. These are all distinct, so no pair can merge.
+
+**Check.** Among the prefixes $\varepsilon,a,\ldots,a^n$, a pair with distinct residues is separated by completing the positive-length member of the pair to the next multiple, using the empty suffix if it already accepts. The remaining pair $\varepsilon$ and $a^n$ is separated by the empty suffix.
+
+**Answer.** **$n+1$ states**.
+:::
+
+:::question Permutation products {#l10-q-rq-d16}
+From Practice Questions on Regular Languages, fourth list, Question 16. Let $\Sigma$ be the set of all bijections of $\{1,2,3,4,5\}$ to itself, and let $\mathrm{id}(j)=j$ for each $j$. For $x=x_1\cdots x_n\in\Sigma^n$, $n\ge0$, set $\pi(x)=x_1\circ\cdots\circ x_n$, where $\circ$ denotes composition. For $L=\{x\in\Sigma^*\mid \pi(x)=\mathrm{id}\}$, the minimum number of DFA states is \_\_\_\_.
+:::
+
+:::solution
+**Given.** Each input symbol is a permutation. The empty product is $\mathrm{id}$.
+
+**Find.** The minimum number of states.
+
+**Method.** Store the product so far. Use a permutation that undoes the current product to test whether state merging can work.
+
+1. The states are all permutations $g\in\Sigma$. For each state and each alphabet symbol $x$, the transition is specified by the indexed table. The product updates on the right to match the order in the question.
+
+| State | $x\in\Sigma$ |
+| :- | :- |
+| $g\in\Sigma$ | $g\circ x$ |
+
+2. Start and accept at $\mathrm{id}$. Each $g$ is reached by the one-letter word $g$. Appending $g^{-1}$ yields $\mathrm{id}$ from $g$. If $h\circ g^{-1}=\mathrm{id}$, composing on the right by $g$ gives $h=g$, so this suffix distinguishes $g$ from every different $h$.
+3. Choose images of $1,2,3,4,5$ in order. There are $5,4,3,2,1$ choices because chosen images cannot be reused. Their product is $5\cdot4\cdot3\cdot2\cdot1=120$.
+
+**Check.** For the permutation $s$ swapping $1$ and $2$ and fixing the rest, the one-symbol word $s$ runs from $\mathrm{id}$ to $s$ and rejects. On $ss$ the second swap restores every element, so the run returns to $\mathrm{id}$ and accepts. The inverse test already forces distinct states for every symbol.
+
+**Common wrong answer.** **5**. Remembering the image of a single element can miss a swap of two different elements. For example $s$ and $\mathrm{id}$ agree on $3$ but disagree in acceptance.
+
+**Answer.** **120 states**.
+:::
+
+:::question Second from the right {#l10-q-rq-d19}
+From Practice Questions on Regular Languages, fourth list, Question 19. Construct a minimal DFA over $\{a,b\}$ for strings whose second symbol from the right is $a$.
+:::
+
+:::solution
+**Given.** Acceptance depends on the last two letters, and strings shorter than two letters reject.
+
+**Find.** A minimal DFA.
+
+**Method.** Remember the last two letters and shift the pair as each new symbol arrives. Pad the empty initial memory with $b$s, which cannot create a false second-last $a$ before two actual symbols arrive.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $bb$ (start) | $ba$ | $bb$ |
+| $ba$ | $aa$ | $ab$ |
+| $ab$ (accept) | $ba$ | $bb$ |
+| $aa$ (accept) | $aa$ | $ab$ |
+
+1. On $bab$, the states are $bb,bb,ba,ab$ and the machine accepts. On $bba$, they are $bb,bb,bb,ba$ and it rejects. After one letter the first stored letter is still a padding $b$.
+2. Each state is reachable using its pair as input. If two states differ in their first letter, the empty suffix separates them. If their first letters agree, their second letters differ. Appending $b$ moves those different letters into the first position and separates the states.
+
+**Check.** The four possible two-letter words give two accepted endings, $aa,ab$, and two rejected endings, $ba,bb$. Appending one letter tests the old last letter, which confirms why the two rejected endings cannot be merged even though they have the same current verdict.
+
+**Answer.** The displayed DFA is minimal with **4 states**.
+:::
+
 ## Quick Revision: Minimization of DFA {slides:none} {#l10-rev-minimization}
 
 :::recap Equivalence {#l10-rev-equivalence}

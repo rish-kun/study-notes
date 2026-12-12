@@ -1,0 +1,68 @@
+TOC                                   TOC Tutorial 3                               August 2026
+
+                                    TOC Tutorial 3
+                                Theory of Computation
+
+
+
+1. You have studied NFAs and DFAs for regular languages. Define a new automaton,
+   called an XNFA, as follows. An XNFA has the same underlying transition structure
+   as an NFA, but it accepts a string 𝑤 if the number of distinct accepting states that can
+   be reached by a path labelled with 𝑤 is odd. In other words, if 𝑁 is an NFA, then
+   the corresponding XNFA accepts exactly those strings 𝑤 for which an odd number
+   of distinct accepting states of 𝑁 are reachable by paths labelled with 𝑤.
+   Given an NFA 𝑁, can we directly convert it to a DFA such that the language of this
+   DFA is the same as that of the XNFA corresponding to 𝑁? Justify your answer.
+
+2. Given a representation (for example, a regular expression or a finite automaton) of
+   a regular language 𝐿, what can we determine about 𝐿? For each of the following
+   problems, state whether it is decidable and justify your answer.
+
+      a. Membership: Is a given string 𝑤 in the regular language 𝐿?
+
+      b. Emptiness: Is 𝐿 = ∅?
+
+      c. Finiteness: Is 𝐿 a finite language?
+
+      d. Universality: Is 𝐿 = Σ∗ ?
+
+      e. Kleene closedness: Given an automaton 𝐴, is 𝐿(𝐴)∗ = 𝐿(𝐴)?
+
+      f. Given automata 𝐴 and 𝐵, is 𝐿(𝐴) ∩ 𝐿(𝐵) = ∅?
+
+      g. Given automata 𝐴 and 𝐵, is 𝐿(𝐴) ⊆ 𝐿(𝐵)?
+
+3. Convert the following finite automata to regular expressions.
+
+                                                                    𝑎, 𝑏
+                      1         𝑎                          1                   2       𝑎
+
+                  𝑏         𝑏                                   𝑎          𝑏       𝑏
+
+                      2         𝑎                                              3
+
+                      (a)                                            (b)
+
+
+
+
+                                          1 of 2
+TOC                                   TOC Tutorial 3                      August 2026
+
+4. We can use closure properties to help prove certain languages are not regular. Start
+   with the fact that the language
+
+                                     𝐿0𝑛 1𝑛 = {0𝑛 1𝑛 | 𝑛 ≥ 0}
+
+  is not regular. Prove that each of the following languages is not regular by trans-
+  forming it, using operations known to preserve regularity, to 𝐿0𝑛 1𝑛 .
+
+      a. {0𝑖 1 𝑗 | 𝑖 ≠ 𝑗}.
+
+      b. {0𝑛 1𝑚 2𝑛−𝑚 | 𝑛 ≥ 𝑚 ≥ 0}.
+
+
+
+
+                                           2 of 2
+

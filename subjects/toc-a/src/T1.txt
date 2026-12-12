@@ -1,0 +1,44 @@
+TOC                                  TOC Tutorial 1                       August 2026
+
+                                 TOC Tutorial 1
+                             Theory of Computation
+
+
+
+1. Give state diagrams of DFAs recognizing the following languages. In all parts, the
+   alphabet is Σ = {0, 1}.
+
+      a. {𝑤 | 𝑤 begins with a 1 and ends with a 0}.
+
+      b. {𝑤 | 𝑤 contains at least three 1s}.
+
+      c. {𝑤 | 𝑤 contains the substring 0101}; equivalently, 𝑤 = 𝑥0101𝑦 for some 𝑥, 𝑦 ∈
+         Σ∗ .
+
+      d. {𝑤 | | 𝑤| ≥ 3 and the third symbol of 𝑤 is 0}.
+
+      e. {𝑤 | 𝑤 starts with 0 and has odd length, or starts with 1 and has even length}.
+
+       f. {𝑤 | 𝑤 does not contain the substring 110}.
+
+      g. {𝑤 | | 𝑤| ≤ 5}.
+
+      h. {𝑤 | 𝑤 is any binary string except 11 and 111}.
+
+       i. {𝑤 | every odd position of 𝑤 is a 1}.
+
+       j. {𝑤 | 𝑤 contains at least two 0s and at most one 1}.
+
+      k. {𝜀, 0}.
+
+       l. {𝑤 | 𝑤 contains an even number of 0s, or contains exactly two 1s}.
+
+      m. ∅.
+
+      n. Σ∗ \ {𝜀}.
+
+
+
+
+                                          1 of 1
+

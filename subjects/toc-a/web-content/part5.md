@@ -559,6 +559,995 @@ A student starts state elimination on a GNFA with 6 states, the start and accept
 **Common wrong answer.** "Rip all 6 states." Ripping the start or accept state would leave no arrow to read the answer from.
 :::
 
+## Tutorial and Question Bank Practice {slides:none} {#l7-sheet-practice}
+
+The tutorial and question bank problems use the methods from this chapter.
+
+{{fig:l7-t3-3a-source}} shows the drawing supplied with the question.
+
+:::diagram l7-t3-3a-source
+Two-state automaton from Tutorial 3, Question 3a.
+:::
+
+:::explain
+State $1$ is where the start arrow enters. The double circle is state $2$. The upper $b$ edge goes to $2$ and the lower one returns to $1$. The $a$ loops keep the state unchanged.
+:::
+
+:::question Convert the two-state automaton {#l7-q-t3-3a}
+From Tutorial 3, Question 3a. Convert the finite automaton in {{fig:l7-t3-3a-source}} to a regular expression.
+:::
+
+:::solution
+**Given.** The start is $1$, the accepting state is $2$, each state loops on $a$, and $b$ swaps them.
+
+**Find.** A regular expression for the accepted language.
+
+**Method.** Add a fresh start and finish with $\varepsilon$ edges. When removing a state, replace each route through it by its incoming label, starred loop and outgoing label.
+
+1. Remove $1$. The fresh start reaches $2$ with $a^*b$. State $2$ already has its $a$ loop and now gains the loop $ba^*b$ that visits $1$ and comes back.
+2. Remove $2$. From the fresh start, take $a^*b$, then any sequence of $a$ and $ba^*b$ loops, then take the empty move to the fresh finish.
+3. $ababb$ visits $1,1,2,2,1,2$ and matches $ab$, $a$, $bb$. On $abb$ the run visits $1,1,2,1$. The expression can use $ab$ but has an unpaired $b$ left.
+
+**Check.** A direct run changes states exactly once per $b$, so acceptance requires an odd count. The expression introduces one $b$ and then whole pairs of $b$s with any intervening $a$s.
+
+**Answer.** $a^*b(a+ba^*b)^*$.
+:::
+
+{{fig:l7-t3-3b-source}} shows the drawing supplied with the question.
+
+:::diagram l7-t3-3b-source
+Three-state automaton from Tutorial 3, Question 3b.
+:::
+
+:::explain
+Start at the double circle $1$. Both letters on the top arrow go to $2$. The two $b$ arrows link $2$ and the other double circle $3$. The diagonal $a$ points back into $1$.
+:::
+
+:::question Convert the three-state automaton {#l7-q-t3-3b}
+From Tutorial 3, Question 3b. Convert the finite automaton in {{fig:l7-t3-3b-source}} to a regular expression.
+:::
+
+:::solution
+**Given.** Start at accepting state $1$. The other accepting state is $3$. State $1$ sends both letters to $2$, state $2$ loops on $a$ and sends $b$ to $3$, and state $3$ sends $a$ to $1$ and $b$ to $2$.
+
+**Find.** The equivalent regular expression.
+
+**Method.** Add new start and finish states, then remove $2$, $3$ and $1$ in that order.
+
+1. The new start enters $1$ on $\varepsilon$, and $1$ and $3$ each have an $\varepsilon$ edge to the new finish. Removing $2$ creates $D=(a+b)a^*b$ from $1$ to $3$, and $E=ba^*b$ as a loop at $3$.
+2. Removing $3$ gives $1$ a loop $DE^*a$. From $1$ to the new finish, keep the existing $\varepsilon$ and add $DE^*$, since the accepting run may stop at $3$.
+3. Removing $1$ yields $(DE^*a)^*(\varepsilon+DE^*)$. On $baab$ the run visits $1,2,2,2,3$, matching $D$ with no further loops. On $aa$ the run visits $1,2,2$ and rejects. The expression has no nonempty branch made entirely of $a$s.
+
+**Check.** Split a run at returns to state $1$. Every nonempty return must first reach $3$ by $D$, take zero or more excursions $E$ and then use the $a$ edge to $1$. The last segment may be empty or end at $3$ after $DE^*$.
+
+**Answer.** $(DE^*a)^*(\varepsilon+DE^*)$, where $D=(a+b)a^*b$ and $E=ba^*b$.
+:::
+
+:::question DFA constructions for two block expressions {#l7-q-rq-a1}
+From Practice Questions on Regular Languages, first list, Question 1. Make deterministic finite-state machines for (i) $(aba+aabaa)^*$ and (ii) $(ab)^*(aab)^*$.
+:::
+
+:::solution
+**Given.** The alphabet is $\{a,b\}$. The first machine reads any sequence of the two whole blocks. The second must finish its $ab$ phase before reading any $aab$ block.
+
+**Find.** One complete deterministic finite automaton for each expression.
+
+**Method.** Remember the unfinished block and, in the second construction, the phase.
+
+1. For (i), let $E$ be a complete-block boundary. The states $A,AB,AA,AAB,AABA$ record the valid prefixes $a,ab,aa,aab,aaba$ of a new block. On the letter completing $aba$ or $aabaa$ return to $E$. Send any other extension to the looping rejecting state $X$.
+2. For (ii), use $E$ before any $aab$ and $F$ after at least one $aab$, both at complete-block boundaries. Use $A$ and $B$ to remember one $a$ from $E$ and $F$, respectively. If a second $a$ arrives, both go to $T$ because just one $b$ is now needed to finish an $aab$. Only $A$ may finish a short $ab$ block. The state $X$ handles a failed match.
+
+**(a) Transition table and runs.**
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $E$ (start and accept) | $A$ | $X$ |
+| $A$ | $AA$ | $AB$ |
+| $AB$ | $E$ | $X$ |
+| $AA$ | $X$ | $AAB$ |
+| $AAB$ | $AABA$ | $X$ |
+| $AABA$ | $E$ | $X$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $E$. The first $a$ of $abaaabaa$ takes its run to $A$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $abaaabaa$ (accept) | $abaaaba$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $E$ | Start at $E$ |
+| 1 | $a$ to $A$ | $a$ to $A$ |
+| 2 | $b$ to $AB$ | $b$ to $AB$ |
+| 3 | $a$ to $E$ | $a$ to $E$ |
+| 4 | $a$ to $A$ | $a$ to $A$ |
+| 5 | $a$ to $AA$ | $a$ to $AA$ |
+| 6 | $b$ to $AAB$ | $b$ to $AAB$ |
+| 7 | $a$ to $AABA$ | $a$ to $AABA$ |
+| 8 | $a$ to $E$ | Finished |
+
+**(b) Transition table and runs.**
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $E$ (start and accept) | $A$ | $X$ |
+| $A$ | $T$ | $E$ |
+| $T$ | $X$ | $F$ |
+| $F$ (accept) | $B$ | $X$ |
+| $B$ | $T$ | $X$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $E$. The first $a$ of $abaab$ takes its run to $A$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $abaab$ (accept) | $aabab$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $E$ | Start at $E$ |
+| 1 | $a$ to $A$ | $a$ to $A$ |
+| 2 | $b$ to $E$ | $a$ to $T$ |
+| 3 | $a$ to $A$ | $b$ to $F$ |
+| 4 | $a$ to $T$ | $a$ to $B$ |
+| 5 | $b$ to $F$ | $b$ to $X$ |
+
+**Check.** For (i), $abaaabaa$ partitions as $aba$ then $aabaa$. In $abaaaba$ the remaining four letters after the first forced block are $aaba$, an incomplete block. For (ii), $abaab$ splits as $ab$ then $aab$. In $aabab$ the $aab$ is forced first, leaving an $ab$ that cannot occur in the second phase.
+
+**Answer.** The tables give a seven-state DFA for (i) and a six-state DFA for (ii).
+:::
+
+:::question DFA for nonempty b runs and a final choice {#l7-q-rq-a10}
+From Practice Questions on Regular Languages, first list, Question 10. Make a DFA for $r=(bb^*a)^*bb^*(a+b)b^*$.
+:::
+
+:::solution
+**Given.** The repeated term consists of nonempty $b$ runs followed by $a$. The last part requires a nonempty $b$ run, a choice of $a$ or $b$, then any number of $b$s.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** A word with an $a$ can use its last $a$ for the final choice. A word without an $a$ needs at least two $b$s.
+
+1. Start in $S$. The first symbol must be $b$, taking the machine to $B$, where a second letter is required. If that letter is $a$, go to $A$. If it is $b$, go to $C$.
+2. State $A$ records a valid word ending in $a$. Another $a$ would have no intervening $b$, so it goes to the rejecting sink $X$. A $b$ goes to $C$.
+3. State $C$ records a valid word ending in $b$ that either contains an $a$ or has at least two $b$s. An additional $b$ preserves that fact. An $a$ can now be the final choice, so it goes to $A$.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start) | $X$ | $B$ |
+| $B$ | $A$ | $C$ |
+| $C$ (accept) | $A$ | $C$ |
+| $A$ (accept) | $X$ | $C$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $S$. The first $b$ of $bab$ takes its run to $B$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $bab$ (accept) | $bbbaa$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $S$ | Start at $S$ |
+| 1 | $b$ to $B$ | $b$ to $B$ |
+| 2 | $a$ to $A$ | $b$ to $C$ |
+| 3 | $b$ to $C$ | $b$ to $C$ |
+| 4 | Finished | $a$ to $A$ |
+| 5 | Finished | $a$ to $X$ |
+
+**Check.** $bab$ takes an empty repeated prefix, then $b$, the choice $a$, and a trailing $b$. In $bbbaa$ the $a$s are adjacent. They cannot both be included because even when the last $a$ is the final choice, it still needs a nonempty $b$ run before it.
+
+**Answer.** The five-state table gives the DFA, with acceptance at $A$ and $C$.
+:::
+
+{{fig:l7-rq-b2-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-b2-source
+Five-state NFA from the second list, Question 2.
+:::
+
+:::explain
+Start at $S$ and follow the straight $0$ arrows through $P$ to the double circle $F$. From $P$, trace the upper branch through $Q$ and $R$ and the lower curved arrow back to $P$. Each of those three edges permits either bit.
+:::
+
+:::question Zeros separated along a branch {#l7-q-rq-b2}
+From Practice Questions on Regular Languages, second list, Question 2. For the NFA over $\{0,1\}$ in {{fig:l7-rq-b2-source}}, give a one-sentence description of the accepted language and a regular expression for it.
+:::
+
+:::solution
+**Given.** The picture has an arbitrary-prefix loop, a $0$ edge into the three-edge cycle, a $0$ edge out to acceptance, and an arbitrary-suffix loop at acceptance.
+
+**Find.** A one-sentence description and a regular expression.
+
+**Method.** Read an accepting path in order, grouping the labels consumed during each return to the middle state.
+
+1. Let $U=0+1$. Read any prefix by $U^*$ and take the first $0$ to the middle state.
+2. Each full circuit back to that middle state reads three symbols, independently chosen, so all circuits together give $(UUU)^*$. Take the outgoing $0$ to the accepting state, then take any tail by $U^*$.
+3. On $01110$ the accepting path uses the first $0$ to reach $P$, the circuit $111$ through $Q,R,P$, and the last $0$ to reach $F$.
+4. For $010$, keep all live states. Start in $\{S\}$. The first $0$ leaves $\{S,P\}$, as it can continue the prefix or guess the first zero. The $1$ gives $\{S,Q\}$. The last $0$ gives $\{S,P,R\}$, with no $F$.
+
+**Check.** Number positions starting at 1. In $01110$ the zeros are at 1 and 5, a distance of 4, which is $1\bmod3$. In $010$ the distance is 2, so there is no qualifying pair.
+
+**Answer.** The NFA accepts binary words with two zeros separated by a multiple of three intervening symbols. The expression is $U^*0(UUU)^*0U^*$.
+:::
+
+{{fig:l7-rq-b10-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-b10-source
+Marble toy with its three initial lever positions.
+:::
+
+:::explain
+Start at the downward arrow entering pipe $A$. The top lever $l_1$ sends the marble to one lower lever. From $l_2$ the routes end at $B$ or $C$. From $l_3$ they end at $C$ or $D$. Each short blue segment gives the initial slope of its lever.
+:::
+
+:::question The marble toy {#l7-q-rq-b10}
+From Practice Questions on Regular Languages, second list, Question 10. A marble entering pipe $A$ encounters levers $l_1,l_2,l_3$ as shown in {{fig:l7-rq-b10-source}}. Each lever sends the marble left or right and flips when used so that its next marble goes the opposite way. The figure shows the initial positions. Model the toy as a DFA over $\{0\}$ where input $0$ drops one marble. Accept when the last marble exits at $C$. For example, $0$ rejects and $000$ accepts.
+
+- **(a)** Draw its state transition diagram and explain the states.
+- **(b)** Describe the language accepted.
+- **(c)** Write a regular expression for the language.
+:::
+
+:::solution
+**Given.** Pipe $A$ sends each marble through $l_1$ and then through exactly one lower lever. The initial slopes in the picture send the first visit to each lever left.
+
+**Find.** A DFA, a language description, and a regular expression.
+
+**Method.** Follow the output and updated lever directions until the configuration repeats. Use $L,R$ for where a lever sends its next marble.
+
+**(a) State diagram.** Name the states by the number of marbles dropped modulo 4. Read the directions in lever order $l_1,l_2,l_3$.
+
+| State | Next directions | Route on $0$ | Next state |
+| :- | :- | :- | :- |
+| $S_0$ (start) | $LLL$ | left, left, out $B$ | $S_1$ |
+| $S_1$ | $RRL$ | right, left, out $C$ | $S_2$ |
+| $S_2$ (accept) | $LRR$ | left, right, out $C$ | $S_3$ |
+| $S_3$ (accept) | $RLR$ | right, right, out $D$ | $S_0$ |
+
+1. The fourth row restores the initial directions. At the start there is no last marble, so $S_0$ rejects both at length zero and after any complete group.
+2. The run on $000$ visits $S_0,S_1,S_2,S_3$ and accepts. The input $0$ reaches $S_1$ and rejects.
+
+**(b) Language.**
+
+1. At each new group of four marbles there are two exits at $C$, on the second and third drops. Thus the accepted lengths have residues 2 and 3 modulo 4.
+
+**(c) Expression.**
+
+1. Consume any number of complete groups of $0000$, then use $00$ or $000$ to stop at one of those exits.
+
+**Check.** The root alternates left and right. The odd-numbered drops toggle $l_2$ and the even-numbered drops toggle $l_3$. The left branch contributes $C$ on every second odd drop and the right branch contributes $C$ on every first even drop. This gives residues 3 and 2, respectively.
+
+**Answer.** (a) The four-state cycle in the table and diagram. (b) Lengths $2$ or $3\bmod4$. (c) $(0000)^*(00+000)$.
+:::
+
+{{fig:l7-rq-b10-dfa}} draws the state transitions used in the solution.
+
+:::diagram l7-rq-b10-dfa
+DFA for the sequence of marbles in the toy.
+:::
+
+:::explain
+Start at $S_0$. The three straight $0$ arrows reach $S_1,S_2,S_3$ in order, and the curved $0$ arrow returns to $S_0$. The double circles are $S_2$ and $S_3$.
+:::
+
+{{fig:l7-rq-b16-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-b16-source
+DFA for state elimination in the second list, Question 16.
+:::
+
+:::explain
+Start at the double circle $q_0$. Follow the two $a$ edges through $q_1$ to $q_2$. From any of the three states, locate its $b$ edge and see that it leads to $q_0$.
+:::
+
+:::question Eliminate states in a DFA {#l7-q-rq-b16}
+From Practice Questions on Regular Languages, second list, Question 16. Convert the DFA in {{fig:l7-rq-b16-source}} to a regular expression using state elimination.
+:::
+
+:::solution
+**Given.** State $q_0$ is both initial and accepting. Its $a$ edge goes to $q_1$ and its $b$ edge loops. State $q_1$ goes to $q_2$ on $a$ and returns to $q_0$ on $b$. State $q_2$ loops on $a$ and returns to $q_0$ on $b$.
+
+**Find.** An expression obtained by eliminating the original states.
+
+**Method.** Add a new start and final state joined to $q_0$ by $\varepsilon$ edges. Remove $q_2,q_1,q_0$ in order.
+
+1. Remove $q_2$. Its incoming $a$, loop $a$, and outgoing $b$ add $aa^*b$ to the old $b$ edge from $q_1$ to $q_0$.
+2. Remove $q_1$. It has no loop. The route from $q_0$ through $q_1$ and back contributes $a(b+aa^*b)$ to the existing $b$ loop.
+3. Remove $q_0$ by starring the combined loop between the two empty edges. This gives $(b+a(b+aa^*b))^*$.
+4. On $aabb$ the states are $q_0,q_1,q_2,q_0,q_0$ and the expression reads $aab$ then $b$. On $ba$ the states are $q_0,q_0,q_1$ and the final $a$ cannot complete any block.
+
+**Check.** The empty word ends in $q_0$. For a nonempty run, every $b$ returns to $q_0$ and every $a$ ends in $q_1$ or $q_2$. Thus the accepted nonempty words are exactly those ending in $b$. The expression can partition any such word immediately after each $b$.
+
+**Answer.** $(b+a(b+aa^*b))^*$.
+:::
+
+:::question Equations for languages accepted from each state {#l7-q-rq-b17}
+From Practice Questions on Regular Languages, second list, Question 17. Let $A=(Q,\Sigma,\Delta,F)$ be an NFA. For each $p\in Q$, take the union of $\{a\}\cdot x_q$ over letter transitions $q\in\Delta(p,a)$, adding $\{\varepsilon\}$ if $p\in F$. Let $(\mathrm{Eq})$ set $x_p$ equal to that result. Show that $(\mathrm{Eq})$ has the unique solution $x_p=L_p$, where $L_p=\{w\in\Sigma^*\mid p\xrightarrow{w}f\text{ for some } f\in F\}$.
+:::
+
+:::solution
+**Given.** Use an NFA without $\varepsilon$ transitions, as implied by the stated equations. Each move consumes one symbol $a\in\Sigma$. The sheet's union uses $a$ without an explicit range. It must range over all $a\in\Sigma$ as well as $q\in\Delta(p,a)$ for the equation to describe all paths.
+
+**Find.** Existence and uniqueness of the stated solution.
+
+**Method.** Split any nonempty accepted word at its first letter. For uniqueness, induct on the word length.
+
+1. An empty path accepts from $p$ exactly if $p\in F$. This supplies the equation's empty word term.
+2. A nonempty word $aw$ accepts from $p$ if and only if some first move on $a$ goes to a $q$ from which $w$ accepts. This is precisely the union term, so $L_p$ satisfies every equation.
+3. Suppose $(X_p)_{p\in Q}$ is any solution. At length zero, the union cannot contribute because all terms begin with a letter. Therefore $\varepsilon\in X_p$ exactly when $\varepsilon\in L_p$. Assume equality of membership at length $n$ for every state. For a word $aw$ of length $n+1$, membership in $X_p$ means $w\in X_q$ for some $q\in\Delta(p,a)$. By induction this is $w\in L_q$, equivalent to $aw\in L_p$. Thus the two families agree for all lengths.
+
+**Check.** Use this one-state NFA over $\{a,b\}$.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $p$ (start and accept) | $\{p\}$ | $\emptyset$ |
+
+Direct path enumeration gives $\varepsilon,a,aa,\ldots$. Reading $aa$ takes two loops and ends within the accepting set. Reading $b$ leaves no live state. Algebra gives the same result: $X_p=\{\varepsilon\}\cup aX_p$ expands to $a^*$. If a $b$ loop were added, the equation would also need the term $bX_p$.
+
+**Answer.** The only family satisfying $(\mathrm{Eq})$ is $x_p=L_p$ for every $p\in Q$.
+:::
+
+{{fig:l7-rq-b18-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-b18-source
+Automaton with two accepting states from the second list, Question 18.
+:::
+
+:::explain
+The start arrow enters $A$. The double circles are $B$ and $D$. Look at both $b$ arrows at $D$: the loop stays at $D$ and the upward edge goes to $B$.
+:::
+
+:::question Determinism and an expression from the diagram {#l7-q-rq-b18}
+From Practice Questions on Regular Languages, second list, Question 18. Is the finite automaton in {{fig:l7-rq-b18-source}} deterministic? Use a standard method to construct a regular expression for its language.
+:::
+
+:::solution
+**Given.** Start at $A$ and accept at $B,D$. In particular $D$ has two choices on $b$: stay at $D$ or go to $B$.
+
+**Find.** The determinism verdict and a regular expression.
+
+**Method.** Eliminate $C$, $A$, then $D$, leaving a single accepting vertex $B$ between the new start and finish.
+
+1. Before starting, add an $\varepsilon$ edge from the new start to $A$, and one to the new finish from each of $B,D$. At $D$, the two $b$ moves mean the machine is nondeterministic.
+2. Removing $C$ adds $da$ from $B$ to $A$ and $dc$ from $B$ to $D$. Combine $da$ with the existing $c$ edge from $B$ to $A$.
+3. Removing $A$ gives the new start an edge $a+b$ into $B$. It adds $(c+da)(a+b)$ as a loop on $B$.
+4. Removing $D$ adds $dcb^*b$ to the loops on $B$. It also adds $dcb^*$ to the edge from $B$ to the finish, alongside $\varepsilon$.
+5. Remove $B$. The resulting expression uses the entry, any number of the combined loops, and then the exit. For $adcb$, live sets are $\{A\}$, $\{B\}$, $\{C\}$, $\{D\}$, $\{B,D\}$, so it accepts. For $adcba$, the next $a$ has no move from either live state, so it rejects.
+
+**Check.** Reading from the original diagram, a return to $B$ travels via $A$ on $c(a+b)$, via $C,A$ on $da(a+b)$, or via $C,D$ on $dcb^*b$. A run that does not return can finish at $B$ immediately or at $D$ after $dcb^*$. These are precisely the choices in the result.
+
+**Answer.** **Nondeterministic**, with expression $(a+b)((c+da)(a+b)+dcb^*b)^*(\varepsilon+dcb^*)$.
+:::
+
+:::question DFA for paired a symbols {#l7-q-rq-c22}
+From Practice Questions on Regular Languages, third list, Question 22. Construct a DFA for $(b+ab^*ab^*)^*$.
+:::
+
+:::solution
+**Given.** A repeated piece either has no $a$ or has two $a$s, with flexible numbers of $b$s.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Use states for even and odd numbers of $a$s.
+
+1. Every piece preserves even parity when complete. Conversely, pair consecutive $a$s by their order in the word. Assign the $b$s between those two letters to the first star, and take any unassigned $b$s as singleton pieces. This covers every word with even $a$ count.
+2. In state $E$ the count is even and in $O$ it is odd. Each $a$ flips the state, and a $b$ leaves the state unchanged.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $E$ (start and accept) | $O$ | $E$ |
+| $O$ | $E$ | $O$ |
+
+The runs start at $E$. The first $b$ of $baba$ takes its run to $E$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $baba$ (accept) | $abbb$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $E$ | Start at $E$ |
+| 1 | $b$ to $E$ | $a$ to $O$ |
+| 2 | $a$ to $O$ | $b$ to $O$ |
+| 3 | $b$ to $O$ | $b$ to $O$ |
+| 4 | $a$ to $E$ | $b$ to $O$ |
+
+**Check.** The word $baba$ groups as $b$, then $aba$. The word $abbb$ has only one $a$, so it cannot use the paired part.
+
+**Answer.** The table gives the two-state even-count DFA.
+:::
+
+:::question DFA for a contained ab {#l7-q-rq-c23}
+From Practice Questions on Regular Languages, third list, Question 23. Construct a DFA for $(a+b)^*ab(a+b)^*$.
+:::
+
+:::solution
+**Given.** The factors before and after $ab$ are unrestricted.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Remember whether an $a$ is ready to begin the required occurrence, and keep success once achieved.
+
+1. Start in $S$ with no stored $a$. On $a$ enter $A$. If another $a$ arrives in $A$, keep the more recent $a$ as a possible start.
+2. A $b$ from $A$ completes the required substring and enters $F$. Both letters preserve $F$ because the earlier occurrence remains in the input.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start) | $A$ | $S$ |
+| $A$ | $A$ | $F$ |
+| $F$ (accept) | $F$ | $F$ |
+
+The runs start at $S$. The first $b$ of $baabb$ takes its run to $S$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $baabb$ (accept) | $bbaa$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $S$ | Start at $S$ |
+| 1 | $b$ to $S$ | $b$ to $S$ |
+| 2 | $a$ to $A$ | $b$ to $S$ |
+| 3 | $a$ to $A$ | $a$ to $A$ |
+| 4 | $b$ to $F$ | $a$ to $A$ |
+| 5 | $b$ to $F$ | Finished |
+
+**Check.** Scan the actual adjacent pairs. In $baabb$, positions 3 and 4 form $ab$. In $bbaa$, the pairs are $bb,ba,aa$.
+
+**Answer.** The displayed DFA accepts when it has entered $F$.
+:::
+
+:::question DFA for nested zero pairs {#l7-q-rq-c24}
+From Practice Questions on Regular Languages, third list, Question 24. Construct a DFA for $(0+1(01^*0)^*1)^*$.
+:::
+
+:::solution
+**Given.** An outer piece is a singleton $0$ or a part starting and ending with $1$ that can contain $01^*0$ pieces.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Track the current level in the expression as the next symbol arrives.
+
+1. Let $E$ mark a boundary between outer pieces. A $0$ can be an entire piece, while a $1$ opens a larger piece and enters $O$.
+2. At $O$, a $1$ closes the outer piece. A $0$ opens an inner pair and enters $I$. In $I$, ones belong to $1^*$, while the next $0$ closes that inner pair and returns to $O$.
+3. Only $E$ can finish a word, because both types of piece must be closed.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $E$ (start and accept) | $E$ | $O$ |
+| $O$ | $I$ | $E$ |
+| $I$ | $O$ | $I$ |
+
+The runs start at $E$. The first $1$ of $10101$ takes its run to $O$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $10101$ (accept) | $1011$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $E$ | Start at $E$ |
+| 1 | $1$ to $O$ | $1$ to $O$ |
+| 2 | $0$ to $I$ | $0$ to $I$ |
+| 3 | $1$ to $I$ | $1$ to $I$ |
+| 4 | $0$ to $O$ | $1$ to $I$ |
+| 5 | $1$ to $E$ | Finished |
+
+**Check.** In $10101$ the outer ones enclose the single inner piece $010$. In $1011$ the inner piece has opened on $0$ and never gets its second zero.
+
+**Answer.** The displayed three-state DFA accepts at an outer-piece boundary.
+:::
+
+:::question DFA for two prescribed a symbols {#l7-q-rq-c25}
+From Practice Questions on Regular Languages, third list, Question 25. Construct a DFA for $b^*ab^*ab^*$.
+:::
+
+:::solution
+**Given.** The three runs of $b$s can be empty. There are two literal $a$s.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Count the literal $a$s until the required total is exceeded.
+
+1. States $C_0,C_1,C_2$ record the count of $a$s. Reading $b$ keeps the count, while reading $a$ advances it.
+2. A third $a$ enters $X$, a rejecting state that loops on both symbols. Accept at $C_2$, because a trailing $b$ run need not contain any letters.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $C_0$ (start) | $C_1$ | $C_0$ |
+| $C_1$ | $C_2$ | $C_1$ |
+| $C_2$ (accept) | $X$ | $C_2$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $C_0$. The first $b$ of $babab$ takes its run to $C_0$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $babab$ (accept) | $aaba$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $C_0$ | Start at $C_0$ |
+| 1 | $b$ to $C_0$ | $a$ to $C_1$ |
+| 2 | $a$ to $C_1$ | $a$ to $C_2$ |
+| 3 | $b$ to $C_1$ | $b$ to $C_2$ |
+| 4 | $a$ to $C_2$ | $a$ to $X$ |
+| 5 | $b$ to $C_2$ | Finished |
+
+**Check.** Cut $babab$ at its two $a$s to obtain three $b$ runs, each of length one. The word $aaba$ has three $a$s and cannot fit the two literal positions.
+
+**Answer.** The displayed DFA accepts exactly at count two.
+:::
+
+:::question DFA for a union with different tails {#l7-q-rq-c26}
+From Practice Questions on Regular Languages, third list, Question 26. Construct a DFA for $b^*aa(a+b)^*+b^*ab^*aa(a+b^*)$.
+:::
+
+:::solution
+**Given.** The first term allows any tail after the first two adjacent $a$s. The second term allows an additional first $a$, a $b$ run, an $aa$ pair and then either one $a$ or a run of $b$s.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Track the common prefix and retain the second branch only where the first branch has failed.
+
+1. State $S$ reads the leading $b$s. After the first $a$, state $A$ goes on $a$ to $Y$, a permanently accepting state by the first term. On $b$, go to $M$, recording that the second branch must supply a later $aa$.
+2. In $M$, further $b$s stay in that middle run. The next $a$ enters $N$ and must be followed immediately by $a$ to reach $P$. A $b$ from $N$ fails because the second term has no place for it.
+3. From $P$, accept the empty $b$ run or enter $U$ on $b$ for a nonempty one. Alternatively, enter $T$ on $a$ to finish the single-letter tail. From $T$ any next letter fails. From $U$ only $b$ can continue. All failures lead to the looping sink $X$.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start) | $A$ | $S$ |
+| $A$ | $Y$ | $M$ |
+| $M$ | $N$ | $M$ |
+| $N$ | $P$ | $X$ |
+| $P$ (accept) | $T$ | $U$ |
+| $T$ (accept) | $X$ | $X$ |
+| $U$ (accept) | $X$ | $U$ |
+| $Y$ (accept) | $Y$ | $Y$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $S$. The first $a$ of $abaab$ takes its run to $A$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $abaab$ (accept) | $abaaba$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $S$ | Start at $S$ |
+| 1 | $a$ to $A$ | $a$ to $A$ |
+| 2 | $b$ to $M$ | $b$ to $M$ |
+| 3 | $a$ to $N$ | $a$ to $N$ |
+| 4 | $a$ to $P$ | $a$ to $P$ |
+| 5 | $b$ to $U$ | $b$ to $U$ |
+| 6 | Finished | $a$ to $X$ |
+
+**Check.** In $abaab$ the leading $a$, middle $b$, $aa$ and final $b$ give the second branch. The first two $a$s in $abaaba$ are separated, which rules out the first branch. After the required later $aa$, the tail is $ba$, which is neither a single $a$ nor a run of $b$s.
+
+**Answer.** The displayed DFA accepts in states $P,T,U,Y$.
+:::
+
+:::question DFA for two letters then any tail {#l7-q-rq-c27}
+From Practice Questions on Regular Languages, third list, Question 27. Construct a DFA for $(a+b)(a+b)(a+b)^*$.
+:::
+
+:::solution
+**Given.** Two symbols are required. The remaining factor can be empty or contain any letters.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Count how many of the two required symbols have been read.
+
+1. Use $Z$ before reading a symbol and $O$ after one symbol. Either input advances the count by one.
+2. At $F$, both required positions are filled. Both symbols loop there because the final factor permits an arbitrary tail.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $Z$ (start) | $O$ | $O$ |
+| $O$ | $F$ | $F$ |
+| $F$ (accept) | $F$ | $F$ |
+
+The runs start at $Z$. The first $a$ of $aba$ takes its run to $O$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $aba$ (accept) | $b$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $Z$ | Start at $Z$ |
+| 1 | $a$ to $O$ | $b$ to $O$ |
+| 2 | $b$ to $F$ | Finished |
+| 3 | $a$ to $F$ | Finished |
+
+**Check.** For $aba$, assign $a$ and $b$ to the first two factors and the final $a$ to the star. For $b$ there is no symbol available to fill the second required factor.
+
+**Answer.** The table gives the three-state DFA.
+:::
+
+:::question DFA for pairs and a final letter {#l7-q-rq-c28}
+From Practice Questions on Regular Languages, third list, Question 28. Construct a DFA for $((a+b)(a+b))^*(a+b)$.
+:::
+
+:::solution
+**Given.** The first part reads arbitrary pairs. One arbitrary letter follows them.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Track whether a symbol is unmatched when reading in pairs from the left.
+
+1. The initial state $E$ has no unmatched symbol. Any symbol creates a single unmatched letter and goes to $O$.
+2. From $O$ either symbol completes a pair and returns to $E$. Accept at $O$ since its unmatched letter can serve as the final factor.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $E$ (start) | $O$ | $O$ |
+| $O$ (accept) | $E$ | $E$ |
+
+The runs start at $E$. The first $b$ of $bab$ takes its run to $O$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $bab$ (accept) | $bbbb$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $E$ | Start at $E$ |
+| 1 | $b$ to $O$ | $b$ to $O$ |
+| 2 | $a$ to $E$ | $b$ to $E$ |
+| 3 | $b$ to $O$ | $b$ to $O$ |
+| 4 | Finished | $b$ to $E$ |
+
+**Check.** The length $3$ of $bab$ is $2+1$, so its last letter can follow one pair. The length $4$ of $bbbb$ cannot equal a sum of pairs plus one.
+
+**Answer.** The displayed DFA accepts precisely odd lengths.
+:::
+
+:::question DFA for the suffix abba {#l7-q-rq-c29}
+From Practice Questions on Regular Languages, third list, Question 29. Construct a DFA for $(a+b)^*abba$.
+:::
+
+:::solution
+**Given.** The last four letters must be $abba$. Earlier letters are unrestricted.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Remember the longest suffix read so far that is also a prefix of $abba$.
+
+1. Label the states by the stored prefix $P_0=\varepsilon$, $P_1=a$, $P_2=ab$, $P_3=abb$, $P_4=abba$. Start in $P_0$ and accept in $P_4$.
+2. Append the new symbol to the stored prefix and retain its longest qualifying tail. A longer candidate cannot have been lost earlier: its prefix before the new symbol would have been a suffix before reading that symbol.
+3. For example, appending $a$ to $ab$ gives $aba$, whose qualifying tail is $a$. Appending $b$ to $abba$ gives $abbab$, whose qualifying tail is $ab$. The full table includes these fallback moves.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $P_0$ (start) | $P_1$ | $P_0$ |
+| $P_1$ | $P_1$ | $P_2$ |
+| $P_2$ | $P_1$ | $P_3$ |
+| $P_3$ | $P_4$ | $P_0$ |
+| $P_4$ (accept) | $P_1$ | $P_2$ |
+
+The runs start at $P_0$. The first $a$ of $aabba$ takes its run to $P_1$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $aabba$ (accept) | $abbab$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $P_0$ | Start at $P_0$ |
+| 1 | $a$ to $P_1$ | $a$ to $P_1$ |
+| 2 | $a$ to $P_1$ | $b$ to $P_2$ |
+| 3 | $b$ to $P_2$ | $b$ to $P_3$ |
+| 4 | $b$ to $P_3$ | $a$ to $P_4$ |
+| 5 | $a$ to $P_4$ | $b$ to $P_2$ |
+
+**Check.** Inspect the final four symbols directly. They are $abba$ in $aabba$ and $bbab$ in $abbab$. In particular a completed occurrence can be lost by an extra symbol at the end.
+
+**Answer.** The displayed DFA has five suffix states.
+:::
+
+:::question DFA for the suffix 0011 {#l7-q-rq-c30}
+From Practice Questions on Regular Languages, third list, Question 30. Construct a DFA for $(0+1)^*0011$.
+:::
+
+:::solution
+**Given.** The last four input symbols must be $0011$.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Retain the longest suffix that matches an initial segment of the desired ending.
+
+1. Use $P_0,P_1,P_2,P_3,P_4$ for stored fragments $\varepsilon,0,00,001,0011$, respectively. Each new bit extends the stored fragment or leaves a shorter qualifying suffix.
+2. Extra zeros in state $P_2$ leave the last two bits equal to $00$. In state $P_3$, an extra zero leaves just one trailing 0 because the previous bit was 1. From $P_4$, a further $1$ leaves no prefix of $0011$ at the end except the empty one.
+3. Accept precisely in $P_4$, when the full ending is present.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $P_0$ (start) | $P_1$ | $P_0$ |
+| $P_1$ | $P_2$ | $P_0$ |
+| $P_2$ | $P_2$ | $P_3$ |
+| $P_3$ | $P_1$ | $P_4$ |
+| $P_4$ (accept) | $P_1$ | $P_0$ |
+
+The runs start at $P_0$. The first $0$ of $00011$ takes its run to $P_1$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $00011$ (accept) | $00110$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $P_0$ | Start at $P_0$ |
+| 1 | $0$ to $P_1$ | $0$ to $P_1$ |
+| 2 | $0$ to $P_2$ | $0$ to $P_2$ |
+| 3 | $0$ to $P_2$ | $1$ to $P_3$ |
+| 4 | $1$ to $P_3$ | $1$ to $P_4$ |
+| 5 | $1$ to $P_4$ | $0$ to $P_1$ |
+
+**Check.** Inspect the trailing windows independently. The word $00011$ ends in $0011$, and $00110$ ends in $0110$.
+
+**Answer.** The displayed DFA accepts at $P_4$.
+:::
+
+{{fig:l7-rq-c31-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-c31-source
+Automaton from the third list, Question 31.
+:::
+
+:::explain
+Start at $A$ and follow its $a$ arrow to $B$ or its $b$ arrow to $C$. Find an $a$ loop at each of the two double circles. The source leaves out their $b$ transitions.
+:::
+
+:::question Expression for a first split {#l7-q-rq-c31}
+From Practice Questions on Regular Languages, third list, Question 31. Construct a regular expression from the DFA in {{fig:l7-rq-c31-source}}.
+:::
+
+:::solution
+**Given.** The initial $A$ goes to accepting $B$ on $a$ or accepting $C$ on $b$. Both destinations loop on $a$.
+
+**Find.** The accepted regular expression.
+
+**Method.** List the alternatives for the initial edge and append the available loops.
+
+1. From $A$ one must leave on $a$ or $b$ before accepting. From either destination, any additional symbols have to be $a$s.
+2. Hence the branches contribute $aa^*$ and $ba^*$. The diagram omits $b$ moves at $B,C$. For a complete DFA send those moves to a rejecting state that loops on both letters.
+3. On $baa$, the run visits $A,C,C,C$ and accepts. On $ab$, it goes $A,B$ and then to the rejecting state.
+
+**Check.** In the completed DFA a word is accepted if it is nonempty and contains no $b$ past the first position, which is exactly the constraint of the two branches.
+
+**Answer.** $(a+b)a^*$.
+:::
+
+{{fig:l7-rq-c32-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-c32-source
+Automaton from the third list, Question 32.
+:::
+
+:::explain
+Start at the double circle $A$. The outer $a$ and $b$ arrows from $A$ lead to $B$ and $C$, respectively. Each can return directly to $A$. The extra $b$ edge rises from $C$ to $B$.
+:::
+
+:::question Expression for returns to A {#l7-q-rq-c32}
+From Practice Questions on Regular Languages, third list, Question 32. Construct a regular expression from the DFA in {{fig:l7-rq-c32-source}}.
+:::
+
+:::solution
+**Given.** State $A$ is initial and accepting. It goes to $B$ on $a$ and to $C$ on $b$. State $B$ returns to $A$ on $b$. State $C$ goes to $A$ on $a$ or $B$ on $b$.
+
+**Find.** The regular expression.
+
+**Method.** Break an accepting run into segments between consecutive visits to $A$.
+
+1. If a segment leaves on $a$, it reaches $B$ and returns on $b$, giving $ab$. The missing $a$ move at $B$ can be sent to a rejecting sink.
+2. If a segment leaves on $b$, it reaches $C$. Returning directly uses $a$ and gives $ba$. Passing through $B$ uses $b$ and requires a final $b$, giving $bbb$.
+3. Permit any sequence of these segments, including the empty sequence. On $bbbab$, states are $A,C,B,A,B,A$, accepting. On $abb$, the states are $A,B,A,C$, which ends unfinished.
+
+**Check.** Eliminating $C$ adds $ba$ to the loop on $A$ and $bb$ alongside $a$ on the edge to $B$. Removing $B$ then adds $(a+bb)b$, which yields the same three loop labels on $A$.
+
+**Answer.** $(ab+ba+bbb)^*$.
+:::
+
+{{fig:l7-rq-c33-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-c33-source
+DFA from the third list, Question 33.
+:::
+
+:::explain
+Start at $A$ and follow the chain to $B$ on $a$, then to $C$ on $b$. These three double circles have loops on $b,a,b$, respectively. Find the $a$ edge leaving $C$ for the rejecting circle $D$.
+:::
+
+:::question Expression for three accepted phases {#l7-q-rq-c33}
+From Practice Questions on Regular Languages, third list, Question 33. Construct a regular expression from the DFA in {{fig:l7-rq-c33-source}}.
+:::
+
+:::solution
+**Given.** Start in $A$. States $A,B,C$ accept, and $D$ rejects. The forward edges are $A$ to $B$ on $a$, $B$ to $C$ on $b$, and $C$ to $D$ on $a$.
+
+**Find.** A regular expression for the language.
+
+**Method.** Write the label of every path that finishes before the rejecting state, using the loop at each visited state.
+
+1. Ending at $A$ gives $b^*$. Entering $B$ and ending there gives $b^*aa^*$.
+2. Entering $C$ gives $b^*aa^*bb^*$. On a later $a$, the machine enters $D$ and can never accept.
+3. Combine the three choices and allow zero repetitions when two phases coincide. On $baab$, the states are $A,A,B,B,C$, accepting. On $aba$, they are $A,B,C,D$, rejecting.
+
+**Check.** Directly, entering $D$ takes an $a$ after a $b$ that followed an earlier $a$. Thus accepted words have at most one nonempty run of $a$s, with $b$s allowed before or after it.
+
+**Answer.** $b^*a^*b^*$.
+:::
+
+{{fig:l7-rq-c34-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-c34-source
+Automaton from the third list, Question 34.
+:::
+
+:::explain
+Follow $a$ from $q_1$ to $q_2$. The upper branch reaches $q_4$ on $b$, the middle reaches $q_3$ on $c$, and the lower reaches $q_5$ on $d$. Each endpoint is a double circle.
+:::
+
+:::question One branching step after a {#l7-q-rq-c34}
+From Practice Questions on Regular Languages, third list, Question 34. Construct a regular expression from the DFA in {{fig:l7-rq-c34-source}}.
+:::
+
+:::solution
+**Given.** State $q_1$ is initial. It goes on $a$ to $q_2$, which reaches the accepting states $q_4,q_3,q_5$ on $b,c,d$, respectively.
+
+**Find.** The regular expression.
+
+**Method.** Trace all routes from $q_1$ into any accepting state.
+
+1. The first symbol has to be $a$, which goes to $q_2$. The second must be $b,c$ or $d$. There are no outgoing edges shown at the three accepting states.
+2. For a complete DFA, treat missing moves as transitions to a looping rejecting sink. Then $ac$ follows $q_1,q_2,q_3$, while $aca$ continues to the sink and rejects.
+3. The accepting route labels are $ab,ac,ad$. Factor the common $a$.
+
+**Check.** State elimination removes the three final states first, so the edge from $q_2$ to a fresh finish collects $b+c+d$. Removing $q_2$ prefixes its $a$ edge to that union.
+
+**Answer.** $a(b+c+d)$.
+:::
+
+{{fig:l7-rq-c35-source}} shows the drawing supplied with the question.
+
+:::diagram l7-rq-c35-source
+Automaton from the third list, Question 35.
+:::
+
+:::explain
+Start at $A$ and follow the top edge labelled $a$ into the double circle $C$. Both downward edges enter $B$. At $B$ the loop lets either letter keep the run there.
+:::
+
+:::question A machine with a rejecting sink {#l7-q-rq-c35}
+From Practice Questions on Regular Languages, third list, Question 35. Construct a regular expression from the DFA in {{fig:l7-rq-c35-source}}.
+:::
+
+:::solution
+**Given.** Start at $A$ and accept at $C$. Taking $b$ from $A$, or $a$ from $C$, goes to $B$, which loops on both $a$ and $b$.
+
+**Find.** The accepted regular expression.
+
+**Method.** Discard paths entering $B$ because they cannot lead to acceptance.
+
+1. The sole edge into $C$ is the $a$ edge from $A$. Once in $C$, a further $a$ goes to $B$. The missing $b$ edge from $C$ can be completed by also sending it to $B$.
+2. The run on $a$ visits $A,C$, so it accepts. The run on $aa$ visits $A,C,B$, so it rejects. The empty word ends at $A$ and rejects.
+
+**Check.** In state elimination, $B$ creates no route to the final vertex because no edge leaves $B$ for any other state. The $a$ from $A$ to $C$ followed by the empty exit from $C$ is the only remaining route.
+
+**Answer.** $a$.
+:::
+
+:::question DFA for positive repetitions of a or ba {#l7-q-rq-d2}
+From Practice Questions on Regular Languages, fourth list, Question 2. Draw a DFA for $(a+ba)(a+ba)^*$.
+:::
+
+:::solution
+**Given.** Every complete piece is $a$ or $ba$. At least one piece is required.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Use a boundary state and a waiting state for an unfinished $ba$.
+
+1. Start in $S$. An $a$ completes a first piece and goes to $G$. A $b$ starts a piece and goes to $P$.
+2. From $G$, an $a$ completes another piece and stays at $G$. A $b$ begins a new $ba$ piece and enters $P$. From $P$, an $a$ completes that piece while a $b$ goes to the rejecting sink $X$.
+3. Accept at $G$, because a whole piece has finished.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start) | $G$ | $P$ |
+| $G$ (accept) | $G$ | $P$ |
+| $P$ | $G$ | $X$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $S$. The first $b$ of $baba$ takes its run to $P$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $baba$ (accept) | $bab$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $S$ | Start at $S$ |
+| 1 | $b$ to $P$ | $b$ to $P$ |
+| 2 | $a$ to $G$ | $a$ to $G$ |
+| 3 | $b$ to $P$ | $b$ to $P$ |
+| 4 | $a$ to $G$ | Finished |
+
+**Check.** Read $baba$ as $ba$ and $ba$. The word $bab$ ends in a $b$ that cannot be a complete piece.
+
+**Answer.** The table and diagram specify the DFA, with $G$ as the sole accepting state.
+:::
+
+{{fig:l7-rq-d2-dfa}} draws the state transitions used in the solution.
+
+:::diagram l7-rq-d2-dfa
+DFA for one or more pieces a or ba.
+:::
+
+:::explain
+Start at $S$. Find the two $b$ edges into $P$, one from $S$ and one from the double circle $G$. From $P$ an $a$ goes back to $G$, and a $b$ enters the looping state $X$.
+:::
+
+:::question DFA for ordered letter runs {#l7-q-rq-d3}
+From Practice Questions on Regular Languages, fourth list, Question 3. Draw a DFA for $a^*b^*$.
+:::
+
+:::solution
+**Given.** The $a$ phase is followed by the $b$ phase. Either phase can have length zero.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Move irreversibly to the $b$ phase on the first $b$.
+
+1. Start in $A$, where $a$ can repeat. A $b$ moves to $B$, where $b$ can repeat.
+2. An $a$ from $B$ breaks the order and enters the permanent rejecting state $X$. Both $A$ and $B$ accept because either star may finish immediately.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $A$ (start and accept) | $A$ | $B$ |
+| $B$ (accept) | $X$ | $B$ |
+| $X$ | $X$ | $X$ |
+
+The runs start at $A$. The first $a$ of $aab$ takes its run to $A$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $aab$ (accept) | $aba$ (reject) |
+| :- | :- | :- |
+| 0 | Start at $A$ | Start at $A$ |
+| 1 | $a$ to $A$ | $a$ to $A$ |
+| 2 | $a$ to $A$ | $b$ to $B$ |
+| 3 | $b$ to $B$ | $a$ to $X$ |
+
+**Check.** In $aab$ the split after the second $a$ gives two valid constant-letter blocks. In $aba$, cutting before the middle $b$ leaves $ba$, and cutting after it leaves a first block that contains $b$.
+
+**Answer.** The table and diagram give the DFA with accepting states $A,B$.
+:::
+
+{{fig:l7-rq-d3-dfa}} draws the state transitions used in the solution.
+
+:::diagram l7-rq-d3-dfa
+DFA for a run of a symbols followed by a run of b symbols.
+:::
+
+:::explain
+Start at $A$ and follow its $a$ loop for the first run of letters. The $b$ edge leads to the second double circle $B$. Find the $a$ arrow from $B$ into the looping state $X$.
+:::
+
+:::question DFA for three alternatives {#l7-q-rq-d6}
+From Practice Questions on Regular Languages, fourth list, Question 6. Draw a DFA for $(ab)^*+(a+ab^*)^*+(a+ab)^*b^*(a+b)^*$.
+:::
+
+:::solution
+**Given.** The third alternative ends in $(a+b)^*$. Each factor before that star permits zero repetitions.
+
+**Find.** A complete deterministic finite automaton for the given expression.
+
+**Method.** Find which words can use the third alternative alone.
+
+1. In $(a+ab)^*b^*(a+b)^*$ choose zero repetitions in each of the first two factors. Any input can now be assigned entirely to the last factor.
+2. Every alternative produces words over $\{a,b\}$. Thus the union equals $\{a,b\}^*$ and no word over the alphabet can serve as a rejected trace.
+3. Use one accepting state $S$ with both letters looping.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $S$ (start and accept) | $S$ | $S$ |
+
+The runs start at $S$. The first $a$ of $abba$ takes its run to $S$. Each next row shows the symbol read and the state it reaches.
+
+| Step | $abba$ (accept) |
+| :- | :- |
+| 0 | Start at $S$ |
+| 1 | $a$ to $S$ |
+| 2 | $b$ to $S$ |
+| 3 | $b$ to $S$ |
+| 4 | $a$ to $S$ |
+
+**Check.** The empty word also matches the third branch using zero repetitions throughout. For a nonempty word such as $abba$, choose the four successive letter alternatives $a,b,b,a$ in the last star.
+
+**Answer.** A single start and accepting state with loops on both letters recognizes the expression.
+:::
+
+{{fig:l7-rq-d6-dfa}} draws the state transitions used in the solution.
+
+:::diagram l7-rq-d6-dfa
+One-state DFA for all words over a and b.
+:::
+
+:::explain
+Start at the double circle $S$. Follow the single loop on either $a$ or $b$. Even after reading another symbol the run has no other circle it can reach, so it stays accepting.
+:::
+
+:::question A language equation with the unknown on the left {#l7-q-rq-d17}
+From Practice Questions on Regular Languages, fourth list, Question 17. Let $P,Q,R$ be regular expressions over $\Sigma$. If $P$ does not contain the empty string, the equation $R=Q+RP$ has a unique solution as a language. Find it.
+:::
+
+:::solution
+**Given.** The equation compares denoted languages. The unknown $R$ occurs to the left of the factor $P$. Every word of $P$ has positive length.
+
+**Find.** A regular expression for the unique solution.
+
+**Method.** Each use of the $RP$ branch adds a word of $P$ at the right. Peeling off such a word strictly reduces the length.
+
+1. The language of $QP^*$ satisfies the equation. Substituting it into the right side gives $Q+QP^*P$. The first term has no $P$ factors and the second has at least one. Together they are $QP^*$.
+2. In any solution, a word of $R$ is in $Q$ or admits a split into a shorter word of $R$ followed by a word of $P$. Repeating the argument must finish because the length decreases at each split. The first piece then lies in $Q$ and the peeled pieces are put back at its right. Thus any solution is contained in $QP^*$.
+3. Conversely, $Q$ is contained in any solution. Inductively appending a word of $P$ to a word of a solution stays in that solution by the $RP$ branch. This gives all of $QP^*$.
+4. With $Q=a$ and $P=b$, the input $abb$ is $a$ followed by two factors $b$. The word $ba$ does not start with $a$ and cannot be generated.
+
+**Check.** On this sample, the equation forces $a$ at length 1 and recursively removes a final $b$ from every longer accepted word. This produces $ab^*$. In particular, it includes the passing word $abb$ and excludes $ba$.
+
+**Answer.** $R=QP^*$ as a language.
+:::
+
 ## Quick Revision: Regular Expressions and Finite Automata {slides:none} {#l7-rev-equivalence}
 
 :::recap Expression to NFA {#l7-rev-re-nfa}

@@ -1,0 +1,35 @@
+                                                          Practice Problems
+Q1. A string β ∈ Σ* is called a prefix of a string α ∈ Σ* if α = βγ for some γ ∈ Σ*. For example, all the prefixes of abaa are
+∈, a, ab, aba, abaa. Let L ⊆ Σ* be a language. By prefix(L), we denote the set of all prefixes of all strings in L. If L = {aab,
+bab, abab}, what is prefix(L)?
+
+
+Q2. Construct a DFA (with maximum six states) which consists of all strings of a’s and b’s where each string either contains
+any number of a’s followed by any number of b’s OR any number of b’s followed by any number of a’s.
+
+
+Q3. Let L1 represents the language over the input alphabet {0, 1} s.t. β ∈ L1 if and only if | β | > 2, the second alphabet of
+β is 0, and the 2nd last alphabet of β is 1. Construct a DFA for recognizing L1.
+
+
+Q4. Consider the following language
+L3 = {α ∈ {0,1}* | α consists of equal no. of occurrences of 01 as well as 10}
+Show the construction of DFA to accept L3.
+
+
+Q5. Design the Non-deterministic Finite Automata (NFA) for the following languages.
+(a) L3 = {x | x includes the string in which at least one ci appears even number of times (not essentially sequentially), where
+    1 ≤ i ≤ 3 over Σ = {c1, c2, c3}}.
+(b) L4 = {y |y comprises of 2 a-s separated by a substring whose length is a multiple of three}, Σ = {a, b}.
+Q6. Let N = (Q, Σ, ∆, S, F) be an NFA, and N′ = (Q, Σ, ∆, S, Q) be the NFA obtained from N by converting every state of
+N to a final state. Prove or disprove: We must have L(N′) = prefix(L(N)).
+a)   for all strings of a’s and b’s where each string contains either any number of a’s or any number of repetition of ‘ab’.
+b)   accepts all strings of a’s and b’s where each string consist of two a’s separated by a substring whose length is divisible by 4.
+c)   For all strings of p and q where each string contains exactly one occurrence of substring ‘ppp’
+d)   all strings of p, q and r where each string consist of zero or any occurrences of “qrpp”.
+
+
+
+
+                                            ***********************************
+

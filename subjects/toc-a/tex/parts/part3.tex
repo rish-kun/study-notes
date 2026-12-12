@@ -213,3 +213,90 @@
   \draw[ep] (p2) -- node[below, text=amber] {$\varepsilon$} (p3);
 \end{tikzpicture}
 \end{diagram}
+
+% Practice sheet diagrams.
+
+\begin{diagram}{l5-rq-a12-nfa}{The empty-move NFA from Practice Questions on Regular Languages, first list, Question 12.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$A$};
+  \node[st] (s1) at (3.2,1.2) {$B$};
+  \node[st] (s2) at (3.2,4) {$C$};
+  \node[st] (s3) at (3.2,-2) {$D$};
+  \node[acc] (s4) at (7,0) {$E$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$0$} (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$\varepsilon$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$\varepsilon$} (s3);
+  \draw[ed] (s1) to[bend left=22] node[left, fill=white, inner sep=1.3pt] {$0$} (s2);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s4);
+  \draw[ed] (s2) to[bend left=22] node[right, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s3) to[out=-121, in=-59, looseness=7] node[below] {$1$} (s3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l5-rq-c12}{DFA for the second symbol from the right.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$Q_{bb}$};
+  \node[st] (s1) at (2.7,1.7) {$Q_{ba}$};
+  \node[acc] (s2) at (2.7,-1.7) {$Q_{ab}$};
+  \node[acc] (s3) at (5.4,0) {$Q_{aa}$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$b$} (s0);
+  \draw[ed] (s3) to[out=59, in=121, looseness=7] node[above] {$a$} (s3);
+  \draw[ed] (s3) -- node[below, fill=white, inner sep=1.3pt] {$b$} (s2);
+  \draw[ed] (s2) to[bend left=18] node[left, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s2) -- node[below, fill=white, inner sep=1.3pt] {$b$} (s0);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$a$} (s3);
+  \draw[ed] (s1) to[bend left=18] node[right, fill=white, inner sep=1.3pt] {$b$} (s2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l5-rq-c13}{DFA for the third symbol from the right.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (p0n0) at (0.0,0) {$Q_{aaa}$};
+  \node[st] (p0n1) at (0.0,-1.65) {$Q_{baa}$};
+  \node[acc] (p0n2) at (-1.6,-3.35) {$Q_{aba}$};
+  \node[st] (p0n3) at (1.6,-3.35) {$Q_{bba}$};
+  \node[acc] (p0n4) at (-2.4,-5.25) {$Q_{aab}$};
+  \node[st] (p0n5) at (-0.8,-5.25) {$Q_{bab}$};
+  \node[acc] (p0n6) at (0.8,-5.25) {$Q_{abb}$};
+  \node[st] (p0n7) at (2.4,-5.25) {$Q_{bbb}$};
+  \draw[ed] (p0n0) to[out=55,in=125,looseness=7] node[above] {$a$} (p0n0);
+  \draw[ed] (p0n1) -- node[right] {$a$} (p0n0);
+  \draw[ed] (p0n2) -- node[right] {$a$} (p0n1);
+  \draw[ed] (p0n3) -- node[right] {$a$} (p0n1);
+  \draw[ed] (p0n4) -- node[right] {$a$} (p0n2);
+  \draw[ed] (p0n5) -- node[right] {$a$} (p0n2);
+  \draw[ed] (p0n6) -- node[right] {$a$} (p0n3);
+  \draw[ed] (p0n7) -- node[right] {$a$} (p0n3);
+  \draw[ed] (2.4,-6.4) -- (p0n7);
+  \node[st] (p1n0) at (6.7,0) {$Q_{bbb}$};
+  \node[acc] (p1n1) at (6.7,-1.65) {$Q_{abb}$};
+  \node[st] (p1n2) at (5.1,-3.35) {$Q_{bab}$};
+  \node[acc] (p1n3) at (8.3,-3.35) {$Q_{aab}$};
+  \node[st] (p1n4) at (4.300000000000001,-5.25) {$Q_{bba}$};
+  \node[acc] (p1n5) at (5.9,-5.25) {$Q_{aba}$};
+  \node[st] (p1n6) at (7.5,-5.25) {$Q_{baa}$};
+  \node[acc] (p1n7) at (9.1,-5.25) {$Q_{aaa}$};
+  \draw[ed] (p1n0) to[out=55,in=125,looseness=7] node[above] {$b$} (p1n0);
+  \draw[ed] (p1n1) -- node[right] {$b$} (p1n0);
+  \draw[ed] (p1n2) -- node[right] {$b$} (p1n1);
+  \draw[ed] (p1n3) -- node[right] {$b$} (p1n1);
+  \draw[ed] (p1n4) -- node[right] {$b$} (p1n2);
+  \draw[ed] (p1n5) -- node[right] {$b$} (p1n2);
+  \draw[ed] (p1n6) -- node[right] {$b$} (p1n3);
+  \draw[ed] (p1n7) -- node[right] {$b$} (p1n3);
+  \draw[ed] (5.25,0) -- (p1n0);
+\end{tikzpicture}
+\end{diagram}

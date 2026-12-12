@@ -1,0 +1,36 @@
+TOC                                  TOC Tutorial 2                            August 2026
+
+                                 TOC Tutorial 2
+                             Theory of Computation
+
+
+
+1. Give nondeterministic finite automata to accept the following languages over {0, 1} ∗ :
+
+      a. The set of all strings containing either 101 or 110 as a substring.
+
+      b. The set of all strings such that every 1 is followed immediately by 00.
+
+      c. The set of all strings containing exactly two occurrences of 10.
+
+2. Convert the following NFA to a DFA and informally describe the language it ac-
+   cepts.
+
+                                      𝛿    0      1
+                                     → 𝑝 {𝑝, 𝑞} { 𝑝}
+                                      𝑞  {𝑟, 𝑠} { 𝑡}
+                                       𝑟 {𝑝, 𝑟} { 𝑡}
+                                      ∗𝑠   ∅     ∅
+                                      ∗𝑡   ∅     ∅
+
+3. Write regular expressions for the following languages:
+
+      a. The set of all strings such that the number of 0s is odd.
+
+      b. The set of all strings that do not contain 1101.
+
+
+
+
+                                          1 of 1
+

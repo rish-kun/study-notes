@@ -196,3 +196,442 @@
   \node[anchor=west, align=left] at (5.2,-1.0) {$D$ flips the diagonal:\\$i \in D$ exactly when $i \notin S_i$};
 \end{tikzpicture}
 \end{diagram}
+
+% Practice sheet diagrams.
+
+\begin{diagram}{l1-t1-1a}{DFA for Tutorial 1, Question 1a.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$S$};
+  \node[st] (s1) at (2.6,0) {$A$};
+  \node[acc] (s2) at (5.2,0) {$B$};
+  \node[st] (s3) at (2.6,-2.2) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s3);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s2);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$1$} (s1);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$0$} (s2);
+  \draw[ed] (s2) to[bend left=18] node[below, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s3) to[out=-121, in=-59, looseness=7] node[below] {$0, 1$} (s3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1b}{DFA for Tutorial 1, Question 1b.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$q_0$};
+  \node[st] (s1) at (2.0,0) {$q_1$};
+  \node[st] (s2) at (4.0,0) {$q_2$};
+  \node[acc] (s3) at (6.0,0) {$q_3$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$0$} (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$0$} (s1);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$0$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s3);
+  \draw[ed] (s3) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1c}{DFA for Tutorial 1, Question 1c.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$A$};
+  \node[st] (s1) at (2.0,0) {$B$};
+  \node[st] (s2) at (4.0,0) {$C$};
+  \node[st] (s3) at (6.0,0) {$D$};
+  \node[acc] (s4) at (8.0,0) {$E$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$1$} (s0);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$0$} (s1);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s3);
+  \draw[ed] (s2) to[bend left=34] node[below, fill=white, inner sep=1.3pt] {$1$} (s0);
+  \draw[ed] (s3) to[bend left=34] node[below, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s4);
+  \draw[ed] (s4) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1d}{DFA for Tutorial 1, Question 1d.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$q_0$};
+  \node[st] (s1) at (2,0) {$q_1$};
+  \node[st] (s2) at (4,0) {$q_2$};
+  \node[acc] (s3) at (6,1.5) {$Y$};
+  \node[st] (s4) at (6,-1.5) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s1);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s3);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s4);
+  \draw[ed] (s3) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s3);
+  \draw[ed] (s4) to[out=-121, in=-59, looseness=7] node[below] {$0, 1$} (s4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1e}{DFA for Tutorial 1, Question 1e.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$S$};
+  \node[acc] (s1) at (2.0,0) {$Y$};
+  \node[st] (s2) at (4.0,0) {$N$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s0) to[bend right=42] node[below, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s2);
+  \draw[ed] (s2) to[bend left=18] node[below, fill=white, inner sep=1.3pt] {$0, 1$} (s1);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1f}{DFA for Tutorial 1, Question 1f.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0.0,0) {$A$};
+  \node[acc] (s1) at (2.0,0) {$B$};
+  \node[acc] (s2) at (4.0,0) {$C$};
+  \node[st] (s3) at (6.0,0) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$0$} (s0);
+  \draw[ed] (s0) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s1) to[bend left=22] node[below, fill=white, inner sep=1.3pt] {$0$} (s0);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s3);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$1$} (s2);
+  \draw[ed] (s3) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1g}{DFA for Tutorial 1, Question 1g.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0.0,0) {$q_0$};
+  \node[acc] (s1) at (1.8,0) {$q_1$};
+  \node[acc] (s2) at (3.6,0) {$q_2$};
+  \node[acc] (s3) at (5.4,0) {$q_3$};
+  \node[acc] (s4) at (7.2,0) {$q_4$};
+  \node[acc] (s5) at (9.0,0) {$q_5$};
+  \node[st] (s6) at (10.8,0) {$q_6$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s1);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s3);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s4);
+  \draw[ed] (s4) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s5);
+  \draw[ed] (s5) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s6);
+  \draw[ed] (s6) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s6);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1h}{DFA for Tutorial 1, Question 1h.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0,0) {$q_0$};
+  \node[acc] (s1) at (2,0) {$q_1$};
+  \node[st] (s2) at (4,0) {$q_2$};
+  \node[st] (s3) at (6,0) {$q_3$};
+  \node[acc] (s4) at (7.9,-2.5) {$Y$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[bend right=18] node[below, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s1) to[bend right=9] node[below, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s3);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s4);
+  \draw[ed] (s4) to[out=-31, in=31, looseness=7] node[right] {$0, 1$} (s4);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1i}{DFA for Tutorial 1, Question 1i.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0,0) {$O$};
+  \node[acc] (s1) at (2.7,0) {$E$};
+  \node[st] (s2) at (0,-2.1) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[left, fill=white, inner sep=1.3pt] {$0$} (s2);
+  \draw[ed] (s0) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$1$} (s1);
+  \draw[ed] (s1) to[bend left=18] node[below, fill=white, inner sep=1.3pt] {$0, 1$} (s0);
+  \draw[ed] (s2) to[out=-121, in=-59, looseness=7] node[below] {$0, 1$} (s2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1j}{DFA for Tutorial 1, Question 1j.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$q_{00}$};
+  \node[st] (s1) at (2.8,0) {$q_{10}$};
+  \node[acc] (s2) at (5.6,0) {$q_{20}$};
+  \node[st] (s3) at (0,-2.4) {$q_{01}$};
+  \node[st] (s4) at (2.8,-2.4) {$q_{11}$};
+  \node[acc] (s5) at (5.6,-2.4) {$q_{21}$};
+  \node[st] (s6) at (4.2,-4.8) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s3);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s2);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s4);
+  \draw[ed] (s2) to[out=-31, in=31, looseness=7] node[right] {$0$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s5);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s3) to[bend right=10] node[below, fill=white, inner sep=1.3pt] {$1$} (s6);
+  \draw[ed] (s4) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s5);
+  \draw[ed] (s4) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s6);
+  \draw[ed] (s5) to[out=-31, in=31, looseness=7] node[right] {$0$} (s5);
+  \draw[ed] (s5) -- node[below, fill=white, inner sep=1.3pt] {$1$} (s6);
+  \draw[ed] (s6) to[out=-121, in=-59, looseness=7] node[below] {$0, 1$} (s6);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1k}{DFA for Tutorial 1, Question 1k.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0.0,0) {$S$};
+  \node[acc] (s1) at (2.0,0) {$Z$};
+  \node[st] (s2) at (4.0,0) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s0) to[bend right=32] node[below, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s2);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1l}{DFA for Tutorial 1, Question 1l.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0.0,-0.0) {$q_{00}$};
+  \node[st] (s1) at (0.0,-2.5) {$q_{10}$};
+  \node[acc] (s2) at (2.75,-0.0) {$q_{01}$};
+  \node[st] (s3) at (2.75,-2.5) {$q_{11}$};
+  \node[acc] (s4) at (5.5,-0.0) {$q_{02}$};
+  \node[acc] (s5) at (5.5,-2.5) {$q_{12}$};
+  \node[acc] (s6) at (8.25,-0.0) {$q_{03}$};
+  \node[st] (s7) at (8.25,-2.5) {$q_{13}$};
+  \draw[ed] (-1.3,-0.0) -- (s0);
+  \draw[ed] (s0) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s2);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s0);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s3);
+  \draw[ed] (s2) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s3);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s4);
+  \draw[ed] (s3) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s2);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s5);
+  \draw[ed] (s4) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s5);
+  \draw[ed] (s4) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s6);
+  \draw[ed] (s5) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s4);
+  \draw[ed] (s5) -- node[above, fill=white, inner sep=1.3pt] {$1$} (s7);
+  \draw[ed] (s6) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s7);
+  \draw[ed] (s6) to[out=-31, in=31, looseness=7] node[right] {$1$} (s6);
+  \draw[ed] (s7) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$0$} (s6);
+  \draw[ed] (s7) to[out=-31, in=31, looseness=7] node[right] {$1$} (s7);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1m}{DFA for Tutorial 1, Question 1m.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$S$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s0);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-t1-1n}{DFA for Tutorial 1, Question 1n.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$S$};
+  \node[acc] (s1) at (2.0,0) {$Y$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$0, 1$} (s1);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s1);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-a19}{DFA for the comparison of the two symbol count remainders.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (p0q00) at (0.0, -0.0) {$Q_{00}$};
+  \node[acc] (p0q10) at (2.0, -0.0) {$Q_{10}$};
+  \node[acc] (p0q20) at (4.0, -0.0) {$Q_{20}$};
+  \draw[ed] (p0q00) -- node[above] {$a$} (p0q10);
+  \draw[ed] (p0q10) -- node[above] {$a$} (p0q20);
+  \draw[ed] (p0q20) to[bend left=34] node[below] {$a$} (p0q00);
+  \draw[ed] (-1.2,0) -- (p0q00);
+  \node[st] (p0q01) at (0.0, -2.5) {$Q_{01}$};
+  \node[st] (p0q11) at (2.0, -2.5) {$Q_{11}$};
+  \node[acc] (p0q21) at (4.0, -2.5) {$Q_{21}$};
+  \draw[ed] (p0q01) -- node[above] {$a$} (p0q11);
+  \draw[ed] (p0q11) -- node[above] {$a$} (p0q21);
+  \draw[ed] (p0q21) to[bend left=34] node[below] {$a$} (p0q01);
+  \node[st] (p0q02) at (0.0, -5.0) {$Q_{02}$};
+  \node[st] (p0q12) at (2.0, -5.0) {$Q_{12}$};
+  \node[st] (p0q22) at (4.0, -5.0) {$Q_{22}$};
+  \draw[ed] (p0q02) -- node[above] {$a$} (p0q12);
+  \draw[ed] (p0q12) -- node[above] {$a$} (p0q22);
+  \draw[ed] (p0q22) to[bend left=34] node[below] {$a$} (p0q02);
+  \node[st] (p1q00) at (7.5, -0.0) {$Q_{00}$};
+  \node[st] (p1q10) at (9.5, -0.0) {$Q_{01}$};
+  \node[st] (p1q20) at (11.5, -0.0) {$Q_{02}$};
+  \draw[ed] (p1q00) -- node[above] {$b$} (p1q10);
+  \draw[ed] (p1q10) -- node[above] {$b$} (p1q20);
+  \draw[ed] (p1q20) to[bend left=34] node[below] {$b$} (p1q00);
+  \draw[ed] (6.3,0) -- (p1q00);
+  \node[acc] (p1q01) at (7.5, -2.5) {$Q_{10}$};
+  \node[st] (p1q11) at (9.5, -2.5) {$Q_{11}$};
+  \node[st] (p1q21) at (11.5, -2.5) {$Q_{12}$};
+  \draw[ed] (p1q01) -- node[above] {$b$} (p1q11);
+  \draw[ed] (p1q11) -- node[above] {$b$} (p1q21);
+  \draw[ed] (p1q21) to[bend left=34] node[below] {$b$} (p1q01);
+  \node[acc] (p1q02) at (7.5, -5.0) {$Q_{20}$};
+  \node[acc] (p1q12) at (9.5, -5.0) {$Q_{21}$};
+  \node[st] (p1q22) at (11.5, -5.0) {$Q_{22}$};
+  \draw[ed] (p1q02) -- node[above] {$b$} (p1q12);
+  \draw[ed] (p1q12) -- node[above] {$b$} (p1q22);
+  \draw[ed] (p1q22) to[bend left=34] node[below] {$b$} (p1q02);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-b7}{DFA for Practice Questions on Regular Languages, second list, Question 7.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0.0,0) {$S$};
+  \node[acc] (s1) at (2.4,0) {$F$};
+  \node[st] (s2) at (4.8,0) {$D$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$0, 1$} (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$\#$} (s1);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$0, 1, \#$} (s2);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$0, 1, \#$} (s2);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-b8a}{State transitions of the library robot controller.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[acc] (s0) at (0,0) {$W$};
+  \node[st] (s1) at (0,-3.2) {$B$};
+  \node[st] (s2) at (4,0) {$O_0$};
+  \node[st] (s3) at (4,-3.2) {$O_1$};
+  \node[st] (s4) at (8,0) {$C_0$};
+  \node[st] (s5) at (8,-3.2) {$C_1$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) to[out=59, in=121, looseness=7] node[above] {$r, k, o, t$} (s0);
+  \draw[ed] (s0) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$b$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$l$} (s2);
+  \draw[ed] (s1) to[out=-121, in=-59, looseness=7] node[below] {$r, b, o, t$} (s1);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$k$} (s0);
+  \draw[ed] (s1) -- node[above, fill=white, inner sep=1.3pt] {$l$} (s3);
+  \draw[ed] (s2) to[out=-121, in=-59, looseness=7] node[below] {$r, b, k, l, t$} (s2);
+  \draw[ed] (s2) -- node[above, fill=white, inner sep=1.3pt] {$o$} (s4);
+  \draw[ed] (s3) to[out=59, in=121, looseness=7] node[above] {$r, b, k, l, t$} (s3);
+  \draw[ed] (s3) -- node[above, fill=white, inner sep=1.3pt] {$o$} (s5);
+  \draw[ed] (s4) to[out=-31, in=31, looseness=7] node[right] {$r, b, k, l, o$} (s4);
+  \draw[ed] (s4) to[bend right=32] node[above, fill=white, inner sep=1.3pt] {$t$} (s0);
+  \draw[ed] (s5) to[out=-31, in=31, looseness=7] node[right] {$r, b, k, l, o$} (s5);
+  \draw[ed] (s5) to[bend left=32] node[below, fill=white, inner sep=1.3pt] {$t$} (s1);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-b9}{State diagram schema for the four-floor elevator.}
+\begin{tikzpicture}[font=\sffamily\small,>=Stealth,
+  box/.style={draw=ink,fill=fillgray,line width=0.7pt,rounded corners,minimum width=2.1cm,minimum height=1cm},
+  ed/.style={->,ink,line width=0.7pt}]
+  \foreach \i in {1,2,3,4}{
+    \node[box] (f\i) at ({(\i-1)*3.4},0) {$(\i,d,P)$};
+    \draw[ed] (f\i) to[out=61,in=119,looseness=5] node[above] {call or wait} (f\i);
+  }
+  \draw[ed] (-2,0) -- node[above] {start} (f1);
+  \foreach \i/\j in {1/2,2/3,3/4}{
+    \draw[ed] (f\i) to[bend left=18] node[above] {$t,\ U$} (f\j);
+    \draw[ed] (f\j) to[bend left=18] node[below] {$t,\ D$} (f\i);
+  }
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-c18}{DFA for Practice Questions on Regular Languages, third list, Question 18.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$S$};
+  \node[acc] (s1) at (2.8,1.8) {$Q_{aa}$};
+  \node[st] (s2) at (5.6,1.8) {$Q_{ab}$};
+  \node[acc] (s3) at (2.8,-1.8) {$Q_{bb}$};
+  \node[st] (s4) at (5.6,-1.8) {$Q_{ba}$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$b$} (s3);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$a$} (s1);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$b$} (s2);
+  \draw[ed] (s2) to[bend left=18] node[below, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$b$} (s2);
+  \draw[ed] (s4) to[out=-121, in=-59, looseness=7] node[below] {$a$} (s4);
+  \draw[ed] (s4) to[bend right=18] node[above, fill=white, inner sep=1.3pt] {$b$} (s3);
+  \draw[ed] (s3) to[bend right=18] node[below, fill=white, inner sep=1.3pt] {$a$} (s4);
+  \draw[ed] (s3) to[out=-121, in=-59, looseness=7] node[below] {$b$} (s3);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l1-rq-c19}{DFA for Practice Questions on Regular Languages, third list, Question 19.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.84cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.4pt, draw=okgreen, fill=oklight},
+  ed/.style={->, ink, line width=0.7pt}]
+  \node[st] (s0) at (0,0) {$S$};
+  \node[st] (s1) at (2.8,1.8) {$Q_{aa}$};
+  \node[acc] (s2) at (5.6,1.8) {$Q_{ab}$};
+  \node[st] (s3) at (2.8,-1.8) {$Q_{bb}$};
+  \node[acc] (s4) at (5.6,-1.8) {$Q_{ba}$};
+  \draw[ed] (-1.3,0) -- (s0);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s0) -- node[above, fill=white, inner sep=1.3pt] {$b$} (s3);
+  \draw[ed] (s1) to[out=59, in=121, looseness=7] node[above] {$a$} (s1);
+  \draw[ed] (s1) to[bend left=18] node[above, fill=white, inner sep=1.3pt] {$b$} (s2);
+  \draw[ed] (s2) to[bend left=18] node[below, fill=white, inner sep=1.3pt] {$a$} (s1);
+  \draw[ed] (s2) to[out=59, in=121, looseness=7] node[above] {$b$} (s2);
+  \draw[ed] (s4) to[out=-121, in=-59, looseness=7] node[below] {$a$} (s4);
+  \draw[ed] (s4) to[bend right=18] node[above, fill=white, inner sep=1.3pt] {$b$} (s3);
+  \draw[ed] (s3) to[bend right=18] node[below, fill=white, inner sep=1.3pt] {$a$} (s4);
+  \draw[ed] (s3) to[out=-121, in=-59, looseness=7] node[below] {$b$} (s3);
+\end{tikzpicture}
+\end{diagram}

@@ -263,5 +263,220 @@
   "part": "part5",
   "caption": "The NFA for $(a \\cup b)^*aba$ in the six stages of L7-15: $a$, $b$, their union, its star, the $aba$ chain, and the final concatenation.",
   "file": "l7-example-aba-fig.svg"
+ },
+ "l6-rq-d7-source": {
+  "part": "part4",
+  "caption": "Unary automaton for the order of a language.",
+  "file": "l6-rq-d7-source.svg"
+ },
+ "l10-rq-a18-source": {
+  "part": "part7",
+  "caption": "Seven-state DFA from the first list, Question 18.",
+  "file": "l10-rq-a18-source.svg"
+ },
+ "l10-rq-b11-source": {
+  "part": "part7",
+  "caption": "Eight-state DFA from the second list, Question 11.",
+  "file": "l10-rq-b11-source.svg"
+ },
+ "l7-t3-3a-source": {
+  "part": "part5",
+  "caption": "Two-state automaton from Tutorial 3, Question 3a.",
+  "file": "l7-t3-3a-source.svg"
+ },
+ "l7-t3-3b-source": {
+  "part": "part5",
+  "caption": "Three-state automaton from Tutorial 3, Question 3b.",
+  "file": "l7-t3-3b-source.svg"
+ },
+ "l7-rq-b2-source": {
+  "part": "part5",
+  "caption": "Five-state NFA from the second list, Question 2.",
+  "file": "l7-rq-b2-source.svg"
+ },
+ "l7-rq-b10-source": {
+  "part": "part5",
+  "caption": "Marble toy with its three initial lever positions.",
+  "file": "l7-rq-b10-source.svg"
+ },
+ "l7-rq-b10-dfa": {
+  "part": "part5",
+  "caption": "DFA for the sequence of marbles in the toy.",
+  "file": "l7-rq-b10-dfa.svg"
+ },
+ "l7-rq-b16-source": {
+  "part": "part5",
+  "caption": "DFA for state elimination in the second list, Question 16.",
+  "file": "l7-rq-b16-source.svg"
+ },
+ "l7-rq-b18-source": {
+  "part": "part5",
+  "caption": "Automaton with two accepting states from the second list, Question 18.",
+  "file": "l7-rq-b18-source.svg"
+ },
+ "l7-rq-c31-source": {
+  "part": "part5",
+  "caption": "Automaton from the third list, Question 31.",
+  "file": "l7-rq-c31-source.svg"
+ },
+ "l7-rq-c32-source": {
+  "part": "part5",
+  "caption": "Automaton from the third list, Question 32.",
+  "file": "l7-rq-c32-source.svg"
+ },
+ "l7-rq-c33-source": {
+  "part": "part5",
+  "caption": "DFA from the third list, Question 33.",
+  "file": "l7-rq-c33-source.svg"
+ },
+ "l7-rq-c34-source": {
+  "part": "part5",
+  "caption": "Automaton from the third list, Question 34.",
+  "file": "l7-rq-c34-source.svg"
+ },
+ "l7-rq-c35-source": {
+  "part": "part5",
+  "caption": "Automaton from the third list, Question 35.",
+  "file": "l7-rq-c35-source.svg"
+ },
+ "l7-rq-d2-dfa": {
+  "part": "part5",
+  "caption": "DFA for one or more pieces a or ba.",
+  "file": "l7-rq-d2-dfa.svg"
+ },
+ "l7-rq-d3-dfa": {
+  "part": "part5",
+  "caption": "DFA for a run of a symbols followed by a run of b symbols.",
+  "file": "l7-rq-d3-dfa.svg"
+ },
+ "l7-rq-d6-dfa": {
+  "part": "part5",
+  "caption": "One-state DFA for all words over a and b.",
+  "file": "l7-rq-d6-dfa.svg"
+ },
+ "l1-t1-1a": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1a.",
+  "file": "l1-t1-1a.svg"
+ },
+ "l1-t1-1b": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1b.",
+  "file": "l1-t1-1b.svg"
+ },
+ "l1-t1-1c": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1c.",
+  "file": "l1-t1-1c.svg"
+ },
+ "l1-t1-1d": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1d.",
+  "file": "l1-t1-1d.svg"
+ },
+ "l1-t1-1e": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1e.",
+  "file": "l1-t1-1e.svg"
+ },
+ "l1-t1-1f": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1f.",
+  "file": "l1-t1-1f.svg"
+ },
+ "l1-t1-1g": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1g.",
+  "file": "l1-t1-1g.svg"
+ },
+ "l1-t1-1h": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1h.",
+  "file": "l1-t1-1h.svg"
+ },
+ "l1-t1-1i": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1i.",
+  "file": "l1-t1-1i.svg"
+ },
+ "l1-t1-1j": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1j.",
+  "file": "l1-t1-1j.svg"
+ },
+ "l1-t1-1k": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1k.",
+  "file": "l1-t1-1k.svg"
+ },
+ "l1-t1-1l": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1l.",
+  "file": "l1-t1-1l.svg"
+ },
+ "l1-t1-1m": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1m.",
+  "file": "l1-t1-1m.svg"
+ },
+ "l1-t1-1n": {
+  "part": "part1",
+  "caption": "DFA for Tutorial 1, Question 1n.",
+  "file": "l1-t1-1n.svg"
+ },
+ "l1-rq-a19": {
+  "part": "part1",
+  "caption": "DFA for the comparison of the two symbol count remainders.",
+  "file": "l1-rq-a19.svg"
+ },
+ "l1-rq-b7": {
+  "part": "part1",
+  "caption": "DFA for Practice Questions on Regular Languages, second list, Question 7.",
+  "file": "l1-rq-b7.svg"
+ },
+ "l1-rq-b8a": {
+  "part": "part1",
+  "caption": "State transitions of the library robot controller.",
+  "file": "l1-rq-b8a.svg"
+ },
+ "l1-rq-b9": {
+  "part": "part1",
+  "caption": "State diagram schema for the four-floor elevator.",
+  "file": "l1-rq-b9.svg"
+ },
+ "l1-rq-c18": {
+  "part": "part1",
+  "caption": "DFA for Practice Questions on Regular Languages, third list, Question 18.",
+  "file": "l1-rq-c18.svg"
+ },
+ "l1-rq-c19": {
+  "part": "part1",
+  "caption": "DFA for Practice Questions on Regular Languages, third list, Question 19.",
+  "file": "l1-rq-c19.svg"
+ },
+ "l4-rq-a15": {
+  "part": "part2",
+  "caption": "NFA for Practice Questions on Regular Languages, first list, Question 15.",
+  "file": "l4-rq-a15.svg"
+ },
+ "l4-rq-a16": {
+  "part": "part2",
+  "caption": "NFA for Practice Questions on Regular Languages, first list, Question 16.",
+  "file": "l4-rq-a16.svg"
+ },
+ "l5-rq-a12-nfa": {
+  "part": "part3",
+  "caption": "The empty-move NFA from Practice Questions on Regular Languages, first list, Question 12.",
+  "file": "l5-rq-a12-nfa.svg"
+ },
+ "l5-rq-c12": {
+  "part": "part3",
+  "caption": "DFA for the second symbol from the right.",
+  "file": "l5-rq-c12.svg"
+ },
+ "l5-rq-c13": {
+  "part": "part3",
+  "caption": "DFA for the third symbol from the right.",
+  "file": "l5-rq-c13.svg"
  }
 }

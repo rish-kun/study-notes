@@ -654,6 +654,293 @@ A classmate says: "Regular languages are closed under union, so if $L_1 \cup L_2
 **Common wrong answer.** "A closure property works in both directions." A closure property is an "if, then": if the inputs are regular, then the result is regular. Its converse, from the result back to the inputs, is a different statement, and here it is false.
 :::
 
+## Tutorial and Question Bank Practice {slides:none} {#l9-sheet-practice}
+
+The tutorial and question bank problems use the methods from this chapter.
+
+:::question Alternating two strings {#l9-q-t4-3}
+From Tutorial 4, Question 3. For equal-length strings $w=a_1\cdots a_n$ and $x=b_1\cdots b_n$, define $\operatorname{alt}(w,x)=a_1b_1\cdots a_nb_n$. For languages $L,M$, let $\operatorname{alt}(L,M)$ contain all such strings with $w\in L$ and $x\in M$. Prove that it is regular if $L$ and $M$ are regular.
+:::
+
+:::solution
+**Given.** Take complete DFAs for $L,M$ over a common alphabet $\Sigma$. If their original alphabets differ, extend each using a rejecting state for symbols outside its alphabet. Write their transition functions as $\delta_L,\delta_M$.
+
+**Find.** A finite automaton for the interleavings and a proof that it recognizes exactly those strings.
+
+**Method.** Use two remembered states and a turn bit so odd and even input positions go to different machines.
+
+1. A state $(p,q,L)$ expects the next symbol for the first machine. A state $(p,q,M)$ expects it for the second machine. Here $p$ and $q$ range over the component states. Start with both start states and turn $L$. Accept when both components accept and the turn has returned to $L$.
+
+| Current state | Next state on $c\in\Sigma$ |
+| :- | :- |
+| $(p,q,L)$ | $(\delta_L(p,c),q,M)$ |
+| $(p,q,M)$ | $(p,\delta_M(q,c),L)$ |
+
+2. The invariant after each input prefix is that $p$ reads its odd positions and $q$ reads its even positions. Initially both subsequences are empty. Each table row extends exactly one subsequence and switches the turn. An accepting run has even length, so the subsequences have equal lengths and are accepted by their own machines. Conversely, any prescribed interleaving processes the two source words and ends with the correct turn and two accepting states.
+3. Try $L=0^*$ and $M=1^*$ over $\{0,1\}$. In each component, $G$ is initial and accepting. State $X$ rejects.
+
+| Component and state | $0$ | $1$ |
+| :- | :- | :- |
+| $L$: $G$ | $G$ | $X$ |
+| $L$: $X$ | $X$ | $X$ |
+| $M$: $G$ | $X$ | $G$ |
+| $M$: $X$ | $X$ | $X$ |
+
+The interleaving $0101$ visits $(G,G,L)$, $(G,G,M)$, $(G,G,L)$, $(G,G,M)$, $(G,G,L)$ and accepts. The input $010$ visits the first four states of that trace and fails at turn $M$.
+
+**Check.** In the sample, retrieving odd and even positions yields $00$ and $11$ for $0101$, and $00$ and $1$ for $010$. The second pair of lengths differs despite both components accepting their subsequences.
+
+**Answer.** The finite turn-tracking DFA recognizes $\operatorname{alt}(L,M)$, so the operation preserves regularity.
+:::
+
+:::question Intersection of divisibility conditions {#l9-q-rq-a11}
+From Practice Questions on Regular Languages, first list, Question 11. Construct a DFA $F_1$ for binary words whose zero count is divisible by $3$ and whose one count is divisible by $5$. Construct a DFA $F_2$ for words with an even zero count and odd one count. Construct $F_3$ for their intersection.
+:::
+
+:::solution
+**Given.** A count changes only when its own symbol is read.
+
+**Find.** The three DFAs, including their start states, accepting states and transition functions.
+
+**Method.** State $(i,j)$ stores the zero count modulo $r$ and the one count modulo $s$. The state set consists of every pair with $0\le i<r$ and $0\le j<s$.
+
+| State | $0$ | $1$ |
+| :- | :- | :- |
+| $(i,j)$ | $((i+1)\bmod r,j)$ | $(i,(j+1)\bmod s)$ |
+
+1. For $F_1$, use $(r,s)=(3,5)$, start $(0,0)$ and accept $(0,0)$. This gives $3\cdot5=15$ states.
+2. For $F_2$, use $(r,s)=(2,2)$, start $(0,0)$ and accept $(0,1)$. This gives $2\cdot2=4$ states.
+3. The zero count meets both conditions precisely at multiples of 6, since 2 and 3 are coprime. A multiple of 5 is odd precisely when it has remainder 5 modulo 10. Thus for $F_3$ use $(r,s)=(6,10)$, start $(0,0)$ and accept $(0,5)$. The indexed table specifies the moves of all $6\cdot10=60$ states.
+4. On $0^61^5$, the table visits $(k\bmod r,0)$ after the first $k$ zeros for each $k=0,\ldots,6$. After the next $j$ ones it visits $(0,j\bmod s)$ for each $j=1,\ldots,5$. It ends in the accepting state of each machine. On $0^51^5$ the runs instead visit $(k\bmod r,0)$ through $k=5$, then $(5\bmod r,j\bmod s)$ through $j=5$. The final zero residues are $2,1,5$, so all three reject.
+
+**Check.** In the direct product of $F_1,F_2$, the pair of zero residues is recovered from $i\bmod3,i\bmod2$, and the pair of one residues from $j\bmod5,j\bmod2$. Two different $i$ values in $0$ through $5$ cannot share both residues, since their difference would be divisible by 6. The same argument uses 10 for $j$. The product therefore has the same runs and acceptance as the $F_3$ table.
+
+**Answer.** The indexed table with the three parameter and acceptance choices gives $F_1,F_2,F_3$.
+:::
+
+:::question Suffixes of a regular language {#l9-q-rq-b1a}
+From Practice Questions on Regular Languages, second list, Question 1a. Let $L$ be regular over $\Sigma$. Is $\operatorname{suff}(L)=\{v\mid \exists u\in\Sigma^*:\ uv\in L\}$ regular? Justify your answer.
+:::
+
+:::solution
+**Given.** Let $D$ be a DFA for $L$, with states $Q$, transition function $\delta$, start $q_0$ and accepting set $F$. Let $R$ be the states reachable from $q_0$ by some word.
+
+**Find.** Whether the suffix language is regular.
+
+**Method.** Guess the state reached after the unknown prefix $u$, then simulate the known suffix $v$.
+
+1. Take a new NFA start $s$ and keep the old accepting set $F$. The following indexed table gives its moves for each $a\in\Sigma$.
+
+| State | $a\in\Sigma$ | $\varepsilon$ |
+| :- | :- | :- |
+| $s$ (start) | $\emptyset$ | $R$ |
+| $q\in Q$ | $\{\delta(q,a)\}$ | $\emptyset$ |
+
+2. If a word $uv$ is accepted, the run after $u$ is in $R$. From there reading $v$ reaches acceptance, so the new NFA can accept $v$. Conversely, if the NFA accepts $v$ via a state in $R$, a word $u$ reaching that state exists by definition. The old DFA accepts $uv$.
+3. For $L=L(ab^*)$, the original states are $I$ before the required $a$, $A$ after it with only $b$s since, and $X$ for failure. For the suffix NFA add an empty move from a fresh start to all three states, which are reached in the original machine by $\varepsilon$, $a$ and $b$.
+
+| Original state | $a$ | $b$ |
+| :- | :- | :- |
+| $I$ (start) | $A$ | $X$ |
+| $A$ (accept) | $X$ | $A$ |
+| $X$ | $X$ | $X$ |
+
+On $bb$, the initial empty closure is $\{s,I,A,X\}$, including the fresh start $s$. After the first $b$ it is $\{A,X\}$, and after the second it stays there and accepts. On $ba$, the second letter instead takes both live states to $X$, which rejects.
+
+**Check.** The suffixes of a word $ab^k$ either keep its leading $a$, giving $ab^k$, or drop it, giving some $b^j$ with $0\le j\le k$. This also gives $ab^*+b^*$ for the sample.
+
+**Answer.** $\operatorname{suff}(L)$ is **regular**.
+:::
+
+:::question Middle thirds of a regular language {#l9-q-rq-b1b}
+From Practice Questions on Regular Languages, second list, Question 1b. Let $L$ be regular over $\Sigma$. Is $\operatorname{mid\text{-}thirds}(L)=\{v\mid\exists u,w:\ |u|=|v|=|w|\text{ and }uvw\in L\}$ regular? Justify your answer.
+:::
+
+:::solution
+**Given.** Let $(Q,\Sigma,\delta,q_0,F)$ be a DFA for $L$. The hidden prefix and suffix must both have the same length as the input $v$.
+
+**Find.** A regularity decision and a recognizing construction if possible.
+
+**Method.** Read $v$ while updating the reachable-prefix states, the states that can finish in the remaining number of steps, and the action of $v$ itself.
+
+1. A state is $(P,B,f)$, where $P,B\subseteq Q$ and $f:Q\to Q$. After reading $n$ letters, $P$ holds states reachable by some length-$n$ word from $q_0$. The set $B$ holds states with some length-$n$ route into $F$. The map $f$ gives the destination of the specific word read when started in any state.
+2. Start at $(\{q_0\},F,\mathrm{id})$. On one more input letter $c$, define the three updates by the indexed table. Accept a state when $f(P)\cap B\ne\emptyset$.
+
+| State | Next state on $c\in\Sigma$ |
+| :- | :- |
+| $(P,B,f)$ | $(\{\delta(p,a)\mid p\in P,\ a\in\Sigma\},\ \{q\in Q\mid \exists a\in\Sigma:\delta(q,a)\in B\},\ q\mapsto\delta(f(q),c))$ |
+
+3. The first update appends any one letter to the guessed prefix. The second prepends any one letter to a possible suffix. The third appends the actual input letter. Starting from the length-zero data, these updates preserve all three meanings. If $f(P)$ meets $B$, a prefix reaches its chosen $p$, the input leads to $f(p)$, and a suffix from there reaches $F$. Conversely, an accepting triple $uvw$ supplies a $p$ and $f(p)$ meeting the test.
+4. Try $L=0^*$ over $\{0,1\}$.
+
+| Original state | $0$ | $1$ |
+| :- | :- | :- |
+| $G$ (start and accept) | $G$ | $X$ |
+| $X$ | $X$ | $X$ |
+
+The initial state of the new machine is $(\{G\},\{G\},\mathrm{id})$. After any single input letter $P=\{G,X\}$ and $B=\{G\}$. On $0$ the new map keeps $G$ and $X$, so the state accepts. On $1$ it sends both to $X$, so the state rejects.
+
+**Check.** In the sample, the witness for $0$ is $000$. No possible enclosing thirds can remove the $1$ in the rejected example. The construction also handles zero length: its initial acceptance test reduces to $q_0\in F$, as the three pieces must then all be empty.
+
+**Answer.** The construction uses finite sets and finitely many maps, so $\operatorname{mid\text{-}thirds}(L)$ is **regular**.
+:::
+
+:::question What a regular union implies {#l9-q-rq-b3a}
+From Practice Questions on Regular Languages, second list, Question 3a. If $A$ and $A\cup B$ are regular, must $B$ be regular? Justify your answer.
+:::
+
+:::solution
+**Answer.** **No.** A regular set can already contain all of a nonregular set, so taking their union may hide it.
+
+**Why.**
+
+1. Take $A=\{0,1\}^*$ and $B=\{0^n1^n\mid n\ge0\}$. The expression $(0+1)^*$ describes $A$. Since $B\subseteq A$, the union is $A$.
+2. The prefixes $0^n$ must reach distinct states in a DFA for $B$. If $0^i$ and $0^j$ with $i\ne j$ led to the same state, the common continuation $1^i$ would give the same verdict. It must accept $0^i1^i$ and reject $0^j1^i$.
+3. A finite machine cannot assign distinct states to infinitely many prefixes, so $B$ is nonregular.
+
+**Check.** Subtracting $A$ from $A\cup B$ produces $B\setminus A$, which is empty in this example even though $B$ contains $01$. The union facts therefore do not recover the elements of $B$ inside $A$.
+
+**Common wrong answer.** Yes, by difference closure. The difference recovers $B$ only when $A$ and $B$ are disjoint.
+:::
+
+:::question An infinite union {#l9-q-rq-b13}
+From Practice Questions on Regular Languages, second list, Question 13. Let $P$ be infinite and countable, and associate a language $L_p$ with each $p\in P$. Show by example that the family of regular languages is not closed under $\bigcup_{p\in P}L_p$.
+:::
+
+:::solution
+**Answer.** Take $P=\{0,1,2,\ldots\}$ and $L_p=\{0^p1^p\}$. The languages are regular individually and their union is nonregular.
+
+**Why.**
+
+1. For each fixed $p$, the expression consisting of $p$ zeros and then $p$ ones describes the singleton. For $p=0$ use $\varepsilon$. For example, $L_2$ contains just $0011$.
+2. Every word in the union comes from some singleton and has equal ordered blocks. Conversely, $0^n1^n$ occurs in the singleton indexed by $n$.
+3. If a DFA had $d$ states, two of the $d+1$ prefixes $\varepsilon,0,\ldots,0^d$ would reach the same state. For distinct lengths $i,j$ of those prefixes, suffix $1^i$ accepts after $0^i$ and rejects after $0^j$. This contradicts the shared state.
+
+**Check.** Each finite initial subunion has a finite expression, consisting of the alternatives indexed from 0 to its final index. Those expressions require no unbounded matching of counts. In the infinite union the suffix witnesses yield as many distinguishable prefixes as desired.
+
+**Common wrong answer.** Apply closure under binary union repeatedly. Any finite number of such operations yields a finite subunion, which misses every singleton indexed beyond its maximum.
+:::
+
+:::question One inserted symbol {#l9-q-rq-b15}
+From Practice Questions on Regular Languages, second list, Question 15. For a regular language $L$ over $\Sigma$, let $\operatorname{insert}(L)=\{uav\mid a\in\Sigma,\ uv\in L\}$. This allows one spurious symbol at any position in an original pattern.
+
+- **(a)** Given an NFA for $L$, show how to construct one for $\operatorname{insert}(L)$.
+- **(b)** Discuss a pattern recognizer for $\operatorname{insert}(L)$ that takes a regular expression for $L$ as input.
+:::
+
+:::solution
+**Given.** The original NFA starts at $q_0$, has accepting set $F$ and transition sets $\Delta(q,a)$ including possible $\varepsilon$ moves.
+
+**Find.** The extended NFA and the matching procedure.
+
+**Method.** Give each state a copy for before the insertion and a copy for after it.
+
+**(a) Construction.** State $(q,i)$ is at original state $q$, with $i$ recording whether the extra symbol was consumed. For a set $U$ of original states, write $U_i=\{(q,i)\mid q\in U\}$. Use the following transition table and accept $F_1$, starting at $(q_0,0)$.
+
+| State | $a\in\Sigma$ | $\varepsilon$ |
+| :- | :- | :- |
+| $(q,0)$ | $\Delta(q,a)_0\cup\{(q,1)\}$ | $\Delta(q,\varepsilon)_0$ |
+| $(q,1)$ | $\Delta(q,a)_1$ | $\Delta(q,\varepsilon)_1$ |
+
+Every accepting path crosses exactly once. Deleting the crossed symbol yields an accepting original path. Conversely, choose any original accepting path for $uv$. Between the segments reading $u$ and $v$, use its current state to cross on $a$. This also permits insertion before the first or after the last symbol.
+
+**(b) Matcher.** Convert the input expression to an NFA, then build the two copies. Maintain the set of live states, closing under $\varepsilon$ moves at the start and after each symbol. Accept a whole candidate pattern when the final set intersects $F_1$. To look for matches inside a larger string, apply this test to candidate substrings.
+
+For $L=\{ab\}$, the example NFA starts at $A$ and accepts at $C$.
+
+| State | $a$ | $b$ | $\varepsilon$ |
+| :- | :- | :- | :- |
+| $A$ | $\{B\}$ | $\emptyset$ | $\emptyset$ |
+| $B$ | $\emptyset$ | $\{C\}$ | $\emptyset$ |
+| $C$ | $\emptyset$ | $\emptyset$ | $\emptyset$ |
+
+1. On $abb$ begin at $\{A_0\}$. The first $a$ can be read or skipped, giving $\{B_0,A_1\}$. After the first $b$ the live set is $\{C_0,B_1\}$. After the final $b$ the live set is $\{C_1\}$, which accepts.
+2. On $baa$ begin at $\{A_0\}$. The $b$ has to be skipped, giving $\{A_1\}$. On the first $a$ the live set is $\{B_1\}$. On the last $a$ the set is empty, so the word rejects.
+
+**Check.** Deleting either of the last two symbols from $abb$ gives $ab$. The deletions from $baa$ give $aa$ or $ba$, neither $ab$. Testing individual deletions gives a second way to validate the matcher.
+
+**Answer.** Use the two-copy NFA and simulate it on candidate strings after converting the original expression.
+:::
+
+:::question Closure under concatenation {#l9-q-rq-b19}
+From Practice Questions on Regular Languages, second list, Question 19. Show in detail that if $A,B$ are regular then $A\circ B$ is regular. Construct an automaton $C$ and show both $w\in A\circ B\Rightarrow w\in L(C)$ and $w\in L(C)\Rightarrow w\in A\circ B$.
+:::
+
+:::solution
+**Given.** The sheet restates the second step with "$A\circ B$ is regular" as its premise. Use the original premise that $A$ and $B$ are regular, because recognizing their concatenation is what the construction must prove. Choose disjointly named DFAs for $A,B$ with state sets $Q_A,Q_B$, start states $s_A,s_B$, transitions $\delta_A,\delta_B$ and accepting sets $F_A,F_B$.
+
+**Find.** A machine recognizing the concatenation, with both inclusions proved.
+
+**Method.** Let the automaton guess the split by moving from a final state of the first DFA to the start of the second without consuming a symbol.
+
+| State of $C$ | $a\in\Sigma$ | $\varepsilon$ |
+| :- | :- | :- |
+| $p\in F_A$ | $\{\delta_A(p,a)\}$ | $\{s_B\}$ |
+| $p\in Q_A\setminus F_A$ | $\{\delta_A(p,a)\}$ | $\emptyset$ |
+| $q\in Q_B$ | $\{\delta_B(q,a)\}$ | $\emptyset$ |
+
+1. Start in $s_A$ and accept at states in $F_B$. If $w=uv$ with $u\in A,v\in B$, follow the first DFA on $u$, take the empty move to $s_B$, then follow the second DFA on $v$ into $F_B$.
+2. Conversely, an accepting run starts in the first copy and finishes in the second. It crosses once, because there are no edges back. The input before the crossing leads from $s_A$ to $F_A$ and the rest leads from $s_B$ to $F_B$. Thus the word is in $A\circ B$. The argument allows either piece to be empty.
+3. For $A=\{a\}$ and $B=\{b\}$, the component tables are as follows.
+
+| State | $a$ | $b$ |
+| :- | :- | :- |
+| $A_0$ (first start) | $A_1$ | $X_A$ |
+| $A_1$ (first accept) | $X_A$ | $X_A$ |
+| $X_A$ | $X_A$ | $X_A$ |
+| $B_0$ (second start) | $X_B$ | $B_1$ |
+| $B_1$ (second accept) | $X_B$ | $X_B$ |
+| $X_B$ | $X_B$ | $X_B$ |
+
+In $C$ there is an added $\varepsilon$ move from $A_1$ to $B_0$, and only $B_1$ accepts. On $ab$ the live sets are $\{A_0\}$, $\{A_1,B_0\}$, $\{X_A,B_1\}$ and it accepts. On $aa$ the last set is instead $\{X_A,X_B\}$, which rejects.
+
+**Check.** The regular expressions for $A$ and $B$ can also be concatenated. In the sample the result is $ab$, which has a successful cut after the first letter. Neither cut after one letter of $aa$ nor either empty-sided cut works.
+
+**Answer.** $L(C)=A\circ B$, so regular languages are closed under concatenation.
+:::
+
+:::question A right quotient of expressions {#l9-q-rq-d11}
+From Practice Questions on Regular Languages, fourth list, Question 11. Let $L_1=L(a^*baa^*)$ and $L_2=L(ab^*)$. Give the regular expression corresponding to the right quotient $L_3=L_1/L_2$.
+:::
+
+:::solution
+**Given.** The right quotient consists of words $u$ for which some $v\in L_2$ makes $uv\in L_1$.
+
+**Find.** An expression for those prefixes $u$.
+
+**Method.** Determine what a possible suffix from $L_2$ can look like at the end of an $L_1$ word.
+
+1. Every word in $L_1$ ends in $a$. A word of $L_2$ begins with $a$ and can then have $b$s. If it has any $b$, it ends in $b$ and cannot be a suffix. Thus the only viable suffix is $a$.
+2. Removing the last $a$ from $a^ib a^j$, where $j\ge1$, leaves $a^ib a^{j-1}$. Conversely, appending $a$ to any word of $a^*ba^*$ creates a valid $L_1$ word.
+3. For example, $aab$ is kept because $aaba$ matches $L_1$. The prefix $aa$ has no $b$, and the only viable suffix $a$ cannot supply one.
+
+**Check.** A word of the quotient has exactly one $b$ because its viable extension adds only an $a$. Over $\{a,b\}$ every word with exactly one $b$ decomposes into $a$ runs on its two sides.
+
+**Answer.** $a^*ba^*$.
+:::
+
+:::question Counting nonempty prefixes {#l9-q-rq-d13}
+From Practice Questions on Regular Languages, fourth list, Question 13. Let $L=\{\texttt{bitspilani}\}$ over $\Sigma=\{a,b,i,l,n,t,p,s\}$. Set $L_1=\operatorname{prefix}(L)$ and $L_2=L_1/\Sigma^*$, using right quotient. Assume $L_1,L_2$ exclude the empty string. The number of strings in $L_2$ is \_\_\_\_.
+:::
+
+:::solution
+**Given.** A prefix starts at the beginning of the word. The quotient keeps nonempty strings that can be extended by a word in $\Sigma^*$ into $L_1$.
+
+**Find.** The size of $L_2$.
+
+**Method.** Check whether extending to a prefix can create any new nonempty prefixes.
+
+1. Every $u\in L_1$ is in $L_2$ by choosing the extension $\varepsilon\in\Sigma^*$.
+2. If $uv\in L_1$ then $uv$ is a prefix of $\texttt{bitspilani}$, and its own nonempty prefix $u$ also is. Thus no new nonempty words are added.
+3. For each length from 1 to 10 there is one prefix and different lengths give different strings. For example, $\texttt{bits}$ extends to $\texttt{bitspi}$, whereas $\texttt{pilani}$ cannot be extended to anything starting with $\texttt{bits}$.
+
+**Check.** Listing the prefixes gives $\texttt{b}$, $\texttt{bi}$, $\texttt{bit}$, $\texttt{bits}$, $\texttt{bitsp}$, $\texttt{bitspi}$, $\texttt{bitspil}$, $\texttt{bitspila}$, $\texttt{bitspilan}$ and $\texttt{bitspilani}$.
+
+**Common wrong answer.** **11**. The defining assumption removes the length-zero word from the result, even though an extension is allowed to be empty.
+
+**Answer.** **10**.
+:::
+
 ## Quick Revision: Closure Properties {slides:none} {#l9-rev-closure}
 
 :::recap The constructions {#l9-rev-constructions}

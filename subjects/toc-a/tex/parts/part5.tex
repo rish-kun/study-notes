@@ -285,3 +285,286 @@
   \node[l, align=center] at (10,-6.0) {$\varepsilon \cup (p \cup q)p^*q\,((q \cup p(p \cup q))p^*q)^*(p \cup \varepsilon)$};
 \end{tikzpicture}
 \end{diagram}
+
+% Tutorial and question bank diagrams
+
+\begin{diagram}{l7-t3-3a-source}{Two-state automaton from Tutorial 3, Question 3a.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (p) at (0,0) {$1$};
+  \node[acc] (q) at (3,0) {$2$};
+  \draw[edge] (-1.2,0) -- (p);
+  \draw[edge] (p) to[loop above, looseness=7] node[lab,above] {$a$} (p);
+  \draw[edge] (q) to[loop above, looseness=7] node[lab,above] {$a$} (q);
+  \draw[edge] (p) to[bend left=23] node[lab,above] {$b$} (q);
+  \draw[edge] (q) to[bend left=23] node[lab,below] {$b$} (p);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-t3-3b-source}{Three-state automaton from Tutorial 3, Question 3b.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (p) at (0,0) {$1$};
+  \node[st] (q) at (3,0) {$2$};
+  \node[acc] (r) at (3,-2.4) {$3$};
+  \draw[edge] (-1.2,0) -- (p);
+  \draw[edge] (p) to node[lab,above] {$a,b$} (q);
+  \draw[edge] (q) to[loop above, looseness=7] node[lab,above] {$a$} (q);
+  \draw[edge] (q) to[bend left=23] node[lab,right] {$b$} (r);
+  \draw[edge] (r) to[bend left=23] node[lab,left] {$b$} (q);
+  \draw[edge] (r) to node[lab,below left] {$a$} (p);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-b2-source}{Five-state NFA from the second list, Question 2.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (s) at (0,0) {$S$};
+  \node[st] (p) at (2.3,0) {$P$};
+  \node[st] (q) at (4.1,2) {$Q$};
+  \node[acc] (f) at (4.7,0) {$F$};
+  \node[st] (r) at (6.9,0) {$R$};
+  \draw[edge] (-1.2,0) -- (s);
+  \draw[edge] (s) to[loop above, looseness=7] node[lab,above] {$0,1$} (s);
+  \draw[edge] (s) to node[lab,above] {$0$} (p);
+  \draw[edge] (p) to node[lab,above left] {$0,1$} (q);
+  \draw[edge] (q) to node[lab,above right] {$0,1$} (r);
+  \draw[edge] (p) to node[lab,below] {$0$} (f);
+  \draw[edge] (f) to[loop above, looseness=7] node[lab,above] {$0,1$} (f);
+  \draw[edge] (r) to[bend left=32] node[lab,below] {$0,1$} (p);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-b10-source}{Marble toy with its three initial lever positions.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth, pipe/.style={draw=ink,line width=0.7pt,rounded corners=2pt}, lever/.style={draw=accent,line width=1pt}]
+  \draw[->,ink] (0,3.1) -- (0,2.65);
+  \draw[pipe] (-0.28,2.55) -- (-0.28,2.07) -- (-1.4,1.35) -- (-1.4,0.37)
+    -- (-2.35,-0.25) -- (-2.35,-0.6);
+  \draw[pipe] (0.28,2.55) -- (0.28,2.07) -- (1.4,1.35) -- (1.4,0.37)
+    -- (2.35,-0.25) -- (2.35,-0.6);
+  \draw[pipe] (0,1.76) -- (-0.9,1.19) -- (-0.9,0.38) -- (0,-0.18)
+    -- (0.9,0.38) -- (0.9,1.19) -- cycle;
+  \draw[pipe] (-1.85,-0.6) -- (-1.85,-0.34) -- (-1.15,0.1) -- (-0.19,-0.38) -- (-0.19,-0.6);
+  \draw[pipe] (1.85,-0.6) -- (1.85,-0.34) -- (1.15,0.1) -- (0.19,-0.38) -- (0.19,-0.6);
+  \draw[lever] (-0.22,1.83) -- (0.17,2.1);
+  \draw[lever] (-1.39,0.12) -- (-1,0.39);
+  \draw[lever] (0.97,0.12) -- (1.36,0.39);
+  \node[above right] at (0.27,2.23) {$A$};
+  \node[right] at (0.52,2.04) {$l_1$};
+  \node[left] at (-1.42,0.68) {$l_2$};
+  \node[right] at (1.42,0.68) {$l_3$};
+  \node[below] at (-2.1,-0.6) {$B$};
+  \node[below] at (0,-0.6) {$C$};
+  \node[below] at (2.1,-0.6) {$D$};
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-b10-dfa}{DFA for the sequence of marbles in the toy.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (p) at (0,0) {$S_0$};
+  \node[st] (q) at (2,0) {$S_1$};
+  \node[acc] (r) at (4,0) {$S_2$};
+  \node[acc] (s) at (6,0) {$S_3$};
+  \draw[edge] (-1.2,0) -- (p);
+  \draw[edge] (p) to node[lab,above] {$0$} (q);
+  \draw[edge] (q) to node[lab,above] {$0$} (r);
+  \draw[edge] (r) to node[lab,above] {$0$} (s);
+  \draw[edge] (s) to[bend left=30] node[lab,below] {$0$} (p);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-b16-source}{DFA for state elimination in the second list, Question 16.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (p) at (0,0) {$q_0$};
+  \node[st] (q) at (3.4,0) {$q_1$};
+  \node[st] (r) at (1.7,-2.1) {$q_2$};
+  \draw[edge] (-1.2,0) -- (p);
+  \draw[edge] (p) to[loop above, looseness=7] node[lab,above] {$b$} (p);
+  \draw[edge] (p) to[bend left=23] node[lab,above] {$a$} (q);
+  \draw[edge] (q) to[bend left=23] node[lab,below] {$b$} (p);
+  \draw[edge] (q) to node[lab,right] {$a$} (r);
+  \draw[edge] (r) to node[lab,left] {$b$} (p);
+  \draw[edge] (r) to[loop below, looseness=7] node[lab,below] {$a$} (r);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-b18-source}{Automaton with two accepting states from the second list, Question 18.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (a) at (0,0) {$A$};
+  \node[acc] (b) at (3.2,0) {$B$};
+  \node[st] (c) at (0,-2.5) {$C$};
+  \node[acc] (d) at (3.2,-2.5) {$D$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to node[lab,below] {$a,b$} (b);
+  \draw[edge] (b) to[bend right=30] node[lab,above] {$c$} (a);
+  \draw[edge] (b) to node[lab,below right] {$d$} (c);
+  \draw[edge] (c) to node[lab,left] {$a$} (a);
+  \draw[edge] (c) to node[lab,below] {$c$} (d);
+  \draw[edge] (d) to node[lab,right] {$b$} (b);
+  \draw[edge] (d) to[loop right, looseness=7] node[lab,right] {$b$} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-c31-source}{Automaton from the third list, Question 31.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (a) at (0,0) {$A$};
+  \node[acc] (b) at (2.7,1.1) {$B$};
+  \node[acc] (c) at (2.7,-1.1) {$C$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to node[lab,above left] {$a$} (b);
+  \draw[edge] (a) to node[lab,below left] {$b$} (c);
+  \draw[edge] (b) to[loop above, looseness=7] node[lab,above] {$a$} (b);
+  \draw[edge] (c) to[loop below, looseness=7] node[lab,below] {$a$} (c);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-c32-source}{Automaton from the third list, Question 32.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (a) at (0,0) {$A$};
+  \node[st] (b) at (3.3,0) {$B$};
+  \node[st] (c) at (0,-2.4) {$C$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to[bend left=23] node[lab,above] {$a$} (b);
+  \draw[edge] (b) to[bend left=23] node[lab,below] {$b$} (a);
+  \draw[edge] (a) to[bend right=23] node[lab,left] {$b$} (c);
+  \draw[edge] (c) to[bend right=23] node[lab,right] {$a$} (a);
+  \draw[edge] (c) to node[lab,below right] {$b$} (b);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-c33-source}{DFA from the third list, Question 33.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (a) at (0,0) {$A$};
+  \node[acc] (b) at (2,0) {$B$};
+  \node[acc] (c) at (4,0) {$C$};
+  \node[st] (d) at (6,0) {$D$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to node[lab,above] {$a$} (b);
+  \draw[edge] (b) to node[lab,above] {$b$} (c);
+  \draw[edge] (c) to node[lab,above] {$a$} (d);
+  \draw[edge] (a) to[loop above, looseness=7] node[lab,above] {$b$} (a);
+  \draw[edge] (b) to[loop above, looseness=7] node[lab,above] {$a$} (b);
+  \draw[edge] (c) to[loop above, looseness=7] node[lab,above] {$b$} (c);
+  \draw[edge] (d) to[loop above, looseness=7] node[lab,above] {$a,b$} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-c34-source}{Automaton from the third list, Question 34.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (s) at (0,0) {$q_1$};
+  \node[st] (p) at (2.2,0) {$q_2$};
+  \node[acc] (b) at (4.7,1.45) {$q_4$};
+  \node[acc] (c) at (4.7,0) {$q_3$};
+  \node[acc] (d) at (4.7,-1.45) {$q_5$};
+  \draw[edge] (-1.2,0) -- (s);
+  \draw[edge] (s) to node[lab,above] {$a$} (p);
+  \draw[edge] (p) to node[lab,above left] {$b$} (b);
+  \draw[edge] (p) to node[lab,above] {$c$} (c);
+  \draw[edge] (p) to node[lab,below left] {$d$} (d);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-c35-source}{Automaton from the third list, Question 35.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (a) at (0,0) {$A$};
+  \node[acc] (c) at (3.4,0) {$C$};
+  \node[st] (b) at (1.7,-2) {$B$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to node[lab,above] {$a$} (c);
+  \draw[edge] (a) to node[lab,below left] {$b$} (b);
+  \draw[edge] (c) to node[lab,below right] {$a$} (b);
+  \draw[edge] (b) to[loop below, looseness=7] node[lab,below] {$a,b$} (b);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-d2-dfa}{DFA for one or more pieces a or ba.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[st] (s) at (0,0) {$S$};
+  \node[acc] (g) at (3.1,0) {$G$};
+  \node[st] (p) at (1.55,-2) {$P$};
+  \node[st] (x) at (4.8,-2) {$X$};
+  \draw[edge] (-1.2,0) -- (s);
+  \draw[edge] (s) to node[lab,above] {$a$} (g);
+  \draw[edge] (s) to node[lab,left] {$b$} (p);
+  \draw[edge] (g) to[loop above, looseness=7] node[lab,above] {$a$} (g);
+  \draw[edge] (g) to[bend right=23] node[lab,above left] {$b$} (p);
+  \draw[edge] (p) to[bend right=23] node[lab,below right] {$a$} (g);
+  \draw[edge] (p) to node[lab,below] {$b$} (x);
+  \draw[edge] (x) to[loop above, looseness=7] node[lab,above] {$a,b$} (x);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-d3-dfa}{DFA for a run of a symbols followed by a run of b symbols.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (a) at (0,0) {$A$};
+  \node[acc] (b) at (2.4,0) {$B$};
+  \node[st] (x) at (4.8,0) {$X$};
+  \draw[edge] (-1.2,0) -- (a);
+  \draw[edge] (a) to[loop above, looseness=7] node[lab,above] {$a$} (a);
+  \draw[edge] (b) to[loop above, looseness=7] node[lab,above] {$b$} (b);
+  \draw[edge] (x) to[loop above, looseness=7] node[lab,above] {$a,b$} (x);
+  \draw[edge] (a) to node[lab,above] {$b$} (b);
+  \draw[edge] (b) to node[lab,above] {$a$} (x);
+\end{tikzpicture}
+\end{diagram}
+
+\begin{diagram}{l7-rq-d6-dfa}{One-state DFA for all words over a and b.}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth,
+  st/.style={circle, draw=ink, fill=fillgray, line width=0.7pt, minimum size=0.85cm, inner sep=2pt},
+  acc/.style={st, double, double distance=1.2pt},
+  lab/.style={font=\sffamily\small, inner sep=1.5pt},
+  edge/.style={->, draw=ink, line width=0.7pt}]
+  \node[acc] (s) at (0,0) {$S$};
+  \draw[edge] (-1.2,0) -- (s);
+  \draw[edge] (s) to[loop above, looseness=7] node[lab,above] {$a,b$} (s);
+\end{tikzpicture}
+\end{diagram}

@@ -50,7 +50,7 @@ This project produces `TOC_Notes_A_Regular_Languages.html` in `/Users/rishit/Lib
 | L11 | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/Lec 11.pdf` | slides | `L11-1` to `L11-13` | `ROOT/src/L11.txt` |
 | all | `/Users/rishit/Library/CloudStorage/OneDrive-BIRLAINSTITUTEOFTECHNOLOGYandSCIENCE/Year 3/TOC/CS_F351_1314_b012de8a-ae02-4abf-bda2-b556412569fd-786c1838-f5dc-4c43-a085-d004fcd12903.pdf` | course handout (scope and order only) | none | read with `pdftotext -layout` |
 
-**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes, practice sheets or past papers in the folder, and no textbook: the slides are the only source. The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); Lec 1-3 names Sipser as its reading reference. Where the slides lean on a standard fact they do not state, teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10).
+**What you cover.** Every point of your slides is present and explained (spec section 6). This course has no instructor notes or past papers in the folder, and no textbook: the slides are the only source of teaching. Its tutorial sheets and practice question banks are question sources (section 8). The handout names the textbook (Lewis and Papadimitriou, Elements of the Theory of Computation, second edition) and the reference books (Sipser; Hopcroft, Motwani and Ullman); Lec 1-3 names Sipser as its reading reference. Where the slides lean on a standard fact they do not state, teach it from zero in plain words; anything you add from outside the slides is labelled as an addition (spec section 6, rule 10).
 
 **Topic no deck covers (user decision, 2026-12-12).** Handout topic t45 is taught on this page although no slide teaches it: infinite sets, proof techniques and closures (handout lectures 2 and 3, Lewis and Papadimitriou sections 1.4 to 1.6). It goes in `part1` as one short section marked `{slides:none}` with the fixed id `l1-infinite-sets-proofs-closures`, whose first sentence says it is not on the slides and comes from the handout's textbook chapter; teach it from zero at the depth a short exam answer needs, with section 7's facts. It carries a coverage duty for that topic only. Practice problems printed on the slides (L5-6, L10-23 and others) are course material: each becomes a question with a full solution, named "From Slide L10-23" in its first clause.
 
@@ -200,7 +200,42 @@ No past papers are in the folder, so the question kinds above follow what the sl
 
 ### Practice sheet problems and past paper questions
 
-None: the course folder has no practice sheets or past papers. Every question is your own, under spec section 5 (the practice problems printed on the slides become questions, section 3).
+Added 2026-12-12: the user put the course's tutorial sheets and practice question banks in `TOC/tut-qns`. Every problem below is assigned to your part by the approved plan (`ROOT/course-plan.json`, unit `practice`) and is listed in `web-content/practice.json`.
+
+| Unit (part) | Sheet | Problems | Text |
+| :- | :- | :- | :- |
+| L1 (part1) | Tutorial 1 (`T1`) | 1a, 1b, 1c, 1d, 1e, 1f, 1g, 1h, 1i, 1j, 1k, 1l, 1m, 1n | `ROOT/src/T1.txt`, page images `ROOT/src/sheets/T1-N.png` |
+| L1 (part1) | Practice Problems (`PP`) | 1, 2, 3, 4 | `ROOT/src/PP.txt`, page images `ROOT/src/sheets/PP-N.png` |
+| L1 (part1) | Practice Questions on Regular Languages (`RQ`) | A5, A17, A19, B7, B8a, B8b, B9, B20, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C14, C15, C16, C17, C18, C19, C20, C21, D9 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L4 (part2) | Tutorial 2 (`T2`) | 1a, 1b, 1c | `ROOT/src/T2.txt`, page images `ROOT/src/sheets/T2-N.png` |
+| L4 (part2) | Practice Problems (`PP`) | 5a, 5b, 6, 7a, 7b, 7c, 7d | `ROOT/src/PP.txt`, page images `ROOT/src/sheets/PP-N.png` |
+| L4 (part2) | Practice Questions on Regular Languages (`RQ`) | A15, A16 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L5 (part3) | Tutorial 2 (`T2`) | 2 | `ROOT/src/T2.txt`, page images `ROOT/src/sheets/T2-N.png` |
+| L5 (part3) | Tutorial 3 (`T3`) | 1 | `ROOT/src/T3.txt`, page images `ROOT/src/sheets/T3-N.png` |
+| L5 (part3) | Practice Questions on Regular Languages (`RQ`) | A2, A12, C12, C13 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L6 (part4) | Tutorial 2 (`T2`) | 3a, 3b | `ROOT/src/T2.txt`, page images `ROOT/src/sheets/T2-N.png` |
+| L6 (part4) | Practice Questions on Regular Languages (`RQ`) | A3, A7, A8, A9, A14, B4, D1, D4, D7, D10, D12, D14, D18 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L7 (part5) | Tutorial 3 (`T3`) | 3a, 3b | `ROOT/src/T3.txt`, page images `ROOT/src/sheets/T3-N.png` |
+| L7 (part5) | Practice Questions on Regular Languages (`RQ`) | A1, A10, B2, B10, B16, B17, B18, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34, C35, D2, D3, D6, D17 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L9 (part6) | Tutorial 4 (`T4`) | 3 | `ROOT/src/T4.txt`, page images `ROOT/src/sheets/T4-N.png` |
+| L9 (part6) | Practice Questions on Regular Languages (`RQ`) | A11, B1a, B1b, B3a, B13, B15, B19, D11, D13 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L10 (part7) | Tutorial 4 (`T4`) | 1a, 1b | `ROOT/src/T4.txt`, page images `ROOT/src/sheets/T4-N.png` |
+| L10 (part7) | Practice Questions on Regular Languages (`RQ`) | A6, A18, B5, B11, D8, D16, D19 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+| L11 (part8) | Tutorial 3 (`T3`) | 4a, 4b | `ROOT/src/T3.txt`, page images `ROOT/src/sheets/T3-N.png` |
+| L11 (part8) | Tutorial 4 (`T4`) | 2a, 2b, 2c, 2d, 2e, 2f, 2g, 2h | `ROOT/src/T4.txt`, page images `ROOT/src/sheets/T4-N.png` |
+| L11 (part8) | Practice Questions on Regular Languages (`RQ`) | A4, B6, D5, D15, D20 | `ROOT/src/RQ.txt`, page images `ROOT/src/sheets/RQ-N.png` |
+
+Read each problem from the page image as well as the text file: the text loses subscripts, superscripts and every drawn automaton. Ids like `2c` are Question 2, part (c); a bare number is the whole question.
+- **Practice Questions on Regular Languages (`RQ`).** Its problem ids name the four numbered lists of the file: `A1` to `A20` are the first list "1)" to "20)" (pages 1 and 2); `B1` to `B20` are "Q1)" to "Q20)" (pages 2 to 6; `B1a` and `B1b` are Q1 (a) and (b), `B3a` and `B3b` are Q3 a) and b), `B8a` and `B8b` are Q8 a) and b)); `C1` to `C35` are "Questions from Regular Languages" 1. to 35. (pages 6 to 9); `D1` to `D20` are the last list 1) to 20) (pages 9 to 13). Name them in the question the same way: "From Practice Questions on Regular Languages, first list, Question 5." (A), "second list" (B), "third list" (C), "fourth list" (D). Q4 of the first list (A4): a near copy of this bank notes that the language is regular; use that as the **Check.**
+- **Practice Problems (`PP`).** Its four lettered items after Q6 have no number on the sheet; the plan calls them `7a` to `7d`. Name them "From Practice Problems, the unnumbered item (a) after Question 6."
+
+1. **Every problem of your sheets becomes a question**, or gets a drop reason in your report. The only reasons: it needs a tool or a machine, it is outside the scope the user set, or it is word for word another problem already taken (then say which question answers it). "Too easy" and "same path as another" are not reasons.
+2. **The problem is kept**: its data, its parts and what it asks for are unchanged. Wording may be tidied; a problem that leans on a figure gets the figure redrawn in TikZ. A long problem with independent parts may become two questions.
+3. **Attribution**: the question body starts with one clause naming the source, exactly as the sheet's label: "From Tutorial 4, Question 2c." The checker (CP3) looks for the label.
+4. **The solution is written from zero**, at the depth of the worked examples in the notes. No sheet prints an answer; where a slide or a sheet note states one, it is only the known value of a **Check.** A sheet error is an erratum beside the solution and in your report.
+5. **Multiple choice and fill in the blank** problems keep their options or blank; the solution gives the answer, the reasoning, and under **Common wrong answer.** the most tempting wrong answer and why it fails.
+6. **Placement**: after every method the problem uses has been taught, in the chapter of the topic it exercises (your unit's part file), after the questions already there, in sheet order. A problem that needs a method taught later on this page goes at the end of the part that teaches it; say so in your report.
+7. **Ids**: question ids keep your part's prefix, for example `l4-q-t2-1a` for Tutorial 2, Question 1a.
 
 If a step would be clearer with a picture you cannot draw well in TikZ, describe it in your report for the diagram maker.
 
@@ -247,7 +282,7 @@ Reply with these, in this order, when the whole part is written and checked:
 4. **Widgets placed**: id, presets and the section it sits in.
 5. **Source to section map**: every slide of your range with the section id that explains it, or "skip" with the reason.
 6. **Topic to section map**: every topic of your part (`ROOT/web-content/topics.json`, unit column) with the section ids that teach it, or "not taught" with the reason.
-7. **Sheet problem ledger**: "none" (this course has no sheets).
+7. **Sheet problem ledger**: every problem of your sheets (section 8) with its question id, or "drop" with the reason.
 8. **Conflicts**: the thing, source A with its key and wording, source B with its key and wording, the version followed, the reason, and whether an exam answer would change.
 9. **Unsure points**: every source point or fact you were not sure about, with the slide.
 10. **Errata**: each source error: where, what it shows, the correction and why (the ones of section 7 included, with where you placed them).

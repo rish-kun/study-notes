@@ -430,6 +430,344 @@ With the alphabet $\{a, ., @\}$ and the expression $aa^*(.aa^*)^*@aa^*.aa^*(.aa^
 **Answer.** $a@a.a$ and $a.aa@aaa.a.a$ are described; $a.a@a$ is not, because the domain needs a dot, and $aa..a@a.a$ is not, because it has an empty word between two dots.
 :::
 
+## Tutorial and Question Bank Practice {slides:none} {#l6-sheet-practice}
+
+The tutorial and question bank problems use the methods from this chapter.
+
+:::question Odd number of zeros {#l6-q-t2-3a}
+From Tutorial 2, Question 3a. Write a regular expression for the set of strings with an odd number of $0$s.
+:::
+
+:::solution
+**Given.** The alphabet is $\{0,1\}$ and the number of zeros must be odd.
+
+**Find.** A regular expression for the language.
+
+**Method.** Isolate the first zero, then group the rest in pairs. Allow any number of ones between zeros.
+
+1. Write $1^*01^*$ for the first zero and the ones on either side.
+2. Each additional pair of zeros contributes $01^*01^*$. Repeat that pair with a star.
+3. The string $101001$ fits as $101$ followed by the pair $001$. For $1001$, the first zero leaves a single zero to account for. A pair needs two, so the match fails.
+
+**Check.** Reading $101001$ flips the parity at positions 2, 4 and 5. It ends odd. Reading $1001$ flips at positions 2 and 3 and ends even.
+
+**Answer.** $1^*01^*(01^*01^*)^*$.
+:::
+
+:::question Avoiding 1101 {#l6-q-t2-3b}
+From Tutorial 2, Question 3b. Write a regular expression for the set of binary strings that do not contain $1101$.
+:::
+
+:::solution
+**Given.** The forbidden substring is $1101$.
+
+**Find.** A regular expression over $\{0,1\}$.
+
+**Method.** Split a string into consecutive runs of ones followed by runs of zeros. A run is a maximal block of the same symbol.
+
+1. A zero that starts a block may stand alone as the token $0$. A run of one $1$ followed by a zero can use $10$.
+2. A run of at least two ones that leads to another run of ones needs at least two intervening zeros. Such a piece is $111^*000^*$. With a single intervening zero, the last two preceding ones and the next one would make $1101$.
+3. Repeat these three types of piece. At the end use $1^*$ for a last run of ones, or $111^*0$ for a run of at least two ones followed by one final zero. A final zero after fewer ones is already covered by the repeated pieces.
+4. $11100110$ fits as $11100$ followed by the tail $110$. For $11101$, the long initial run is followed by one zero and then another one. The long repeated piece needs two zeros and neither tail can take that suffix.
+
+**Check.** A direct scan of $11100110$ gives the windows $1110$, $1100$, $1001$, $0011$ and $0110$. In $11101$, the last four symbols are $1101$.
+
+**Answer.** $(0+10+111^*000^*)^*(1^*+111^*0)$.
+:::
+
+:::question Even block then odd block {#l6-q-rq-a3}
+From Practice Questions on Regular Languages, first list, Question 3. Find a regular expression for strings over $\{a,b\}$ with an even number of $0$s followed by an odd number of $1$s.
+:::
+
+:::solution
+**Given.** The sheet names $\{a,b\}$ and then describes blocks of $0$s and $1$s.
+
+**Find.** The expression under the literal reading and under the corresponding relabelling.
+
+**Method.** An even block consists of pairs. An odd block consists of one symbol and then pairs.
+
+1. Over the stated alphabet there cannot be a $1$, so the literal language is empty.
+2. With $a$ corresponding to $0$ and $b$ corresponding to $1$, use $(aa)^*$ for the first block and $b(bb)^*$ for the second.
+3. The relabelled expression reads $aabbb$ as $aa$, $b$, $bb$. It rejects $aabb$ because selecting the first $b$ leaves a single $b$.
+
+**Check.** Counting directly gives block lengths $2$ and $3$ for $aabbb$, and $2$ and $2$ for $aabb$. Over $\{0,1\}$ the same pairing gives $(00)^*1(11)^*$.
+
+**Answer.** The literal result is $\emptyset$. For even $a$s followed by odd $b$s use $(aa)^*b(bb)^*$.
+:::
+
+:::question Alternating symbols {#l6-q-rq-a7}
+From Practice Questions on Regular Languages, first list, Question 7. Write a regular expression in which no two $a$s and no two $b$s occur together.
+:::
+
+:::solution
+**Given.** The letters are $a$ and $b$. Equal neighbours are forbidden.
+
+**Find.** A regular expression for the allowed strings.
+
+**Method.** Group the letters into pairs from the left, using the first letter to determine the order.
+
+1. If the string starts with $a$, each complete pair is $ab$. Any unpaired last symbol is $a$, giving $(ab)^*(\varepsilon+a)$.
+2. For a start with $b$, pairs are $ba$ and any extra symbol is $b$, giving $(ba)^*(\varepsilon+b)$. Zero pairs and no extra symbol cover $\varepsilon$.
+3. $ababa$ uses two $ab$ pairs then $a$. $abba$ cannot use the first branch because after $ab$ the next symbol is $b$. The second branch cannot start with $a$.
+
+**Check.** The successive pairs of neighbours in $ababa$ are $ab,ba,ab,ba$. In $abba$ the middle pair is $bb$.
+
+**Answer.** $(ab)^*(\varepsilon+a)+(ba)^*(\varepsilon+b)$.
+:::
+
+:::question Ordered blocks of odd total length {#l6-q-rq-a8}
+From Practice Questions on Regular Languages, first list, Question 8. Write a regular expression for $L=\{0^m1^n\mid m+n\text{ is odd}\}$.
+:::
+
+:::solution
+**Given.** The exponents $m,n$ are nonnegative. Zeros precede ones.
+
+**Find.** An expression for the strings of odd total length.
+
+**Method.** A sum of two counts is odd when one count is even and the other is odd.
+
+1. For $m$ even and $n$ odd use $(00)^*1(11)^*$.
+2. For $m$ odd and $n$ even use $0(00)^*(11)^*$.
+3. $00011$ fits branch 2 as $0$, $00$, $11$. In $0011$ each block is even, so neither branch fits.
+
+**Check.** The two branches also describe the strings in $0^*1^*$ that belong to $((0+1)(0+1))^*(0+1)$. The latter expression groups the whole input into pairs plus one symbol, independently of the block boundary.
+
+**Answer.** $(00)^*1(11)^*+0(00)^*(11)^*$.
+:::
+
+:::question Comparing expressions by their pieces {#l6-q-rq-a9}
+From Practice Questions on Regular Languages, first list, Question 9. Consider $P=((01)^*+1)^*$ and $Q=(01)^*(1(01)^*)^*$. Choose the relation between them.
+
+- **(a)** $P=Q$.
+- **(b)** $P$ is a subset of $Q$.
+- **(c)** $Q$ is a subset of $P$.
+- **(d)** None.
+:::
+
+:::solution
+**Given.** Both expressions use pieces $01$ and $1$. Compare the languages they describe.
+
+**Find.** The most precise option.
+
+**Method.** Group consecutive $01$ pieces together. A separate $1$ marks the start of each later group.
+
+1. A string in $P$ is a sequence of $01$ and $1$ pieces, since each $(01)^*$ block can be opened into individual pairs. Group the $01$ pieces before the first separate $1$ into the first $(01)^*$ in $Q$. Group the pieces after each separate $1$ up to the next separate $1$ into that $1$'s $(01)^*$.
+2. A string in $Q$ uses only $01$ and $1$ pieces after opening the groups, so it is in $P$.
+3. $01101$ uses $01$, $1$, $01$ in $P$ and $01$, $1(01)$ in $Q$. In $0100$ the trailing $0$ cannot finish a piece in either expression.
+
+**Check.** Both expressions recognize precisely the strings in which every $0$ is immediately followed by $1$. Pair each zero with its next symbol, then take unpaired ones as singleton pieces.
+
+**Common wrong answer.** Option (b) interpreted as strict inclusion. A group beginning with $1$ may have zero pairs after it, which lets $Q$ represent consecutive singleton ones as well.
+
+**Answer.** **(a)**. If subset means $\subseteq$, (b) and (c) also hold as consequences of equality.
+:::
+
+:::question Suffix 101 without substring 010 {#l6-q-rq-a14}
+From Practice Questions on Regular Languages, first list, Question 14. Write a regular expression over $\{0,1\}$ for strings ending in $101$ and containing no substring $010$.
+:::
+
+:::solution
+**Given.** The required suffix is $101$. A forbidden $010$ consists of a single one between zeros.
+
+**Find.** One expression satisfying both conditions.
+
+**Method.** Reserve the last $01$. The prefix before it ends in $1$, and every run of ones between zero runs needs at least two ones.
+
+1. If the prefix has no zeros, it is $11^*$.
+2. If the prefix has zeros, begin with any leading ones $1^*$. A nonempty zero run contributes $00^*$, and its following ones contribute $111^*$. Those ones are between the present zeros and either another zero run or the reserved final $01$. Repeat the zero and one pair of runs at least once.
+3. Attach $01$ to either prefix. For example, $01101$ uses $011$ then $01$. The string $0101$ would need the prefix $01$, whose one run is too short.
+
+**Check.** The windows in $01101$ are $011$, $110$ and $101$. The last is the required ending. In $0101$ the first window is $010$.
+
+**Answer.** $(11^*+1^*(00^*111^*)(00^*111^*)^*)01$.
+:::
+
+:::question Describing an optional b and repeated blocks {#l6-q-rq-b4}
+From Practice Questions on Regular Languages, second list, Question 4. What language does $(b+\varepsilon)(a+ab)^*$ generate?
+:::
+
+:::solution
+**Given.** The front factor is $b+\varepsilon$ and the repeated pieces are $a$ and $ab$.
+
+**Find.** A description in words.
+
+**Method.** Read each $a$ as an opportunity to take one following $b$. The front factor can contribute a leading $b$ without a preceding $a$.
+
+1. An expansion is an optional $b$, then any sequence of $a$ and $ab$. There is no $bb$ within a piece or across a boundary because each repeated piece starts with $a$.
+2. Conversely, take a binary-letter string over $\{a,b\}$ with no $bb$. Remove a leading $b$ if present. Scan the rest from left to right. Pair each $a$ with the next letter if it is $b$, and otherwise use a singleton $a$. Every remaining $b$ gets paired because it follows an $a$.
+3. $baab$ splits as $b$, $a$, $ab$. In $abb$ the $ab$ piece leaves an unmatched $b$.
+
+**Check.** Directly scanning adjacent letters finds no $bb$ in $baab$ and finds it at positions 2 and 3 of $abb$. The empty string uses no leading symbol and no repeated pieces.
+
+**Answer.** All strings over $\{a,b\}$ with no two consecutive $b$s.
+:::
+
+:::question One b in an odd length {#l6-q-rq-d1}
+From Practice Questions on Regular Languages, fourth list, Question 1. Write a regular expression for $L=\{w\in\{a,b\}^*\mid |w|\text{ is odd and }w\text{ has exactly one }b\}$.
+:::
+
+:::solution
+**Given.** A string with one $b$ has form $a^ib a^j$ for nonnegative $i,j$.
+
+**Find.** A regular expression for odd total length.
+
+**Method.** Remove the $b$ from the count. The total number of $a$s must be even.
+
+1. If both $a$ blocks are even, use $(aa)^*b(aa)^*$.
+2. If both are odd, give each side one extra $a$, using $a(aa)^*ba(aa)^*$.
+3. $aabaa$ uses two even blocks. $ab$ has an odd left block and an even right block, so neither branch fits.
+
+**Check.** $aabaa$ has length $2+1+2=5$ and contains one $b$. $ab$ also contains one $b$, but its length is $1+1=2$.
+
+**Answer.** $(aa)^*b(aa)^*+a(aa)^*ba(aa)^*$.
+:::
+
+:::question No adjacent copies {#l6-q-rq-d4}
+From Practice Questions on Regular Languages, fourth list, Question 4. Write a regular expression for $L=\{w\in\{a,b\}^*\mid w\text{ contains neither }aa\text{ nor }bb\}$.
+:::
+
+:::solution
+**Given.** Two adjacent copies of either letter are forbidden.
+
+**Find.** An expression that includes $\varepsilon$.
+
+**Method.** Set aside a possible leading $b$ and a possible trailing $a$. The middle can then be built from $ab$ blocks.
+
+1. If the string starts with $b$, remove that $b$. What remains is empty or starts with $a$.
+2. Read each available $ab$ pair. Alternation forces the next symbol to be $a$ after a pair, so the only possible leftover is a final $a$.
+3. $bab$ takes the leading $b$ and one pair. In $baab$, removing the leading $b$ gives $aab$. That remainder cannot be exhausted by pairs and an optional final $a$.
+
+**Check.** Each $ab$ pair has unlike letters. At a join between pairs, or between the leading $b$ and a pair, or between a pair and the trailing $a$, the join is $ba$. With zero pairs, the only possible two-letter result is $ba$.
+
+**Answer.** $(\varepsilon+b)(ab)^*(\varepsilon+a)$.
+:::
+
+{{fig:l6-rq-d7-source}} shows the drawing supplied with the question.
+
+:::diagram l6-rq-d7-source
+Unary automaton for the order of a language.
+:::
+
+:::explain
+The start arrow enters $S$, which accepts. The first $0$ reaches the double circle $A$. Follow the two curved $0$ edges between $A$ and $B$ for later symbols.
+:::
+
+:::question Order of a unary language {#l6-q-rq-d7}
+From Practice Questions on Regular Languages, fourth list, Question 7. Let $L^0=\{\varepsilon\}$ and $L^i=L^{i-1}\cdot L$ for $i>0$, where $\cdot$ means concatenation. The order is the least $k$ such that $L^k=L^{k+1}$. For $L_1$ accepted by {{fig:l6-rq-d7-source}}, the order of $L_1$ is \_\_\_\_.
+:::
+
+:::solution
+**Given.** The unary machine starts in an accepting state, reaches a second accepting state on $0$, then alternates between that state and a rejecting state on each further $0$.
+
+**Find.** The first pair of equal consecutive powers.
+
+**Method.** Concatenating unary strings adds their lengths.
+
+1. The lengths in $L_1$ are $0$ and the positive odd integers. The run on $000$ visits start, accept, reject, accept. The run on $00$ ends at the rejecting state.
+2. $L_1^0\ne L_1^1$ since $0$ as a string is in $L_1$ and not in $\{\varepsilon\}$.
+3. $L_1^1\ne L_1^2$ since $00$ is formed by concatenating $0$ and $0$.
+4. For $L_1^2$, length zero uses two empty strings, positive odd lengths use one odd-length string and $\varepsilon$, and a positive even length $2t$ uses lengths $1$ and $2t-1$. Thus $L_1^2=0^*$.
+5. Appending a word of $L_1$ to a word of $0^*$ stays unary. Since $\varepsilon\in L_1$, every word in $0^*$ is retained as well. So $L_1^3=L_1^2$.
+
+**Check.** In expression form $L_1$ is $\varepsilon+0(00)^*$. Its square includes both $(00)^*$ and $0(00)^*$, which together cover $0^*$.
+
+**Common wrong answer.** $1$. Including the empty string lets $L_1^2$ preserve $L_1$, but allows new even lengths as well.
+
+**Answer.** The order is **2**.
+:::
+
+:::question Expressions for two sets {#l6-q-rq-d10}
+From Practice Questions on Regular Languages, fourth list, Question 10. Write regular expressions for $S_1=\{(a^n)^m\mid n\le m,\ m\ge0\}$ and $S_2=\{a^nb^n\mid n\ge1\}\cup\{a^nb^m\mid n\ge1,\ m\ge1\}$. The symbol $\cup$ denotes union.
+:::
+
+:::solution
+**Given.** The first set takes $m$ copies of a block of length $n$. The second set combines ordered blocks of equal positive lengths with ordered blocks of arbitrary positive lengths.
+
+**Find.** One regular expression for each set.
+
+**Method.** Look for a simple way to generate every length in the first set. In the second, compare the two terms by inclusion.
+
+**(a) The unary set.**
+
+1. Length $0$ uses $n=m=0$. For a positive length $t$, take $n=1$ and $m=t$, so $1\le t$ and $(a^1)^t=a^t$. Every allowed pair produces only letters $a$.
+2. For example, $aaa$ uses $n=1,m=3$, and $ab$ cannot be produced.
+
+**(b) The union.**
+
+1. Each string in the first term also occurs in the second by taking $m=n$. The union therefore has independent positive $a$ and $b$ blocks, expressed by $aa^*bb^*$. The string $aab$ uses $aa$ and $b$. The string $aba$ tries to return to an $a$ after the first $b$.
+
+**Check.** (a) The recurrence $a^{t+1}=a^ta$ from $\varepsilon$ gives all and only the words of $a^*$. (b) On isolating the first $a$ and the last $b$ in a word of the second term, the middle has form $a^*b^*$, giving the equivalent $aa^*b^*b$.
+
+**Answer.** $S_1$ is described by $a^*$ and $S_2$ by $aa^*bb^*$.
+:::
+
+:::question Even difference of counts {#l6-q-rq-d12}
+From Practice Questions on Regular Languages, fourth list, Question 12. Is $L=\{a^mb^n\mid m-n\text{ is even}\}$ regular? If so, give a regular expression.
+:::
+
+:::solution
+**Given.** Nonnegative $m,n$ count two ordered blocks.
+
+**Find.** A regularity verdict and, if regular, an expression.
+
+**Method.** The difference is even when the block lengths have the same parity.
+
+1. If $m,n$ are both even, use $(aa)^*(bb)^*$.
+2. If both are odd, use $a(aa)^*b(bb)^*$.
+3. $abbb$ fits with one $a$ and three $b$s. $aab$ has an even first block and odd second block, so neither term fits.
+
+**Check.** The total length has the same parity as $m-n$ because their difference is $2n$. Among ordered strings, the same condition therefore follows by grouping the entire word into pairs.
+
+**Answer.** Yes. $(aa)^*(bb)^*+a(aa)^*b(bb)^*$.
+:::
+
+:::question Comparing star and plus {#l6-q-rq-d14}
+From Practice Questions on Regular Languages, fourth list, Question 14. Which of the following is always correct? Here $\Sigma$ is the input alphabet, $L$ is a language over it, and $R$ is a regular expression.
+
+- **(a)** $\Sigma^*\setminus\{\varepsilon\}=\Sigma^+$.
+- **(b)** $L^*\setminus\{\varepsilon\}=L^+$.
+- **(c)** $R^*\setminus\{\varepsilon\}=R^+$, comparing the languages denoted by the expressions.
+:::
+
+:::solution
+**Given.** Star allows zero or more factors and plus requires one or more. The factors in $\Sigma^+$ are individual alphabet symbols. In (a) the sheet closes the singleton of $\varepsilon$ with a parenthesis. Read it as a closing brace.
+
+**Find.** The equality that holds for all choices.
+
+**Method.** Check which side can contain $\varepsilon$. A nonempty word of a star already needs at least one factor.
+
+1. In (a), each factor has length one, so a positive number of them gives a nonempty word. Conversely, every nonempty word has a first symbol and so uses at least one factor.
+2. In (b), take $L=\{\varepsilon\}$. Then $L^+=\{\varepsilon\}$ using one empty factor, while $L^*\setminus\{\varepsilon\}=\emptyset$.
+3. In (c), take $R=\varepsilon$. Its denoted language gives the same counterexample.
+
+**Check.** If $\varepsilon\notin L$, every concatenation of positively many $L$ words has positive length. Thus (b) and (c) become valid precisely when their factors cannot produce $\varepsilon$. Alphabet symbols meet that condition.
+
+**Common wrong answer.** All three. Requiring one factor can still give length zero when that factor is the empty string.
+
+**Answer.** **(a)** is always correct.
+:::
+
+:::question Ordered blocks longer than five {#l6-q-rq-d18}
+From Practice Questions on Regular Languages, fourth list, Question 18. Is $L=\{a^nb^mc^p\mid n+m+p>5\}$ regular? Justify your answer.
+:::
+
+:::solution
+**Given.** The input is in $a^*b^*c^*$ and its length must exceed 5.
+
+**Find.** A proof of regularity or nonregularity.
+
+**Method.** Fix the first six letters of the ordered word, then allow an appropriate ordered suffix.
+
+1. Each choice of nonnegative $i,j,k$ with $i+j+k=6$ gives a prefix $a^ib^jc^k$. There are finitely many choices because each count is at most 6.
+2. If $k>0$, attach $c^*$. If $k=0$ and $j>0$, attach $b^*c^*$. If $j=k=0$, attach $a^*b^*c^*$. In each case the suffix preserves order.
+3. Take the union over all those prefixes. Every generated word is ordered and has at least six letters. Conversely, every eligible word has such a six-letter prefix and can use its corresponding suffix.
+4. $aabbccc$ uses $aabbcc$ followed by $c$. The string $aabcc$ has length 5 and cannot supply a six-letter prefix.
+
+**Check.** An expression can instead group the exponents by the first block that makes the total reach six. Use $a^6a^*b^*c^*$, or $a^ib^{6-i}b^*c^*$ with $0\le i\le5$, or $a^ib^jc^{6-i-j}c^*$ with $i+j\le5$. These are a finite union and cover the three possible blocks that reach the threshold.
+
+**Answer.** The language is **regular**.
+:::
+
 ## Quick Revision: Regular Expressions {slides:none} {#l6-rev-regex}
 
 :::recap Operations and definition {#l6-rev-definition}
